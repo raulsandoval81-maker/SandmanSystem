@@ -489,7 +489,7 @@ service cloud.firestore {
     ---------------------------------------*/
     match /laneSubmissions/{athleteId} {
       allow get: if isLaneSubmissionOwner(athleteId)
-        || isActiveCoachOrAdmin();
+        || isCoachAssignedToAthlete(athleteId);
 
       allow list: if isActiveCoachOrAdmin();
 
@@ -502,7 +502,7 @@ service cloud.firestore {
             // Existing update protection alone does not cover document creation.
             && !("conditioning_assignment" in request.resource.data)
             && !("spartan_assignment" in request.resource.data))
-          || isActiveCoachOrAdmin()
+          || isCoachAssignedToAthlete(athleteId)
         );
 
       allow update: if exists(
@@ -522,7 +522,7 @@ service cloud.firestore {
                 && request.resource.data.spartan_assignment == resource.data.spartan_assignment)
             )
           )
-          || isActiveCoachOrAdmin()
+          || isCoachAssignedToAthlete(athleteId)
         );
 
       allow delete: if false;

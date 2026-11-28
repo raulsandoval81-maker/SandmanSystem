@@ -448,7 +448,7 @@ service cloud.firestore {
     ---------------------------------------*/
     match /laneSubmissions/{athleteId} {
       allow get: if isLaneSubmissionOwner(athleteId)
-        || isActiveCoachOrAdmin();
+        || isCoachAssignedToAthlete(athleteId);
 
       allow list: if isActiveCoachOrAdmin();
 
@@ -456,8 +456,11 @@ service cloud.firestore {
           /databases/$(database)/documents/athletes/$(athleteId)
         )
         && (
-          isLaneSubmissionOwner(athleteId)
-          || isActiveCoachOrAdmin()
+          (isLaneSubmissionOwner(athleteId)
+            // Athletes may submit evidence, not create Coach assignments.
+            && !("conditioning_assignment" in request.resource.data)
+            && !("spartan_assignment" in request.resource.data))
+          || isCoachAssignedToAthlete(athleteId)
         );
 
       allow update: if exists(
@@ -467,8 +470,17 @@ service cloud.firestore {
           (
             isLaneSubmissionOwner(athleteId)
             && preservesCoachOwnedConditioningAssignment()
+            // Preserve the existing conditioning status-completion exception,
+            // but keep Spartan assignments wholly Coach-owned.
+            && (
+              (!("spartan_assignment" in resource.data)
+                && !("spartan_assignment" in request.resource.data))
+              || ("spartan_assignment" in resource.data
+                && "spartan_assignment" in request.resource.data
+                && request.resource.data.spartan_assignment == resource.data.spartan_assignment)
+            )
           )
-          || isActiveCoachOrAdmin()
+          || isCoachAssignedToAthlete(athleteId)
         );
 
       allow delete: if false;
@@ -2109,6 +2121,7 @@ match /academySettings/{academyId} {
     function staffHasLocation(locationId) {
       let staff = get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
       return locationId is string
+        && locationId.size() > 0
         && (
           (staff.get("locationIds", []) is list && locationId in staff.get("locationIds", []))
           || (staff.get("locations", []) is list && locationId in staff.get("locations", []))
