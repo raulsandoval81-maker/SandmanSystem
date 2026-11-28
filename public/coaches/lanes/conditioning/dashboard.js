@@ -1,3 +1,4 @@
+import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/lanes/conditioning/dashboard.js
 // Coach Dashboard (read-only): Conditioning submissions
 
@@ -5,7 +6,6 @@ import {
   db,
   ensureSignedIn,
   collection,
-  getDocs,
   doc,
   getDoc
 } from "/assets/js/firebase-init.js";
@@ -153,7 +153,7 @@ async function loadSubmissions() {
   if (!container) return;
 
   try {
-    const snap = await getDocs(collection(db, "laneSubmissions"));
+    const snap = await loadCoachLaneSubmissions();
     const rows = [];
 
     for (const docSnap of snap.docs) {

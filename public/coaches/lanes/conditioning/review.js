@@ -1,3 +1,4 @@
+import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 import {
   db,
   collection,
@@ -381,7 +382,7 @@ async function loadRequests() {
   if (!requestsContainer) return;
 
   try {
-    const snap = await getDocs(collection(db, "laneSubmissions"));
+    const snap = await loadCoachLaneSubmissions();
     const rows = [];
 
     snap.forEach((docSnap) => {
@@ -520,7 +521,7 @@ async function loadSubmissions() {
   if (!container) return;
 
   try {
-    const snap = await getDocs(collection(db, "laneSubmissions"));
+    const snap = await loadCoachLaneSubmissions();
     const rows = [];
 
     snap.forEach((docSnap) => {

@@ -1,3 +1,4 @@
+import { observeCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 import {
   db,
   collection,
@@ -167,8 +168,7 @@ function isConditioningEntry(key, entry) {
 }
 
 function subscribeLaneCounts() {
-  onSnapshot(
-    collection(db, "laneSubmissions"),
+  observeCoachLaneSubmissions(
     (snap) => {
       let strength = 0;
       let honor = 0;
