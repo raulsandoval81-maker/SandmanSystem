@@ -32,3 +32,15 @@ test("root and staging forbid athlete mutation of Spartan assignment", () => {
       name + " must preserve legacy conditioning assignment guard");
   }
 });
+
+test("root and staging require athlete-specific Coach authorization for lane writes", () => {
+  for (const [name, text] of [["root", root], ["staging", staging]]) {
+    const block = extract(text);
+    assert.equal(block.includes("isActiveCoachOrAdmin()"), false,
+      name + " must not grant unscoped Coach role access to lane submissions");
+    assert.equal((block.match(/isCoachAssignedToAthlete\\(athleteId\\)/g) || []).length, 3,
+      name + " must scope get, create and update by actual athlete relationship");
+    assert.match(text, /function isCoachAssignedToAthlete\\(athleteUid\\)/,
+      name + " must retain existing roster/location authorization helper");
+  }
+});
