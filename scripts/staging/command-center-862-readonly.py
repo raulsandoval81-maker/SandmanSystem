@@ -2,8 +2,8 @@
 """Command Center #862 read-only staging inventory and release-candidate assessment.
 
 No cloud mutation, no IAM grants, no customer data reads and no deployment.
-This deliberately blocks on unrelated staging drift while Athlete Sprint 1 is
-still partial. It is NOT an authorization to deploy Command Center.
+Reconciles the completed Athlete Sprint 1 and Settings overlays against
+verified release receipts. It is NOT an authorization to deploy Command Center.
 """
 import hashlib
 import importlib.util
@@ -23,6 +23,17 @@ WORKFLOW_REF = REPO + "/.github/workflows/staging-exact-sha-release.yml@refs/hea
 ACTION = "command-center-862-readonly-preflight"
 OUT = Path("command-center-862-readonly-evidence.json")
 FUNCTIONS = ("getCommandCenterSnapshot", "saveCommandCenterProject", "archiveCommandCenterProject")
+# Verified staging receipts, pinned to exact release pointers (not arbitrary latest).
+# Sprint 1 Rules/Hosting artifact 15250195736; Sprint 2 Settings artifact 15269241959.
+EXPECTED_RULESET = "projects/sandman-combat-staging/rulesets/cf266a8f-828d-43e1-a52b-9d5918165f99"
+EXPECTED_HOSTING_RELEASE = "sites/sandman-combat-staging/releases/1795879315345000"
+EXPECTED_HOSTING_VERSION = "sites/sandman-combat-staging/versions/390ae5120d3f4f5e"
+EXPECTED_HOSTING_COUNT = 3079
+BASELINE_COUNT = 55
+PROFILE = f"projects/{PROJECT}/locations/us-central1/functions/getAthleteProfileFeed"
+SKILLS = f"projects/{PROJECT}/locations/us-central1/functions/getAthleteSkillsSummary"
+RULE_START = "    /* --------------------------------------\n       Owner Command Center (server-only)\n"
+RULE_ANCHOR = "    /* --------------------------------------\n       DEFAULT CLOSED\n"
 PRIVATE_INVENTORY_PATH = "/admin/command-center/reconciliation-inventory.v1.json"
 HOSTING = (
     "/admin/command-center/command-center.css",
@@ -87,8 +98,12 @@ def source():
     for p in CHANGED:
         reviewed = git("show", MERGED_SHA + ":" + p)
         current = (ROOT / p).read_bytes()
-        require(current == reviewed, "Command Center reviewed source drift: " + p)
-        fingerprints[p] = sha(current)
+        if p == "firestore.rules":
+            require(rule_block(current.decode()) == rule_block(reviewed.decode()),
+                    "Command Center reviewed rules block drift")
+        else:
+            require(current == reviewed, "Command Center reviewed source drift: " + p)
+        fingerprints[p] = sha(reviewed)
     require(len(CHANGED) == 15 and len(set(CHANGED)) == 15,
             "Command Center source allowlist drift")
     return fingerprints
@@ -136,25 +151,42 @@ def rules_candidate(live_source, reviewed):
             "liveRuleSha256": sha(live_source.encode())}
 
 
+def rule_block(reviewed):
+    require(reviewed.count(RULE_START) == 1 and reviewed.count(RULE_ANCHOR) == 1,
+            "Reviewed Command Center rule anchors changed")
+    return reviewed[reviewed.index(RULE_START):reviewed.index(RULE_ANCHOR, reviewed.index(RULE_START))]
+
+
+def reconcile_inventory(base, live):
+    old = {r["name"]: r for r in base["functions"]["inventory"]}
+    now = {r["name"]: r for r in live["functions"]["inventory"]}
+    require(len(old) == 53 and len(now) == BASELINE_COUNT
+            and all(now.get(k) == v for k, v in old.items())
+            and set(now) - set(old) == {PROFILE, SKILLS}
+            and all(now[p]["state"] == "ACTIVE" and now[p].get("revision")
+                    and now[p].get("updateTime") for p in (PROFILE, SKILLS)),
+            "Original Functions or completed Athlete release diverged; do not overwrite")
+    expected = {f"projects/{PROJECT}/locations/us-central1/functions/{f}" for f in FUNCTIONS}
+    require(not expected.intersection(now), "One or more Command Center Functions already exist")
+    return {k: {field: row.get(field) for field in ("state", "updateTime", "revision")}
+            for k, row in now.items()}
+
+
+def reconcile_release_pointers(live):
+    require(live["firestore"]["ruleset"] == EXPECTED_RULESET
+            and live["hosting"]["release"] == EXPECTED_HOSTING_RELEASE
+            and live["hosting"]["version"] == EXPECTED_HOSTING_VERSION
+            and live["hosting"]["fileCount"] == EXPECTED_HOSTING_COUNT,
+            "Unrecognized staging release; protect unrelated releases")
+
+
 def live_state(t, base, source_hashes):
     s = load_snapshot()
     live = s.snapshot(t)
     require(live["project"] == PROJECT
             and live["projectNumber"] == "991554514268", "Wrong live project")
-    require(live["firestore"] == base["firestore"]
-            and live["hosting"] == base["hosting"],
-            "Staging Firestore or Hosting drift; protect unrelated releases")
-
-    old = {r["name"]: r for r in base["functions"]["inventory"]}
-    now = {r["name"]: r for r in live["functions"]["inventory"]}
-    profile = f"projects/{PROJECT}/locations/us-central1/functions/getAthleteProfileFeed"
-    require(len(old) == 53 and len(now) == 54
-            and all(now.get(k) == v for k, v in old.items())
-            and set(now) - set(old) == {profile}
-            and now[profile]["state"] == "ACTIVE",
-            "Existing partial Athlete release diverged; do not overwrite")
-    expected = {f"projects/{PROJECT}/locations/us-central1/functions/{f}" for f in FUNCTIONS}
-    require(not expected.intersection(now), "One or more Command Center Functions already exist")
+    reconcile_release_pointers(live)
+    now = reconcile_inventory(base, live)
 
     release = s.api(FIRESTORE_API + "releases/cloud.firestore", t)
     require(release.get("rulesetName") == live["firestore"]["ruleset"],
@@ -163,7 +195,7 @@ def live_state(t, base, source_hashes):
     files = rules.get("source", {}).get("files", [])
     require(len(files) == 1 and isinstance(files[0].get("content"), str),
             "Unexpected active Firestore rules files")
-    reviewed = (ROOT / "firestore.rules").read_text()
+    reviewed = git("show", MERGED_SHA + ":firestore.rules").decode()
     candidate = rules_candidate(files[0]["content"], reviewed)
     version = live["hosting"]["version"]
     all_files = s.paged("https://firebasehosting.googleapis.com/v1beta1/"
@@ -187,7 +219,9 @@ def live_state(t, base, source_hashes):
             "Hosting changed during read-only check")
     return {
         "originalFunctionsPreserved": 53,
-        "existingPartialAthleteProfilePreserved": True,
+        "completedAthleteFunctionsPreserved": [PROFILE, SKILLS],
+        "functionInventory": now,
+        "functionCount": BASELINE_COUNT,
         "commandCenterFunctionsAbsent": list(FUNCTIONS),
         "firestoreRelease": release["name"],
         "firestoreRuleset": release["rulesetName"],
