@@ -456,7 +456,10 @@ service cloud.firestore {
           /databases/$(database)/documents/athletes/$(athleteId)
         )
         && (
-          isLaneSubmissionOwner(athleteId)
+          (isLaneSubmissionOwner(athleteId)
+            // Athletes may submit evidence, not create Coach assignments.
+            && !("conditioning_assignment" in request.resource.data)
+            && !("spartan_assignment" in request.resource.data))
           || isActiveCoachOrAdmin()
         );
 
@@ -467,6 +470,15 @@ service cloud.firestore {
           (
             isLaneSubmissionOwner(athleteId)
             && preservesCoachOwnedConditioningAssignment()
+            // Preserve the existing conditioning status-completion exception,
+            // but keep Spartan assignments wholly Coach-owned.
+            && (
+              (!("spartan_assignment" in resource.data)
+                && !("spartan_assignment" in request.resource.data))
+              || ("spartan_assignment" in resource.data
+                && "spartan_assignment" in request.resource.data
+                && request.resource.data.spartan_assignment == resource.data.spartan_assignment)
+            )
           )
           || isActiveCoachOrAdmin()
         );
