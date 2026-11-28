@@ -17,6 +17,30 @@ but they must not create competing authoritative implementations.
 
 A product may maintain temporary UI state, caches, simulations, or derived values, but those must never silently become a second source of truth.
 
+## 1.1. Executive and operational authority — owner-approved 2026-11-28
+
+Separate authority, not infrastructure. This organizational decision is approved; the surrounding ecosystem ownership doctrine retains its existing review status.
+
+| Authority | Owns | Reports to |
+| --- | --- | --- |
+| Admin Oversight | Executive strategy, governance, risk, budgets/approvals, priorities, cross-division decisions and accountability | Owner |
+| Academy Management | Academy enrollment, billing operations, staffing, scheduling, facility/logistics, events and athlete operations | Admin Oversight |
+| System Management | Product delivery, technical projects, engineering, security, infrastructure, testing and releases | Admin Oversight |
+
+Command Center is the executive headquarters within **Admin OS**, not a replacement Academy Management or engineering operating system. Its existing four business divisions (Academy, Commercial, Digital Tools, Games), two shared categories (Shared Technology and Business Administration), nine executive modules and project hierarchy remain intact. Authority is a distinct organizational dimension, not a new division or a replacement product registry.
+
+### Work and evidence funnel
+
+- Academy operational work stays with Academy Management. Technology requests arising from academy operations are referred to System Management, with the business requirement and acceptance criteria retained by Academy Management.
+- System Management owns the engineering delivery path across all products, including academy software. It owns implementation, tests, release evidence and escalation of unresolved technical risks, not academy operational records or decisions.
+- Both branches funnel summaries of projects, milestones, sprints, tasks, risks, blockers, decisions required and verified evidence to Admin Oversight. Admin sets priorities, approves exceptions and release authority where required, and receives outcomes. A referral is not a transfer of authoritative data or privileges.
+- Command Center tracks executive work and evidence without becoming the source of truth for membership, billing, athlete progression, software source, or external product data. Link to the authoritative record; do not duplicate or silently replace it.
+- Cross-branch work has one accountable operational owner and a named contributing authority; shared administrative work and strategic decisions remain with Admin. Existing lifecycle and evidence gates remain authoritative.
+
+### Implementation boundary
+
+This decision does not grant permissions, change existing roles, add Firestore fields, create separate operating systems, or authorize data migrations. Preserve shared identity, security and reporting. Maintain the current owner-only Command Center V1 contract and reviewed staging scope. Once its release is accepted, any proposed routing fields, access delegation or dashboard changes require inspection of existing permissions and data contracts, explicit approval, backward-compatible migration if necessary, and authorization/regression tests. Do not reopen the V1 release to implement this documentation decision.
+
 ---
 
 # 2. Sandman System
