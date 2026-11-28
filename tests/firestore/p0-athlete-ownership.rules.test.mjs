@@ -349,3 +349,49 @@ test("Athlete cannot forge a Coach conditioning or Spartan assignment on first s
     "strength_session1.note": "another evidence revision",
   }));
 });
+
+test("Lane submissions deny out-of-location Coach assignment writes", async () => {
+  const outsiderDb = env.authenticatedContext("outsider").firestore();
+  const coachDb = env.authenticatedContext("coach").firestore();
+  const adminDb = env.authenticatedContext("admin").firestore();
+  const southDb = env.authenticatedContext("southcoach").firestore();
+  const otherRef = doc(southDb, "laneSubmissions", "other");
+  const ownRef = doc(coachDb, "laneSubmissions", "own");
+
+  // A role alone cannot authorize a Coach to change someone else's athlete.
+  await assertFails(setDoc(doc(outsiderDb, "laneSubmissions", "own"), {
+    conditioning_assignment: { status: "assigned", assignedBy: "outsider" },
+  }));
+  await assertFails(setDoc(doc(outsiderDb, "laneSubmissions", "other"), {
+    spartan_assignment: { status: "assigned", assignedBy: "outsider" },
+  }));
+
+  // Each Coach may write for an athlete at their authorized location.
+  await assertSucceeds(setDoc(otherRef, {
+    conditioning_assignment: { status: "assigned", assignedBy: "southcoach" },
+  }, { merge: true }));
+  await assertSucceeds(setDoc(ownRef, {
+    conditioning_assignment: { status: "assigned", assignedBy: "coach" },
+  }, { merge: true }));
+
+  await assertFails(updateDoc(doc(outsiderDb, "laneSubmissions", "own"), {
+    spartan_assignment: { status: "assigned", assignedBy: "outsider" },
+  }));
+  await assertFails(updateDoc(doc(southDb, "laneSubmissions", "own"), {
+    conditioning_assignment: { status: "assigned", assignedBy: "southcoach" },
+  }));
+  await assertSucceeds(updateDoc(doc(adminDb, "laneSubmissions", "own"), {
+    spartan_assignment: { status: "assigned", assignedBy: "admin" },
+  }));
+});
+
+test("Explicit legacy Coach assignment remains valid without a location", async () => {
+  const coachDb = env.authenticatedContext("coach").firestore();
+  const outsiderDb = env.authenticatedContext("outsider").firestore();
+  await assertSucceeds(setDoc(doc(coachDb, "laneSubmissions", "legacy-coach-assigned"), {
+    conditioning_assignment: { status: "assigned", assignedBy: "coach" },
+  }));
+  await assertFails(setDoc(doc(outsiderDb, "laneSubmissions", "legacy-coach-assigned"), {
+    spartan_assignment: { status: "assigned", assignedBy: "outsider" },
+  }, { merge: true }));
+});
