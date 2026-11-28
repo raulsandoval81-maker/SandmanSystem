@@ -19,7 +19,7 @@ test("root and staging reject athlete-created Coach-owned assignment fields", ()
       assert.match(block, new RegExp('!\\("' + key + '" in request\\.resource\\.data\\)'),
         name + " must deny " + key + " on owner creation");
     }
-    assert.match(block, /isActiveCoachOrAdmin\(\)/, name + " must retain Coach authorization");
+    assert.match(block, /isCoachAssignedToAthlete\(athleteId\)/, name + " must retain scoped Coach authorization");
   }
 });
 
@@ -36,11 +36,12 @@ test("root and staging forbid athlete mutation of Spartan assignment", () => {
 test("root and staging require athlete-specific Coach authorization for lane writes", () => {
   for (const [name, text] of [["root", root], ["staging", staging]]) {
     const block = extract(text);
+    assert.match(block, /allow list: if isAdmin\(\);/, name + " must reserve collection listing for Admin");
     assert.equal(block.includes("isActiveCoachOrAdmin()"), false,
       name + " must not grant unscoped Coach role access to lane submissions");
-    assert.equal((block.match(/isCoachAssignedToAthlete\\(athleteId\\)/g) || []).length, 3,
+    assert.equal((block.match(/isCoachAssignedToAthlete\(athleteId\)/g) || []).length, 3,
       name + " must scope get, create and update by actual athlete relationship");
-    assert.match(text, /function isCoachAssignedToAthlete\\(athleteUid\\)/,
+    assert.match(text, /function isCoachAssignedToAthlete\(athleteUid\)/,
       name + " must retain existing roster/location authorization helper");
   }
 });

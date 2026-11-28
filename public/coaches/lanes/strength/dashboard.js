@@ -1,3 +1,4 @@
+import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/lanes/strength/dashboard.js
 // Coach Dashboard (read-only): Strength submissions (V1 updated)
 //
@@ -14,7 +15,6 @@ import {
   db,
   ensureSignedIn,
   collection,
-  getDocs,
   doc,
   getDoc
 } from "/assets/js/firebase-init.js";
@@ -289,7 +289,7 @@ async function loadSubmissions() {
   if (!container) return;
 
   try {
-    const snap = await getDocs(collection(db, "laneSubmissions"));
+    const snap = await loadCoachLaneSubmissions();
 
     if (snap.empty) {
       container.innerHTML = "No submissions found.";

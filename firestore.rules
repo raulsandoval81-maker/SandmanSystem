@@ -450,7 +450,7 @@ service cloud.firestore {
       allow get: if isLaneSubmissionOwner(athleteId)
         || isCoachAssignedToAthlete(athleteId);
 
-      allow list: if isActiveCoachOrAdmin();
+      allow list: if isAdmin();
 
       allow create: if exists(
           /databases/$(database)/documents/athletes/$(athleteId)

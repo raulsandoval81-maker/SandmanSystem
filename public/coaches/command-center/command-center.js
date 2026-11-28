@@ -1,3 +1,4 @@
+import { observeCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/command-center/command-center.js
 
 import {
@@ -214,10 +215,7 @@ function computeCounts(docs) {
 }
 
 function subscribeLaneCounts() {
-  const colRef = collection(db, "laneSubmissions");
-
-  onSnapshot(
-    colRef,
+  observeCoachLaneSubmissions(
     (snap) => {
       const result = computeCounts(snap.docs);
 
