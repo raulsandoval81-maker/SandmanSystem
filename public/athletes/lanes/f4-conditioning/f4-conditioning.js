@@ -94,7 +94,7 @@ function normalizeAssignedSession({ assignment, preset }) {
 
   return {
     n: Number(assignment?.sourceSessionN || 1),
-    title: preset.label || "Assigned Conditioning",
+    title: preset.label || "Assigned Spartan Training",
     level: String(preset.levelId || "").trim().toUpperCase(),
     interval: {
       workSec: Number(defaults.workSec || 40),
@@ -215,7 +215,7 @@ backBtn?.addEventListener("click", () => {
         </div>
 
         <div style="margin-top:.35rem;opacity:.72;font-size:.92rem;">
-          F4 Conditioning · Session ${esc(String(sessionN))}
+          Spartan Training · Session ${esc(String(sessionN))}
           ${session?.assigned ? ` · Assigned Support` : ""}
         </div>
 
