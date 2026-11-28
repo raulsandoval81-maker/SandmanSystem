@@ -17,11 +17,25 @@ async function laneSubmissionSources() {
   return { refs: [...athleteIds].map(athleteId => doc(submissions, athleteId)) };
 }
 
+// Coach reads are document snapshots. Expose the QuerySnapshot members used
+// by lane screens while retaining the original document snapshots.
+function laneSnapshot(snapshots) {
+  const docs = snapshots.filter(snapshot => snapshot.exists());
+  return {
+    docs,
+    empty: docs.length === 0,
+    size: docs.length,
+    forEach(callback, thisArg) {
+      for (const snapshot of docs) callback.call(thisArg, snapshot);
+    },
+  };
+}
+
 export async function loadCoachLaneSubmissions() {
   const { submissions, refs } = await laneSubmissionSources();
   if (submissions) return getDocs(submissions);
   const snapshots = await Promise.all(refs.map(ref => getDoc(ref)));
-  return { docs: snapshots.filter(snapshot => snapshot.exists()) };
+  return laneSnapshot(snapshots);
 }
 
 export function observeCoachLaneSubmissions(onValue, onError) {
@@ -34,7 +48,7 @@ export function observeCoachLaneSubmissions(onValue, onError) {
   const fail = error => {
     if (stopped) return;
     stop();
-    onValue({ docs: [] });
+    onValue(laneSnapshot([]));
     onError(error);
   };
   laneSubmissionSources().then(({ submissions, refs }) => {
@@ -44,7 +58,7 @@ export function observeCoachLaneSubmissions(onValue, onError) {
       return;
     }
     if (!refs.length) {
-      onValue({ docs: [] });
+      onValue(laneSnapshot([]));
       return;
     }
     const snapshots = new Map();
@@ -53,7 +67,7 @@ export function observeCoachLaneSubmissions(onValue, onError) {
         if (stopped) return;
         snapshots.set(ref.id, snapshot);
         if (snapshots.size === refs.length) {
-          onValue({ docs: [...snapshots.values()].filter(row => row.exists()) });
+          onValue(laneSnapshot(refs.map(source => snapshots.get(source.id))));
         }
       }, fail));
     }
