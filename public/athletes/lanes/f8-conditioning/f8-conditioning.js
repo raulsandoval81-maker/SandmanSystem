@@ -163,7 +163,7 @@ function normalizeAssignedSession({ assignment, preset }) {
 
   return {
     n: Number(assignment?.sourceSessionN || 1),
-    title: preset.label || "Assigned Conditioning",
+    title: preset.label || "Assigned Spartan Training",
     level: String(preset.levelId || "").trim().toUpperCase(),
     interval: {
       workSec: Number(defaults.workSec || 40),
@@ -251,9 +251,9 @@ async function loadConditioningSession() {
       if (remoteLimit <= 0) {
         container.innerHTML = `
           <div class="lane-card">
-            <div style="font-weight:900;font-size:1.05rem;">Conditioning Locked</div>
+            <div style="font-weight:900;font-size:1.05rem;">Spartan Training Locked</div>
             <div style="margin-top:.45rem;opacity:.8;">
-              Conditioning does not open yet at this level.
+              Spartan Training does not open yet at this level.
             </div>
           </div>
         `;
@@ -389,7 +389,7 @@ ${esc(coachBody)}
 }
 
         <div style="margin-top:.35rem;opacity:.72;font-size:.92rem;">
-          F8 Conditioning · Session ${esc(String(sessionN))}
+          Spartan Training · Session ${esc(String(sessionN))}
           ${session?.assigned ? ` · Assigned Support` : ""}
         </div>
 
