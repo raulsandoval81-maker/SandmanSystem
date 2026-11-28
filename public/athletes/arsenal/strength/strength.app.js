@@ -40,7 +40,7 @@ async function initStrengthMenu() {
   lockTile(preseasonBtn, "Preseason 🔒");
   lockTile(inseasonBtn, "In-Season 🔒");
   lockTile(postseasonBtn, "Postseason 🔒");
-  lockTile(conditioningBtn, "Conditioning 🔒");
+  lockTile(conditioningBtn, "Spartan Training 🔒");
 
   let identity;
   try {
@@ -92,7 +92,7 @@ async function initStrengthMenu() {
       openTile(
         conditioningBtn,
         conditioningHref,
-        "Conditioning"
+        "Spartan Training"
       );
     }
 
@@ -139,7 +139,7 @@ async function initStrengthMenu() {
       openTile(
         conditioningBtn,
         `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`,
-        "Conditioning"
+        "Spartan Training"
       );
     }
   }
