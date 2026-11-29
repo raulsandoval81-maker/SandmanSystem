@@ -18,6 +18,15 @@ def packaged(override=None, extra=None):
 
 
 class SourceProvenanceTests(unittest.TestCase):
+    def test_completed_operation_timestamp_can_precede_live_readback(self):
+        operation = "2026-11-29T22:32:12.158735166Z"
+        live = "2026-11-29T22:32:57.217859761Z"
+        baseline = "2026-10-11T05:22:01.133067016Z"
+        self.assertTrue(runner.publication_times_match(operation, live, baseline))
+        self.assertFalse(runner.publication_times_match(live, operation, baseline))
+        self.assertFalse(runner.publication_times_match(operation, live, live))
+        self.assertFalse(runner.publication_times_match(None, live, baseline))
+
     def test_compiled_module_difference_is_detected(self):
         expected = runner.archive_manifest(packaged())
         self.assertNotEqual(expected, runner.archive_manifest(packaged(override=runner.FILES[0])))
