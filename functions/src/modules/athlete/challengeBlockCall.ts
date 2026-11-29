@@ -72,7 +72,9 @@ export const challengeBlockCall = onCall(async request => {
       || archive.sourceAthleteId !== athleteId || archive.athleteId !== athleteId
       || archive.sourceKey !== identity.key || archive.submissionText !== entry.body
       || !(archive.submittedAt instanceof Timestamp) || !archive.submittedAt.isEqual(entry.submittedAt)
-      || !(archive.closedAt instanceof Timestamp) || archive.closedAt.toMillis() > Date.now()) {
+      || !(archive.closedAt instanceof Timestamp)
+      || archive.closedAt.toMillis() < archive.submittedAt.toMillis()
+      || archive.closedAt.toMillis() > Date.now()) {
       throw new HttpsError("failed-precondition", "The reviewed submission and Coach archive do not match.");
     }
     const verifiedAt = archive.closedAt;
