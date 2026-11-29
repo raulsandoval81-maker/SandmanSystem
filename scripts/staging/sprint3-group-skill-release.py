@@ -6,7 +6,9 @@ import io
 import json
 import os
 import re
-import tempfile
+from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 import subprocess
 import sys
@@ -102,6 +104,30 @@ def publication_times_match(operation_time, live_time, baseline_time):
         return False
 
 
+class NoSourceRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def download_resolved_source(url, source):
+    parsed = urlsplit(url)
+    expected_path = "/" + source["bucket"] + "/" + source["object"]
+    generations = parse_qs(parsed.query).get("generation", [])
+    require(parsed.scheme == "https" and parsed.netloc == "storage.googleapis.com"
+            and unquote(parsed.path) == expected_path and not parsed.fragment
+            and (not generations or generations == [str(source["generation"])]),
+            "Signed source URL does not match the resolved staging object")
+    try:
+        with build_opener(NoSourceRedirect).open(url, timeout=60) as response:
+            header = response.headers.get("x-goog-generation")
+            require(not header or header == str(source["generation"]), "Downloaded source generation differs")
+            raw = response.read(10_000_001)
+    except (HTTPError, URLError) as error:
+        raise RuntimeError("Signed source download failed (HTTP " + str(getattr(error, "code", "unavailable")) + ")") from None
+    require(len(raw) <= 10_000_000, "Resolved archive exceeds reviewed source size bound")
+    return raw
+
+
 def verify_operation(token, operation, fn, archive):
     require(re.fullmatch(re.escape(PARENT) + r"/operations/[A-Za-z0-9_-]+", operation),
             "Unexpected operation reference")
@@ -144,13 +170,13 @@ def verify_operation(token, operation, fn, archive):
             "Resolved staging archive does not identify a new immutable version of the expected source object")
     journal(stage="operation-completed-pending-source-verification", target=NAME,
             operation=operation, revision=svc["revision"], build=build["build"], resolvedSource=source)
-    with tempfile.TemporaryDirectory() as folder:
-        downloaded = Path(folder) / "resolved.zip"
-        uri = f"gs://{source['bucket']}/{source['object']}#{source['generation']}"
-        subprocess.run(["gcloud", "storage", "cp", "--quiet", uri, str(downloaded)], check=True)
-        require(downloaded.stat().st_size <= 10_000_000, "Resolved archive exceeds reviewed source size bound")
-        manifest = archive_manifest(downloaded.read_bytes())
-        require(manifest == archive_manifest(archive.read_bytes()), "Resolved archive content differs from the reviewed Node 22 package")
+    permissions = release.request(token, BASE + NAME + ":testIamPermissions", "POST",
+                                  {"permissions": ["cloudfunctions.functions.sourceCodeGet"]})
+    require("cloudfunctions.functions.sourceCodeGet" in permissions.get("permissions", []),
+            "Existing staging deployer lacks callable sourceCodeGet; no download attempted")
+    signed = release.request(token, BASE + NAME + ":generateDownloadUrl", "POST", {})["downloadUrl"]
+    manifest = archive_manifest(download_resolved_source(signed, source))
+    require(manifest == archive_manifest(archive.read_bytes()), "Resolved archive content differs from the reviewed Node 22 package")
     require(release.request(token, BASE + NAME)["updateTime"] == live["updateTime"],
             "Callable changed during source verification")
     journal(stage="function-verified", target=NAME, operation=operation, revision=svc["revision"],
