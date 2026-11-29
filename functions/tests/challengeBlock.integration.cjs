@@ -70,6 +70,13 @@ test("only scoped Coach confirmation binds archival Honor evidence and repeat ve
     status: "closed", submittedAt, closedAt, submissionText: body,
   });
   await assert.rejects(call(coach, "record-honor", {...confirm, reviewedBody:"changed"}), {code:"failed-precondition"});
+  // A Coach archive cannot predate the athlete's matching submission.
+  await db.doc(`laneHistory/${athleteId}__${key}`).update({
+    closedAt: Timestamp.fromMillis(submittedAt.toMillis() - 1),
+  });
+  await assert.rejects(call(coach, "record-honor", confirm), {code:"failed-precondition"});
+  await db.doc(`laneHistory/${athleteId}__${key}`).update({ closedAt });
+
   const results = await Promise.all([call(coach,"record-honor",confirm), call(coach,"record-honor",confirm)]);
   assert.equal(results.filter(result => result.idempotent).length, 1);
   assert.equal((await refs.doc("latest").get()).data().verifiedAt.toMillis(), closedAt.toMillis());
