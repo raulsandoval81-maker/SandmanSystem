@@ -7,6 +7,8 @@ on:
       - 'scripts/staging/command-center-862-readonly.py'
       - 'scripts/staging/test_command_center_862_readonly.py'
       - 'scripts/staging/command-center-862-release.py'
+      - 'scripts/staging/command-center-run487-resume.py'
+      - 'scripts/staging/test_command_center_862_run487_resume.py'
       - 'scripts/staging/test_command_center_862_release.py'
       - '.github/workflows/staging-exact-sha-release.yml'
       - '.github/workflows/command-center-862-staging-validation.yml'
@@ -49,6 +51,23 @@ jobs:
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm run build --prefix functions
           node --test functions/tests/commandCenterPolicy.test.cjs tests/functions/command-center-v1.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 23b910d9c1a2d7ddf6c829be505725a4d16862b6
+          path: cc-reviewed-application
+          persist-credentials: false
+      - name: Verify exact precompiled deployment package without cloud credentials
+        env:
+          COMMAND_CENTER_APPLICATION_ROOT: ${{ github.workspace }}/cc-reviewed-application
+          STRIPE_SECRET_KEY: ''
+          RESEND_API_KEY: ''
+          GOOGLE_APPLICATION_CREDENTIALS: ''
+        run: |
+          set -euo pipefail
+          npm ci --prefix cc-reviewed-application/functions --ignore-scripts --no-audit --no-fund
+          python3 scripts/staging/command-center-862-release.py package --out "$RUNNER_TEMP/command-center-package"
+          test -f "$RUNNER_TEMP/command-center-package/index.cjs"
+          test ! -e "$RUNNER_TEMP/command-center-package/tsconfig.json"
       - name: Deny ALL client direct reads and writes on Command Center collections
         env:
           STRIPE_SECRET_KEY: ''
