@@ -1,4 +1,5 @@
 """Update only the existing Sprint 3 staging callable from the verified receipt."""
+from datetime import datetime
 import hashlib
 import importlib
 import io
@@ -93,6 +94,14 @@ def journal(**fields):
         os.fsync(log.fileno())
 
 
+def publication_times_match(operation_time, live_time, baseline_time):
+    try:
+        parse = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parse(baseline_time) < parse(operation_time) <= parse(live_time)
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
 def verify_operation(token, operation, fn, archive):
     require(re.fullmatch(re.escape(PARENT) + r"/operations/[A-Za-z0-9_-]+", operation),
             "Unexpected operation reference")
@@ -105,8 +114,8 @@ def verify_operation(token, operation, fn, archive):
     checks = {
         "operation.name": (result.get("name"), NAME),
         "live.name": (live.get("name"), NAME),
-        "operation.updateTime": (result.get("updateTime"), live.get("updateTime")),
-        "live.updateTime.changed": (live.get("updateTime", "") > fn["updateTime"], True),
+        "updateTime.order": (publication_times_match(
+            result.get("updateTime"), live.get("updateTime"), fn["updateTime"]), True),
         "live.revision.changed": (bool(svc.get("revision")) and svc["revision"] != fn["revision"], True),
         "live.environment": (live.get("environment"), "GEN_2"),
         "live.state": (live.get("state"), "ACTIVE"),
@@ -121,6 +130,7 @@ def verify_operation(token, operation, fn, archive):
     mismatches = {field: {"actual": actual, "expected": expected}
                   for field, (actual, expected) in checks.items() if actual != expected}
     journal(stage="operation-reconciliation", operation=operation,
+            operationUpdateTime=result.get("updateTime"), liveUpdateTime=live.get("updateTime"),
             fields={field: {"actual": actual, "expected": expected}
                     for field, (actual, expected) in checks.items()})
     require(not mismatches, "Callable reconciliation mismatch: " + json.dumps(mismatches, sort_keys=True))
