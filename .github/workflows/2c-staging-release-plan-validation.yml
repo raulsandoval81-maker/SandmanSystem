@@ -3,6 +3,8 @@ name: 2C staging release plan validation (offline only)
 on:
   pull_request:
     paths:
+      - 'scripts/staging/p0-authenticated-acceptance.mjs'
+      - '.github/workflows/p0-staging-acceptance.yml'
       - 'scripts/staging/sprint3-group-skill-release.py'
       - 'scripts/staging/test_sprint3_source_provenance.py'
       - 'scripts/staging/emmett-2c-readonly-preflight-plan.json'
@@ -62,6 +64,8 @@ jobs:
         run: python3 -m py_compile scripts/staging/emmett-2c-receipt-readonly-preflight.py scripts/staging/emmett-2c-runtime-rollback-readonly.py
       - name: Test Sprint 3 source provenance recovery
         run: python3 scripts/staging/test_sprint3_source_provenance.py
+      - name: Parse the staging browser acceptance runner
+        run: node --check scripts/staging/p0-authenticated-acceptance.mjs
       - name: Assert secrets are unavailable
         run: |
           test -z "${STRIPE_SECRET_KEY}"

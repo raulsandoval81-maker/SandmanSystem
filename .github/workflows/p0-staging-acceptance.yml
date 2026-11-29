@@ -3,6 +3,10 @@ name: P0 authenticated staging acceptance
 on:
   workflow_dispatch:
     inputs:
+      sprint3_coach_practice:
+        description: Approved finalized synthetic practice ID for one Coach confirmation (staging- prefix)
+        type: string
+        required: false
       athlete_diagnostic_only:
         description: Run only the synthetic Athlete diagnostic
         type: boolean
@@ -67,6 +71,7 @@ jobs:
           P0_OWNERSHIP_CLASSIFICATION: ${{ inputs.ownership_classification_only }}
           P0_DEPENDENCY_DIAGNOSTIC: ${{ inputs.dependency_diagnostic_only }}
           P0_NAVIGATION_DIAGNOSTIC: ${{ inputs.navigation_diagnostic_only }}
+          P0_SPRINT3_COACH_PRACTICE: ${{ inputs.sprint3_coach_practice }}
           P0_SPRINT1_CHECKS: ${{ inputs.sprint1_acceptance }}
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
