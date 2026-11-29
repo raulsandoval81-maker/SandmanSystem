@@ -1,0 +1,71 @@
+{
+  "deploymentAuthorized": false,
+  "failedPreflightRun": 46219263388,
+  "fields": {
+    "buildConfig.entryPoint": {
+      "actual": "getCommandCenterSnapshot",
+      "expected": "getCommandCenterSnapshot",
+      "matches": true
+    },
+    "buildConfig.runtime": {
+      "actual": "nodejs22",
+      "expected": "nodejs22",
+      "matches": true
+    },
+    "buildConfig.serviceAccount": {
+      "actual": "projects/sandman-combat-staging/serviceAccounts/sandman-practice-build@sandman-combat-staging.iam.gserviceaccount.com",
+      "expected": "projects/sandman-combat-staging/serviceAccounts/sandman-practice-build@sandman-combat-staging.iam.gserviceaccount.com",
+      "matches": true
+    },
+    "environment": {
+      "actual": "GEN_2",
+      "expected": "GEN_2",
+      "matches": true
+    },
+    "hasEventTrigger": {
+      "actual": false,
+      "expected": false,
+      "matches": true
+    },
+    "labels.sandman-command-center": {
+      "actual": "v1",
+      "expected": "v1",
+      "matches": true
+    },
+    "labels.sandman-source-sha": {
+      "actual": "23b910d9c1a2d7ddf6c829be505725a4d16862b6",
+      "expected": "23b910d9c1a2d7ddf6c829be505725a4d16862b6",
+      "matches": true
+    },
+    "name": {
+      "actual": "projects/sandman-combat-staging/locations/us-central1/functions/getCommandCenterSnapshot",
+      "expected": "projects/sandman-combat-staging/locations/us-central1/functions/getCommandCenterSnapshot",
+      "matches": true
+    },
+    "serviceConfig.serviceAccountEmail": {
+      "actual": null,
+      "expected": "sandman-billing-runtime@sandman-combat-staging.iam.gserviceaccount.com",
+      "matches": false
+    },
+    "state": {
+      "actual": "FAILED",
+      "expected": "FAILED",
+      "matches": true
+    },
+    "updateTime": {
+      "actual": "2026-11-29T02:45:42.110513744Z",
+      "expected": "2026-11-29T02:45:42.110513744Z",
+      "matches": true
+    }
+  },
+  "incidentRun": 46216995570,
+  "mismatchedFields": [
+    "serviceConfig.serviceAccountEmail"
+  ],
+  "productionAuthorized": false,
+  "project": "sandman-combat-staging",
+  "runId": "46221256831",
+  "sourceSha": "23b910d9c1a2d7ddf6c829be505725a4d16862b6",
+  "status": "STOP_NO_RETRY",
+  "target": "projects/sandman-combat-staging/locations/us-central1/functions/getCommandCenterSnapshot"
+}

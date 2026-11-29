@@ -86,8 +86,12 @@ class ResumeTests(TestCase):
                 r.recover(source)
         mutations = [(url, method, body) for url, method, body in operations if "generateUploadUrl" not in url]
         self.assertEqual([x[1] for x in mutations], ["PATCH", "POST", "POST"])
-        self.assertEqual(mutations[0][0], r.API + r.FAILED + "?updateMask=buildConfig.source")
-        self.assertEqual(set(mutations[0][2]), {"name", "buildConfig"})
+        service = r.function_body(r.cc.FUNCTIONS[0], {})["serviceConfig"]
+        self.assertEqual(mutations[0][0], r.API + r.FAILED + "?updateMask=" +
+                         ",".join(["buildConfig.source", *["serviceConfig." + key for key in service]]))
+        self.assertEqual(set(mutations[0][2]), {"name", "buildConfig", "serviceConfig"})
+        self.assertEqual(mutations[0][2]["serviceConfig"], service)
+        self.assertEqual(mutations[0][2]["serviceConfig"]["serviceAccountEmail"], r.cc.RUNTIME)
         self.assertEqual(saved[-1]["status"], r.PASS)
         self.assertEqual(saved[-1]["repaired"], [r.cc.FUNCTIONS[0]])
         self.assertEqual(saved[-1]["created"], list(r.cc.FUNCTIONS[1:]))
@@ -155,3 +159,39 @@ class ResumeTests(TestCase):
             self.assertEqual(evidence["fields"]["buildConfig.serviceAccount"]["actual"], resource["buildConfig"]["serviceAccount"])
             self.assertFalse(evidence["deploymentAuthorized"])
             self.assertNotIn("never-capture-this", raw)
+
+
+    def test_actual_run496_receipt_is_digest_pinned_and_matches_only_failed_resource(self):
+        resource = r.function_body(r.cc.FUNCTIONS[0], {"bucket": "mock", "object": "mock"})
+        resource.update(state="FAILED", updateTime=r.FAILED_FINGERPRINT["updateTime"])
+        resource.pop("serviceConfig")
+        self.assertEqual(r.failed_config_comparison(resource), r.pinned_failed_config())
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(r, "CONFIG_EVIDENCE", Path(d) / "diagnostic.json"):
+                with patch.object(r.cc, "request", return_value=resource):
+                    self.assertEqual(r.failed_resource("mock"), resource)
+                for service in ({"serviceAccountEmail": "unapproved@invalid"},
+                                {"serviceAccountEmail": r.cc.RUNTIME},
+                                {"revision": "already-provisioned"},
+                                {"maxInstanceCount": 999}):
+                    changed = {**resource, "serviceConfig": service}
+                    with self.subTest(service=service), patch.object(r.cc, "request", return_value=changed):
+                        with self.assertRaises(RuntimeError):
+                            r.failed_resource("mock")
+                changed = {**resource, "state": "ACTIVE"}
+                with patch.object(r.cc, "request", return_value=changed), self.assertRaises(RuntimeError):
+                    r.failed_resource("mock")
+
+    def test_active_target_requires_original_runtime_and_all_service_settings(self):
+        target = r.FAILED
+        resource = r.function_body(r.cc.FUNCTIONS[0], {})
+        resource.update(state="ACTIVE", updateTime="new")
+        resource["serviceConfig"]["revision"] = "new"
+        with patch.object(r.cc, "request", return_value=resource):
+            self.assertEqual(r.active_target("mock", target)["state"], "ACTIVE")
+        for field in ("serviceAccountEmail", "availableMemory", "maxInstanceCount", "ingressSettings"):
+            with self.subTest(field=field):
+                changed = {**resource, "serviceConfig": {**resource["serviceConfig"]}}
+                changed["serviceConfig"].pop(field)
+                with patch.object(r.cc, "request", return_value=changed), self.assertRaises(RuntimeError):
+                    r.active_target("mock", target)

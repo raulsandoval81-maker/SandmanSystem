@@ -63,6 +63,9 @@ def verify_state(t, base, expected, overlay=True):
 
 
 CONFIG_EVIDENCE = Path("command-center-run495-config-evidence.json")
+CONFIG_RECEIPT = HERE / "fixtures/command-center-run496-config-evidence.json"
+CONFIG_RECEIPT_SHA = "9b6d3ca19283696eab30f43092559dcc9d81ad71f0bab9dc6b5e09e9693adc59"
+RUNTIME_FIELD = "serviceConfig.serviceAccountEmail"
 
 
 def failed_config_comparison(f):
@@ -109,12 +112,34 @@ def failed_config_comparison(f):
             for key, value in expected.items()}
 
 
+def pinned_failed_config():
+    receipt = incident.read_pinned(CONFIG_RECEIPT, CONFIG_RECEIPT_SHA)
+    cc.require(receipt.get("status") == "STOP_NO_RETRY" and receipt.get("runId") == "46221256831" and
+               receipt.get("project") == cc.PROJECT and receipt.get("target") == FAILED and
+               receipt.get("sourceSha") == cc.SOURCE_SHA and receipt.get("incidentRun") == 46216995570 and
+               receipt.get("deploymentAuthorized") is False and receipt.get("productionAuthorized") is False and
+               receipt.get("mismatchedFields") == [RUNTIME_FIELD] and
+               receipt["fields"][RUNTIME_FIELD] == {"actual": None, "expected": cc.RUNTIME, "matches": False},
+               "Unexpected run 496 configuration receipt")
+    return receipt["fields"]
+
+
 def failed_resource(t):
     f = cc.request(t, API + FAILED)
     fields = failed_config_comparison(f)
     mismatches = [key for key, row in fields.items() if not row["matches"]]
+    service = f.get("serviceConfig") or {}
+    expected_service = function_body(cc.FUNCTIONS[0], {})["serviceConfig"]
+    # The pinned FAILED resource has no runtime identity. Never accept another identity,
+    # an existing revision, or a conflicting populated approved service setting.
+    extra_drift = [key for key, value in expected_service.items()
+                   if key != "serviceAccountEmail" and service.get(key) is not None and service[key] != value]
+    exact_failed = (fields == pinned_failed_config() and mismatches == [RUNTIME_FIELD] and
+                    not service.get("revision") and not extra_drift)
     evidence = {
-        "status": "STOP_NO_RETRY" if mismatches else "MATCHES_EXISTING_FAILED_TARGET_GUARD",
+        "status": "MATCHES_PINNED_RUN496_FAILED_TARGET" if exact_failed else "STOP_NO_RETRY",
+        "pinnedConfigReceiptSha256": CONFIG_RECEIPT_SHA,
+        "conflictingServiceFields": extra_drift,
         "project": cc.PROJECT,
         "incidentRun": 46216995570,
         "failedPreflightRun": 46219263388,
@@ -127,9 +152,9 @@ def failed_resource(t):
         "productionAuthorized": False,
     }
     CONFIG_EVIDENCE.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
-    if mismatches:
-        print(json.dumps({"status": "STOP_NO_RETRY", "mismatchedFields": mismatches}, sort_keys=True))
-    cc.require(not mismatches, "Failed Function config differs from original approved target: " + ", ".join(mismatches))
+    if not exact_failed:
+        print(json.dumps({"status": "STOP_NO_RETRY", "mismatchedFields": mismatches, "conflictingServiceFields": extra_drift}, sort_keys=True))
+    cc.require(exact_failed, "Failed Function config differs from pinned run 496 target: " + ", ".join(mismatches + extra_drift))
     return f
 
 
@@ -189,7 +214,13 @@ def active_target(t, target):
                f.get("serviceConfig", {}).get("revision") and
                f.get("buildConfig", {}).get("entryPoint") == target.rsplit("/", 1)[-1] and
                f.get("serviceConfig", {}).get("serviceAccountEmail") == cc.RUNTIME and
-               f.get("labels", {}).get("sandman-source-sha") == cc.SOURCE_SHA,
+               f.get("environment") == "GEN_2" and not f.get("eventTrigger") and
+               f.get("buildConfig", {}).get("runtime") == "nodejs22" and
+               f.get("buildConfig", {}).get("serviceAccount") == "projects/" + cc.PROJECT + "/serviceAccounts/" + cc.BUILDER and
+               f.get("labels", {}).get("sandman-command-center") == "v1" and
+               f.get("labels", {}).get("sandman-source-sha") == cc.SOURCE_SHA and
+               all(f.get("serviceConfig", {}).get(key) == value for key, value in
+                   function_body(target.rsplit("/", 1)[-1], {})["serviceConfig"].items()),
                "Recovered target not ACTIVE or config differs")
     return {"state": f.get("state"), "updateTime": f.get("updateTime"),
             "revision": f.get("serviceConfig", {}).get("revision")}
@@ -239,12 +270,17 @@ def recover(source):
         storage = cc.upload_gen2_source(upload, payload)
         verify_state(t, base, expected, overlay=False)
         if target == FAILED:
-            # Update only buildConfig.source on the already-failed reviewed Function.
+            # Repair the exact failed target's source and reassert ONLY the original
+            # approved service settings, including the absent runtime identity.
             failed_resource(t)
-            status["lastOperation"] = "repair-source-only-" + name
+            settings = function_body(name, storage)["serviceConfig"]
+            mask = ",".join(["buildConfig.source", *["serviceConfig." + key for key in settings]])
+            status["lastOperation"] = "repair-source-and-approved-service-" + name
+            status["repairUpdateMask"] = mask
             cc.save(status)
-            op = cc.request(t, API + target + "?updateMask=buildConfig.source", "PATCH",
-                            {"name": target, "buildConfig": {"source": {"storageSource": storage}}})
+            op = cc.request(t, API + target + "?updateMask=" + mask, "PATCH",
+                            {"name": target, "buildConfig": {"source": {"storageSource": storage}},
+                             "serviceConfig": settings})
         else:
             status["lastOperation"] = "create-only-" + name
             cc.save(status)
