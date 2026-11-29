@@ -51,6 +51,13 @@ def guard(action, mutate=False):
 def load_readonly():
     path=ROOT/"scripts/staging/command-center-862-readonly.py"; spec=importlib.util.spec_from_file_location("cc_readonly_release",path)
     module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
+def compiled_manifest(package_json):
+    """Cloud receives compiled JS, not TypeScript source; disable buildpack rebuild."""
+    package_json = dict(package_json)
+    package_json["main"] = "index.cjs"
+    package_json["scripts"] = {"gcp-build": ""}
+    return package_json
+
 def package(out):
     source_root=Path(os.environ.get("COMMAND_CENTER_APPLICATION_ROOT",str(ROOT))).resolve()
     require((source_root/"functions/src/admin/commandCenter.ts").is_file(),"Reviewed application source missing")
@@ -62,7 +69,7 @@ def package(out):
     for rel in ("lib/admin/commandCenter.js","lib/admin/commandCenterPolicy.js","lib/services/staffAuthorization.js"):
         shutil.copy2(source_root/"functions"/rel,out/rel)
     package_json=json.loads((source_root/"functions/package.json").read_text())
-    package_json["main"]="index.cjs"
+    package_json=compiled_manifest(package_json)
     (out/"package.json").write_text(json.dumps(package_json,sort_keys=True)+"\n")
     shutil.copy2(source_root/"functions/package-lock.json",out/"package-lock.json")
     (out/"index.cjs").write_text(
@@ -70,7 +77,8 @@ def package(out):
         "if (getApps().length === 0) initializeApp();\n"
         "Object.assign(exports, require('./lib/admin/commandCenter.js'));\n"
     )
-    subprocess.run(["npm","ci","--prefix",str(out),"--ignore-scripts","--no-audit","--no-fund"],check=True)
+    subprocess.run(["npm","ci","--prefix",str(out),"--omit=dev","--ignore-scripts","--no-audit","--no-fund"],check=True)
+    subprocess.run(["npm","run","gcp-build","--prefix",str(out)],check=True)
     validation=json.loads(subprocess.check_output([
         "node","-e",
         "const p=process.argv[1]; const m=require(p+'/index.cjs'); "
@@ -96,7 +104,8 @@ def preflight_create():
         require("iam.serviceAccounts.actAs" in permission_probe(t,"https://iam.googleapis.com/v1/projects/-/serviceAccounts/"+account+":testIamPermissions",{"iam.serviceAccounts.actAs"}),"Scoped actAs missing: "+account)
     return current
 def preflight_publish():
-    guard("command-center-862-release-preflight"); t=token()
+    guard("command-center-862-release-preflight"); return publisher_permissions(token())
+def publisher_permissions(t):
     needed={"run.services.update","run.services.setIamPolicy","firebaserules.rulesets.create","firebaserules.releases.update","firebasehosting.sites.get","firebasehosting.sites.update"}
     have=permission_probe(t,"https://cloudresourcemanager.googleapis.com/v1/projects/"+PROJECT+":testIamPermissions",needed)
     require(needed<=have,"Publisher permissions missing: "+", ".join(sorted(needed-have)))
@@ -200,12 +209,16 @@ def verify_release_baseline():
     verify_overlay_baseline(t,approved)
     print(json.dumps({"status":"PASS_EXACT_55_FUNCTION_RULES_HOSTING_BASELINE","deploymentPerformed":False}))
 def publish_rules_hosting():
-    guard("command-center-862-staging-deploy",True); t=token(); approved=approved_evidence()
+    guard("command-center-862-staging-deploy",True)
+    publish_verified_receipt("PASS_THREE_CREATE_ONLY_FUNCTIONS")
+
+def publish_verified_receipt(expected_status):
+    t=token(); approved=approved_evidence()
     function_receipt=json.loads(EVIDENCE.read_text())
-    require(function_receipt.get("status")=="PASS_THREE_CREATE_ONLY_FUNCTIONS" and function_receipt.get("before")==approved["staging"]["functionInventory"] and len(function_receipt.get("after",{}))==FINAL_COUNT,"Same-job Function receipt missing")
-    status={"status":"STOP_NO_RETRY","project":PROJECT,"sourceSha":SOURCE_SHA,"createdFunctions":function_receipt["created"],"lastOperation":"verify-58-function-and-live-baselines"}; save(status)
+    require(function_receipt.get("status")==expected_status and function_receipt.get("before")==approved["staging"]["functionInventory"] and len(function_receipt.get("after",{}))==FINAL_COUNT,"Same-job Function receipt missing")
+    status={"status":"STOP_NO_RETRY","project":PROJECT,"sourceSha":SOURCE_SHA,"createdFunctions":function_receipt["created"],"repairedFunctions":function_receipt.get("repaired",[]),"lastOperation":"verify-58-function-and-live-baselines"}; save(status)
     funcs=inventory(t); require(len(funcs)==FINAL_COUNT and set(funcs)-set(function_receipt["before"])==set(target_names()),"Exactly 58 Functions required before publish")
-    require(funcs==function_receipt["after"],"Function inventory changed after create-only gate")
+    require(funcs==function_receipt["after"] and all(funcs[n]["state"]=="ACTIVE" and funcs[n]["revision"] for n in target_names()),"Function inventory changed or targets not ACTIVE")
     candidate,old_version,old,old_manifest=verify_overlay_baseline(t,approved)
     for name in FUNCTIONS:
         status["lastOperation"]="enable-reviewed-transport-"+name; save(status)

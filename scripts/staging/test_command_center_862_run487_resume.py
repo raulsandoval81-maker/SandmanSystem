@@ -1,0 +1,94 @@
+"""Offline recovery tests: only the pinned failed target may be repaired."""
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+from unittest import TestCase
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location("cc_resume", Path(__file__).with_name("command-center-run487-resume.py"))
+r = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(r)
+
+
+class ResumeTests(TestCase):
+    def baseline(self):
+        return {"staging": {"functionInventory": {
+            f"{r.PARENT}/functions/original{i}": {"state": "ACTIVE", "revision": "old", "updateTime": "old"}
+            for i in range(55)}}}
+
+    def fixture(self):
+        base = self.baseline()
+        before = {**base["staging"]["functionInventory"], r.FAILED: r.FAILED_FINGERPRINT}
+        rec = {"status": "READ_ONLY_EVIDENCE_CAPTURED_RECOVERY_NOT_AUTHORIZED",
+               "project": r.cc.PROJECT, "failedRun": 46216995570,
+               "deploymentAuthorized": False, "productionAuthorized": False,
+               "live": {"original55Preserved": True, "rulesPreserved": True, "hostingPreserved": True,
+                        "unexpectedFunctions": [], "functionCount": 56, "functionInventory": before},
+               "operation": {"done": True, "errorCode": 3, "errorMessage": "TS5057", "target": r.FAILED}}
+        return base, before, rec
+
+    def test_pinned_partial_state_is_required(self):
+        base, before, rec = self.fixture()
+        with patch.object(r.cc, "approved_evidence", return_value=base), \
+             patch.object(r.incident, "read_pinned", return_value=rec), \
+             patch.dict(os.environ, {"COMMAND_CENTER_RECOVERY_JSON": "synthetic"}):
+            self.assertEqual(r.approved(), (base, before))
+            rec["live"]["functionInventory"] = dict(base["staging"]["functionInventory"])
+            with self.assertRaises(RuntimeError):
+                r.approved()
+
+    def test_live_drift_stops_before_mutation(self):
+        base, before, _ = self.fixture()
+        changed = dict(before)
+        changed.pop(r.FAILED)
+        with patch.object(r.cc, "inventory", return_value=changed), \
+             patch.object(r.cc, "verify_overlay_baseline") as overlay:
+            with self.assertRaises(RuntimeError):
+                r.verify_state("mock", base, before)
+            overlay.assert_not_called()
+
+    def test_exact_separate_recovery_approval_required(self):
+        env = {"GITHUB_REPOSITORY": r.cc.REPO, "GITHUB_REF": "refs/heads/main",
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW_REF": r.cc.WORKFLOW,
+               "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": r.cc.PROJECT,
+               "COMMAND_CENTER_ACTION": r.ACTION, "COMMAND_CENTER_RECOVERY_APPROVAL": r.APPROVAL,
+               "COMMAND_CENTER_TRANSPORT_APPROVAL": r.cc.TRANSPORT_APPROVAL}
+        with patch.dict(os.environ, env, clear=True):
+            r.guard(True)
+            os.environ["COMMAND_CENTER_RECOVERY_APPROVAL"] = r.cc.APPROVAL
+            with self.assertRaises(RuntimeError):
+                r.guard(True)
+
+    def test_recover_repairs_only_failed_target_and_creates_two(self):
+        base, before, _ = self.fixture()
+        operations = []
+        def request(t, url, method="GET", body=None):
+            operations.append((url, method, body))
+            return {"name": r.PARENT + "/operations/synthetic"}
+        def active(t, target):
+            return {"state": "ACTIVE", "revision": "new", "updateTime": "new"}
+        saved = []
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d)
+            for name in ("package.json", "package-lock.json", "index.cjs", "lib/admin/commandCenter.js",
+                         "lib/admin/commandCenterPolicy.js", "lib/services/staffAuthorization.js"):
+                p = source / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(json.dumps({"scripts": {"gcp-build": ""}, "main": "index.cjs"}) if name == "package.json" else "synthetic")
+            with patch.object(r, "guard"), patch.object(r, "approved", return_value=(base, before)), \
+                 patch.object(r.cc, "token", return_value="mock"), patch.object(r, "verify_state"), \
+                 patch.object(r, "failed_resource"), patch.object(r, "check_create_permissions"), \
+                 patch.object(r.cc, "request", side_effect=request), patch.object(r.cc, "upload_gen2_source", return_value={"bucket": "mock", "object": "mock"}), \
+                 patch.object(r, "wait"), patch.object(r, "active_target", side_effect=active), \
+                 patch.object(r.cc, "save", side_effect=lambda x: saved.append(json.loads(json.dumps(x)))):
+                r.recover(source)
+        mutations = [(url, method, body) for url, method, body in operations if "generateUploadUrl" not in url]
+        self.assertEqual([x[1] for x in mutations], ["PATCH", "POST", "POST"])
+        self.assertEqual(mutations[0][0], r.API + r.FAILED + "?updateMask=buildConfig.source")
+        self.assertEqual(set(mutations[0][2]), {"name", "buildConfig"})
+        self.assertEqual(saved[-1]["status"], r.PASS)
+        self.assertEqual(saved[-1]["repaired"], [r.cc.FUNCTIONS[0]])
+        self.assertEqual(saved[-1]["created"], list(r.cc.FUNCTIONS[1:]))
+        self.assertEqual(len(saved[-1]["after"]), 58)

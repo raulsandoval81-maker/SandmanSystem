@@ -21,7 +21,7 @@ class ReleaseTests(TestCase):
         self.assertIn('"functionId":name',source); self.assertNotIn("functions\", \"deploy",source); self.assertIn("len(after)==FINAL_COUNT",source)
         self.assertIn("all(after.get(k)==v for k,v in before.items())",source)
     def test_publish_is_exact_server_only_overlay(self):
-        source=inspect.getsource(cc.publish_rules_hosting)
+        source=inspect.getsource(cc.publish_verified_receipt)
         self.assertIn("len(funcs)==FINAL_COUNT",source); self.assertIn("for path in HOSTING",source)
         self.assertIn('funcs==function_receipt["after"]',source)
         baseline=inspect.getsource(cc.verify_overlay_baseline)
@@ -38,7 +38,7 @@ class ReleaseTests(TestCase):
         self.assertIn('shutil.rmtree(out/"node_modules")',source)
         self.assertIn("initializeApp",source); self.assertIn('validation.get("adminApps")==1',source)
     def test_publish_permissions_use_documented_hosting_identifiers(self):
-        source=inspect.getsource(cc.preflight_publish)
+        source=inspect.getsource(cc.publisher_permissions)
         self.assertIn('"firebasehosting.sites.get"',source)
         self.assertIn('"firebasehosting.sites.update"',source)
         self.assertNotIn("firebasehosting.versions",source)
@@ -93,8 +93,18 @@ class ReleaseTests(TestCase):
         self.assertEqual(cc.PREFLIGHT_SHA256,"1317d7e89a95402ec9d48fa843ee84b75bfeaf653f60696aa0dab6b9868de839")
         self.assertIn('before==approved["staging"]["functionInventory"]',inspect.getsource(cc.create_functions))
         self.assertIn("verify_overlay_baseline(t,approved)",inspect.getsource(cc.verify_release_baseline))
+    def test_precompiled_cloud_package_does_not_rebuild_typescript(self):
+        original={"main":"lib/index.js","scripts":{"build":"tsc -p .","test":"npm run build"},"dependencies":{"firebase-admin":"12.5.0"}}
+        result=cc.compiled_manifest(original)
+        self.assertEqual(result["main"],"index.cjs")
+        self.assertEqual(result["scripts"],{"gcp-build":""})
+        self.assertEqual(result["dependencies"],original["dependencies"])
+        self.assertEqual(original["scripts"]["build"],"tsc -p .")
+        source=inspect.getsource(cc.package)
+        self.assertIn('"--omit=dev"',source)
+        self.assertIn('"gcp-build"',source)
     def test_hosting_preserves_manifest_and_checks_activation(self):
-        source=inspect.getsource(cc.publish_rules_hosting)
+        source=inspect.getsource(cc.publish_verified_receipt)
         self.assertIn("range(0,len(entries),900)",source)
         self.assertIn("manifest(t,version)==proposed",source)
         self.assertIn("Post-release Rules or Hosting verification failed",source)
