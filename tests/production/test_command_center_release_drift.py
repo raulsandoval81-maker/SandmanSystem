@@ -69,3 +69,14 @@ class EventFilterProofTests(unittest.TestCase):
             rows.pop()
             with self.assertRaisesRegex(RuntimeError, "Function inventory drift"):
                 gate.verify_live("offline", receipt, {}, inventory_only=True)
+
+    def test_activated_enrollment_requires_updated_event_and_full_digest(self):
+        name = self.row["name"].rsplit("/", 1)[0] + "/recordEnrollmentAthleteActivated"
+        self.row["name"] = name
+        self.row["eventTrigger"]["eventType"] = "google.cloud.firestore.document.v1.updated"
+        baseline = copy.deepcopy(self.row)
+        baseline["eventTrigger"]["eventFilters"].reverse()
+        expected = gate.preflight.fingerprint(baseline)
+        self.assertTrue(gate.proves_event_filter_reordering(self.row, expected))
+        self.row["eventTrigger"]["eventType"] = "google.cloud.firestore.document.v1.created"
+        self.assertFalse(gate.proves_event_filter_reordering(self.row, expected))
