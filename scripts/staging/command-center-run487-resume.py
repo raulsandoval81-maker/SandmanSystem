@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import urllib.parse
 
@@ -61,19 +62,71 @@ def verify_state(t, base, expected, overlay=True):
         cc.verify_overlay_baseline(t, base)
 
 
-def failed_resource(t):
-    f = cc.request(t, API + FAILED)
+CONFIG_EVIDENCE = Path("command-center-run495-config-evidence.json")
+
+
+def failed_config_comparison(f):
+    """Compare every existing guard condition; only record selected non-secret metadata."""
     build = f.get("buildConfig", {})
     service = f.get("serviceConfig", {})
-    cc.require(f.get("name") == FAILED and f.get("state") == "FAILED" and
-               f.get("updateTime") == FAILED_FINGERPRINT["updateTime"] and
-               f.get("environment") == "GEN_2" and not f.get("eventTrigger") and
-               build.get("entryPoint") == cc.FUNCTIONS[0] and build.get("runtime") == "nodejs22" and
-               build.get("serviceAccount") == "projects/" + cc.PROJECT + "/serviceAccounts/" + cc.BUILDER and
-               service.get("serviceAccountEmail") == cc.RUNTIME and
-               f.get("labels", {}).get("sandman-source-sha") == cc.SOURCE_SHA and
-               f.get("labels", {}).get("sandman-command-center") == "v1",
-               "Failed Function config differs from original approved target")
+    labels = f.get("labels", {})
+    expected = {
+        "name": FAILED,
+        "state": "FAILED",
+        "updateTime": FAILED_FINGERPRINT["updateTime"],
+        "environment": "GEN_2",
+        "hasEventTrigger": False,
+        "buildConfig.entryPoint": cc.FUNCTIONS[0],
+        "buildConfig.runtime": "nodejs22",
+        "buildConfig.serviceAccount": "projects/" + cc.PROJECT + "/serviceAccounts/" + cc.BUILDER,
+        "serviceConfig.serviceAccountEmail": cc.RUNTIME,
+        "labels.sandman-source-sha": cc.SOURCE_SHA,
+        "labels.sandman-command-center": "v1",
+    }
+    actual = {
+        "name": f.get("name"),
+        "state": f.get("state"),
+        "updateTime": f.get("updateTime"),
+        "environment": f.get("environment"),
+        "hasEventTrigger": bool(f.get("eventTrigger")),
+        "buildConfig.entryPoint": build.get("entryPoint"),
+        "buildConfig.runtime": build.get("runtime"),
+        "buildConfig.serviceAccount": build.get("serviceAccount"),
+        "serviceConfig.serviceAccountEmail": service.get("serviceAccountEmail"),
+        "labels.sandman-source-sha": labels.get("sandman-source-sha"),
+        "labels.sandman-command-center": labels.get("sandman-command-center"),
+    }
+    def safe(value):
+        if value is None or isinstance(value, bool):
+            return value
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.@:/-]{1,256}", value):
+            return value
+        return "[unexpected value redacted]"
+    return {key: {"expected": value, "actual": safe(actual[key]), "matches": actual[key] == value}
+            for key, value in expected.items()}
+
+
+def failed_resource(t):
+    f = cc.request(t, API + FAILED)
+    fields = failed_config_comparison(f)
+    mismatches = [key for key, row in fields.items() if not row["matches"]]
+    evidence = {
+        "status": "STOP_NO_RETRY" if mismatches else "MATCHES_EXISTING_FAILED_TARGET_GUARD",
+        "project": cc.PROJECT,
+        "incidentRun": 46216995570,
+        "failedPreflightRun": 46219263388,
+        "target": FAILED,
+        "runId": os.environ.get("GITHUB_RUN_ID"),
+        "sourceSha": cc.SOURCE_SHA,
+        "fields": fields,
+        "mismatchedFields": mismatches,
+        "deploymentAuthorized": False,
+        "productionAuthorized": False,
+    }
+    CONFIG_EVIDENCE.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+    if mismatches:
+        print(json.dumps({"status": "STOP_NO_RETRY", "mismatchedFields": mismatches}, sort_keys=True))
+    cc.require(not mismatches, "Failed Function config differs from original approved target: " + ", ".join(mismatches))
     return f
 
 
