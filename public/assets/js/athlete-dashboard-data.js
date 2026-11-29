@@ -1,3 +1,4 @@
+import { renderChallengeBlock } from "./challenge-block-client.js";
 import {
   auth,
   db,
@@ -147,5 +148,6 @@ export function renderAthleteDashboard(container, dashboard, athleteId) {
       <p>${combat.xp.toLocaleString()}${combat.cap ? ` / ${combat.cap.toLocaleString()}` : ""} XP</p>
       <p class="athlete-status-card__state">Current rank progress</p>
     </a>${laneCard("strength", dashboard.strength, athleteId)}${laneCard("honor", dashboard.honor, athleteId)}`;
+  renderChallengeBlock(container, athleteId);
   container.hidden = false;
 }

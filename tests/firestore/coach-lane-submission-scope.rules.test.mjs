@@ -73,6 +73,9 @@ for (const [name, path] of [["root", "firestore.rules"], ["staging", "scripts/st
       const protectedSession = doc(db(uid), "laneSubmissions/owned/spartanSessions/1");
       await assertFails(getDoc(protectedSession));
       await assertFails(setDoc(protectedSession, { status: "approved" }));
+      const challengeCompletion = doc(db(uid), "laneSubmissions/owned/challengeHonorCompletions/latest");
+      await assertFails(getDoc(challengeCompletion));
+      await assertFails(setDoc(challengeCompletion, { verifiedAt: serverTimestamp() }));
     }
     assert.equal((await assertSucceeds(getDocs(collection(db("admin"), "laneSubmissions")))).size, 4);
   });
