@@ -10,6 +10,7 @@ on:
         options:
           - seed-roster
           - seed-p0-acceptance
+          - accept-sprint3-coach
           - backfill-tier-display
       confirm_project:
         description: "Type sandman-combat-staging"
@@ -50,6 +51,7 @@ jobs:
           test "${GITHUB_REF}" = "refs/heads/main"
           test "${CONFIRM_PROJECT}" = "sandman-combat-staging"
           case "${OPERATION}" in
+            accept-sprint3-coach) test "${CONFIRM_SEED}" = "SEED-AND-ACCEPT-SPRINT3-SYNTHETIC-PRACTICE"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             seed-p0-acceptance) test "${CONFIRM_SEED}" = "SEED-P0-SYNTHETIC-FIXTURES"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             seed-roster) test "${CONFIRM_SEED}" = "SEED-24-SYNTHETIC-WRESTLERS" ;;
             backfill-tier-display) test "${CONFIRM_SEED}" = "BACKFILL-21-SYNTHETIC-TIERS" ;;
@@ -80,7 +82,7 @@ jobs:
         run: npm ci --prefix functions
 
       - name: Run focused seed and staging-boundary tests
-        if: inputs.operation != 'seed-p0-acceptance'
+        if: inputs.operation != 'seed-p0-acceptance' && inputs.operation != 'accept-sprint3-coach'
         run: |
           set -euo pipefail
           node --test \
@@ -159,3 +161,33 @@ jobs:
           name: p0-staging-fixtures
           path: p0-staging-fixtures.json
           if-no-files-found: error
+
+
+      - name: Prepare and accept the one approved Sprint 3 synthetic practice
+        if: inputs.operation == 'accept-sprint3-coach'
+        env:
+          SPRINT3_FIXTURE_APPROVAL: ${{ inputs.confirm_seed }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "${#P0_STAGING_PASSWORD}" -ge 12
+          node -e 'const f=JSON.parse(process.env.P0_STAGING_FIXTURES); if(f.roles?.coach?.uid!=="staging-coach-wrestling")process.exit(64)'
+          npm install --prefix "$RUNNER_TEMP/sprint3-playwright" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/sprint3-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          node functions/scripts/sprint3-coach-acceptance-fixture.mjs prepare
+          env -u GOOGLE_APPLICATION_CREDENTIALS -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE -u GOOGLE_GHA_CREDS_PATH \
+            P0_PLAYWRIGHT="$RUNNER_TEMP/sprint3-playwright/node_modules/playwright/index.mjs" \
+            P0_SPRINT3_COACH_PRACTICE=staging-sprint3-group-skill-acceptance-v1 \
+            node scripts/staging/p0-authenticated-acceptance.mjs
+          node functions/scripts/sprint3-coach-acceptance-fixture.mjs verify
+
+      - name: Retain Sprint 3 acceptance evidence
+        if: always() && inputs.operation == 'accept-sprint3-coach'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-coach-acceptance-${{ github.run_id }}
+          path: |
+            p0-acceptance-results.json
+            sprint3-practice-acceptance.json
+          if-no-files-found: warn
