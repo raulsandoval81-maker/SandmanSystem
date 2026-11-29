@@ -43,7 +43,7 @@ def command(*args):
     return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL).strip()
 
 
-def approval(run_id, package):
+def approval(run_id, package, *, resume=False):
     require(run_id.isdecimal(), "Invalid approval run ID")
     run = json.loads(command("gh", "api", f"repos/{REPO}/actions/runs/{run_id}"))
     require(run["path"] == APPROVAL_WORKFLOW and run["event"] == "workflow_dispatch"
@@ -56,6 +56,10 @@ def approval(run_id, package):
     jobs = json.loads(command("gh", "api", f"repos/{REPO}/actions/runs/{run_id}/attempts/1/jobs"))
     require(jobs["total_count"] == 1 and jobs["jobs"][0]["name"] == "approve"
             and jobs["jobs"][0]["conclusion"] == "success", "Protected production approval job did not succeed")
+    if resume:
+        require(any(step["name"] == "Record protected approval for prepared Rules and Hosting only"
+                    and step["conclusion"] == "success" for step in jobs["jobs"][0]["steps"]),
+                "Protected run did not approve prepared Rules and Hosting publication")
     require(pf.digest(package) == PACKAGE, "Verified operator package digest mismatch")
 
 
@@ -370,7 +374,10 @@ def execute(args):
         require(args.deploy and args.deploy.isdecimal() and int(args.deploy) > PARTIAL_APPROVAL_RUN,
                 "Resume requires a fresh protected approval run")
     if args.deploy:
-        approval(args.deploy, package)
+        if resume:
+            approval(args.deploy, package, resume=True)
+        else:
+            approval(args.deploy, package)
     with args.evidence.open("x") as evidence:
         def receipt(**record):
             evidence.write(json.dumps(record, sort_keys=True) + "\n")
@@ -395,7 +402,7 @@ def execute(args):
                     "An existing Function changed or unexpected Function appeared")
 
         require(pf.founder_count(token, operator_quota_project=True) == 1, "Founder authorization verification failed")
-        receipt(stage="operator-preflight-passed", runtime=ACCOUNT, builder=ACCOUNT, existingFunctions=129)
+        receipt(stage="operator-preflight-passed", runtime=ACCOUNT, builder=ACCOUNT, existingFunctions=len(before))
         if not args.deploy:
             return
         if resume:
