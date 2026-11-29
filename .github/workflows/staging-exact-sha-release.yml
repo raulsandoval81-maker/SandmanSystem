@@ -6194,8 +6194,6 @@ jobs:
       COMMAND_CENTER_ACTION: ${{ inputs.action }}
       COMMAND_CENTER_RECOVERY_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
       COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
-      COMMAND_CENTER_PREFLIGHT_JSON: ${{ runner.temp }}/cc487-resume/base/command-center-862-readonly-evidence.json
-      COMMAND_CENTER_RECOVERY_JSON: ${{ runner.temp }}/cc487-resume/recovery/command-center-run487-recovery-evidence.json
     steps:
       - name: Guard exact first-attempt staging recovery
         run: |
@@ -6227,6 +6225,10 @@ jobs:
           printf '%s  %s\n' dcacabf67566dbc9e002c24792bd1faaf5ac23b11a270af14da4ac3567035454 "$RUNNER_TEMP/cc487-resume/recovery.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/cc487-resume/base.zip" -d "$RUNNER_TEMP/cc487-resume/base"
           unzip -q "$RUNNER_TEMP/cc487-resume/recovery.zip" -d "$RUNNER_TEMP/cc487-resume/recovery"
+          test -s "$RUNNER_TEMP/cc487-resume/base/command-center-862-readonly-evidence.json"
+          test -s "$RUNNER_TEMP/cc487-resume/recovery/command-center-run487-recovery-evidence.json"
+          printf 'COMMAND_CENTER_PREFLIGHT_JSON=%s\n' "$RUNNER_TEMP/cc487-resume/base/command-center-862-readonly-evidence.json" >> "$GITHUB_ENV"
+          printf 'COMMAND_CENTER_RECOVERY_JSON=%s\n' "$RUNNER_TEMP/cc487-resume/recovery/command-center-run487-recovery-evidence.json" >> "$GITHUB_ENV"
       - name: Validate recovery regressions
         run: python3 -m unittest discover -s scripts/staging -p 'test_command_center_862_*.py' -v
       - uses: actions/checkout@v4
