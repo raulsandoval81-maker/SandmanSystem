@@ -1,6 +1,7 @@
 """Read-only readiness gate for exactly Command Center V1. Has no deploy action."""
 import importlib
 import io
+from itertools import permutations
 import json
 import os
 import re
@@ -58,6 +59,33 @@ def load_contract(blob):
     return receipt
 
 
+DRIFT_TARGETS = frozenset({"consumeSubmittedIntakeToken", "syncActivatedEnrollmentPlacement"})
+
+
+def proves_event_filter_reordering(row, expected):
+    """Try only filter-order permutations; require the original full-object digest."""
+    if row["name"].rsplit("/", 1)[-1] not in DRIFT_TARGETS:
+        return False
+    trigger = row.get("eventTrigger")
+    if not isinstance(trigger, dict):
+        return False
+    filters = trigger.get("eventFilters")
+    if not isinstance(filters, list) or not 2 <= len(filters) <= 6:
+        return False
+    if any(not isinstance(event_filter, dict) or not isinstance(event_filter.get("attribute"), str)
+           for event_filter in filters):
+        return False
+    if len({event_filter["attribute"] for event_filter in filters}) != len(filters):
+        return False
+    for order in permutations(filters):
+        if list(order) == filters:
+            continue
+        candidate = {**row, "eventTrigger": {**trigger, "eventFilters": list(order)}}
+        if preflight.fingerprint(candidate) == expected:
+            return True
+    return False
+
+
 def function_inventory_difference(expected, rows):
     """Compare full fingerprints while retaining only safe diagnostic metadata."""
     current = {}
@@ -85,7 +113,8 @@ def function_inventory_difference(expected, rows):
         "added": [summary(name) for name in sorted(current.keys() - expected.keys())],
         "missing": [{"name": name, "baselineFingerprint": expected[name]}
                     for name in sorted(expected.keys() - current.keys())],
-        "changed": [dict(summary(name), baselineFingerprint=expected[name])
+        "changed": [dict(summary(name), baselineFingerprint=expected[name],
+                         matchesBaselineAfterEventFilterReordering=proves_event_filter_reordering(current[name], expected[name]))
                     for name in sorted(expected.keys() & current.keys()) if expected[name] != comparable[name]],
     }
 
@@ -99,6 +128,10 @@ def verify_live(token, receipt, report, inventory_only=False):
             "Function inventory drift")
     if inventory_only:
         return
+    verify_rollback(token, receipt)
+
+
+def verify_rollback(token, receipt):
     rules = receipt["firestore"]
     active = preflight.get(f"{preflight.RULES}projects/{PROJECT}/releases/cloud.firestore", token)
     require(active["rulesetName"] == rules["rollbackRuleset"], "Active Rules pointer drift")
@@ -148,10 +181,25 @@ def run(artifact, offline=False, inventory_only=False):
         require(identity == PRINCIPAL, "Unexpected production credential identity")
         token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True,
                                         stderr=subprocess.DEVNULL).strip()
-        verify_live(token, receipt, report, inventory_only=inventory_only)
         if inventory_only:
-            report["status"] = "PASS_FUNCTION_INVENTORY_ONLY"
+            # Collect independent read-only results even when the inventory gate stops.
+            checks = {}
+            for label, check in (
+                ("inventory", lambda: verify_live(token, receipt, report, inventory_only=True)),
+                ("rollback", lambda: verify_rollback(token, receipt)),
+                ("permissions", lambda: report.update(missingProjectPermissions=permission_gate(token))),
+            ):
+                try:
+                    check()
+                    checks[label] = "CHECK_COMPLETED"
+                except Exception as exc:
+                    checks[label] = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
+            report["readOnlyChecks"] = checks
+            require(all(result == "CHECK_COMPLETED" for result in checks.values())
+                    and not report.get("missingProjectPermissions"), "Read-only diagnostics found unresolved release blockers")
+            report["status"] = "PASS_READ_ONLY_DIAGNOSTICS_ONLY"
             return
+        verify_live(token, receipt, report)
         report["verifiedRollbackAndInventory"] = True
         report["principal"] = PRINCIPAL
         report["missingProjectPermissions"] = permission_gate(token)
