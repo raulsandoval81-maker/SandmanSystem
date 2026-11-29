@@ -136,8 +136,9 @@ def verify_runtime_build_policies():
             and str(ancestors[0]["id"]) in (PROJECT, pf.NUMBER),
             "Unexpected project ancestry; inherited policies require review")
     attachment = f"cloudresourcemanager.googleapis.com/projects/{pf.NUMBER}"
-    require(cloud_json("iam", "policies", "list", "--attachment-point", attachment,
-                       "--kind", "denypolicies") == [], "A production deny policy requires review")
+    denies = cloud_json("iam", "policies", "list", "--attachment-point", attachment,
+                        "--kind", "denypolicies")
+    require(denies in ({}, {"policies": []}, []), "A production deny policy requires review")
 
     editor = "roles/editor"
     project_policy = cloud_json("projects", "get-iam-policy", PROJECT)
