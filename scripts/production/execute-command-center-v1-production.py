@@ -114,22 +114,59 @@ def verify_identities(token):
                  "POST", {"permissions": required})
     require(not (missing := set(required) - set(result.get("permissions", []))),
             "Missing operator permissions: " + ", ".join(sorted(missing)))
-    project = f"//cloudresourcemanager.googleapis.com/projects/{pf.NUMBER}"
-    database = f"//firestore.googleapis.com/projects/{PROJECT}/databases/(default)"
-    artifacts = f"//artifactregistry.googleapis.com/{PARENT}/repositories/gcf-artifacts"
-    source_bucket = f"//storage.googleapis.com/projects/_/buckets/gcf-v2-sources-{pf.NUMBER}-{REGION}"
-    for resource, permission in ((database, "datastore.entities.get"),
-                                 (database, "datastore.entities.list"),
-                                 (database, "datastore.entities.create"),
-                                 (database, "datastore.entities.update"),
-                                 (project, "logging.logEntries.create"),
-                                 (artifacts, "artifactregistry.repositories.downloadArtifacts"),
-                                 (artifacts, "artifactregistry.repositories.uploadArtifacts"),
-                                 (source_bucket, "storage.objects.get")):
-        verdict = api(token, "https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
-                      "POST", {"accessTuple": {"principal": ACCOUNT, "fullResourceName": resource,
-                                                "permission": permission}})
-        require(verdict.get("overallAccessState") == "CAN_ACCESS", "Runtime/build access unverified: " + permission)
+    verify_runtime_build_policies()
+
+
+def cloud_json(*args):
+    return json.loads(command("gcloud", *args, "--account", OPERATOR, "--format=json", "--quiet"))
+
+
+def has_unconditional_binding(policy, role, member):
+    return any(binding["role"] == role and member in binding["members"] and not binding.get("condition")
+               for binding in policy["bindings"])
+
+
+def verify_runtime_build_policies():
+    """Verify the existing direct grants on the standalone production project."""
+    project = cloud_json("projects", "describe", PROJECT)
+    require(str(project["projectNumber"]) == pf.NUMBER and project["projectId"] == PROJECT,
+            "Production project identity differs")
+    ancestors = cloud_json("projects", "get-ancestors", PROJECT)
+    require(len(ancestors) == 1 and ancestors[0]["type"] == "project"
+            and str(ancestors[0]["id"]) in (PROJECT, pf.NUMBER),
+            "Unexpected project ancestry; inherited policies require review")
+    attachment = f"cloudresourcemanager.googleapis.com/projects/{pf.NUMBER}"
+    denies = cloud_json("iam", "policies", "list", "--attachment-point", attachment,
+                        "--kind", "denypolicies")
+    require(denies in ({}, {"policies": []}, []), "A production deny policy requires review")
+
+    editor = "roles/editor"
+    project_policy = cloud_json("projects", "get-iam-policy", PROJECT)
+    require(has_unconditional_binding(project_policy, editor, "serviceAccount:" + ACCOUNT),
+            "The reviewed runtime/build project grant is absent or conditional")
+    database = cloud_json("firestore", "databases", "describe", "--database=(default)", "--project", PROJECT)
+    require(database["name"] == f"projects/{PROJECT}/databases/(default)", "Production database differs")
+    artifacts = cloud_json("artifacts", "repositories", "describe", "gcf-artifacts", "--location", REGION,
+                           "--project", PROJECT)
+    require(artifacts["name"] == f"{PARENT}/repositories/gcf-artifacts", "Production artifact repository differs")
+    required = {"datastore.entities.get", "datastore.entities.list", "datastore.entities.create",
+                "datastore.entities.update", "logging.logEntries.create",
+                "artifactregistry.repositories.downloadArtifacts", "artifactregistry.repositories.uploadArtifacts"}
+    editor_permissions = set(cloud_json("iam", "roles", "describe", editor)["includedPermissions"])
+    require(required <= editor_permissions, "The reviewed project role no longer covers runtime/build permissions")
+
+    name = f"gcf-v2-sources-{pf.NUMBER}-{REGION}"
+    bucket = "gs://" + name
+    project_buckets = cloud_json("storage", "buckets", "list", "--project", PROJECT, "--filter", "name=" + name)
+    require([item["name"] for item in project_buckets] == [name], "Cloud Functions source bucket ownership unverified")
+    description = cloud_json("storage", "buckets", "describe", bucket)
+    require(description["uniform_bucket_level_access"] is True, "Source bucket access is not IAM-only")
+    bucket_policy = cloud_json("storage", "buckets", "get-iam-policy", bucket)
+    object_owner = "roles/storage.legacyObjectOwner"
+    require(has_unconditional_binding(bucket_policy, object_owner, "projectEditor:" + PROJECT),
+            "The reviewed project-editor source bucket grant is absent or conditional")
+    object_permissions = cloud_json("iam", "roles", "describe", object_owner)["includedPermissions"]
+    require("storage.objects.get" in object_permissions, "Cloud Build source download permission unverified")
 
 
 def payload(package, baseline):
@@ -303,7 +340,7 @@ def execute(args):
             require(set(after) == set(before) | TARGETS and all(after[k] == v for k, v in before.items()),
                     "An existing Function changed or unexpected Function appeared")
 
-        require(pf.founder_count(token) == 1, "Founder authorization verification failed")
+        require(pf.founder_count(token, operator_quota_project=True) == 1, "Founder authorization verification failed")
         receipt(stage="operator-preflight-passed", runtime=ACCOUNT, builder=ACCOUNT, existingFunctions=129)
         if not args.deploy:
             return

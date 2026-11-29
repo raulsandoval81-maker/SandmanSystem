@@ -102,3 +102,29 @@ class ProtectedApprovalTests(unittest.TestCase):
         with patch.object(release, "command", side_effect=calls):
             with self.assertRaisesRegex(RuntimeError, "approval job did not succeed"):
                 release.approval("123", b"package")
+
+
+class DirectIamVerificationTests(unittest.TestCase):
+    def test_conditional_binding_does_not_establish_access(self):
+        policy = {"bindings": [
+            {"role": "roles/editor", "members": ["serviceAccount:" + release.ACCOUNT],
+             "condition": {"expression": "false"}},
+        ]}
+        self.assertFalse(release.has_unconditional_binding(
+            policy, "roles/editor", "serviceAccount:" + release.ACCOUNT))
+
+    def test_deny_policy_stops_before_accepting_allow_grants(self):
+        responses = [{"projectNumber": release.pf.NUMBER, "projectId": release.PROJECT},
+                     [{"id": release.PROJECT, "type": "project"}],
+                     [{"name": "existing-deny"}]]
+        with patch.object(release, "cloud_json", side_effect=responses) as cloud:
+            with self.assertRaisesRegex(RuntimeError, "deny policy requires review"):
+                release.verify_runtime_build_policies()
+        self.assertEqual(cloud.call_count, 3)
+
+    def test_unexpected_ancestor_stops_policy_verification(self):
+        responses = [{"projectNumber": release.pf.NUMBER, "projectId": release.PROJECT},
+                     [{"id": release.PROJECT, "type": "project"}, {"id": "123", "type": "organization"}]]
+        with patch.object(release, "cloud_json", side_effect=responses):
+            with self.assertRaisesRegex(RuntimeError, "Unexpected project ancestry"):
+                release.verify_runtime_build_policies()
