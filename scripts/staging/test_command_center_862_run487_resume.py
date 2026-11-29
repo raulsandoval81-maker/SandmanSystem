@@ -111,3 +111,47 @@ class ResumeTests(TestCase):
             self.assertIn('test -s "' + path + '"', evidence_step)
             self.assertIn("printf '" + variable + "=%s\\n' \"" + path + "\" >> \"$GITHUB_ENV\"", evidence_step)
             self.assertLess(evidence_step.index("unzip -q"), evidence_step.index("printf '" + variable))
+
+
+    def test_failed_config_comparison_keeps_every_original_guard(self):
+        resource = r.function_body(r.cc.FUNCTIONS[0], {"bucket": "mock", "object": "mock"})
+        resource.update(state="FAILED", updateTime=r.FAILED_FINGERPRINT["updateTime"])
+        self.assertTrue(all(row["matches"] for row in r.failed_config_comparison(resource).values()))
+        cases = [
+            ("name", "name", "other"),
+            ("state", "state", "ACTIVE"),
+            ("updateTime", "updateTime", "different"),
+            ("environment", "environment", "GEN_1"),
+            ("hasEventTrigger", "eventTrigger", {"eventType": "unexpected"}),
+        ]
+        for field, key, value in cases:
+            with self.subTest(field=field):
+                changed = {**resource, key: value}
+                self.assertFalse(r.failed_config_comparison(changed)[field]["matches"])
+        for section, key in (("buildConfig", "entryPoint"), ("buildConfig", "runtime"),
+                             ("buildConfig", "serviceAccount"), ("serviceConfig", "serviceAccountEmail"),
+                             ("labels", "sandman-source-sha"), ("labels", "sandman-command-center")):
+            with self.subTest(section=section, key=key):
+                changed = {**resource, section: {**resource[section]}}
+                changed[section].pop(key)
+                row = r.failed_config_comparison(changed)[section + "." + key]
+                self.assertIsNone(row["actual"])
+                self.assertFalse(row["matches"])
+
+    def test_config_evidence_written_before_guard_stops_and_excludes_secrets(self):
+        resource = r.function_body(r.cc.FUNCTIONS[0], {"bucket": "mock", "object": "mock"})
+        resource.update(state="FAILED", updateTime=r.FAILED_FINGERPRINT["updateTime"])
+        resource["buildConfig"]["serviceAccount"] = "projects/991554514268/serviceAccounts/" + r.cc.BUILDER
+        resource["serviceConfig"]["environmentVariables"] = {"PRIVATE": "never-capture-this"}
+        resource["serviceConfig"]["secretEnvironmentVariables"] = [{"secret": "never-capture-this"}]
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "diagnostic.json"
+            with patch.object(r, "CONFIG_EVIDENCE", receipt), patch.object(r.cc, "request", return_value=resource):
+                with self.assertRaisesRegex(RuntimeError, "buildConfig.serviceAccount"):
+                    r.failed_resource("mock")
+            raw = receipt.read_text()
+            evidence = json.loads(raw)
+            self.assertEqual(evidence["mismatchedFields"], ["buildConfig.serviceAccount"])
+            self.assertEqual(evidence["fields"]["buildConfig.serviceAccount"]["actual"], resource["buildConfig"]["serviceAccount"])
+            self.assertFalse(evidence["deploymentAuthorized"])
+            self.assertNotIn("never-capture-this", raw)
