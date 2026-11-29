@@ -38,7 +38,7 @@ class ReleaseTests(TestCase):
         self.assertIn('shutil.rmtree(out/"node_modules")',source)
         self.assertIn("initializeApp",source); self.assertIn('validation.get("adminApps")==1',source)
     def test_publish_permissions_use_documented_hosting_identifiers(self):
-        source=inspect.getsource(cc.preflight_publish)
+        source=inspect.getsource(cc.publisher_permissions)
         self.assertIn('"firebasehosting.sites.get"',source)
         self.assertIn('"firebasehosting.sites.update"',source)
         self.assertNotIn("firebasehosting.versions",source)
