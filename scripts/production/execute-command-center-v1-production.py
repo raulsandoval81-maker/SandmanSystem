@@ -126,10 +126,10 @@ def verify_identities(token):
                                  (artifacts, "artifactregistry.repositories.downloadArtifacts"),
                                  (artifacts, "artifactregistry.repositories.uploadArtifacts"),
                                  (source_bucket, "storage.objects.get")):
-        verdict = api(token, "https://policytroubleshooter.googleapis.com/v1/iam:troubleshoot",
+        verdict = api(token, "https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
                       "POST", {"accessTuple": {"principal": ACCOUNT, "fullResourceName": resource,
                                                 "permission": permission}})
-        require(verdict.get("access") == "GRANTED", "Runtime/build access unverified: " + permission)
+        require(verdict.get("overallAccessState") == "CAN_ACCESS", "Runtime/build access unverified: " + permission)
 
 
 def payload(package, baseline):
