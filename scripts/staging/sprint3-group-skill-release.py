@@ -101,14 +101,29 @@ def verify_operation(token, operation, fn, archive):
     result = op["response"]
     live = release.request(token, BASE + NAME)
     build, svc = live["buildConfig"], live["serviceConfig"]
-    require(result["name"] == live["name"] == NAME and result["updateTime"] == live["updateTime"]
-            and live["updateTime"] > fn["updateTime"] and svc["revision"] != fn["revision"]
-            and live["environment"] == "GEN_2" and live["state"] == "ACTIVE"
-            and svc["service"] == fn["runService"] and svc["serviceAccountEmail"] == fn["runtimeIdentity"]
-            and build.get("serviceAccount") == fn["buildIdentity"] and build["runtime"] == fn["runtime"]
-            and build["entryPoint"] == ENTRY, "Live callable does not match the completed operation and approved configuration")
-    require(result["serviceConfig"]["revision"] == svc["revision"] and
-            result["buildConfig"]["build"] == build["build"], "Operation revision or build differs from live")
+    result_build, result_service = result.get("buildConfig", {}), result.get("serviceConfig", {})
+    checks = {
+        "operation.name": (result.get("name"), NAME),
+        "live.name": (live.get("name"), NAME),
+        "operation.updateTime": (result.get("updateTime"), live.get("updateTime")),
+        "live.updateTime.changed": (live.get("updateTime", "") > fn["updateTime"], True),
+        "live.revision.changed": (bool(svc.get("revision")) and svc["revision"] != fn["revision"], True),
+        "live.environment": (live.get("environment"), "GEN_2"),
+        "live.state": (live.get("state"), "ACTIVE"),
+        "live.serviceConfig.service": (svc.get("service"), fn["runService"]),
+        "live.serviceConfig.serviceAccountEmail": (svc.get("serviceAccountEmail"), fn["runtimeIdentity"]),
+        "live.buildConfig.serviceAccount": (build.get("serviceAccount"), fn["buildIdentity"]),
+        "live.buildConfig.runtime": (build.get("runtime"), fn["runtime"]),
+        "live.buildConfig.entryPoint": (build.get("entryPoint"), ENTRY),
+        "operation.serviceConfig.revision": (result_service.get("revision"), svc.get("revision")),
+        "operation.buildConfig.build": (result_build.get("build"), build.get("build")),
+    }
+    mismatches = {field: {"actual": actual, "expected": expected}
+                  for field, (actual, expected) in checks.items() if actual != expected}
+    journal(stage="operation-reconciliation", operation=operation,
+            fields={field: {"actual": actual, "expected": expected}
+                    for field, (actual, expected) in checks.items()})
+    require(not mismatches, "Callable reconciliation mismatch: " + json.dumps(mismatches, sort_keys=True))
     source = build["sourceProvenance"]["resolvedStorageSource"]
     require(source == result["buildConfig"]["sourceProvenance"]["resolvedStorageSource"],
             "Operation source provenance differs from live")
@@ -136,13 +151,14 @@ def guard(action):
     expected = {"GITHUB_REPOSITORY": release.REPO, "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW_REF": release.WORKFLOW,
                 "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": PROJECT,
-                "SPRINT3_ACTION": action, "SPRINT3_APPROVAL": APPROVAL}
+                "SPRINT3_ACTION": action,
+                "SPRINT3_APPROVAL": "" if action == "sprint3-group-skill-reconcile" else APPROVAL}
     for key, value in expected.items():
         require(os.environ.get(key) == value, "Release guard failed: " + key)
 
 
-def resume(fn, archive, prior_journal):
-    guard("sprint3-group-skill-resume-hosting")
+def resume(fn, archive, prior_journal, action):
+    guard(action)
     rows = [json.loads(line) for line in prior_journal.read_text().splitlines()]
     require(len(rows) == 3 and rows[0] == {"stage": "source-upload", "target": NAME, "rollback": fn["rollbackSource"]}
             and rows[1] == {"stage": "source-only-update", "target": NAME}
@@ -199,7 +215,9 @@ if __name__ == "__main__":
         package(Path(candidate), fn, host, Path(bundle))
     elif mode == "deploy":
         deploy(fn, Path(bundle))
-    elif mode == "resume":
-        resume(fn, Path(bundle), Path(candidate))
+    elif mode in ("resume", "reconcile"):
+        action = {"resume": "sprint3-group-skill-resume-hosting",
+                  "reconcile": "sprint3-group-skill-reconcile"}[mode]
+        resume(fn, Path(bundle), Path(candidate), action)
     else:
         raise SystemExit("Unsupported release operation")
