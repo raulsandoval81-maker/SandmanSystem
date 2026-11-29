@@ -340,7 +340,7 @@ def execute(args):
             require(set(after) == set(before) | TARGETS and all(after[k] == v for k, v in before.items()),
                     "An existing Function changed or unexpected Function appeared")
 
-        require(pf.founder_count(token) == 1, "Founder authorization verification failed")
+        require(pf.founder_count(token, operator_quota_project=True) == 1, "Founder authorization verification failed")
         receipt(stage="operator-preflight-passed", runtime=ACCOUNT, builder=ACCOUNT, existingFunctions=129)
         if not args.deploy:
             return
