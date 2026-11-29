@@ -150,6 +150,7 @@ on:
           - sprint3-group-skill-preflight
           - sprint3-group-skill-deploy
           - sprint3-group-skill-resume-hosting
+          - sprint3-group-skill-reconcile
           - pr837-hosting-deploy
           - pr841-hosting-preflight
           - pr841-hosting-deploy
@@ -6543,7 +6544,7 @@ jobs:
 
 
   sprint3-group-skill-deploy:
-    if: (inputs.action == 'sprint3-group-skill-deploy' || inputs.action == 'sprint3-group-skill-resume-hosting') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    if: (inputs.action == 'sprint3-group-skill-deploy' || inputs.action == 'sprint3-group-skill-resume-hosting' || inputs.action == 'sprint3-group-skill-reconcile') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 35
@@ -6562,7 +6563,11 @@ jobs:
           set -euo pipefail
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$CONFIRM_PROJECT" = sandman-combat-staging
-          test "$SPRINT3_APPROVAL" = APPROVE_SPRINT3_STAGING_SKILL_CHECK_AND_FOUR_HOSTING
+          if test "$SPRINT3_ACTION" = sprint3-group-skill-reconcile; then
+            test -z "$SPRINT3_APPROVAL"
+          else
+            test "$SPRINT3_APPROVAL" = APPROVE_SPRINT3_STAGING_SKILL_CHECK_AND_FOUR_HOSTING
+          fi
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
       - uses: actions/checkout@v4
         with:
@@ -6614,7 +6619,7 @@ jobs:
         if: inputs.action == 'sprint3-group-skill-deploy'
         run: python3 scripts/staging/sprint3-group-skill-release.py deploy "$RUNNER_TEMP/sprint3-receipt.zip" candidate "$RUNNER_TEMP/sprint3-callable.zip"
       - name: Verify the completed callable operation and immutable source before Hosting-only resume
-        if: inputs.action == 'sprint3-group-skill-resume-hosting'
+        if: inputs.action != 'sprint3-group-skill-deploy'
         env:
           GH_TOKEN: ${{ github.token }}
           FAILED_RUN: ${{ inputs.protected_2c_exact_merge_sha }}
@@ -6627,13 +6632,16 @@ jobs:
             jq -e 'any(.[].jobs[]; .name == "sprint3-group-skill-deploy" and any(.steps[]; .name == "Update source of the one existing Coach callable" and .conclusion == "failure"))'
           mkdir "$RUNNER_TEMP/sprint3-original-evidence"
           gh run download "$FAILED_RUN" --name "sprint3-group-skill-release-$FAILED_RUN" --dir "$RUNNER_TEMP/sprint3-original-evidence"
-          python3 scripts/staging/sprint3-group-skill-release.py resume "$RUNNER_TEMP/sprint3-receipt.zip" "$RUNNER_TEMP/sprint3-original-evidence/sprint3-function-journal.jsonl" "$RUNNER_TEMP/sprint3-callable.zip"
+          mode=resume
+          if test "$SPRINT3_ACTION" = sprint3-group-skill-reconcile; then mode=reconcile; fi
+          python3 scripts/staging/sprint3-group-skill-release.py "$mode" "$RUNNER_TEMP/sprint3-receipt.zip" "$RUNNER_TEMP/sprint3-original-evidence/sprint3-function-journal.jsonl" "$RUNNER_TEMP/sprint3-callable.zip"
       - uses: google-github-actions/auth@v3
         with:
           project_id: sandman-combat-staging
           workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
       - name: Publish and verify the four approved Clipboard assets
+        if: inputs.action != 'sprint3-group-skill-reconcile'
         env:
           P0_HOSTING_PROFILE: sprint3group
           APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
