@@ -67,9 +67,12 @@ CONFIG_EVIDENCE = Path("command-center-run495-config-evidence.json")
 
 def failed_config_comparison(f):
     """Compare every existing guard condition; only record selected non-secret metadata."""
-    build = f.get("buildConfig", {})
-    service = f.get("serviceConfig", {})
-    labels = f.get("labels", {})
+    def section(key):
+        value = f.get(key)
+        return value if isinstance(value, dict) else {}
+    build = section("buildConfig")
+    service = section("serviceConfig")
+    labels = section("labels")
     expected = {
         "name": FAILED,
         "state": "FAILED",
