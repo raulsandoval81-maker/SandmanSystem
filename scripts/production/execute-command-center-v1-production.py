@@ -116,11 +116,16 @@ def verify_identities(token):
             "Missing operator permissions: " + ", ".join(sorted(missing)))
     project = f"//cloudresourcemanager.googleapis.com/projects/{pf.NUMBER}"
     database = f"//firestore.googleapis.com/projects/{PROJECT}/databases/(default)"
+    artifacts = f"//artifactregistry.googleapis.com/{PARENT}/repositories/gcf-artifacts"
+    source_bucket = f"//storage.googleapis.com/projects/_/buckets/gcf-v2-sources-{pf.NUMBER}-{REGION}"
     for resource, permission in ((database, "datastore.entities.get"),
                                  (database, "datastore.entities.list"),
                                  (database, "datastore.entities.create"),
                                  (database, "datastore.entities.update"),
-                                 (project, "logging.logEntries.create")):
+                                 (project, "logging.logEntries.create"),
+                                 (artifacts, "artifactregistry.repositories.downloadArtifacts"),
+                                 (artifacts, "artifactregistry.repositories.uploadArtifacts"),
+                                 (source_bucket, "storage.objects.get")):
         verdict = api(token, "https://policytroubleshooter.googleapis.com/v1/iam:troubleshoot",
                       "POST", {"accessTuple": {"principal": ACCOUNT, "fullResourceName": resource,
                                                 "permission": permission}})
