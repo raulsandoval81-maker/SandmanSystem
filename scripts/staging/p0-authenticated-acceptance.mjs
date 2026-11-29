@@ -23,6 +23,7 @@ const dependencyDiagnosticOnly = process.env.P0_DEPENDENCY_DIAGNOSTIC === "true"
 const navigationDiagnosticOnly = process.env.P0_NAVIGATION_DIAGNOSTIC === "true";
 const athleteDiagnostics = {};
 const sprint1CallableChecks = [];
+const sprint3Diagnostics = {};
 
 function diagnosticPath(rawUrl) {
   try {
@@ -550,7 +551,7 @@ async function acceptSprint3Coach(fixture, password) {
   const callableOrigin = `https://us-central1-${project}.cloudfunctions.net`;
   const ordered = rows => [...rows].sort((a, b) => a.athleteId.localeCompare(b.athleteId));
   for (const width of [390, 1280]) {
-    current = `Sprint 3 Coach Clipboard review at ${width}px`;
+    current = `Sprint 3 Coach sign-in at ${width}px`;
     const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block",
       acceptDownloads: false });
     let expected;
@@ -573,6 +574,7 @@ async function acceptSprint3Coach(fixture, password) {
               Array.isArray(body.observations) &&
               JSON.stringify(ordered(body.observations)) === JSON.stringify(expected)) {
             sent = true;
+            sprint3Diagnostics.confirmationDispatched = true;
             return route.continue();
           }
           return route.abort("blockedbyclient");
@@ -582,22 +584,35 @@ async function acceptSprint3Coach(fixture, password) {
 
       const page = await context.newPage();
       await signInSynthetic(page, fixture, password);
-      const loaded = page.waitForResponse(res => res.url() === callableOrigin + "/getPracticeAttendanceReview"
-        && res.request().method() === "POST");
       const target = new URL("/coaches/logs/practice-log.html", origin);
       target.searchParams.set("practiceId", sprint3Practice);
-      requireCheck((await page.goto(target, { waitUntil: "domcontentloaded" }))?.ok());
-      const practiceResponse = await loaded;
+      current = `Sprint 3 Clipboard navigation at ${width}px`;
+      const [navigation, practiceResponse] = await Promise.all([
+        page.goto(target, { waitUntil: "domcontentloaded" }).then(response => {
+          sprint3Diagnostics.navigationStatus = response?.status() ?? null;
+          sprint3Diagnostics.navigationAtClipboard = new URL(page.url()).pathname === target.pathname;
+          requireCheck(response?.ok() && sprint3Diagnostics.navigationAtClipboard);
+          current = `Sprint 3 attendance review response at ${width}px`;
+          return response;
+        }),
+        page.waitForResponse(res => res.url() === callableOrigin + "/getPracticeAttendanceReview"
+          && res.request().method() === "POST", { timeout: 15000 }),
+      ]);
+      requireCheck(navigation.ok());
+      sprint3Diagnostics.reviewStatus = practiceResponse.status();
       requireCheck(practiceResponse.ok());
+      current = `Sprint 3 finalized fixture attendance at ${width}px`;
       const review = (await practiceResponse.json()).result;
       requireCheck(review?.attendance?.finalized === true && review.attendance.status === "finalized" &&
         review.attendance.practiceId === sprint3Practice);
 
+      current = `Sprint 3 rendered group members at ${width}px`;
       const members = page.locator("#groupSkillAthletes [data-proposed-athlete]");
       await members.nth(2).waitFor({ state: "visible", timeout: 15000 });
       const ids = await members.evaluateAll(nodes => nodes.map(el => el.dataset.proposedAthlete));
       requireCheck(ids.length >= 3 && ids.length <= 30 && new Set(ids).size === ids.length &&
         ids.every(value => /^staging-[A-Za-z0-9_-]{1,100}$/i.test(value)));
+      current = `Sprint 3 individual outcome review at ${width}px`;
       await page.locator("#groupSkillDefault").selectOption("APPLIED");
       await members.nth(0).selectOption("LEARNED");
       await members.nth(1).selectOption("MASTERED");
@@ -613,10 +628,12 @@ async function acceptSprint3Coach(fixture, password) {
         current = "Sprint 3 authenticated synthetic group confirmation";
         expected = ordered(ids.flatMap((athleteId, i) => i === 2 ? [] :
           [{ athleteId, state: i === 0 ? "LEARNED" : i === 1 ? "MASTERED" : "APPLIED" }]));
-        const response = page.waitForResponse(res => res.url() === callableOrigin + "/skillCheckCoachCall"
-          && res.request().method() === "POST");
-        await page.locator("#groupSkillConfirmBtn").click();
-        const confirmation = await response;
+        const [confirmation] = await Promise.all([
+          page.waitForResponse(res => res.url() === callableOrigin + "/skillCheckCoachCall"
+            && res.request().method() === "POST", { timeout: 15000 }),
+          page.locator("#groupSkillConfirmBtn").click(),
+        ]);
+        sprint3Diagnostics.confirmationStatus = confirmation.status();
         const data = (await confirmation.json()).result;
         requireCheck(sent && confirmation.ok() && data?.ok === true && data.count === expected.length);
         await outcome.getByText(`Confirmed ${expected.length} individual assessments. No XP awarded.`).waitFor();
@@ -802,7 +819,7 @@ try {
     : dependencyDiagnosticOnly ? "athlete dependency diagnostic"
     : ownershipClassificationOnly ? "athlete ownership classification"
     : athleteOnly ? "athlete diagnostic" : "full acceptance";
-  const result = { project, status: process.exitCode ? "STOP_NO_RETRY" : "PASS", scope, storage: "PENDING", athleteDiagnostics, checks, sprint1CallableChecks };
+  const result = { project, status: process.exitCode ? "STOP_NO_RETRY" : "PASS", scope, storage: "PENDING", athleteDiagnostics, checks, sprint1CallableChecks, ...(sprint3Practice ? { sprint3Diagnostics } : {}) };
   writeFileSync("p0-acceptance-results.json", JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result));
 }
