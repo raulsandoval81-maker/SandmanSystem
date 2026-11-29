@@ -128,3 +128,37 @@ class DirectIamVerificationTests(unittest.TestCase):
         with patch.object(release, "cloud_json", side_effect=responses):
             with self.assertRaisesRegex(RuntimeError, "Unexpected project ancestry"):
                 release.verify_runtime_build_policies()
+
+
+class PreparedPublicationTests(unittest.TestCase):
+    def test_version_scoped_files_url_is_accepted(self):
+        version = release.PREPARED_VERSION
+        url = "https://upload-firebasehosting.googleapis.com/upload/" + version + "/files"
+        self.assertEqual(release.checked_uploads(version,
+                         {"uploadUrl": url, "uploadRequiredHashes": ["approved"]},
+                         {"approved": b"bytes"}), [(url + "/approved", b"bytes")])
+
+    def test_unapproved_hash_and_wrong_version_fail_independently(self):
+        version = release.PREPARED_VERSION
+        url = "https://upload-firebasehosting.googleapis.com/upload/" + version + "/files"
+        with self.assertRaisesRegex(RuntimeError, "hash outside"):
+            release.checked_uploads(version, {"uploadUrl": url, "uploadRequiredHashes": ["wrong"]}, {})
+        with self.assertRaisesRegex(RuntimeError, "unexpected upload URL"):
+            release.checked_uploads(version, {"uploadUrl": url.replace(version, "sites/other/versions/wrong"),
+                                               "uploadRequiredHashes": ["approved"]}, {"approved": b"bytes"})
+
+    def test_resume_cannot_reuse_original_protected_run(self):
+        args = argparse.Namespace(
+            baseline=MockPath(b"baseline"), package=MockPath(b"package"),
+            deploy=str(release.PARTIAL_APPROVAL_RUN), resume_publication=True)
+        with patch.object(release.gate, "load_contract"), patch.object(release, "payload", return_value=(None, None, None)):
+            with self.assertRaisesRegex(RuntimeError, "fresh protected approval"):
+                release.execute(args)
+
+
+class MockPath:
+    def __init__(self, data):
+        self.data = data
+
+    def read_bytes(self):
+        return self.data
