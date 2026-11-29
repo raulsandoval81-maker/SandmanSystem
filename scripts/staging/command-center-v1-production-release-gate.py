@@ -62,6 +62,7 @@ def load_contract(blob):
 DRIFT_TARGETS = {
     "consumeSubmittedIntakeToken": "created",
     "syncActivatedEnrollmentPlacement": "updated",
+    "recordEnrollmentAthleteActivated": "updated",
     "recordEnrollmentIntakeInvite": "created",
     "recordEnrollmentIntakeSubmitted": "written",
     "sendGatekeeperEmailV2": "updated",
