@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 export const PRODUCTION_PROJECT_ID = "sandmandashboard";
@@ -5,6 +6,9 @@ export const STAGING_PROJECT_ID = "sandman-combat-staging";
 export const STAGING_PROJECT_NUMBER = "991554514268";
 export const STAGING_WIF_PROVIDER = `projects/${STAGING_PROJECT_NUMBER}/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging`;
 export const TRUSTED_WORKFLOW_REF = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main";
+export const SPARTAN_VALIDATION_RELEASE_ID = "sprint4-pr898-58ebcd5";
+export const SPARTAN_VALIDATION_ACTION = "sprint4-validate-source";
+const spartanValidationContractSha256 = "a6bea6549a97d9625487a7baca93498c9b653ae7ca2c381b2c5bb65f1e735483";
 const APPROVED_FUNCTION_SETS = Object.freeze([
   Object.freeze(["savePracticeSessionMemory", "closePracticeSession"]),
   Object.freeze(["savePracticeSessionMemory"]),
@@ -64,6 +68,13 @@ export function validateRelease(release, context = {}) {
     throw new Error("Only the exact staging Firebase project is authorized.");
   }
   if (release.hostingSite !== STAGING_PROJECT_ID) throw new Error("Hosting site is not the isolated staging site.");
+  if (release.releaseId === SPARTAN_VALIDATION_RELEASE_ID) {
+    const fingerprint = createHash("sha256").update(JSON.stringify(release)).digest("hex");
+    if (context.action !== SPARTAN_VALIDATION_ACTION || fingerprint !== spartanValidationContractSha256) {
+      throw new Error("Sprint 4 is restricted to the pinned validation-only release contract.");
+    }
+    return release;
+  }
   // A validation-only checkpoint can examine pinned immutable source, but can
   // never authorize Cloud resources, payment secrets or a deployment.
   const billingValidationId = "billing-pr394-7befb7f2";

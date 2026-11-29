@@ -2,13 +2,16 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { loadRelease } from "./exact-sha-release-policy.mjs";
+import { loadRelease, SPARTAN_VALIDATION_RELEASE_ID } from "./exact-sha-release-policy.mjs";
 
 const [releaseId, sourceRootArg, outputRootArg] = process.argv.slice(2);
 if (!releaseId || !sourceRootArg || !outputRootArg) {
   throw new Error("Usage: prepare-exact-sha-release.mjs <release-id> <application-root> <output-root>");
 }
 const release = await loadRelease(releaseId);
+if (releaseId === SPARTAN_VALIDATION_RELEASE_ID) {
+  throw new Error("Sprint 4 validation cannot prepare deployable artifacts.");
+}
 const sourceRoot = path.resolve(sourceRootArg);
 const outputRoot = path.resolve(outputRootArg);
 const hostingRoot = path.join(outputRoot, "public");
