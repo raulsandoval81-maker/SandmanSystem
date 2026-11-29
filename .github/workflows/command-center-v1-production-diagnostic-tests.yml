@@ -6,6 +6,8 @@ on:
     paths:
       - 'scripts/staging/command-center-v1-production-preflight.py'
       - 'tests/production/test_command_center_preflight_diagnostic.py'
+      - 'scripts/staging/command-center-v1-production-release-gate.py'
+      - 'tests/production/test_command_center_release_drift.py'
       - '.github/workflows/command-center-v1-production-diagnostic-tests.yml'
   workflow_dispatch:
 
@@ -31,7 +33,7 @@ jobs:
           CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: ''
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s tests/production -p 'test_command_center_preflight_diagnostic.py' -v
+          python3 -m unittest discover -s tests/production -p 'test_command_center*.py' -v
       - name: Verify reviewed Command Center V1 release source without cloud authentication
         env:
           COMMAND_CENTER_SOURCE_ONLY: '1'
