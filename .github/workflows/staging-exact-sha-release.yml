@@ -6280,6 +6280,13 @@ jobs:
         if: ${{ inputs.action == 'command-center-487-resume-deploy' }}
         run: python3 scripts/staging/command-center-run487-resume.py publish
       - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: command-center-run495-config-${{ github.run_id }}
+          path: command-center-run495-config-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
         if: ${{ always() && inputs.action == 'command-center-487-resume-deploy' }}
         with:
           name: command-center-run487-resume-${{ github.run_id }}
