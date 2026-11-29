@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "production"))
 release = importlib.import_module("execute-command-center-v1-production")
@@ -35,7 +35,9 @@ class ExecutionTests(unittest.TestCase):
         self.publish = self.mock("publish")
 
     def mock(self, name, **kwargs):
-        patcher = patch(release.__name__ + "." + name, **kwargs)
+        module, _, attribute = name.rpartition(".")
+        target = getattr(release, module) if module else release
+        patcher = patch.object(target, attribute, **kwargs)
         self.addCleanup(patcher.stop)
         return patcher.start()
 
