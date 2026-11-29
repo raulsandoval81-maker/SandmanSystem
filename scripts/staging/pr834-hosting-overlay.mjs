@@ -75,7 +75,7 @@ assert.equal(process.env.GITHUB_RUN_ATTEMPT, '1');
 assert.equal(process.env.GITHUB_WORKFLOW_REF,
   'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main');
 if (mode === 'deploy') {
-  if (profileName === 'sprint3group') assert.equal(process.env.SPRINT3_ACTION, 'sprint3-group-skill-deploy');
+  if (profileName === 'sprint3group') assert(['sprint3-group-skill-deploy', 'sprint3-group-skill-resume-hosting'].includes(process.env.SPRINT3_ACTION));
   assert.equal(process.env.APPROVAL, approval);
 }
 assert.equal(execFileSync('git', ['-C', 'candidate', 'rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), candidateSha);
