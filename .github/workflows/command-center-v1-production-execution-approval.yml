@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       approval:
-        description: Type APPROVE_COMMAND_CENTER_V1_PRODUCTION_PACKAGE_15327576547
+        description: Type APPROVE_COMMAND_CENTER_V1_PRODUCTION_PACKAGE_15327576547 or APPROVE_COMMAND_CENTER_V1_RESUME_PUBLICATION
         required: true
         type: string
 
@@ -16,14 +16,22 @@ jobs:
     if: >-
       github.repository == 'raulsandoval81-maker/SandmanSystem' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
-      inputs.approval == 'APPROVE_COMMAND_CENTER_V1_PRODUCTION_PACKAGE_15327576547'
+      (inputs.approval == 'APPROVE_COMMAND_CENTER_V1_PRODUCTION_PACKAGE_15327576547' ||
+       inputs.approval == 'APPROVE_COMMAND_CENTER_V1_RESUME_PUBLICATION')
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 5
     steps:
       - name: Record protected approval for one operator execution
+        if: inputs.approval == 'APPROVE_COMMAND_CENTER_V1_PRODUCTION_PACKAGE_15327576547'
         run: |
           echo 'Project sandmandashboard, site sandman-main'
           echo 'Application 23b910d9c1a2d7ddf6c829be505725a4d16862b6, package 15327576547'
           echo 'Three create-only Functions, additive Firestore Rules, seven Hosting assets'
           echo 'This run authorizes the reviewed operator procedure. It does not deploy.'
+      - name: Record protected approval for prepared Rules and Hosting only
+        if: inputs.approval == 'APPROVE_COMMAND_CENTER_V1_RESUME_PUBLICATION'
+        run: |
+          echo 'Project sandmandashboard, site sandman-main, package 15327576547'
+          echo 'Ruleset e8d434e4-9ce2-4ec8-b4a1-2273246aa4a3, Hosting version ee9ba06b1a0a683e'
+          echo 'All 132 Functions preserved. No Function creation or update.'
