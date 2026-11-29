@@ -58,6 +58,8 @@ jobs:
           node --test tests/functions/pr570-review-null-release.test.mjs tests/browser/client-review-null-choice.test.mjs
       - name: Compile source-only Python preflight
         run: python3 -m py_compile scripts/staging/emmett-2c-receipt-readonly-preflight.py scripts/staging/emmett-2c-runtime-rollback-readonly.py
+      - name: Test Sprint 3 source provenance recovery
+        run: python3 scripts/staging/test_sprint3_source_provenance.py
       - name: Assert secrets are unavailable
         run: |
           test -z "${STRIPE_SECRET_KEY}"
