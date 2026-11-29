@@ -3,6 +3,8 @@ name: 2C staging release plan validation (offline only)
 on:
   pull_request:
     paths:
+      - 'scripts/staging/sprint3-group-skill-release.py'
+      - 'scripts/staging/test_sprint3_source_provenance.py'
       - 'scripts/staging/emmett-2c-readonly-preflight-plan.json'
       - 'tests/functions/emmett-2c-staging-preflight-plan.test.mjs'
       - '.github/workflows/2c-staging-release-plan-validation.yml'
