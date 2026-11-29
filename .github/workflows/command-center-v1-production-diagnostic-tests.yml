@@ -1,0 +1,44 @@
+name: Command Center V1 production preflight diagnostics (offline)
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'scripts/staging/command-center-v1-production-preflight.py'
+      - 'tests/production/test_command_center_preflight_diagnostic.py'
+      - '.github/workflows/command-center-v1-production-diagnostic-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compile the read-only preflight and test module
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/staging/command-center-v1-production-preflight.py tests/production/test_command_center_preflight_diagnostic.py
+      - name: Run fail-closed staff-read diagnostics (no Google credentials)
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ''
+          CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: ''
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests/production -p 'test_command_center_preflight_diagnostic.py' -v
+      - name: Verify reviewed Command Center V1 release source without cloud authentication
+        env:
+          COMMAND_CENTER_SOURCE_ONLY: '1'
+          GOOGLE_APPLICATION_CREDENTIALS: ''
+          CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: ''
+        run: |
+          set -euo pipefail
+          python3 scripts/staging/command-center-v1-production-preflight.py
+      - name: Validate workflow YAML
+        run: ruby -ryaml -e 'YAML.load_file(ARGV.fetch(0))' .github/workflows/command-center-v1-production-diagnostic-tests.yml

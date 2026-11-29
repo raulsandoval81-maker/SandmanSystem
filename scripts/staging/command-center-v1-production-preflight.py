@@ -84,7 +84,19 @@ def get(url, token, lookup_ids=None):
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"Read-only API rejected {urllib.parse.urlsplit(url).netloc} (HTTP {exc.code})") from None
+        raise RuntimeError(classify_read_error(url, exc.code)) from None
+
+
+
+def classify_read_error(url, status):
+    """Fail closed with a bounded, credential-safe API classification."""
+    parsed = urllib.parse.urlsplit(url)
+    staff_path = f"/v1/projects/{PROJECT}/databases/(default)/documents/staff"
+    if parsed.netloc == "firestore.googleapis.com" and parsed.path == staff_path and status == 403:
+        return ("FIRESTORE_STAFF_READ_FORBIDDEN: production staff documents:list returned HTTP 403; "
+                "check effective datastore.entities.list and datastore.entities.get for the existing "
+                "approved identity. This is not a grant request. STOP_NO_RETRY.")
+    return f"Read-only API rejected {parsed.netloc} (HTTP {status})"
 
 
 def pages(url, key, token, size, params=None):
