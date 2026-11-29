@@ -1,0 +1,54 @@
+name: Command Center V1 protected operator package
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard to prepare the immutable operator package
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 23b910d9c1a2d7ddf6c829be505725a4d16862b6
+          path: reviewed-v1
+          persist-credentials: false
+      - name: Verify both pinned receipts and assemble Rules and Hosting payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15317773462/zip > "$RUNNER_TEMP/baseline.zip"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15324904049/zip > "$RUNNER_TEMP/verification.zip"
+          python3 scripts/production/prepare-command-center-v1-operator-release.py "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/verification.zip" "$RUNNER_TEMP/operator-package"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the staging-verified isolated three-callable package
+        env:
+          COMMAND_CENTER_APPLICATION_ROOT: ${{ github.workspace }}/reviewed-v1
+        run: |
+          set -euo pipefail
+          test "$(git -C "$COMMAND_CENTER_APPLICATION_ROOT" rev-parse HEAD)" = 23b910d9c1a2d7ddf6c829be505725a4d16862b6
+          npm ci --prefix "$COMMAND_CENTER_APPLICATION_ROOT/functions" --ignore-scripts --no-audit --no-fund
+          python3 scripts/staging/command-center-862-release.py package --out "$RUNNER_TEMP/operator-package/functions"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: command-center-v1-operator-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/operator-package/
+          if-no-files-found: error
