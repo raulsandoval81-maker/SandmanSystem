@@ -88,6 +88,18 @@ def guard():
             "Read-only Command Center preflight cannot receive deployment approval")
 
 
+# #898 appended exactly two independent exports after the reviewed #870 index.
+# The isolated Command Center package still builds from the original application SHA.
+APPROVED_INDEX_SUFFIX = (
+    b'\nexport { spartanSessionCall } from "./modules/athlete/spartanSessionCall";\n'
+    b'\nexport { challengeBlockCall } from "./modules/athlete/challengeBlockCall";\n'
+)
+
+
+def index_source_matches(reviewed, current):
+    return current == reviewed or current == reviewed + APPROVED_INDEX_SUFFIX
+
+
 def source():
     require(subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                             MERGED_SHA, "HEAD"], check=False).returncode == 0,
@@ -101,6 +113,9 @@ def source():
         if p == "firestore.rules":
             require(rule_block(current.decode()) == rule_block(reviewed.decode()),
                     "Command Center reviewed rules block drift")
+        elif p == "functions/src/index.ts":
+            require(index_source_matches(reviewed, current),
+                    "Command Center shared index contains unreviewed changes")
         else:
             require(current == reviewed, "Command Center reviewed source drift: " + p)
         fingerprints[p] = sha(reviewed)

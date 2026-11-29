@@ -1,0 +1,62 @@
+name: Command Center V1 production release gate (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard to verify the production release gate
+        required: true
+        type: string
+
+      inventory_only:
+        description: Diagnose Function drift only. Does not run subsequent release gates.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: command-center-v1-production-readonly
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch and verify the exact successful preflight artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15317773462/zip > "$RUNNER_TEMP/command-center-preflight.zip"
+          python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip" --offline
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify live baselines and effective project deployment permissions
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          INVENTORY_ONLY: ${{ inputs.inventory_only }}
+        run: |
+          if test "$INVENTORY_ONLY" = true; then
+            python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip" --inventory-only
+          else
+            python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-production-release-gate-${{ github.run_id }}
+          path: command-center-production-release-gate.json
+          if-no-files-found: ignore

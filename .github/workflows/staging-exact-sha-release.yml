@@ -149,6 +149,10 @@ on:
           - athlete-sprint2-settings-preflight
           - athlete-sprint2-settings-deploy
           - pr837-hosting-preflight
+          - sprint3-group-skill-preflight
+          - sprint3-group-skill-deploy
+          - sprint3-group-skill-resume-hosting
+          - sprint3-group-skill-reconcile
           - pr837-hosting-deploy
           - pr841-hosting-preflight
           - pr841-hosting-deploy
@@ -193,6 +197,9 @@ on:
           - athlete-sprint1-recovery-readonly
           - athlete-sprint1-staging-resume
           - command-center-862-readonly-preflight
+          - command-center-487-recovery-readonly
+          - command-center-487-resume-preflight
+          - command-center-487-resume-deploy
           - command-center-862-release-preflight
           - command-center-862-staging-deploy
           - p0-containment-staging-deploy
@@ -5529,12 +5536,29 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/command-center-preflight"
-          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15246279206/zip > "$RUNNER_TEMP/command-center-preflight/evidence.zip"
-          printf '%s  %s\n' 4b3b8439115834e2122cccf07aa871595808d36b5ec7874fd504727b84cbe8dc "$RUNNER_TEMP/command-center-preflight/evidence.zip" | sha256sum -c -
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15281803302/zip > "$RUNNER_TEMP/command-center-preflight/evidence.zip"
+          printf '%s  %s\n' ba86337472ddfc8ec4242314442683d248a444f8bdb143e8a359a598b7111e72 "$RUNNER_TEMP/command-center-preflight/evidence.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/command-center-preflight/evidence.zip" -d "$RUNNER_TEMP/command-center-preflight"
       - name: Build isolated exact three-callable package
         env: {COMMAND_CENTER_APPLICATION_ROOT: '${{ github.workspace }}/application'}
         run: python3 scripts/staging/command-center-862-release.py package --out "$RUNNER_TEMP/command-center-package"
+      - name: Authenticate established staging reader before any Function creation
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Recheck pinned 55 Functions, live Rules and Hosting before mutation
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          COMMAND_CENTER_ACTION: ${{ inputs.action }}
+          COMMAND_CENTER_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+          COMMAND_CENTER_PREFLIGHT_JSON: ${{ runner.temp }}/command-center-preflight/command-center-862-readonly-evidence.json
+        run: python3 scripts/staging/command-center-862-release.py verify-release-baseline
       - uses: google-github-actions/auth@v3
         with:
           project_id: sandman-combat-staging
@@ -5543,7 +5567,7 @@ jobs:
           create_credentials_file: true
           export_environment_variables: true
       - uses: google-github-actions/setup-gcloud@v3
-      - name: Create exactly three absent Functions atomically
+      - name: Create exactly three absent Functions using create-only operations
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           COMMAND_CENTER_ACTION: ${{ inputs.action }}
@@ -6203,6 +6227,187 @@ jobs:
           retention-days: 30
 
 
+  command-center-487-resume:
+    name: Command Center run 487 — exact failed-target recovery
+    if: ${{ (inputs.action == 'command-center-487-resume-preflight' || (inputs.action == 'command-center-487-resume-deploy' && inputs.protected_2c_deployment_approval == 'APPROVE_COMMAND_CENTER_RUN487_REPAIR_ONE_CREATE_TWO' && inputs.confirm_public_invocation == 'APPROVE_STAGING_APPLICATION_AUTH_TRANSPORT')) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      COMMAND_CENTER_ACTION: ${{ inputs.action }}
+      COMMAND_CENTER_RECOVERY_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+    steps:
+      - name: Guard exact first-attempt staging recovery
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          if test "$COMMAND_CENTER_ACTION" = command-center-487-resume-preflight; then
+            test -z "$COMMAND_CENTER_RECOVERY_APPROVAL"
+            test -z "$COMMAND_CENTER_TRANSPORT_APPROVAL"
+          else
+            test "$COMMAND_CENTER_ACTION" = command-center-487-resume-deploy
+            test "$COMMAND_CENTER_RECOVERY_APPROVAL" = APPROVE_COMMAND_CENTER_RUN487_REPAIR_ONE_CREATE_TWO
+            test "$COMMAND_CENTER_TRANSPORT_APPROVAL" = APPROVE_STAGING_APPLICATION_AUTH_TRANSPORT
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve both immutable recovery baselines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cc487-resume/base" "$RUNNER_TEMP/cc487-resume/recovery"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15281803302/zip > "$RUNNER_TEMP/cc487-resume/base.zip"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15292568170/zip > "$RUNNER_TEMP/cc487-resume/recovery.zip"
+          printf '%s  %s\n' ba86337472ddfc8ec4242314442683d248a444f8bdb143e8a359a598b7111e72 "$RUNNER_TEMP/cc487-resume/base.zip" | sha256sum -c -
+          printf '%s  %s\n' dcacabf67566dbc9e002c24792bd1faaf5ac23b11a270af14da4ac3567035454 "$RUNNER_TEMP/cc487-resume/recovery.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/cc487-resume/base.zip" -d "$RUNNER_TEMP/cc487-resume/base"
+          unzip -q "$RUNNER_TEMP/cc487-resume/recovery.zip" -d "$RUNNER_TEMP/cc487-resume/recovery"
+          test -s "$RUNNER_TEMP/cc487-resume/base/command-center-862-readonly-evidence.json"
+          test -s "$RUNNER_TEMP/cc487-resume/recovery/command-center-run487-recovery-evidence.json"
+          printf 'COMMAND_CENTER_PREFLIGHT_JSON=%s\n' "$RUNNER_TEMP/cc487-resume/base/command-center-862-readonly-evidence.json" >> "$GITHUB_ENV"
+          printf 'COMMAND_CENTER_RECOVERY_JSON=%s\n' "$RUNNER_TEMP/cc487-resume/recovery/command-center-run487-recovery-evidence.json" >> "$GITHUB_ENV"
+      - name: Validate recovery regressions
+        run: python3 -m unittest discover -s scripts/staging -p 'test_command_center_862_*.py' -v
+      - uses: actions/checkout@v4
+        with: {ref: 23b910d9c1a2d7ddf6c829be505725a4d16862b6, path: application, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci --prefix application/functions --ignore-scripts --no-audit --no-fund
+      - name: Build and verify precompiled package from immutable source
+        env: {COMMAND_CENTER_APPLICATION_ROOT: '${{ github.workspace }}/application'}
+        run: python3 scripts/staging/command-center-862-release.py package --out "$RUNNER_TEMP/command-center-package"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify 56 Functions, unchanged Rules and Hosting and existing publisher permissions
+        run: |
+          set -euo pipefail
+          if test "$COMMAND_CENTER_ACTION" = command-center-487-resume-preflight; then
+            python3 scripts/staging/command-center-run487-resume.py verify-preflight
+          else
+            python3 scripts/staging/command-center-run487-resume.py verify-deploy
+          fi
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - name: Verify existing failed-target repair and create permissions
+        if: ${{ inputs.action == 'command-center-487-resume-preflight' }}
+        run: python3 scripts/staging/command-center-run487-resume.py preflight
+      - name: Repair source of one failed Function and create two absent Functions
+        if: ${{ inputs.action == 'command-center-487-resume-deploy' }}
+        run: python3 scripts/staging/command-center-run487-resume.py recover --source "$RUNNER_TEMP/command-center-package"
+      - uses: google-github-actions/auth@v3
+        if: ${{ inputs.action == 'command-center-487-resume-deploy' }}
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - name: Publish only the reviewed additive Rules and seven Hosting assets
+        if: ${{ inputs.action == 'command-center-487-resume-deploy' }}
+        run: python3 scripts/staging/command-center-run487-resume.py publish
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: command-center-run495-config-${{ github.run_id }}
+          path: command-center-run495-config-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.action == 'command-center-487-resume-deploy' }}
+        with:
+          name: command-center-run487-resume-${{ github.run_id }}
+          path: command-center-862-release-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  command-center-487-recovery-readonly:
+    name: Command Center run 487 — incident inventory and operation readback only
+    if: ${{ inputs.action == 'command-center-487-recovery-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Require trusted first-attempt staging read-only dispatch
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          COMMAND_CENTER_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test -z "$COMMAND_CENTER_APPROVAL"
+          test -z "$COMMAND_CENTER_TRANSPORT_APPROVAL"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve and verify both immutable incident receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cc487/base" "$RUNNER_TEMP/cc487/failure"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15281803302/zip > "$RUNNER_TEMP/cc487/base.zip"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15292840226/zip > "$RUNNER_TEMP/cc487/failure.zip"
+          printf '%s  %s\n' ba86337472ddfc8ec4242314442683d248a444f8bdb143e8a359a598b7111e72 "$RUNNER_TEMP/cc487/base.zip" | sha256sum -c -
+          printf '%s  %s\n' 0553c6dc027ba68ffa80bda4bb32db6f7dd1e0a18cbf6222c79bd4e9b76ec06a "$RUNNER_TEMP/cc487/failure.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/cc487/base.zip" -d "$RUNNER_TEMP/cc487/base"
+          unzip -q "$RUNNER_TEMP/cc487/failure.zip" -d "$RUNNER_TEMP/cc487/failure"
+      - name: Validate offline recovery tests
+        run: python3 -m unittest discover -s scripts/staging -p 'test_command_center_862_*.py' -v
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read staging inventory and incident operation, no cloud mutation
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          COMMAND_CENTER_ACTION: ${{ inputs.action }}
+          COMMAND_CENTER_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+          COMMAND_CENTER_PREFLIGHT_JSON: ${{ runner.temp }}/cc487/base/command-center-862-readonly-evidence.json
+          COMMAND_CENTER_FAILURE_JSON: ${{ runner.temp }}/cc487/failure/command-center-862-release-evidence.json
+        run: python3 scripts/staging/command-center-run487-recovery.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-run487-recovery-${{ github.run_id }}
+          path: command-center-run487-recovery-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+
   command-center-862-readonly-preflight:
     name: Command Center #862 — verified source and GET-only staging inventory
     if: ${{ inputs.action == 'command-center-862-readonly-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
@@ -6268,3 +6473,230 @@ jobs:
           path: command-center-862-readonly-evidence.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  sprint3-group-skill-preflight:
+    if: inputs.action == 'sprint3-group-skill-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Guard exact staging project and first attempt
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test -z "$APPROVAL"
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the pinned Coach assessment policy
+        run: node --test candidate/tests/functions/post-practice-group-skill-assessment-policy.test.mjs
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read existing callable and scoped update authority
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3"
+          mkdir -p sprint3-evidence
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          from urllib.request import Request, urlopen
+
+          project = "sandman-combat-staging"
+          name = f"projects/{project}/locations/us-central1/functions/skillCheckCoachCall"
+          token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
+          headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+
+          def call(url, body=None):
+              raw = None if body is None else json.dumps(body).encode()
+              with urlopen(Request(url, raw, headers), timeout=30) as response:
+                  return json.load(response)
+
+          endpoint = "https://cloudfunctions.googleapis.com/v2/" + name
+          fn = call(endpoint)
+          if fn["name"] != name or fn["environment"] != "GEN_2" or fn["state"] != "ACTIVE":
+              raise SystemExit("Expected existing active Gen 2 staging callable")
+          build = fn["buildConfig"]
+          service = fn["serviceConfig"]
+          rollback = build.get("sourceProvenance", {}).get("resolvedStorageSource") or build.get("source", {}).get("storageSource")
+          if not rollback or not all(rollback.get(key) for key in ("bucket", "object", "generation")):
+              raise SystemExit("Existing immutable Function rollback source unavailable")
+          permissions = {"cloudfunctions.functions.update", "cloudfunctions.functions.sourceCodeSet"}
+          result = call(endpoint + ":testIamPermissions", {"permissions": sorted(permissions)})
+          allowed = set(result.get("permissions", []))
+          source = Path("candidate/functions/src/modules/skillCheckCoachCall.ts")
+          evidence = {
+              "project": project,
+              "sourceSha": "9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3",
+              "sourceModuleSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+              "target": name,
+              "updateTime": fn["updateTime"],
+              "revision": service["revision"],
+              "runService": service["service"],
+              "runtimeIdentity": service["serviceAccountEmail"],
+              "buildIdentity": build.get("serviceAccount"),
+              "runtime": build["runtime"],
+              "entryPoint": build["entryPoint"],
+              "rollbackSource": {key: rollback[key] for key in ("bucket", "object", "generation")},
+              "missingFunctionPermissions": sorted(permissions - allowed),
+              "deploymentAuthorized": False,
+          }
+          Path("sprint3-evidence/callable.json").write_text(json.dumps(evidence, indent=2) + "\n")
+          PY
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Read exact four-file Hosting overlay and rollback pointer
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          P0_HOSTING_PROFILE: sprint3group
+        run: |
+          set -euo pipefail
+          node scripts/staging/pr834-hosting-overlay.mjs preflight
+          mv sprint3group-evidence.json sprint3-evidence/hosting.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint3-group-skill-preflight-${{ github.run_id }}
+          path: sprint3-evidence/
+          if-no-files-found: error
+
+
+  sprint3-group-skill-deploy:
+    if: (inputs.action == 'sprint3-group-skill-deploy' || inputs.action == 'sprint3-group-skill-resume-hosting' || inputs.action == 'sprint3-group-skill-reconcile') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 35
+    concurrency: sandman-staging-hosting
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SPRINT3_ACTION: ${{ inputs.action }}
+      SPRINT3_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+    steps:
+      - name: Guard first attempt and explicit staging scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          if test "$SPRINT3_ACTION" = sprint3-group-skill-reconcile; then
+            test -z "$SPRINT3_APPROVAL"
+          else
+            test "$SPRINT3_APPROVAL" = APPROVE_SPRINT3_STAGING_SKILL_CHECK_AND_FOUR_HOSTING
+          fi
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Qualify the exact Node 22 candidate against the protected receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15331034544/zip" > "$RUNNER_TEMP/sprint3-receipt.zip"
+          npm ci --prefix candidate/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix candidate/functions
+          (cd candidate/functions && node --test tests/groupSkillConfirmation.test.cjs)
+          node --test candidate/tests/functions/post-practice-group-skill-assessment-policy.test.mjs
+          python3 scripts/staging/sprint3-group-skill-release.py package "$RUNNER_TEMP/sprint3-receipt.zip" candidate "$RUNNER_TEMP/sprint3-callable.zip"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Revalidate pinned Hosting rollback immediately before changing the callable
+        env:
+          P0_HOSTING_PROFILE: sprint3group
+        run: |
+          set -euo pipefail
+          node scripts/staging/pr834-hosting-overlay.mjs preflight
+          python3 - <<'PY'
+          import json, os, zipfile
+          with zipfile.ZipFile(os.path.join(os.environ["RUNNER_TEMP"], "sprint3-receipt.zip")) as archive:
+              pinned = json.loads(archive.read("hosting.json"))
+          with open("sprint3group-evidence.json") as handle:
+              assert json.load(handle) == pinned, "Live Hosting differs from verified receipt"
+          PY
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Update source of the one existing Coach callable
+        if: inputs.action == 'sprint3-group-skill-deploy'
+        run: python3 scripts/staging/sprint3-group-skill-release.py deploy "$RUNNER_TEMP/sprint3-receipt.zip" candidate "$RUNNER_TEMP/sprint3-callable.zip"
+      - name: Verify the completed callable operation and immutable source before Hosting-only resume
+        if: inputs.action != 'sprint3-group-skill-deploy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_RUN: ${{ inputs.protected_2c_exact_merge_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$FAILED_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FAILED_RUN" > "$RUNNER_TEMP/sprint3-failed-run.json"
+          jq -e '.path == ".github/workflows/staging-exact-sha-release.yml" and .head_sha == "ed5ec974ea88a90922e104f8a66615e7c27acd3e" and .head_branch == "main" and .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "failure"' "$RUNNER_TEMP/sprint3-failed-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FAILED_RUN/attempts/1/jobs?per_page=100" --paginate --slurp |
+            jq -e 'any(.[].jobs[]; .name == "sprint3-group-skill-deploy" and any(.steps[]; .name == "Update source of the one existing Coach callable" and .conclusion == "failure"))'
+          mkdir "$RUNNER_TEMP/sprint3-original-evidence"
+          gh run download "$FAILED_RUN" --name "sprint3-group-skill-release-$FAILED_RUN" --dir "$RUNNER_TEMP/sprint3-original-evidence"
+          mode=resume
+          if test "$SPRINT3_ACTION" = sprint3-group-skill-reconcile; then mode=reconcile; fi
+          python3 scripts/staging/sprint3-group-skill-release.py "$mode" "$RUNNER_TEMP/sprint3-receipt.zip" "$RUNNER_TEMP/sprint3-original-evidence/sprint3-function-journal.jsonl" "$RUNNER_TEMP/sprint3-callable.zip"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Publish and verify the four approved Clipboard assets
+        if: inputs.action != 'sprint3-group-skill-reconcile'
+        env:
+          P0_HOSTING_PROFILE: sprint3group
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          EXPECTED_RELEASE: sites/sandman-combat-staging/releases/1795924495660000
+          EXPECTED_VERSION: sites/sandman-combat-staging/versions/5e1e03d6a3fcf5e8
+        run: node scripts/staging/pr834-hosting-overlay.mjs deploy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint3-group-skill-release-${{ github.run_id }}
+          path: |
+            sprint3-function-journal.jsonl
+            sprint3group-*.json
+          if-no-files-found: warn

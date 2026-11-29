@@ -15,6 +15,7 @@ const roles = {
 const checks = [];
 let current = "fixture configuration";
 let browser;
+const sprint3Practice = process.env.P0_SPRINT3_COACH_PRACTICE || "";
 const sprint1Acceptance = process.env.P0_SPRINT1_CHECKS === "true";
 const athleteOnly = process.env.P0_ATHLETE_DIAGNOSTIC === "true";
 const ownershipClassificationOnly = process.env.P0_OWNERSHIP_CLASSIFICATION === "true";
@@ -543,6 +544,90 @@ async function openRole(role, fixture, password, athleteId, ownershipCase) {
   }
 }
 
+async function acceptSprint3Coach(fixture, password) {
+  current = "Sprint 3 synthetic practice fixture";
+  requireCheck(/^staging-[A-Za-z0-9_-]{1,100}$/.test(sprint3Practice));
+  const callableOrigin = `https://us-central1-${project}.cloudfunctions.net`;
+  const ordered = rows => [...rows].sort((a, b) => a.athleteId.localeCompare(b.athleteId));
+  for (const width of [390, 1280]) {
+    current = `Sprint 3 Coach Clipboard review at ${width}px`;
+    const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block",
+      acceptDownloads: false });
+    let expected;
+    let sent = false;
+    try {
+      await context.route("**/*", async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.origin === callableOrigin &&
+            ["/getPracticeAttendanceReview", "/skillCheckCoachCall"].includes(url.pathname)) {
+          if (req.method() === "OPTIONS") return route.continue();
+          if (req.method() !== "POST") return route.abort("blockedbyclient");
+          const body = req.postDataJSON()?.data;
+          if (!body || body.practiceId !== sprint3Practice) return route.abort("blockedbyclient");
+          if (url.pathname === "/getPracticeAttendanceReview" && Object.keys(body).length === 1) {
+            return route.continue();
+          }
+          if (url.pathname === "/skillCheckCoachCall" && expected && !sent &&
+              body.action === "confirm-group-assessment" &&
+              Array.isArray(body.observations) &&
+              JSON.stringify(ordered(body.observations)) === JSON.stringify(expected)) {
+            sent = true;
+            return route.continue();
+          }
+          return route.abort("blockedbyclient");
+        }
+        return safeRequest(req) ? route.continue() : route.abort("blockedbyclient");
+      });
+
+      const page = await context.newPage();
+      await signInSynthetic(page, fixture, password);
+      const loaded = page.waitForResponse(res => res.url() === callableOrigin + "/getPracticeAttendanceReview"
+        && res.request().method() === "POST");
+      const target = new URL("/coaches/logs/practice-log.html", origin);
+      target.searchParams.set("practiceId", sprint3Practice);
+      requireCheck((await page.goto(target, { waitUntil: "domcontentloaded" }))?.ok());
+      const practiceResponse = await loaded;
+      requireCheck(practiceResponse.ok());
+      const review = (await practiceResponse.json()).result;
+      requireCheck(review?.attendance?.finalized === true && review.attendance.status === "finalized" &&
+        review.attendance.practiceId === sprint3Practice);
+
+      const members = page.locator("#groupSkillAthletes [data-proposed-athlete]");
+      await members.nth(2).waitFor({ state: "visible", timeout: 15000 });
+      const ids = await members.evaluateAll(nodes => nodes.map(el => el.dataset.proposedAthlete));
+      requireCheck(ids.length >= 3 && ids.length <= 30 && new Set(ids).size === ids.length &&
+        ids.every(value => /^staging-[A-Za-z0-9_-]{1,100}$/i.test(value)));
+      await page.locator("#groupSkillDefault").selectOption("APPLIED");
+      await members.nth(0).selectOption("LEARNED");
+      await members.nth(1).selectOption("MASTERED");
+      await members.nth(2).selectOption("EXCLUDE");
+      await page.locator("#groupSkillReviewBtn").click();
+      const outcome = page.locator("#groupSkillReviewResult");
+      await outcome.getByText("Review individual outcomes").waitFor();
+      requireCheck((await outcome.locator("li").count()) === ids.length &&
+        (await outcome.innerText()).includes("Not assessed") && !sent);
+      passed(current);
+
+      if (width === 1280) {
+        current = "Sprint 3 authenticated synthetic group confirmation";
+        expected = ordered(ids.flatMap((athleteId, i) => i === 2 ? [] :
+          [{ athleteId, state: i === 0 ? "LEARNED" : i === 1 ? "MASTERED" : "APPLIED" }]));
+        const response = page.waitForResponse(res => res.url() === callableOrigin + "/skillCheckCoachCall"
+          && res.request().method() === "POST");
+        await page.locator("#groupSkillConfirmBtn").click();
+        const confirmation = await response;
+        const data = (await confirmation.json()).result;
+        requireCheck(sent && confirmation.ok() && data?.ok === true && data.count === expected.length);
+        await outcome.getByText(`Confirmed ${expected.length} individual assessments. No XP awarded.`).waitFor();
+        passed(current);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function run() {
   if (sprint1Acceptance) {
     requireCheck(!athleteOnly && !ownershipClassificationOnly &&
@@ -577,6 +662,12 @@ async function run() {
   passed(current);
   const { chromium } = await import(pathToFileURL(process.env.P0_PLAYWRIGHT).href);
   browser = await chromium.launch({ headless: true });
+  if (sprint3Practice) {
+    requireCheck(!sprint1Acceptance && !athleteOnly && !ownershipClassificationOnly &&
+      !dependencyDiagnosticOnly && !navigationDiagnosticOnly);
+    await acceptSprint3Coach(fixtures.roles.coach, password);
+    return;
+  }
   const tokens = {};
   for (const role of (athleteOnly || ownershipClassificationOnly || dependencyDiagnosticOnly || navigationDiagnosticOnly) ? ["athlete"] : Object.keys(roles)) {
     current = role + " authenticated operating system";
@@ -706,7 +797,8 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close().catch(() => {});
-  const scope = navigationDiagnosticOnly ? "athlete navigation diagnostic"
+  const scope = sprint3Practice ? "Sprint 3 Coach Group Skill Assessment"
+    : navigationDiagnosticOnly ? "athlete navigation diagnostic"
     : dependencyDiagnosticOnly ? "athlete dependency diagnostic"
     : ownershipClassificationOnly ? "athlete ownership classification"
     : athleteOnly ? "athlete diagnostic" : "full acceptance";

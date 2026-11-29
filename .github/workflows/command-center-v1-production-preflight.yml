@@ -1,0 +1,45 @@
+name: Command Center V1 production read-only preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard to read the production baseline
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: command-center-v1-production-readonly
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable V1 scope without cloud credentials
+        env:
+          COMMAND_CENTER_SOURCE_ONLY: "1"
+        run: python3 scripts/staging/command-center-v1-production-preflight.py
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read production baseline without mutation
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+        run: python3 scripts/staging/command-center-v1-production-preflight.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-v1-production-preflight-${{ github.run_id }}
+          path: command-center-production-evidence/
+          if-no-files-found: ignore

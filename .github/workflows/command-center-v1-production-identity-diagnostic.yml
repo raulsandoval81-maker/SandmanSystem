@@ -1,0 +1,111 @@
+name: Command Center V1 production identity diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard to run the read-only IAM diagnostic
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: command-center-v1-production-readonly
+  cancel-in-progress: false
+
+jobs:
+  identity:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Identify credential and check Firestore access without reading record bodies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          from urllib.error import HTTPError, URLError
+          from urllib.request import Request, urlopen
+
+          project = "sandmandashboard"
+          account_pattern = r"[a-z0-9][a-z0-9-]*@(?:[a-z0-9-]+[.]iam|developer)[.]gserviceaccount[.]com"
+          permissions = ["datastore.entities.get", "datastore.entities.list"]
+          receipt = {
+              "project": project,
+              "database": "(default)",
+              "operation": "ListDocuments staff, one masked row, response discarded",
+              "status": "STOP_NO_RETRY",
+          }
+
+          def request(url, token, payload=None, read_json=False):
+              body = json.dumps(payload).encode() if payload is not None else None
+              req = Request(url, data=body, headers={
+                  "Authorization": "Bearer " + token,
+                  "Content-Type": "application/json",
+              })
+              try:
+                  with urlopen(req, timeout=20) as response:
+                      return response.status, (json.load(response) if read_json else None)
+              except HTTPError as error:
+                  error.close()
+                  return error.code, None
+
+          try:
+              # Use the same credential file selected by gcloud. Emit only its account email.
+              data = json.loads(Path(os.environ["CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE"]).read_text())
+              principal = data.get("client_email", "")
+              if data.get("type") != "service_account" or not re.fullmatch(account_pattern, principal):
+                  raise ValueError("Credential did not identify a service account")
+              del data
+              receipt["principal"] = principal
+              token = subprocess.check_output(["gcloud", "auth", "print-access-token"],
+                                              text=True, stderr=subprocess.DEVNULL).strip()
+              if not token:
+                  raise ValueError("No diagnostic access token")
+              status, body = request(
+                  f"https://cloudresourcemanager.googleapis.com/v1/projects/{project}:testIamPermissions",
+                  token, {"permissions": permissions}, read_json=True,
+              )
+              receipt["projectIamProbeHttpStatus"] = status
+              if status == 200:
+                  returned = set(body.get("permissions", []))
+                  receipt["projectPermissions"] = {p: p in returned for p in permissions}
+              # Project IAM output is scope-specific. Only this probe verifies database access.
+              status, _ = request(
+                  f"https://firestore.googleapis.com/v1/projects/{project}/databases/(default)/"
+                  "documents/staff?pageSize=1&mask.fieldPaths=commandCenterOwner",
+                  token,
+              )
+              receipt["firestoreStaffListHttpStatus"] = status
+              if status == 200:
+                  receipt["status"] = "PASS_STAFF_READ_ONLY"
+          except (OSError, ValueError, TypeError, KeyError, URLError, subprocess.SubprocessError):
+              receipt["diagnosticError"] = "Unable to complete credential or permission diagnostics"
+          finally:
+              output = json.dumps(receipt, sort_keys=True)
+              Path("command-center-production-identity.json").write_text(output + "\n")
+              print(output)
+          raise SystemExit(0 if receipt["status"] == "PASS_STAFF_READ_ONLY" else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-production-identity-${{ github.run_id }}
+          path: command-center-production-identity.json
+          if-no-files-found: ignore

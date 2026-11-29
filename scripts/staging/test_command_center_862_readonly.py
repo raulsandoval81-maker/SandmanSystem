@@ -45,6 +45,16 @@ class CommandCenterReadOnlyTests(TestCase):
         reviewed = cc.source()
         self.assertEqual(len(reviewed), 15)
 
+    def test_only_approved_index_append_is_accepted(self):
+        reviewed = cc.git("show", cc.MERGED_SHA + ":functions/src/index.ts")
+        self.assertTrue(cc.index_source_matches(reviewed, reviewed))
+        self.assertTrue(cc.index_source_matches(reviewed, reviewed + cc.APPROVED_INDEX_SUFFIX))
+        self.assertFalse(cc.index_source_matches(reviewed, reviewed + b"\n// other change\n"))
+        self.assertFalse(cc.index_source_matches(reviewed, reviewed.replace(
+            b"getCommandCenterSnapshot", b"changedCommandCenterSnapshot")))
+        self.assertFalse(cc.index_source_matches(
+            reviewed, reviewed + cc.APPROVED_INDEX_SUFFIX + b"\n// extra\n"))
+
     def test_reviewed_rules_add_only_server_private_collections(self):
         live = (ROOT / "scripts/staging/p0-containment/firestore.rules").read_text()
         reviewed = (ROOT / "firestore.rules").read_text()
