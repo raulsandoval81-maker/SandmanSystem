@@ -104,7 +104,8 @@ def preflight_create():
         require("iam.serviceAccounts.actAs" in permission_probe(t,"https://iam.googleapis.com/v1/projects/-/serviceAccounts/"+account+":testIamPermissions",{"iam.serviceAccounts.actAs"}),"Scoped actAs missing: "+account)
     return current
 def preflight_publish():
-    guard("command-center-862-release-preflight"); t=token()
+    guard("command-center-862-release-preflight"); return publisher_permissions(token())
+def publisher_permissions(t):
     needed={"run.services.update","run.services.setIamPolicy","firebaserules.rulesets.create","firebaserules.releases.update","firebasehosting.sites.get","firebasehosting.sites.update"}
     have=permission_probe(t,"https://cloudresourcemanager.googleapis.com/v1/projects/"+PROJECT+":testIamPermissions",needed)
     require(needed<=have,"Publisher permissions missing: "+", ".join(sorted(needed-have)))
