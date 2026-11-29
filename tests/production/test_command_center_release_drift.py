@@ -3,6 +3,7 @@ import importlib
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/staging"))
 gate = importlib.import_module("command-center-v1-production-release-gate")
@@ -12,7 +13,7 @@ class EventFilterProofTests(unittest.TestCase):
     def setUp(self):
         self.row = {
             "name": "projects/sandmandashboard/locations/us-central1/functions/consumeSubmittedIntakeToken",
-            "eventTrigger": {"eventFilters": [
+            "eventTrigger": {"eventType": "google.cloud.firestore.document.v1.created", "eventFilters": [
                 {"attribute": "database", "value": "(default)"},
                 {"attribute": "document", "value": "intakes/{intakeId}", "operator": "match-path-pattern"},
             ]},
@@ -49,3 +50,22 @@ class EventFilterProofTests(unittest.TestCase):
         self.baseline = copy.deepcopy(self.row)
         self.baseline["eventTrigger"]["eventFilters"].reverse()
         self.assertFalse(gate.proves_event_filter_reordering(self.row, gate.preflight.fingerprint(self.baseline)))
+
+    def test_only_fully_proven_inventory_can_continue(self):
+        expected = {self.row["name"]: gate.preflight.fingerprint(self.baseline)}
+        rows = [self.row]
+        for index in range(128):
+            row = {"name": f"projects/sandmandashboard/locations/us-central1/functions/preserved{index}"}
+            rows.append(row)
+            expected[row["name"]] = gate.preflight.fingerprint(row)
+        receipt = {"functions": {"fingerprints": expected}}
+        with patch.object(gate.preflight, "pages", return_value=rows):
+            report = {}
+            gate.verify_live("offline", receipt, report, inventory_only=True)
+            self.assertEqual(report["functionInventory"]["unresolvedFingerprintDrift"], [])
+            rows[0]["serviceConfig"]["timeoutSeconds"] = 90
+            with self.assertRaisesRegex(RuntimeError, "Function inventory drift"):
+                gate.verify_live("offline", receipt, {}, inventory_only=True)
+            rows.pop()
+            with self.assertRaisesRegex(RuntimeError, "Function inventory drift"):
+                gate.verify_live("offline", receipt, {}, inventory_only=True)

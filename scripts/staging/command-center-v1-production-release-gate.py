@@ -59,15 +59,22 @@ def load_contract(blob):
     return receipt
 
 
-DRIFT_TARGETS = frozenset({"consumeSubmittedIntakeToken", "syncActivatedEnrollmentPlacement"})
+DRIFT_TARGETS = {
+    "consumeSubmittedIntakeToken": "created",
+    "syncActivatedEnrollmentPlacement": "updated",
+    "recordEnrollmentIntakeInvite": "created",
+    "recordEnrollmentIntakeSubmitted": "written",
+    "sendGatekeeperEmailV2": "updated",
+}
 
 
 def proves_event_filter_reordering(row, expected):
     """Try only filter-order permutations; require the original full-object digest."""
-    if row["name"].rsplit("/", 1)[-1] not in DRIFT_TARGETS:
-        return False
+    name = row["name"].rsplit("/", 1)[-1]
+    event = DRIFT_TARGETS.get(name)
     trigger = row.get("eventTrigger")
-    if not isinstance(trigger, dict):
+    if (not event or not isinstance(trigger, dict)
+            or trigger.get("eventType") != f"google.cloud.firestore.document.v1.{event}"):
         return False
     filters = trigger.get("eventFilters")
     if not isinstance(filters, list) or not 2 <= len(filters) <= 6:
@@ -124,7 +131,10 @@ def verify_live(token, receipt, report, inventory_only=False):
                                 "functions", token, 100))
     diff = function_inventory_difference(receipt["functions"]["fingerprints"], rows)
     report["functionInventory"] = diff
-    require(diff["liveCount"] == 129 and not (diff["added"] or diff["missing"] or diff["changed"]),
+    unresolved = [row["name"] for row in diff["changed"]
+                  if not row["matchesBaselineAfterEventFilterReordering"]]
+    diff["unresolvedFingerprintDrift"] = unresolved
+    require(diff["liveCount"] == 129 and not (diff["added"] or diff["missing"] or unresolved),
             "Function inventory drift")
     if inventory_only:
         return
