@@ -191,6 +191,7 @@ on:
           - athlete-sprint1-recovery-readonly
           - athlete-sprint1-staging-resume
           - command-center-862-readonly-preflight
+          - command-center-487-recovery-readonly
           - command-center-862-release-preflight
           - command-center-862-staging-deploy
           - p0-containment-staging-deploy
@@ -6175,6 +6176,72 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+
+  command-center-487-recovery-readonly:
+    name: Command Center run 487 — incident inventory and operation readback only
+    if: ${{ inputs.action == 'command-center-487-recovery-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Require trusted first-attempt staging read-only dispatch
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          COMMAND_CENTER_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test -z "$COMMAND_CENTER_APPROVAL"
+          test -z "$COMMAND_CENTER_TRANSPORT_APPROVAL"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve and verify both immutable incident receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cc487/base" "$RUNNER_TEMP/cc487/failure"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15281803302/zip > "$RUNNER_TEMP/cc487/base.zip"
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15292840226/zip > "$RUNNER_TEMP/cc487/failure.zip"
+          printf '%s  %s\n' ba86337472ddfc8ec4242314442683d248a444f8bdb143e8a359a598b7111e72 "$RUNNER_TEMP/cc487/base.zip" | sha256sum -c -
+          printf '%s  %s\n' 0553c6dc027ba68ffa80bda4bb32db6f7dd1e0a18cbf6222c79bd4e9b76ec06a "$RUNNER_TEMP/cc487/failure.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/cc487/base.zip" -d "$RUNNER_TEMP/cc487/base"
+          unzip -q "$RUNNER_TEMP/cc487/failure.zip" -d "$RUNNER_TEMP/cc487/failure"
+      - name: Validate offline recovery tests
+        run: python3 -m unittest discover -s scripts/staging -p 'test_command_center_862_*.py' -v
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read staging inventory and incident operation, no cloud mutation
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          COMMAND_CENTER_ACTION: ${{ inputs.action }}
+          COMMAND_CENTER_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          COMMAND_CENTER_TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
+          COMMAND_CENTER_PREFLIGHT_JSON: ${{ runner.temp }}/cc487/base/command-center-862-readonly-evidence.json
+          COMMAND_CENTER_FAILURE_JSON: ${{ runner.temp }}/cc487/failure/command-center-862-release-evidence.json
+        run: python3 scripts/staging/command-center-run487-recovery.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-run487-recovery-${{ github.run_id }}
+          path: command-center-run487-recovery-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
 
   command-center-862-readonly-preflight:
     name: Command Center #862 — verified source and GET-only staging inventory
