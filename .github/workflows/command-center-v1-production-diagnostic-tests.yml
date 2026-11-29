@@ -11,6 +11,9 @@ on:
       - 'scripts/production/prepare-command-center-v1-operator-release.py'
       - '.github/workflows/command-center-v1-production-operator-package.yml'
       - '.github/workflows/command-center-v1-production-diagnostic-tests.yml'
+      - 'scripts/production/execute-command-center-v1-production.py'
+      - 'tests/production/test_command_center_production_execution.py'
+      - '.github/workflows/command-center-v1-production-execution-approval.yml'
   workflow_dispatch:
 
 permissions:
@@ -45,7 +48,7 @@ jobs:
           set -euo pipefail
           python3 scripts/staging/command-center-v1-production-preflight.py
       - name: Validate workflow YAML
-        run: ruby -ryaml -e 'YAML.load_file(ARGV.fetch(0))' .github/workflows/command-center-v1-production-diagnostic-tests.yml
+        run: ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' .github/workflows/command-center-v1-production-diagnostic-tests.yml .github/workflows/command-center-v1-production-execution-approval.yml
 
   verify-operator-package:
     runs-on: ubuntu-24.04
@@ -73,3 +76,20 @@ jobs:
             exit 1
           fi
           test ! -e "$RUNNER_TEMP/rejected"
+      - name: Validate the original operator ZIP against the execution procedure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/15327576547/zip > "$RUNNER_TEMP/operator.zip"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import importlib
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts/production")
+          release = importlib.import_module("execute-command-center-v1-production")
+          directory = Path(sys.argv[1])
+          baseline = release.gate.load_contract((directory / "baseline.zip").read_bytes())
+          rules, assets, functions = release.payload((directory / "operator.zip").read_bytes(), baseline)
+          assert rules and len(assets) == 7 and functions
+          PY
