@@ -1,3 +1,4 @@
+import { spartanAction } from "/assets/js/spartan-session-client.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 import {
   db,
@@ -663,3 +664,52 @@ async function loadSubmissions() {
 
 loadRequests();
 loadSubmissions();
+
+const spartanForm = document.getElementById("spartan-review");
+if (spartanForm) {
+  const status = document.getElementById("spartan-review-status");
+  const evidence = document.getElementById("spartan-evidence");
+  const decision = document.getElementById("spartan-coach-decision");
+  const assign = spartanForm.querySelector('[value="assign"]');
+  let loaded;
+  spartanForm.elements.athleteId.addEventListener("input", () => {
+    loaded = undefined;
+    decision.hidden = true;
+    assign.hidden = true;
+    evidence.textContent = "";
+    status.textContent = "";
+  });
+  spartanForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const action = event.submitter?.value || "load";
+    const athleteId = spartanForm.elements.athleteId.value.trim();
+    const controls = [...spartanForm.elements];
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      let confirmation = "";
+      if (action !== "load" && loaded?.athleteId === athleteId) {
+        const result = await spartanAction(action, {
+          athleteId, sessionN: loaded.state.nextSessionN,
+          revision: loaded.state.session?.revision,
+          verifiedMinutes: Number(spartanForm.elements.verifiedMinutes.value),
+          feedback: spartanForm.elements.feedback.value,
+        });
+        if (action === "approve") confirmation = `Strength XP: +${result.awardedAmount ?? result.delta}. `;
+      }
+      const state = await spartanAction("load", { athleteId });
+      loaded = { athleteId, state };
+      status.textContent = confirmation + (state.complete ? "All Spartan sessions verified."
+        : `Level ${state.level}, session ${state.nextSessionN}: ${state.session?.status?.replaceAll("_", " ") || "unassigned"}.`);
+      evidence.textContent = state.session?.evidence || "";
+      assign.hidden = state.complete || Boolean(state.session);
+      decision.hidden = state.complete || state.session?.status !== "submitted";
+    } catch (error) {
+      status.textContent = error.message || "Unable to process the Spartan session.";
+      decision.hidden = true;
+      assign.hidden = true;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  });
+  spartanForm.querySelector("fieldset").disabled = false;
+}

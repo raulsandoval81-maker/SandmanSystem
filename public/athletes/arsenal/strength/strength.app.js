@@ -55,6 +55,13 @@ async function initStrengthMenu() {
   const isTeen = athleteId.startsWith("F4");
   const isYouth = athleteId.startsWith("F8");
   if (isYouth && !resolveF8RemoteAccess(athlete).strength) return;
+  const assigned = document.getElementById("strength-spartan-assigned");
+  const track = isYouth || /^(z2h|zero2hero|road2champion)$/i.test(athlete.journey || "") ? "f8" : "f4";
+  if (assigned) {
+    assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
+    assigned.hidden = false;
+  }
+
 
   try {
     const status = await fetchJson("/vault/system-status.json");

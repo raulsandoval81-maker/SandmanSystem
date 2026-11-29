@@ -1,3 +1,4 @@
+import { challengeBlockAction } from "/assets/js/challenge-block-client.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/lanes/honor/review.js
 // Coach Review: Honor submissions (V1.2)
@@ -392,6 +393,7 @@ async function loadSubmissions() {
           const identity = currentRow?.identity ||
             resolveLaneSubmissionIdentity({ lane: "honor", entry: currentEntry, key });
 
+          let challengeVerified = true;
           if (act === "approve") {
             await writeLaneHistory({
               athleteId,
@@ -403,6 +405,15 @@ async function loadSubmissions() {
               },
               coachNote,
             });
+
+            if (/^HON[2-6]?-0[0-4][0-9]$/.test(key) && currentEntry?.kind !== "remote_hiit") {
+              try {
+                await challengeBlockAction("record-honor", { athleteId, submissionKey: key, reviewedBody: currentEntry?.body });
+              } catch (error) {
+                console.warn("Challenge verification was not recorded", error?.code);
+                challengeVerified = false;
+              }
+            }
 
             await patchSession({
               athleteId,
@@ -468,6 +479,15 @@ async function loadSubmissions() {
               coachNote,
             });
 
+            if (/^HON[2-6]?-0[0-4][0-9]$/.test(key) && currentEntry?.kind !== "remote_hiit") {
+              try {
+                await challengeBlockAction("record-honor", { athleteId, submissionKey: key, reviewedBody: currentEntry?.body });
+              } catch (error) {
+                console.warn("Challenge verification was not recorded", error?.code);
+                challengeVerified = false;
+              }
+            }
+
             await patchSession({
               athleteId,
               key,
@@ -482,6 +502,9 @@ async function loadSubmissions() {
             if (msgEl) msgEl.textContent = `Awarded +${amt} and closed. Next session waits for its scheduled release.`;
           }
 
+          if (!challengeVerified && msgEl) {
+            msgEl.textContent += " Challenge completion could not be verified.";
+          }
           await loadSubmissions();
         } catch (err) {
           console.error("Honor coach action error:", err);

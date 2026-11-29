@@ -2172,12 +2172,12 @@ match /academySettings/{academyId} {
           && (
             request.resource.data.conditioning_assignment
               .diff(resource.data.conditioning_assignment)
-              .changedKeys()
+              .affectedKeys()
               .hasOnly([])
             || (
               request.resource.data.conditioning_assignment
                 .diff(resource.data.conditioning_assignment)
-                .changedKeys()
+                .affectedKeys()
                 .hasOnly(["status", "completedAt"])
               && resource.data.conditioning_assignment.status == "assigned"
               && request.resource.data.conditioning_assignment.status == "completed"

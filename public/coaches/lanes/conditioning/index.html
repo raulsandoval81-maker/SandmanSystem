@@ -51,8 +51,29 @@
       </div>
     </section>
 
-  </main>
+  <section class="card" aria-labelledby="spartan-review-heading">
+    <h2 id="spartan-review-heading">Assigned Spartan Training</h2>
+    <form id="spartan-review">
+      <fieldset disabled>
+      <label for="spartan-athlete-id">Athlete ID</label>
+      <input id="spartan-athlete-id" name="athleteId" required maxlength="128" autocomplete="off">
+      <button type="submit" name="action" value="load">Load Athlete</button>
+      <p id="spartan-review-status" role="status"></p>
+      <p id="spartan-evidence"></p>
+      <button type="submit" name="action" value="assign" hidden>Assign next session</button>
+      <div id="spartan-coach-decision" hidden>
+        <label for="spartan-verified-minutes">Minutes verified by Coach</label>
+        <input id="spartan-verified-minutes" name="verifiedMinutes" type="number" min="1" max="45" step="1">
+        <button type="submit" name="action" value="approve">Verify and award Strength XP</button>
+        <label for="spartan-feedback">Revision feedback</label>
+        <textarea id="spartan-feedback" name="feedback" maxlength="2000"></textarea>
+        <button type="submit" name="action" value="revision">Request revision</button>
+      </div>
+      </fieldset>
+    </form>
+  </section>
 
+  </main>
   <script src="/coaches/_ui/coach-shell.js?v=5"></script>
   <script type="module" src="/coaches/lanes/conditioning/review.js?v=coach-shell-2"></script>
 </body>

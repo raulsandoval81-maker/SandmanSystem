@@ -1,0 +1,36 @@
+import { functions, httpsCallable } from "./firebase-init.js";
+
+export async function challengeBlockAction(action, fields) {
+  return (await httpsCallable(functions, "challengeBlockCall")({ action, ...fields })).data;
+}
+
+export async function renderChallengeBlock(container, athleteId) {
+  const card = document.createElement("section");
+  card.className = "athlete-status-card";
+  card.setAttribute("role", "status");
+  card.hidden = true;
+  container.append(card);
+  try {
+    const state = await challengeBlockAction("load", { athleteId });
+    if (!card.isConnected || !state.required?.length) return;
+    const title = document.createElement("strong");
+    const status = document.createElement("p");
+    const spanish = document.documentElement.dataset.athleteLanguage === "es";
+    title.textContent = spanish ? "Bloque de retos" : "Challenge Block";
+    card.append(title, status);
+    const setClosed = () => {
+      status.textContent = spanish
+        ? "Cerrado hasta verificar las actividades requeridas."
+        : "Closed until your required core activities are verified.";
+    };
+    if (state.open && Number.isFinite(state.closesAt) && state.closesAt > Date.now()) {
+      status.textContent = spanish ? "Abierto" : "Open";
+      setTimeout(setClosed, state.closesAt - Date.now());
+    } else {
+      setClosed();
+    }
+    card.hidden = false;
+  } catch {
+    // The panel remains hidden if authorization or release state is unavailable.
+  }
+}
