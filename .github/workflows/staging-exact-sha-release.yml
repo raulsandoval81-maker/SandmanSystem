@@ -205,10 +205,6 @@ on:
           - enrollment-runtime-iam-readonly
           - enrollment-two-callable-validate
           - enrollment-two-callable-bootstrap
-      sprint3_failed_run_id:
-        description: Failed first-attempt Sprint 3 deployment run ID (Hosting resume only)
-        required: false
-        type: string
       protected_2c_exact_merge_sha:
         description: Exact reviewed merge SHA for the selected protected 2C action
         required: false
@@ -6621,7 +6617,7 @@ jobs:
         if: inputs.action == 'sprint3-group-skill-resume-hosting'
         env:
           GH_TOKEN: ${{ github.token }}
-          FAILED_RUN: ${{ inputs.sprint3_failed_run_id }}
+          FAILED_RUN: ${{ inputs.protected_2c_exact_merge_sha }}
         run: |
           set -euo pipefail
           [[ "$FAILED_RUN" =~ ^[0-9]+$ ]]
