@@ -4,6 +4,8 @@ import importlib
 import io
 import json
 import os
+import re
+import tempfile
 from pathlib import Path
 import subprocess
 import sys
@@ -76,13 +78,81 @@ def package(candidate, fn, host, target):
                         str(Path(folder) / "index.cjs")], env=env, check=True)
 
 
-def deploy(fn, archive):
+def archive_manifest(raw):
+    with zipfile.ZipFile(io.BytesIO(raw)) as zip_file:
+        names = zip_file.namelist()
+        require(len(names) == len(set(names)) and set(names) == {*FILES, "package.json", "package-lock.json", "index.cjs"},
+                "Resolved archive file inventory differs from the reviewed package")
+        return {name: release.sha(zip_file.read(name)) for name in sorted(names)}
+
+
+def journal(**fields):
+    with Path("sprint3-function-journal.jsonl").open("a") as log:
+        log.write(json.dumps(fields) + "\n")
+        log.flush()
+        os.fsync(log.fileno())
+
+
+def verify_operation(token, operation, fn, archive):
+    require(re.fullmatch(re.escape(PARENT) + r"/operations/[A-Za-z0-9_-]+", operation),
+            "Unexpected operation reference")
+    op = release.request(token, BASE + operation)
+    require(op.get("done") is True and not op.get("error"), "Function operation did not complete successfully")
+    result = op["response"]
+    live = release.request(token, BASE + NAME)
+    build, svc = live["buildConfig"], live["serviceConfig"]
+    require(result["name"] == live["name"] == NAME and result["updateTime"] == live["updateTime"]
+            and live["updateTime"] > fn["updateTime"] and svc["revision"] != fn["revision"]
+            and live["environment"] == "GEN_2" and live["state"] == "ACTIVE"
+            and svc["service"] == fn["runService"] and svc["serviceAccountEmail"] == fn["runtimeIdentity"]
+            and build.get("serviceAccount") == fn["buildIdentity"] and build["runtime"] == fn["runtime"]
+            and build["entryPoint"] == ENTRY, "Live callable does not match the completed operation and approved configuration")
+    require(result["serviceConfig"]["revision"] == svc["revision"] and
+            result["buildConfig"]["build"] == build["build"], "Operation revision or build differs from live")
+    source = build["sourceProvenance"]["resolvedStorageSource"]
+    require(source == result["buildConfig"]["sourceProvenance"]["resolvedStorageSource"],
+            "Operation source provenance differs from live")
+    require(source["bucket"] == fn["rollbackSource"]["bucket"] and
+            source["object"] == fn["rollbackSource"]["object"] and
+            re.fullmatch(r"[0-9]+", str(source["generation"])) and
+            str(source["generation"]) != str(fn["rollbackSource"]["generation"]),
+            "Resolved staging archive does not identify a new immutable version of the expected source object")
+    journal(stage="operation-completed-pending-source-verification", target=NAME,
+            operation=operation, revision=svc["revision"], build=build["build"], resolvedSource=source)
+    with tempfile.TemporaryDirectory() as folder:
+        downloaded = Path(folder) / "resolved.zip"
+        uri = f"gs://{source['bucket']}/{source['object']}#{source['generation']}"
+        subprocess.run(["gcloud", "storage", "cp", "--quiet", uri, str(downloaded)], check=True)
+        require(downloaded.stat().st_size <= 10_000_000, "Resolved archive exceeds reviewed source size bound")
+        manifest = archive_manifest(downloaded.read_bytes())
+        require(manifest == archive_manifest(archive.read_bytes()), "Resolved archive content differs from the reviewed Node 22 package")
+    require(release.request(token, BASE + NAME)["updateTime"] == live["updateTime"],
+            "Callable changed during source verification")
+    journal(stage="function-verified", target=NAME, operation=operation, revision=svc["revision"],
+            resolvedSource=source, compiledFileSha256=manifest)
+
+
+def guard(action):
     expected = {"GITHUB_REPOSITORY": release.REPO, "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW_REF": release.WORKFLOW,
                 "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": PROJECT,
-                "SPRINT3_ACTION": "sprint3-group-skill-deploy", "SPRINT3_APPROVAL": APPROVAL}
+                "SPRINT3_ACTION": action, "SPRINT3_APPROVAL": APPROVAL}
     for key, value in expected.items():
         require(os.environ.get(key) == value, "Release guard failed: " + key)
+
+
+def resume(fn, archive, prior_journal):
+    guard("sprint3-group-skill-resume-hosting")
+    rows = [json.loads(line) for line in prior_journal.read_text().splitlines()]
+    require(len(rows) == 3 and rows[0] == {"stage": "source-upload", "target": NAME, "rollback": fn["rollbackSource"]}
+            and rows[1] == {"stage": "source-only-update", "target": NAME}
+            and set(rows[2]) == {"operation"}, "Prior journal does not match the partial release")
+    verify_operation(release.token(), rows[2]["operation"], fn, archive)
+
+
+
+def deploy(fn, archive):
+    guard("sprint3-group-skill-deploy")
     token = release.token()
 
     def configuration(row):
@@ -90,10 +160,6 @@ def deploy(fn, archive):
         return (build["runtime"], build["entryPoint"], build.get("serviceAccount"), {
             k: v for k, v in svc.items() if k not in ("revision", "uri")
         }, row.get("eventTrigger"), row.get("labels"))
-
-    def write(**fields):
-        with Path("sprint3-function-journal.jsonl").open("a") as log:
-            log.write(json.dumps(fields) + "\n")
 
     before_inventory = release.inventory(token)
     before = release.request(token, BASE + NAME)
@@ -105,27 +171,25 @@ def deploy(fn, archive):
             and build.get("serviceAccount") == fn["buildIdentity"] and build["runtime"] == fn["runtime"]
             and build["entryPoint"] == ENTRY and all(existing_source.get(k) == v for k, v in fn["rollbackSource"].items()),
             "Existing callable differs from the approved rollback baseline")
-    write(stage="source-upload", target=NAME, rollback=fn["rollbackSource"])
+    journal(stage="source-upload", target=NAME, rollback=fn["rollbackSource"])
     source = release.upload_gen2_source(
         release.request(token, BASE + PARENT + "/functions:generateUploadUrl", "POST", {"environment": "GEN_2"}),
         archive.read_bytes())
     require(release.request(token, BASE + NAME)["updateTime"] == fn["updateTime"], "Function changed before update")
-    write(stage="source-only-update", target=NAME)
+    journal(stage="source-only-update", target=NAME)
     op = release.request(token, BASE + NAME + "?updateMask=buildConfig.source", "PATCH",
                          {"name": NAME, "buildConfig": {"source": {"storageSource": source}}})
-    write(operation=op["name"])
+    journal(operation=op["name"])
     release.wait_operation(token, op["name"], NAME)
     after = release.request(token, BASE + NAME)
     require(after["state"] == "ACTIVE" and configuration(after) == configuration(before),
             "Updated callable changed configuration")
-    resolved = after["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
-    require(all(str(resolved.get(k)) == str(source[k]) for k in ("bucket", "object")),
-            "Updated callable source did not resolve to the approved upload")
+    verify_operation(token, op["name"], fn, archive)
     inventory = release.inventory(token)
     require(NAME in inventory and set(inventory) == set(before_inventory)
             and all(inventory[k] == v for k, v in before_inventory.items() if k != NAME),
             "Unrelated Functions changed")
-    write(stage="function-verified", target=NAME, revision=after["serviceConfig"]["revision"])
+    journal(stage="function-inventory-verified", target=NAME)
 
 
 if __name__ == "__main__":
@@ -135,5 +199,7 @@ if __name__ == "__main__":
         package(Path(candidate), fn, host, Path(bundle))
     elif mode == "deploy":
         deploy(fn, Path(bundle))
+    elif mode == "resume":
+        resume(fn, Path(bundle), Path(candidate))
     else:
         raise SystemExit("Unsupported release operation")
