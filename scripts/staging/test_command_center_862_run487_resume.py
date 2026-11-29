@@ -92,3 +92,22 @@ class ResumeTests(TestCase):
         self.assertEqual(saved[-1]["repaired"], [r.cc.FUNCTIONS[0]])
         self.assertEqual(saved[-1]["created"], list(r.cc.FUNCTIONS[1:]))
         self.assertEqual(len(saved[-1]["after"]), 58)
+
+
+    def test_recovery_job_sets_evidence_paths_after_runner_starts(self):
+        workflow = Path(__file__).resolve().parents[2] / ".github/workflows/staging-exact-sha-release.yml"
+        job = workflow.read_text().split("\n  command-center-487-resume:\n", 1)[1].split("\n  command-center-487-recovery-readonly:\n", 1)[0]
+        job_header = job.split("\n    steps:\n", 1)[0]
+        self.assertNotIn("runner.", job_header)
+        self.assertNotIn("COMMAND_CENTER_PREFLIGHT_JSON:", job_header)
+        self.assertNotIn("COMMAND_CENTER_RECOVERY_JSON:", job_header)
+        evidence_step = job.split("- name: Retrieve both immutable recovery baselines", 1)[1].split("- name: Validate recovery regressions", 1)[0]
+        self.assertEqual(evidence_step.count('>> "$GITHUB_ENV"'), 2)
+        for variable, filename in (
+            ("COMMAND_CENTER_PREFLIGHT_JSON", "base/command-center-862-readonly-evidence.json"),
+            ("COMMAND_CENTER_RECOVERY_JSON", "recovery/command-center-run487-recovery-evidence.json"),
+        ):
+            path = "$RUNNER_TEMP/cc487-resume/" + filename
+            self.assertIn('test -s "' + path + '"', evidence_step)
+            self.assertIn("printf '" + variable + "=%s\\n' \"" + path + "\" >> \"$GITHUB_ENV\"", evidence_step)
+            self.assertLess(evidence_step.index("unzip -q"), evidence_step.index("printf '" + variable))
