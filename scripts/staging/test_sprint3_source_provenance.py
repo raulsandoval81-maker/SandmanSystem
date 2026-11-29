@@ -27,6 +27,18 @@ class SourceProvenanceTests(unittest.TestCase):
         self.assertFalse(runner.publication_times_match(operation, live, live))
         self.assertFalse(runner.publication_times_match(None, live, baseline))
 
+    def test_signed_source_rejects_unrelated_object_or_generation(self):
+        source = {"bucket": "expected-bucket", "object": "function/source.zip", "generation": "42"}
+        with patch.object(runner, "build_opener") as opener:
+            for url in (
+                "https://storage.googleapis.com/other-bucket/function/source.zip",
+                "https://storage.googleapis.com/expected-bucket/function/source.zip?generation=43",
+                "https://storage.googleapis.com.example.com/expected-bucket/function/source.zip",
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Signed source URL"):
+                    runner.download_resolved_source(url, source)
+            opener.assert_not_called()
+
     def test_compiled_module_difference_is_detected(self):
         expected = runner.archive_manifest(packaged())
         self.assertNotEqual(expected, runner.archive_manifest(packaged(override=runner.FILES[0])))
