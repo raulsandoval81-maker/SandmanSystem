@@ -8,6 +8,12 @@ on:
         required: true
         type: string
 
+      inventory_only:
+        description: Diagnose Function drift only. Does not run subsequent release gates.
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: read
   actions: read
@@ -41,7 +47,13 @@ jobs:
       - name: Verify live baselines and effective project deployment permissions
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-        run: python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip"
+          INVENTORY_ONLY: ${{ inputs.inventory_only }}
+        run: |
+          if test "$INVENTORY_ONLY" = true; then
+            python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip" --inventory-only
+          else
+            python3 scripts/staging/command-center-v1-production-release-gate.py "$RUNNER_TEMP/command-center-preflight.zip"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

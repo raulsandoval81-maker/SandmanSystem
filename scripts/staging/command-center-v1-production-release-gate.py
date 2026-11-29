@@ -3,6 +3,7 @@ import importlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -57,11 +58,47 @@ def load_contract(blob):
     return receipt
 
 
-def verify_live(token, receipt):
+def function_inventory_difference(expected, rows):
+    """Compare full fingerprints while retaining only safe diagnostic metadata."""
+    current = {}
+    for row in rows:
+        name = row["name"]
+        require(re.fullmatch(rf"projects/{PROJECT}/locations/[a-z0-9-]+/functions/[A-Za-z0-9_-]+", name),
+                "Unexpected Function name in inventory")
+        require(name not in current, "Duplicate Function in live inventory")
+        current[name] = row
+    comparable = {name: preflight.fingerprint(row) for name, row in current.items()}
+    def summary(name):
+        row = current[name]
+        update = row.get("updateTime")
+        return {
+            "name": name,
+            "liveFingerprint": comparable[name],
+            "updateTime": update if isinstance(update, str)
+            and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z", update) else None,
+            "state": row.get("state") if row.get("state") in
+            ("ACTIVE", "FAILED", "DEPLOYING", "DELETING", "UNKNOWN") else None,
+        }
+    return {
+        "expectedCount": len(expected),
+        "liveCount": len(current),
+        "added": [summary(name) for name in sorted(current.keys() - expected.keys())],
+        "missing": [{"name": name, "baselineFingerprint": expected[name]}
+                    for name in sorted(expected.keys() - current.keys())],
+        "changed": [dict(summary(name), baselineFingerprint=expected[name])
+                    for name in sorted(expected.keys() & current.keys()) if expected[name] != comparable[name]],
+    }
+
+
+def verify_live(token, receipt, report, inventory_only=False):
     rows = list(preflight.pages(f"https://cloudfunctions.googleapis.com/v2/projects/{PROJECT}/locations/-/functions",
                                 "functions", token, 100))
-    require(len(rows) == 129 and {row["name"]: preflight.fingerprint(row) for row in rows}
-            == receipt["functions"]["fingerprints"], "Function inventory drift")
+    diff = function_inventory_difference(receipt["functions"]["fingerprints"], rows)
+    report["functionInventory"] = diff
+    require(diff["liveCount"] == 129 and not (diff["added"] or diff["missing"] or diff["changed"]),
+            "Function inventory drift")
+    if inventory_only:
+        return
     rules = receipt["firestore"]
     active = preflight.get(f"{preflight.RULES}projects/{PROJECT}/releases/cloud.firestore", token)
     require(active["rulesetName"] == rules["rollbackRuleset"], "Active Rules pointer drift")
@@ -92,7 +129,7 @@ def permission_gate(token):
     return sorted(set(NEEDED) - granted)
 
 
-def run(artifact, offline=False):
+def run(artifact, offline=False, inventory_only=False):
     receipt = load_contract(Path(artifact).read_bytes())
     if offline:
         print("PASS pinned receipt, 129 Functions, three create-only targets, additive Rules, seven Hosting assets")
@@ -111,7 +148,10 @@ def run(artifact, offline=False):
         require(identity == PRINCIPAL, "Unexpected production credential identity")
         token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True,
                                         stderr=subprocess.DEVNULL).strip()
-        verify_live(token, receipt)
+        verify_live(token, receipt, report, inventory_only=inventory_only)
+        if inventory_only:
+            report["status"] = "PASS_FUNCTION_INVENTORY_ONLY"
+            return
         report["verifiedRollbackAndInventory"] = True
         report["principal"] = PRINCIPAL
         report["missingProjectPermissions"] = permission_gate(token)
@@ -125,4 +165,5 @@ def run(artifact, offline=False):
 
 
 if __name__ == "__main__":
-    run(sys.argv[1], offline=sys.argv[2:] == ["--offline"])
+    require(sys.argv[2:] in ([], ["--offline"], ["--inventory-only"]), "Unknown release gate mode")
+    run(sys.argv[1], offline=sys.argv[2:] == ["--offline"], inventory_only=sys.argv[2:] == ["--inventory-only"])
