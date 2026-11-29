@@ -401,3 +401,5 @@ export {
 export { submitCoachPaperXpReport, listCoachPaperXpReports, reviewCoachPaperXpReport } from "./management/coachPaperXpReports";
 
 export { managementShirtInventory } from "./management/shirtInventory";
+
+export { spartanSessionCall } from "./modules/athlete/spartanSessionCall";

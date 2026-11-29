@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 if (host !== "127.0.0.1:8081") throw new Error("Use the isolated Firestore emulator on port 8081.");
@@ -36,8 +36,15 @@ for (const [name, path] of [["root", "firestore.rules"], ["staging", "scripts/st
     await assertFails(setDoc(ref("athlete"), { conditioning_assignment: { status: "assigned" } }));
     await assertFails(setDoc(ref("athlete"), { spartan_assignment: { status: "assigned" } }));
     await assertFails(setDoc(ref("other-coach"), { spartan_assignment: { status: "assigned" } }));
-    await assertSucceeds(setDoc(ref("coach"), { conditioning_assignment: { status: "assigned" },
+    await assertSucceeds(setDoc(ref("coach"), { conditioning_assignment: { status: "assigned", assignedBy: "coach" },
       spartan_assignment: { status: "assigned" }, historical: { status: "closed" } }));
+    await assertFails(updateDoc(ref("athlete"), { "conditioning_assignment.rewardXp": 10 }));
+    await assertFails(updateDoc(ref("athlete"), { "conditioning_assignment.assignedBy": deleteField() }));
+    await assertFails(updateDoc(ref("athlete"), {
+      "conditioning_assignment.status": "completed",
+      "conditioning_assignment.completedAt": serverTimestamp(),
+      "conditioning_assignment.rewardXp": 10,
+    }));
     await assertSucceeds(updateDoc(ref("athlete"), {
       "conditioning_assignment.status": "completed",
       "conditioning_assignment.completedAt": serverTimestamp(),
@@ -61,6 +68,11 @@ for (const [name, path] of [["root", "firestore.rules"], ["staging", "scripts/st
       const roster = await assertSucceeds(getDocs(query(collection(db("coach"), "athletes"), where(field, op, value))));
       assert.deepEqual(roster.docs.map(row => row.id), [expected]);
       await assertSucceeds(getDoc(ref("coach", expected)));
+    }
+    for (const uid of ["athlete", "coach", "other-coach", "admin", "parent"]) {
+      const protectedSession = doc(db(uid), "laneSubmissions/owned/spartanSessions/1");
+      await assertFails(getDoc(protectedSession));
+      await assertFails(setDoc(protectedSession, { status: "approved" }));
     }
     assert.equal((await assertSucceeds(getDocs(collection(db("admin"), "laneSubmissions")))).size, 4);
   });

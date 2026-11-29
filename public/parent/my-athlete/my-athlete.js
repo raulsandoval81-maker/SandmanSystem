@@ -1,3 +1,4 @@
+import { spartanAction } from "/assets/js/spartan-session-client.js";
 import {
   auth,
   db,
@@ -884,6 +885,24 @@ url.searchParams.set("athleteUid", nextUid);
       url.pathname + url.search;
   };
 }
+async function renderParentSpartan(athleteId) {
+  const card = document.getElementById("parent-spartan");
+  if (!card) return;
+  card.hidden = true;
+  try {
+    const state = await spartanAction("load", { athleteId });
+    if (!state.session && !state.lastVerified) return;
+    const count = state.nextSessionN - 1;
+    document.getElementById("parent-spartan-en").textContent =
+      `Level ${state.level} · ${count} of 120 sessions verified by Coach.`;
+    document.getElementById("parent-spartan-es").textContent =
+      `Nivel ${state.level} · ${count} de 120 sesiones verificadas por el entrenador.`;
+    card.hidden = false;
+  } catch {
+    // A missing or unauthorized Spartan record must not disrupt Parent OS.
+  }
+}
+
 async function loadPageForUser(userUid) {
   console.log("CURRENT USER UID", userUid);
 
@@ -999,6 +1018,7 @@ console.log(
     );
 
     renderAthlete(athlete);
+    void renderParentSpartan(athleteUid);
 
     try {
       await renderParentInboxPreview(

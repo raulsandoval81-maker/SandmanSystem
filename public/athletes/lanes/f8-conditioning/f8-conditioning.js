@@ -1,3 +1,5 @@
+import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
+import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
   db,
   ensureSignedIn,
@@ -12,7 +14,10 @@ await ensureSignedIn();
 
 const container = document.getElementById("lane-root");
 const params = new URLSearchParams(window.location.search);
-const athleteId = (params.get("id") || "").trim().toUpperCase();
+const assignedSpartan = params.get("spartan") === "assigned";
+const athleteId = assignedSpartan
+  ? (await resolveSignedInSelfAthlete()).athleteId
+  : (params.get("id") || "").trim().toUpperCase();
 
 // ✅ ADD IT HERE
 const backBtn = document.getElementById("backBtn");
@@ -189,7 +194,7 @@ async function loadConditioningSession() {
   if (!container) return;
   if (!athleteId) fatalMissingId();
 
-  if (!isFoundry8(athleteId)) {
+  if (!assignedSpartan && !isFoundry8(athleteId)) {
     container.innerHTML = `
       <div class="lane-card">
         This page is for Foundry 8 athletes only.
@@ -218,14 +223,21 @@ async function loadConditioningSession() {
     const tier = normalizeTierValue(athlete);
     const remoteLimit = getRemoteLimitByTier(tier);
 
-    const [vaultData, presetsData, subSnap] = await Promise.all([
+    const spartan = assignedSpartan ? await loadAssignedSpartanWorkout(athleteId, ACTIVE_TRACK) : null;
+    if (spartan && !spartan.workout) {
+      const level = spartan.state.level;
+      container.textContent = spartan.state.complete ? "Spartan Levels 1–3 complete."
+        : `Spartan Level ${level} · Session ${spartan.state.nextSessionN}. Waiting for your Coach's assignment.`;
+      return;
+    }
+    const [vaultData, presetsData, subSnap] = spartan ? [null, null, null] : await Promise.all([
       fetchJson(VAULT_PATH),
       fetchJson(PRESETS_PATH).catch(() => ({ presets: [] })),
       getDoc(doc(db, "laneSubmissions", athleteId)),
     ]);
 
     const sessions = Array.isArray(vaultData?.sessions) ? vaultData.sessions : [];
-    const submissions = subSnap.exists() ? subSnap.data() || {} : {};
+    const submissions = subSnap?.exists() ? subSnap.data() || {} : {};
 
     const assignment = submissions?.conditioning_assignment || null;
     const assignmentStatus = String(assignment?.status || "").toLowerCase();
@@ -243,7 +255,11 @@ async function loadConditioningSession() {
     let sessionN = 1;
     let sessionKey = "";
 
-    if (assignmentStatus === "assigned" && assignedPreset) {
+    if (spartan) {
+      const workout = spartan.workout;
+      session = { ...workout.original, interval: workout.interval };
+      sessionN = workout.sessionN;
+    } else if (assignmentStatus === "assigned" && assignedPreset) {
       session = normalizeAssignedSession({ assignment, preset: assignedPreset });
       sessionN = Number(session?.n || assignment?.sourceSessionN || 1);
       sessionKey = `conditioning_${ACTIVE_TRACK}_${ACTIVE_SEGMENT_ID}_session${sessionN}`;
@@ -283,7 +299,13 @@ async function loadConditioningSession() {
       sessionKey = `conditioning_${ACTIVE_TRACK}_${ACTIVE_SEGMENT_ID}_session${sessionN}`;
     }
 
-    const existing = submissions?.[sessionKey] || null;
+    const existing = spartan
+      ? (spartan.state.session.status === "assigned" ? null : {
+          ...spartan.state.session, body: spartan.state.session.evidence,
+          coachNote: spartan.state.session.feedback,
+          status: spartan.state.session.status === "submitted" ? "pending" : spartan.state.session.status,
+        })
+      : submissions?.[sessionKey] || null;
     const existingBody = String(existing?.body || "").trim();
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
@@ -633,6 +655,11 @@ isApproved && (closingTitle || closingBody)
       });
     }
 
+    if (spartan) {
+      const progress = document.createElement("p");
+      progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
+      container.prepend(progress);
+    }
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
@@ -656,7 +683,9 @@ isApproved && (closingTitle || closingBody)
       if (statusEl) statusEl.textContent = "Submitting...";
 
       try {
-        await setDoc(
+        if (spartan) {
+          await spartanAction("submit", { athleteId, sessionN, evidence: body });
+        } else await setDoc(
           doc(db, "laneSubmissions", athleteId),
           {
             [sessionKey]: {

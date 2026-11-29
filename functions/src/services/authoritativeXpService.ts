@@ -1,3 +1,4 @@
+import { SPARTAN_SOURCE, requireSpartanCoach, requireSpartanYouthEligibility, spartanAward, spartanRefs, spartanSessionNumber } from "./spartanSessions";
 import { createHash } from "node:crypto";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
@@ -278,6 +279,9 @@ export function shouldEmitAwardSideEffects(result: { idempotent?: boolean }): bo
 }
 
 export function requestAwardIdentity(request: NormalizedXpRequest): string {
+  if (request.kind === "STRENGTH" && request.meta.source === SPARTAN_SOURCE) {
+    return `spartan-strength:${requiredString(request.meta.key, "Spartan session key")}`;
+  }
   if (request.kind === "ATTENDANCE") {
     if (String(request.meta.source ?? "") === COACH_VERIFIED_PRACTICE_SOURCE) {
       return [
@@ -651,6 +655,23 @@ function validationObservationFullCredit(observation: any): boolean {
 
 
 export async function awardXpAuthoritatively(coachUid: string, input: any) {
+  return awardWithEvidence(coachUid, input);
+}
+
+// Kept separate from the general XP dispatcher. Only the authenticated
+// Spartan review handler can select this evidence contract.
+export async function verifySpartanStrengthXp(coachUid: string, athleteId: string, sessionN: number, verifiedMinutes: unknown, revision: number) {
+  return awardWithEvidence(coachUid, {
+    uid: athleteId, kind: "STRENGTH", note: "Coach verified Spartan Training",
+    meta: { source: SPARTAN_SOURCE, key: `spartan-session-${sessionN}` },
+  }, { sessionN: spartanSessionNumber(sessionN), verifiedMinutes, revision });
+}
+
+async function awardWithEvidence(
+  coachUid: string,
+  input: any,
+  spartan?: { sessionN: number; verifiedMinutes: unknown; revision: number },
+) {
   if (!String(coachUid ?? "").trim()) throw new HttpsError("unauthenticated", "coachUid required");
   const request = normalizeXpRequest(input);
   if (request.kind === "ATTENDANCE"
@@ -905,7 +926,33 @@ export async function awardXpAuthoritatively(coachUid: string, input: any) {
       }
     }
 
-    if (request.kind === "STRENGTH" || request.kind === "HONOR") {
+    let spartanCompletion: ReturnType<typeof spartanRefs> | undefined;
+    let spartanAlreadyApproved = false;
+    if (spartan) {
+      await requireSpartanCoach(tx, db, coachUid, athlete);
+      if (coachUid === (athlete.authUid ?? request.uid)) {
+        throw new HttpsError("permission-denied", "Athletes cannot verify their own Spartan evidence.");
+      }
+      const refs = spartanRefs(db, request.uid, spartan.sessionN);
+      const [sessionSnap, progressSnap] = await Promise.all([tx.get(refs.session), tx.get(refs.progress)]);
+      const session = sessionSnap.data();
+      const expectedTrack = provisionalBase === "F8" ? "f8" : "f4";
+      if (expectedTrack === "f8") requireSpartanYouthEligibility(athlete);
+      if (!session || session.revision !== spartan.revision || session.track !== expectedTrack || session.sessionN !== spartan.sessionN
+        || !["submitted", "approved"].includes(session.status)
+        || typeof session.evidence !== "string" || !session.evidence.trim()
+        || !session.submittedAt || !session.submittedBy) {
+        throw new HttpsError("failed-precondition", "Coach verification requires submitted Spartan evidence.");
+      }
+      spartanAlreadyApproved = session.status === "approved";
+      if (!spartanAlreadyApproved && (progressSnap.data()?.nextSessionN ?? 1) !== spartan.sessionN) {
+        throw new HttpsError("failed-precondition", "This Spartan session is not next in the athlete's progression.");
+      }
+      request.amount = spartanAward(expectedTrack,
+        spartanAlreadyApproved ? session.verifiedMinutes : spartan.verifiedMinutes);
+      request.meta.authoritativeAmount = request.amount;
+      spartanCompletion = refs;
+    } else if (request.kind === "STRENGTH" || request.kind === "HONOR") {
       const expectedSource = request.kind === "STRENGTH" ? "lane-review" : "honor_lane_review";
       if (String(request.meta.source ?? "") !== expectedSource) {
         throw new HttpsError("failed-precondition", `TRUSTED_${request.kind}_SOURCE_REQUIRED`);
@@ -941,6 +988,9 @@ export async function awardXpAuthoritatively(coachUid: string, input: any) {
       awardReceiptKey(request.uid, awardIdentity)
     );
     const receiptSnap = await tx.get(receiptRef);
+    if (spartan && receiptSnap.exists !== spartanAlreadyApproved) {
+      throw new HttpsError("failed-precondition", "Spartan completion and its award receipt disagree.");
+    }
     if (receiptSnap.exists) {
       const prior = receiptSnap.data()?.result || {};
       return {
@@ -1247,6 +1297,13 @@ export async function awardXpAuthoritatively(coachUid: string, input: any) {
       kind: plan.kind, source: plan.source,
       createdAt: now, logId: canonicalLogRef.id, result: awardResult,
     });
+    if (spartan && spartanCompletion) {
+      tx.update(spartanCompletion.session, {
+        status: "approved", verifiedMinutes: spartan.verifiedMinutes,
+        verifiedAt: now, verifiedBy: coachUid, awardedXp: awardResult.delta, awardReceiptId: receiptRef.id,
+      });
+      tx.set(spartanCompletion.progress, { nextSessionN: spartan.sessionN + 1, updatedAt: now });
+    }
     return awardResult;
   });
 
