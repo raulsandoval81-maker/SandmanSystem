@@ -147,6 +147,7 @@ on:
           - athlete-sprint2-settings-preflight
           - athlete-sprint2-settings-deploy
           - pr837-hosting-preflight
+          - sprint3-group-skill-preflight
           - pr837-hosting-deploy
           - pr841-hosting-preflight
           - pr841-hosting-deploy
@@ -6425,3 +6426,115 @@ jobs:
           path: command-center-862-readonly-evidence.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  sprint3-group-skill-preflight:
+    if: inputs.action == 'sprint3-group-skill-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Guard exact staging project and first attempt
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test -z "$APPROVAL"
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the pinned Coach assessment policy
+        run: node --test candidate/tests/functions/post-practice-group-skill-assessment-policy.test.mjs
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read existing callable and scoped update authority
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3"
+          mkdir -p sprint3-evidence
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          from urllib.request import Request, urlopen
+
+          project = "sandman-combat-staging"
+          name = f"projects/{project}/locations/us-central1/functions/skillCheckCoachCall"
+          token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
+          headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+
+          def call(url, body=None):
+              raw = None if body is None else json.dumps(body).encode()
+              with urlopen(Request(url, raw, headers), timeout=30) as response:
+                  return json.load(response)
+
+          endpoint = "https://cloudfunctions.googleapis.com/v2/" + name
+          fn = call(endpoint)
+          if fn["name"] != name or fn["environment"] != "GEN_2" or fn["state"] != "ACTIVE":
+              raise SystemExit("Expected existing active Gen 2 staging callable")
+          build = fn["buildConfig"]
+          service = fn["serviceConfig"]
+          rollback = build.get("sourceProvenance", {}).get("resolvedStorageSource") or build.get("source", {}).get("storageSource")
+          if not rollback or not all(rollback.get(key) for key in ("bucket", "object", "generation")):
+              raise SystemExit("Existing immutable Function rollback source unavailable")
+          permissions = {"cloudfunctions.functions.update", "cloudfunctions.functions.sourceCodeSet"}
+          result = call(endpoint + ":testIamPermissions", {"permissions": sorted(permissions)})
+          allowed = set(result.get("permissions", []))
+          source = Path("candidate/functions/src/modules/skillCheckCoachCall.ts")
+          evidence = {
+              "project": project,
+              "sourceSha": "9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3",
+              "sourceModuleSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+              "target": name,
+              "updateTime": fn["updateTime"],
+              "revision": service["revision"],
+              "runService": service["service"],
+              "runtimeIdentity": service["serviceAccountEmail"],
+              "buildIdentity": build.get("serviceAccount"),
+              "runtime": build["runtime"],
+              "entryPoint": build["entryPoint"],
+              "rollbackSource": {key: rollback[key] for key in ("bucket", "object", "generation")},
+              "missingFunctionPermissions": sorted(permissions - allowed),
+              "deploymentAuthorized": False,
+          }
+          Path("sprint3-evidence/callable.json").write_text(json.dumps(evidence, indent=2) + "\n")
+          PY
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Read exact four-file Hosting overlay and rollback pointer
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          P0_HOSTING_PROFILE: sprint3group
+        run: |
+          set -euo pipefail
+          node scripts/staging/pr834-hosting-overlay.mjs preflight
+          mv sprint3group-evidence.json sprint3-evidence/hosting.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint3-group-skill-preflight-${{ github.run_id }}
+          path: sprint3-evidence/
+          if-no-files-found: error

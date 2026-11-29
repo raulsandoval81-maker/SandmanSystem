@@ -8,6 +8,20 @@ const mode = process.argv[2];
 const project = 'sandman-combat-staging';
 const site = `sites/${project}`;
 const profiles = {
+  sprint3group: {
+    candidateSha: '9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3',
+    targets: [
+      ['/coaches/logs/practice-log.html', 'blob:2017701d1376ed7c898de0b94909b0519e3877ed'],
+      ['/coaches/logs/practice-log.js', 'blob:eaa4926f686a5155670f204521c2f788af5f8532'],
+      ['/coaches/logs/group-skill-assessment-policy.mjs', 'blob:9c62c29eacc0431c7b29c20a7080356fd4da8239'],
+      ['/coaches/logs/group-skill-assessment-review.mjs', 'blob:9fdb0c7cabebdd9dc26e26e242cbebfa1805ae05'],
+    ],
+    additions: [
+      '/coaches/logs/group-skill-assessment-policy.mjs',
+      '/coaches/logs/group-skill-assessment-review.mjs',
+    ],
+    preflightOnly: true,
+  },
   pr834: {
     candidateSha: '4608313bd1966a322edba134def6d4e6cf2bcb40',
     approval: 'APPROVE_PR834_STAGING_ATHLETE_DASHBOARD_ONLY',
@@ -60,7 +74,10 @@ assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
 assert.equal(process.env.GITHUB_RUN_ATTEMPT, '1');
 assert.equal(process.env.GITHUB_WORKFLOW_REF,
   'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main');
-if (mode === 'deploy') assert.equal(process.env.APPROVAL, approval);
+if (mode === 'deploy') {
+  assert(!profile.preflightOnly, 'This Hosting profile is preflight-only');
+  assert.equal(process.env.APPROVAL, approval);
+}
 assert.equal(execFileSync('git', ['-C', 'candidate', 'rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), candidateSha);
 
 const assets = new Map([...targets].map(([path, rawHash]) => {
@@ -131,10 +148,10 @@ const live = await manifest(baseline.version);
 assert.deepEqual(await activeRelease(), baseline, 'Active release changed during inventory');
 const proposed = new Map(live);
 for (const [path, asset] of assets) {
-  assert(live.has(path), 'Target missing from active manifest: ' + path);
+  assert(live.has(path) || profile.additions?.includes(path), 'Target missing from active manifest: ' + path);
   proposed.set(path, asset.hostingHash);
 }
-const changedPaths = [...live].filter(([path, hash]) => proposed.get(path) !== hash).map(([path]) => path).sort();
+const changedPaths = [...proposed].filter(([path, hash]) => live.get(path) !== hash).map(([path]) => path).sort();
 assert.deepEqual(changedPaths, [...targets.keys()].sort());
 const evidence = {site, baseline, rollback: baseline, candidateSha,
   rawHashes: Object.fromEntries([...assets].map(([path, asset]) => [path, asset.rawHash])), changedPaths, fileCount: live.size};
