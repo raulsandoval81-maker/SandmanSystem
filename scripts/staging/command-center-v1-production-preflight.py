@@ -74,12 +74,13 @@ def validate_source():
     return reviewed, {p: digest(git_source("public" + p)) for p in HOSTING}
 
 
-def get(url, token, lookup_ids=None):
+def get(url, token, lookup_ids=None, *, quota_project=None):
     # Identity Toolkit's accounts:lookup uses POST for a read-only query.
     data = None if lookup_ids is None else json.dumps({"localId": lookup_ids}).encode()
-    request = urllib.request.Request(url, data=data, headers={
-        "Authorization": "Bearer " + token, "Content-Type": "application/json",
-    })
+    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+    if quota_project is not None:
+        headers["x-goog-user-project"] = quota_project
+    request = urllib.request.Request(url, data=data, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
@@ -115,7 +116,7 @@ def pages(url, key, token, size, params=None):
         seen.add(cursor)
 
 
-def founder_count(token):
+def founder_count(token, *, operator_quota_project=False):
     founders = []
     for row in pages(FIRESTORE + "staff", "documents", token, 100, {
         "mask.fieldPaths": ["role", "status", "commandCenterOwner"],
@@ -126,7 +127,8 @@ def founder_count(token):
         if role in {"admin", "system_admin"} and status == "active" and fields.get("commandCenterOwner", {}).get("booleanValue") is True:
             founders.append(row["name"].rsplit("/", 1)[-1])
     require(0 < len(founders) <= 100, "No bounded active production founder staff set")
-    result = get(f"https://identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:lookup", token, founders)
+    quota = {"quota_project": PROJECT} if operator_quota_project else {}
+    result = get(f"https://identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:lookup", token, founders, **quota)
     return sum(user.get("localId") in founders and not user.get("disabled", False)
                for user in result.get("users", []))
 
