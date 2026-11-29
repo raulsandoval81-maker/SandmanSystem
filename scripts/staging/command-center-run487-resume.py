@@ -97,7 +97,8 @@ def verify_baseline(mutate=False):
     t = cc.token()
     verify_state(t, base, expected)
     failed_resource(t)
-    print(json.dumps({"status": "PASS_EXACT_56_RECOVERY_BASELINE", "deploymentPerformed": False}))
+    cc.publisher_permissions(t)
+    print(json.dumps({"status": "PASS_EXACT_56_RECOVERY_BASELINE_AND_PUBLISHER_PERMISSIONS", "deploymentPerformed": False}))
 
 
 def preflight():
