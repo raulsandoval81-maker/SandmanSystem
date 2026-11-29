@@ -261,7 +261,42 @@ def create(token, entry, bundle, receipt):
     receipt(stage="verified:" + entry, verifiedFunction=entry)
 
 
-def publish(token, baseline, candidate, assets, receipt, verify_preserved):
+PREPARED_RULESET = "projects/sandmandashboard/rulesets/e8d434e4-9ce2-4ec8-b4a1-2273246aa4a3"
+PREPARED_VERSION = "sites/sandman-main/versions/ee9ba06b1a0a683e"
+PARTIAL_APPROVAL_RUN = 46311270788
+
+
+def checked_uploads(version, response, allowed):
+    requested = response.get("uploadRequiredHashes", [])
+    require(isinstance(requested, list) and all(isinstance(value, str) and value in allowed for value in requested),
+            "Hosting requested a hash outside the seven approved assets")
+    endpoint = "https://upload-firebasehosting.googleapis.com/upload/" + version + "/files"
+    if requested:
+        require(response.get("uploadUrl", "").rstrip("/") == endpoint,
+                "Hosting returned an unexpected upload URL for the approved version")
+    return [(endpoint + "/" + value, allowed[value]) for value in requested]
+
+
+def verify_resume_functions(token, baseline, inventory_before):
+    require(set(inventory_before) == set(baseline["functions"]["fingerprints"]) | TARGETS,
+            "Resume requires exactly the 129 baseline Functions and the three new targets")
+    for target in sorted(TARGETS):
+        function = api(token, CF + target)
+        build, runtime = function["buildConfig"], function["serviceConfig"]
+        require(function["state"] == "ACTIVE" and function["labels"]["sandman-source-sha"] == SOURCE
+                and build["runtime"] == "nodejs22" and build["entryPoint"] == target.rsplit("/", 1)[-1]
+                and build["serviceAccount"].endswith("/serviceAccounts/" + ACCOUNT)
+                and runtime["serviceAccountEmail"] == ACCOUNT,
+                "Existing Command Center Function differs from the approved release")
+        service = runtime["service"]
+        require(service in (f"{PARENT}/services/{build['entryPoint'].lower()}",
+                            f"projects/{pf.NUMBER}/locations/{REGION}/services/{build['entryPoint'].lower()}"),
+                "Existing Command Center Function points to an unexpected Cloud Run service")
+        require(api(token, "https://run.googleapis.com/v2/" + service)["invokerIamDisabled"] is True,
+                "Existing Command Center transport differs from the approved release")
+
+
+def publish(token, baseline, candidate, assets, receipt, verify_preserved, *, resume=False):
     hosting_root = pf.HOST + HOST_SITE
     old = baseline["hosting"]["rollbackVersion"]
     config = api(token, pf.HOST + old)["config"]
@@ -277,24 +312,36 @@ def publish(token, baseline, candidate, assets, receipt, verify_preserved):
         uploads[digest] = compressed
         proposed[path] = digest
 
-    receipt(stage="prepare-firestore-ruleset")
-    ruleset = api(token, pf.RULES + f"projects/{PROJECT}/rulesets", "POST",
-                  {"source": {"files": [{"name": "firestore.rules", "content": candidate}]}}, (200, 201))["name"]
-    require(re.fullmatch(r"projects/sandmandashboard/rulesets/[\w-]+", ruleset), "Unexpected ruleset name")
+    if resume:
+        ruleset, version = PREPARED_RULESET, PREPARED_VERSION
+        prepared = api(token, pf.HOST + version)
+        require(prepared["status"] == "CREATED" and prepared["config"] == config,
+                "Prepared Hosting version does not match the approved baseline configuration")
+    else:
+        receipt(stage="prepare-firestore-ruleset")
+        ruleset = api(token, pf.RULES + f"projects/{PROJECT}/rulesets", "POST",
+                      {"source": {"files": [{"name": "firestore.rules", "content": candidate}]}}, (200, 201))["name"]
+        require(re.fullmatch(r"projects/sandmandashboard/rulesets/[\\w-]+", ruleset), "Unexpected ruleset name")
+        receipt(stage="prepare-hosting-version", preparedRuleset=ruleset)
+        version = api(token, hosting_root + "/versions", "POST", {"config": config}, (200, 201))["name"]
+        require(re.fullmatch(r"sites/sandman-main/versions/[\\w-]+", version), "Unexpected Hosting version name")
+
     stored = api(token, pf.RULES + ruleset)["source"]["files"]
     require(stored == [{"name": "firestore.rules", "content": candidate}], "Prepared ruleset bytes differ")
-    receipt(stage="prepare-hosting-version", preparedRuleset=ruleset)
-    version = api(token, hosting_root + "/versions", "POST", {"config": config}, (200, 201))["name"]
-    require(re.fullmatch(r"sites/sandman-main/versions/[\w-]+", version), "Unexpected Hosting version name")
-    receipt(preparedHostingVersion=version)
-    entries = list(proposed.items())
+    receipt(preparedRuleset=ruleset, preparedHostingVersion=version)
+    rows = list(pf.pages(pf.HOST + version + "/files", "files", token, 1000)) if resume else []
+    require(len(rows) == len({row["path"] for row in rows})
+            and all(proposed.get(row["path"]) == row["hash"] for row in rows),
+            "Prepared Hosting version contains unapproved paths or hashes")
+    active = {row["path"] for row in rows if row["status"] == "ACTIVE"}
+    entries = [(path, digest) for path, digest in proposed.items() if path not in active]
     for start in range(0, len(entries), 900):
-        populated = api(token, pf.HOST + version + ":populateFiles", "POST", {"files": dict(entries[start:start + 900])})
-        for digest in populated.get("uploadRequiredHashes", []):
-            upload = populated["uploadUrl"].rstrip("/")
-            require(upload == "https://upload-firebasehosting.googleapis.com/upload/" + version
-                    and digest in uploads, "Hosting requested an unapproved upload")
-            api(token, upload + "/" + digest, "POST", uploads[digest], (200, 201, 204))
+        batch = dict(entries[start:start + 900])
+        populated = api(token, pf.HOST + version + ":populateFiles", "POST", {"files": batch})
+        approved_batch = {digest: uploads[digest] for path, digest in batch.items()
+                          if path in assets and digest in uploads}
+        for url, content in checked_uploads(version, populated, approved_batch):
+            api(token, url, "POST", content, (200, 201, 204))
     require(manifest(version) == proposed, "Prepared Hosting manifest differs")
     finalized = api(token, pf.HOST + version + "?update_mask=status", "PATCH", {"status": "FINALIZED"})
     require(finalized["status"] == "FINALIZED" and api(token, pf.HOST + version)["config"] == config
@@ -318,6 +365,10 @@ def execute(args):
     package = args.package.read_bytes()
     baseline = gate.load_contract(args.baseline.read_bytes())
     candidate, assets, bundle = payload(package, baseline)
+    resume = getattr(args, "resume_publication", False)
+    if resume:
+        require(args.deploy and args.deploy.isdecimal() and int(args.deploy) > PARTIAL_APPROVAL_RUN,
+                "Resume requires a fresh protected approval run")
     if args.deploy:
         approval(args.deploy, package)
     with args.evidence.open("x") as evidence:
@@ -333,8 +384,11 @@ def execute(args):
         verify_identities(token)
         gate.verify_rollback(token, baseline)
         before = inventory(token)
-        require(set(before) == set(baseline["functions"]["fingerprints"]) and not TARGETS.intersection(before),
-                "The 129-Function inventory no longer matches the approved baseline")
+        if resume:
+            verify_resume_functions(token, baseline, before)
+        else:
+            require(set(before) == set(baseline["functions"]["fingerprints"]) and not TARGETS.intersection(before),
+                    "The 129-Function inventory no longer matches the approved baseline")
         def verify_preserved():
             after = inventory(token)
             require(set(after) == set(before) | TARGETS and all(after[k] == v for k, v in before.items()),
@@ -344,11 +398,15 @@ def execute(args):
         receipt(stage="operator-preflight-passed", runtime=ACCOUNT, builder=ACCOUNT, existingFunctions=129)
         if not args.deploy:
             return
-        for entry in pf.FUNCTIONS:
-            receipt(stage="create-only:" + entry)
-            create(token, entry, bundle, receipt)
-        verify_preserved()
-        publish(token, baseline, candidate, assets, receipt, verify_preserved)
+        if resume:
+            receipt(stage="resume-prepared-publication", existingFunctions=132)
+            publish(token, baseline, candidate, assets, receipt, verify_preserved, resume=True)
+        else:
+            for entry in pf.FUNCTIONS:
+                receipt(stage="create-only:" + entry)
+                create(token, entry, bundle, receipt)
+            verify_preserved()
+            publish(token, baseline, candidate, assets, receipt, verify_preserved)
         verify_preserved()
         receipt(status="DEPLOYED_PENDING_AUTHENTICATED_ACCEPTANCE", functionCount=132)
 
@@ -359,4 +417,5 @@ if __name__ == "__main__":
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--deploy", metavar="PROTECTED_APPROVAL_RUN_ID")
+    parser.add_argument("--resume-publication", action="store_true")
     execute(parser.parse_args())
