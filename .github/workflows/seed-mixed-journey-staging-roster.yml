@@ -12,6 +12,7 @@ on:
           - seed-p0-acceptance
           - accept-sprint3-coach
           - accept-sprint4-live
+          - audit-sprint4-live
           - backfill-tier-display
       confirm_project:
         description: "Type sandman-combat-staging"
@@ -52,6 +53,7 @@ jobs:
           test "${GITHUB_REF}" = "refs/heads/main"
           test "${CONFIRM_PROJECT}" = "sandman-combat-staging"
           case "${OPERATION}" in
+            audit-sprint4-live) test "${CONFIRM_SEED}" = "AUDIT-SPRINT4-RUN-46345136431"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             accept-sprint4-live) test "${CONFIRM_SEED}" = "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             accept-sprint3-coach) test "${CONFIRM_SEED}" = "SEED-AND-ACCEPT-SPRINT3-SYNTHETIC-PRACTICE"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             seed-p0-acceptance) test "${CONFIRM_SEED}" = "SEED-P0-SYNTHETIC-FIXTURES"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
@@ -212,5 +214,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sprint4-live-acceptance-${{ github.run_id }}
+          path: sprint4-live-acceptance.json
+          if-no-files-found: warn
+
+      - name: Reconcile the existing Sprint 4 synthetic fixture read-only
+        if: inputs.operation == 'audit-sprint4-live'
+        env:
+          SPRINT4_FIXTURE_APPROVAL: ${{ inputs.confirm_seed }}
+        run: node functions/scripts/sprint4-live-acceptance.mjs
+
+      - name: Retain Sprint 4 read-only reconciliation
+        if: always() && inputs.operation == 'audit-sprint4-live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-read-only-reconciliation-${{ github.run_id }}
           path: sprint4-live-acceptance.json
           if-no-files-found: warn
