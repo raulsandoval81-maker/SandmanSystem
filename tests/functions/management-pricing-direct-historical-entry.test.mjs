@@ -8,12 +8,13 @@ const pricing = read("public/management/pricing/pricing.js");
 const backend = read("functions/src/proposals/createProposalDraft.ts");
 const builder = read("public/connect/admissions/calculator/calculator.js");
 
-test("Management historical paper entry is separate from unsupported walk-in / existing athlete linking", () => {
+test("Management historical paper entry remains separate from walk-in and supports verified existing linking", () => {
   assert.match(html, /value="management_historical"/);
   assert.match(html, /id="historicalSourceReference"/);
   assert.match(html, /id="historicalAttestation"/);
   assert.match(pricing, /directHistorical && historical/);
-  assert.match(pricing, /enrollmentAthleteRecord\?\.value !== "new"/);
+  assert.match(pricing, /searchManagementMembers/);
+  assert.match(pricing, /existingAthleteUid: existingAthleteUid \|\| null/);
   assert.match(pricing, /if \(appointmentId && !sourceAppointment\)/);
 });
 

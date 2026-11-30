@@ -36,10 +36,70 @@ const historicalPaymentRouteNotice = document.getElementById("historicalPaymentR
 const enrollmentRegistrantRole = document.getElementById("enrollmentRegistrantRole");
 const enrollmentAthleteRecord = document.getElementById("enrollmentAthleteRecord");
 const enrollmentExistingLookup = document.getElementById("enrollmentExistingLookup");
+const enrollmentExistingAthleteSearch = document.getElementById("enrollmentExistingAthleteSearch");
+const enrollmentExistingAthleteSearchBtn = document.getElementById("enrollmentExistingAthleteSearchBtn");
+const enrollmentExistingAthleteResults = document.getElementById("enrollmentExistingAthleteResults");
+const enrollmentExistingAthleteSelection = document.getElementById("enrollmentExistingAthleteSelection");
 const enrollmentEntryStatus = document.getElementById("enrollmentEntryStatus");
 const continueProposalBtn = document.getElementById("continueProposalBtn");
 const pricingSourceStatus = document.getElementById("pricingSourceStatus");
 let sourceAppointment = null;
+let selectedExistingMember = null;
+
+function selectExistingMember(member) {
+  selectedExistingMember = member;
+  if (enrollmentExistingAthleteSelection) {
+    enrollmentExistingAthleteSelection.textContent =
+      `Selected ${member.name || member.athleteId} (${member.athleteId}) · ${member.locationId || "location unavailable"}`;
+  }
+  const name = String(member.name || "").trim();
+  const athleteName = athleteList?.querySelector(".athlete-name");
+  if (athleteName && name) athleteName.value = name;
+  renderPricing();
+  syncEnrollmentEntry();
+}
+
+async function searchExistingMembers() {
+  const search = String(enrollmentExistingAthleteSearch?.value || "").trim();
+  if (search.length < 2) throw new Error("Enter at least two characters of an Athlete ID or name.");
+  selectedExistingMember = null;
+  enrollmentExistingAthleteResults.replaceChildren();
+  enrollmentExistingAthleteSelection.textContent = "Searching verified Members…";
+  const searchManagementMembers = httpsCallable(functions, "searchManagementMembers");
+  const response = await searchManagementMembers({ search });
+  const members = Array.isArray(response.data?.members) ? response.data.members : [];
+  if (!members.length) {
+    enrollmentExistingAthleteSelection.textContent = "No authorized athlete record matched that search.";
+    syncEnrollmentEntry();
+    return;
+  }
+  for (const member of members) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "outline-blue small";
+    button.textContent = `${member.name || member.athleteId} · ${member.athleteId} · ${member.locationId || "no location"}`;
+    button.addEventListener("click", () => selectExistingMember(member));
+    enrollmentExistingAthleteResults.append(button);
+  }
+  enrollmentExistingAthleteSelection.textContent = "Select the verified athlete record to continue.";
+  syncEnrollmentEntry();
+}
+
+enrollmentExistingAthleteSearchBtn?.addEventListener("click", () => {
+  searchExistingMembers().catch((error) => {
+    enrollmentExistingAthleteSelection.textContent = error?.message || "Member search failed.";
+    syncEnrollmentEntry();
+  });
+});
+enrollmentExistingAthleteSearch?.addEventListener("input", () => {
+  if (!selectedExistingMember) return;
+  selectedExistingMember = null;
+  enrollmentExistingAthleteResults?.replaceChildren();
+  if (enrollmentExistingAthleteSelection) {
+    enrollmentExistingAthleteSelection.textContent = "Search changed. Select the verified athlete record again.";
+  }
+  syncEnrollmentEntry();
+});
 
 function recommendationFromAppointment(appointment) {
   const program = String(appointment.programInterest || "");
@@ -1593,21 +1653,33 @@ function syncEnrollmentEntry() {
       : "12-month agreement + autopay";
   });
   const directHistorical = source === "management_historical";
+  const selectedLocation = directHistorical
+    ? String(historicalLocationId?.value || "").trim()
+    : String(sourceAppointment?.locationId || "").trim();
+  const existingSelectionValid = !existing || Boolean(
+    selectedExistingMember?.athleteId &&
+    selectedLocation &&
+    String(selectedExistingMember.locationId || "").trim() === selectedLocation
+  );
   if (managementHistoricalFields) managementHistoricalFields.hidden = !directHistorical;
   if (enrollmentExistingLookup) enrollmentExistingLookup.hidden = !existing;
   renderPricing();
 
   // Admissions and documented Management historical entry use the same
-  // canonical proposal creator. Existing athlete linking stays blocked
-  // until a verified athlete ID can be carried through Intake.
-  const supported = !existing && (
+  // canonical proposal creator. Existing athletes require a verified,
+  // location-scoped Members selection that is carried through Intake.
+  const supported = existingSelectionValid && (
     (source === "admissions" && Boolean(sourceAppointment?.locationId && appointmentId)) ||
     (directHistorical && historical && (!appointmentId || Boolean(sourceAppointment)))
   );
   if (continueProposalBtn) continueProposalBtn.hidden = !supported;
   if (enrollmentEntryStatus) {
-    enrollmentEntryStatus.textContent = existing
-      ? "Existing / legacy athlete linking is not yet enabled. Management must verify and link the canonical athlete ID before creating a proposal. Pricing is a preview only."
+    enrollmentEntryStatus.textContent = existing && !selectedExistingMember?.athleteId
+      ? "Search Members and select the verified existing athlete record before creating the proposal."
+      : existing && !existingSelectionValid
+        ? "The selected athlete is not assigned to this enrollment location. Select the correct location-scoped Member."
+      : existing
+        ? `Existing athlete ${selectedExistingMember.athleteId} is verified for linking. Intake will update this athlete instead of creating another record.`
       : directHistorical && !historical
         ? "Direct historical Management entry requires Historical Paid-in-Full cash/check selection. No proposal created."
       : directHistorical
@@ -1804,7 +1876,9 @@ continueProposalBtn?.addEventListener(
   async () => {
     const managementHistorical = enrollmentEntrySource?.value === "management_historical";
     const normalAdmission = enrollmentEntrySource?.value === "admissions" && Boolean(sourceAppointment?.locationId && appointmentId);
-    if (enrollmentAthleteRecord?.value !== "new" ||
+    const existingAthleteUid = enrollmentAthleteRecord?.value === "existing"
+      ? String(selectedExistingMember?.athleteId || "").trim() : "";
+    if ((enrollmentAthleteRecord?.value === "existing" && !existingAthleteUid) ||
         !(normalAdmission || (managementHistorical && enrollmentPaymentRoute?.value === "historical_prepaid_check"))) {
       syncEnrollmentEntry();
       return;
@@ -1870,6 +1944,7 @@ continueProposalBtn?.addEventListener(
         proposalPricingSnapshot();
 
       const proposalPayload = {
+        existingAthleteUid: existingAthleteUid || null,
         appointmentId: managementHistorical ? null : appointmentId,
         ...(managementHistorical ? { managementHistorical: {
           locationId: String(historicalLocationId.value).trim(),

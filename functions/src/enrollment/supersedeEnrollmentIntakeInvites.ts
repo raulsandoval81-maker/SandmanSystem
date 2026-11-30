@@ -86,6 +86,17 @@ export const supersedeEnrollmentIntakeInvites =
     const proposal =
       proposalSnap.data() || {};
 
+    const existingAthleteUid = clean(proposal.existingAthleteUid).toUpperCase();
+    let existingAthleteName: string | null = null;
+    if (existingAthleteUid) {
+      const athlete = await db.collection("athletes").doc(existingAthleteUid).get();
+      const athleteLocation = clean(athlete.get("locationId") || athlete.get("team.locationId"));
+      if (!athlete.exists || athleteLocation !== clean(proposal.locationId)) {
+        throw new HttpsError("failed-precondition", "The proposal's existing athlete link is no longer valid for this location.");
+      }
+      existingAthleteName = clean(athlete.get("fullName") || athlete.get("publicName") || athlete.get("name")) || null;
+    }
+
     requireProposalLocationAccess(
       staffAccess,
       proposal.locationId
@@ -237,12 +248,12 @@ export const supersedeEnrollmentIntakeInvites =
         audience === "adult_athlete"
           ? "athlete"
           : "parent",
-      existingAthleteUid: "",
+      existingAthleteUid,
       forTrack: null,
       forLane: null,
       requestedTrackCode: null,
       requestedDiscipline: null,
-      existingAthleteName: null,
+      existingAthleteName,
       proposalId,
       connectLeadId,
       locationId:

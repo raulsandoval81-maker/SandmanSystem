@@ -21,12 +21,15 @@ test("options distinguish entry origin, registrant and athlete record", () => {
   }
 });
 
-test("canonical Admissions and documented historical routes block unsupported athlete linking", () => {
+test("canonical Admissions and documented historical routes require verified athlete linking", () => {
   assert.match(js, /source === "admissions" && Boolean\(sourceAppointment\?\.locationId && appointmentId\)/);
   assert.match(js, /directHistorical && historical/);
-  assert.match(js, /enrollmentAthleteRecord\?\.value !== "new"/);
+  assert.match(js, /httpsCallable\(functions, "searchManagementMembers"\)/);
+  assert.match(js, /selectedExistingMember\?\.athleteId/);
+  assert.match(js, /existingAthleteUid: existingAthleteUid \|\| null/);
   assert.match(js, /continueProposalBtn\.hidden = !supported/);
-  assert.match(html, /id="enrollmentExistingAthleteSearch"[\s\S]*?disabled>/);
+  assert.match(html, /id="enrollmentExistingAthleteSearch"/);
+  assert.doesNotMatch(html, /id="enrollmentExistingAthleteSearch"[\s\S]*?disabled>/);
 });
 
 test("linked admissions registrant cannot be changed in pricing-only UI", () => {

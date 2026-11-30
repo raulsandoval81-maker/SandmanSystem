@@ -731,9 +731,7 @@ async function handleSubmit(e) {
           : "new_athlete",
 
       existingAthleteUid:
-        intakeMode === "add_sport"
-          ? existingAthleteUid
-          : "",
+        existingAthleteUid,
 
       forTrack:
         intakeMode === "add_sport"

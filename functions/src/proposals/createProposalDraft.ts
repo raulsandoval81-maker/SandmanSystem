@@ -55,6 +55,10 @@ export const createProposalDraft =
       );
 
     const data = req.data || {};
+    const existingAthleteUid = cleanString(data.existingAthleteUid).toUpperCase();
+    if (existingAthleteUid && !/^[A-Z0-9_-]{2,64}$/.test(existingAthleteUid)) {
+      throw new HttpsError("invalid-argument", "A valid existing athlete ID is required.");
+    }
     const conversionSourceProposalId = cleanString(data.conversionSourceProposalId);
     if (conversionSourceProposalId && !/^P-\d{6}$/.test(conversionSourceProposalId)) {
       throw new HttpsError("invalid-argument", "A valid prior proposal ID is required.");
@@ -235,6 +239,19 @@ export const createProposalDraft =
       locationId
     );
 
+    const existingAthleteRef = existingAthleteUid
+      ? db.collection("athletes").doc(existingAthleteUid) : null;
+    if (existingAthleteRef) {
+      const existingAthlete = await existingAthleteRef.get();
+      const athleteLocation = cleanString(existingAthlete.get("locationId") || existingAthlete.get("team.locationId"));
+      if (!existingAthlete.exists) {
+        throw new HttpsError("not-found", `Athlete ${existingAthleteUid} was not found.`);
+      }
+      if (!athleteLocation || athleteLocation !== locationId) {
+        throw new HttpsError("failed-precondition", "The selected athlete does not belong to the proposal location.");
+      }
+    }
+
     const appointmentEmail =
       nullableString(
         cleanEmail(
@@ -339,6 +356,13 @@ export const createProposalDraft =
       const result =
         await db.runTransaction(
           async (tx) => {
+            if (existingAthleteRef) {
+              const athlete = await tx.get(existingAthleteRef);
+              const athleteLocation = cleanString(athlete.get("locationId") || athlete.get("team.locationId"));
+              if (!athlete.exists || athleteLocation !== locationId) {
+                throw new HttpsError("failed-precondition", "The selected athlete changed or is outside this proposal location.");
+              }
+            }
             if (historicalAppointmentId && appointmentRef) {
               const legacy = await tx.get(appointmentRef);
               if (!legacy.exists ||
@@ -507,6 +531,10 @@ export const createProposalDraft =
                 } : {}),
 
                 locationId,
+                ...(existingAthleteUid ? {
+                  existingAthleteUid,
+                  athleteRecordMode: "existing",
+                } : {}),
 
                 prospect: {
                   appointmentId,

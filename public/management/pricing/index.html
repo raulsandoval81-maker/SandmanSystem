@@ -121,7 +121,10 @@
       <div id="enrollmentExistingLookup" class="pricing-field" hidden>
         <label for="enrollmentExistingAthleteSearch">Find existing athlete</label>
         <input id="enrollmentExistingAthleteSearch" type="search"
-          placeholder="Verified athlete ID or name — lookup pending" disabled>
+          placeholder="Verified athlete ID or name" autocomplete="off">
+        <button id="enrollmentExistingAthleteSearchBtn" type="button" class="outline-blue small">Search Members</button>
+        <div id="enrollmentExistingAthleteResults" role="listbox" aria-label="Existing athlete results"></div>
+        <p id="enrollmentExistingAthleteSelection" class="pricing-disclaimer" role="status" aria-live="polite">No athlete selected.</p>
         <small>Existing-athlete linking requires verified record selection. It will not create a second athlete.</small>
       </div>
       <p id="enrollmentEntryStatus" class="pricing-disclaimer" role="status" aria-live="polite"></p>

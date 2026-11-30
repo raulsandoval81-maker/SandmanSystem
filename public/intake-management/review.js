@@ -1054,6 +1054,17 @@ async function loadSubmission() {
   const s = snap.data() || {};
   INTAKE_CACHE = s;
 
+  const verifiedExistingUid = String(s.existingAthleteUid || "").trim();
+  if ($("existing-athlete-link-field")) {
+    $("existing-athlete-link-field").hidden = !verifiedExistingUid;
+  }
+  if ($("existing-athlete-uid")) {
+    $("existing-athlete-uid").value = verifiedExistingUid;
+  }
+  if (verifiedExistingUid && $("btn-approve")) {
+    $("btn-approve").hidden = true;
+  }
+
   applyReviewModeUI(s);
   renderIntakeLifecycle(s);
   renderSubmittedIntakeRecord(s);
