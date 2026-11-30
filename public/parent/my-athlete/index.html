@@ -236,9 +236,27 @@
 </article>
 
 
-      <section class="card" id="parent-spartan" hidden>
-        <h3 class="card__title"><span class="en">Spartan Training</span><span class="es">Entrenamiento Spartan</span></h3>
-        <p><span class="en" id="parent-spartan-en"></span><span class="es" id="parent-spartan-es"></span></p>
+      <section class="card spartan-card" id="parent-spartan" aria-labelledby="parent-spartan-title" hidden>
+        <p class="section-note spartan-card__pillar"><span class="en">STRENGTH</span><span class="es">FUERZA</span></p>
+        <h3 class="card__title" id="parent-spartan-title" data-spartan-level></h3>
+        <div class="xp-row spartan-card__score">
+          <strong data-spartan-count></strong>
+          <span class="xp-value"><span class="en" data-spartan-percent="en"></span><span class="es" data-spartan-percent="es"></span></span>
+        </div>
+        <label class="spartan-card__progress">
+          <span class="spartan-card__sr-only"><span class="en">Level progress</span><span class="es">Progreso del nivel</span></span>
+          <progress max="40" value="0"></progress>
+        </label>
+        <p class="section-note spartan-card__detail" data-spartan-verified hidden>
+          <span class="en">Coach verified</span><span class="es">Verificado por el entrenador</span>
+        </p>
+        <p class="section-note spartan-card__detail" data-spartan-next hidden>
+          <span class="en">Next: Session</span><span class="es">Siguiente: Sesión</span>
+          <span data-spartan-next-number></span>
+        </p>
+        <p class="section-note spartan-card__detail" data-spartan-complete hidden>
+          <span class="en">Program complete</span><span class="es">Programa completado</span>
+        </p>
       </section>
 
       <section class="card">
