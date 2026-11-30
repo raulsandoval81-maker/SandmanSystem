@@ -59,7 +59,7 @@ async function loadCase(event) {
       const p = proposal.payment || {};
       const display = value => value == null ? "Requires verification" : money(value);
       const fields = [
-        ["Collected cash/check", display(p.amountCents)],
+        [p.paymentMethod === "stripe" ? "Collected via Stripe" : "Collected cash/check", display(p.amountCents)],
         ["Membership allocation", display(p.membershipAmountCents)],
         ["Annual fee outstanding", display(p.annualFeeOutstandingCents)],
         ["Coverage begins", p.membershipStartDate || "Requires verification"],
