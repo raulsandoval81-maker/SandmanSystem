@@ -86,7 +86,17 @@ def classify_environment(data, legacy, live_public=None):
             if len(value) >= 2 and value[:1] in (b"'", b'"') and value[-1:] == value[:1]:
                 value = value[1:-1]
         setting = key.decode("ascii", errors="replace")
-        if not separator or setting in keys or value not in PUBLIC_SETTINGS.get(setting, ()):
+        # Run #531 identified exactly this public logging toggle in the pinned
+        # Draft rollback. Require a literal boolean and independent live match;
+        # do not broaden PUBLIC_SETTINGS or accept arbitrary matching values.
+        approved_logging = (
+            legacy and setting == "LOG_EXECUTION_ID"
+            and value in (b"true", b"false")
+            and value == (live_public or {}).get(setting)
+        )
+        if not separator or setting in keys or (
+            value not in PUBLIC_SETTINGS.get(setting, ()) and not approved_logging
+        ):
             if not legacy:
                 raise RuntimeError("Rollback archive contains unclassified environment data")
             # Identify only repository-known public configuration names. Arbitrary
