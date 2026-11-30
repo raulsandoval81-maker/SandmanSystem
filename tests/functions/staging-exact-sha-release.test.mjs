@@ -7,6 +7,8 @@ import test from "node:test";
 import {
   APPROVED_FUNCTIONS,
   STAGING_WIF_PROVIDER,
+  SPARTAN_VALIDATION_RELEASE_ID,
+  SPARTAN_VALIDATION_ACTION,
   TRUSTED_WORKFLOW_REF,
   functionConfiguration,
   loadRelease,
@@ -1298,7 +1300,7 @@ test("workflow separates validation from protected explicit deployment", async (
   assert.ok(functionsJob, "Functions job definition exists");
   assert.ok(hostingJob, "Hosting job definition exists");
   assert.match(diagnoseJob, /^    if: \$\{\{ inputs\.action == 'diagnose' \}\}/m);
-  assert.match(validateJob, /^    if: \$\{\{ inputs\.action == 'validate' \|\| inputs\.action == 'deploy' \}\}/m);
+  assert.match(validateJob, /^    if: \$\{\{ inputs\.release_id != 'sprint4-pr898-58ebcd5' && \(inputs\.action == 'validate' \|\| inputs\.action == 'deploy'\) \}\}/m);
   assert.doesNotMatch(validateJob, /inputs\.action == 'bootstrap-billing'/);
   assert.match(functionsJob, /^    if: \$\{\{ inputs\.action == 'deploy' \}\}/m);
   assert.match(hostingJob, /^    if: \$\{\{ inputs\.action == 'deploy' \}\}/m);
@@ -2164,3 +2166,54 @@ for (const existingApp of [false, true]) {
     });
   });
 }
+
+test("Sprint 4 authorizes only the pinned validation contract", async () => {
+  const candidate = await loadRelease(SPARTAN_VALIDATION_RELEASE_ID);
+  const releaseContext = context({
+    checkedOutSha: "58ebcd5f568ace16689a1209e47d27d54b5ec4b2",
+    action: SPARTAN_VALIDATION_ACTION,
+  });
+  assert.equal(validateRelease(candidate, releaseContext), candidate);
+  assert.equal(candidate.validationOnly, true);
+  assert.equal(candidate.hostingFiles.length, 13);
+  assert.deepEqual(candidate.functions, ["spartanSessionCall", "challengeBlockCall"]);
+  assert.deepEqual(candidate.newFunctions, []);
+  assert.ok(candidate.functions.every(name => !APPROVED_FUNCTIONS.includes(name)));
+  for (const overrides of [
+    { action: "deploy" },
+    { action: "validate" },
+    { projectId: "sandmandashboard" },
+    { workflowRef: TRUSTED_WORKFLOW_REF.replace("/main", "/untrusted") },
+    { checkedOutSha: candidate.requiredAncestorSha },
+  ]) {
+    assert.throws(() => validateRelease(candidate, { ...releaseContext, ...overrides }));
+  }
+  for (const overrides of [
+    { validationOnly: false },
+    { hosting: true },
+    { newFunctions: candidate.functions },
+    { functions: [...candidate.functions, "stripeBillingWebhook"] },
+    { hostingFiles: [...candidate.hostingFiles, "public/billing.html"] },
+    { rulesCandidate: "firestore.rules" },
+    { changedFileSha256: {} },
+    { baselineDependencySha256: {} },
+    { functionSecrets: { spartanSessionCall: ["STRIPE_SECRET_KEY"] } },
+  ]) {
+    assert.throws(() => validateRelease({ ...candidate, ...overrides }, releaseContext),
+      /pinned validation-only release contract/);
+  }
+  assert.throws(() => validateRelease({ ...candidate, releaseId: "unreviewed-copy" }, releaseContext));
+});
+
+test("Sprint 4 cannot enter the generic artifact packager or deployment job", async () => {
+  const result = spawnSync(process.execPath, [
+    "scripts/staging/prepare-exact-sha-release.mjs", SPARTAN_VALIDATION_RELEASE_ID, ".", "/unused",
+  ], { encoding: "utf8" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /cannot prepare deployable artifacts/);
+  const workflow = await readFile(".github/workflows/staging-exact-sha-release.yml", "utf8");
+  const job = workflow.split("  sprint4-source-validation:")[1].split("  p0-containment-readonly-preflight:")[0];
+  assert.match(job, /permissions:\n      contents: read/);
+  assert.doesNotMatch(job, /environment:|id-token:|google-github-actions|gcloud|firebase deploy|secrets\./);
+  assert.match(workflow, /validate-source:\n    if:.*inputs.release_id != 'sprint4-pr898-58ebcd5'/);
+});

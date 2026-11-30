@@ -9,6 +9,7 @@ on:
       - 'scripts/staging/approved-exact-sha-releases.json'
       - 'scripts/staging/exact-sha-release-policy.mjs'
       - 'scripts/staging/prepare-exact-sha-release.mjs'
+      - 'scripts/staging/verify-spartan-validation-source.mjs'
       - 'tests/functions/staging-exact-sha-release.test.mjs'
   workflow_dispatch:
 
@@ -34,3 +35,18 @@ jobs:
         run: |
           node --check scripts/staging/exact-sha-release-policy.mjs
           node --check scripts/staging/prepare-exact-sha-release.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 58ebcd5f568ace16689a1209e47d27d54b5ec4b2
+          fetch-depth: 2
+          persist-credentials: false
+          path: sprint4-application
+      - name: Verify exact Sprint 4 source without cloud credentials
+        env:
+          CONFIRM_PROJECT: sandman-combat-staging
+          RELEASE_ACTION: sprint4-validate-source
+        run: |
+          set -euo pipefail
+          # Simulate the approved identity only for local source policy validation.
+          GITHUB_WORKFLOW_REF="raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main" \
+            node scripts/staging/verify-spartan-validation-source.mjs sprint4-application
