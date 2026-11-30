@@ -1,4 +1,3 @@
-import { spartanAction } from "/assets/js/spartan-session-client.js";
 import {
   auth,
   db,
@@ -11,7 +10,7 @@ import {
   where,
   limit,
   getDocs,
-} from "/assets/js/firebase-init-para.js";
+} from "/assets/js/firebase-init.js";
 
 import {
   canonicalPath2LegendRankName,
@@ -885,21 +884,40 @@ url.searchParams.set("athleteUid", nextUid);
       url.pathname + url.search;
   };
 }
+let spartanRenderRequest = 0;
+
 async function renderParentSpartan(athleteId) {
+  const request = ++spartanRenderRequest;
   const card = document.getElementById("parent-spartan");
   if (!card) return;
   card.hidden = true;
+
   try {
-    const state = await spartanAction("load", { athleteId });
-    if (!state.session && !state.lastVerified) return;
-    const count = state.nextSessionN - 1;
-    document.getElementById("parent-spartan-en").textContent =
-      `Level ${state.level} · ${count} of 120 sessions verified by Coach.`;
-    document.getElementById("parent-spartan-es").textContent =
-      `Nivel ${state.level} · ${count} de 120 sesiones verificadas por el entrenador.`;
+    const { data: state } = await httpsCallable(functions, "spartanSessionCall")({ action: "load", athleteId });
+    if (request !== spartanRenderRequest || (!state?.session && !state?.lastVerified)) return;
+
+    const sessionsPerLevel = 40;
+    const levelNames = ["I", "II", "III"];
+    const level = levelNames[state.level - 1];
+    if (!level || !Number.isSafeInteger(state.nextSessionN)) return;
+    const completed = state.nextSessionN - 1 - (state.level - 1) * sessionsPerLevel;
+    if (completed < 0 || completed > sessionsPerLevel) return;
+
+    const percent = completed / sessionsPerLevel;
+    card.querySelector("[data-spartan-level]").textContent = `SPARTAN ${level}`;
+    card.querySelector("[data-spartan-count]").textContent = `${completed} / ${sessionsPerLevel}`;
+    for (const locale of ["en", "es"]) {
+      card.querySelector(`[data-spartan-percent="${locale}"]`).textContent =
+        new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(percent);
+    }
+    card.querySelector("progress").value = completed;
+    card.querySelector("[data-spartan-verified]").hidden = state.lastVerified?.status !== "approved";
+    card.querySelector("[data-spartan-next]").hidden = state.complete === true;
+    card.querySelector("[data-spartan-complete]").hidden = state.complete !== true;
+    card.querySelector("[data-spartan-next-number]").textContent = state.nextSessionN;
     card.hidden = false;
   } catch {
-    // A missing or unauthorized Spartan record must not disrupt Parent OS.
+    // Optional progress must not interrupt the rest of Parent OS.
   }
 }
 
