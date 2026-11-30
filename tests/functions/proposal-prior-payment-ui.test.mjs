@@ -29,6 +29,18 @@ test("partial annual fee reduces $30 to $10 without changing monthly membership"
   assert.equal(partial.nextMonthlyPayment, baseline.nextMonthlyPayment);
 });
 
+test("fully paid annual fee is excluded from enrollment without changing monthly membership", () => {
+  const annualAthlete = { ...athlete, journey: "road2champion", billingTerm: "annual" };
+  const estimate = calculateManagementEstimate([annualAthlete], {
+    startDate: "2026-11-01",
+    enrollmentPreviouslyPaidAmount: 30,
+  });
+  assert.equal(estimate.annualEnrollment, 30);
+  assert.equal(estimate.enrollmentPreviouslyPaid, 30);
+  assert.equal(estimate.dueAtEnrollment, 80);
+  assert.equal(estimate.nextMonthlyPayment, 80);
+});
+
 test("Management surfaces submit explicit cents while retaining the legacy full-fee checkbox", () => {
   const pricing = read("public/management/pricing/pricing.js");
   const billing = read("public/management/billing/billing.js");
@@ -38,7 +50,9 @@ test("Management surfaces submit explicit cents while retaining the legacy full-
     assert.match(source, /enrollmentFeeAmountCents/);
     assert.match(source, /enrollmentFeeIncluded/);
   }
-  assert.match(calculator, /priorPaymentEnrollmentAmount/);
+  assert.match(calculator, /historicalLedger\.enrollmentPaidCents/);
+  assert.match(calculator, /historicalLedger\.fullyPaidPeriods/);
+  assert.match(calculator, /enrollmentFeeAmountCents/);
   assert.match(calculator, /proposalEnrollmentPreviouslyPaidAmount/);
   assert.match(billing, /historicalEnrollmentFeeAttributions/);
   assert.match(billing, /sourcePaymentReference/);
