@@ -312,48 +312,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sprint4-source-validation:
-    if: ${{ inputs.action == 'sprint4-validate-source' }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - name: Require the reviewed candidate and trusted staging workflow
-        env:
-          RELEASE_ID: ${{ inputs.release_id }}
-          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-        run: |
-          set -euo pipefail
-          test "$RELEASE_ID" = sprint4-pr898-58ebcd5
-          test "$CONFIRM_PROJECT" = sandman-combat-staging
-          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          path: trusted-tooling
-      - uses: actions/checkout@v4
-        with:
-          ref: 58ebcd5f568ace16689a1209e47d27d54b5ec4b2
-          fetch-depth: 2
-          persist-credentials: false
-          path: application-source
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Verify policy and fingerprint the exact staging candidate
-        env:
-          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-          RELEASE_ACTION: ${{ inputs.action }}
-        run: |
-          set -euo pipefail
-          (cd trusted-tooling && node --test tests/functions/staging-exact-sha-release.test.mjs)
-          node trusted-tooling/scripts/staging/verify-spartan-validation-source.mjs application-source > sprint4-source-validation.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sprint4-source-validation-58ebcd5
-          path: sprint4-source-validation.json
-          if-no-files-found: error
-
   sprint4-live-readonly:
     if: inputs.action == 'sprint4-live-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -395,6 +353,48 @@ jobs:
         with:
           name: sprint4-live-evidence-${{ github.run_id }}
           path: sprint4-live-evidence.json
+          if-no-files-found: error
+
+  sprint4-source-validation:
+    if: ${{ inputs.action == 'sprint4-validate-source' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Require the reviewed candidate and trusted staging workflow
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_ID" = sprint4-pr898-58ebcd5
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: trusted-tooling
+      - uses: actions/checkout@v4
+        with:
+          ref: 58ebcd5f568ace16689a1209e47d27d54b5ec4b2
+          fetch-depth: 2
+          persist-credentials: false
+          path: application-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify policy and fingerprint the exact staging candidate
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          RELEASE_ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          (cd trusted-tooling && node --test tests/functions/staging-exact-sha-release.test.mjs)
+          node trusted-tooling/scripts/staging/verify-spartan-validation-source.mjs application-source > sprint4-source-validation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-source-validation-58ebcd5
+          path: sprint4-source-validation.json
           if-no-files-found: error
 
   p0-containment-readonly-preflight:
