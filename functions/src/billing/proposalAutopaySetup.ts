@@ -30,6 +30,7 @@ import {
   recoverOrCreateProposalSubscription,
 } from "./proposalMonthlySponsor";
 import { resolveHistoricalCashCheckoutTerms } from "./historicalCashCheckoutTerms";
+import { resolveBillingPublicBaseUrl } from "../proposals/billingPublicBaseUrl";
 
 function cleanString(value: unknown): string {
   return String(value ?? "").trim();
@@ -187,6 +188,7 @@ export async function createProposalAutopaySetupSession(input: {
   const { stripe, proposalId, proposal, actorUid, flow } = input;
   const pricing = getLockedPricing(proposal);
   nextBillingUnix(proposal, flow);
+  const publicBaseUrl = resolveBillingPublicBaseUrl();
   const pendingSessionId = cleanString(proposal.pendingAutopaySetupSessionId);
   if (pendingSessionId) {
     const existing = await stripe.checkout.sessions.retrieve(pendingSessionId);
@@ -212,7 +214,6 @@ export async function createProposalAutopaySetupSession(input: {
     }, { idempotencyKey: `${source}-customer-${proposalId}` });
     customerId = customer.id;
   }
-  const publicBaseUrl = cleanString(process.env.SANDMAN_PUBLIC_BASE_URL) || "https://www.sandmancombat.com";
   const session = await stripe.checkout.sessions.create({
     mode: "setup", customer: customerId, payment_method_types: ["card"],
     client_reference_id: proposalId,
@@ -481,6 +482,7 @@ export const createProposalAutopaySetup =
       // Validate the recurring proposal before issuing a client setup link.
       const pricing = getLockedPricing(proposal);
       nextBillingUnix(proposal, "cash_prepaid");
+      const publicBaseUrl = resolveBillingPublicBaseUrl();
 
       const pendingSessionId =
         cleanString(
@@ -571,12 +573,6 @@ export const createProposalAutopaySetup =
         customerId =
           customer.id;
       }
-
-      const publicBaseUrl =
-        cleanString(
-          process.env.SANDMAN_PUBLIC_BASE_URL
-        ) ||
-        "https://www.sandmancombat.com";
 
       const session =
         await stripe.checkout.sessions.create(
