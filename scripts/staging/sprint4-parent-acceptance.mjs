@@ -12,8 +12,12 @@ try {
   assert.equal(process.env.GITHUB_WORKFLOW_REF, "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main");
   assert.equal(process.env.GITHUB_RUN_ATTEMPT, "1");
   assert.equal(process.env.CONFIRM_PROJECT, project);
-  assert.equal(process.env.PARENT_HOSTING_ACTION, "sprint4-parent-hosting-only");
-  assert.equal(process.env.PARENT_HOSTING_APPROVAL, "APPROVE_SPRINT4_PARENT_THREE_HOSTING_ASSETS");
+  if (process.env.GUARDIAN_RELEASE_ACTION === "sprint4-guardian-staging-release") {
+    assert.equal(process.env.GUARDIAN_RELEASE_APPROVAL, "APPROVE_SPRINT4_GUARDIAN_SIX_CALLABLES_AND_RULES");
+  } else {
+    assert.equal(process.env.PARENT_HOSTING_ACTION, "sprint4-parent-hosting-only");
+    assert.equal(process.env.PARENT_HOSTING_APPROVAL, "APPROVE_SPRINT4_PARENT_THREE_HOSTING_ASSETS");
+  }
   const password = process.env.P0_STAGING_PASSWORD;
   assert(password?.length >= 12);
   const { chromium } = await import(process.env.P0_PLAYWRIGHT);
