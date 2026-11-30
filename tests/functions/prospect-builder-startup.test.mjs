@@ -33,17 +33,29 @@ function harness(seasonal) {
   }
   const ids = new Map([...read('public/connect/admissions/calculator/index.html').matchAll(/id="([^"]+)"/g)].map(([,id]) => [id,new Node()]));
   if (!seasonal) seasonalIds.forEach(id => ids.delete(id));
+  // A real browser initializes select and value-bearing input controls from
+  // their first/default markup values before the module executes.
+  for (const [id, value] of Object.entries({
+    billingProgram: 'membership', paymentArrangement: 'monthly_autopay',
+    paymentStartMode: 'start_now', additionalMembershipMonthsDue: '0',
+    extra: 'none', support: '0', monthlySponsor: '0', annualSponsor: '0'
+  })) if (ids.has(id)) ids.get(id).value = value;
   ids.get('athleteTemplate').content = { cloneNode: () => new Node() };
   const errors = []; const reads = [];
   const receipt = (period, membership, fee, rate) => ({ amountCents:10000, membershipAmountCents:membership, enrollmentFeeAmountCents:fee, historicalMonthlyRateCents:rate, unappliedMembershipAmountCents:0, membershipPeriodAllocations:[{period,paidCents:membership}] });
   const proposal = { status:'DRAFT', prospect:{familyName:'Fixture family'}, pricing:{enrollmentBase:30,monthlyBalance:80,membershipStartDate:'2026-10-01'}, priorPayments:[receipt('2026-09',10000,0,10000),receipt('2026-10',8000,2000,8000)], athletes:[{name:'Fixture athlete',plan:'standard',trainingAccess:'core-2',billingTerm:'annual',credit:0,disciplines:['boxing']}] };
   class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : ['2026-11-02T12:00:00'])); } }
-  const context = vm.createContext({ URLSearchParams, Date:FixedDate, setTimeout, console:{log(){},error(...args){errors.push(args);}}, alert:message=>errors.push(message), window:{location:{search:'?proposalId=P-000019',pathname:'/connect/admissions/calculator/'}}, document:{ getElementById:id=>ids.get(id)||null, createElement:()=>new Node(), querySelector:()=>null, querySelectorAll:()=>[] }, auth:{currentUser:{getIdTokenResult:async()=>({})}},db:{},functions:{}, httpsCallable:()=>{throw Error('Unexpected callable');}, doc:(_db,collection,id)=>({collection,id}),getDoc:async ref=>{reads.push(ref);return {id:ref.id,exists:()=>true,data:()=>proposal};},renderManagementLifecycle(){} });
+  const location = {search:'?proposalId=P-000019',pathname:'/connect/admissions/calculator/'};
+  const context = vm.createContext({ URLSearchParams, Date:FixedDate, setTimeout, console:{log(){},error(...args){errors.push(args);}}, alert:message=>errors.push(message), location, window:{location}, document:{ getElementById:id=>ids.get(id)||null, createElement:()=>new Node(), querySelector:()=>null, querySelectorAll:()=>[] }, auth:{currentUser:{getIdTokenResult:async()=>({})}},db:{},functions:{}, httpsCallable:()=>{throw Error('Unexpected callable');}, doc:(_db,collection,id)=>({collection,id}),getDoc:async ref=>{reads.push(ref);return {id:ref.id,exists:()=>true,data:()=>proposal};},renderManagementLifecycle(){} });
   for (const [path, name] of [
     ['public/assets/js/pricing/sandman-pricing-catalog.js','SANDMAN_PRICING_CATALOG'],
     ['public/assets/js/pricing/sandman-pricing-engine.js','calculateSandmanMembershipPricing'],
     ['public/management/shared/services/historical-payment-summary.js','historicalPaymentSummary']
   ]) context[name] = vm.runInContext(`(() => {${strip(read(path))}; return ${name};})()`,context);
+  Object.assign(context, vm.runInContext(
+    `(() => {${strip(read('public/connect/admissions/calculator/payment-arrangement.js'))}; return { previewPaymentArrangement, prepaidReviewTerms };})()`,
+    context
+  ));
   return { context, ids, errors, reads };
 }
 

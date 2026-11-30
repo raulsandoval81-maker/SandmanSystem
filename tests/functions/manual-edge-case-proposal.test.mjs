@@ -106,14 +106,19 @@ test("No money creation or Stripe API in standalone adjustment executor",()=>{
  assert.doesNotMatch(src,/getStripe\(|stripe\.checkout|stripe\.paymentIntents|stripe\.refunds/);
 });
 
-test("Manual tool loads records only through location-scoped Management backend",()=>{
+test("Manual tool reads only Firestore-rule-protected, location-scoped proposals",()=>{
  const server=readFileSync("functions/src/management/manualEdgeCaseProposal.ts","utf8");
  const client=readFileSync("public/management/manual-edge-case-proposal/tool.js","utf8");
+ const rules=readFileSync("firestore.rules","utf8");
  assert.match(server,/mode === "load"/);
  assert.match(server,/requireProposalLocationAccess\(staff, proposal.locationId\)/);
  assert.match(server,/proposal\.pricing\?\.monthlyBalance/);
  assert.match(client,/mode: "load"/);
- assert.doesNotMatch(client,/getDoc\(|getDocs\(|collection\("proposals"/);
+ assert.match(client,/const context = await requireManagement\(\)/);
+ assert.match(client,/context\.isSystemAdmin === true/);
+ assert.match(client,/context\.scope\?\.locationIds/);
+ assert.match(client,/where\("locationId", "in", ids\.slice\(i, i \+ 10\)\)/);
+ assert.match(rules,/match \/proposals\/\{proposalId\}[\s\S]*?allow get, list: if isAdmin\(\)[\s\S]*?managementHasLocation\([\s\S]*?resource\.data\.locationId/);
 });
 
 test("Never reallocate Stripe-backed or unknown-method receipts",()=>{

@@ -1,0 +1,268 @@
+:root {
+  --engine-bg: var(--management-bg, #f6f3ea);
+  --engine-surface: var(--management-surface, #fffdf8);
+  --engine-soft: var(--management-surface-soft, #faf6ec);
+  --engine-text: var(--management-text, #172033);
+  --engine-muted: var(--management-muted, #667085);
+  --engine-border: var(--management-border, #e3dac5);
+  --engine-border-strong: var(--management-border-strong, #d2c5a8);
+  --engine-gold: var(--management-gold, #b38a16);
+  --engine-gold-soft: var(--management-gold-soft, #f3e8bd);
+  --engine-shadow: var(--management-shadow, 0 12px 30px rgba(40, 32, 15, .07));
+  color-scheme: light;
+}
+
+:root[data-management-theme="night"] {
+  --management-bg: #0c1017;
+  --management-surface: #151b24;
+  --management-surface-soft: #1c2430;
+  --management-text: #f4f1e8;
+  --management-muted: #b5bdca;
+  --management-border: #303a48;
+  --management-border-strong: #465264;
+  --management-gold: #d5ad3f;
+  --management-gold-soft: #302917;
+  --engine-bg: #0c1017;
+  --engine-surface: #151b24;
+  --engine-soft: #1c2430;
+  --engine-text: #f4f1e8;
+  --engine-muted: #b5bdca;
+  --engine-border: #303a48;
+  --engine-border-strong: #465264;
+  --engine-gold: #d5ad3f;
+  --engine-gold-soft: #302917;
+  --engine-shadow: 0 12px 30px rgba(0, 0, 0, .24);
+  color-scheme: dark;
+}
+
+.management-engine-workspace {
+  color: var(--engine-text);
+}
+
+.management-engine-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: end;
+  margin: 0 0 22px;
+  padding: clamp(22px, 4vw, 34px);
+  overflow: hidden;
+  border: 1px solid var(--engine-border);
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--engine-surface) 0%, var(--engine-soft) 100%);
+  box-shadow: var(--engine-shadow);
+}
+
+.management-engine-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--engine-gold);
+}
+
+.management-engine-kicker {
+  margin: 0 0 8px;
+  color: var(--engine-gold);
+  font-size: .76rem;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.management-engine-banner h1 {
+  margin: 0;
+  color: var(--engine-text) !important;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.03;
+  letter-spacing: -.045em;
+}
+
+.management-engine-summary {
+  max-width: 720px;
+  margin: 12px 0 0;
+  color: var(--engine-muted) !important;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.management-engine-identity {
+  display: grid;
+  gap: 8px;
+  min-width: 180px;
+  padding: 14px 16px;
+  border: 1px solid var(--engine-border-strong);
+  border-radius: 14px;
+  background: var(--engine-surface);
+}
+
+.management-engine-identity small {
+  color: var(--engine-muted);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.management-engine-identity strong {
+  color: var(--engine-text);
+  font-size: 1rem;
+}
+
+.management-engine-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 8px;
+  border: 1px solid var(--engine-border);
+  border-radius: 14px;
+  background: var(--engine-surface);
+  box-shadow: var(--engine-shadow);
+}
+
+.management-engine-switcher a,
+.management-theme-toggle {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--engine-muted);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 850;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.management-engine-switcher a:hover,
+.management-engine-switcher a:focus-visible,
+.management-theme-toggle:hover,
+.management-theme-toggle:focus-visible {
+  border-color: var(--engine-border-strong);
+  color: var(--engine-text);
+  outline: 3px solid color-mix(in srgb, var(--engine-gold) 22%, transparent);
+  outline-offset: 1px;
+}
+
+.management-engine-switcher a[aria-current="page"] {
+  border-color: var(--engine-gold);
+  background: var(--engine-gold-soft);
+  color: var(--engine-text);
+}
+
+.management-theme-toggle {
+  margin-left: auto;
+  border-color: var(--engine-border);
+}
+
+.management-engine-workspace :is(.pricing-panel, .tool-panel, .card, .proposal-queue, .management-page-guide, .management-rules-panel) {
+  border-color: var(--engine-border) !important;
+  background: var(--engine-surface) !important;
+  color: var(--engine-text) !important;
+  box-shadow: var(--engine-shadow);
+}
+
+.management-engine-workspace :is(input, select, textarea) {
+  min-height: 44px;
+  background-color: var(--engine-surface) !important;
+  color: var(--engine-text) !important;
+}
+
+.management-engine-workspace :is(p, small, .subtitle, .pricing-intro) {
+  color: var(--engine-muted);
+}
+
+.management-engine-workspace :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--engine-gold) 32%, transparent) !important;
+  outline-offset: 2px;
+}
+
+.management-engine-workspace dialog {
+  max-width: min(620px, calc(100vw - 28px));
+  border: 1px solid var(--engine-border-strong);
+  border-radius: 18px;
+  background: var(--engine-surface);
+  color: var(--engine-text);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .3);
+}
+
+.management-engine-workspace dialog::backdrop {
+  background: rgba(6, 9, 14, .66);
+  backdrop-filter: blur(3px);
+}
+
+:root[data-management-theme="night"] body,
+:root[data-management-theme="night"] .management-page-content {
+  background: var(--engine-bg) !important;
+  color: var(--engine-text) !important;
+}
+
+:root[data-management-theme="night"] .management-header {
+  border-color: var(--engine-border) !important;
+  background: rgba(21, 27, 36, .96) !important;
+}
+
+:root[data-management-theme="night"] .management-header h1,
+:root[data-management-theme="night"] .manual-tool > header h1,
+:root[data-management-theme="night"] .manual-tool .tool-panel h2,
+:root[data-management-theme="night"] .manual-tool label,
+:root[data-management-theme="night"] .manual-tool .receipt strong {
+  color: var(--engine-text) !important;
+}
+
+:root[data-management-theme="night"] .manual-tool input:not([type="checkbox"]),
+:root[data-management-theme="night"] .manual-tool textarea,
+:root[data-management-theme="night"] .manual-tool .edge-result,
+:root[data-management-theme="night"] .manual-tool .edge-financial-item,
+:root[data-management-theme="night"] .manual-tool .edge-next-step {
+  border-color: var(--engine-border-strong) !important;
+  background: var(--engine-soft) !important;
+  color: var(--engine-text) !important;
+}
+
+@media (max-width: 720px) {
+  .management-engine-banner {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 22px 20px;
+  }
+
+  .management-engine-identity {
+    min-width: 0;
+  }
+
+  .management-engine-switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .management-engine-switcher a,
+  .management-theme-toggle {
+    width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .management-engine-switcher {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .management-engine-workspace *,
+  .management-engine-workspace *::before,
+  .management-engine-workspace *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
