@@ -55,6 +55,22 @@ class CommandCenterReadOnlyTests(TestCase):
         self.assertFalse(cc.index_source_matches(
             reviewed, reviewed + cc.APPROVED_INDEX_SUFFIX + b"\n// extra\n"))
 
+    def test_only_exact_reviewed_edge_case_billing_export_is_accepted(self):
+        reviewed = cc.git("show", cc.MERGED_SHA + ":functions/src/index.ts")
+        spartan = reviewed + cc.APPROVED_INDEX_SUFFIX
+        anchor = cc.APPROVED_EDGE_CASE_INDEX_ANCHOR
+        export = cc.APPROVED_EDGE_CASE_INDEX_EXPORT
+        self.assertEqual(spartan.count(anchor), 1)
+        approved = spartan.replace(anchor, anchor + export, 1)
+        self.assertEqual(approved, cc.git("show",
+            "954962c6739a08932ae5e5c0ed56ed9842709674:functions/src/index.ts"))
+        self.assertTrue(cc.index_source_matches(reviewed, approved))
+        for changed in (approved + b"\n// unexpected\n",
+                        approved.replace(export, export + export),
+                        spartan + export,
+                        approved.replace(b"getCommandCenterSnapshot", b"changedCommandCenterSnapshot")):
+            self.assertFalse(cc.index_source_matches(reviewed, changed))
+
     def test_reviewed_rules_add_only_server_private_collections(self):
         live = (ROOT / "scripts/staging/p0-containment/firestore.rules").read_text()
         reviewed = (ROOT / "firestore.rules").read_text()
