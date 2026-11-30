@@ -70,10 +70,17 @@ test("trusted workflow selects the backfill without blindly rerunning the seed",
   assert.equal((workflow.match(/node functions\/scripts\/backfill-mixed-journey-tier-display-staging\.mjs/g) || []).length, 1);
 });
 
-test("checked-in practice snapshots require refresh after document backfill", async () => {
+test("checked-in practice refresh uses the scoped live roster before falling back to snapshots", async () => {
   const server = await read("functions/src/practice/practiceSessions.ts");
   const browser = await read("public/coaches/attendance/session.js");
-  assert.match(server, /tier: athlete\.tier \|\| "", rank: athlete\.rank \|\| ""/);
-  assert.match(browser, /athletes\.find\(\(athlete\).*\|\| checked/s);
-  assert.match(browser, /getDocs\(collection\(db, "athletes"\)\)/);
+  const rosterSearch = server.split("export const searchPracticeAttendanceAthletes")[1].split("export const updatePracticeCheckIn")[0];
+  assert.match(server, /tier: athlete\.tier \|\| "",\s+rank: athlete\.rank \|\| ""/);
+  assert.match(rosterSearch, /requirePracticeLocation\(actor, hostLocationId\)/);
+  assert.match(rosterSearch, /db\.collection\("athletes"\)\.where\("locationId", "==", hostLocationId\)/);
+  assert.match(rosterSearch, /attendanceAthleteSummary\(candidate\.id, candidate\.data, eligibility\)/);
+  assert.match(browser, /httpsCallable\(functions, "searchPracticeAttendanceAthletes"\)/);
+  assert.match(browser, /searchAttendanceAthletes\(\{ practiceId: activePractice\.practiceId \}\)/);
+  assert.match(browser, /athletes = \(Array\.isArray\(response\.data\?\.athletes\)/);
+  assert.match(browser, /athletes\.find\(\(athlete\).*\|\| checked/);
+  assert.doesNotMatch(browser, /getDocs\(collection\(db, "athletes"\)\)/);
 });
