@@ -26,12 +26,26 @@
   >
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="/management/hub/management.css">
+  <link rel="stylesheet" href="/management/shared/management-engine-workspace.css">
 
   <link rel="icon" href="data:,">
 </head>
 
 <body>
-  <main class="hub">
+  <main class="hub" data-management-engine="proposal">
+
+    <header class="management-engine-banner">
+      <div>
+        <p class="management-engine-kicker">Engine 02 · Execute</p>
+        <h1>Proposal Management</h1>
+        <p class="management-engine-summary">Issue and confirm locked offers, route authorized payment, and hand verified cases to Secure Intake.</p>
+      </div>
+      <div class="management-engine-identity" aria-label="Engine responsibility">
+        <small>Canonical responsibility</small>
+        <strong>Proposal execution</strong>
+        <small>Review · Confirm · Pay · Handoff</small>
+      </div>
+    </header>
 
 
     <details class="management-page-guide" open>
@@ -135,7 +149,7 @@
       </div>
     </details>
 
-    <header class="hero management-workspace-header">
+    <header class="hero management-workspace-header" hidden>
       <p class="eyebrow">
         Academy Management
       </p>
@@ -206,7 +220,7 @@
 
   <script
     type="module"
-    src="/connect/proposals/proposals.js?v=linked-prepaid-c57a9ef349d6"
+    src="/connect/proposals/proposals.js?v=linked-prepaid-75c31006e426"
   ></script>
 
   <script
@@ -228,5 +242,6 @@
     <strong>Sandman System™</strong>
     <span>Internal Operations</span>
   </footer>
+<script type="module" src="/management/shared/management-engine-workspace.js"></script>
 </body>
 </html>
