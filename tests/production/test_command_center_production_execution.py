@@ -131,6 +131,28 @@ class DirectIamVerificationTests(unittest.TestCase):
 
 
 class PreparedPublicationTests(unittest.TestCase):
+    def test_actual_sprint4_ruleset_and_valid_hosting_version_are_accepted(self):
+        ruleset = "projects/sandmandashboard/rulesets/ec1d8209-4d35-4650-b0cb-e6f304d04216"
+        self.assertEqual(release.validate_publication_name(ruleset, "ruleset"), ruleset)
+        self.assertEqual(release.validate_publication_name(release.PREPARED_VERSION, "version"),
+                         release.PREPARED_VERSION)
+        for invalid in (ruleset.replace("sandmandashboard", "sandman-combat-staging"),
+                        ruleset + "/files", ruleset + "?ignored=true", ruleset + chr(92)):
+            with self.subTest(name=invalid), self.assertRaisesRegex(RuntimeError, "Unexpected ruleset name"):
+                release.validate_publication_name(invalid, "ruleset")
+
+    def test_prepared_ruleset_is_verified_without_a_ruleset_create(self):
+        name = "projects/sandmandashboard/rulesets/ec1d8209-4d35-4650-b0cb-e6f304d04216"
+        baseline = {"hosting": {"rollbackVersion": release.PREPARED_VERSION}}
+        responses = [{"config": {}}, {"source": {"files": [{"name": "firestore.rules", "content": "different"}]}}]
+        with patch.object(release, "api", side_effect=responses) as api, patch.object(release.pf, "pages", return_value=[]):
+            with self.assertRaisesRegex(RuntimeError, "Prepared ruleset bytes differ"):
+                release.publish("token", baseline, "approved", {}, lambda **_: None, lambda: None,
+                                prepared_ruleset=name)
+        self.assertEqual([call.args[1] for call in api.call_args_list],
+                         [release.pf.HOST + release.PREPARED_VERSION, release.pf.RULES + name])
+        self.assertTrue(all(len(call.args) == 2 for call in api.call_args_list))
+
     def test_version_scoped_files_url_is_accepted(self):
         version = release.PREPARED_VERSION
         url = "https://upload-firebasehosting.googleapis.com/upload/" + version + "/files"
