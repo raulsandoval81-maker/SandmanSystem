@@ -24,7 +24,7 @@ def section(text, start, end):
     return text[i:j]
 
 def candidate(live, reviewed):
-    # Preserve all production bytes except the reviewed three policy areas.
+    # Preserve all production bytes except the reviewed guardian and lane policy areas.
     old_athlete = section(live, "    match /athletes/{athleteId} {", "      allow list:")
     new_athlete = replace_once(old_athlete, "        || isLinkedParent(athleteId)\n",
         '        || guardianAccess(athleteId, resource.data.get("parentUid", ""))\n')
@@ -44,7 +44,22 @@ def candidate(live, reviewed):
     require("revokedAt" in new_helpers and "missing_athlete_repair_artifact" in new_helpers
             and "function isLinkedParent(athleteUid)" in new_helpers,
             "Staged guardian revocation protections missing")
-    changes = [(old_athlete, new_athlete), (old_lanes, new_lanes), (old_helpers, new_helpers)]
+    location_start = "    function staffHasLocation("
+    location_end = "    function isCoachAssignedToAthlete("
+    old_location = section(live, location_start, location_end)
+    new_location = section(reviewed, location_start, location_end)
+    require("locationId.size() > 0" in new_location,
+            "Staged Coach location guard missing")
+    assignment_start = "    function preservesCoachOwnedConditioningAssignment("
+    assignment_end = "    function isOperationalStaff("
+    old_assignment = section(live, assignment_start, assignment_end)
+    new_assignment = section(reviewed, assignment_start, assignment_end)
+    require(new_assignment.count(".affectedKeys()") == 2 and ".changedKeys()" not in new_assignment,
+            "Staged Coach assignment field guard missing")
+    changes = [
+        (old_athlete, new_athlete), (old_lanes, new_lanes), (old_helpers, new_helpers),
+        (old_location, new_location), (old_assignment, new_assignment),
+    ]
     for old, new in changes:
         live = replace_once(live, old, new)
     return live
