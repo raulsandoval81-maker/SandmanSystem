@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -34,15 +35,85 @@ async function call(name, token, data) {
   return body.result;
 }
 
+async function reconcile(db) {
+  const lane = `laneSubmissions/${athleteId}`;
+  const [profile, session, progression, honor, archive, submissions] = await db.getAll(
+    db.doc(`athletes/${athleteId}`),
+    db.doc(`${lane}/spartanSessions/1`),
+    db.doc(`${lane}/spartanSessions/progress`),
+    db.doc(`${lane}/challengeHonorCompletions/latest`),
+    db.doc(`laneHistory/${athleteId}__${lesson}`),
+    db.doc(lane),
+  );
+  assert.equal(profile.get("synthetic"), true);
+  assert.equal(profile.get("authUid"), athleteId);
+  assert.equal(profile.get("parentUid"), parentUid);
+  assert.equal(profile.get("coachUid"), coachUid);
+  const receiptId = session.get("awardReceiptId");
+  const expectedReceiptId = createHash("sha256")
+    .update(`xp-award-v1|${athleteId}|spartan-strength:spartan-session-1`).digest("hex").slice(0, 32);
+  const award = await db.doc(`xpAwardReceipts/${expectedReceiptId}`).get();
+  assert(!award.exists || award.get("uid") === athleteId);
+  const actual = {
+    sessionStatus: session.get("status") ?? null,
+    revision: session.get("revision") ?? null,
+    verifiedByExpectedCoach: session.get("verifiedBy") === coachUid,
+    sessionXp: session.get("awardedXp") ?? null,
+    receiptLinked: receiptId === expectedReceiptId,
+    receiptExists: award.exists,
+    receiptKind: award.get("kind") ?? null,
+    receiptSource: award.get("source") ?? null,
+    awardIdentity: award.get("awardIdentity") ?? null,
+    receiptDelta: award.get("result.delta") ?? null,
+    receiptBeforeXp: award.get("result.beforeXp") ?? null,
+    receiptAfterXp: award.get("result.afterXp") ?? null,
+    receiptStripeCount: award.get("result.stripeCount") ?? null,
+    xp: profile.get("xp") ?? null,
+    xpStrength: profile.get("xpStrength") ?? null,
+    activeRankXp: profile.get("activeRankXp") ?? null,
+    rank: profile.get("rank") ?? null,
+    stripeCount: profile.get("stripeCount") ?? null,
+    progressionTier: profile.get("progressionTier") ?? null,
+    nextSessionN: progression.get("nextSessionN") ?? null,
+    honorSubmissionExists: submissions.get(lesson) !== undefined,
+    honorArchiveExists: archive.exists,
+    honorCompletionExists: honor.exists,
+  };
+  const expected = {
+    sessionStatus: "approved", revision: 2, verifiedByExpectedCoach: true, sessionXp: 5,
+    receiptLinked: true, receiptExists: true, receiptKind: "STRENGTH",
+    receiptSource: "spartan-coach-verification", awardIdentity: "spartan-strength:spartan-session-1",
+    receiptDelta: 5, receiptBeforeXp: 500, receiptAfterXp: 505,
+    xp: 505, xpStrength: 5, rank: "Prospect", stripeCount: 1, progressionTier: "T2",
+    nextSessionN: 2, honorSubmissionExists: false, honorArchiveExists: false, honorCompletionExists: false,
+  };
+  receipt.reconciliation = { sourceRun: 46345136431, actual,
+    mismatches: Object.entries(expected).filter(([key, value]) => actual[key] !== value)
+      .map(([field, expected]) => ({ field, expected, actual: actual[field] })) };
+  receipt.status = "READ_ONLY_COMPLETE";
+}
+
 async function run() {
   assert.equal(process.env.GITHUB_REPOSITORY, "raulsandoval81-maker/SandmanSystem");
   assert.equal(process.env.GITHUB_WORKFLOW_REF,
     "raulsandoval81-maker/SandmanSystem/.github/workflows/seed-mixed-journey-staging-roster.yml@refs/heads/main");
   assert.equal(process.env.GITHUB_REF, "refs/heads/main");
   assert.equal(process.env.GITHUB_RUN_ATTEMPT, "1");
-  assert.equal(process.env.SPRINT4_FIXTURE_APPROVAL, "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE");
+  const audit = process.env.SPRINT4_FIXTURE_APPROVAL === "AUDIT-SPRINT4-RUN-46345136431";
+  assert(audit || process.env.SPRINT4_FIXTURE_APPROVAL === "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE");
   assert.equal((await verifyStagingBoundary()).projectId, project);
   assert(!process.env.FIRESTORE_EMULATOR_HOST && !process.env.FIREBASE_AUTH_EMULATOR_HOST);
+
+  if (audit) {
+    receipt.phase = "read-only Sprint 4 fixture reconciliation";
+    const db = new Firestore({ projectId: project });
+    try {
+      await reconcile(db);
+    } finally {
+      await db.terminate();
+    }
+    return;
+  }
 
   const password = process.env.P0_STAGING_PASSWORD || "";
   const accessToken = process.env.SANDMAN_STAGING_ACCESS_TOKEN;
