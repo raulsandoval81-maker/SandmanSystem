@@ -69,3 +69,51 @@ test("both autopay setup paths resolve project origin before Stripe session work
   assert.equal((setup.match(/\$\{publicBaseUrl\}\/billing\/cancel\//g) || []).length, 2);
   assert.doesNotMatch(setup, /SANDMAN_PUBLIC_BASE_URL|https:\/\/www\.sandmancombat\.com/);
 });
+
+test("both resume branches reject unsafe saved Stripe return URLs before returning a session", async () => {
+  const setup = read("functions/src/billing/proposalAutopaySetup.ts");
+  const ts = createRequire(new URL("../../functions/package.json", import.meta.url))("typescript");
+  const vm = await import("node:vm");
+  const start = setup.indexOf("export function assertAutopaySetupReturnUrls(");
+  const end = setup.indexOf("export async function createProposalAutopaySetupSession", start);
+  assert.ok(start >= 0 && end > start);
+  const exports = {};
+  class HttpsError extends Error {
+    constructor(code, message) { super(message); this.code = code; }
+  }
+  vm.runInNewContext(ts.transpileModule(setup.slice(start, end), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText, { exports, HttpsError });
+  const stage = resolveBillingPublicBaseUrl({ GCLOUD_PROJECT: "sandman-combat-staging" });
+  const production = resolveBillingPublicBaseUrl({ GCLOUD_PROJECT: "sandmandashboard" });
+  const valid = origin => ({
+    id: "cs_synthetic", status: "open", url: "https://checkout.stripe.com/synthetic",
+    success_url: origin + "/billing/success/?autopay=1&session_id={CHECKOUT_SESSION_ID}",
+    cancel_url: origin + "/billing/cancel/?autopay=1",
+  });
+  const branches = [...setup.matchAll(/if \(existing\.status === "open"\) \{[\s\S]*?resumed: true[\s\S]*?\};\s*\}/g)];
+  assert.equal(branches.length, 2);
+  for (const [branch] of branches) {
+    assert.match(branch, /assertAutopaySetupReturnUrls\(existing, publicBaseUrl\)/);
+    // Execute each real resume branch, rather than only testing its helper.
+    const run = vm.runInNewContext("(function(existing, publicBaseUrl) { const proposalId = 'synthetic'; " + branch + " })", {
+      assertAutopaySetupReturnUrls: exports.assertAutopaySetupReturnUrls, HttpsError,
+    });
+    assert.equal(run(valid(stage), stage).resumed, true);
+    assert.equal(run(valid(production), production).resumed, true);
+    for (const session of [
+      valid(production),
+      valid("https://www.sandmancombat.com"),
+      { ...valid(stage), cancel_url: valid(production).cancel_url },
+      { ...valid(stage), success_url: valid(production).success_url },
+      { ...valid(stage), success_url: null },
+      { ...valid(stage), cancel_url: "not a URL" },
+      { ...valid(stage), cancel_url: stage + ".evil.example/billing/cancel/?autopay=1" },
+      { ...valid(stage), url: null },
+    ]) assert.throws(() => run(session, stage), /invalid return URLs|no checkout URL/);
+    assert.throws(() => run(valid(stage), production), /invalid return URLs/);
+  }
+  // The prepaid path must not swallow a validation or retrieval error and
+  // proceed to create a duplicate setup session.
+  assert.doesNotMatch(setup, /Existing setup session could not be reused/);
+});

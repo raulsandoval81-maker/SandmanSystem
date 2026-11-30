@@ -178,6 +178,27 @@ export function nextBillingUnix(
   return unix;
 }
 
+// Do not resume an old session if its saved redirect destinations are unsafe.
+export function assertAutopaySetupReturnUrls(
+  session: Pick<Stripe.Checkout.Session, "success_url" | "cancel_url">,
+  publicBaseUrl: string
+): void {
+  const expected = [
+    [session.success_url, "/billing/success/?autopay=1&session_id={CHECKOUT_SESSION_ID}"],
+    [session.cancel_url, "/billing/cancel/?autopay=1"],
+  ] as const;
+  for (const [actual, suffix] of expected) {
+    // Exact canonical URL comparison also rejects malformed URLs, userinfo,
+    // misleading hostnames, foreign paths and unexpected query parameters.
+    if (actual !== publicBaseUrl + suffix) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Existing autopay setup session has invalid return URLs. Management must reconcile it before continuing."
+      );
+    }
+  }
+}
+
 export async function createProposalAutopaySetupSession(input: {
   stripe: Stripe;
   proposalId: string;
@@ -192,7 +213,9 @@ export async function createProposalAutopaySetupSession(input: {
   const pendingSessionId = cleanString(proposal.pendingAutopaySetupSessionId);
   if (pendingSessionId) {
     const existing = await stripe.checkout.sessions.retrieve(pendingSessionId);
-    if (existing.status === "open" && existing.url) {
+    if (existing.status === "open") {
+      assertAutopaySetupReturnUrls(existing, publicBaseUrl);
+      if (!existing.url) throw new HttpsError("failed-precondition", "Existing autopay setup session has no checkout URL.");
       return { ok: true, proposalId, setupSessionId: existing.id, setupUrl: existing.url, checkoutUrl: existing.url, resumed: true };
     }
     if (existing.status === "complete") {
@@ -490,46 +513,28 @@ export const createProposalAutopaySetup =
         );
 
       if (pendingSessionId) {
-        try {
-          const existing =
-            await stripe.checkout.sessions.retrieve(
-              pendingSessionId
-            );
-
-          if (
-            existing.status === "open" &&
-            existing.url
-          ) {
-            return {
-              ok: true,
-              proposalId,
-              setupSessionId:
-                existing.id,
-              setupUrl:
-                existing.url,
-              resumed: true,
-            };
-          }
-
-          if (
-            existing.status === "complete"
-          ) {
-            await handleProposalAutopaySetupCompleted(
-              existing
-            );
-
-            return {
-              ok: true,
-              proposalId,
-              status: "AUTOPAY_READY",
-              reconciled: true,
-            };
-          }
-        } catch (error) {
-          console.warn(
-            "[createProposalAutopaySetup] Existing setup session could not be reused:",
-            error
-          );
+        // Do not catch and suppress validation or retrieval failures: doing so
+        // could issue a replacement while the original setup is still open.
+        const existing = await stripe.checkout.sessions.retrieve(pendingSessionId);
+        if (existing.status === "open") {
+          assertAutopaySetupReturnUrls(existing, publicBaseUrl);
+          if (!existing.url) throw new HttpsError("failed-precondition", "Existing autopay setup session has no checkout URL.");
+          return {
+            ok: true,
+            proposalId,
+            setupSessionId: existing.id,
+            setupUrl: existing.url,
+            resumed: true,
+          };
+        }
+        if (existing.status === "complete") {
+          await handleProposalAutopaySetupCompleted(existing);
+          return {
+            ok: true,
+            proposalId,
+            status: "AUTOPAY_READY",
+            reconciled: true,
+          };
         }
       }
 
