@@ -73,9 +73,10 @@ PUBLIC_SETTINGS = {
 DRAFT_ROLLBACK_SHA256 = "cc26e3c1e66ea7aa1c84c31b5941db435203ff8f676c421b434b8eb5fae1205f"
 
 
-def classify_environment(data, legacy):
+def classify_environment(data, legacy, live_public=None):
     keys = set()
-    for line in data.splitlines():
+    findings = []
+    for number, line in enumerate(data.splitlines(), 1):
         if not line.strip():
             continue
         key, separator, value = line.partition(b"=")
@@ -85,13 +86,29 @@ def classify_environment(data, legacy):
             if len(value) >= 2 and value[:1] in (b"'", b'"') and value[-1:] == value[:1]:
                 value = value[1:-1]
         setting = key.decode("ascii", errors="replace")
-        require(separator and setting not in keys and value in PUBLIC_SETTINGS.get(setting, ()),
-                "Rollback archive contains unclassified environment data")
+        if not separator or setting in keys or value not in PUBLIC_SETTINGS.get(setting, ()):
+            if not legacy:
+                raise RuntimeError("Rollback archive contains unclassified environment data")
+            # Identify only repository-known public configuration names. Arbitrary
+            # archive text, including unknown keys and comments, stays in memory.
+            known = setting in PUBLIC_SETTINGS or setting in (live_public or {})
+            live_value = (live_public or {}).get(setting)
+            findings.append({
+                "line": number,
+                "setting": setting if known else None,
+                "reason": ("invalid-assignment" if not separator else
+                           "duplicate-setting" if setting in keys else
+                           "value-outside-allowlist" if known else "unknown-setting"),
+                "matchesLiveRuntime": value == live_value if live_value is not None else None,
+            })
         keys.add(setting)
+    if findings:
+        raise RuntimeError(json.dumps({"error": "Rollback archive contains unclassified environment data",
+                                       "findings": findings}, sort_keys=True))
     require(bool(keys), "Rollback environment file contained no recognized configuration")
 
 
-def archive_diagnostic(archive, strict_check, sha):
+def archive_diagnostic(archive, strict_check, sha, live_public=None):
     try:
         return strict_check(archive)
     except RuntimeError as exc:
@@ -108,7 +125,8 @@ def archive_diagnostic(archive, strict_check, sha):
         member, = flagged
         require((Path(member.filename).name, sha(member.filename.encode()), member.file_size) == expected,
                 "Flagged rollback member does not match run #527")
-        classify_environment(package.read(member), legacy=raw_digest == DRAFT_ROLLBACK_SHA256)
+        classify_environment(package.read(member), legacy=raw_digest == DRAFT_ROLLBACK_SHA256,
+                             live_public=live_public if raw_digest == DRAFT_ROLLBACK_SHA256 else None)
         # Validate every other member using the unchanged strict checker.
         cleaned = io.BytesIO()
         with zipfile.ZipFile(cleaned, "w", zipfile.ZIP_DEFLATED) as validated:
@@ -131,12 +149,29 @@ def run_preflight():
     protected.preflight.REQUIREMENTS["functions"] = list(dict.fromkeys(
         protected.preflight.REQUIREMENTS["functions"] + ["cloudfunctions.functions.create"]))
     strict_check = protected.inventory.archive_evidence
+    original_get = protected.preflight.get
+    live_public = {}
+
+    def capture_draft_runtime(label, url, token):
+        record = original_get(label, url, token)
+        expected = (f"https://cloudfunctions.googleapis.com/v2/projects/{protected.PROJECT}"
+                    "/locations/us-central1/functions/createProposalDraft")
+        if url == expected and label == "createProposalDraft":
+            settings = record.get("serviceConfig", {}).get("environmentVariables", {})
+            for name in (*PUBLIC_SETTINGS, "GCLOUD_PROJECT", "LOG_EXECUTION_ID", "FUNCTION_TARGET",
+                         "FIREBASE_CONFIG", "EVENTARC_CLOUD_EVENT_SOURCE"):
+                if isinstance(settings.get(name), str):
+                    live_public[name] = settings[name].encode()
+        return record
+
+    protected.preflight.get = capture_draft_runtime
     protected.inventory.archive_evidence = lambda archive: archive_diagnostic(
-        archive, strict_check, protected.inventory.sha)
+        archive, strict_check, protected.inventory.sha, live_public)
     try:
         protected.preflight.live(include_rules=False, output=EVIDENCE)
     finally:
         protected.inventory.archive_evidence = strict_check
+        protected.preflight.get = original_get
     evidence = json.loads(EVIDENCE.read_text())
     # A missing create-only callable and missing legacy markers are expected
     # only when the existing authorized identity and rollback evidence qualify.
