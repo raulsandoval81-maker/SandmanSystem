@@ -101,6 +101,7 @@ on:
           - sprint4-live-readonly
           - sprint4-guardian-readonly
           - sprint4-guardian-release-preflight
+          - sprint4-guardian-callable-readiness
           - sprint4-staging-deploy
           - sprint4-parent-hosting-only
           - management-design-readonly
@@ -7082,3 +7083,68 @@ jobs:
           name: sprint4-guardian-release-preflight-${{ github.run_id }}
           path: sprint4-guardian-preflight.json
           if-no-files-found: error
+
+  sprint4-guardian-callable-readiness:
+    if: inputs.action == 'sprint4-guardian-callable-readiness' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 18
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      GUARDIAN_READINESS_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+    steps:
+      - name: Guard staging-only readback before credentials
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GUARDIAN_READINESS_APPROVAL" = VERIFY_SPRINT4_GUARDIAN_CALLABLE_PERMISSIONS_AND_ROLLBACK
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ddeedd01ff3c59ce8a117f534c67d2c38b3d3737
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the existing Rules preflight receipt and callable package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15390817669/zip" > "$RUNNER_TEMP/guardian-521.zip"
+          npm ci --prefix candidate/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix candidate/functions
+          python3 scripts/staging/sprint4-guardian-package.py candidate "$RUNNER_TEMP/guardian-521.zip" "$RUNNER_TEMP/guardian-callables"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify callable deployment permissions and exact rollback generations
+        run: python3 scripts/staging/sprint4-guardian-callable-readiness.py deployer
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Verify Rules publisher and callable transport permissions
+        run: python3 scripts/staging/sprint4-guardian-callable-readiness.py publisher
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-guardian-callable-readiness-${{ github.run_id }}
+          path: |
+            guardian-callable-readiness.json
+            guardian-callable-rollback.json
+            sprint4-guardian-package.json
+          if-no-files-found: warn
