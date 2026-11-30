@@ -58,3 +58,14 @@ test("family review and both checkout modes share the guarded URL resolver", () 
   assert.equal((checkout.match(/const publicBaseUrl = resolveBillingPublicBaseUrl\(\);/g) || []).length, 2);
   assert.doesNotMatch(checkout, /\|\| "https:\/\/www\.sandmancombat\.com"/);
 });
+
+test("both autopay setup paths resolve project origin before Stripe session work", () => {
+  const setup = read("functions/src/billing/proposalAutopaySetup.ts");
+  const shared = setup.slice(setup.indexOf("export async function createProposalAutopaySetupSession"), setup.indexOf("export async function createProposalAutopaySetupSession") + 6000);
+  assert.match(shared, /nextBillingUnix\(proposal, flow\);\s*const publicBaseUrl = resolveBillingPublicBaseUrl\(\);\s*const pendingSessionId/);
+  assert.match(setup, /nextBillingUnix\(proposal, "cash_prepaid"\);\s*const publicBaseUrl = resolveBillingPublicBaseUrl\(\);\s*const pendingSessionId/);
+  assert.equal((setup.match(/const publicBaseUrl = resolveBillingPublicBaseUrl\(\);/g) || []).length, 2);
+  assert.equal((setup.match(/\$\{publicBaseUrl\}\/billing\/success\//g) || []).length, 2);
+  assert.equal((setup.match(/\$\{publicBaseUrl\}\/billing\/cancel\//g) || []).length, 2);
+  assert.doesNotMatch(setup, /SANDMAN_PUBLIC_BASE_URL|https:\/\/www\.sandmancombat\.com/);
+});
