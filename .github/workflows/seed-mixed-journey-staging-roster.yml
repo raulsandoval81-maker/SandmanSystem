@@ -11,6 +11,7 @@ on:
           - seed-roster
           - seed-p0-acceptance
           - accept-sprint3-coach
+          - accept-sprint4-live
           - backfill-tier-display
       confirm_project:
         description: "Type sandman-combat-staging"
@@ -51,6 +52,7 @@ jobs:
           test "${GITHUB_REF}" = "refs/heads/main"
           test "${CONFIRM_PROJECT}" = "sandman-combat-staging"
           case "${OPERATION}" in
+            accept-sprint4-live) test "${CONFIRM_SEED}" = "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             accept-sprint3-coach) test "${CONFIRM_SEED}" = "SEED-AND-ACCEPT-SPRINT3-SYNTHETIC-PRACTICE"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             seed-p0-acceptance) test "${CONFIRM_SEED}" = "SEED-P0-SYNTHETIC-FIXTURES"; test "${GITHUB_RUN_ATTEMPT}" = 1 ;;
             seed-roster) test "${CONFIRM_SEED}" = "SEED-24-SYNTHETIC-WRESTLERS" ;;
@@ -96,7 +98,7 @@ jobs:
         uses: google-github-actions/auth@v3
         with:
           project_id: sandman-combat-staging
-          token_format: ${{ inputs.operation == 'seed-p0-acceptance' && 'access_token' || '' }}
+          token_format: ${{ (inputs.operation == 'seed-p0-acceptance' || inputs.operation == 'accept-sprint4-live') && 'access_token' || '' }}
           workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-mixed-journey-seed
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
           create_credentials_file: true
@@ -190,4 +192,25 @@ jobs:
           path: |
             p0-acceptance-results.json
             sprint3-practice-acceptance.json
+          if-no-files-found: warn
+
+      - name: Seed and accept the dedicated Sprint 4 synthetic Athlete
+        if: inputs.operation == 'accept-sprint4-live'
+        env:
+          SPRINT4_FIXTURE_APPROVAL: ${{ inputs.confirm_seed }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sprint4-playwright" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/sprint4-playwright/node_modules/.bin/playwright" install --with-deps chromium
+          P0_PLAYWRIGHT="$RUNNER_TEMP/sprint4-playwright/node_modules/playwright/index.mjs" \
+            node functions/scripts/sprint4-live-acceptance.mjs
+
+      - name: Retain Sprint 4 acceptance receipt
+        if: always() && inputs.operation == 'accept-sprint4-live'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-live-acceptance-${{ github.run_id }}
+          path: sprint4-live-acceptance.json
           if-no-files-found: warn
