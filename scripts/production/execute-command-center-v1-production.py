@@ -300,7 +300,16 @@ def verify_resume_functions(token, baseline, inventory_before):
                 "Existing Command Center transport differs from the approved release")
 
 
-def publish(token, baseline, candidate, assets, receipt, verify_preserved, *, resume=False):
+def validate_publication_name(name, resource):
+    pattern = {
+        "ruleset": rf"projects/{PROJECT}/rulesets/[A-Za-z0-9_-]+",
+        "version": rf"sites/{SITE}/versions/[A-Za-z0-9_-]+",
+    }[resource]
+    require(isinstance(name, str) and re.fullmatch(pattern, name), "Unexpected " + resource + " name")
+    return name
+
+
+def publish(token, baseline, candidate, assets, receipt, verify_preserved, *, resume=False, prepared_ruleset=None):
     hosting_root = pf.HOST + HOST_SITE
     old = baseline["hosting"]["rollbackVersion"]
     config = api(token, pf.HOST + old)["config"]
@@ -316,22 +325,26 @@ def publish(token, baseline, candidate, assets, receipt, verify_preserved, *, re
         uploads[digest] = compressed
         proposed[path] = digest
 
+    require(not (resume and prepared_ruleset is not None), "Conflicting publication modes")
     if resume:
         ruleset, version = PREPARED_RULESET, PREPARED_VERSION
         prepared = api(token, pf.HOST + version)
         require(prepared["status"] == "CREATED" and prepared["config"] == config,
                 "Prepared Hosting version does not match the approved baseline configuration")
+    elif prepared_ruleset is not None:
+        ruleset = validate_publication_name(prepared_ruleset, "ruleset")
     else:
         receipt(stage="prepare-firestore-ruleset")
         ruleset = api(token, pf.RULES + f"projects/{PROJECT}/rulesets", "POST",
                       {"source": {"files": [{"name": "firestore.rules", "content": candidate}]}}, (200, 201))["name"]
-        require(re.fullmatch(r"projects/sandmandashboard/rulesets/[\\w-]+", ruleset), "Unexpected ruleset name")
-        receipt(stage="prepare-hosting-version", preparedRuleset=ruleset)
-        version = api(token, hosting_root + "/versions", "POST", {"config": config}, (200, 201))["name"]
-        require(re.fullmatch(r"sites/sandman-main/versions/[\\w-]+", version), "Unexpected Hosting version name")
+        validate_publication_name(ruleset, "ruleset")
 
     stored = api(token, pf.RULES + ruleset)["source"]["files"]
     require(stored == [{"name": "firestore.rules", "content": candidate}], "Prepared ruleset bytes differ")
+    if not resume:
+        receipt(stage="prepare-hosting-version", preparedRuleset=ruleset)
+        version = api(token, hosting_root + "/versions", "POST", {"config": config}, (200, 201))["name"]
+        validate_publication_name(version, "version")
     receipt(preparedRuleset=ruleset, preparedHostingVersion=version)
     rows = list(pf.pages(pf.HOST + version + "/files", "files", token, 1000)) if resume else []
     require(len(rows) == len({row["path"] for row in rows})
