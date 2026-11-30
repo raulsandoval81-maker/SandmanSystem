@@ -1,0 +1,32 @@
+{
+  "applicationSha": "954962c6739a08932ae5e5c0ed56ed9842709674",
+  "project": "sandman-combat-staging",
+  "functions": {
+    "manualEdgeCaseProposal": "management/manualEdgeCaseProposal",
+    "executeHistoricalCashDisposition": "billing/executeHistoricalCashDisposition",
+    "createProposalAutopaySetup": "billing/proposalAutopaySetup",
+    "stripeBillingWebhook": "billing/webhook",
+    "supersedeEnrollmentIntakeInvites": "enrollment/supersedeEnrollmentIntakeInvites",
+    "approveIntakeCall": "modules/approveIntakeCall",
+    "createProposalCheckout": "proposals/createProposalCheckout",
+    "createProposalDraft": "proposals/createProposalDraft",
+    "updateProposalDraft": "proposals/updateProposalDraft",
+    "hydrateEnrollmentIntakePrefill": "enrollment/hydrateEnrollmentIntakePrefill",
+    "acceptProposalClientReview": "proposals/acceptProposalClientReview",
+    "issueProposalClientReview": "proposals/issueProposalClientReview",
+    "issueProposalEnrollmentHandoff": "proposals/issueProposalEnrollmentHandoff",
+    "saveProposalEnrollmentAgreement": "proposals/saveProposalEnrollmentAgreement"
+  },
+  "hostingAssets": {
+    "public/connect/proposals/review/review.js": "f38a6253186cb170f7747101f763371ea285d96d9e8ab38ddb5849d7ecb972f2",
+    "public/intake-athlete/athlete.intake.js": "a6e36fe790920da644c8680e6b3a1b34e8389f3ca5c44189dca78c4a22b89fa9",
+    "public/intake-management/review.html": "43d2b1bc678203ff4b2028d10474c920a85fd31550acf3a710a5e1d3de9e7261",
+    "public/intake-management/review.js": "468baa748d2fd4b3a651fb3d56d8719f170f48eeeb02b5075c26bb498b3a5144",
+    "public/intake-parent/parent.intake.js": "b387453c02247283d8c45852865d84d3f2f2e8493bbe8adbf350d8aef795c451",
+    "public/management/billing/billing.js": "58431253efe1f5dd1a8bb5b0dedabf7628d72c7f92fe285cb2309c4653a5d78b",
+    "public/management/manual-edge-case-proposal/index.html": "f242908d8d1e3a1fb33f4629a49910e09d46e1014aa28eb870555823805358e7",
+    "public/management/manual-edge-case-proposal/tool.js": "bb0a471741cb04e6b142e78bbf375e6354c112470b03759be61ae35a4d1dc576",
+    "public/management/pricing/index.html": "cdadf9f7e15204dbe938031ece03c16a9eda294decc9995507e6cc952b1e404f",
+    "public/management/pricing/pricing.js": "829b3c2dea6c301c3935ccfd7990e08abd23e5bf6d0589440515f67a872a111d"
+  }
+}
