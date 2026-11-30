@@ -1,0 +1,56 @@
+name: Sprint 4 production baseline (read-only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Confirm sandmandashboard for read-only production inventory
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: sprint4-production-readonly
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Verify pinned source and existing staging acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin \
+            58ebcd5f568ace16689a1209e47d27d54b5ec4b2 \
+            f9b379d77a21331c8e48fa1b4c08efeb778168e7 \
+            ddeedd01ff3c59ce8a117f534c67d2c38b3d3737 \
+            7ed3fa7321e822eb05acf05d85b7367c3d808f09
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15418436710/zip" > "$RUNNER_TEMP/sprint4-525.zip"
+          python3 scripts/production/sprint4-preflight.py "$RUNNER_TEMP/sprint4-525.zip" --offline
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Capture production Functions, Rules and Hosting rollback baseline
+        run: python3 scripts/production/sprint4-preflight.py "$RUNNER_TEMP/sprint4-525.zip"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-production-baseline-${{ github.run_id }}
+          path: sprint4-production-evidence/
+          if-no-files-found: ignore
