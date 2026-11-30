@@ -1,0 +1,60 @@
+name: Sprint 4 production guardian Rules (offline emulator)
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/production/sprint4-guardian-rules-candidate.py'
+      - '.github/workflows/sprint4-production-guardian-rules.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  qualify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ddeedd01ff3c59ce8a117f534c67d2c38b3d3737
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: qualification
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Reconcile pinned production Rules using exact staging evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15420971987/zip" > "$RUNNER_TEMP/production.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15354125610/zip" > "$RUNNER_TEMP/staging.zip"
+          echo "24316dac5ea95783f1468a96ec3b6e7212ab9a795fbedef31c5d1261489087a7  $RUNNER_TEMP/staging.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/staging.zip" guardian-deployed-staging.rules > "$RUNNER_TEMP/firestore.rules"
+          patch --fuzz=0 -d "$RUNNER_TEMP" -p0 < scripts/staging/sprint4-guardian-live-rules.patch
+          mkdir -p "$RUNNER_TEMP/qualified-rules"
+          python3 qualification/scripts/production/sprint4-guardian-rules-candidate.py "$RUNNER_TEMP/production.zip" "$RUNNER_TEMP/firestore.rules" "$RUNNER_TEMP/qualified-rules/candidate.firestore.rules" > "$RUNNER_TEMP/qualified-rules/receipt.json"
+          cp "$RUNNER_TEMP/qualified-rules/candidate.firestore.rules" scripts/staging/p0-containment/firestore.rules
+          cp "$RUNNER_TEMP/qualified-rules/candidate.firestore.rules" firestore.rules
+      - name: Run targeted guardian and lane Rules emulator acceptance
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-p0-athlete-ownership --config firebase.preview.json --only firestore 'node --test --test-concurrency=1 tests/firestore/p0-athlete-ownership.rules.test.mjs tests/firestore/coach-lane-submission-scope.rules.test.mjs'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-production-guardian-rules-${{ github.run_id }}
+          path: ${{ runner.temp }}/qualified-rules/
+          if-no-files-found: error
