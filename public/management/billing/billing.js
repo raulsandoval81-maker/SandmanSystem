@@ -71,6 +71,8 @@ const recordPriorPaymentCall =
 
 const recordHistoricalCashDispositionCall =
   httpsCallable(functions, "recordHistoricalCashDisposition");
+const executeHistoricalCashDispositionCall =
+  httpsCallable(functions, "executeHistoricalCashDisposition");
 
 const correctP000019HistoricalAllocationCall =
   httpsCallable(functions, "correctP000019HistoricalAllocation");
@@ -2603,7 +2605,7 @@ function ensureCashDispositionDialog() {
           <p id="cashDispositionFamily"></p></div>
         <button type="button" class="billing-cash-close" aria-label="Close">×</button>
       </div>
-      <p>Recording this decision does not issue a refund, apply a credit, activate billing, or authorize Stripe checkout.</p>
+      <p>Record the accounting decision first. A future credit or completed cash refund may then be posted with an execution reference before family review.</p>
       <input type="hidden" id="cashDispositionProposalId">
       <div class="billing-cash-grid">
         <label><span>Unapplied cash</span>
@@ -2620,6 +2622,9 @@ function ensureCashDispositionDialog() {
       <label><span>Reason and accounting decision</span>
         <textarea id="cashDispositionReason" required minlength="10" maxlength="500"
           placeholder="Explain the chosen treatment of this cash."></textarea></label>
+      <label><input id="cashDispositionExecute" type="checkbox"> Execute this credit or confirm this completed refund now</label>
+      <label><span>Credit posting / completed refund reference</span>
+        <input id="cashDispositionExecutionReference" type="text" maxlength="200" placeholder="Ledger entry, refund receipt, or accounting reference"></label>
       <p id="cashDispositionStatus" role="status" aria-live="polite"></p>
       <button id="cashDispositionSubmit" type="submit">Record decision (no Stripe charge)</button>
     </form>`;
@@ -2634,14 +2639,25 @@ function ensureCashDispositionDialog() {
     submit.disabled = true;
     status.textContent = "Recording Management decision…";
     try {
+      const proposalId = dialog.querySelector("#cashDispositionProposalId").value;
       await recordHistoricalCashDispositionCall({
-        proposalId: dialog.querySelector("#cashDispositionProposalId").value,
+        proposalId,
         amountCents: Number(dialog.dataset.amountCents),
         kind,
         targetPeriod: kind === "future_month_credit_pending" ? targetPeriod : null,
         reason: dialog.querySelector("#cashDispositionReason").value.trim()
       });
-      status.textContent = "Disposition recorded for audit. No credit, refund, or Stripe charge was executed.";
+      if (kind !== "hold_unapplied" && dialog.querySelector("#cashDispositionExecute").checked) {
+        await executeHistoricalCashDispositionCall({
+          proposalId, confirmed: true,
+          executionReference: dialog.querySelector("#cashDispositionExecutionReference").value.trim(),
+        });
+        status.textContent = kind === "future_month_credit_pending"
+          ? "Future membership credit posted. Family review must authorize the resulting first Stripe date."
+          : "Completed cash refund recorded with evidence. Family review must authorize future Stripe billing.";
+      } else {
+        status.textContent = "Disposition recorded for audit. No credit, refund, or Stripe charge was executed.";
+      }
       await loadBilling();
     } catch (error) {
       status.textContent = error?.message || "Unable to record disposition.";
@@ -2666,6 +2682,8 @@ function openCashDispositionDialog(proposalId, name) {
   dialog.querySelector("#cashDispositionKind").value = "hold_unapplied";
   dialog.querySelector("#cashDispositionTarget").value = "";
   dialog.querySelector("#cashDispositionReason").value = "";
+  dialog.querySelector("#cashDispositionExecute").checked = false;
+  dialog.querySelector("#cashDispositionExecutionReference").value = "";
   dialog.querySelector("#cashDispositionStatus").textContent = "";
   dialog.showModal();
 }

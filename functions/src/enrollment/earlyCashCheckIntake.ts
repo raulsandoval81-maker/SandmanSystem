@@ -53,6 +53,17 @@ export async function issueEarlyCashCheckIntake(
   if (!uid) throw new HttpsError("unauthenticated", "Secure Intake session required.");
   const db = proposalRef.firestore;
   const audience = proposal.clientAcceptance.signerRole;
+  const existingAthleteUid = String(proposal.existingAthleteUid || "").trim().toUpperCase();
+  let existingAthleteName: string | null = null;
+  if (existingAthleteUid) {
+    const athlete = await tx.get(db.doc(`athletes/${existingAthleteUid}`));
+    const athleteData = athlete.data() || {};
+    const athleteLocation = String(athleteData.locationId || athleteData.team?.locationId || "").trim();
+    if (!athlete.exists || athleteLocation !== proposal.locationId) {
+      throw new HttpsError("failed-precondition", "The proposal's existing athlete link is no longer valid for this location.");
+    }
+    existingAthleteName = String(athleteData.fullName || athleteData.publicName || athleteData.name || "").trim() || null;
+  }
   const previousId = proposal.earlyCashCheckIntakeTokenId;
   if (!proposal.locationId) throw new HttpsError("failed-precondition", "Enrollment location is missing.");
   const now = Date.now();
@@ -80,6 +91,7 @@ export async function issueEarlyCashCheckIntake(
     tx.create(db.doc(`intakeTokens/${tokenId}`), {
       proposalId: proposalRef.id, locationId: proposal.locationId,
       source: "management_enrollment", mode: "new_athlete", status: "invited", used: false,
+      existingAthleteUid, existingAthleteName,
       intakeAudience: audience, intakeRoute: audience === "adult_athlete" ? "athlete" : "parent",
       earlyCashCheckOwnerUid: uid, workflowVersion: "intake-v2",
       exp: now + 48 * 60 * 60 * 1000, createdAt: FieldValue.serverTimestamp(),

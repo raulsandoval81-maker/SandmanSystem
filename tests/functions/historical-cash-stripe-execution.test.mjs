@@ -79,9 +79,11 @@ test("agreement-start month must be paid, while earlier month-to-month history i
   assert.throws(() => resolveHistoricalCashCheckoutTerms({
     ...proposal, pricing: { ...pricing, membershipStartDate: "2026-11-05" }
   }), /agreement-start month must be fully paid/i);
-  assert.throws(() => resolveHistoricalCashCheckoutTerms({
-    ...proposal, pricing: { ...pricing, enrollmentBase: 20 }
-  }), /no-charge first payment|annual fee|no unapplied|mismatch|exceed/);
+  const zeroDue = resolveHistoricalCashCheckoutTerms({
+    ...proposal, pricing: { ...pricing, enrollmentBase: 20, dueNow: 0, enrollmentDueNow: 0 }
+  });
+  assert.equal(zeroDue.dueNowCents, 0);
+  assert.equal(zeroDue.mode, "card_setup_then_subscription");
 });
 
 test("other families can transition from separate paid history into a paid agreement-start month", () => {

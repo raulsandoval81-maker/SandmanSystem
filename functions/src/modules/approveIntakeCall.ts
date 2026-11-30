@@ -54,6 +54,16 @@ export const approveIntakeCall = onCall(async (req) => {
 
   const intake = intakeSnap.data() || {};
   requireStaffLocation(actor, intake.locationId, "This intake is outside your authorized location scope.");
+  const normalizedApprovedUid = String(approvedUid).trim().toUpperCase();
+  const assignedExistingUid = String(intake.existingAthleteUid || "").trim().toUpperCase();
+  if (assignedExistingUid && normalizedApprovedUid !== assignedExistingUid) {
+    throw new HttpsError("failed-precondition", "This intake is assigned to a different verified athlete.");
+  }
+  const athleteSnap = await db.collection("athletes").doc(normalizedApprovedUid).get();
+  const athleteLocation = String(athleteSnap.get("locationId") || athleteSnap.get("team.locationId") || "").trim();
+  if (!athleteSnap.exists || athleteLocation !== String(intake.locationId || "").trim()) {
+    throw new HttpsError("failed-precondition", "The existing athlete was not found at this intake location.");
+  }
 
   const parentEmail =
     String(intake.parent?.email || "")
@@ -78,10 +88,19 @@ export const approveIntakeCall = onCall(async (req) => {
     if (!latest.exists) throw new HttpsError("not-found", "Intake not found.");
     const current = latest.data() || {};
     requireStaffLocation(actor, current.locationId, "This intake is outside your authorized location scope.");
+    const currentAssignedUid = String(current.existingAthleteUid || "").trim().toUpperCase();
+    if (currentAssignedUid && currentAssignedUid !== normalizedApprovedUid) {
+      throw new HttpsError("failed-precondition", "This intake's verified athlete assignment changed.");
+    }
+    const currentAthlete = await tx.get(db.collection("athletes").doc(normalizedApprovedUid));
+    const currentAthleteLocation = String(currentAthlete.get("locationId") || currentAthlete.get("team.locationId") || "").trim();
+    if (!currentAthlete.exists || currentAthleteLocation !== String(current.locationId || "").trim()) {
+      throw new HttpsError("failed-precondition", "The existing athlete changed or is no longer at this intake location.");
+    }
     await requireVerifiedCashCheckIntakePayment(db, tx, current);
     tx.update(intakeRef, {
       status: "approved",
-      approvedUid,
+      approvedUid: normalizedApprovedUid,
       approvedAt: FieldValue.serverTimestamp(),
       note: note || null,
       linkedParentUid: parentUid || null,
@@ -93,11 +112,11 @@ export const approveIntakeCall = onCall(async (req) => {
   if (parentUid) {
     await db
       .collection("parentAthleteLinks")
-      .doc(`${parentUid}_${approvedUid}`)
+      .doc(`${parentUid}_${normalizedApprovedUid}`)
       .set(
         {
           parentUid,
-          athleteUid: approvedUid,
+          athleteUid: normalizedApprovedUid,
           status: "active",
           intakeId,
           source: "approve_intake_existing_athlete",
@@ -111,8 +130,8 @@ export const approveIntakeCall = onCall(async (req) => {
       {
         uid: parentUid,
         email: parentEmail,
-        athleteUid: approvedUid,
-        primaryAthleteUid: approvedUid,
+        athleteUid: normalizedApprovedUid,
+        primaryAthleteUid: normalizedApprovedUid,
         status: "active",
         updatedAt: FieldValue.serverTimestamp(),
       },
@@ -143,7 +162,7 @@ export const approveIntakeCall = onCall(async (req) => {
           "",
 
         athleteUid:
-          String(approvedUid),
+          normalizedApprovedUid,
 
         lang:
           intake.lang === "es" ||
@@ -185,7 +204,7 @@ export const approveIntakeCall = onCall(async (req) => {
   return {
     ok: true,
     intakeId,
-    approvedUid,
+    approvedUid: normalizedApprovedUid,
     parentLinked: !!parentUid,
     parentUid: parentUid || null,
     welcomeEmailSent,

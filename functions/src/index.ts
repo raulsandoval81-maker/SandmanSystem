@@ -236,6 +236,7 @@ export {
 export {
   recordHistoricalCashDisposition,
 } from "./billing/recordHistoricalCashDisposition";
+export { executeHistoricalCashDisposition } from "./billing/executeHistoricalCashDisposition";
 
 export { manualEdgeCaseProposal } from "./management/manualEdgeCaseProposal";
 

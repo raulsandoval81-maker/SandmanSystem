@@ -44,6 +44,10 @@ export const updateProposalDraft =
       );
 
     const data = req.data || {};
+    const requestedExistingAthleteUid = cleanString(data.existingAthleteUid).toUpperCase();
+    if (requestedExistingAthleteUid && !/^[A-Z0-9_-]{2,64}$/.test(requestedExistingAthleteUid)) {
+      throw new HttpsError("invalid-argument", "A valid existing athlete ID is required.");
+    }
 
     const proposalId =
       cleanString(data.proposalId);
@@ -105,6 +109,18 @@ export const updateProposalDraft =
 
             const existing =
               proposalSnap.data() || {};
+
+            const currentExistingAthleteUid = cleanString(existing.existingAthleteUid).toUpperCase();
+            if (currentExistingAthleteUid && requestedExistingAthleteUid !== currentExistingAthleteUid) {
+              throw new HttpsError("failed-precondition", "The proposal's verified athlete link cannot be replaced through draft editing.");
+            }
+            if (requestedExistingAthleteUid) {
+              const athlete = await tx.get(db.collection("athletes").doc(requestedExistingAthleteUid));
+              const athleteLocation = cleanString(athlete.get("locationId") || athlete.get("team.locationId"));
+              if (!athlete.exists || athleteLocation !== cleanString(existing.locationId)) {
+                throw new HttpsError("failed-precondition", "The selected athlete is not available at this proposal location.");
+              }
+            }
 
             requireProposalLocationAccess(
               staffAccess,
@@ -297,6 +313,10 @@ export const updateProposalDraft =
 
                 athletes:
                   proposalAthletes,
+                ...(requestedExistingAthleteUid ? {
+                  existingAthleteUid: requestedExistingAthleteUid,
+                  athleteRecordMode: "existing",
+                } : {}),
                 pricing,
                 agreement,
 

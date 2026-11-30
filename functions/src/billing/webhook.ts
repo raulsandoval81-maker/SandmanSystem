@@ -964,7 +964,8 @@ const webhookSecret =
           if (
             cleanString(
               session.metadata?.source
-            ) === "cash_prepaid_autopay"
+            ) === "cash_prepaid_autopay" ||
+            cleanString(session.metadata?.source) === "historical_cash_autopay"
           ) {
             await handleProposalAutopaySetupCompleted(
               session

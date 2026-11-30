@@ -36,6 +36,7 @@ import { createSeasonalProposalCheckout } from "../billing/seasonalProposalCheck
 import { resolveHistoricalCashCheckoutTerms } from "../billing/historicalCashCheckoutTerms";
 import { isPreparedForPrepaidReconciliation } from "../billing/prepaidReconciliationPolicy";
 import { resolveBillingPublicBaseUrl } from "./billingPublicBaseUrl";
+import { createProposalAutopaySetupSession } from "../billing/proposalAutopaySetup";
 
 function cleanString(value: unknown): string {
   return String(value ?? "").trim();
@@ -509,6 +510,13 @@ export const createProposalCheckout =
           : lockedDueNow;
 
       if (checkoutDueNow < 50) {
+        if (historicalCashTerms?.dueNowCents === 0 &&
+            historicalCashTerms.mode === "card_setup_then_subscription") {
+          return createProposalAutopaySetupSession({
+            stripe: getStripe(), proposalId, proposal, actorUid,
+            flow: "historical_cash",
+          });
+        }
         throw new HttpsError(
           "failed-precondition",
           "This proposal has no payable amount due now."
