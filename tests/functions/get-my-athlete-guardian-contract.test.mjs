@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -17,6 +18,8 @@ const links = [
   { athleteUid: "pending", parentUid: "guardian", status: "pending" },
   { athleteUid: "step", parentUid: "guardian", status: "active" },
   { athleteUid: "step", parentUid: "other", status: "active" },
+  { athleteUid: "step", parentUid: "guardian", status: "inactive", deactivationReason: "missing_athlete_repair_artifact" },
+  { athleteUid: "revoked", parentUid: "guardian", status: "active" },
 ];
 class HttpsError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -40,10 +43,12 @@ function getFirestore() {
 }
 
 const exports = {};
+const require = createRequire(new URL("../../functions/lib/modules/parent/getMyAthlete.js", import.meta.url));
 const source = readFileSync(new URL("../../functions/lib/modules/parent/getMyAthlete.js", import.meta.url), "utf8");
 new Function("exports", "require", source)(exports, (name) => {
   if (name === "firebase-functions/v2/https") return { HttpsError, onCall: (fn) => fn };
   if (name === "firebase-admin/firestore") return { getFirestore };
+  if (name === "../../services/guardianRelationship") return require(name);
   throw new Error("Unexpected dependency");
 });
 const handler = exports.getMyAthlete;

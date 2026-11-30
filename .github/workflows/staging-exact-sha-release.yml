@@ -99,8 +99,11 @@ on:
           - diagnose
           - sprint4-validate-source
           - sprint4-live-readonly
+          - sprint4-guardian-readonly
           - sprint4-staging-deploy
           - sprint4-parent-hosting-only
+          - management-design-readonly
+          - management-design-hosting-only
           - deploy
           - bootstrap-billing
           - validate-manual-edge
@@ -6891,4 +6894,124 @@ jobs:
             sprint4-parent-acceptance.json
             sprint4-parent-1280.png
             sprint4-parent-390.png
+          if-no-files-found: warn
+
+  management-design-hosting:
+    if: (inputs.action == 'management-design-readonly' || inputs.action == 'management-design-hosting-only') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 25
+    concurrency: sandman-staging-hosting
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      MANAGEMENT_HOSTING_ACTION: ${{ inputs.action }}
+      MANAGEMENT_HOSTING_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      EXPECTED_HOSTING_RELEASE: ${{ inputs.protected_2c_expected_hosting_release }}
+      EXPECTED_HOSTING_VERSION: ${{ inputs.protected_2c_expected_hosting_version }}
+    steps:
+      - name: Guard the approved Management candidate and staging-only scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$MANAGEMENT_HOSTING_APPROVAL" = APPROVE_MANAGEMENT_DESIGN_SIX_HOSTING_ASSETS
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0e6ca1c98006ce20390dfbe13918d8d75b2bb2df
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare authenticated Chromium acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/management-playwright" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/management-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Record the active Hosting and Edge Case inventory read-only
+        env:
+          MANAGEMENT_HOSTING_ACTION: management-design-readonly
+        run: python3 scripts/staging/management-design-hosting.py
+      - name: Verify the exact candidate through a read-only browser overlay
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/management-playwright/node_modules/playwright/index.mjs
+        run: node scripts/staging/management-design-acceptance.mjs preview
+      - name: Publish the approved six-file overlay after candidate merge
+        if: inputs.action == 'management-design-hosting-only'
+        run: python3 scripts/staging/management-design-hosting.py
+      - name: Verify the published Management engines in Day and Night appearance
+        if: inputs.action == 'management-design-hosting-only'
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/management-playwright/node_modules/playwright/index.mjs
+        run: node scripts/staging/management-design-acceptance.mjs live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: management-design-${{ github.run_id }}
+          path: |
+            management-design-hosting.jsonl
+            management-design-preview.json
+            management-design-live.json
+            management-*.png
+          if-no-files-found: warn
+
+  sprint4-guardian-readonly:
+    if: inputs.action == 'sprint4-guardian-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+    steps:
+      - name: Guard the first-attempt staging-only guardian audit
+        env:
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$APPROVAL" = AUDIT_SPRINT4_GUARDIAN_STAGING_READONLY
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read deployed Rules, aggregate guardian relationship metadata and list Functions
+        run: node scripts/staging/sprint4-guardian-staging-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-guardian-audit-${{ github.run_id }}
+          path: |
+            guardian-staging-audit.json
+            guardian-deployed-staging.rules
           if-no-files-found: warn

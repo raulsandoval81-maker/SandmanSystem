@@ -19,15 +19,17 @@
     href="./pricing.css?v=4"
   />
   <link rel="stylesheet" href="/management/hub/management.css" />
+  <link rel="stylesheet" href="/management/shared/management-engine-workspace.css" />
 </head>
 
 <body>
 
-  <main class="pricing-wrap">
+  <main class="pricing-wrap" data-management-engine="pricing">
 
-    <header class="pricing-header">
-      <p class="eyebrow">
-        Management Tool
+    <header class="pricing-header management-engine-banner">
+      <div>
+      <p class="management-engine-kicker">
+        Engine 01 · Configure
       </p>
 
       <h1>
@@ -38,6 +40,12 @@
         Build the family membership, apply approved adjustments,
         and prepare finalized pricing for the enrollment proposal.
       </p>
+      </div>
+      <div class="management-engine-identity" aria-label="Engine responsibility">
+        <small>Canonical responsibility</small>
+        <strong>Pricing &amp; Enrollment Setup</strong>
+        <small>Includes Prospect Builder</small>
+      </div>
     </header>
 
 
@@ -736,5 +744,6 @@
     src="./proposal-email.js?v=2"
   ></script>
 
+<script type="module" src="/management/shared/management-engine-workspace.js"></script>
 </body>
 </html>

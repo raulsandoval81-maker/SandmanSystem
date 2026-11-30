@@ -7,6 +7,7 @@
 
     <link rel="stylesheet" href="./calculator.css" />
     <link rel="stylesheet" href="/management/hub/management.css" />
+    <link rel="stylesheet" href="/management/shared/management-engine-workspace.css" />
 
   <style>
     /* Prospect Builder 3.0 alignment pass — layout only */
@@ -552,26 +553,25 @@
 
 </head>
 
-<body data-management-area="proposals">
+<body data-management-area="pricing">
 
-  <main class="page">
-    <header class="topbar">
+  <main class="page" data-management-engine="pricing">
+    <header class="topbar management-engine-banner">
       <div>
-        <p class="eyebrow">Sandman Admissions 3.0</p>
+        <p class="management-engine-kicker">Engine 01 · Configure · Prospect Builder</p>
         <h1>Prospect Builder</h1>
-        <p class="lead">
+        <p class="lead management-engine-summary">
           Build a family athlete by athlete, compare membership paths,
           apply approved adjustments, and prepare the enrollment proposal.
         </p>
       </div>
 
-      <a
-        id="backToProposalBtn"
-        class="back-link"
-        href="/connect/admissions/"
-      >
-        ← Admissions Decision
-      </a>
+      <div class="management-engine-identity" aria-label="Engine responsibility">
+        <small>Canonical responsibility</small>
+        <strong>Offer configuration</strong>
+        <small>Pricing prepares · Proposal executes</small>
+        <a id="backToProposalBtn" class="back-link" href="/connect/admissions/">Admissions Decision</a>
+      </div>
     </header>
 
 
@@ -1301,5 +1301,6 @@
 
     <script type="module" src="/management/shared/management-shell.js"></script>
     <script type="module" src="./calculator.js?v=prepaid-review-fee-integrity"></script>
+    <script type="module" src="/management/shared/management-engine-workspace.js"></script>
 </body>
 </html>

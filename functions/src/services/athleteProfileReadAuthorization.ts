@@ -1,3 +1,4 @@
+import { canReadAsGuardian } from "./guardianRelationship";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
@@ -26,16 +27,13 @@ export async function requireAthleteProfileRead(
   if (!athlete) throw new HttpsError("permission-denied", message);
 
   if (athlete.authUid === auth.uid ||
-      (athlete.authUid == null && athleteId === auth.uid) ||
-      athlete.parentUid === auth.uid) {
+      (athlete.authUid == null && athleteId === auth.uid)) {
     return { db, athleteId, athlete };
   }
 
-  const parentLinks = await db.collection("parentAthleteLinks")
-    .where("parentUid", "==", auth.uid)
-    .where("athleteUid", "==", athleteId)
-    .where("status", "==", "active").limit(1).get();
-  if (!parentLinks.empty) return { db, athleteId, athlete };
+  if (await canReadAsGuardian(db, auth.uid, athleteId, athlete.parentUid)) {
+    return { db, athleteId, athlete };
+  }
 
   const actor = await requireActiveStaff(auth.uid, OPERATIONAL_STAFF_ROLES, message);
   if (actor.role === "management") {

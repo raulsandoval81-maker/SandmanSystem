@@ -6,16 +6,21 @@
 <title>Exception Resolution | Sandman Management</title>
 <link rel="stylesheet" href="/assets/css/management-ui.css">
 <link rel="stylesheet" href="/management/hub/management.css">
+<link rel="stylesheet" href="/management/shared/management-engine-workspace.css">
 <link rel="stylesheet" href="/management/manual-edge-case-proposal/tool.css">
 </head>
 <body data-management-area="manual-edge-case-proposal">
-<main class="manual-tool">
-  <header class="edge-header">
-    <div><p class="eyebrow">Academy Management / Operations</p>
+<main class="manual-tool" data-management-engine="edge-case">
+  <header class="edge-header management-engine-banner">
+    <div><p class="management-engine-kicker">Engine 03 · Resolve</p>
       <h1>Exception Resolution</h1>
       <p>Find a family or proposal, inspect its verified status, and continue in the authorized workflow. No new charges or duplicate receipts.</p>
     </div>
-    <a class="edge-secondary" href="/management/billing/">Billing dashboard</a>
+    <div class="management-engine-identity" aria-label="Engine responsibility">
+      <small>Canonical responsibility</small>
+      <strong>Evidence-based resolution</strong>
+      <small>Inspect · Authorize · Resume</small>
+    </div>
   </header>
   <section class="edge-overview" aria-label="Workspace capabilities">
     <div><span>01</span><strong>Find an account</strong><small>Search existing proposals</small></div>
@@ -42,7 +47,7 @@
   </section>
   <section id="recoveryPanel" class="tool-panel" hidden>
     <div class="edge-section-head"><div><p class="eyebrow">Verified payment record</p><h2>Paid-in-Full Recovery</h2></div><span class="edge-readonly">Read-only</span></div>
-    <p>Review the server-confirmed existing payment. This screen cannot alter a paid agreement, collect money, or activate an athlete.</p>
+    <p>Review the server-confirmed existing payment. Original payments and signed agreements cannot be edited. This screen cannot collect money or activate an athlete.</p>
     <div id="recoverySummary" class="edge-financial-grid" role="status"></div>
     <div class="edge-next-step"><strong>Next step: Management Enrollment</strong><p>Check Intake, receipt delivery and activation state in the owning workflow. Do not record the payment again.</p>
       <a id="recoveryIntakeLink" class="edge-action-link" href="/intake-management/">Continue to Enrollment</a></div>
@@ -75,4 +80,5 @@ if (window.parent === window || new URLSearchParams(location.search).get("embedd
 }
 </script>
 <script type="module" src="/management/manual-edge-case-proposal/tool.js"></script>
+<script type="module" src="/management/shared/management-engine-workspace.js"></script>
 </body></html>

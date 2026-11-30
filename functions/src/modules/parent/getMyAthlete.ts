@@ -1,3 +1,4 @@
+import { guardianLinkDecision } from "../../services/guardianRelationship";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { getFirestore, type DocumentData } from "firebase-admin/firestore";
 
@@ -61,19 +62,19 @@ export const getMyAthlete = onCall(async (request) => {
       tx.get(db.collection("parentAthleteLinks").where("parentUid", "==", parentUid)),
       tx.get(db.collection("athletes").where("parentUid", "==", parentUid)),
     ]);
-    const linkStatus = new Map<string, boolean>();
+    const byAthlete = new Map<string, DocumentData[]>();
     for (const link of links.docs) {
-      const athleteId = String(link.data().athleteUid ?? "").trim();
-      if (!athleteId || athleteId.includes("/")) continue;
-      // A conflicting explicit inactive relationship must not fall back to parentUid.
-      const active = link.data().status === "active";
-      linkStatus.set(athleteId, active && linkStatus.get(athleteId) !== false);
+      const data = link.data();
+      const id = String(data.athleteUid ?? "").trim();
+      if (!id || id.includes("/")) continue;
+      byAthlete.set(id, [...(byAthlete.get(id) ?? []), data]);
     }
+    const linkStatus = new Map([...byAthlete].map(([id, records]) => [id, guardianLinkDecision(records)]));
 
     const legacyById = new Map(legacy.docs.map((record) => [record.id, record]));
     const ids = new Set([
       ...[...linkStatus].filter(([, active]) => active).map(([id]) => id),
-      ...legacy.docs.filter((record) => !linkStatus.has(record.id)).map((record) => record.id),
+      ...legacy.docs.filter((record) => linkStatus.get(record.id) === undefined).map((record) => record.id),
     ]);
     const athletes = (await Promise.all([...ids].map(async (id) => {
       const record = legacyById.get(id) ?? await tx.get(db.collection("athletes").doc(id));

@@ -1,3 +1,4 @@
+import { canReadAsGuardian } from "../services/guardianRelationship";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { athleteHomeLocationId, canReadAthleteScheduleScope } from "./crossTrainingPolicy";
@@ -14,28 +15,8 @@ export const getAthleteScheduleScope = onCall(async (req) => {
   if (!athleteSnap.exists) throw new HttpsError("not-found", "Athlete not found.");
   const athlete = athleteSnap.data() || {};
 
-  let activeParentUids: string[] = [];
-  if (String(athlete.authUid || "").trim() !== callerUid) {
-    const parentLinks = await db.collection("parentAthleteLinks")
-      .where("parentUid", "==", callerUid)
-      .where("athleteUid", "==", athleteId)
-      .where("status", "==", "active")
-      .limit(1)
-      .get();
-
-    activeParentUids = parentLinks.docs.map(
-      (item) => String(item.data()?.parentUid || "").trim()
-    );
-
-    // Legacy compatibility for athletes activated before the
-    // canonical parentAthleteLinks relationship existed.
-    if (
-      !activeParentUids.length &&
-      String(athlete.parentUid || "").trim() === callerUid
-    ) {
-      activeParentUids = [callerUid];
-    }
-  }
+  const activeParentUids = String(athlete.authUid || "").trim() !== callerUid &&
+    await canReadAsGuardian(db, callerUid, athleteId, athlete.parentUid) ? [callerUid] : [];
   if (!canReadAthleteScheduleScope(callerUid, athlete.authUid, activeParentUids)) {
     throw new HttpsError("permission-denied", "Athlete schedule access denied.");
   }

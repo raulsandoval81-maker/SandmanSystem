@@ -11,7 +11,15 @@ async function read(relativePath) {
 test("Admissions presents the approved eight-stage lifecycle", async () => {
   const source = await read("public/assets/js/management-lifecycle.js");
   const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
-  const lifecycle = await import(moduleUrl);
+  const originalDocument = globalThis.document;
+  globalThis.document = { readyState: "loading", addEventListener() {} };
+  let lifecycle;
+  try {
+    lifecycle = await import(moduleUrl);
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  }
 
   assert.deepEqual(
     lifecycle.MANAGEMENT_LIFECYCLE_STAGES.map(({ id, label }) => [id, label]),
@@ -21,7 +29,7 @@ test("Admissions presents the approved eight-stage lifecycle", async () => {
       ["appointment", "Appointment"],
       ["outcome", "Outcome"],
       ["prospect-builder", "Prospect Builder"],
-      ["review-approve", "Review & Approve"],
+      ["review-approve", "Final Confirmation"],
       ["checkout-enrollment", "Checkout & Enrollment"],
       ["intake-activation", "Intake & Activation"],
     ]
@@ -43,27 +51,40 @@ test("Prospect Builder hands submitted work to Review & Approve", async () => {
     read("public/connect/admissions/calculator/index.html"),
   ]);
 
-  assert.doesNotMatch(builder, /issueProposalClientReview/);
+  // Prospect Builder owns the initial DRAFT -> REVIEW handoff and may issue
+  // the first secure family review. It never approves or starts checkout.
+  assert.match(builder, /"submitProposalForReview"/);
+  assert.match(builder, /"issueProposalClientReview"/);
+  assert.match(builder, /submitResponse\.data\?\.status !==\s*"REVIEW"/);
+  assert.match(builder, /issueResponse\.data\?\.status !==\s*"AWAITING_CLIENT_SIGNATURE"/);
+  assert.doesNotMatch(builder, /"approveProposal"|"createProposalCheckout"|"returnProposalToDraft"/);
   assert.doesNotMatch(builder, /review-handoff/);
-  assert.match(builder, /window\.location\.assign\(\s*"\/connect\/proposals\/"\s*\)/);
+  assert.match(builder, /window\.location\.assign\(\s*"\/connect\/proposals\/"\s*\+/);
   assert.doesNotMatch(markup, /id="(?:resetButton|approveProposalButton|checkoutProposalButton)"/);
   assert.match(markup, /id="saveDraftButton"/);
   assert.match(markup, /id="submitReviewButton"/);
 });
 
-test("Review & Approve owns secure revision, approval, and checkout handoffs", async () => {
-  const [queue, callable] = await Promise.all([
+test("Final Confirmation owns secure reissue, revision, and approval while secure enrollment owns checkout", async () => {
+  const [queue, callable, enrollment] = await Promise.all([
     read("public/connect/proposals/proposals.js"),
     read("functions/src/proposals/returnProposalToDraft.ts"),
+    read("public/connect/enrollment/enrollment.service.js"),
   ]);
 
-  assert.doesNotMatch(queue, /\/connect\/proposals\/review\/\?proposalId/);
-  assert.match(queue, /\["BUILDING", "DRAFT"\]/);
   assert.match(queue, /issueProposalClientReview/);
+  assert.match(queue, /open-client-review/);
+  assert.match(queue, /email-client-review/);
+  assert.match(queue, /copy-client-review/);
+  assert.match(queue, /\["BUILDING", "DRAFT"\]/);
   assert.match(queue, /returnProposalToDraft/);
   assert.match(queue, /approveProposal/);
-  assert.match(queue, /createProposalCheckout/);
   assert.match(queue, /\/intake-management\/\?proposalId=/);
+
+  assert.match(enrollment, /requireEnrollmentContext/);
+  assert.match(enrollment, /createProposalCheckout/);
+  assert.match(enrollment, /enrollmentToken/);
+  assert.match(enrollment, /proposalId/);
 
   assert.match(callable, /if \(!req\.auth\)/);
   assert.match(callable, /requireProposalStaffAccess/);

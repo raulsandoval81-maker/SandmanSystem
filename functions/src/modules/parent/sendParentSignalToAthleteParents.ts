@@ -1,3 +1,4 @@
+import { activeGuardianRecipients } from "../../services/guardianRelationship";
 import { getFirestore } from "firebase-admin/firestore";
 import { sendParentSignal } from "./sendParentSignal";
 import { ParentSignalType } from "./parentSignalTypes";
@@ -23,7 +24,6 @@ export async function sendParentSignalToAthleteParents(
   const snap = await db
     .collection("parentAthleteLinks")
     .where("athleteUid", "==", input.athleteId)
-    .where("status", "==", "active")
     .get();
 
   if (snap.empty) {
@@ -34,15 +34,7 @@ export async function sendParentSignalToAthleteParents(
     };
   }
 
-  const parentUids = [
-    ...new Set(
-      snap.docs
-        .map((doc) =>
-          String(doc.data()?.parentUid || "").trim()
-        )
-        .filter(Boolean)
-    ),
-  ];
+  const parentUids = activeGuardianRecipients(snap.docs.map(doc => doc.data()));
 
   for (const parentUid of parentUids) {
     await sendParentSignal({

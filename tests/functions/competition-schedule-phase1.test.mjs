@@ -141,7 +141,7 @@ test("save and publication callables use active staff authority and independent 
 test("member reader is published-only and ownership-authorized", () => {
   const source = fs.readFileSync("functions/src/competitions/listMyCompetitionEvents.ts", "utf8");
   assert.match(source, /athlete\.authUid/);
-  assert.match(source, /parentAthleteLinks/);
+  assert.match(source, /canReadAsGuardian\(db, callerUid, athleteId, athlete.parentUid\)/);
   assert.match(source, /publicationStatus !== "published"/);
   assert.match(source, /programScopes/);
 });

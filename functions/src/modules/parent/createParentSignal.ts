@@ -1,3 +1,4 @@
+import { activeGuardianRecipients } from "../../services/guardianRelationship";
 import { createHash } from "node:crypto";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
@@ -47,7 +48,6 @@ export async function createParentSignal(
   const linksSnap = await db
     .collection("parentAthleteLinks")
     .where("athleteUid", "==", athleteId)
-    .where("status", "==", "active")
     .get();
 
   if (linksSnap.empty) {
@@ -65,15 +65,7 @@ export async function createParentSignal(
     note: input.note,
   });
 
-  const parentUids = [
-    ...new Set(
-      linksSnap.docs
-        .map((doc) =>
-          String(doc.data()?.parentUid || "").trim()
-        )
-        .filter(Boolean)
-    ),
-  ];
+  const parentUids = activeGuardianRecipients(linksSnap.docs.map(doc => doc.data()));
 
   if (!parentUids.length) {
     return {
