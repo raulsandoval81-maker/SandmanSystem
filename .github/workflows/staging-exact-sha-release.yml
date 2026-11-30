@@ -99,6 +99,7 @@ on:
           - diagnose
           - sprint4-validate-source
           - sprint4-live-readonly
+          - sprint4-guardian-readonly
           - sprint4-staging-deploy
           - sprint4-parent-hosting-only
           - management-design-readonly
@@ -6970,4 +6971,47 @@ jobs:
             management-design-preview.json
             management-design-live.json
             management-*.png
+          if-no-files-found: warn
+
+  sprint4-guardian-readonly:
+    if: inputs.action == 'sprint4-guardian-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+    steps:
+      - name: Guard the first-attempt staging-only guardian audit
+        env:
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$APPROVAL" = AUDIT_SPRINT4_GUARDIAN_STAGING_READONLY
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read deployed Rules, aggregate guardian relationship metadata and list Functions
+        run: node scripts/staging/sprint4-guardian-staging-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-guardian-audit-${{ github.run_id }}
+          path: |
+            guardian-staging-audit.json
+            guardian-deployed-staging.rules
           if-no-files-found: warn
