@@ -16,6 +16,8 @@ const checks = [];
 let current = "fixture configuration";
 let browser;
 const sprint3Practice = process.env.P0_SPRINT3_COACH_PRACTICE || "";
+const sprint4Readback = process.env.P0_SPRINT4_READBACK === "true";
+const sprint4Checks = [];
 const sprint1Acceptance = process.env.P0_SPRINT1_CHECKS === "true";
 const athleteOnly = process.env.P0_ATHLETE_DIAGNOSTIC === "true";
 const ownershipClassificationOnly = process.env.P0_OWNERSHIP_CLASSIFICATION === "true";
@@ -645,6 +647,55 @@ async function acceptSprint3Coach(fixture, password) {
   }
 }
 
+async function acceptSprint4Readback(fixtures, password) {
+  const tokens = {};
+  for (const role of ["athlete", "parent", "coach"]) {
+    current = `Sprint 4 synthetic ${role} sign-in`;
+    const context = await browser.newContext({ serviceWorkers: "block", acceptDownloads: false });
+    try {
+      await context.route("**/*", route => safeRequest(route.request()) ? route.continue() : route.abort("blockedbyclient"));
+      tokens[role] = (await signInSynthetic(await context.newPage(), fixtures.roles[role], password)).token;
+      passed(current);
+    } finally {
+      await context.close();
+    }
+  }
+  const cases = [
+    ["spartanSessionCall", "athlete", "own", 200], ["spartanSessionCall", "parent", "own", 200],
+    ["spartanSessionCall", "coach", "own", 200], ["spartanSessionCall", "athlete", "other", 403],
+    ["spartanSessionCall", "signed-out", "own", 401],
+    ["challengeBlockCall", "athlete", "own", 200], ["challengeBlockCall", "athlete", "other", 403],
+    ["challengeBlockCall", "parent", "own", 403], ["challengeBlockCall", "signed-out", "own", 401],
+  ];
+  for (const [name, role, target, expected] of cases) {
+    current = `Sprint 4 ${name} ${role} ${target} load`;
+    const check = { callable: name, role, target, expected, status: "STOP_NO_RETRY" };
+    sprint4Checks.push(check);
+    const token = tokens[role];
+    const response = await fetch(`https://us-central1-${project}.cloudfunctions.net/${name}`, {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(20000),
+      headers: { "Content-Type": "application/json", Origin: origin,
+        ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: JSON.stringify({ data: { action: "load", athleteId: target === "own"
+        ? fixtures.ownAthlete : fixtures.otherAthlete } }),
+    });
+    check.httpStatus = response.status;
+    const body = await response.json();
+    requireCheck(response.status === expected);
+    if (expected === 200) {
+      requireCheck(body.result && typeof body.result === "object");
+      if (name === "spartanSessionCall") {
+        requireCheck(Number.isInteger(body.result.nextSessionN) && body.result.nextSessionN >= 1
+          && [1, 2, 3].includes(body.result.level) && typeof body.result.complete === "boolean");
+      }
+    } else {
+      requireCheck(body.error?.status === (expected === 401 ? "UNAUTHENTICATED" : "PERMISSION_DENIED"));
+    }
+    check.status = "PASS";
+    passed(current);
+  }
+}
+
 async function run() {
   if (sprint1Acceptance) {
     requireCheck(!athleteOnly && !ownershipClassificationOnly &&
@@ -683,6 +734,12 @@ async function run() {
     requireCheck(!sprint1Acceptance && !athleteOnly && !ownershipClassificationOnly &&
       !dependencyDiagnosticOnly && !navigationDiagnosticOnly);
     await acceptSprint3Coach(fixtures.roles.coach, password);
+    return;
+  }
+  if (sprint4Readback) {
+    requireCheck(!sprint1Acceptance && !athleteOnly && !ownershipClassificationOnly &&
+      !dependencyDiagnosticOnly && !navigationDiagnosticOnly && !sprint3Practice);
+    await acceptSprint4Readback(fixtures, password);
     return;
   }
   const tokens = {};
@@ -814,12 +871,13 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close().catch(() => {});
-  const scope = sprint3Practice ? "Sprint 3 Coach Group Skill Assessment"
+  const scope = sprint4Readback ? "Sprint 4 authenticated callable readback"
+    : sprint3Practice ? "Sprint 3 Coach Group Skill Assessment"
     : navigationDiagnosticOnly ? "athlete navigation diagnostic"
     : dependencyDiagnosticOnly ? "athlete dependency diagnostic"
     : ownershipClassificationOnly ? "athlete ownership classification"
     : athleteOnly ? "athlete diagnostic" : "full acceptance";
-  const result = { project, status: process.exitCode ? "STOP_NO_RETRY" : "PASS", scope, storage: "PENDING", athleteDiagnostics, checks, sprint1CallableChecks, ...(sprint3Practice ? { sprint3Diagnostics } : {}) };
+  const result = { project, status: process.exitCode ? "STOP_NO_RETRY" : "PASS", scope, storage: "PENDING", athleteDiagnostics, checks, sprint1CallableChecks, ...(sprint4Readback ? { sprint4Checks } : {}), ...(sprint3Practice ? { sprint3Diagnostics } : {}) };
   writeFileSync("p0-acceptance-results.json", JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result));
 }

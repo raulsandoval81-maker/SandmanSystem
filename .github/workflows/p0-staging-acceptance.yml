@@ -3,6 +3,10 @@ name: P0 authenticated staging acceptance
 on:
   workflow_dispatch:
     inputs:
+      sprint4_callable_readback:
+        description: Read-only Sprint 4 Athlete, Coach and Parent callable authentication checks
+        type: boolean
+        default: false
       sprint3_coach_practice:
         description: Approved finalized synthetic practice ID for one Coach confirmation (staging- prefix)
         type: string
@@ -71,6 +75,7 @@ jobs:
           P0_OWNERSHIP_CLASSIFICATION: ${{ inputs.ownership_classification_only }}
           P0_DEPENDENCY_DIAGNOSTIC: ${{ inputs.dependency_diagnostic_only }}
           P0_NAVIGATION_DIAGNOSTIC: ${{ inputs.navigation_diagnostic_only }}
+          P0_SPRINT4_READBACK: ${{ inputs.sprint4_callable_readback }}
           P0_SPRINT3_COACH_PRACTICE: ${{ inputs.sprint3_coach_practice }}
           P0_SPRINT1_CHECKS: ${{ inputs.sprint1_acceptance }}
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
