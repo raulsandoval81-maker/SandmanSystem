@@ -69,6 +69,28 @@ PUBLIC_SETTINGS = {
 }
 
 
+# Only the exact createProposalDraft rollback is eligible for legacy dotenv syntax.
+DRAFT_ROLLBACK_SHA256 = "cc26e3c1e66ea7aa1c84c31b5941db435203ff8f676c421b434b8eb5fae1205f"
+
+
+def classify_environment(data, legacy):
+    keys = set()
+    for line in data.splitlines():
+        if not line.strip():
+            continue
+        key, separator, value = line.partition(b"=")
+        if legacy:
+            key = key.strip(b" \t")
+            value = value.strip(b" \t")
+            if len(value) >= 2 and value[:1] in (b"'", b'"') and value[-1:] == value[:1]:
+                value = value[1:-1]
+        setting = key.decode("ascii", errors="replace")
+        require(separator and setting not in keys and value in PUBLIC_SETTINGS.get(setting, ()),
+                "Rollback archive contains unclassified environment data")
+        keys.add(setting)
+    require(bool(keys), "Rollback environment file contained no recognized configuration")
+
+
 def archive_diagnostic(archive, strict_check, sha):
     try:
         return strict_check(archive)
@@ -86,16 +108,7 @@ def archive_diagnostic(archive, strict_check, sha):
         member, = flagged
         require((Path(member.filename).name, sha(member.filename.encode()), member.file_size) == expected,
                 "Flagged rollback member does not match run #527")
-        keys = set()
-        for line in package.read(member).splitlines():
-            if not line.strip():
-                continue
-            key, separator, value = line.partition(b"=")
-            setting = key.decode("ascii", errors="replace")
-            require(separator and setting not in keys and value in PUBLIC_SETTINGS.get(setting, ()),
-                    "Rollback archive contains unclassified environment data")
-            keys.add(setting)
-        require(bool(keys), "Rollback environment file contained no recognized configuration")
+        classify_environment(package.read(member), legacy=raw_digest == DRAFT_ROLLBACK_SHA256)
         # Validate every other member using the unchanged strict checker.
         cleaned = io.BytesIO()
         with zipfile.ZipFile(cleaned, "w", zipfile.ZIP_DEFLATED) as validated:
