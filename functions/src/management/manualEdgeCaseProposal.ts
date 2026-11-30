@@ -1,10 +1,12 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { createHash } from "node:crypto";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { requireProposalStaffAccess, requireProposalLocationAccess } from "../proposals/proposalAccess";
 import { buildManualProposalAdjustment } from "./manualEdgeCaseProposalPolicy";
 
 const clean = (x: unknown) => String(x ?? "").trim();
+const billingDate = (value: unknown): string =>
+  value instanceof Timestamp ? value.toDate().toISOString().slice(0, 10) : clean(value);
 
 /**
  * A separate Management exception boundary: preview first, then commit the
@@ -45,11 +47,21 @@ export const manualEdgeCaseProposal = onCall(async req => {
       // Paid-in-full cases are read-only here. All payment, receipt,
       // delivery and activation changes remain with their existing
       // authorized callables; never unlock the Draft ledger editor.
-      const payment = proposal.cashPrepayment;
-      if (clean(proposal.paymentMethod).toLowerCase() !== "cash_prepaid" ||
-          payment?.membershipPaidInFull !== true ||
+      const method = clean(proposal.paymentMethod).toLowerCase();
+      const stripePayment = proposal.prepaidPayment;
+      const verifiedStripePayment = method === "stripe_prepaid" &&
+        proposal.paymentStatus === "paid" && !proposal.cashPrepayment &&
+        stripePayment?.paymentMethod === "stripe" &&
+        stripePayment.paymentDateSource === "verified_webhook_confirmation" &&
+        /^cs_/.test(clean(stripePayment.checkoutSessionId)) &&
+        /^pi_/.test(clean(stripePayment.paymentIntentId)) &&
+        stripePayment.checkoutSessionId === proposal.stripeCheckoutSessionId &&
+        stripePayment.paymentIntentId === proposal.stripePaymentIntentId;
+      const payment = method === "cash_prepaid" ? proposal.cashPrepayment
+        : verifiedStripePayment ? stripePayment : undefined;
+      if (payment?.membershipPaidInFull !== true ||
           !Number.isSafeInteger(payment?.amountCents) || payment.amountCents <= 0) {
-        throw new HttpsError("failed-precondition", "This paid account needs Management review; it is not a verified Cash/Check Paid-in-Full case.");
+        throw new HttpsError("failed-precondition", "This paid account needs Management review; a verified Paid-in-Full payment record is required.");
       }
       return {
         proposalId, status, caseType: "paid_in_full_recovery",
@@ -60,9 +72,9 @@ export const manualEdgeCaseProposal = onCall(async req => {
             ? payment.membershipAmountCents : null,
           annualFeeOutstandingCents: Number.isSafeInteger(payment.annualEnrollmentFee?.outstandingCents)
             ? payment.annualEnrollmentFee.outstandingCents : null,
-          membershipStartDate: clean(payment.membershipStartDate),
-          membershipPaidThroughDate: clean(payment.membershipPaidThroughDate),
-          nextBillingDate: clean(payment.nextBillingDate || proposal.nextBillingDate),
+          membershipStartDate: billingDate(payment.membershipStartDate),
+          membershipPaidThroughDate: billingDate(payment.membershipPaidThroughDate),
+          nextBillingDate: billingDate(payment.nextBillingDate || proposal.nextBillingDate),
           paymentMethod: clean(payment.paymentMethod),
         },
       };
