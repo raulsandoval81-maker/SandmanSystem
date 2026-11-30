@@ -588,7 +588,7 @@ async function acceptSprint3Coach(fixture, password) {
       target.searchParams.set("practiceId", sprint3Practice);
       current = `Sprint 3 Clipboard navigation at ${width}px`;
       const [navigation, practiceResponse] = await Promise.all([
-        page.goto(target, { waitUntil: "domcontentloaded" }).then(response => {
+        page.goto(target.href, { waitUntil: "domcontentloaded" }).then(response => {
           sprint3Diagnostics.navigationStatus = response?.status() ?? null;
           sprint3Diagnostics.navigationAtClipboard = new URL(page.url()).pathname === target.pathname;
           requireCheck(response?.ok() && sprint3Diagnostics.navigationAtClipboard);
