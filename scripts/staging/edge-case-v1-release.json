@@ -1,5 +1,5 @@
 {
-  "applicationSha": "954962c6739a08932ae5e5c0ed56ed9842709674",
+  "applicationSha": "ac445c87c982aba8f6ba56a5c1e02ec963e3db6f",
   "project": "sandman-combat-staging",
   "functions": {
     "manualEdgeCaseProposal": "management/manualEdgeCaseProposal",
