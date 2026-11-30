@@ -2202,6 +2202,7 @@ match /academySettings/{academyId} {
 
     function guardianLinkState(link, athleteUid) {
       return (link.get("parentUid", "") != request.auth.uid || link.get("athleteUid", "") != athleteUid) ? 0
+        : link.get("revokedAt", null) != null ? -1
         : link.get("status", "") == "active" ? 1
         : (link.get("status", "") == "inactive"
            && link.get("deactivationReason", "") == "missing_athlete_repair_artifact") ? 0 : -1;

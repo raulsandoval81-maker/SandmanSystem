@@ -100,6 +100,7 @@ on:
           - sprint4-validate-source
           - sprint4-live-readonly
           - sprint4-guardian-readonly
+          - sprint4-guardian-release-preflight
           - sprint4-staging-deploy
           - sprint4-parent-hosting-only
           - management-design-readonly
@@ -7015,3 +7016,69 @@ jobs:
             guardian-staging-audit.json
             guardian-deployed-staging.rules
           if-no-files-found: warn
+
+  sprint4-guardian-release-preflight:
+    if: inputs.action == 'sprint4-guardian-release-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      EXPECTED_MERGE_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
+      GUARDIAN_PREFLIGHT_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+    steps:
+      - name: Guard staging scope before credentials
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$EXPECTED_MERGE_SHA" = "$GITHUB_SHA"
+          test "$GUARDIAN_PREFLIGHT_APPROVAL" = VERIFY_SPRINT4_GUARDIAN_RULES_ONLY
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Apply the narrow delta to the existing audited staging baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15354125610/zip" > "$RUNNER_TEMP/guardian-audit.zip"
+          echo "24316dac5ea95783f1468a96ec3b6e7212ab9a795fbedef31c5d1261489087a7  $RUNNER_TEMP/guardian-audit.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/guardian-audit.zip" guardian-deployed-staging.rules > "$RUNNER_TEMP/firestore.rules"
+          echo "2713d263b489fe73645a6d0e824dd7db54edf14453d4eded543c1a185e56c041  $RUNNER_TEMP/firestore.rules" | sha256sum -c
+          patch --fuzz=0 -d "$RUNNER_TEMP" -p0 < scripts/staging/sprint4-guardian-live-rules.patch
+          echo "3eff260992afbe90d5973b50dba51eb51b8ed25370df67c4917fc3844b7df36f  $RUNNER_TEMP/firestore.rules" | sha256sum -c
+          cp "$RUNNER_TEMP/firestore.rules" scripts/staging/p0-containment/firestore.rules
+      - name: Validate merged Functions and the exact rules delta without cloud credentials
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+          node --test tests/functions/get-my-athlete-guardian-contract.test.mjs tests/functions/cross-training-schedule.test.mjs tests/functions/competition-schedule-phase1.test.mjs tests/functions/parent-link-normalization.test.mjs
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-p0-athlete-ownership --config firebase.preview.json --only firestore 'node --test tests/firestore/p0-athlete-ownership.rules.test.mjs'
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify the exact active rules and rollback bytes without publishing
+        run: python3 scripts/staging/sprint4-guardian-release-preflight.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-guardian-release-preflight-${{ github.run_id }}
+          path: sprint4-guardian-preflight.json
+          if-no-files-found: error
