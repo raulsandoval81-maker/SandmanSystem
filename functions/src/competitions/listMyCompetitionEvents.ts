@@ -1,3 +1,4 @@
+import { canReadAsGuardian } from "../services/guardianRelationship";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { athleteHomeLocationId, athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
@@ -15,17 +16,7 @@ export const listMyCompetitionEvents = onCall(async (req) => {
   if (!athleteSnap.exists) throw new HttpsError("not-found", "Athlete not found.");
   const athlete = athleteSnap.data() || {};
   if (clean(athlete.authUid) !== callerUid) {
-    const link = await db.collection("parentAthleteLinks")
-      .where("parentUid", "==", callerUid)
-      .where("athleteUid", "==", athleteId)
-      .where("status", "==", "active")
-      .limit(1)
-      .get();
-
-    const legacyParentMatch =
-      clean(athlete.parentUid) === callerUid;
-
-    if (link.empty && !legacyParentMatch) {
+    if (!await canReadAsGuardian(db, callerUid, athleteId, athlete.parentUid)) {
       throw new HttpsError(
         "permission-denied",
         "Competition schedule access denied."

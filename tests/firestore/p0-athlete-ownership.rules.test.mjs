@@ -395,3 +395,30 @@ test("Explicit legacy Coach assignment remains valid without a location", async 
     spartan_assignment: { status: "assigned", assignedBy: "outsider" },
   }, { merge: true }));
 });
+
+test("guardian revocation overrides legacy and active duplicate; repair cleanup preserves active guardian", async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await Promise.all([
+      setDoc(doc(db, "athletes/guardian-rotation"), { parentUid: "MixedCaseGuardian", synthetic: true }),
+      setDoc(doc(db, "parentAthleteLinks/MixedCaseGuardian_guardian-rotation"),
+        { parentUid: "MixedCaseGuardian", athleteUid: "guardian-rotation", status: "active" }),
+      setDoc(doc(db, "parentAthleteLinks/mixedcaseguardian_guardian-rotation"),
+        { parentUid: "MixedCaseGuardian", athleteUid: "guardian-rotation", status: "revoked" }),
+      setDoc(doc(db, "laneHistory/guardian-rotation__honor"),
+        { athleteId: "guardian-rotation", lane: "honor", status: "closed" }),
+    ]);
+  });
+  const db = env.authenticatedContext("MixedCaseGuardian").firestore();
+  const athlete = doc(db, "athletes/guardian-rotation");
+  const history = doc(db, "laneHistory/guardian-rotation__honor");
+  await assertFails(getDoc(athlete));
+  await assertFails(getDoc(history));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "parentAthleteLinks/mixedcaseguardian_guardian-rotation"), {
+      status: "inactive", deactivationReason: "missing_athlete_repair_artifact",
+    });
+  });
+  await assertSucceeds(getDoc(athlete));
+  await assertSucceeds(getDoc(history));
+});
