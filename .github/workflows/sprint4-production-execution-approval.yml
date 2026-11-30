@@ -1,0 +1,88 @@
+name: Sprint 4 protected production execution approval
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/sprint4-production-execution-approval.yml'
+      - 'scripts/production/sprint4-protected-release.py'
+      - 'scripts/production/execute-command-center-v1-production.py'
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: Type APPROVE_SPRINT4_SEVEN_CALLABLES_RULES_SEVENTEEN_HOSTING
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: sprint4-production-execution-approval
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.run_attempt == 1 &&
+      (github.event_name == 'pull_request' ||
+       (github.ref == 'refs/heads/main' &&
+        inputs.approval == 'APPROVE_SPRINT4_SEVEN_CALLABLES_RULES_SEVENTEEN_HOSTING'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch exact application source and release evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin \
+            58ebcd5f568ace16689a1209e47d27d54b5ec4b2 \
+            ddeedd01ff3c59ce8a117f534c67d2c38b3d3737 \
+            f9b379d77a21331c8e48fa1b4c08efeb778168e7 \
+            7ed3fa7321e822eb05acf05d85b7367c3d808f09
+          git worktree add --detach "$RUNNER_TEMP/guardian" ddeedd01ff3c59ce8a117f534c67d2c38b3d3737
+          git worktree add --detach "$RUNNER_TEMP/spartan" 58ebcd5f568ace16689a1209e47d27d54b5ec4b2
+          for artifact in 15420971987 15425395138 15390817669 15414759273; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$artifact.zip"
+          done
+      - name: Build and qualify pinned Node 22 release package
+        run: |
+          set -euo pipefail
+          for source in guardian spartan; do
+            npm ci --prefix "$RUNNER_TEMP/$source/functions" --ignore-scripts --no-audit --no-fund
+            npm run build --prefix "$RUNNER_TEMP/$source/functions"
+          done
+          python3 scripts/production/sprint4-protected-release.py prepare \
+            "$RUNNER_TEMP/15420971987.zip" "$RUNNER_TEMP/15425395138.zip" \
+            "$RUNNER_TEMP/15390817669.zip" "$RUNNER_TEMP/15414759273.zip" \
+            "$RUNNER_TEMP/guardian" "$RUNNER_TEMP/spartan" "$RUNNER_TEMP/operator-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-production-operator-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/operator-package
+          if-no-files-found: error
+  approve:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.approval == 'APPROVE_SPRINT4_SEVEN_CALLABLES_RULES_SEVENTEEN_HOSTING'
+    needs: package
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Record protected approval for one Sprint 4 operator execution
+        run: |
+          echo 'Project sandmandashboard, site sandman-main'
+          echo 'Two create-only Functions, five source-only updates, qualified Rules, and 17 Hosting assets'
+          echo 'Read-only operator receipt 69c9e046fc21e2d5b57c563d9534f7915cad5e99e6a2a17f8091716111ee8001'
+          echo 'This approval does not deploy.'
