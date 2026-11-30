@@ -29,6 +29,7 @@ async function call(name, token, data) {
     body: JSON.stringify({ data: { ...data, athleteId } }),
   });
   receipt.lastHttpStatus = response.status;
+  if (!response.ok) receipt.callableFailure = { name, action: data.action, status: response.status };
   assert.equal(response.status, 200);
   const body = await response.json();
   assert(body.result && typeof body.result === "object");
@@ -110,6 +111,139 @@ function assertStrengthWindow(verifiedAt) {
   assert.fail("Could not resolve the original Strength release window");
 }
 
+function honorCheckpoint(entry, archive, completion, latest) {
+  if (entry) {
+    assert.equal(entry.athleteUid, athleteId);
+    assert.equal(entry.lane, "honor");
+    assert.equal(entry.segmentId, "segment1");
+    assert.equal(entry.sessionN, 1);
+    assert.equal(entry.body, evidence);
+    assert(["pending", "closed"].includes(entry.status));
+    assert(Number.isFinite(entry.submittedAt?.toMillis?.()));
+    assert.equal(Number(entry.awardedXp ?? 0), 0);
+  }
+  if (archive) {
+    assert(entry);
+    assert.equal(archive.athleteId, athleteId);
+    assert.equal(archive.sourceAthleteId, athleteId);
+    assert.equal(archive.sourceKey, lesson);
+    assert.equal(archive.sourceCollection, "laneSubmissions");
+    assert.equal(archive.historyType, "submission");
+    assert.equal(archive.lane, "honor");
+    assert.equal(archive.status, "closed");
+    assert.equal(archive.submissionText, evidence);
+    assert.equal(Number(archive.awardedXp ?? 0), 0);
+    assert(archive.submittedAt?.isEqual(entry.submittedAt));
+    assert(archive.closedAt?.toMillis() >= entry.submittedAt.toMillis());
+  }
+  if (completion || latest) {
+    assert(archive && completion && latest);
+    assert.equal(completion.key, lesson);
+    assert.equal(completion.verifiedBy, coachUid);
+    assert.equal(latest.sourceKey, lesson);
+    assert(completion.verifiedAt?.isEqual(archive.closedAt));
+    assert(latest.verifiedAt?.isEqual(completion.verifiedAt));
+  }
+  if (entry?.status === "closed") assert(archive);
+  return { submission: entry?.status ?? "missing", archive: Boolean(archive),
+    completion: Boolean(completion), latest: Boolean(latest) };
+}
+
+async function recoverHonor(db, lane, history, athlete, coachSession) {
+  const completions = lane.collection("challengeHonorCompletions");
+  const read = async () => {
+    const [submission, archive, completion, latest] = await db.getAll(
+      lane, history, completions.doc(lesson), completions.doc("latest"));
+    receipt.honorObserved = { submission: submission.get(lesson) !== undefined,
+      archive: archive.exists, completion: completion.exists, latest: latest.exists };
+    return honorCheckpoint(submission.get(lesson), archive.data(), completion.data(), latest.data());
+  };
+  const browserAction = async (actor, uid, action) => {
+    const result = await actor.page.evaluate(async ({ uid, action, athleteId, lesson, evidence, project }) => {
+      try {
+        const { auth, db, doc, collection, query, where, getDocs, getDoc, setDoc, updateDoc, serverTimestamp } =
+          await import("/assets/js/firebase-init.js");
+        if (auth.app.options.projectId !== project || auth.currentUser?.uid !== uid) {
+          return { ok: false, code: "ROLE_CONTEXT_MISMATCH" };
+        }
+        const target = doc(db, "laneSubmissions", athleteId);
+        if (action === "submit") {
+          await setDoc(target, {
+            [lesson]: { lane: "honor", athleteUid: athleteId, athleteName: "Synthetic Sprint Four",
+              segmentId: "segment1", sessionN: 1, status: "pending", body: evidence, submittedAt: serverTimestamp() },
+          }, { merge: true });
+        } else if (action === "archive") {
+          const entry = (await getDoc(target)).data()?.[lesson];
+          if (!entry || entry.body !== evidence || entry.status !== "pending") {
+            return { ok: false, code: "HONOR_SUBMISSION_MISMATCH" };
+          }
+          const { ensureImmutableLaneArchive } = await import("/assets/js/immutable-lane-archive.js");
+          await ensureImmutableLaneArchive({
+            historyRef: doc(db, "laneHistory", athleteId + "__" + lesson),
+            athleteId, key: lesson, lane: "honor", setDoc,
+            readHistoryForAthlete: id => getDocs(query(collection(db, "laneHistory"), where("athleteId", "==", id))),
+            archive: { athleteId, athleteName: entry.athleteName, lane: "honor", segmentId: "segment1",
+              segment: 1, sessionN: 1, session: 1, status: "closed", body: evidence, notes: evidence,
+              submissionText: evidence, coachNote: "", awardedXp: 0, xpAwarded: 0, progressPercent: 0,
+              submittedAt: entry.submittedAt, reviewedAt: entry.reviewedAt ?? null, closedAt: serverTimestamp(),
+              sourceCollection: "laneSubmissions", sourceAthleteId: athleteId, sourceKey: lesson, historyType: "submission" },
+          });
+        } else if (action === "close") {
+          await updateDoc(target, { [lesson + ".status"]: "closed", [lesson + ".coachNote"]: "",
+            [lesson + ".closedAt"]: serverTimestamp() });
+        } else {
+          return { ok: false, code: "UNRECOGNIZED_HONOR_ACTION" };
+        }
+        return { ok: true };
+      } catch (error) {
+        const allowed = ["permission-denied", "not-found", "unavailable", "unauthenticated", "failed-precondition",
+          "HISTORY_ARCHIVE_CONFLICT_REQUIRES_REVIEW"];
+        return { ok: false, code: allowed.find(code => code === error?.code || code === error?.message) ?? "HONOR_CLIENT_ERROR" };
+      }
+    }, { uid, action, athleteId, lesson, evidence, project });
+    if (!result.ok) {
+      receipt.checkpointError = result.code;
+      assert.fail("Authenticated Honor action failed");
+    }
+  };
+
+  receipt.phase = "read existing Honor checkpoint";
+  let state = await read();
+  receipt.honorBefore = state;
+  pass(receipt.phase);
+  if (state.submission === "missing") {
+    receipt.phase = "Athlete creates missing Honor reflection";
+    await browserAction(athlete, athleteId, "submit");
+    state = await read();
+    assert.equal(state.submission, "pending");
+    pass(receipt.phase);
+  }
+  if (!state.archive) {
+    receipt.phase = "Coach creates missing immutable Honor archive";
+    await browserAction(coachSession, coachUid, "archive");
+    state = await read();
+    assert(state.archive);
+    pass(receipt.phase);
+  }
+  if (!state.completion) {
+    receipt.phase = "Coach records missing Honor Challenge completion";
+    const result = await call("challengeBlockCall", coachSession.token,
+      { action: "record-honor", submissionKey: lesson, reviewedBody: evidence });
+    assert.equal(result.recorded, true);
+    state = await read();
+    assert(state.completion && state.latest);
+    pass(receipt.phase);
+  }
+  if (state.submission !== "closed") {
+    receipt.phase = "Coach closes pending Honor reflection";
+    await browserAction(coachSession, coachUid, "close");
+    state = await read();
+    assert.equal(state.submission, "closed");
+    pass(receipt.phase);
+  }
+  receipt.honorAfter = state;
+}
+
 async function run() {
   assert.equal(process.env.GITHUB_REPOSITORY, "raulsandoval81-maker/SandmanSystem");
   assert.equal(process.env.GITHUB_WORKFLOW_REF,
@@ -117,7 +251,8 @@ async function run() {
   assert.equal(process.env.GITHUB_REF, "refs/heads/main");
   assert.equal(process.env.GITHUB_RUN_ATTEMPT, "1");
   const audit = process.env.SPRINT4_FIXTURE_APPROVAL === "AUDIT-SPRINT4-RUN-46345136431";
-  const resume = process.env.SPRINT4_FIXTURE_APPROVAL === "RESUME-SPRINT4-AFTER-AUDIT-46347224260";
+  const recovery = process.env.SPRINT4_FIXTURE_APPROVAL === "RECOVER-SPRINT4-HONOR-AFTER-46348396441";
+  const resume = recovery || process.env.SPRINT4_FIXTURE_APPROVAL === "RESUME-SPRINT4-AFTER-AUDIT-46347224260";
   assert(audit || resume || process.env.SPRINT4_FIXTURE_APPROVAL === "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE");
   assert.equal((await verifyStagingBoundary()).projectId, project);
   assert(!process.env.FIRESTORE_EMULATOR_HOST && !process.env.FIREBASE_AUTH_EMULATOR_HOST);
@@ -231,7 +366,8 @@ async function run() {
     if (resume) {
       receipt.phase = "reconcile approved Spartan checkpoint before Honor writes";
       const { actual, verifiedAt } = await reconcile(db, 0);
-      assert.deepEqual(receipt.reconciliation.mismatches, []);
+      assert.deepEqual(receipt.reconciliation.mismatches.filter(
+        ({ field }) => !recovery || !field.startsWith("honor")), []);
       assert.equal(actual.receiptStripeCount, 0);
       // Active rank XP is athlete.xp per resolveAuthoritativeActiveRankXp.
       receipt.activeRankXp = { authoritative: actual.xp, storedLegacyField: actual.activeRankXp };
@@ -242,7 +378,7 @@ async function run() {
       assert.equal(loaded.lastVerified.awardedXp, 5);
       const eligibility = await challenge();
       assert.deepEqual(eligibility.required, ["strength", "honor"]);
-      assert.equal(eligibility.open, false);
+      if (!recovery) assert.equal(eligibility.open, false);
       assertStrengthWindow(verifiedAt.toMillis());
       receipt.strengthXpDelta = actual.receiptDelta;
       receipt.duplicateProtection = "one committed receipt, one progression advance, one net award";
@@ -297,28 +433,32 @@ async function run() {
       pass(receipt.phase);
     }
 
-    receipt.phase = "Athlete Honor reflection and Coach archive";
-    // Use the deployed Firebase client and the Athlete's authenticated rules for the standard reflection payload.
-    await athlete.page.evaluate(async ({ athleteId, lesson, evidence, project }) => {
-      const { auth, db, doc, setDoc, serverTimestamp } = await import("/assets/js/firebase-init.js");
-      if (auth.app.options.projectId !== project || auth.currentUser?.uid !== athleteId) throw new Error("Unexpected Athlete context");
-      await setDoc(doc(db, "laneSubmissions", athleteId), {
-        [lesson]: { lane: "honor", athleteUid: athleteId, athleteName: "Synthetic Sprint Four",
-          segmentId: "segment1", sessionN: 1, status: "pending", body: evidence, submittedAt: serverTimestamp() },
-      }, { merge: true });
-    }, { athleteId, lesson, evidence, project });
-    await coachSession.page.goto(`${origin}/coaches/lanes/honor/`);
-    assert.equal(new URL(coachSession.page.url()).origin, origin);
-    const approve = coachSession.page.locator(
-      `button[data-act="approve"][data-id="${athleteId}"][data-key="${lesson}"]`);
-    await approve.click({ timeout: 15000 });
-    await approve.waitFor({ state: "detached", timeout: 15000 });
-    const archive = (await history.get()).data();
-    assert.equal(archive.status, "closed");
-    assert.equal(archive.submissionText, evidence);
-    assert.equal((await lane.get()).get(`${lesson}.status`), "closed");
-    assert((await lane.collection("challengeHonorCompletions").doc(lesson).get()).exists);
-    pass(receipt.phase);
+    if (recovery) {
+      await recoverHonor(db, lane, history, athlete, coachSession);
+    } else {
+      receipt.phase = "Athlete Honor reflection and Coach archive";
+      // Use the deployed Firebase client and the Athlete's authenticated rules for the standard reflection payload.
+      await athlete.page.evaluate(async ({ athleteId, lesson, evidence, project }) => {
+        const { auth, db, doc, setDoc, serverTimestamp } = await import("/assets/js/firebase-init.js");
+        if (auth.app.options.projectId !== project || auth.currentUser?.uid !== athleteId) throw new Error("Unexpected Athlete context");
+        await setDoc(doc(db, "laneSubmissions", athleteId), {
+          [lesson]: { lane: "honor", athleteUid: athleteId, athleteName: "Synthetic Sprint Four",
+            segmentId: "segment1", sessionN: 1, status: "pending", body: evidence, submittedAt: serverTimestamp() },
+        }, { merge: true });
+      }, { athleteId, lesson, evidence, project });
+      await coachSession.page.goto(`${origin}/coaches/lanes/honor/`);
+      assert.equal(new URL(coachSession.page.url()).origin, origin);
+      const approve = coachSession.page.locator(
+        `button[data-act="approve"][data-id="${athleteId}"][data-key="${lesson}"]`);
+      await approve.click({ timeout: 15000 });
+      await approve.waitFor({ state: "detached", timeout: 15000 });
+      const archive = (await history.get()).data();
+      assert.equal(archive.status, "closed");
+      assert.equal(archive.submissionText, evidence);
+      assert.equal((await lane.get()).get(`${lesson}.status`), "closed");
+      assert((await lane.collection("challengeHonorCompletions").doc(lesson).get()).exists);
+      pass(receipt.phase);
+    }
 
     receipt.phase = "Challenge Block eligibility";
     const eligible = await challenge();
@@ -333,13 +473,14 @@ async function run() {
     assert.equal(visible.lastVerified.status, "approved");
     assert.equal(visible.lastVerified.awardedXp, 5);
     for (const width of [1280, 390]) {
+      receipt.phase = `linked Parent OS visibility at ${width}px`;
       await parent.page.setViewportSize({ width, height: 900 });
       await parent.page.goto(`${origin}/parent/my-athlete/`);
       assert.equal(new URL(parent.page.url()).origin, origin);
       await parent.page.locator("#parent-spartan").getByText("Level 1 · 1 of 120 sessions verified by Coach.", { exact: true })
         .waitFor({ timeout: 15000 });
+      pass(receipt.phase);
     }
-    pass(receipt.phase);
     receipt.nextSessionN = visible.nextSessionN;
     receipt.status = "PASS";
   } finally {
@@ -354,7 +495,8 @@ async function run() {
 
 try {
   await run();
-} catch {
+} catch (error) {
+  receipt.errorType = ["AssertionError", "TimeoutError", "TypeError"].includes(error?.name) ? error.name : "ExecutionError";
   receipt.status = "STOP_NO_RETRY";
   process.exitCode = 1;
 } finally {
