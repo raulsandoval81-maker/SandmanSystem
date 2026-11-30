@@ -35,7 +35,7 @@ async function call(name, token, data) {
   return body.result;
 }
 
-async function reconcile(db) {
+async function reconcile(db, expectedStripeCount = 1) {
   const lane = `laneSubmissions/${athleteId}`;
   const [profile, session, progression, honor, archive, submissions] = await db.getAll(
     db.doc(`athletes/${athleteId}`),
@@ -84,13 +84,30 @@ async function reconcile(db) {
     receiptLinked: true, receiptExists: true, receiptKind: "STRENGTH",
     receiptSource: "spartan-coach-verification", awardIdentity: "spartan-strength:spartan-session-1",
     receiptDelta: 5, receiptBeforeXp: 500, receiptAfterXp: 505,
-    xp: 505, xpStrength: 5, rank: "Prospect", stripeCount: 1, progressionTier: "T2",
+    xp: 505, xpStrength: 5, rank: "Prospect", stripeCount: expectedStripeCount, progressionTier: "T2",
     nextSessionN: 2, honorSubmissionExists: false, honorArchiveExists: false, honorCompletionExists: false,
   };
   receipt.reconciliation = { sourceRun: 46345136431, actual,
     mismatches: Object.entries(expected).filter(([key, value]) => actual[key] !== value)
       .map(([field, expected]) => ({ field, expected, actual: actual[field] })) };
-  receipt.status = "READ_ONLY_COMPLETE";
+  return { actual, verifiedAt: session.get("verifiedAt") };
+}
+
+function assertStrengthWindow(verifiedAt) {
+  const hour = 3600000;
+  const pacific = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", weekday: "short", hour: "2-digit", hourCycle: "h23",
+  });
+  const firstHour = (Math.floor(verifiedAt / hour) + 1) * hour;
+  for (let candidate = firstHour; candidate < firstHour + 192 * hour; candidate += hour) {
+    const parts = pacific.formatToParts(candidate);
+    if (parts.find(part => part.type === "hour")?.value === "08"
+      && ["Mon", "Wed", "Fri"].includes(parts.find(part => part.type === "weekday")?.value)) {
+      assert(candidate > Date.now() + 60000, "The original Strength eligibility window has ended or is about to end");
+      return;
+    }
+  }
+  assert.fail("Could not resolve the original Strength release window");
 }
 
 async function run() {
@@ -100,7 +117,8 @@ async function run() {
   assert.equal(process.env.GITHUB_REF, "refs/heads/main");
   assert.equal(process.env.GITHUB_RUN_ATTEMPT, "1");
   const audit = process.env.SPRINT4_FIXTURE_APPROVAL === "AUDIT-SPRINT4-RUN-46345136431";
-  assert(audit || process.env.SPRINT4_FIXTURE_APPROVAL === "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE");
+  const resume = process.env.SPRINT4_FIXTURE_APPROVAL === "RESUME-SPRINT4-AFTER-AUDIT-46347224260";
+  assert(audit || resume || process.env.SPRINT4_FIXTURE_APPROVAL === "SEED-AND-ACCEPT-SPRINT4-SYNTHETIC-ATHLETE");
   assert.equal((await verifyStagingBoundary()).projectId, project);
   assert(!process.env.FIRESTORE_EMULATOR_HOST && !process.env.FIREBASE_AUTH_EMULATOR_HOST);
 
@@ -109,6 +127,7 @@ async function run() {
     const db = new Firestore({ projectId: project });
     try {
       await reconcile(db);
+      receipt.status = "READ_ONLY_COMPLETE";
     } finally {
       await db.terminate();
     }
@@ -173,87 +192,110 @@ async function run() {
     };
     const coachSession = await signIn(coachUid, coach.email);
     const reservedEmail = uid => `${uid}@example.invalid`;
-    for (const uid of [athleteId, parentUid]) {
-      await assert.rejects(auth.getUser(uid), { code: "auth/user-not-found" });
-      await assert.rejects(auth.getUserByEmail(reservedEmail(uid)), { code: "auth/user-not-found" });
-    }
     const profile = db.doc(`athletes/${athleteId}`);
     const lane = db.doc(`laneSubmissions/${athleteId}`);
     const history = db.doc(`laneHistory/${athleteId}__${lesson}`);
-    const records = new Map([
-      [profile.path, { authUid: athleteId, parentUid, coachUid, locationId,
-        firstName: "Synthetic", lastName: "Sprint Four", rosterStatus: "current",
-        journey: "ROAD2CHAMPION", tier: "T2", progressionTier: "T2", rank: "Prospect",
-        stripeCount: 1, xp: 500, activeRankXp: 500, xpStrength: 0, unlocks: { strength: true, honor: true } }],
-      [`parents/${parentUid}`, { uid: parentUid, primaryAthleteUid: athleteId, status: "active" }],
-      [`parentAthleteLinks/${parentUid}_${athleteId}`, { parentUid, athleteUid: athleteId, status: "active" }],
-    ].map(([path, data]) => [path, { ...data, synthetic: true }]));
-    const paths = [...records.keys(), lane.path, history.path,
-      `${lane.path}/spartanSessions/1`, `${lane.path}/spartanSessions/progress`,
-      `${lane.path}/challengeHonorCompletions/${lesson}`, `${lane.path}/challengeHonorCompletions/latest`];
-    assert((await db.getAll(...paths.map(path => db.doc(path)))).every(snapshot => !snapshot.exists));
+    if (!resume) {
+      for (const uid of [athleteId, parentUid]) {
+        await assert.rejects(auth.getUser(uid), { code: "auth/user-not-found" });
+        await assert.rejects(auth.getUserByEmail(reservedEmail(uid)), { code: "auth/user-not-found" });
+      }
+      const records = new Map([
+        [profile.path, { authUid: athleteId, parentUid, coachUid, locationId,
+          firstName: "Synthetic", lastName: "Sprint Four", rosterStatus: "current",
+          journey: "ROAD2CHAMPION", tier: "T2", progressionTier: "T2", rank: "Prospect",
+          stripeCount: 1, xp: 500, activeRankXp: 500, xpStrength: 0, unlocks: { strength: true, honor: true } }],
+        [`parents/${parentUid}`, { uid: parentUid, primaryAthleteUid: athleteId, status: "active" }],
+        [`parentAthleteLinks/${parentUid}_${athleteId}`, { parentUid, athleteUid: athleteId, status: "active" }],
+      ].map(([path, data]) => [path, { ...data, synthetic: true }]));
+      const paths = [...records.keys(), lane.path, history.path,
+        `${lane.path}/spartanSessions/1`, `${lane.path}/spartanSessions/progress`,
+        `${lane.path}/challengeHonorCompletions/${lesson}`, `${lane.path}/challengeHonorCompletions/latest`];
+      assert((await db.getAll(...paths.map(path => db.doc(path)))).every(snapshot => !snapshot.exists));
 
-    receipt.phase = "create dedicated synthetic fixture";
-    writeFileSync("sprint4-live-acceptance.json", JSON.stringify(receipt, null, 2) + "\n");
-    for (const uid of [athleteId, parentUid]) {
-      await auth.createUser({ uid, email: reservedEmail(uid), password, emailVerified: true });
-      await auth.setCustomUserClaims(uid, { synthetic: true, environment: "staging" });
+      receipt.phase = "create dedicated synthetic fixture";
+      writeFileSync("sprint4-live-acceptance.json", JSON.stringify(receipt, null, 2) + "\n");
+      for (const uid of [athleteId, parentUid]) {
+        await auth.createUser({ uid, email: reservedEmail(uid), password, emailVerified: true });
+        await auth.setCustomUserClaims(uid, { synthetic: true, environment: "staging" });
+      }
+      await commitSyntheticManifestTransaction(db, records, { createOnly: true });
+      pass(receipt.phase);
     }
-    await commitSyntheticManifestTransaction(db, records, { createOnly: true });
-    pass(receipt.phase);
 
     receipt.phase = "baseline progression, XP and locked Challenge Block";
     const athlete = await signIn(athleteId, reservedEmail(athleteId));
     const parent = await signIn(parentUid, reservedEmail(parentUid));
     const spartan = (actor, action, fields = {}) => call("spartanSessionCall", actor.token, { action, ...fields });
     const challenge = () => call("challengeBlockCall", athlete.token, { action: "load" });
-    const before = (await profile.get()).data();
-    receipt.baseline = { xp: before.xp, xpStrength: before.xpStrength, rank: before.rank, stripeCount: before.stripeCount };
-    const starting = await spartan(athlete, "load");
-    assert.equal(starting.nextSessionN, 1);
-    assert.equal(starting.level, 1);
-    assert.equal(starting.session, null);
-    const initialChallenge = await challenge();
-    assert.deepEqual(initialChallenge.required, ["strength", "honor"]);
-    assert.equal(initialChallenge.open, false);
-    pass(receipt.phase);
+    if (resume) {
+      receipt.phase = "reconcile approved Spartan checkpoint before Honor writes";
+      const { actual, verifiedAt } = await reconcile(db, 0);
+      assert.deepEqual(receipt.reconciliation.mismatches, []);
+      assert.equal(actual.receiptStripeCount, 0);
+      // Active rank XP is athlete.xp per resolveAuthoritativeActiveRankXp.
+      receipt.activeRankXp = { authoritative: actual.xp, storedLegacyField: actual.activeRankXp };
+      const loaded = await spartan(athlete, "load");
+      assert.equal(loaded.nextSessionN, 2);
+      assert.equal(loaded.lastVerified.status, "approved");
+      assert.equal(loaded.lastVerified.revision, 2);
+      assert.equal(loaded.lastVerified.awardedXp, 5);
+      const eligibility = await challenge();
+      assert.deepEqual(eligibility.required, ["strength", "honor"]);
+      assert.equal(eligibility.open, false);
+      assertStrengthWindow(verifiedAt.toMillis());
+      receipt.strengthXpDelta = actual.receiptDelta;
+      receipt.duplicateProtection = "one committed receipt, one progression advance, one net award";
+      pass(receipt.phase);
+    } else {
+      const before = (await profile.get()).data();
+      receipt.baseline = { xp: before.xp, xpStrength: before.xpStrength, rank: before.rank, stripeCount: before.stripeCount };
+      const starting = await spartan(athlete, "load");
+      assert.equal(starting.nextSessionN, 1);
+      assert.equal(starting.level, 1);
+      assert.equal(starting.session, null);
+      const initialChallenge = await challenge();
+      assert.deepEqual(initialChallenge.required, ["strength", "honor"]);
+      assert.equal(initialChallenge.open, false);
+      pass(receipt.phase);
 
-    receipt.phase = "Coach assignment and Athlete submission";
-    const session = { sessionN: 1 };
-    assert.equal((await spartan(coachSession, "assign", session)).status, "assigned");
-    assert.equal((await spartan(athlete, "load")).session.track, "f8");
-    assert.equal((await spartan(athlete, "submit", { ...session, evidence: "Synthetic coached workout." })).revision, 1);
-    pass(receipt.phase);
-    receipt.phase = "Coach revision and Athlete resubmission";
-    assert.equal((await spartan(coachSession, "revision", { ...session, revision: 1, feedback: "Describe the final round." })).status, "needs_revision");
-    assert.equal((await spartan(athlete, "load")).session.feedback, "Describe the final round.");
-    assert.equal((await spartan(athlete, "submit", { ...session, evidence: "Synthetic coached workout. All rounds completed." })).revision, 2);
-    pass(receipt.phase);
+      receipt.phase = "Coach assignment and Athlete submission";
+      const session = { sessionN: 1 };
+      assert.equal((await spartan(coachSession, "assign", session)).status, "assigned");
+      assert.equal((await spartan(athlete, "load")).session.track, "f8");
+      assert.equal((await spartan(athlete, "submit", { ...session, evidence: "Synthetic coached workout." })).revision, 1);
+      pass(receipt.phase);
+      receipt.phase = "Coach revision and Athlete resubmission";
+      assert.equal((await spartan(coachSession, "revision", { ...session, revision: 1, feedback: "Describe the final round." })).status, "needs_revision");
+      assert.equal((await spartan(athlete, "load")).session.feedback, "Describe the final round.");
+      assert.equal((await spartan(athlete, "submit", { ...session, evidence: "Synthetic coached workout. All rounds completed." })).revision, 2);
+      pass(receipt.phase);
 
-    receipt.phase = "Coach verification and exactly-once Strength XP";
-    const verification = { ...session, revision: 2, verifiedMinutes: 25 };
-    const approved = await spartan(coachSession, "approve", verification);
-    assert.equal(approved.delta, 5);
-    const duplicate = await spartan(coachSession, "approve", verification);
-    assert.equal(duplicate.idempotent, true);
-    assert.equal(duplicate.delta, 0);
-    const completed = (await lane.collection("spartanSessions").doc("1").get()).data();
-    assert.equal(completed.status, "approved");
-    assert.match(completed.awardReceiptId, /^[A-Za-z0-9_-]+$/);
-    const award = (await db.doc(`xpAwardReceipts/${completed.awardReceiptId}`).get()).data();
-    assert.equal(award.uid, athleteId);
-    assert.equal(award.kind, "STRENGTH");
-    assert.equal(award.source, "spartan-coach-verification");
-    assert.equal(award.awardIdentity, "spartan-strength:spartan-session-1");
-    const after = (await profile.get()).data();
-    assert.equal(after.xpStrength, before.xpStrength + 5);
-    assert.equal(after.xp, before.xp + 5);
-    assert.equal(after.rank, before.rank);
-    assert.equal(after.stripeCount, before.stripeCount);
-    assert.equal((await challenge()).open, false);
-    receipt.strengthXpDelta = approved.delta;
-    receipt.duplicateXpDelta = duplicate.delta;
-    pass(receipt.phase);
+      receipt.phase = "Coach verification and exactly-once Strength XP";
+      const verification = { ...session, revision: 2, verifiedMinutes: 25 };
+      const approved = await spartan(coachSession, "approve", verification);
+      assert.equal(approved.delta, 5);
+      const duplicate = await spartan(coachSession, "approve", verification);
+      assert.equal(duplicate.idempotent, true);
+      assert.equal(duplicate.delta, 0);
+      const completed = (await lane.collection("spartanSessions").doc("1").get()).data();
+      assert.equal(completed.status, "approved");
+      assert.match(completed.awardReceiptId, /^[A-Za-z0-9_-]+$/);
+      const award = (await db.doc(`xpAwardReceipts/${completed.awardReceiptId}`).get()).data();
+      assert.equal(award.uid, athleteId);
+      assert.equal(award.kind, "STRENGTH");
+      assert.equal(award.source, "spartan-coach-verification");
+      assert.equal(award.awardIdentity, "spartan-strength:spartan-session-1");
+      const after = (await profile.get()).data();
+      assert.equal(after.xpStrength, before.xpStrength + 5);
+      assert.equal(after.xp, before.xp + 5);
+      assert.equal(after.rank, before.rank);
+      assert.equal(after.stripeCount, before.stripeCount);
+      assert.equal((await challenge()).open, false);
+      receipt.strengthXpDelta = approved.delta;
+      receipt.duplicateXpDelta = duplicate.delta;
+      pass(receipt.phase);
+    }
 
     receipt.phase = "Athlete Honor reflection and Coach archive";
     // Use the deployed Firebase client and the Athlete's authenticated rules for the standard reflection payload.
