@@ -100,8 +100,7 @@ def verify(approved, baseline, output):
         permissions(token, f"https://cloudresourcemanager.googleapis.com/v1/projects/{cloud.PROJECT}", {
             "cloudfunctions.functions.create", "cloudfunctions.functions.update",
             "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get",
-            "run.services.update", "firebasehosting.versions.create",
-            "firebasehosting.versions.update", "firebasehosting.releases.create",
+            "run.services.update", "firebasehosting.sites.update",
         })
         for name, target in baseline["functions"]["targets"].items():
             if target["operation"] != "update":
