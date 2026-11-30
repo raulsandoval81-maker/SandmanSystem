@@ -100,6 +100,7 @@ on:
           - sprint4-validate-source
           - sprint4-live-readonly
           - sprint4-staging-deploy
+          - sprint4-parent-hosting-only
           - deploy
           - bootstrap-billing
           - validate-manual-edge
@@ -6823,4 +6824,71 @@ jobs:
           path: |
             sprint4-before.json
             sprint4-release.jsonl
+          if-no-files-found: warn
+
+  sprint4-parent-hosting-only:
+    if: inputs.action == 'sprint4-parent-hosting-only' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    concurrency: sandman-staging-hosting
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      PARENT_HOSTING_ACTION: ${{ inputs.action }}
+      PARENT_HOSTING_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+    steps:
+      - name: Guard the first-attempt Parent Hosting-only overlay
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$RELEASE_ID" = sprint4-pr898-58ebcd5
+          test "$PARENT_HOSTING_APPROVAL" = APPROVE_SPRINT4_PARENT_THREE_HOSTING_ASSETS
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f9b379d77a21331c8e48fa1b4c08efeb778168e7
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the Chromium acceptance runner before publishing
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "${#P0_STAGING_PASSWORD}" -ge 12
+          npm install --prefix "$RUNNER_TEMP/parent-playwright" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/parent-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Publish and verify only the three Parent Hosting assets
+        run: python3 scripts/staging/sprint4-parent-hosting.py
+      - name: Verify the linked Parent at desktop and mobile widths
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/parent-playwright/node_modules/playwright/index.mjs
+        run: node scripts/staging/sprint4-parent-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-parent-closure-${{ github.run_id }}
+          path: |
+            sprint4-parent-hosting.jsonl
+            sprint4-parent-acceptance.json
+            sprint4-parent-1280.png
+            sprint4-parent-390.png
           if-no-files-found: warn
