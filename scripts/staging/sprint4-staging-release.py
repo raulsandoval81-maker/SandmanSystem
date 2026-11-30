@@ -158,7 +158,10 @@ def create(token, live, directory):
         act = {"iam.serviceAccounts.actAs"}
         require(act <= api.permission_probe(token, f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{account}:testIamPermissions", act),
                 "Existing staging build/runtime actAs denied")
-    baseline(token, live)
+    publisher = json.loads(Path("sprint4-publisher-verified.json").read_text())
+    require(publisher == {"runId": os.environ.get("GITHUB_RUN_ID"), "sourceSha": SHA,
+                         "hosting": live["hosting"], "firestore": live["firestore"]},
+            "Missing same-run verification by the authorized Rules and Hosting publisher")
     Path("sprint4-before.json").write_text(json.dumps(previous))
     bundle = api.zip_source(directory)
     for name in TARGETS:
@@ -278,6 +281,11 @@ if __name__ == "__main__":
         package(candidate, assets, directory)
     elif mode == "verify-publisher":
         prepare_publication(api.token(), candidate, source, live, inherited)
+        Path("sprint4-publisher-verified.json").write_text(json.dumps({
+            "runId": os.environ["GITHUB_RUN_ID"], "sourceSha": SHA,
+            "hosting": live["hosting"], "firestore": live["firestore"],
+        }))
+        log(stage="publisher-baseline-verified", hosting=live["hosting"], firestore=live["firestore"])
     elif mode == "create":
         create(api.token(), live, directory)
     elif mode == "publish":
