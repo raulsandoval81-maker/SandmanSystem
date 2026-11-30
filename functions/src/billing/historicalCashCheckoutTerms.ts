@@ -17,7 +17,7 @@ function nextMonth(period: string): string {
 
 export type HistoricalCashCheckoutTerms = {
   version: 1;
-  mode: "enrollment_payment_then_subscription";
+  mode: "enrollment_payment_then_subscription" | "card_setup_then_subscription";
   dueNowCents: number;
   enrollmentRemainingCents: number;
   monthlyMembershipCents: number;
@@ -53,7 +53,24 @@ export function resolveHistoricalCashCheckoutTerms(
   if (review.issues.length || review.partiallyPaidPeriods.length) {
     throw new Error("Historical cash has inconsistent or partially paid monthly coverage.");
   }
-  const paid = review.fullyPaidPeriods;
+  const disposition = proposal.historicalCashDisposition;
+  const decision = review.unappliedMembershipCents > 0 && disposition
+    ? validateHistoricalCashDisposition({
+      priorPayments: payments, monthlyMembershipCents, enrollmentFeeCents,
+      kind: disposition.kind, amountCents: disposition.amountCents,
+      targetPeriod: disposition.targetPeriod,
+    }) : null;
+  if (decision && disposition.ledgerFingerprint !== decision.ledgerFingerprint) {
+    throw new Error("Management's cash decision no longer matches the payment ledger.");
+  }
+  const paid = [...review.fullyPaidPeriods];
+  if (decision?.kind === "future_month_credit_pending" && disposition.status === "executed") {
+    if (decision.amountCents !== monthlyMembershipCents || disposition.creditApplied !== true) {
+      throw new Error("The executed future credit must cover one complete membership month.");
+    }
+    paid.push(decision.targetPeriod!);
+    paid.sort();
+  }
   if (!paid.length) {
     throw new Error("Historical cash contains no fully paid membership month.");
   }
@@ -72,35 +89,27 @@ export function resolveHistoricalCashCheckoutTerms(
       !paid.includes(start.slice(0, 7))) {
     throw new Error("The agreement-start month must be fully paid in the historical ledger.");
   }
-  if (review.enrollmentRemainingCents < 50) {
-    throw new Error("A no-charge first payment requires a separate card-setup flow.");
-  }
-  const disposition = proposal.historicalCashDisposition;
   if (review.unappliedMembershipCents > 0) {
-    if (disposition?.status !== "recorded" || disposition.kind !== "hold_unapplied") {
-      throw new Error("Executable billing requires an explicit hold of unapplied cash; proposed credits/refunds are not executed.");
+    const executable = disposition?.kind === "hold_unapplied" && disposition.status === "recorded" ||
+      disposition?.kind === "future_month_credit_pending" && disposition.status === "executed" && disposition.creditApplied === true ||
+      disposition?.kind === "refund_pending" && disposition.status === "executed" && disposition.refundExecuted === true;
+    if (!executable) {
+      throw new Error("Executable billing requires an explicit disposition: hold the balance or execute the recorded credit/refund.");
     }
   } else if (disposition?.status === "recorded") {
     throw new Error("A cash disposition exists without unapplied cash.");
   }
-  const decision = review.unappliedMembershipCents > 0
-    ? validateHistoricalCashDisposition({
-      priorPayments: payments, monthlyMembershipCents, enrollmentFeeCents,
-      kind: disposition.kind, amountCents: disposition.amountCents,
-      targetPeriod: disposition.targetPeriod,
-    })
-    : null;
-  if (decision && disposition.ledgerFingerprint !== decision.ledgerFingerprint) {
-    throw new Error("Management's held-cash decision no longer matches the payment ledger.");
-  }
   return {
     version: 1,
-    mode: "enrollment_payment_then_subscription",
+    mode: review.enrollmentRemainingCents === 0
+      ? "card_setup_then_subscription"
+      : "enrollment_payment_then_subscription",
     dueNowCents: review.enrollmentRemainingCents,
     enrollmentRemainingCents: review.enrollmentRemainingCents,
     monthlyMembershipCents,
     firstRecurringChargeDate,
-    unappliedCashHeldCents: review.unappliedMembershipCents,
+    unappliedCashHeldCents: disposition?.kind === "hold_unapplied"
+      ? review.unappliedMembershipCents : 0,
     ledgerFingerprint: decision?.ledgerFingerprint || "",
   };
 }

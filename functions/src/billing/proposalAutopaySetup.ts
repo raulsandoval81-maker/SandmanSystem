@@ -29,6 +29,7 @@ import {
   ensureProposalMonthlySponsorCoupon,
   recoverOrCreateProposalSubscription,
 } from "./proposalMonthlySponsor";
+import { resolveHistoricalCashCheckoutTerms } from "./historicalCashCheckoutTerms";
 
 function cleanString(value: unknown): string {
   return String(value ?? "").trim();
@@ -105,7 +106,8 @@ function nextBillingUnix(
 ): number {
   const value =
     proposal.cashPrepayment?.nextBillingDate ||
-    proposal.nextBillingDate;
+    proposal.nextBillingDate ||
+    proposal.lockedSnapshot?.historicalCashCheckoutTerms?.firstRecurringChargeDate;
 
   let millis = 0;
 
@@ -161,6 +163,65 @@ function nextBillingUnix(
   }
 
   return unix;
+}
+
+export async function createProposalAutopaySetupSession(input: {
+  stripe: Stripe;
+  proposalId: string;
+  proposal: Record<string, any>;
+  actorUid: string;
+  flow: "cash_prepaid" | "historical_cash";
+}) {
+  const { stripe, proposalId, proposal, actorUid, flow } = input;
+  const pricing = getLockedPricing(proposal);
+  nextBillingUnix(proposal);
+  const pendingSessionId = cleanString(proposal.pendingAutopaySetupSessionId);
+  if (pendingSessionId) {
+    const existing = await stripe.checkout.sessions.retrieve(pendingSessionId);
+    if (existing.status === "open" && existing.url) {
+      return { ok: true, proposalId, setupSessionId: existing.id, setupUrl: existing.url, checkoutUrl: existing.url, resumed: true };
+    }
+    if (existing.status === "complete") {
+      await handleProposalAutopaySetupCompleted(existing);
+      return { ok: true, proposalId, status: "AUTOPAY_READY", reconciled: true };
+    }
+  }
+  await recurringItems(stripe, proposalId, pricing);
+  let customerId = cleanString(proposal.stripeCustomerId);
+  const source = flow === "historical_cash" ? "historical_cash_autopay" : "cash_prepaid_autopay";
+  const billingFlowVersion = flow === "historical_cash"
+    ? "historical_cash_setup_v1" : "cash_prepaid_setup_v1";
+  if (!customerId) {
+    const email = proposalEmail(proposal);
+    const customer = await stripe.customers.create({
+      name: proposalName(proposal),
+      email: email && email.includes("@") ? email : undefined,
+      metadata: { proposalId, source },
+    }, { idempotencyKey: `${source}-customer-${proposalId}` });
+    customerId = customer.id;
+  }
+  const publicBaseUrl = cleanString(process.env.SANDMAN_PUBLIC_BASE_URL) || "https://www.sandmancombat.com";
+  const session = await stripe.checkout.sessions.create({
+    mode: "setup", customer: customerId, payment_method_types: ["card"],
+    client_reference_id: proposalId,
+    success_url: `${publicBaseUrl}/billing/success/?autopay=1&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${publicBaseUrl}/billing/cancel/?autopay=1`,
+    metadata: { proposalId, source, billingFlowVersion },
+    setup_intent_data: { metadata: { proposalId, source, billingFlowVersion } },
+    custom_text: { submit: { message:
+      "No charge is made today. This card will be saved for the authorized future Sandman membership billing date." } },
+  }, { idempotencyKey: `${source}-setup-${proposalId}` });
+  if (!session.url) throw new HttpsError("internal", "Stripe did not return an autopay setup URL.");
+  await getFirestore().collection("proposals").doc(proposalId).set({
+    stripeCustomerId: customerId,
+    pendingAutopaySetupSessionId: session.id,
+    billingFollowUpStatus: "AUTOPAY_SETUP_REQUIRED",
+    autopaySetupFlow: flow,
+    autopaySetupStartedAt: FieldValue.serverTimestamp(),
+    autopaySetupStartedBy: actorUid,
+    updatedAt: FieldValue.serverTimestamp(), updatedBy: actorUid,
+  }, { merge: true });
+  return { ok: true, proposalId, setupSessionId: session.id, setupUrl: session.url, checkoutUrl: session.url };
 }
 
 async function recurringItems(
@@ -360,15 +421,24 @@ export const createProposalAutopaySetup =
           proposal.billingFollowUpStatus
         ).toUpperCase();
 
-      if (
+      const historicalTerms = (() => {
+        try { return resolveHistoricalCashCheckoutTerms(proposal); } catch { return null; }
+      })();
+      const historicalZeroDue = historicalTerms?.dueNowCents === 0 &&
+        historicalTerms.mode === "card_setup_then_subscription" &&
+        ["READY_FOR_CHECKOUT", "CHECKOUT_CREATED"].includes(status) &&
+        proposal.enrollmentConfirmation?.termsConfirmed === true &&
+        JSON.stringify(proposal.lockedSnapshot?.historicalCashCheckoutTerms) === JSON.stringify(historicalTerms) &&
+        JSON.stringify(proposal.clientAcceptance?.signedSnapshot) === JSON.stringify(proposal.lockedSnapshot);
+      const cashPrepaid =
         status !== "PAID" ||
         followUp !==
           "AUTOPAY_SETUP_REQUIRED" ||
         cleanString(
           proposal.paymentMethod
         ) !== "cash_prepaid" ||
-        !proposal.cashPrepayment
-      ) {
+        !proposal.cashPrepayment;
+      if (cashPrepaid && !historicalZeroDue) {
         throw new HttpsError(
           "failed-precondition",
           "This proposal is not waiting for cash-prepaid Stripe autopay setup."
@@ -388,14 +458,17 @@ export const createProposalAutopaySetup =
         };
       }
 
-      // Validate the recurring proposal before issuing a client setup link.
-      const pricing =
-        getLockedPricing(proposal);
-
-      nextBillingUnix(proposal);
-
       const stripe =
         getStripe();
+
+      if (historicalZeroDue) {
+        return createProposalAutopaySetupSession({ stripe, proposalId, proposal,
+          actorUid: req.auth.uid, flow: "historical_cash" });
+      }
+
+      // Validate the recurring proposal before issuing a client setup link.
+      const pricing = getLockedPricing(proposal);
+      nextBillingUnix(proposal);
 
       const pendingSessionId =
         cleanString(
@@ -586,11 +659,8 @@ export async function handleProposalAutopaySetupCompleted(
     return null;
   }
 
-  if (
-    cleanString(
-      session.metadata?.source
-    ) !== "cash_prepaid_autopay"
-  ) {
+  const setupSource = cleanString(session.metadata?.source);
+  if (!["cash_prepaid_autopay", "historical_cash_autopay"].includes(setupSource)) {
     return null;
   }
 
@@ -634,6 +704,16 @@ export async function handleProposalAutopaySetupCompleted(
 
   const proposal =
     proposalSnap.data() || {};
+  const historicalFlow = setupSource === "historical_cash_autopay";
+  if (historicalFlow) {
+    const terms = resolveHistoricalCashCheckoutTerms(proposal);
+    if (!terms || terms.dueNowCents !== 0 || terms.mode !== "card_setup_then_subscription" ||
+        proposal.enrollmentConfirmation?.termsConfirmed !== true ||
+        JSON.stringify(proposal.lockedSnapshot?.historicalCashCheckoutTerms) !== JSON.stringify(terms) ||
+        JSON.stringify(proposal.clientAcceptance?.signedSnapshot) !== JSON.stringify(proposal.lockedSnapshot)) {
+      throw new Error(`Proposal ${proposalId} no longer matches the family's signed zero-due billing terms.`);
+    }
+  }
 
   const status =
     cleanString(proposal.status)
@@ -645,14 +725,15 @@ export async function handleProposalAutopaySetupCompleted(
     ).toUpperCase();
 
   if (
-    status !== "PAID" ||
+    (!historicalFlow && status !== "PAID") ||
+    (historicalFlow && !["READY_FOR_CHECKOUT", "CHECKOUT_CREATED", "PAID"].includes(status)) ||
     ![
       "AUTOPAY_SETUP_REQUIRED",
       "AUTOPAY_READY",
     ].includes(followUp)
   ) {
     throw new Error(
-      `Proposal ${proposalId} is not eligible for cash-prepaid autopay completion.`
+      `Proposal ${proposalId} is not eligible for future autopay completion.`
     );
   }
 
@@ -758,10 +839,8 @@ export async function handleProposalAutopaySetupCompleted(
           recurringAmounts,
         coupon:
           sponsorCoupon,
-        source:
-          "admissions_proposal",
-        billingFlowVersion:
-          "cash_prepaid_setup_v1",
+        source: historicalFlow ? "historical_cash_autopay" : "admissions_proposal",
+        billingFlowVersion: historicalFlow ? "historical_cash_setup_v1" : "cash_prepaid_setup_v1",
       },
       savedSubscriptionId || null,
       () =>
@@ -793,10 +872,8 @@ export async function handleProposalAutopaySetupCompleted(
               proposalId,
               checkoutSessionId:
                 session.id,
-              source:
-                "admissions_proposal",
-              billingFlowVersion:
-                "cash_prepaid_setup_v1",
+              source: historicalFlow ? "historical_cash_autopay" : "admissions_proposal",
+              billingFlowVersion: historicalFlow ? "historical_cash_setup_v1" : "cash_prepaid_setup_v1",
               monthlyBaseCents:
                 String(
                   recurringAmounts
@@ -816,7 +893,7 @@ export async function handleProposalAutopaySetupCompleted(
           },
           {
             idempotencyKey:
-              `cash-autopay-subscription-${proposalId}-${session.id}`,
+              `${historicalFlow ? "historical-cash" : "cash-autopay"}-subscription-${proposalId}-${session.id}`,
           }
         )
     );
@@ -857,6 +934,17 @@ export async function handleProposalAutopaySetupCompleted(
       tx.update(
         proposalRef,
         {
+          ...(historicalFlow ? {
+            status: "PAID",
+            paymentStatus: "paid",
+            paymentMethod: "historical_cash_then_autopay",
+            historicalAutopay: {
+              zeroImmediateCharge: true,
+              firstRecurringChargeDate: current.lockedSnapshot?.historicalCashCheckoutTerms?.firstRecurringChargeDate,
+              authorizedBy: current.clientAcceptance?.signerName || null,
+              authorizedAt: current.clientAcceptance?.signedAt || null,
+            },
+          } : {}),
           billingFollowUpStatus:
             "AUTOPAY_READY",
           stripeCustomerId:

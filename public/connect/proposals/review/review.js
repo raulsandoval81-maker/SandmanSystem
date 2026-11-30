@@ -412,7 +412,9 @@ function renderProposal(
     scheduleItem("Proposed next recurring charge",
       `${esc(historical.proposedFirstRecurringChargeDate)} · regular ${moneyFromCents(historical.monthlyMembershipCents)}/month · ${moneyFromCents(historical.proposedFirstRecurringPeriodPaidCents)} already covered for that month`),
     scheduleItem("Historical cash checkout", proposal.historicalCashCheckoutTerms
-      ? `After you sign, secure checkout collects ${moneyFromCents(proposal.historicalCashCheckoutTerms.dueNowCents)} in remaining enrollment fees. Your membership subscription starts ${esc(proposal.historicalCashCheckoutTerms.firstRecurringChargeDate)} at ${moneyFromCents(proposal.historicalCashCheckoutTerms.monthlyMembershipCents)}/month. The ${moneyFromCents(proposal.historicalCashCheckoutTerms.unappliedCashHeldCents)} unapplied cash remains held and is not used, refunded, or charged again.`
+      ? `${proposal.historicalCashCheckoutTerms.mode === "card_setup_then_subscription"
+        ? "After you sign, secure card setup charges $0 today."
+        : `After you sign, secure checkout collects ${moneyFromCents(proposal.historicalCashCheckoutTerms.dueNowCents)} in remaining enrollment fees.`} Your membership subscription starts ${esc(proposal.historicalCashCheckoutTerms.firstRecurringChargeDate)} at ${moneyFromCents(proposal.historicalCashCheckoutTerms.monthlyMembershipCents)}/month. The ${moneyFromCents(proposal.historicalCashCheckoutTerms.unappliedCashHeldCents)} unapplied cash remains held and is not used, refunded, or charged again.`
       : "Not authorized — credit, refund and Stripe payment require a separate approved arrangement")
   ] : [];
   $("paymentSchedule").innerHTML =
