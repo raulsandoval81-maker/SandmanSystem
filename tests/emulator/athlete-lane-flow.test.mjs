@@ -240,7 +240,9 @@ test("lane submission authorization separates athlete ownership from Coach revie
     "STR-001.status": "closed",
   }));
 
-  await assertSucceeds(getDocs(collection(coachDb, "laneSubmissions")));
+  await assertFails(getDocs(collection(coachDb, "laneSubmissions")));
+  const scopedSubmission = await assertSucceeds(getDoc(doc(coachDb, "laneSubmissions", fixture.id)));
+  assert.equal(scopedSubmission.data()["STR-001"].status, "pending");
   await assertSucceeds(updateDoc(doc(coachDb, "laneSubmissions", fixture.id), {
     conditioning_assignment: {
       assignmentId: "locked-assignment",
@@ -336,18 +338,37 @@ async function exerciseLane({
     } : {}),
   };
 
-  await setDoc(submissionRef, {
-    ...(assignment ? { conditioning_assignment: { ...assignment, status: "completed" } } : {}),
-    [key]: initialEntry,
-  }, { merge: true });
+  const coachRef = doc(coachDb, "laneSubmissions", fixture.id);
+  if (assignment) {
+    await assertFails(setDoc(submissionRef, {
+      conditioning_assignment: { ...assignment, status: "completed" },
+      [key]: initialEntry,
+    }));
+    await setDoc(coachRef, { conditioning_assignment: assignment }, { merge: true });
+  }
+
+  await setDoc(submissionRef, { [key]: initialEntry }, { merge: true });
+  if (assignment) {
+    await updateDoc(submissionRef, {
+      "conditioning_assignment.status": "completed",
+      "conditioning_assignment.completedAt": serverTimestamp(),
+    });
+  }
 
   let snap = await getDoc(submissionRef);
   assert.equal(snap.data()[key].status, "pending");
 
-  const queue = await getDocs(collection(coachDb, "laneSubmissions"));
-  assert.ok(queue.docs.some((item) => item.id === fixture.id), "Coach queue sees submission");
-
-  const coachRef = doc(coachDb, "laneSubmissions", fixture.id);
+  const coachSubmission = await getDoc(coachRef);
+  assert.equal(coachSubmission.data()?.[key]?.status, "pending", "Assigned Coach sees submission");
+  if (assignment) {
+    const storedAssignment = coachSubmission.data().conditioning_assignment;
+    assert.deepEqual(storedAssignment, {
+      ...assignment,
+      status: "completed",
+      completedAt: storedAssignment.completedAt,
+    });
+    assert.ok(storedAssignment.completedAt, "Completion timestamp was persisted");
+  }
   await updateDoc(coachRef, {
     [`${key}.status`]: "needs_revision",
     [`${key}.coachNote`]: "Synthetic revision request",
