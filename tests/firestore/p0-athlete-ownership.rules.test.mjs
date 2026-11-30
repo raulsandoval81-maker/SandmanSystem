@@ -422,3 +422,70 @@ test("guardian revocation overrides legacy and active duplicate; repair cleanup 
   await assertSucceeds(getDoc(athlete));
   await assertSucceeds(getDoc(history));
 });
+
+test("late-registration link is revoked by the existing staff tool across callable and direct reads", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(new URL("../../functions/package.json", import.meta.url));
+  const { initializeApp, deleteApp } = require("firebase-admin/app");
+  const app = initializeApp({ projectId });
+  try {
+    const parentUid = "guardian-late-synthetic";
+    const athleteId = "GUARDIAN_LATE_SYNTHETIC";
+    const email = "guardian-late@example.invalid";
+    const relationshipId = "legacy-invitation-email-key";
+    const adminDb = require("firebase-admin/firestore").getFirestore(app);
+    const invitation = { role: "parent", email, athleteUid: athleteId,
+      relationshipId, exp: Date.now() + 60000, used: false };
+    await Promise.all([
+      adminDb.doc(`athletes/${athleteId}`).set({ locationId: "north", synthetic: true }),
+      adminDb.doc(`parentAthleteLinks/${relationshipId}`).set({
+        athleteUid: athleteId, parentEmail: email, status: "pending",
+      }),
+      adminDb.doc("accessInvitations/guardian-first").set(invitation),
+      adminDb.doc("accessInvitations/guardian-stale").set(invitation),
+    ]);
+    const { consumeAccessInvitation } = require("./lib/access/consumeAccessInvitation.js");
+    const { canReadAsGuardian } = require("./lib/services/guardianRelationship.js");
+    const { getMyAthlete } = require("./lib/modules/parent/getMyAthlete.js");
+    const sourcePath = new URL("../../functions/lib/modules/parent/linkParentToAthlete.js", import.meta.url);
+    const localRequire = createRequire(sourcePath);
+    const exports = {};
+    // Only the directory lookup is substituted. The real handler, staff
+    // authorization, transaction and both read paths use the emulator.
+    new Function("require", "exports", readFileSync(sourcePath, "utf8"))(
+      (name) => name === "firebase-admin"
+        ? { auth: () => ({ getUserByEmail: async () => ({ uid: parentUid }) }) }
+        : localRequire(name),
+      exports,
+    );
+    const { linkParentToAthlete } = exports;
+    const parentAuth = { uid: parentUid, token: { email, firebase: { sign_in_provider: "password" } } };
+    const invokeInvite = tokenId => consumeAccessInvitation.run({ auth: parentAuth, data: { tokenId } });
+    const staffAction = (uid, action) => linkParentToAthlete.run({
+      auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
+      data: { athleteUid: athleteId, parentEmail: email, action },
+    });
+    const direct = doc(env.authenticatedContext(parentUid).firestore(), "athletes", athleteId);
+    const canRead = async () => canReadAsGuardian(adminDb, parentUid, athleteId,
+      (await adminDb.doc(`athletes/${athleteId}`).get()).get("parentUid"));
+
+    assert.equal((await invokeInvite("guardian-first")).ok, true);
+    assert.equal(await canRead(), true);
+    assert.equal((await getMyAthlete.run({ auth: parentAuth, data: {} })).athleteId, athleteId);
+    await assertSucceeds(getDoc(direct));
+    await assert.rejects(staffAction("coach", "revoke"), { code: "permission-denied" });
+    assert.equal((await staffAction("manager", "revoke")).status, "revoked");
+    assert.equal((await staffAction("manager", "revoke")).status, "revoked");
+    assert.equal((await adminDb.doc(`parentAthleteLinks/${relationshipId}`).get()).get("status"), "active");
+    // Existing enrollment writers merge status. That cannot erase revocation.
+    await adminDb.doc(`parentAthleteLinks/${parentUid}_${athleteId}`).set({ status: "active" }, { merge: true });
+    assert.equal(await canRead(), false);
+    assert.equal((await getMyAthlete.run({ auth: parentAuth, data: {} })).linked, false);
+    await assertFails(getDoc(direct));
+    await assert.rejects(invokeInvite("guardian-stale"), { code: "permission-denied" });
+    await assert.rejects(staffAction("manager", "link"), { code: "permission-denied" });
+    assert.equal((await adminDb.doc("accessInvitations/guardian-stale").get()).get("used"), false);
+  } finally {
+    await deleteApp(app);
+  }
+});

@@ -1,3 +1,4 @@
+import { guardianActivationBlocked, guardianRelationshipQuery } from "../services/guardianRelationship";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { assertConsumableAthleteInvitation, assertConsumableParentInvitation } from "./accessInvitationPolicy";
@@ -165,6 +166,11 @@ export const consumeAccessInvitation = onCall(async (req) => {
       });
     } catch (error) {
       invitationError(error);
+    }
+
+    const existingGuardians = await tx.get(guardianRelationshipQuery(db, callerUid, athleteUid));
+    if (guardianActivationBlocked(existingGuardians.docs.map(link => link.data()))) {
+      throw new HttpsError("permission-denied", "Parent access was revoked.");
     }
 
     const stamp = FieldValue.serverTimestamp();
