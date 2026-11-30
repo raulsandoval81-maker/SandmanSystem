@@ -101,10 +101,22 @@ function getLockedPricing(
   return pricing;
 }
 
-function nextBillingUnix(
-  proposal: Record<string, any>
+export function nextBillingUnix(
+  proposal: Record<string, any>,
+  flow: "cash_prepaid" | "historical_cash"
 ): number {
-  const value =
+  // Historical billing is authorized by the signed snapshot, not mutable
+  // proposal dates or a previous cash-prepayment record.
+  const historical = flow === "historical_cash";
+  const signed = proposal.clientAcceptance?.signedSnapshot;
+  const signedDate = signed?.historicalCashCheckoutTerms?.firstRecurringChargeDate;
+  if (historical && (
+    !signed || JSON.stringify(signed) !== JSON.stringify(proposal.lockedSnapshot) ||
+    typeof signedDate !== "string" || !/^\d{4}-(0[1-9]|1[0-2])-05$/.test(signedDate)
+  )) {
+    throw new HttpsError("failed-precondition", "Historical autopay requires a valid signed first unpaid billing date.");
+  }
+  const value = historical ? signedDate :
     proposal.cashPrepayment?.nextBillingDate ||
     proposal.nextBillingDate ||
     proposal.lockedSnapshot?.historicalCashCheckoutTerms?.firstRecurringChargeDate;
@@ -140,7 +152,7 @@ function nextBillingUnix(
         ? new Date(paidThroughValue).getTime()
         : 0;
   if (
-    proposal.cashPrepayment?.membershipPaidInFull === true &&
+    !historical && proposal.cashPrepayment?.membershipPaidInFull === true &&
     (!Number.isFinite(paidThroughMillis) || millis <= paidThroughMillis)
   ) {
     throw new HttpsError(
@@ -174,7 +186,7 @@ export async function createProposalAutopaySetupSession(input: {
 }) {
   const { stripe, proposalId, proposal, actorUid, flow } = input;
   const pricing = getLockedPricing(proposal);
-  nextBillingUnix(proposal);
+  nextBillingUnix(proposal, flow);
   const pendingSessionId = cleanString(proposal.pendingAutopaySetupSessionId);
   if (pendingSessionId) {
     const existing = await stripe.checkout.sessions.retrieve(pendingSessionId);
@@ -468,7 +480,7 @@ export const createProposalAutopaySetup =
 
       // Validate the recurring proposal before issuing a client setup link.
       const pricing = getLockedPricing(proposal);
-      nextBillingUnix(proposal);
+      nextBillingUnix(proposal, "cash_prepaid");
 
       const pendingSessionId =
         cleanString(
@@ -779,7 +791,7 @@ export async function handleProposalAutopaySetupCompleted(
     getLockedPricing(proposal);
 
   const firstRecurringChargeUnix =
-    nextBillingUnix(proposal);
+    nextBillingUnix(proposal, historicalFlow ? "historical_cash" : "cash_prepaid");
 
   const {
     items,
