@@ -208,7 +208,7 @@ def inventory(token):
     return result
 
 
-def create(token, entry, bundle, receipt):
+def create(token, entry, bundle, receipt, *, labels=None):
     name = f"{PARENT}/functions/{entry}"
     upload = api(token, CF + PARENT + "/functions:generateUploadUrl", "POST", {"environment": "GEN_2"})
     storage = staging.upload_gen2_source(upload, bundle)
@@ -218,7 +218,7 @@ def create(token, entry, bundle, receipt):
             "serviceConfig": {"serviceAccountEmail": ACCOUNT, "availableMemory": "256Mi", "availableCpu": "1",
                               "timeoutSeconds": 60, "maxInstanceCount": 20, "maxInstanceRequestConcurrency": 80,
                               "ingressSettings": "ALLOW_ALL"},
-            "labels": {"sandman-command-center": "v1", "sandman-source-sha": SOURCE}}
+            "labels": labels if labels is not None else {"sandman-command-center": "v1", "sandman-source-sha": SOURCE}}
     op = api(token, CF + PARENT + "/functions?" + urlencode({"functionId": entry}), "POST", body)["name"]
     require(re.fullmatch(re.escape(PARENT) + r"/operations/[\w-]+", op), "Unexpected Function operation")
     receipt(operation=op)
