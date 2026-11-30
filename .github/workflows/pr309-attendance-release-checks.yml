@@ -11,6 +11,7 @@ on:
       - 'scripts/staging/prepare-exact-sha-release.mjs'
       - 'scripts/staging/verify-spartan-validation-source.mjs'
       - 'scripts/staging/sprint4-staging-release.py'
+      - 'scripts/staging/test_sprint4_release_boundaries.py'
       - 'tests/functions/staging-exact-sha-release.test.mjs'
   workflow_dispatch:
 
@@ -52,6 +53,8 @@ jobs:
           # Simulate the approved identity only for local source policy validation.
           GITHUB_WORKFLOW_REF="raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main" \
             node scripts/staging/verify-spartan-validation-source.mjs sprint4-application
+      - name: Test isolated Sprint 4 deployment identity boundaries
+        run: python3 scripts/staging/test_sprint4_release_boundaries.py
       - name: Qualify Sprint 4 from both immutable receipts without cloud credentials
         env:
           GH_TOKEN: ${{ github.token }}
