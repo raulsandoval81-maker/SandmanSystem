@@ -99,6 +99,7 @@ on:
           - diagnose
           - sprint4-validate-source
           - sprint4-live-readonly
+          - sprint4-staging-deploy
           - deploy
           - bootstrap-billing
           - validate-manual-edge
@@ -6743,4 +6744,83 @@ jobs:
           path: |
             sprint3-function-journal.jsonl
             sprint3group-*.json
+          if-no-files-found: warn
+
+
+  sprint4-staging-deploy:
+    if: inputs.action == 'sprint4-staging-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 40
+    concurrency: sandman-staging-hosting
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SPRINT4_ACTION: ${{ inputs.action }}
+      SPRINT4_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+    steps:
+      - name: Confirm exact Sprint 4 staging scope before credentials
+        env:
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$RELEASE_ID" = sprint4-pr898-58ebcd5
+          test "$SPRINT4_APPROVAL" = APPROVE_SPRINT4_STAGING_TWO_FUNCTIONS_RULES_FOURTEEN_HOSTING
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 58ebcd5f568ace16689a1209e47d27d54b5ec4b2
+          fetch-depth: 2
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Qualify the two-callable Node 22 package and fourteen approved assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15336941183/zip" > "$RUNNER_TEMP/s4-source.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15336993327/zip" > "$RUNNER_TEMP/s4-live.zip"
+          npm ci --prefix candidate/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix candidate/functions
+          python3 scripts/staging/sprint4-staging-release.py package "$RUNNER_TEMP/s4-source.zip" "$RUNNER_TEMP/s4-live.zip" candidate "$RUNNER_TEMP/s4-callables"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify inherited files and rollback Rules and Hosting before any writes
+        run: python3 scripts/staging/sprint4-staging-release.py verify-publisher "$RUNNER_TEMP/s4-source.zip" "$RUNNER_TEMP/s4-live.zip" candidate "$RUNNER_TEMP/s4-callables"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Create only Spartan Session and Challenge Block
+        run: python3 scripts/staging/sprint4-staging-release.py create "$RUNNER_TEMP/s4-source.zip" "$RUNNER_TEMP/s4-live.zip" candidate "$RUNNER_TEMP/s4-callables"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Verify callable transport and publish the reviewed Rules and Hosting delta
+        run: python3 scripts/staging/sprint4-staging-release.py publish "$RUNNER_TEMP/s4-source.zip" "$RUNNER_TEMP/s4-live.zip" candidate "$RUNNER_TEMP/s4-callables"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint4-staging-release-${{ github.run_id }}
+          path: |
+            sprint4-before.json
+            sprint4-release.jsonl
           if-no-files-found: warn

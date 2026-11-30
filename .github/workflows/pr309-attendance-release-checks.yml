@@ -10,11 +10,13 @@ on:
       - 'scripts/staging/exact-sha-release-policy.mjs'
       - 'scripts/staging/prepare-exact-sha-release.mjs'
       - 'scripts/staging/verify-spartan-validation-source.mjs'
+      - 'scripts/staging/sprint4-staging-release.py'
       - 'tests/functions/staging-exact-sha-release.test.mjs'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   policy-and-package-safeguards:
@@ -50,3 +52,13 @@ jobs:
           # Simulate the approved identity only for local source policy validation.
           GITHUB_WORKFLOW_REF="raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main" \
             node scripts/staging/verify-spartan-validation-source.mjs sprint4-application
+      - name: Qualify Sprint 4 from both immutable receipts without cloud credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15336941183/zip" > "$RUNNER_TEMP/s4-source.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15336993327/zip" > "$RUNNER_TEMP/s4-live.zip"
+          npm ci --prefix sprint4-application/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix sprint4-application/functions
+          python3 scripts/staging/sprint4-staging-release.py package "$RUNNER_TEMP/s4-source.zip" "$RUNNER_TEMP/s4-live.zip" sprint4-application "$RUNNER_TEMP/s4-callables"
