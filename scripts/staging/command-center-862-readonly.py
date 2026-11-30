@@ -96,8 +96,25 @@ APPROVED_INDEX_SUFFIX = (
 )
 
 
+# #953 adds one reviewed billing export at its exact canonical location.
+# Keep byte-for-byte checks for every other shared-index change.
+APPROVED_EDGE_CASE_INDEX_ANCHOR = (
+    b'} from "./billing/recordHistoricalCashDisposition";\n'
+)
+APPROVED_EDGE_CASE_INDEX_EXPORT = (
+    b'export { executeHistoricalCashDisposition } from "./billing/executeHistoricalCashDisposition";\n'
+)
+
+
 def index_source_matches(reviewed, current):
-    return current == reviewed or current == reviewed + APPROVED_INDEX_SUFFIX
+    spartan = reviewed + APPROVED_INDEX_SUFFIX
+    if current in (reviewed, spartan):
+        return True
+    anchor = APPROVED_EDGE_CASE_INDEX_ANCHOR
+    if spartan.count(anchor) != 1:
+        return False
+    approved = spartan.replace(anchor, anchor + APPROVED_EDGE_CASE_INDEX_EXPORT, 1)
+    return current == approved
 
 
 def source():
