@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from urllib.error import HTTPError
 
@@ -32,11 +33,38 @@ def require_permissions(token, endpoint, expected):
 
 
 def account_guard(expected):
-    account = subprocess.check_output(
-        ["gcloud", "auth", "list", "--filter=status:ACTIVE", "--format=value(account)"], text=True,
-    ).strip()
-    api.require(account == expected, "Unexpected staging identity")
-    return api.token()
+    # The auth action replaces its external-account file when identities switch.
+    # gcloud's persisted active account can still refer to the preceding action.
+    # Bind the token request to the freshly exported, exact impersonation target,
+    # and isolate gcloud state instead of trusting or modifying its cached account.
+    override = os.environ.get("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE")
+    adc = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    gha = os.environ.get("GOOGLE_GHA_CREDS_PATH")
+    api.require(bool(override and adc and gha), "Missing staging credential binding")
+    credential = Path(override).resolve(strict=True)
+    api.require(credential == Path(adc).resolve(strict=True) == Path(gha).resolve(strict=True),
+                "Staging credential paths disagree")
+    config = json.loads(credential.read_text())
+    api.require(config.get("type") == "external_account"
+                and config.get("audience") == "//iam.googleapis.com/projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging"
+                and config.get("token_url") == "https://sts.googleapis.com/v1/token"
+                and config.get("service_account_impersonation_url") ==
+                    f"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{expected}:generateAccessToken",
+                "Unexpected staging credential identity")
+    with tempfile.TemporaryDirectory(prefix="guardian-gcloud-") as isolated:
+        env = {**os.environ, "CLOUDSDK_CONFIG": isolated,
+               "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE": str(credential)}
+        # Do not allow an inherited access-token override or impersonation
+        # property to take precedence over the checked credential file.
+        for key in ("CLOUDSDK_AUTH_ACCESS_TOKEN", "CLOUDSDK_AUTH_ACCESS_TOKEN_FILE",
+                    "CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT", "CLOUDSDK_CORE_ACCOUNT"):
+            env.pop(key, None)
+        token = subprocess.check_output(
+            ["gcloud", "auth", "print-access-token"], env=env, text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        api.require(bool(token), "Staging credential token unavailable")
+        return token
 
 
 def verify_existing(body, name):

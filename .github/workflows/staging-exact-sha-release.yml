@@ -7115,6 +7115,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate credential binding without cloud credentials
+        run: python3 tests/staging/test_sprint4_guardian_credential_binding.py
       - name: Verify the existing Rules preflight receipt and callable package
         env:
           GH_TOKEN: ${{ github.token }}
