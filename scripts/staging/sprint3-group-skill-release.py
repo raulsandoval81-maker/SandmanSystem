@@ -109,7 +109,7 @@ class NoSourceRedirect(HTTPRedirectHandler):
         return None
 
 
-def download_resolved_source(url, source):
+def download_resolved_source(url, source, *, require_generation=False):
     parsed = urlsplit(url)
     expected_path = "/" + source["bucket"] + "/" + source["object"]
     generations = parse_qs(parsed.query).get("generation", [])
@@ -121,6 +121,7 @@ def download_resolved_source(url, source):
         with build_opener(NoSourceRedirect).open(url, timeout=60) as response:
             header = response.headers.get("x-goog-generation")
             require(not header or header == str(source["generation"]), "Downloaded source generation differs")
+            require(not require_generation or bool(header or generations), "Downloaded source generation is unproven")
             raw = response.read(10_000_001)
     except (HTTPError, URLError) as error:
         raise RuntimeError("Signed source download failed (HTTP " + str(getattr(error, "code", "unavailable")) + ")") from None
