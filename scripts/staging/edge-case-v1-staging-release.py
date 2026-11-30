@@ -1,5 +1,7 @@
 """Register the cumulative Edge Case candidate for protected read-only preflight."""
 import importlib.util
+import io
+import zipfile
 import json
 import os
 from pathlib import Path
@@ -49,16 +51,67 @@ def offline():
     return hashes
 
 
+def archive_diagnostic(archive, strict_check, sha):
+    """Retain the original rejection; disclose only safe filename categories."""
+    try:
+        return strict_check(archive)
+    except RuntimeError as exc:
+        if str(exc) != "Source archive contains a credential-like file":
+            raise
+        findings = []
+        with zipfile.ZipFile(io.BytesIO(archive)) as package:
+            for member in package.infolist():
+                name = Path(member.filename).name
+                if not (name.startswith(".env") or name.endswith((".pem", ".key"))):
+                    continue
+                # Arbitrary archive names can themselves contain secrets. Reveal
+                # only conventional environment filenames, never file contents.
+                safe_names = {".env", ".env.example", ".env.sample", ".env.template",
+                              ".env.local", ".env.production", ".env.staging",
+                              ".env.development", ".env.test", ".env.sandman-combat-staging"}
+                category = ("env" if name.startswith(".env") else
+                            "pem" if name.endswith(".pem") else "key")
+                findings.append({
+                    "category": category,
+                    "conventionalName": name if name in safe_names else None,
+                    "pathSha256": sha(member.filename.encode()),
+                    "bytes": member.file_size,
+                })
+        raise RuntimeError(json.dumps({
+            "error": str(exc), "archiveSha256": sha(archive),
+            "flaggedCount": len(findings), "flagged": findings[:50],
+            "deploymentBlocked": True,
+        }, sort_keys=True)) from None
+
+
 def run_preflight():
     protected.SHA = SHA
     protected.ENTRY_POINTS = manifest["functions"]
     protected.ASSETS = tuple(path.removeprefix("public") for path in manifest["hostingAssets"])
     protected.offline = offline
     protected.bind_scope()
-    result = protected.preflight.live(include_rules=False, output=EVIDENCE)
-    if result == 0:
-        digest = protected.inventory.sha(EVIDENCE.read_bytes())
-        print(json.dumps({"applicationSha": SHA, "preflightSha256": digest}), flush=True)
+    # Diagnose missing create permission without granting it or creating anything.
+    protected.preflight.REQUIREMENTS["functions"] = list(dict.fromkeys(
+        protected.preflight.REQUIREMENTS["functions"] + ["cloudfunctions.functions.create"]))
+    strict_check = protected.inventory.archive_evidence
+    protected.inventory.archive_evidence = lambda archive: archive_diagnostic(
+        archive, strict_check, protected.inventory.sha)
+    try:
+        result = protected.preflight.live(include_rules=False, output=EVIDENCE)
+    finally:
+        protected.inventory.archive_evidence = strict_check
+    evidence = json.loads(EVIDENCE.read_text())
+    digest = protected.inventory.sha(EVIDENCE.read_bytes())
+    # No raw configuration, archive contents, tokens or secret values in logs.
+    print(json.dumps({
+        "applicationSha": SHA, "preflightSha256": digest,
+        "status": "PASS" if result == 0 else "BLOCKED",
+        "failedChecks": [item["check"] for item in evidence["errors"]],
+        "newCallableNotFound": any(
+            item.get("check") == "executeHistoricalCashDisposition"
+            and item.get("error") == "executeHistoricalCashDisposition: HTTP 404"
+            for item in evidence["errors"]),
+    }), flush=True)
     return result
 
 
