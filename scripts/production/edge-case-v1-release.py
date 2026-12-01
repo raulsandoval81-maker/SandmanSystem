@@ -257,8 +257,83 @@ def continue_release(receipt, bundle, token, firebase_token):
     record(status="PASS_PRODUCTION_VERIFIED", stage="verified", hostingRelease=published, hostingAssetCount=10)
 
 
+def verify_acceptance_token(firebase_token):
+    require(firebase_token and len(firebase_token.split(".")) == 3,
+            "Protected production acceptance token missing or malformed")
+    require("FIREBASE_AUTH_EMULATOR_HOST" not in os.environ,
+            "Firebase Auth emulator is forbidden in production acceptance")
+    try:
+        verified = subprocess.run(["node", "-e", r"""
+async function verify() {
+  const token = process.env.PRODUCTION_ACCEPTANCE_ID_TOKEN || "";
+  const projectId = "sandmandashboard";
+  const uid = "edge-case-v1-acceptance";
+  let claims;
+  try {
+    const { initializeApp } = require("./pr614-build/functions/node_modules/firebase-admin/app");
+    const { getAuth } = require("./pr614-build/functions/node_modules/firebase-admin/auth");
+    claims = await getAuth(initializeApp({ projectId })).verifyIdToken(token);
+  } catch (error) {
+    const code = typeof error?.code === "string" &&
+      /^(?:auth|app)\/[a-z0-9-]{1,56}$/.test(error.code) ? error.code : "UNAVAILABLE";
+    if (code === "auth/id-token-expired") {
+      return { status: "TOKEN_EXPIRED", code };
+    }
+    // Decode only for a failure label. Unverified claims cannot pass this gate.
+    if (code === "auth/argument-error" || code === "auth/invalid-id-token") {
+      try {
+        const parts = token.split(".");
+        const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+        if (typeof payload.aud === "string" && payload.aud !== projectId) {
+          return { status: "AUDIENCE_MISMATCH_UNVERIFIED", code };
+        }
+      } catch {
+        // Keep the original SDK failure code for malformed tokens.
+      }
+    }
+    return { status: "SDK_VERIFICATION_FAILED", code };
+  }
+  if (claims.aud !== projectId) return { status: "AUDIENCE_MISMATCH" };
+  if (claims.uid !== uid) return { status: "IDENTITY_MISMATCH" };
+  if (claims.synthetic !== true) return { status: "SYNTHETIC_CLAIM_MISMATCH" };
+  return { status: "PASS" };
+}
+
+verify().then(result => {
+  process.stdout.write(JSON.stringify(result));
+  if (result.status !== "PASS") process.exitCode = 1;
+});
+        """], capture_output=True, timeout=30, text=True)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("Acceptance token SDK verification timed out") from None
+    except OSError:
+        raise RuntimeError("Acceptance token SDK verifier could not start") from None
+
+    try:
+        result = json.loads(verified.stdout)
+    except ValueError:
+        raise RuntimeError("Acceptance token SDK verifier returned no diagnostic") from None
+    require(isinstance(result, dict), "Acceptance token SDK diagnostic was malformed")
+    status = result.get("status")
+    if status == "PASS" and verified.returncode == 0:
+        return
+    require(status in {"TOKEN_EXPIRED", "AUDIENCE_MISMATCH", "AUDIENCE_MISMATCH_UNVERIFIED",
+                       "IDENTITY_MISMATCH", "SYNTHETIC_CLAIM_MISMATCH", "SDK_VERIFICATION_FAILED"},
+            "Acceptance token SDK verifier returned an unexpected result")
+    code = result.get("code")
+    if not isinstance(code, str) or not re.fullmatch(r"(?:auth|app)/[a-z0-9-]{1,56}", code):
+        code = "UNAVAILABLE"
+    raise RuntimeError(f"Acceptance token verification failed: {status} ({code})")
+
+
 def main():
     guard()
+    if sys.argv[1:] == ["--verify-acceptance"]:
+        require(os.environ["PHASE"] == "diagnose", "Acceptance diagnostic requires diagnose phase")
+        verify_acceptance_token(os.environ.get("PRODUCTION_ACCEPTANCE_ID_TOKEN", ""))
+        print("PASS: cryptographically verified production acceptance identity")
+        return
+    require(os.environ["PHASE"] in ("create", "continue"), "Unknown deployment phase")
     if sys.argv[1:] == ["--package"]:
         package()
         return
@@ -269,17 +344,7 @@ def main():
     with ZipFile(Path(os.environ["CANDIDATE_PACKAGE"])) as archive:
         bundle_files = {path: pf.api.sha(archive.read(path)) for path in archive.namelist()}
     firebase_token = os.environ.get("PRODUCTION_ACCEPTANCE_ID_TOKEN", "")
-    require(firebase_token and len(firebase_token.split(".")) == 3,
-            "Protected production acceptance ID token is unavailable")
-    verified = subprocess.run(["node", "-e", """
-      const { initializeApp } = require('./pr614-build/functions/node_modules/firebase-admin/app');
-      const { getAuth } = require('./pr614-build/functions/node_modules/firebase-admin/auth');
-      initializeApp({projectId: 'sandmandashboard'});
-      getAuth().verifyIdToken(process.env.PRODUCTION_ACCEPTANCE_ID_TOKEN).then(claims => {
-        if (claims.synthetic !== true) process.exitCode = 1;
-      }).catch(() => { process.exitCode = 1; });
-    """], capture_output=True, timeout=30)
-    require(verified.returncode == 0, "Production acceptance token is invalid, expired, or not synthetic")
+    verify_acceptance_token(firebase_token)
     token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
     require(not RECEIPT.exists(), "Release journal already exists")
     record(status="STOP_NO_RETRY", applicationSha=pf.SHA, baselineSha256=BASELINE_HASH,
