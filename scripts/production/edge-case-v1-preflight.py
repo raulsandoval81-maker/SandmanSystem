@@ -40,7 +40,7 @@ def verify_staging(path):
                         "Authenticated staging result differs")
 
 
-def baseline(candidate, token, result):
+def baseline(candidate, token, result, *, operator_checkpoint=False):
     def get(url):
         return json.loads(api.request(url, token))
 
@@ -101,7 +101,9 @@ def baseline(candidate, token, result):
     permissions = ["cloudfunctions.functions.update", "cloudfunctions.functions.sourceCodeSet",
                    "firebasehosting.sites.update"]
     if result["functions"][CREATE]["operation"] == "create-only":
-        permissions += ["cloudfunctions.functions.create", "run.services.update", "run.services.setIamPolicy"]
+        permissions.append("cloudfunctions.functions.create")
+        if not operator_checkpoint:
+            permissions += ["run.services.update", "run.services.setIamPolicy"]
     granted = json.loads(api.request(f"https://cloudresourcemanager.googleapis.com/v1/projects/{api.PROJECT}:testIamPermissions",
                                      token, {"permissions": permissions}))["permissions"]
     result["missingPermissions"] = sorted(set(permissions) - set(granted))

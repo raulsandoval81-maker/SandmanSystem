@@ -1,0 +1,296 @@
+"""Deploy the pinned Edge Case candidate behind a service-specific operator checkpoint."""
+import copy
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, build_opener
+from zipfile import ZipFile
+
+pf = importlib.import_module("edge-case-v1-preflight")
+sys.path.insert(0, str(pf.ROOT / "scripts/staging"))
+stage = importlib.import_module("edge-case-v1-staging-release")
+upload = importlib.import_module("command-center-862-release").upload_gen2_source
+helpers = stage.protected.original
+get = helpers.get
+write = helpers.write
+require = pf.api.require
+
+NAMES = tuple(pf.SCOPE["functions"])
+CREATE = pf.CREATE
+ORDER = ("stripeBillingWebhook", "approveIntakeCall", "hydrateEnrollmentIntakePrefill",
+         "supersedeEnrollmentIntakeInvites", "saveProposalEnrollmentAgreement",
+         "issueProposalEnrollmentHandoff", "acceptProposalClientReview", "issueProposalClientReview",
+         "createProposalDraft", "updateProposalDraft", "createProposalAutopaySetup",
+         "createProposalCheckout", "manualEdgeCaseProposal")
+CANDIDATE = Path("pr614-candidate")
+RECEIPT = Path("edge-production-receipt.json")
+BASELINE_HASH = "9f2101cf966dedc598c18432fb5aabe1f6d7dcd3aa4ecb61f1aa0a1e49564648"
+SERVICE = pf.PARENT + "/services/" + CREATE.lower()
+CF = "https://cloudfunctions.googleapis.com/v2/"
+COLLECTION = pf.FUNCTIONS.rstrip("/")
+ACTIVE_HOSTING = pf.HOSTING + pf.api.SITE + "/releases?pageSize=1"
+
+
+def guard():
+    expected = {"GITHUB_REPOSITORY": pf.REPO, "GITHUB_REF": "refs/heads/main",
+                "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "GITHUB_WORKFLOW_REF": pf.REPO + "/.github/workflows/edge-case-v1-production-release.yml@refs/heads/main",
+                "CONFIRM_PROJECT": pf.api.PROJECT, "CONFIRM_SHA": pf.SHA,
+                "DEPLOY_APPROVAL": "APPROVE_EDGE_CASE_V1_PRODUCTION_14_FUNCTIONS_10_ASSETS"}
+    for key, value in expected.items():
+        require(os.environ.get(key) == value, "Unexpected " + key)
+    require(set(ORDER) == set(NAMES) - {CREATE} and len(NAMES) == 14, "Unexpected release scope")
+
+
+def evidence():
+    pf.verify_staging(Path(os.environ["STAGING_EVIDENCE"]))
+    with ZipFile(os.environ["BASELINE_EVIDENCE"]) as artifact:
+        raw = artifact.read("edge-case-v1-production-preflight.json")
+    require(pf.api.sha(raw) == BASELINE_HASH, "Production preflight #2 digest differs")
+    receipt = json.loads(raw)
+    require(receipt["project"] == pf.api.PROJECT and receipt["applicationSha"] == pf.SHA
+            and receipt["stagingRun"] == 46544416870 and receipt["status"] == "STOP_NO_RETRY"
+            and receipt["missingPermissions"] == ["run.services.setIamPolicy"]
+            and set(receipt["functions"]) == set(NAMES)
+            and receipt["functions"][CREATE] == {"operation": "create-only", "rollback": "absent"}
+            and all(receipt["functions"][name]["recovery"]["archiveSha256"] for name in ORDER),
+            "Unqualified production baseline")
+    return receipt
+
+
+def package():
+    stage.offline()
+    helpers.guard = lambda _: guard()
+    helpers.SHA = pf.SHA
+    helpers.FUNCTIONS = dict.fromkeys(NAMES, 2)
+    helpers.ENTRY_POINTS = {name: f"lib/{path}.js" for name, path in pf.SCOPE["functions"].items()}
+    helpers.package()
+
+
+def snapshot(name, token):
+    url = pf.FUNCTIONS + name
+    row = get(name, url, token)
+    service = pf.PARENT + "/services/" + name.lower()
+    require(row["name"] == pf.PARENT + "/functions/" + name and row["state"] == "ACTIVE"
+            and row["serviceConfig"]["service"] == service, "Unexpected Function or Run identity: " + name)
+    return {"function": row, "iam": get(name + " IAM", url + ":getIamPolicy", token),
+            "run": get(name + " Run", pf.RUN + service, token),
+            "runIam": get(name + " Run IAM", pf.RUN + service + ":getIamPolicy", token)}
+
+
+def same_baseline(receipt, token):
+    for name in ORDER:
+        row = receipt["functions"][name]
+        require(pf.api.sanitize(snapshot(name, token)) == row["configuration"], name + ": production baseline drift")
+        archive = row["recovery"]
+        ref = archive["reference"]
+        url = (f"https://storage.googleapis.com/storage/v1/b/{ref['bucket']}/o/"
+               + quote(ref["object"], safe="") + "?" + urlencode({"alt": "media", "generation": ref["generation"]}))
+        require(pf.api.sha(pf.api.request(url, token)) == archive["archiveSha256"],
+                name + ": pinned production rollback archive changed")
+        version = row["rollbackRevision"]
+        require(get("Read rollback revision", pf.RUN + version, token)["name"] == version,
+                name + ": rollback revision unavailable")
+    hosting = receipt["hosting"]
+    active, = get("Active Hosting", ACTIVE_HOSTING, token)["releases"]
+    require(active["name"] == hosting["release"] and active["version"]["name"] == hosting["rollbackVersion"],
+            "Active Hosting baseline drift")
+    helpers.verify_hosting_version(hosting["rollbackVersion"], hosting["config"], hosting["manifest"], token)
+
+
+def apply(name, token, bundle, body, method, suffix):
+    generated = write("Generate source upload", COLLECTION + ":generateUploadUrl", "POST",
+                      {"environment": "GEN_2"}, token)
+    storage = upload(generated, bundle)
+    body["buildConfig"]["source"] = {"storageSource": storage}
+    resource = pf.PARENT + "/functions/" + name
+    op = write(name, suffix, method, body, token)["name"]
+    require(re.fullmatch(re.escape(pf.PARENT) + r"/operations/[\w-]+", op), "Unexpected operation")
+    for _ in range(120):
+        row = get(name + " operation", CF + op, token)
+        if row.get("done"):
+            require("error" not in row and row.get("response", {}).get("name") == resource,
+                    name + ": deployment operation failed")
+            return
+        time.sleep(5)
+    raise RuntimeError(name + ": deployment operation timed out")
+
+
+def verify_source(name, state, bundle, token):
+    recovery = pf.api.source(name, 2, state["function"], token)
+    with ZipFile(Path(os.environ["CANDIDATE_PACKAGE"])) as candidate:
+        expected = {path: pf.api.sha(candidate.read(path)) for path in candidate.namelist()}
+    require(recovery["files"] == expected and pf.api.sha(bundle) == pf.api.sha(Path(
+            os.environ["CANDIDATE_PACKAGE"]).read_bytes()), name + ": deployed source differs")
+
+
+def callable_acceptance(token):
+    url = "https://us-central1-sandmandashboard.cloudfunctions.net/" + CREATE
+    for auth, expected in ((None, (401, "UNAUTHENTICATED")), (token, (400, "INVALID_ARGUMENT"))):
+        headers = {"Content-Type": "application/json"}
+        if auth:
+            headers["Authorization"] = "Bearer " + auth
+        request = Request(url, b'{"data":{"confirmed":false}}', headers)
+        try:
+            with build_opener(pf.api.NoRedirect()).open(request, timeout=30):
+                raise RuntimeError("Non-mutating acceptance unexpectedly succeeded")
+        except HTTPError as error:
+            body = json.load(error)
+            require((error.code, body.get("error", {}).get("status")) == expected,
+                    "Callable signed-out or authenticated acceptance failed")
+
+
+def record(**values):
+    current = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
+    current.update(values)
+    RECEIPT.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+
+
+def create(receipt, bundle, token):
+    fresh = {"functions": {}}
+    pf.baseline(CANDIDATE, token, fresh, operator_checkpoint=True)
+    require(fresh["functions"] == receipt["functions"] and fresh["hosting"] == receipt["hosting"],
+            "Fresh production rollback or scope differs from preflight #2")
+    sample = snapshot("manualEdgeCaseProposal", token)["function"]
+    require(pf.api.sanitize(sample) == receipt["functions"]["manualEdgeCaseProposal"]["configuration"]["function"],
+            "Production runtime template drift")
+    config = sample["serviceConfig"]
+    build = sample["buildConfig"]
+    require(build["runtime"] == "nodejs22" and build.get("serviceAccount")
+            and config.get("serviceAccountEmail"), "Existing production identities are incomplete")
+    body = {"name": pf.PARENT + "/functions/" + CREATE, "environment": "GEN_2",
+            "buildConfig": {"runtime": build["runtime"], "entryPoint": CREATE,
+                            "serviceAccount": build["serviceAccount"]},
+            "serviceConfig": {key: config[key] for key in
+                              ("serviceAccountEmail", "availableMemory", "availableCpu", "timeoutSeconds",
+                               "maxInstanceCount", "maxInstanceRequestConcurrency", "ingressSettings") if key in config},
+            "labels": {"sandman-edge-case": "v1", "sandman-source-sha": pf.SHA}}
+    record(stage="setup-create-only")
+    apply(CREATE, token, bundle, body, "POST", COLLECTION + "?" + urlencode({"functionId": CREATE}))
+    created = snapshot(CREATE, token)
+    verify_source(CREATE, created, bundle, token)
+    require(created["run"].get("invokerIamDisabled") is not True
+            and all("allUsers" not in x["members"] and "allAuthenticatedUsers" not in x["members"]
+                    for x in created["runIam"].get("bindings", [])), "New callable transport is already public")
+    require(created["function"]["serviceConfig"]["serviceAccountEmail"] == config["serviceAccountEmail"],
+            "New callable runtime identity differs")
+    record(status="WAITING_FOR_OPERATOR", stage="service-specific-transport", service=SERVICE,
+           checkpointFunction=pf.api.sanitize(created["function"]), checkpointRun=pf.api.sanitize(created["run"]),
+           checkpointFunctionIam=created["iam"], checkpointRunIam=created["runIam"])
+
+
+def runtime(snapshot):
+    mapped = {"function": snapshot["function"], "transport": {
+        "functions": snapshot["iam"], "run": snapshot["run"], "runIam": snapshot["runIam"],
+    }}
+    return helpers.preserved_runtime_config(copy.deepcopy(mapped))
+
+
+def transport_invariant(service):
+    mutable = {"invokerIamDisabled", "etag", "generation", "observedGeneration", "updateTime",
+               "lastModifier", "conditions", "terminalCondition", "reconciling"}
+    return {key: value for key, value in service.items() if key not in mutable}
+
+
+def continue_release(receipt, bundle, token, firebase_token):
+    checkpoint = json.loads(Path(os.environ["CHECKPOINT_EVIDENCE"]).read_text())
+    require(checkpoint["status"] == "WAITING_FOR_OPERATOR" and checkpoint["service"] == SERVICE
+            and checkpoint["applicationSha"] == pf.SHA and checkpoint["baselineSha256"] == BASELINE_HASH
+            and checkpoint["bundleFiles"] == json.loads(RECEIPT.read_text())["bundleFiles"],
+            "Unexpected operator checkpoint")
+    same_baseline(receipt, token)
+    created = snapshot(CREATE, token)
+    require(pf.api.sanitize(created["function"]) == checkpoint["checkpointFunction"]
+            and created["iam"] == checkpoint["checkpointFunctionIam"]
+            and created["runIam"] == checkpoint["checkpointRunIam"]
+            and transport_invariant(pf.api.sanitize(created["run"])) == transport_invariant(checkpoint["checkpointRun"])
+            and created["run"].get("invokerIamDisabled") is True, "Exact operator transport change unverified")
+    verify_source(CREATE, created, bundle, token)
+    callable_acceptance(firebase_token)
+    record(stage="authenticated-transport-passed", revisions={CREATE: created["run"]["latestReadyRevision"]})
+    for name in ORDER:
+        old = snapshot(name, token)
+        require(pf.api.sanitize(old) == receipt["functions"][name]["configuration"], name + ": drift before update")
+        record(stage="update-source", target=name)
+        resource = pf.PARENT + "/functions/" + name
+        apply(name, token, bundle, {"name": resource, "buildConfig": {}}, "PATCH",
+              pf.FUNCTIONS + name + "?updateMask=buildConfig.source.storageSource")
+        new = snapshot(name, token)
+        require(runtime(old) == runtime(new) and new["run"]["latestReadyRevision"] != old["run"]["latestReadyRevision"],
+                name + ": runtime, IAM or serving revision differs")
+        verify_source(name, new, bundle, token)
+        revisions = json.loads(RECEIPT.read_text())["revisions"]
+        record(revisions={**revisions, name: new["run"]["latestReadyRevision"]})
+
+    callable_acceptance(firebase_token)
+    hosting = receipt["hosting"]
+    active, = get("Active Hosting before publication", ACTIVE_HOSTING, token)["releases"]
+    require(active["name"] == hosting["release"] and active["version"]["name"] == hosting["rollbackVersion"],
+            "Active Hosting drift before publication")
+    helpers.SITE = pf.api.SITE
+    helpers.ASSETS = tuple(path.removeprefix("public") for path in pf.SCOPE["hostingAssets"])
+    record(stage="prepare-hosting")
+    version, expected = helpers.prepare_hosting(hosting, token)
+    require(expected == hosting["proposedManifest"], "Prepared Hosting overlay differs")
+    helpers.verify_hosting_version(version, hosting["config"], expected, token)
+    active_again, = get("Recheck Hosting immediately before publication", ACTIVE_HOSTING, token)["releases"]
+    require(active_again == active, "Hosting drift before publication")
+    record(stage="publish-hosting", hostingVersion=version, rollbackVersion=hosting["rollbackVersion"])
+    published = write("Publish exact production Hosting version", pf.HOSTING + pf.api.SITE +
+                      "/releases?" + urlencode({"versionName": version}), "POST", {}, token)["name"]
+    serving, = get("Verify live Hosting", ACTIVE_HOSTING, token)["releases"]
+    require(serving["name"] == published and serving["version"]["name"] == version, "Hosting release not serving")
+    for path, digest in pf.SCOPE["hostingAssets"].items():
+        url = "https://sandman-main.web.app" + path.removeprefix("public") + "?" + urlencode({"release": published})
+        with build_opener(pf.api.NoRedirect()).open(url, timeout=30) as response:
+            require(pf.api.sha(response.read()) == digest, "Live Hosting asset differs: " + path)
+    for name, revision in json.loads(RECEIPT.read_text())["revisions"].items():
+        require(snapshot(name, token)["run"]["latestReadyRevision"] == revision, "Serving Function drift: " + name)
+    callable_acceptance(firebase_token)
+    record(status="PASS_PRODUCTION_VERIFIED", stage="verified", hostingRelease=published, hostingAssetCount=10)
+
+
+def main():
+    guard()
+    if sys.argv[1:] == ["--package"]:
+        package()
+        return
+    require(sys.argv[1:] == [], "Unexpected release arguments")
+    stage.offline()
+    old = evidence()
+    bundle = Path(os.environ["CANDIDATE_PACKAGE"]).read_bytes()
+    with ZipFile(Path(os.environ["CANDIDATE_PACKAGE"])) as archive:
+        bundle_files = {path: pf.api.sha(archive.read(path)) for path in archive.namelist()}
+    firebase_token = os.environ.get("PRODUCTION_ACCEPTANCE_ID_TOKEN", "")
+    require(firebase_token and len(firebase_token.split(".")) == 3,
+            "Protected production acceptance ID token is unavailable")
+    verified = subprocess.run(["node", "-e", """
+      const { initializeApp } = require('./pr614-build/functions/node_modules/firebase-admin/app');
+      const { getAuth } = require('./pr614-build/functions/node_modules/firebase-admin/auth');
+      initializeApp({projectId: 'sandmandashboard'});
+      getAuth().verifyIdToken(process.env.PRODUCTION_ACCEPTANCE_ID_TOKEN).then(claims => {
+        if (claims.synthetic !== true) process.exitCode = 1;
+      }).catch(() => { process.exitCode = 1; });
+    """], capture_output=True, timeout=30)
+    require(verified.returncode == 0, "Production acceptance token is invalid, expired, or not synthetic")
+    token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
+    require(not RECEIPT.exists(), "Release journal already exists")
+    record(status="STOP_NO_RETRY", applicationSha=pf.SHA, baselineSha256=BASELINE_HASH,
+           stage="preflight", bundleFiles=bundle_files)
+    if os.environ["PHASE"] == "create":
+        create(old, bundle, token)
+    elif os.environ["PHASE"] == "continue":
+        continue_release(old, bundle, token, firebase_token)
+    else:
+        raise RuntimeError("Unknown deployment phase")
+
+
+if __name__ == "__main__":
+    main()
