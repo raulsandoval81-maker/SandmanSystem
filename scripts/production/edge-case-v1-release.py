@@ -270,8 +270,8 @@ async function verify() {
   const uid = "edge-case-v1-acceptance";
   let claims;
   try {
-    const { initializeApp } = require("./pr614-build/functions/node_modules/firebase-admin/app");
-    const { getAuth } = require("./pr614-build/functions/node_modules/firebase-admin/auth");
+    const { initializeApp } = require("firebase-admin/app");
+    const { getAuth } = require("firebase-admin/auth");
     claims = await getAuth(initializeApp({ projectId })).verifyIdToken(token);
   } catch (error) {
     const code = typeof error?.code === "string" &&
@@ -303,7 +303,7 @@ verify().then(result => {
   process.stdout.write(JSON.stringify(result));
   if (result.status !== "PASS") process.exitCode = 1;
 });
-        """], capture_output=True, timeout=30, text=True)
+        """], cwd=Path("pr614-build/functions"), capture_output=True, timeout=30, text=True)
     except subprocess.TimeoutExpired:
         raise RuntimeError("Acceptance token SDK verification timed out") from None
     except OSError:
