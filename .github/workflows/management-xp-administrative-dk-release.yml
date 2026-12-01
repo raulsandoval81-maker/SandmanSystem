@@ -1,0 +1,180 @@
+name: Administrative DK protected release
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/management-xp-administrative-dk-release.yml'
+      - 'scripts/production/management_xp_administrative_dk_release.py'
+      - 'functions/scripts/administrative-dk-acceptance.mjs'
+      - 'functions/src/management/managementXpTools.ts'
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        required: true
+        options: [staging, production-preflight, production-release]
+      confirm_project:
+        description: Exact Firebase target project
+        type: string
+        required: true
+      confirm_sha:
+        description: Exact main commit tested through all phases
+        type: string
+        required: true
+      release_approval:
+        description: 'APPROVE_ADMINISTRATIVE_DK_STAGING, APPROVE_ADMINISTRATIVE_DK_PRODUCTION_PREFLIGHT or APPROVE_ADMINISTRATIVE_DK_PRODUCTION_RELEASE'
+        type: string
+        required: true
+      staging_run:
+        description: Successful protected staging run ID required for production
+        type: string
+      preflight_run:
+        description: Successful production preflight run ID required for production release
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sandman-management-xp-production-preflight
+  cancel-in-progress: false
+
+jobs:
+  focused-ci:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - name: Build and verify Administrative DK
+        run: |
+          set -euo pipefail
+          npm ci --prefix functions
+          npm run build --prefix functions
+          node --check functions/scripts/administrative-dk-acceptance.mjs
+          node --check public/management/xp-adjustments/xp-adjustments.js
+          node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+          python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
+          python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    environment: ${{ inputs.phase == 'staging' && 'staging' || 'production' }}
+    timeout-minutes: 40
+    env:
+      PHASE: ${{ inputs.phase }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_SHA: ${{ inputs.confirm_sha }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate the exact release candidate before cloud authentication
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_SHA" = "$GITHUB_SHA"
+          case "$PHASE" in
+            staging) test "$CONFIRM_PROJECT" = sandman-combat-staging ;;
+            production-preflight|production-release) test "$CONFIRM_PROJECT" = sandmandashboard ;;
+            *) exit 64 ;;
+          esac
+          test "$RELEASE_APPROVAL" = "APPROVE_ADMINISTRATIVE_DK_$(tr 'a-z-' 'A-Z_' <<<"$PHASE")"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - name: Build and run focused DK tests
+        run: |
+          set -euo pipefail
+          npm ci --prefix functions
+          npm run build --prefix functions
+          node --check public/management/xp-adjustments/xp-adjustments.js
+          node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+      - name: Retrieve successful protected run evidence
+        if: inputs.phase != 'staging'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_RUN: ${{ inputs.staging_run }}
+          PREFLIGHT_RUN: ${{ inputs.preflight_run }}
+        run: |
+          set -euo pipefail
+          read_evidence() {
+            local kind="$1" id="$2" phase="$3" artifact
+            [[ "$id" =~ ^[1-9][0-9]*$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg sha "$CONFIRM_SHA" '
+              .path == ".github/workflows/management-xp-administrative-dk-release.yml" and
+              .head_branch == "main" and .event == "workflow_dispatch" and
+              .head_sha == $sha and .conclusion == "success" and .run_attempt == 1' >/dev/null
+            artifact="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" | jq -er \
+              --arg name "administrative-dk-$phase-$id" \
+              '[.artifacts[] | select(.name == $name and .expired == false)] | if length == 1 then .[0].id else error("Missing unique protected receipt") end')"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$kind.zip"
+            echo "${kind}_ARTIFACT=$RUNNER_TEMP/$kind.zip" >> "$GITHUB_ENV"
+          }
+          read_evidence STAGING "$STAGING_RUN" staging
+          if [ "$PHASE" = production-release ]; then
+            read_evidence PREFLIGHT "$PREFLIGHT_RUN" production-preflight
+          fi
+      - id: stage-auth
+        if: inputs.phase == 'staging'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-github-actions
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+      - if: inputs.phase != 'staging'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify isolated staging credential boundary
+        if: inputs.phase == 'staging'
+        env:
+          SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+          SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+          SANDMAN_STAGING_ACK: sandman-combat-staging
+          GOOGLE_CLOUD_PROJECT: sandman-combat-staging
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Preflight or deploy only the Administrative DK scope
+        run: python3 scripts/production/management_xp_administrative_dk_release.py
+      - name: Authenticated staging acceptance with synthetic fixtures
+        if: inputs.phase == 'staging'
+        env:
+          SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+          SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+          SANDMAN_STAGING_ACK: sandman-combat-staging
+          SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage-auth.outputs.access_token }}
+          SANDMAN_STAGING_TEST_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          SANDMAN_STAGING_WEB_CONFIG: '{"projectId":"sandman-combat-staging","appId":"1:991554514268:web:d347519f89c22b972a2599","storageBucket":"sandman-combat-staging.firebasestorage.app","apiKey":"AIzaSyAdUNx3-YYon4GEqGAOaLYK2N-3bfEefZI","authDomain":"sandman-combat-staging.firebaseapp.com","messagingSenderId":"991554514268"}'
+        run: |
+          set -euo pipefail
+          node functions/scripts/administrative-dk-acceptance.mjs > dk-acceptance.json
+          jq -e '.ok and .projectId == "sandman-combat-staging"' dk-acceptance.json >/dev/null
+      - name: Retain scoped preflight, rollback and release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: administrative-dk-${{ inputs.phase }}-${{ github.run_id }}
+          path: |
+            dk-release.json
+            dk-acceptance.json
+          if-no-files-found: ignore
