@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener
 from zipfile import ZipFile
@@ -199,7 +199,7 @@ def transport_invariant(service):
     return {key: value for key, value in service.items() if key not in mutable}
 
 
-def continue_release(receipt, bundle, token, firebase_token):
+def continue_release(receipt, bundle, token):
     checkpoint = json.loads(Path(os.environ["CHECKPOINT_EVIDENCE"]).read_text())
     require(checkpoint["status"] == "WAITING_FOR_OPERATOR" and checkpoint["service"] == SERVICE
             and checkpoint["applicationSha"] == pf.SHA and checkpoint["baselineSha256"] == BASELINE_HASH
@@ -213,7 +213,7 @@ def continue_release(receipt, bundle, token, firebase_token):
             and transport_invariant(pf.api.sanitize(created["run"])) == transport_invariant(checkpoint["checkpointRun"])
             and created["run"].get("invokerIamDisabled") is True, "Exact operator transport change unverified")
     verify_source(CREATE, created, bundle, token)
-    callable_acceptance(firebase_token)
+    callable_acceptance(fresh_acceptance_token())
     record(stage="authenticated-transport-passed", revisions={CREATE: created["run"]["latestReadyRevision"]})
     for name in ORDER:
         old = snapshot(name, token)
@@ -229,7 +229,7 @@ def continue_release(receipt, bundle, token, firebase_token):
         revisions = json.loads(RECEIPT.read_text())["revisions"]
         record(revisions={**revisions, name: new["run"]["latestReadyRevision"]})
 
-    callable_acceptance(firebase_token)
+    callable_acceptance(fresh_acceptance_token())
     hosting = receipt["hosting"]
     active, = get("Active Hosting before publication", ACTIVE_HOSTING, token)["releases"]
     require(active["name"] == hosting["release"] and active["version"]["name"] == hosting["rollbackVersion"],
@@ -253,7 +253,7 @@ def continue_release(receipt, bundle, token, firebase_token):
             require(pf.api.sha(response.read()) == digest, "Live Hosting asset differs: " + path)
     for name, revision in json.loads(RECEIPT.read_text())["revisions"].items():
         require(snapshot(name, token)["run"]["latestReadyRevision"] == revision, "Serving Function drift: " + name)
-    callable_acceptance(firebase_token)
+    callable_acceptance(fresh_acceptance_token())
     record(status="PASS_PRODUCTION_VERIFIED", stage="verified", hostingRelease=published, hostingAssetCount=10)
 
 
@@ -265,7 +265,7 @@ def verify_acceptance_token(firebase_token):
     try:
         verified = subprocess.run(["node", "-e", r"""
 async function verify() {
-  const token = process.env.PRODUCTION_ACCEPTANCE_ID_TOKEN || "";
+  const token = require("node:fs").readFileSync(0, "utf8");
   const projectId = "sandmandashboard";
   const uid = "edge-case-v1-acceptance";
   let claims;
@@ -294,7 +294,9 @@ async function verify() {
     return { status: "SDK_VERIFICATION_FAILED", code };
   }
   if (claims.aud !== projectId) return { status: "AUDIENCE_MISMATCH" };
-  if (claims.uid !== uid) return { status: "IDENTITY_MISMATCH" };
+  if (claims.uid !== uid || claims.email !== "edge-case-v1-acceptance@example.invalid") {
+    return { status: "IDENTITY_MISMATCH" };
+  }
   if (claims.synthetic !== true) return { status: "SYNTHETIC_CLAIM_MISMATCH" };
   return { status: "PASS" };
 }
@@ -303,7 +305,7 @@ verify().then(result => {
   process.stdout.write(JSON.stringify(result));
   if (result.status !== "PASS") process.exitCode = 1;
 });
-        """], cwd=Path("pr614-build/functions"), capture_output=True, timeout=30, text=True)
+        """], cwd=Path("pr614-build/functions"), input=firebase_token, capture_output=True, timeout=30, text=True)
     except subprocess.TimeoutExpired:
         raise RuntimeError("Acceptance token SDK verification timed out") from None
     except OSError:
@@ -326,11 +328,47 @@ verify().then(result => {
     raise RuntimeError(f"Acceptance token verification failed: {status} ({code})")
 
 
+def fresh_acceptance_token():
+    require("FIREBASE_AUTH_EMULATOR_HOST" not in os.environ,
+            "Firebase Auth emulator is forbidden in production acceptance")
+    password = os.environ.get("EDGE_CASE_V1_ACCEPTANCE_PASSWORD", "")
+    api_key = os.environ.get("EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY", "")
+    require(password and api_key, "Protected acceptance sign-in credentials are missing")
+    uid = "edge-case-v1-acceptance"
+    email = uid + "@example.invalid"
+    request = Request(
+        "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?" + urlencode({"key": api_key}),
+        data=json.dumps({"email": email, "password": password, "returnSecureToken": True}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with build_opener(pf.api.NoRedirect()).open(request, timeout=30) as response:
+            session = json.load(response)
+    except HTTPError as error:
+        code = "UNAVAILABLE"
+        try:
+            message = json.load(error).get("error", {}).get("message", "")
+            if isinstance(message, str) and re.fullmatch(r"[A-Z_0-9]{1,64}", message):
+                code = message
+        except (ValueError, AttributeError, OSError):
+            pass
+        raise RuntimeError(f"Acceptance sign-in rejected: HTTP {error.code} ({code})") from None
+    except (URLError, TimeoutError, ValueError):
+        raise RuntimeError("Acceptance sign-in transport failed or returned invalid JSON") from None
+
+    require(isinstance(session, dict) and session.get("localId") == uid and session.get("email") == email,
+            "Acceptance sign-in returned an unexpected identity")
+    token = session.get("idToken")
+    require(isinstance(token, str), "Acceptance sign-in returned no ID token")
+    verify_acceptance_token(token)
+    return token
+
+
 def main():
     guard()
     if sys.argv[1:] == ["--verify-acceptance"]:
         require(os.environ["PHASE"] == "diagnose", "Acceptance diagnostic requires diagnose phase")
-        verify_acceptance_token(os.environ.get("PRODUCTION_ACCEPTANCE_ID_TOKEN", ""))
+        fresh_acceptance_token()
         print("PASS: cryptographically verified production acceptance identity")
         return
     require(os.environ["PHASE"] in ("create", "continue"), "Unknown deployment phase")
@@ -343,8 +381,8 @@ def main():
     bundle = Path(os.environ["CANDIDATE_PACKAGE"]).read_bytes()
     with ZipFile(Path(os.environ["CANDIDATE_PACKAGE"])) as archive:
         bundle_files = {path: pf.api.sha(archive.read(path)) for path in archive.namelist()}
-    firebase_token = os.environ.get("PRODUCTION_ACCEPTANCE_ID_TOKEN", "")
-    verify_acceptance_token(firebase_token)
+    # Check credentials before any production writes. Each later probe signs in anew.
+    fresh_acceptance_token()
     token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
     require(not RECEIPT.exists(), "Release journal already exists")
     record(status="STOP_NO_RETRY", applicationSha=pf.SHA, baselineSha256=BASELINE_HASH,
@@ -352,7 +390,7 @@ def main():
     if os.environ["PHASE"] == "create":
         create(old, bundle, token)
     elif os.environ["PHASE"] == "continue":
-        continue_release(old, bundle, token, firebase_token)
+        continue_release(old, bundle, token)
     else:
         raise RuntimeError("Unknown deployment phase")
 
