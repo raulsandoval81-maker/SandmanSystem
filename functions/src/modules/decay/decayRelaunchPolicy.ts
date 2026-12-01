@@ -18,8 +18,17 @@ export function resolveDecayActivityAnchor(athlete: any): Date | null {
   const baseline = toDate(athlete?.decay?.decayBaselineAt);
   if (!baseline) return null;
 
-  const activity = toDate(
-    athlete?.lastAttendanceAt || athlete?.lastCombatActivityAt
+  const candidates = [
+    toDate(athlete?.lastAttendanceAt),
+    toDate(athlete?.lastCombatActivityAt),
+    // This is an administrative evidence boundary, not an attendance date.
+    // It allows verified aggregate paper records to establish that inactivity
+    // did not begin before the covered-through date without inventing a session.
+    toDate(athlete?.decay?.administrativeResolution?.verifiedActiveThrough),
+  ].filter((candidate): candidate is Date => Boolean(candidate));
+  const activity = candidates.reduce<Date | null>(
+    (latest, candidate) => !latest || candidate > latest ? candidate : latest,
+    null
   );
   return activity && activity > baseline ? activity : baseline;
 }

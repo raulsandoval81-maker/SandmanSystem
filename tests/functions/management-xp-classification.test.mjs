@@ -9,14 +9,24 @@ const compiled = readFileSync(moduleUrl, "utf8");
 const require = createRequire(moduleUrl);
 const { classifyAthlete } = require("../services/authoritativeXpService");
 
-function fixture({ xp = 100, stripeCount = 0, staffRole = "admin", authenticated = true } = {}) {
+function fixture({ xp = 100, stripeCount = 0, staffRole = "admin", authenticated = true, promotionLocked = false } = {}) {
   const athleteId = "F8_0023";
   const athlete = {
     uid: athleteId,
     primaryDiscipline: "wrestling",
     locationId: "fictional-location",
     xp,
+    xpCap: 800,
+    stripeCount,
+    promotionLocked,
     lifetimeXp: 100,
+    decay: {
+      state: "WARNING",
+      points: 0,
+      hits: 0,
+      nextHitAt: null,
+      decayBaselineAt: new Date("2026-09-23T07:00:00.000Z"),
+    },
     legacy: true,
     legacyCreditTotal: 100,
     legacyCreditIssued: 100,
@@ -35,7 +45,15 @@ function fixture({ xp = 100, stripeCount = 0, staffRole = "admin", authenticated
       mma: { xp: 15, framework: "foundry4", ladderKey: "Q2M", journey: "quest2mastery" },
     },
   };
-  const records = new Map([[`athletes/${athleteId}`, athlete]]);
+  const records = new Map([
+    [`athletes/${athleteId}`, athlete],
+    ["decayHitReceipts/fictional-decay-60", {
+      athleteId,
+      beforeXp: 160,
+      afterXp: 100,
+      pointsApplied: 60,
+    }],
+  ]);
   const writes = [];
   let nextId = 0;
   const doc = (path) => ({ path, id: path.split("/").at(-1) });
@@ -82,9 +100,8 @@ function fixture({ xp = 100, stripeCount = 0, staffRole = "admin", authenticated
   };
   const exports = {};
   runInNewContext(compiled, { exports, require: (name) => stubs[name] ?? require(name) });
-  const adjust = (data = {}) => exports.createManagementXpAdjustment({
-    auth: authenticated ? { uid: "fictional-manager" } : undefined,
-    data: {
+  const adjust = (data = {}) => {
+    const requestData = {
       athleteUid: athleteId,
       discipline: "wrestling",
       amount: 110,
@@ -92,9 +109,31 @@ function fixture({ xp = 100, stripeCount = 0, staffRole = "admin", authenticated
       category: "paper_reconciliation",
       reason: "Fictional paper record",
       ...data,
+    };
+    if (requestData.category === "correction" && requestData.semantic === "RESTORE_ALREADY_COUNTED_XP") {
+      requestData.sourceDecayReceiptIds ??= ["fictional-decay-60"];
+      requestData.confirmationReference ??= "fictional-founder-confirmation";
+      requestData.confirmationAuthority ??= "FOUNDER";
+    }
+    return exports.createManagementXpAdjustment({
+      auth: authenticated ? { uid: "fictional-manager" } : undefined,
+      data: requestData,
+    });
+  };
+  const resolveInactivity = (data = {}) => exports.resolveManagementInactivityState({
+    auth: authenticated ? { uid: "fictional-manager" } : undefined,
+    data: {
+      athleteUid: athleteId,
+      resolutionId: "fictional-resolution",
+      reason: "Founder confirmed aggregate paper activity",
+      confirmationReference: "paper-report-fictional",
+      confirmationAuthority: "FOUNDER",
+      evidenceType: "AGGREGATE_PAPER_TALLY",
+      verifiedActiveThrough: "2026-11-19T23:59:59.000Z",
+      ...data,
     },
   });
-  return { athlete, adjust, writes };
+  return { athlete, adjust, resolveInactivity, writes };
 }
 
 test("canonical framework, ladder, and journey markers resolve explicitly", () => {
@@ -241,9 +280,9 @@ test("explicit correction classification distinguishes restoration from new earn
     assert.equal(athlete.disciplines.wrestling.stripeCount, 2);
     assert.equal(athlete.disciplines.boxing.xp, 35);
     assert.equal(result.earnedStripe, false);
-    assert.equal(writes.length, 4);
+    assert.equal(writes.length, semantic === "RESTORE_ALREADY_COUNTED_XP" ? 5 : 4);
     assert.equal((await adjust(request)).idempotent, true);
-    assert.equal(writes.length, 4);
+    assert.equal(writes.length, semantic === "RESTORE_ALREADY_COUNTED_XP" ? 5 : 4);
   }
 });
 
@@ -260,12 +299,86 @@ test("invalid semantics, deductions, unsafe integers and cap exhaustion make no 
   assert.equal(writes.length, 0);
 });
 
-test("existing downtime recovery can restore counted XP without adding lifetime XP", async () => {
-  const { athlete, adjust } = fixture();
-  const result = await adjust({ category: "downtime_recovery", semantic: "RESTORE_ALREADY_COUNTED_XP" });
-  assert.equal(result.lifetimeXpDelta, 0);
-  assert.equal(athlete.xp, 210);
+test("active-only restoration is limited to receipt-backed correction", async () => {
+  const { adjust, writes } = fixture();
+  await assert.rejects(
+    adjust({ category: "downtime_recovery", semantic: "RESTORE_ALREADY_COUNTED_XP" }),
+    /UNSUPPORTED_MANAGEMENT_SEMANTIC/
+  );
+  assert.equal(writes.length, 0);
+});
+
+test("Max fixture restores only the receipted deduction and cannot restore it twice", async () => {
+  const { athlete, adjust } = fixture({ xp: 100, stripeCount: 1 });
+  athlete.decay.state = "DECAY_ACTIVE";
+  athlete.decay.points = 60;
+  athlete.decay.hits = 1;
+  const first = await adjust({
+    category: "correction",
+    semantic: "RESTORE_ALREADY_COUNTED_XP",
+    amount: 60,
+    adjustmentId: "max-active-only-restoration",
+  });
+  assert.equal(first.activeOnlyRestoration, true);
+  assert.equal(first.lifetimeXpDelta, 0);
+  assert.equal(athlete.xp, 160);
   assert.equal(athlete.lifetimeXp, 100);
+  assert.equal(athlete.stripeCount, 1);
+  await assert.rejects(adjust({
+    category: "correction",
+    semantic: "RESTORE_ALREADY_COUNTED_XP",
+    amount: 60,
+    adjustmentId: "duplicate-max-restoration",
+  }), /SOURCE_DECAY_ALREADY_RESTORED/);
+  assert.equal(athlete.xp, 160);
+});
+
+test("eight stale warning fixtures resolve without XP, lifetime, rank, stripe, or lock mutation", async () => {
+  for (let index = 0; index < 8; index += 1) {
+    const independentLock = index === 7;
+    const { athlete, resolveInactivity } = fixture({
+      xp: 200 + index * 25,
+      stripeCount: index % 4,
+      promotionLocked: independentLock,
+    });
+    const before = {
+      xp: athlete.xp,
+      lifetimeXp: athlete.lifetimeXp,
+      stripeCount: athlete.stripeCount,
+      promotionLocked: athlete.promotionLocked,
+      tier: athlete.disciplines.wrestling.tier,
+    };
+    const result = await resolveInactivity({
+      resolutionId: `warning-${index}`,
+      confirmationReference: `paper-report-warning-${index}`,
+    });
+    assert.equal(result.priorState, "WARNING");
+    assert.equal(athlete.decay.state, "CLEAR");
+    assert.deepEqual({
+      xp: athlete.xp,
+      lifetimeXp: athlete.lifetimeXp,
+      stripeCount: athlete.stripeCount,
+      promotionLocked: athlete.promotionLocked,
+      tier: athlete.disciplines.wrestling.tier,
+    }, before);
+  }
+});
+
+test("administrative inactivity resolution is receipted, idempotent, and retains decay history", async () => {
+  const { athlete, resolveInactivity, writes } = fixture({ promotionLocked: true });
+  athlete.decay.points = 100;
+  athlete.decay.hits = 4;
+  const first = await resolveInactivity();
+  const writeCount = writes.length;
+  const retry = await resolveInactivity({ resolutionId: "retry-with-same-evidence" });
+  assert.equal(retry.idempotent, true);
+  assert.equal(writes.length, writeCount);
+  assert.equal(athlete.decay.points, 100);
+  assert.equal(athlete.decay.hits, 4);
+  assert.equal(athlete.promotionLocked, true);
+  assert.equal(first.activeXp, athlete.xp);
+  assert.equal(first.lifetimeXp, athlete.lifetimeXp);
+  assert.equal(athlete.lastAttendanceAt, undefined);
 });
 
 test("unauthenticated, coach and cross-location requests cannot write", async () => {

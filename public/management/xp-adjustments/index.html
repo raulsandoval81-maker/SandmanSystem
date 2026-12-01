@@ -472,6 +472,26 @@
               <small>Management corrections are positive only. Deduction and decay remain under existing System/Admin authority.</small>
             </label>
 
+            <div id="decayRestorationFields" hidden>
+              <label class="field">
+                <span>Original Decay Receipt IDs</span>
+                <textarea id="sourceDecayReceiptIds" rows="3" placeholder="One decayHitReceipts ID per line"></textarea>
+                <small>Every referenced receipt must belong to this athlete and contain an actual Combat XP deduction.</small>
+              </label>
+              <label class="field">
+                <span>Confirmation Authority</span>
+                <select id="correctionConfirmationAuthority">
+                  <option value="">Select authority…</option>
+                  <option value="COACH">Coach</option>
+                  <option value="FOUNDER">Founder</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Confirmation Reference</span>
+                <input id="correctionConfirmationReference" type="text" maxlength="200" placeholder="Paper report, case, or approval reference">
+              </label>
+            </div>
+
             <label id="adjustmentAmountField" class="field">
               <span>
                 XP Amount
@@ -595,6 +615,45 @@
             </button>
           </div>
 
+        </form>
+
+        <form id="inactivityResolutionForm" class="adjustment-form">
+          <h3>Administrative Inactivity Resolution</h3>
+          <p>Clear an incorrect inactivity state from verified evidence without awarding XP or creating attendance.</p>
+          <div class="form-grid">
+            <label class="field">
+              <span>Evidence Type</span>
+              <select id="inactivityEvidenceType" required>
+                <option value="">Select evidence…</option>
+                <option value="AGGREGATE_PAPER_TALLY">Aggregate paper tally</option>
+                <option value="DATED_ACTIVITY">Dated activity record</option>
+                <option value="FOUNDER_DETERMINATION">Founder determination</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Verified Active Through</span>
+              <input id="inactivityVerifiedThrough" type="date" required>
+              <small>This is an evidence coverage boundary, not a fabricated attendance date.</small>
+            </label>
+            <label class="field">
+              <span>Confirmation Authority</span>
+              <select id="inactivityConfirmationAuthority" required>
+                <option value="">Select authority…</option>
+                <option value="COACH">Coach</option>
+                <option value="FOUNDER">Founder</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Confirmation Reference</span>
+              <input id="inactivityConfirmationReference" type="text" maxlength="200" required>
+            </label>
+          </div>
+          <label class="field">
+            <span>Administrative Reason</span>
+            <textarea id="inactivityResolutionReason" rows="4" maxlength="1000" required></textarea>
+          </label>
+          <p id="inactivityResolutionStatus" class="status-line" role="status" aria-live="polite"></p>
+          <button id="resolveInactivityButton" class="button button-secondary" type="submit">Review &amp; Resolve Inactivity</button>
         </form>
         </section>
 
