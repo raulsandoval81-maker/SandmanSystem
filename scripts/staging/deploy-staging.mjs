@@ -27,8 +27,6 @@ const deployed = spawnSync("npx", [
     "functions:closePracticeSession",
     "functions:savePracticeSessionMemory",
     "functions:saveDailyPracticeLog",
-    "functions:createManagementXpAdjustment",
-    "functions:resolveManagementInactivityState",
     "firestore:rules",
   ].join(","),
   "--non-interactive",

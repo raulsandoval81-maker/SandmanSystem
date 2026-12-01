@@ -75,7 +75,3 @@ jobs:
         env:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: node functions/scripts/seed-wrestling-staging.mjs
-      - name: Authenticated administrative DK synthetic acceptance
-        env:
-          SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: node scripts/staging/administrative-dk-acceptance.mjs
