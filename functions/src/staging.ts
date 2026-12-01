@@ -24,3 +24,11 @@ export {
 
 // Existing authenticated XP HTTP service, isolated to the staging Firebase project.
 export { xpHttp } from "./modules/xpHttp";
+
+// Administrative DK staging acceptance. These retain the production
+// authorization and accounting implementations while remaining isolated to
+// the synthetic-only staging project and explicit deploy allowlist.
+export {
+  createManagementXpAdjustment,
+  resolveManagementInactivityState,
+} from "./management/managementXpTools";
