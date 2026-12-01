@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: Create the private callable or continue after operator transport approval
+        description: Create, continue after operator approval, or diagnose acceptance without deployment
         type: choice
-        options: [create, continue]
+        options: [create, continue, diagnose]
         required: true
       confirm_project:
         description: Type sandmandashboard
@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: inputs.phase != 'diagnose' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 90
@@ -119,3 +119,34 @@ jobs:
           name: edge-production-${{ inputs.phase }}-${{ github.run_id }}
           path: edge-production-receipt.json
           if-no-files-found: ignore
+
+  diagnose:
+    if: inputs.phase == 'diagnose' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PHASE: diagnose
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_SHA: ${{ inputs.confirm_sha }}
+      DEPLOY_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ac445c87c982aba8f6ba56a5c1e02ec963e3db6f
+          path: pr614-build
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned verifier dependencies
+        run: npm ci --prefix pr614-build/functions --ignore-scripts --no-audit --no-fund
+      - name: Verify protected acceptance identity without deployment
+        env:
+          PRODUCTION_ACCEPTANCE_ID_TOKEN: ${{ secrets.EDGE_CASE_V1_PRODUCTION_ACCEPTANCE_ID_TOKEN }}
+        run: python3 scripts/production/edge-case-v1-release.py --verify-acceptance
