@@ -41,12 +41,21 @@ jobs:
       CONFIRM_PROJECT: ${{ inputs.confirm_project }}
       CONFIRM_SHA: ${{ inputs.confirm_sha }}
       DEPLOY_APPROVAL: ${{ inputs.approval }}
-      CANDIDATE_PACKAGE: ${{ runner.temp }}/edge-candidate.zip
       PR614_BUILD_ROOT: pr614-build
-      STAGING_EVIDENCE: ${{ runner.temp }}/edge-staging.zip
-      BASELINE_EVIDENCE: ${{ runner.temp }}/edge-p2.zip
-      CHECKPOINT_EVIDENCE: ${{ runner.temp }}/edge-checkpoint.json
     steps:
+      - name: Initialize release paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${RUNNER_TEMP:?Runner temp directory is unavailable}"
+          : "${GITHUB_ENV:?Workflow environment file is unavailable}"
+          {
+            printf '%s\n' \
+              "CANDIDATE_PACKAGE=$RUNNER_TEMP/edge-candidate.zip" \
+              "STAGING_EVIDENCE=$RUNNER_TEMP/edge-staging.zip" \
+              "BASELINE_EVIDENCE=$RUNNER_TEMP/edge-p2.zip" \
+              "CHECKPOINT_EVIDENCE=$RUNNER_TEMP/edge-checkpoint.json"
+          } >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
