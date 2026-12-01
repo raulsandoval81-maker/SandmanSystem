@@ -111,7 +111,8 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3
       - name: Execute protected phase
         env:
-          PRODUCTION_ACCEPTANCE_ID_TOKEN: ${{ secrets.EDGE_CASE_V1_PRODUCTION_ACCEPTANCE_ID_TOKEN }}
+          EDGE_CASE_V1_ACCEPTANCE_PASSWORD: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_PASSWORD }}
+          EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY }}
         run: python3 scripts/production/edge-case-v1-release.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -148,5 +149,6 @@ jobs:
         run: npm ci --prefix pr614-build/functions --ignore-scripts --no-audit --no-fund
       - name: Verify protected acceptance identity without deployment
         env:
-          PRODUCTION_ACCEPTANCE_ID_TOKEN: ${{ secrets.EDGE_CASE_V1_PRODUCTION_ACCEPTANCE_ID_TOKEN }}
+          EDGE_CASE_V1_ACCEPTANCE_PASSWORD: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_PASSWORD }}
+          EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY }}
         run: python3 scripts/production/edge-case-v1-release.py --verify-acceptance
