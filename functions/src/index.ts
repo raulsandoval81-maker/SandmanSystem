@@ -365,6 +365,7 @@ export {
 export {
   finalizeExperienceValidation,
   createManagementXpAdjustment,
+  resolveManagementInactivityState,
 } from "./management/managementXpTools";
 
 
