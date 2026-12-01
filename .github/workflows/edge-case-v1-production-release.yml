@@ -1,0 +1,112 @@
+name: Edge Case V1 protected production release
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: Create the private callable or continue after operator transport approval
+        type: choice
+        options: [create, continue]
+        required: true
+      confirm_project:
+        description: Type sandmandashboard
+        type: string
+        required: true
+      confirm_sha:
+        description: Full pinned application SHA
+        type: string
+        required: true
+      approval:
+        description: Type APPROVE_EDGE_CASE_V1_PRODUCTION_14_FUNCTIONS_10_ASSETS
+        type: string
+        required: true
+      checkpoint_run:
+        description: Successful create run ID (continue only)
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: sandman-production-functions
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 90
+    env:
+      PHASE: ${{ inputs.phase }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_SHA: ${{ inputs.confirm_sha }}
+      DEPLOY_APPROVAL: ${{ inputs.approval }}
+      CANDIDATE_PACKAGE: ${{ runner.temp }}/edge-candidate.zip
+      PR614_BUILD_ROOT: pr614-build
+      STAGING_EVIDENCE: ${{ runner.temp }}/edge-staging.zip
+      BASELINE_EVIDENCE: ${{ runner.temp }}/edge-p2.zip
+      CHECKPOINT_EVIDENCE: ${{ runner.temp }}/edge-checkpoint.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ac445c87c982aba8f6ba56a5c1e02ec963e3db6f
+          path: pr614-candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ac445c87c982aba8f6ba56a5c1e02ec963e3db6f
+          path: pr614-build
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify lineage and retrieve protected receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKPOINT_RUN: ${{ inputs.checkpoint_run }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15439162088/zip" > "$STAGING_EVIDENCE"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15449684329/zip" > "$BASELINE_EVIDENCE"
+          if [[ "$PHASE" == continue ]]; then
+            [[ "$CHECKPOINT_RUN" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECKPOINT_RUN" |
+              jq -e --arg sha "$GITHUB_SHA" '
+                .head_sha == $sha and .head_branch == "main" and .run_attempt == 1
+                and .event == "workflow_dispatch" and .status == "completed"
+                and .conclusion == "success" and
+                .path == ".github/workflows/edge-case-v1-production-release.yml"'
+            artifact="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECKPOINT_RUN/artifacts" |
+              jq -er --arg name "edge-production-create-$CHECKPOINT_RUN" '
+                [.artifacts[] | select(.name == $name and .expired == false)] |
+                if length == 1 then .[0].id else error("Missing unique checkpoint") end')"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/edge-checkpoint.zip"
+            unzip -p "$RUNNER_TEMP/edge-checkpoint.zip" edge-production-receipt.json > "$CHECKPOINT_EVIDENCE"
+          else
+            test "$PHASE" = create
+            test -z "$CHECKPOINT_RUN"
+          fi
+      - name: Build pinned production package
+        run: |
+          set -euo pipefail
+          npm ci --prefix pr614-build/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix pr614-build/functions
+          python3 scripts/production/edge-case-v1-release.py --package
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Execute protected phase
+        env:
+          PRODUCTION_ACCEPTANCE_ID_TOKEN: ${{ secrets.EDGE_CASE_V1_PRODUCTION_ACCEPTANCE_ID_TOKEN }}
+        run: python3 scripts/production/edge-case-v1-release.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edge-production-${{ inputs.phase }}-${{ github.run_id }}
+          path: edge-production-receipt.json
+          if-no-files-found: ignore
