@@ -1,0 +1,58 @@
+name: Edge Case V1 protected production preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard for the Edge Case V1 production preflight
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: edge-case-v1-production-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ac445c87c982aba8f6ba56a5c1e02ec963e3db6f
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve protected staging run 534
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15439162088/zip" > "$RUNNER_TEMP/edge-case-v1-534.zip"
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify production rollback sources and Hosting baseline
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          STAGING_EVIDENCE: ${{ runner.temp }}/edge-case-v1-534.zip
+        run: python3 scripts/production/edge-case-v1-preflight.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: edge-case-v1-production-preflight-${{ github.run_id }}
+          path: edge-case-v1-production-preflight.json
+          if-no-files-found: ignore
