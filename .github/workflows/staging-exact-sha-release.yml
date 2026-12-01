@@ -179,6 +179,7 @@ on:
           - pr632-staging-deploy
           - edge-case-pif-readonly-preflight
           - edge-case-v1-readonly-preflight
+          - edge-case-v1-staging-deploy
           - edge-case-pif-staging-deploy
           - pr650-readonly-preflight
           - pr650-staging-deploy
@@ -5021,13 +5022,14 @@ jobs:
           retention-days: 14
 
   pr632-staging-release:
-    if: ${{ (inputs.action == 'pr632-readonly-preflight' || inputs.action == 'pr632-staging-deploy' || inputs.action == 'edge-case-v1-readonly-preflight' || inputs.action == 'edge-case-pif-readonly-preflight' || inputs.action == 'edge-case-pif-staging-deploy' || inputs.action == 'pr652-intake-readonly-preflight' || inputs.action == 'pr652-intake-staging-deploy' || inputs.action == 'prior-payment-readonly-preflight' || inputs.action == 'prior-payment-staging-deploy' || inputs.action == 'pr647-readonly-preflight' || inputs.action == 'pr647-staging-deploy' || inputs.action == 'pr650-readonly-preflight' || inputs.action == 'pr650-staging-deploy' || inputs.action == 'pr655-readonly-preflight' || inputs.action == 'pr655-staging-deploy' || inputs.action == 'pr678-readonly-preflight' || inputs.action == 'pr678-staging-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
+    if: ${{ (inputs.action == 'pr632-readonly-preflight' || inputs.action == 'pr632-staging-deploy' || startsWith(inputs.action, 'edge-case-v1-') || inputs.action == 'edge-case-pif-readonly-preflight' || inputs.action == 'edge-case-pif-staging-deploy' || inputs.action == 'pr652-intake-readonly-preflight' || inputs.action == 'pr652-intake-staging-deploy' || inputs.action == 'prior-payment-readonly-preflight' || inputs.action == 'prior-payment-staging-deploy' || inputs.action == 'pr647-readonly-preflight' || inputs.action == 'pr647-staging-deploy' || inputs.action == 'pr650-readonly-preflight' || inputs.action == 'pr650-staging-deploy' || inputs.action == 'pr655-readonly-preflight' || inputs.action == 'pr655-staging-deploy' || inputs.action == 'pr678-readonly-preflight' || inputs.action == 'pr678-staging-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
     environment: staging
     concurrency: sandman-staging-hosting
     timeout-minutes: 90
     permissions:
       contents: read
+      actions: read
       id-token: write
     env:
       REQUESTED_ACTION: ${{ inputs.action }}
@@ -5035,10 +5037,11 @@ jobs:
       CONFIRM_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
       DEPLOY_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
       EXPECTED_BASELINE_SHA256: ${{ inputs.protected_2c_expected_hosting_version }}
-      RELEASE_KEY: ${{ inputs.action == 'edge-case-v1-readonly-preflight' && 'edge-case-v1' || startsWith(inputs.action, 'pr678-') && 'pr678' || startsWith(inputs.action, 'pr652-intake-') && 'pr652-intake' || startsWith(inputs.action, 'pr655-') && 'pr655' || startsWith(inputs.action, 'pr650-') && 'pr650' || startsWith(inputs.action, 'pr647-') && 'pr647' || startsWith(inputs.action, 'prior-payment-') && 'prior-payment' || startsWith(inputs.action, 'edge-case-pif-') && 'edge-case-pif' || 'pr632' }}
-      CANDIDATE_SHA: ${{ inputs.action == 'edge-case-v1-readonly-preflight' && 'ac445c87c982aba8f6ba56a5c1e02ec963e3db6f' || startsWith(inputs.action, 'pr678-') && '77949da45bfd9c4f9f1e3aa514d523be54779e86' || startsWith(inputs.action, 'pr652-intake-') && '3d0b36ea0d1eb2382ec6d0ad76a3c7852b0a1ff8' || startsWith(inputs.action, 'pr655-') && 'e4632055495eaabc815cbfda518afceed04b6cd0' || startsWith(inputs.action, 'pr650-') && '335be5278aabe3a8e17a541b934cd3261592fc85' || startsWith(inputs.action, 'pr647-') && 'c928ce342983cbf9ab82850844dd0bb343d2ec13' || startsWith(inputs.action, 'prior-payment-') && '5b0b628f57e09b217af26a69efcd4c0579b03335' || startsWith(inputs.action, 'edge-case-pif-') && '45808357791e2523f80f68ca74e82663d0252a12' || '6da9769d6aa7c9bfc8472ad6c4311805128e92d9' }}
+      RELEASE_KEY: ${{ startsWith(inputs.action, 'edge-case-v1-') && 'edge-case-v1' || startsWith(inputs.action, 'pr678-') && 'pr678' || startsWith(inputs.action, 'pr652-intake-') && 'pr652-intake' || startsWith(inputs.action, 'pr655-') && 'pr655' || startsWith(inputs.action, 'pr650-') && 'pr650' || startsWith(inputs.action, 'pr647-') && 'pr647' || startsWith(inputs.action, 'prior-payment-') && 'prior-payment' || startsWith(inputs.action, 'edge-case-pif-') && 'edge-case-pif' || 'pr632' }}
+      CANDIDATE_SHA: ${{ startsWith(inputs.action, 'edge-case-v1-') && 'ac445c87c982aba8f6ba56a5c1e02ec963e3db6f' || startsWith(inputs.action, 'pr678-') && '77949da45bfd9c4f9f1e3aa514d523be54779e86' || startsWith(inputs.action, 'pr652-intake-') && '3d0b36ea0d1eb2382ec6d0ad76a3c7852b0a1ff8' || startsWith(inputs.action, 'pr655-') && 'e4632055495eaabc815cbfda518afceed04b6cd0' || startsWith(inputs.action, 'pr650-') && '335be5278aabe3a8e17a541b934cd3261592fc85' || startsWith(inputs.action, 'pr647-') && 'c928ce342983cbf9ab82850844dd0bb343d2ec13' || startsWith(inputs.action, 'prior-payment-') && '5b0b628f57e09b217af26a69efcd4c0579b03335' || startsWith(inputs.action, 'edge-case-pif-') && '45808357791e2523f80f68ca74e82663d0252a12' || '6da9769d6aa7c9bfc8472ad6c4311805128e92d9' }}
       CANDIDATE_PACKAGE: /tmp/management-staging-source.zip
       PR614_BUILD_ROOT: pr614-build
+      EDGE_APPROVED_EVIDENCE: edge-approved/edge-case-v1-preflight.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -5060,6 +5063,16 @@ jobs:
           elif [[ "$RELEASE_KEY" == edge-case-pif ]]; then
             python3 scripts/staging/test-edge-case-pif-staging-recovery.py
           fi
+      - uses: actions/download-artifact@v4
+        if: inputs.action == 'edge-case-v1-staging-deploy'
+        with:
+          name: edge-case-v1-staging-46539647157
+          run-id: 46539647157
+          github-token: ${{ github.token }}
+          path: edge-approved
+      - name: Verify the exact protected run 532 payload
+        if: inputs.action == 'edge-case-v1-staging-deploy'
+        run: python3 scripts/staging/edge-case-v1-staging-release.py --verify-approved-evidence "$EDGE_APPROVED_EVIDENCE"
       - uses: actions/checkout@v4
         if: endsWith(inputs.action, '-staging-deploy')
         with:
@@ -5097,6 +5110,12 @@ jobs:
             (cd pr614-build && npx --yes firebase-tools@15.11.0 emulators:exec \
               --config firebase.prepaid-emulator.json --project demo-linked-prepaid --only firestore \
               'node --test functions/tests/manualEdgeCaseProposal.integration.cjs')
+          elif [[ "$RELEASE_KEY" == edge-case-v1 ]]; then
+            (cd pr614-build && node --test \
+              tests/functions/manual-edge-case-proposal.test.mjs \
+              tests/functions/edge-case-v1-six-modules.acceptance.test.mjs \
+              tests/functions/edge-case-v1-existing-link.acceptance.test.mjs \
+              tests/browser/proposal-edge-case-embed.test.mjs)
           elif [[ "$RELEASE_KEY" == edge-case-pif ]]; then
             (cd pr614-build && node --test \
               functions/tests/paymentArrangement.test.cjs \
@@ -5115,6 +5134,17 @@ jobs:
               tests/browser/billing-prepaid-terms.test.mjs)
           fi
           python3 "scripts/staging/${RELEASE_KEY}-staging-release.py" --package
+      - name: Prepare the Edge Case authenticated browser
+        if: inputs.action == 'edge-case-v1-staging-deploy'
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+        run: |
+          set -euo pipefail
+          test "${#P0_STAGING_PASSWORD}" -ge 12
+          node -e 'const f=JSON.parse(process.env.P0_STAGING_FIXTURES).roles.management;if(!/^staging-/.test(f.uid)||!/@example\.(com|org|net|invalid)$/.test(f.email))process.exit(1)'
+          npm install --prefix "$RUNNER_TEMP/edge-playwright" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/edge-playwright/node_modules/.bin/playwright" install --with-deps chromium
       - uses: google-github-actions/auth@v3
         with:
           project_id: sandman-combat-staging
@@ -5133,9 +5163,25 @@ jobs:
           export_environment_variables: false
       - uses: google-github-actions/setup-gcloud@v3
       - name: Capture baseline or apply approved source and Hosting release
+        if: inputs.action != 'edge-case-v1-staging-deploy'
         env:
           HOSTING_CREDENTIALS_FILE: ${{ steps.pr614-platform-auth.outputs.credentials_file_path }}
         run: python3 "scripts/staging/${RELEASE_KEY}-staging-release.py"
+      - name: Deploy Edge Case V1 Functions and publish only the approved Hosting overlay
+        if: inputs.action == 'edge-case-v1-staging-deploy'
+        env:
+          HOSTING_CREDENTIALS_FILE: ${{ steps.pr614-platform-auth.outputs.credentials_file_path }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/edge-playwright/node_modules/playwright/index.mjs
+        run: python3 "scripts/staging/${RELEASE_KEY}-staging-release.py"
+      - name: Verify the published Edge Case route using synthetic Management auth
+        if: inputs.action == 'edge-case-v1-staging-deploy'
+        env:
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/edge-playwright/node_modules/playwright/index.mjs
+        run: node scripts/staging/edge-case-v1-acceptance.mjs live
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -5143,6 +5189,7 @@ jobs:
           path: |
             ${{ env.RELEASE_KEY }}-preflight.json
             ${{ env.RELEASE_KEY }}-deploy-result.json
+            edge-case-v1-*-acceptance.json
           if-no-files-found: warn
           retention-days: 14
 
