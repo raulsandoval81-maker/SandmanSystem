@@ -1098,6 +1098,9 @@ export const createManagementXpAdjustment =
       ).toLowerCase();
 
     const requestedSemantic = clean(req.data?.semantic);
+    const sourceDecayReceiptIds = normalizeList(req.data?.sourceDecayReceiptIds);
+    const confirmationReference = clean(req.data?.confirmationReference);
+    const confirmationAuthority = clean(req.data?.confirmationAuthority).toUpperCase();
     // Management may credit new earned XP or restore previously counted XP.
     // Deductions, lifetime reversals, and decay remain System/Admin authority.
     if (category === "correction" &&
@@ -1105,8 +1108,7 @@ export const createManagementXpAdjustment =
       throw new HttpsError("invalid-argument", "MANAGEMENT_CORRECTION_SEMANTIC_REQUIRED");
     }
     if (category !== "correction" && requestedSemantic &&
-        requestedSemantic !== "NEW_EARNED_XP" &&
-        !(category === "downtime_recovery" && requestedSemantic === "RESTORE_ALREADY_COUNTED_XP")) {
+        requestedSemantic !== "NEW_EARNED_XP") {
       throw new HttpsError("invalid-argument", "UNSUPPORTED_MANAGEMENT_SEMANTIC");
     }
     const semantic =
@@ -1114,6 +1116,20 @@ export const createManagementXpAdjustment =
         category,
         requestedSemantic as any || undefined
       );
+    const isActiveOnlyDecayRestoration =
+      category === "correction" && semantic === "RESTORE_ALREADY_COUNTED_XP";
+
+    if (isActiveOnlyDecayRestoration) {
+      if (!sourceDecayReceiptIds.length) {
+        throw new HttpsError("invalid-argument", "DECAY_RECEIPT_REFERENCE_REQUIRED");
+      }
+      if (!confirmationReference) {
+        throw new HttpsError("invalid-argument", "CORRECTION_CONFIRMATION_REFERENCE_REQUIRED");
+      }
+      if (!["COACH", "FOUNDER"].includes(confirmationAuthority)) {
+        throw new HttpsError("invalid-argument", "CORRECTION_CONFIRMATION_AUTHORITY_REQUIRED");
+      }
+    }
 
     const adjustmentId =
       clean(
@@ -1294,6 +1310,38 @@ export const createManagementXpAdjustment =
           };
         }
 
+        const sourceDecayReceipts: Array<{ id: string; deduction: number }> = [];
+        const restorationReceiptRefs: FirebaseFirestore.DocumentReference[] = [];
+        if (isActiveOnlyDecayRestoration) {
+          for (const sourceReceiptId of sourceDecayReceiptIds) {
+            const sourceRef = db.collection("decayHitReceipts").doc(sourceReceiptId);
+            const sourceSnap = await tx.get(sourceRef);
+            if (!sourceSnap.exists) {
+              throw new HttpsError("failed-precondition", "SOURCE_DECAY_RECEIPT_NOT_FOUND");
+            }
+            const source = sourceSnap.data() || {};
+            if (clean(source.athleteId || source.uid) !== athleteUid) {
+              throw new HttpsError("failed-precondition", "SOURCE_DECAY_RECEIPT_ATHLETE_MISMATCH");
+            }
+            const deduction = Math.max(0, Number(source.beforeXp || 0) - Number(source.afterXp || 0));
+            if (!Number.isSafeInteger(deduction) || deduction <= 0) {
+              throw new HttpsError("failed-precondition", "SOURCE_DECAY_RECEIPT_HAS_NO_DEDUCTION");
+            }
+            const restorationRef = db.collection("decayRestorationReceipts").doc(
+              awardReceiptKey(athleteUid, `decay-restoration:${sourceReceiptId}`)
+            );
+            if ((await tx.get(restorationRef)).exists) {
+              throw new HttpsError("already-exists", "SOURCE_DECAY_ALREADY_RESTORED");
+            }
+            sourceDecayReceipts.push({ id: sourceReceiptId, deduction });
+            restorationReceiptRefs.push(restorationRef);
+          }
+          const restorableAmount = sourceDecayReceipts.reduce((sum, item) => sum + item.deduction, 0);
+          if (requestedAmount !== restorableAmount) {
+            throw new HttpsError("failed-precondition", "RESTORATION_AMOUNT_MUST_MATCH_DECAY_DEDUCTIONS");
+          }
+        }
+
         if (isVerifiedExperienceOverride) {
           const alreadyRecognized =
             athlete.verifiedExperienceOverride?.used === true ||
@@ -1356,6 +1404,10 @@ export const createManagementXpAdjustment =
               beforeXp + amount
             )
           );
+
+        if (isActiveOnlyDecayRestoration && afterXp - beforeXp !== amount) {
+          throw new HttpsError("failed-precondition", "RESTORATION_EXCEEDS_ACTIVE_XP_CAP");
+        }
 
         const delta =
           afterXp - beforeXp;
@@ -1663,7 +1715,14 @@ export const createManagementXpAdjustment =
 
             discipline,
 
-            adjustmentId
+            adjustmentId,
+            ...(isActiveOnlyDecayRestoration ? {
+              sourceDecayReceiptIds,
+              confirmationReference,
+              confirmationAuthority,
+              approvedByUid: actorUid,
+              activeOnlyRestoration: true
+            } : {})
           }
         };
 
@@ -1671,6 +1730,26 @@ export const createManagementXpAdjustment =
           logRef,
           log
         );
+
+        if (isActiveOnlyDecayRestoration) {
+          restorationReceiptRefs.forEach((restorationRef, index) => {
+            const source = sourceDecayReceipts[index];
+            tx.create(restorationRef, {
+              athleteId: athleteUid,
+              sourceDecayReceiptId: source.id,
+              restoredAmount: source.deduction,
+              adjustmentId,
+              adjustmentReceiptId: receiptRef.id,
+              adjustmentLogId: logRef.id,
+              confirmationReference,
+              confirmationAuthority,
+              reason,
+              approvedByUid: actorUid,
+              createdAt: now,
+              lifetimeXpDelta: 0,
+            });
+          });
+        }
 
         tx.set(
           db.collection(
@@ -1783,7 +1862,14 @@ export const createManagementXpAdjustment =
           logId:
             logRef.id,
 
-          awardIdentity
+          awardIdentity,
+          ...(isActiveOnlyDecayRestoration ? {
+            sourceDecayReceiptIds,
+            confirmationReference,
+            confirmationAuthority,
+            approvedByUid: actorUid,
+            activeOnlyRestoration: true
+          } : {})
         };
 
         tx.create(
@@ -1818,3 +1904,80 @@ export const createManagementXpAdjustment =
       }
     );
   });
+
+export const resolveManagementInactivityState = onCall(async (req) => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Management sign-in required.");
+  const actorUid = req.auth.uid;
+  const staffContext = await requireActiveStaff(
+    actorUid, MANAGEMENT_STAFF_ROLES, "Management access required."
+  );
+  const athleteUid = clean(req.data?.athleteUid);
+  const resolutionId = clean(req.data?.resolutionId);
+  const reason = clean(req.data?.reason);
+  const confirmationReference = clean(req.data?.confirmationReference);
+  const confirmationAuthority = clean(req.data?.confirmationAuthority).toUpperCase();
+  const evidenceType = clean(req.data?.evidenceType).toUpperCase();
+  const verifiedActiveThroughRaw = clean(req.data?.verifiedActiveThrough);
+  const verifiedActiveThroughDate = new Date(verifiedActiveThroughRaw);
+  if (!athleteUid || !resolutionId || !reason || !confirmationReference) {
+    throw new HttpsError("invalid-argument", "ADMINISTRATIVE_DECAY_RESOLUTION_FIELDS_REQUIRED");
+  }
+  if (!["COACH", "FOUNDER"].includes(confirmationAuthority)) {
+    throw new HttpsError("invalid-argument", "CORRECTION_CONFIRMATION_AUTHORITY_REQUIRED");
+  }
+  if (!["AGGREGATE_PAPER_TALLY", "DATED_ACTIVITY", "FOUNDER_DETERMINATION"].includes(evidenceType)) {
+    throw new HttpsError("invalid-argument", "ADMINISTRATIVE_DECAY_EVIDENCE_TYPE_REQUIRED");
+  }
+  if (!Number.isFinite(verifiedActiveThroughDate.getTime()) || verifiedActiveThroughDate.getTime() > Date.now() + 300000) {
+    throw new HttpsError("invalid-argument", "VERIFIED_ACTIVE_THROUGH_INVALID");
+  }
+  const verifiedActiveThrough = Timestamp.fromDate(verifiedActiveThroughDate);
+  const athleteRef = db.doc(`athletes/${athleteUid}`);
+  const receiptRef = db.collection("decayAdministrativeResolutionReceipts").doc(
+    awardReceiptKey(athleteUid, `administrative-decay-resolution:${confirmationReference}`)
+  );
+  return db.runTransaction(async (tx) => {
+    const existing = await tx.get(receiptRef);
+    if (existing.exists) return { ...(existing.data()?.result || {}), ok: true, idempotent: true };
+    const athleteSnap = await tx.get(athleteRef);
+    if (!athleteSnap.exists) throw new HttpsError("not-found", "Athlete profile not found.");
+    const athlete = athleteSnap.data() || {};
+    requireLocationAccess(staffContext.staff, clean(athlete.locationId));
+    const state = clean(athlete.decay?.state).toUpperCase();
+    if (!["WARNING", "DECAY_ACTIVE", "FROZEN"].includes(state)) {
+      throw new HttpsError("failed-precondition", "ATHLETE_HAS_NO_INACTIVITY_STATE_TO_RESOLVE");
+    }
+    const baselineValue = athlete.decay?.decayBaselineAt;
+    const baselineDate = baselineValue?.toDate?.() || new Date(baselineValue || 0);
+    if (Number.isFinite(baselineDate.getTime()) && verifiedActiveThroughDate <= baselineDate) {
+      throw new HttpsError("failed-precondition", "VERIFIED_ACTIVITY_DOES_NOT_ADVANCE_DECAY_BASELINE");
+    }
+    const now = Timestamp.now();
+    const result = {
+      ok: true, idempotent: false, athleteUid, priorState: state, state: "CLEAR",
+      resolutionId, confirmationReference, confirmationAuthority, evidenceType,
+      verifiedActiveThrough: verifiedActiveThroughRaw, approvedByUid: actorUid,
+      activeXp: Number(athlete.xp || 0), lifetimeXp: Number(athlete.lifetimeXp || 0),
+      promotionLocked: athlete.promotionLocked === true,
+    };
+    tx.update(athleteRef, {
+      "decay.state": "CLEAR",
+      "decay.nextHitAt": null,
+      "decay.clearedAt": now,
+      "decay.lastUpdatedAt": now,
+      "decay.resolutionStatus": "ADMINISTRATIVELY_RESOLVED",
+      "decay.resolutionReason": reason,
+      "decay.administrativeResolution": {
+        resolutionId, confirmationReference, confirmationAuthority, evidenceType,
+        verifiedActiveThrough, reason, approvedByUid: actorUid, resolvedAt: now,
+      },
+      updatedAt: now,
+    });
+    tx.create(receiptRef, {
+      athleteId: athleteUid, resolutionId, confirmationReference,
+      confirmationAuthority, evidenceType, verifiedActiveThrough, reason,
+      approvedByUid: actorUid, createdAt: now, result,
+    });
+    return result;
+  });
+});

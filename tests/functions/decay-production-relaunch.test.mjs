@@ -30,7 +30,9 @@ test("post-baseline activity remains authoritative", () => {
     decay: { decayBaselineAt: baseline },
   });
   assert.equal(resolved.toISOString(), attendance.toISOString());
-  assert.match(policy, /athlete\?\.lastAttendanceAt \|\| athlete\?\.lastCombatActivityAt/);
+  assert.match(policy, /athlete\?\.lastAttendanceAt/);
+  assert.match(policy, /athlete\?\.lastCombatActivityAt/);
+  assert.match(policy, /administrativeResolution\?\.verifiedActiveThrough/);
   assert.match(policy, /activity && activity > baseline/);
 });
 

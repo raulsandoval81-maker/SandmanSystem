@@ -1,0 +1,371 @@
+"""Exact-scope protected Administrative DK release."""
+import io
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, build_opener
+from zipfile import ZipFile
+
+import management_xp_preflight as xp
+import management_xp_release as release
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/staging"))
+helpers = importlib.import_module("pr614-staging-deploy")
+require = xp.require
+REPO = "raulsandoval81-maker/SandmanSystem"
+WORKFLOW = "management-xp-administrative-dk-release.yml"
+REVIEWED = "440c26e187091ce0e9e65cd43bc607e38f7f4415"
+STAGING = "sandman-combat-staging"
+PRODUCTION = "sandmandashboard"
+NAMES = ("createManagementXpAdjustment", "resolveManagementInactivityState")
+ASSETS = ("/management/xp-adjustments/index.html", "/management/xp-adjustments/xp-adjustments.js")
+SOURCE = ("functions/src/index.ts", "functions/src/management/managementXpTools.ts",
+          "functions/src/modules/decay/decayRelaunchPolicy.ts",
+          "tests/functions/decay-production-relaunch.test.mjs",
+          "tests/functions/management-xp-classification.test.mjs",
+          *("public" + asset for asset in ASSETS))
+CF = "https://cloudfunctions.googleapis.com/v2/"
+RUN = "https://run.googleapis.com/v2/"
+HOST = "https://firebasehosting.googleapis.com/v1beta1/"
+OUTPUT = Path("dk-release.json")
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(ROOT), *args]).strip()
+
+
+def guard(phase, project, sha):
+    for key, value in {
+        "GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
+        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
+        "GITHUB_WORKFLOW_REF": REPO + "/.github/workflows/" + WORKFLOW + "@refs/heads/main",
+        "GITHUB_SHA": sha, "CONFIRM_PROJECT": project, "CONFIRM_SHA": sha,
+        "RELEASE_APPROVAL": "APPROVE_ADMINISTRATIVE_DK_" + phase.upper().replace("-", "_"),
+    }.items():
+        require(os.environ.get(key) == value, "Unexpected " + key)
+    require(re.fullmatch(r"[0-9a-f]{40}", sha) and git("rev-parse", "HEAD").decode() == sha,
+            "Candidate checkout mismatch")
+    require(not git("diff", REVIEWED, "HEAD", "--", *SOURCE), "Reviewed DK application files changed")
+    require(not git("status", "--porcelain", "--untracked-files=no"), "Candidate checkout modified")
+
+
+def bundle(sha):
+    # Reuse the existing compiled, dependency-closure packager with only these exports.
+    helpers.SHA = sha
+    helpers.FUNCTIONS = dict.fromkeys(NAMES, 2)
+    helpers.ENTRY_POINTS = dict.fromkeys(NAMES, "lib/management/managementXpTools.js")
+    helpers.guard = lambda _: None  # The DK workflow guard has already run.
+    os.environ["PR614_BUILD_ROOT"] = str(ROOT)
+    os.environ["CANDIDATE_PACKAGE"] = str(Path(os.environ["RUNNER_TEMP"]) / "dk-functions.zip")
+    helpers.package()
+    path = Path(os.environ["CANDIDATE_PACKAGE"])
+    with ZipFile(path) as archive:
+        return path.read_bytes(), {name: xp.sha(archive.read(name)) for name in archive.namelist()}
+
+
+def get(url, token):
+    return release.json_request("Read " + url, url, "GET", token)
+
+
+def sha_json(data):
+    return xp.sha(json.dumps(data, sort_keys=True, separators=(",", ":")).encode())
+
+
+def resolved_source(fn, project, token):
+    build = fn["buildConfig"]
+    pointer = (build.get("sourceProvenance") or {}).get("resolvedStorageSource") or {}
+    name = fn["name"].rsplit("/", 1)[-1]
+    ref = {key: str(pointer.get(key, "")) for key in ("bucket", "object", "generation")}
+    require(ref["object"] == f"{name}/function-source.zip"
+            and re.fullmatch(r"[1-9][0-9]*", ref["generation"]),
+            "Missing generation-pinned Function source")
+    number = "991554514268" if project == STAGING else "889326401061"
+    require(ref["bucket"] == f"gcf-v2-sources-{number}-us-central1",
+            "Rollback source outside the target project")
+    url = ("https://storage.googleapis.com/storage/v1/b/" + ref["bucket"] + "/o/"
+           + quote(ref["object"], safe="") + "?" + urlencode({"alt": "media", "generation": ref["generation"]}))
+    data = release.request("Read immutable Function archive", url, "GET", token=token)
+    with ZipFile(io.BytesIO(data)) as archive:
+        hashes = {name: xp.sha(archive.read(name)) for name in archive.namelist() if not name.endswith("/")}
+    return {"source": ref, "digest": xp.sha(data)}, hashes
+
+
+def snapshot(name, project, token):
+    parent = "projects/" + project + "/locations/us-central1"
+    f_url = CF + parent + "/functions/" + name
+    try:
+        fn = get(f_url, token)
+    except RuntimeError as error:
+        if (project == STAGING or name == NAMES[1]) and str(error).endswith("returned HTTP 404"):
+            return None
+        raise
+    service = parent + "/services/" + name.lower()
+    require(fn["name"] == parent + "/functions/" + name and fn["state"] == "ACTIVE"
+            and fn["environment"] == "GEN_2" and fn["serviceConfig"]["service"] == service
+            and not fn.get("eventTrigger"), name + ": unexpected Function identity or state")
+    run = get(RUN + service, token)
+    revision = run["latestReadyRevision"]
+    require(revision.startswith(service + "/revisions/")
+            and revision.split("/")[-1] == fn["serviceConfig"]["revision"]
+            and not run.get("reconciling") and run["terminalCondition"]["state"] == "CONDITION_SUCCEEDED"
+            and [(row["revision"], row["percent"]) for row in run["trafficStatuses"]] == [(revision, 100)],
+            name + ": unexpected serving state")
+    require(get(RUN + revision, token)["name"] == revision, name + ": rollback revision unavailable")
+    return {"function": fn, "run": run, "functionIam": get(f_url + ":getIamPolicy", token),
+            "runIam": get(RUN + service + ":getIamPolicy", token)}
+
+
+def hosting_baseline(project, token):
+    helpers.SITE = "sites/" + (STAGING if project == STAGING else "sandman-main")
+    active, = get(HOST + helpers.SITE + "/releases?pageSize=1", token)["releases"]
+    version = active["version"]["name"]
+    require(re.fullmatch(re.escape(helpers.SITE) + r"/versions/[\w-]+", version), "Wrong Hosting target")
+    config = get(HOST + version, token)
+    require(config["status"] == "FINALIZED", "Hosting rollback version is not finalized")
+    manifest = xp.inventory.manifest(lambda url: get(url, token), version)
+    require(project == STAGING or set(ASSETS) <= manifest.keys(), "Production XP Management Hosting paths are missing")
+    return {"release": active["name"], "version": version, "manifest": manifest, "config": config["config"]}
+
+
+def capture(project, token):
+    states = {name: snapshot(name, project, token) for name in NAMES}
+    require(project == STAGING or states[NAMES[0]] is not None, "Existing production XP Function is missing")
+    rollback = {}
+    for name, state in states.items():
+        if state is None:
+            service_url = RUN + f"projects/{project}/locations/us-central1/services/" + name.lower()
+            try:
+                get(service_url, token)
+            except RuntimeError as error:
+                require(str(error).endswith("returned HTTP 404"), "Cannot verify absent Cloud Run service")
+            else:
+                raise RuntimeError("Orphaned Cloud Run service at create target")
+            rollback[name] = {"operation": "create-only", "priorState": "absent"}
+            continue
+        fn = state["function"]
+        markers = {"SANDMAN_STAGING_ACK", "SANDMAN_STAGING_PROJECT_ID"} & fn["serviceConfig"].get(
+            "environmentVariables", {}).keys()
+        require(project == STAGING or not markers, "Production Function contains staging configuration")
+        archive, _ = resolved_source(fn, project, token)
+        rollback[name] = {**archive, "operation": "update-source", "stateSha256": sha_json(state),
+                          "revision": state["run"]["latestReadyRevision"]}
+    hosting = hosting_baseline(project, token)
+    return states, hosting, {"functions": rollback, "hosting": {
+        "release": hosting["release"], "version": hosting["version"], "sha256": sha_json(hosting)}}
+
+
+def verify_permissions(project, states, token):
+    needed = {"cloudfunctions.functions.update", "cloudfunctions.functions.sourceCodeSet",
+              "firebasehosting.sites.update"}
+    if any(state is None for state in states.values()):
+        needed.update(("cloudfunctions.functions.create", "run.services.update"))
+    url = f"https://cloudresourcemanager.googleapis.com/v1/projects/{project}:testIamPermissions"
+    granted = release.json_request("Check scoped release permissions", url, "POST", token,
+                                   {"permissions": sorted(needed)}).get("permissions", [])
+    require(needed <= set(granted), "Missing required permissions: " + ", ".join(sorted(needed - set(granted))))
+
+
+def apply(name, before, template, project, token, package, file_hashes):
+    parent = f"projects/{project}/locations/us-central1"
+    collection = CF + parent + "/functions"
+    resource = parent + "/functions/" + name
+    require(snapshot(name, project, token) == before, name + ": Function baseline drift")
+    generated = release.json_request("Generate source upload", collection + ":generateUploadUrl",
+                                     "POST", token, {"environment": "GEN_2"})
+    storage = release.upload_target(generated)
+    release.request("Upload approved Function source", generated["uploadUrl"], "PUT",
+                    package, content_type="application/zip")
+    require(snapshot(name, project, token) == before, name + ": Function baseline drift before write")
+    source = {"storageSource": storage}
+    if before:
+        build_config = {"source": source}
+        url = CF + resource + "?updateMask=buildConfig.source.storageSource"
+        result = release.json_request(name + " source-only update", url, "PATCH", token,
+                                      {"name": resource, "buildConfig": build_config})
+    else:
+        if template:
+            build = template["function"]["buildConfig"]
+            config = template["function"]["serviceConfig"]
+        else:
+            require(project == STAGING, "Missing production runtime template")
+            build = {"runtime": "nodejs22",
+                     "serviceAccount": f"projects/{project}/serviceAccounts/sandman-practice-build@{project}.iam.gserviceaccount.com"}
+            config = {"serviceAccountEmail": f"sandman-billing-runtime@{project}.iam.gserviceaccount.com",
+                      "environmentVariables": {"SANDMAN_STAGING_ACK": STAGING, "SANDMAN_STAGING_PROJECT_ID": STAGING}}
+        identity = config["serviceAccountEmail"]
+        require(identity.endswith("@" + project + ".iam.gserviceaccount.com")
+                or identity == ("991554514268" if project == STAGING else "889326401061")
+                + "-compute@developer.gserviceaccount.com", "Unexpected runtime identity")
+        build_config = {"runtime": build["runtime"], "entryPoint": name, "source": source}
+        for key in ("serviceAccount", "workerPool", "dockerRepository"):
+            if key in build:
+                build_config[key] = build[key]
+        service_config = {key: config[key] for key in (
+            "serviceAccountEmail", "ingressSettings", "timeoutSeconds", "availableMemory",
+            "availableCpu", "maxInstanceCount", "maxInstanceRequestConcurrency", "vpcConnector",
+            "vpcConnectorEgressSettings", "environmentVariables") if key in config}
+        payload = {"name": resource, "environment": "GEN_2", "buildConfig": build_config,
+                   "serviceConfig": service_config}
+        result = release.json_request(name + " create-only", collection + "?functionId=" + name,
+                                      "POST", token, payload)
+    operation = result["name"]
+    require(re.fullmatch(re.escape(parent) + r"/operations/[\w-]+", operation), "Unexpected operation")
+    print(json.dumps({"function": name, "operation": operation}), flush=True)
+    for _ in range(120):
+        result = get(CF + operation, token)
+        if result.get("done"):
+            require(not result.get("error") and result.get("response", {}).get("name") == resource,
+                    name + ": Function operation failed")
+            break
+        time.sleep(5)
+    else:
+        raise RuntimeError(name + ": Function operation timed out")
+    after = snapshot(name, project, token)
+    _, actual = resolved_source(after["function"], project, token)
+    require(actual == file_hashes, name + ": deployed archive differs")
+    if before:
+        require(release.configuration(after) == release.configuration(before),
+                name + ": Function configuration or IAM drift")
+    else:
+        require(after["function"]["serviceConfig"]["serviceAccountEmail"] == identity,
+                name + ": new Function runtime identity differs")
+        require(not after["runIam"].get("bindings"), name + ": unexpected new transport IAM bindings")
+        # This applies only to the new callable. Firebase auth and Management role
+        # checks remain mandatory, matching other protected Gen 2 callables.
+        subprocess.run(["gcloud", "run", "services", "update", name.lower(), "--project=" + project,
+                        "--region=us-central1", "--no-invoker-iam-check", "--quiet"],
+                       check=True, timeout=300)
+        after = snapshot(name, project, token)
+        require(after["run"].get("invokerIamDisabled") is True and not after["runIam"].get("bindings"),
+                name + ": callable transport verification failed")
+    request = Request(f"https://us-central1-{project}.cloudfunctions.net/{name}",
+                      b'{"data":{}}', {"Content-Type": "application/json"})
+    try:
+        with build_opener(xp.inventory.NoRedirect()).open(request, timeout=30):
+            raise RuntimeError(name + ": signed-out request unexpectedly succeeded")
+    except HTTPError as error:
+        require(error.code == 401 and json.load(error).get("error", {}).get("status") == "UNAUTHENTICATED",
+                name + ": signed-out request did not reach the callable auth guard")
+    return after["run"]["latestReadyRevision"]
+
+
+def publish(project, before, token):
+    require(hosting_baseline(project, token) == before, "Hosting baseline drift")
+    expected = dict(before["manifest"])
+    bodies = {}
+    for asset in ASSETS:
+        body = helpers.gzip((ROOT / ("public" + asset)).read_bytes())
+        digest = xp.sha(body)
+        expected[asset] = digest
+        bodies[digest] = body
+    version = release.json_request("Create scoped Hosting version", HOST + helpers.SITE + "/versions",
+                                   "POST", token, {"config": before["config"]})["name"]
+    require(re.fullmatch(re.escape(helpers.SITE) + r"/versions/[\w-]+", version), "Hosting version target differs")
+    items = list(expected.items())
+    upload_url = "https://upload-firebasehosting.googleapis.com/upload/" + version + "/files"
+    for start in range(0, len(items), 900):
+        result = release.json_request("Populate scoped Hosting overlay", HOST + version + ":populateFiles",
+                                      "POST", token, {"files": dict(items[start:start + 900])})
+        require(result.get("uploadUrl") in (None, upload_url), "Unexpected Hosting upload origin")
+        for digest in result.get("uploadRequiredHashes", []):
+            require(digest in bodies and result.get("uploadUrl") == upload_url,
+                    "Hosting requested an unrelated upload")
+            release.request("Upload approved XP Management asset", upload_url + "/" + digest,
+                            "POST", bodies[digest], token, "application/octet-stream")
+    release.json_request("Finalize Hosting version", HOST + version + "?update_mask=status", "PATCH",
+                         token, {"status": "FINALIZED"})
+    helpers.HOSTING_API = HOST
+    helpers.verify_hosting_version(version, before["config"], expected, token)
+    require(hosting_baseline(project, token) == before, "Hosting drift before publish")
+    url = HOST + helpers.SITE + "/releases?" + urlencode({"versionName": version})
+    published = release.json_request("Publish exact XP Management overlay", url, "POST", token, {})["name"]
+    after = hosting_baseline(project, token)
+    require(after == {"release": published, "version": version, "config": before["config"],
+                      "manifest": expected}, "Published Hosting overlay mismatch")
+    origin = "https://sandman-combat-staging.web.app" if project == STAGING else "https://sandmancombat.com"
+    for asset in ASSETS:
+        route = asset.removesuffix("index.html")
+        actual = release.request("Verify live XP Management asset", origin + route + "?" +
+                                 urlencode({"release": published}), "GET")
+        require(actual == (ROOT / ("public" + asset)).read_bytes(), "Live Hosting bytes differ: " + asset)
+    return published
+
+
+def evidence(kind, sha):
+    with ZipFile(os.environ[kind + "_ARTIFACT"]) as artifact:
+        data = json.loads(artifact.read("dk-release.json"))
+        require(data["sha"] == sha and data["scope"] == list(NAMES), "Release evidence scope differs")
+        if kind == "STAGING":
+            acceptance = json.loads(artifact.read("dk-acceptance.json"))
+            require(data["status"] == "PASS_STAGING_DEPLOY" and data["project"] == STAGING
+                    and set(data["revisions"]) == set(NAMES)
+                    and data["hostingRelease"].startswith(f"sites/{STAGING}/releases/")
+                    and acceptance.get("ok") is True and acceptance["projectId"] == STAGING
+                    and acceptance["runId"] == data["runId"], "Authenticated staging evidence differs")
+        else:
+            require(data["status"] == "PASS_PRODUCTION_PREFLIGHT" and data["project"] == PRODUCTION,
+                    "Production preflight receipt differs")
+    return data
+
+
+def main():
+    phase = os.environ["PHASE"]
+    require(phase in ("staging", "production-preflight", "production-release"), "Invalid phase")
+    project = STAGING if phase == "staging" else PRODUCTION
+    sha = os.environ["CONFIRM_SHA"]
+    guard(phase, project, sha)
+    staged = evidence("STAGING", sha) if project == PRODUCTION else None
+    preflight = evidence("PREFLIGHT", sha) if phase == "production-release" else None
+    credentials = os.environ.get("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", "")
+    require(Path(credentials).is_file(), "Protected Google credential file missing")
+    token = subprocess.check_output(["gcloud", "auth", "print-access-token", "--quiet",
+                                     "--project", project], text=True).strip()
+    require(token and not any(char.isspace() for char in token), "Google credential returned no token")
+    states, hosting, baseline = capture(project, token)
+    verify_permissions(project, states, token)
+    package, file_hashes = bundle(sha)
+    receipt = {"status": "STOP_NO_RETRY", "project": project, "sha": sha, "scope": list(NAMES),
+               "runId": os.environ["GITHUB_RUN_ID"], "rollback": baseline,
+               "packageFilesSha256": sha_json(file_hashes), "revisions": {},
+               "stagingRun": staged["runId"] if staged else None}
+
+    def save():
+        OUTPUT.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+
+    save()
+    if phase == "production-preflight":
+        receipt["status"] = "PASS_PRODUCTION_PREFLIGHT"
+        save()
+        return
+    if preflight:
+        require(all(receipt[key] == preflight[key] for key in
+                    ("rollback", "packageFilesSha256", "stagingRun")), "Production preflight drift")
+    if staged:
+        require(receipt["packageFilesSha256"] == staged["packageFilesSha256"],
+                "Production source package differs from authenticated staging")
+    for name in NAMES:
+        receipt["lastOperation"] = name
+        save()
+        receipt["revisions"][name] = apply(name, states[name], states[NAMES[0]], project, token,
+                                           package, file_hashes)
+        save()
+    receipt["lastOperation"] = "publish two XP Management Hosting assets"
+    save()
+    receipt["hostingRelease"] = publish(project, hosting, token)
+    receipt["status"] = "PASS_STAGING_DEPLOY" if project == STAGING else "PASS_PRODUCTION_RELEASE"
+    save()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        sys.exit("STOP_NO_RETRY: " + xp.safe_error_detail(error))

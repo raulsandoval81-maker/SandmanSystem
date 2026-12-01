@@ -18,6 +18,12 @@ const createAdjustment =
     "createManagementXpAdjustment"
   );
 
+const resolveInactivity =
+  httpsCallable(
+    functions,
+    "resolveManagementInactivityState"
+  );
+
 const listPins =
   httpsCallable(
     functions,
@@ -65,6 +71,10 @@ const adjustmentPanel =
 
 const adjustmentSemanticInput = document.getElementById("adjustmentSemantic");
 const adjustmentSemanticField = document.getElementById("adjustmentSemanticField");
+const decayRestorationFields = $("decayRestorationFields");
+const sourceDecayReceiptIdsInput = $("sourceDecayReceiptIds");
+const correctionConfirmationAuthorityInput = $("correctionConfirmationAuthority");
+const correctionConfirmationReferenceInput = $("correctionConfirmationReference");
 
 const adjustmentForm =
   $("adjustmentForm");
@@ -110,6 +120,15 @@ const applyButton =
 
 const clearButton =
   $("clearAdjustmentButton");
+
+const inactivityResolutionForm = $("inactivityResolutionForm");
+const inactivityEvidenceType = $("inactivityEvidenceType");
+const inactivityVerifiedThrough = $("inactivityVerifiedThrough");
+const inactivityConfirmationAuthority = $("inactivityConfirmationAuthority");
+const inactivityConfirmationReference = $("inactivityConfirmationReference");
+const inactivityResolutionReason = $("inactivityResolutionReason");
+const inactivityResolutionStatus = $("inactivityResolutionStatus");
+const resolveInactivityButton = $("resolveInactivityButton");
 
 const experienceValidationStatus =
   $("experienceValidationStatus");
@@ -1250,6 +1269,9 @@ function clearAdjustmentFields() {
     managementRecognitionXp.value = "";
   }
   reasonInput.value = "";
+  if (sourceDecayReceiptIdsInput) sourceDecayReceiptIdsInput.value = "";
+  if (correctionConfirmationAuthorityInput) correctionConfirmationAuthorityInput.value = "";
+  if (correctionConfirmationReferenceInput) correctionConfirmationReferenceInput.value = "";
 
   syncAdjustmentCategoryUi();
   setAdjustmentStatus("");
@@ -1478,6 +1500,12 @@ function syncAdjustmentCategoryUi() {
     adjustmentSemanticInput.required = isCorrection;
     if (!isCorrection) adjustmentSemanticInput.value = "";
   }
+  const isDecayRestoration = isCorrection &&
+    adjustmentSemanticInput?.value === "RESTORE_ALREADY_COUNTED_XP";
+  if (decayRestorationFields) decayRestorationFields.hidden = !isDecayRestoration;
+  for (const input of [sourceDecayReceiptIdsInput, correctionConfirmationAuthorityInput, correctionConfirmationReferenceInput]) {
+    if (input) input.required = isDecayRestoration;
+  }
 
   const isOverride =
     categoryInput?.value ===
@@ -1531,6 +1559,11 @@ function syncAdjustmentCategoryUi() {
 }
 
 categoryInput?.addEventListener(
+  "change",
+  syncAdjustmentCategoryUi
+);
+
+adjustmentSemanticInput?.addEventListener(
   "change",
   syncAdjustmentCategoryUi
 );
@@ -1767,6 +1800,16 @@ adjustmentForm.addEventListener(
     const semantic = category === "correction"
       ? clean(adjustmentSemanticInput?.value)
       : undefined;
+    const isDecayRestoration = semantic === "RESTORE_ALREADY_COUNTED_XP";
+    const sourceDecayReceiptIds = isDecayRestoration
+      ? clean(sourceDecayReceiptIdsInput?.value).split(/[\s,]+/).filter(Boolean)
+      : [];
+    const confirmationAuthority = isDecayRestoration
+      ? clean(correctionConfirmationAuthorityInput?.value)
+      : "";
+    const confirmationReference = isDecayRestoration
+      ? clean(correctionConfirmationReferenceInput?.value)
+      : "";
 
     const reason =
       clean(
@@ -1813,6 +1856,10 @@ adjustmentForm.addEventListener(
       setAdjustmentStatus("Select whether this correction adds new lifetime XP or restores previously counted XP.", true);
       return;
     }
+    if (isDecayRestoration && (!sourceDecayReceiptIds.length || !confirmationAuthority || !confirmationReference)) {
+      setAdjustmentStatus("Reference every original decay receipt and the Coach or Founder confirmation.", true);
+      return;
+    }
 
     if (!reason) {
       setAdjustmentStatus(
@@ -1853,7 +1900,8 @@ adjustmentForm.addEventListener(
       recognitionPerStage: isExperienceOverride ? recognitionPlan.perStage : null,
       reason,
       category,
-      ...(semantic ? { semantic } : {})
+      ...(semantic ? { semantic } : {}),
+      ...(isDecayRestoration ? { sourceDecayReceiptIds, confirmationAuthority, confirmationReference } : {})
     };
     const requestKey = JSON.stringify(payload);
     const adjustmentId = pendingAdjustmentIds.get(requestKey) ?? createAdjustmentId();
@@ -1977,3 +2025,41 @@ clearButton.addEventListener(
   "click",
   clearAdjustmentFields
 );
+
+inactivityResolutionForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!athlete?.athleteId) {
+    inactivityResolutionStatus.textContent = "Select an athlete first.";
+    return;
+  }
+  const payload = {
+    athleteUid: athlete.athleteId,
+    resolutionId: createAdjustmentId(),
+    evidenceType: clean(inactivityEvidenceType?.value),
+    verifiedActiveThrough: inactivityVerifiedThrough?.value
+      ? `${inactivityVerifiedThrough.value}T23:59:59.000Z`
+      : "",
+    confirmationAuthority: clean(inactivityConfirmationAuthority?.value),
+    confirmationReference: clean(inactivityConfirmationReference?.value),
+    reason: clean(inactivityResolutionReason?.value),
+  };
+  if (!payload.evidenceType || !payload.verifiedActiveThrough || !payload.confirmationAuthority || !payload.confirmationReference || !payload.reason) {
+    inactivityResolutionStatus.textContent = "Complete every administrative resolution field.";
+    return;
+  }
+  if (!window.confirm(`Clear the inactivity state for ${athlete.name} without changing XP or promotion locks?`)) return;
+  resolveInactivityButton.disabled = true;
+  inactivityResolutionStatus.textContent = "Recording administrative inactivity resolution…";
+  try {
+    const response = await resolveInactivity(payload);
+    const result = response.data || {};
+    inactivityResolutionStatus.textContent = result.idempotent
+      ? "This evidence was already recorded; no duplicate resolution was created."
+      : "Inactivity state resolved. XP, lifetime XP, and promotion locks were preserved.";
+    await refreshSelectedAthleteSummary();
+  } catch (error) {
+    inactivityResolutionStatus.textContent = clean(error?.message) || "Unable to resolve inactivity state.";
+  } finally {
+    resolveInactivityButton.disabled = false;
+  }
+});
