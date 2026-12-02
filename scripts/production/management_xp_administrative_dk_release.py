@@ -27,6 +27,9 @@ STAGING = "sandman-combat-staging"
 PRODUCTION = "sandmandashboard"
 PRODUCTION_EVIDENCE_SHA = "2137807bdea83d25c336dc8ef5ca616945b7161d"
 PRODUCTION_RECOVERY_STATE = "20a9c1576276d5ba687f6756d3037e45a641678714b161090fee6c5920bf90c3"
+PRODUCTION_SECOND_STATE = "d051ae809f84b5647caf3fc7a5462b36daf73e467b38f252242fb43663a85a74"
+PRODUCTION_SECOND_REVISION = "resolvemanagementinactivitystate-00001-tec"
+PRODUCTION_SECOND_GENERATION = "1796248730745508"
 PRODUCTION_RECOVERY_REVISION = "createmanagementxpadjustment-00021-reh"
 RECOVERY_SHA = "6b39bfea4f37515c9539c9eef037754eb107956a"
 RECOVERY_DIGEST = "1e921e65c7c3d60cd6410cf3238d2d0300966f56a709d16d872a425679dafda1"
@@ -249,6 +252,8 @@ def verify_permissions(project, states, token):
               "firebasehosting.sites.update"}
     if any(state is None for state in states.values()):
         needed.update(("cloudfunctions.functions.create", "run.services.update"))
+    elif project == PRODUCTION and states[NAMES[1]]["run"].get("invokerIamDisabled") is not True:
+        needed.add("run.services.update")
     url = f"https://cloudresourcemanager.googleapis.com/v1/projects/{project}:testIamPermissions"
     granted = release.json_request("Check scoped release permissions", url, "POST", token,
                                    {"permissions": sorted(needed)}).get("permissions", [])
@@ -287,6 +292,21 @@ def recover_production_callable(state, token, hashes, before):
     print(json.dumps({"retainedRevision": state["readyRevision"], "source": archive,
                       "originalRollbackRevision": before["revision"]}), flush=True)
     return state["readyRevision"]
+
+
+def recover_second_production_callable(state, token, hashes):
+    name = NAMES[1]
+    require(state is not None and sha_json(state) == PRODUCTION_SECOND_STATE
+            and state["readyRevision"].endswith("/" + PRODUCTION_SECOND_REVISION),
+            "Second production callable differs from the inspected recovery state")
+    archive, actual = resolved_source(state["function"], PRODUCTION, token)
+    require(archive["source"]["generation"] == PRODUCTION_SECOND_GENERATION
+            and archive["digest"] == RECOVERY_DIGEST and actual == hashes,
+            "Existing second callable source differs from the approved ZIP")
+    print(json.dumps({"retainedSecondRevision": state["readyRevision"], "source": archive}), flush=True)
+    after = enable_callable_transport(name, PRODUCTION, token, state)
+    check_callable_auth(name, PRODUCTION)
+    return after["readyRevision"]
 
 
 def apply(name, before, template, project, token, package, file_hashes):
@@ -511,8 +531,9 @@ def main():
         require(all(receipt[key] == preflight[key] for key in
                     ("packageSha256", "packageFilesSha256", "stagingRun"))
                 and receipt["rollback"]["hosting"] == preflight["rollback"]["hosting"]
-                and receipt["rollback"]["functions"][NAMES[1]] == preflight["rollback"]["functions"][NAMES[1]]
-                    == {"operation": "create-only", "priorState": "absent"},
+                and preflight["rollback"]["functions"][NAMES[1]]
+                    == {"operation": "create-only", "priorState": "absent"}
+                and baseline["functions"][NAMES[1]].get("stateSha256") == PRODUCTION_SECOND_STATE,
                 "Production package, second callable or Hosting baseline drift")
         receipt["originalRollback"] = preflight["rollback"]
     names = NAMES
@@ -531,7 +552,11 @@ def main():
         receipt["revisions"][NAMES[0]] = recover_production_callable(
             states[NAMES[0]], token, file_hashes, preflight["rollback"]["functions"][NAMES[0]])
         save()
-        names = NAMES[1:]
+        receipt["lastOperation"] = "verify and retain second production callable"
+        save()
+        receipt["revisions"][NAMES[1]] = recover_second_production_callable(states[NAMES[1]], token, file_hashes)
+        save()
+        names = ()
     for name in names:
         receipt["lastOperation"] = name
         save()
