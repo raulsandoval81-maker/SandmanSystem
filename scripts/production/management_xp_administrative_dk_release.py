@@ -351,6 +351,10 @@ def apply(name, before, template, project, token, package, file_hashes):
             "serviceAccountEmail", "ingressSettings", "timeoutSeconds", "availableMemory",
             "availableCpu", "maxInstanceCount", "maxInstanceRequestConcurrency", "vpcConnector",
             "vpcConnectorEgressSettings", "environmentVariables") if key in config}
+        if "environmentVariables" in service_config:
+            service_config["environmentVariables"] = {
+                **service_config["environmentVariables"], "FUNCTION_TARGET": name,
+            }
         payload = {"name": resource, "environment": "GEN_2", "buildConfig": build_config,
                    "serviceConfig": service_config}
         result = release.json_request(name + " create-only", collection + "?functionId=" + name,
@@ -490,12 +494,74 @@ def evidence(kind, sha):
     return data
 
 
+def repair_production_target(token):
+    name = NAMES[1]
+    before = snapshot(name, PRODUCTION, token)
+    require(before is not None and sha_json(before) == PRODUCTION_SECOND_STATE,
+            "Production callable no longer matches the inspected repair baseline")
+    fn = before["function"]
+    ref = fn["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
+    variables = fn["serviceConfig"]["environmentVariables"]
+    require(fn["buildConfig"]["entryPoint"] == name
+            and variables.get("FUNCTION_TARGET") == NAMES[0]
+            and str(ref["generation"]) == PRODUCTION_SECOND_GENERATION
+            and before["run"].get("invokerIamDisabled") is True
+            and not before["runIam"].get("bindings") and not before["functionIam"].get("bindings"),
+            "Unexpected source, runtime target or IAM at repair boundary")
+    expected = deployment_configuration(before)
+    expected["service"]["environmentVariables"]["FUNCTION_TARGET"] = name
+    for container in expected["run"]["template"]["containers"]:
+        for env in container.get("env", []):
+            if env["name"] == "FUNCTION_TARGET":
+                require(env.get("value") == NAMES[0], "Unexpected serving runtime target")
+                env["value"] = name
+    require(snapshot(name, PRODUCTION, token) == before, "Production callable changed before repair")
+    url = CF + fn["name"] + "?updateMask=serviceConfig.environmentVariables"
+    result = release.json_request("Repair only the inherited runtime target", url, "PATCH", token, {
+        "name": fn["name"], "serviceConfig": {"environmentVariables": {**variables, "FUNCTION_TARGET": name}},
+    })
+    operation = result["name"]
+    require(re.fullmatch(r"projects/sandmandashboard/locations/us-central1/operations/[\w-]+", operation),
+            "Unexpected runtime-target repair operation")
+    print(json.dumps({"repairOperation": operation, "function": name}), flush=True)
+    for _ in range(120):
+        result = get(CF + operation, token)
+        if result.get("done"):
+            require(not result.get("error") and result.get("response", {}).get("name") == fn["name"],
+                    "Runtime-target repair operation failed")
+            break
+        time.sleep(5)
+    else:
+        raise RuntimeError("Runtime-target repair operation timed out")
+    after = snapshot(name, PRODUCTION, token, wait_for_reconciliation=True)
+    require(after["function"]["buildConfig"]["sourceProvenance"]["resolvedStorageSource"] == ref
+            and after["readyRevision"] != before["readyRevision"]
+            and deployment_configuration(after) == expected, "Runtime-target repair or invariant check failed")
+    check_callable_auth(name, PRODUCTION)
+    OUTPUT.write_text(json.dumps({"status": "PASS_PRODUCTION_TARGET_REPAIR",
+                                  "function": name, "revision": after["readyRevision"],
+                                  "source": ref, "operation": operation}, indent=2) + "\n")
+
+
+def cloud_token(project):
+    credentials = os.environ.get("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", "")
+    require(Path(credentials).is_file(), "Protected Google credential file missing")
+    token = subprocess.check_output(["gcloud", "auth", "print-access-token", "--quiet",
+                                     "--project", project], text=True).strip()
+    require(token and not any(char.isspace() for char in token), "Google credential returned no token")
+    return token
+
+
 def main():
     phase = os.environ["PHASE"]
-    require(phase in ("staging", "production-preflight", "production-release"), "Invalid phase")
+    require(phase in ("staging", "production-preflight", "production-release", "production-target-repair"), "Invalid phase")
     project = STAGING if phase == "staging" else PRODUCTION
     sha = os.environ["CONFIRM_SHA"]
     guard(phase, project, sha)
+    if phase == "production-target-repair":
+        require(not sys.argv[1:], "Unexpected repair arguments")
+        repair_production_target(cloud_token(project))
+        return
     if sys.argv[1:] == ["prepare-package"]:
         prepare_package(phase, sha)
         return
@@ -510,11 +576,7 @@ def main():
         require(digest == staged["packageSha256"] and sha_json(file_hashes) == staged["packageFilesSha256"],
                 "Production package differs from authenticated staging")
     preflight = evidence("PREFLIGHT", sha) if phase == "production-release" else None
-    credentials = os.environ.get("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", "")
-    require(Path(credentials).is_file(), "Protected Google credential file missing")
-    token = subprocess.check_output(["gcloud", "auth", "print-access-token", "--quiet",
-                                     "--project", project], text=True).strip()
-    require(token and not any(char.isspace() for char in token), "Google credential returned no token")
+    token = cloud_token(project)
     states, hosting, baseline = capture(project, token)
     verify_permissions(project, states, token)
     receipt = {"status": "STOP_NO_RETRY", "project": project, "sha": sha, "scope": list(NAMES),
