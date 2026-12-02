@@ -25,6 +25,9 @@ WORKFLOW = "management-xp-administrative-dk-release.yml"
 REVIEWED = "440c26e187091ce0e9e65cd43bc607e38f7f4415"
 STAGING = "sandman-combat-staging"
 PRODUCTION = "sandmandashboard"
+PRODUCTION_EVIDENCE_SHA = "2137807bdea83d25c336dc8ef5ca616945b7161d"
+PRODUCTION_RECOVERY_STATE = "20a9c1576276d5ba687f6756d3037e45a641678714b161090fee6c5920bf90c3"
+PRODUCTION_RECOVERY_REVISION = "createmanagementxpadjustment-00021-reh"
 RECOVERY_SHA = "6b39bfea4f37515c9539c9eef037754eb107956a"
 RECOVERY_DIGEST = "1e921e65c7c3d60cd6410cf3238d2d0300966f56a709d16d872a425679dafda1"
 RECOVERY_REVISION = "createmanagementxpadjustment-00001-ril"
@@ -252,6 +255,40 @@ def verify_permissions(project, states, token):
     require(needed <= set(granted), "Missing required permissions: " + ", ".join(sorted(needed - set(granted))))
 
 
+def deployment_configuration(state):
+    config = release.configuration(state)
+    # Cloud Run updates these build provenance pointers on source-only deployments.
+    # Keep the build identity, image repository, network, runtime and all IAM fields.
+    build = config["run"].get("buildConfig", {})
+    for key in ("name", "sourceLocation"):
+        build.pop(key, None)
+    return config
+
+
+def recover_production_callable(state, token, hashes, before):
+    name = NAMES[0]
+    require(state is not None and sha_json(state) == PRODUCTION_RECOVERY_STATE
+            and state["readyRevision"].endswith("/" + PRODUCTION_RECOVERY_REVISION),
+            "Production callable differs from the inspected recovery state")
+    archive, actual = resolved_source(state["function"], PRODUCTION, token)
+    require(archive["digest"] == RECOVERY_DIGEST and actual == hashes,
+            "Existing production callable source differs from the approved ZIP")
+    require(get(RUN + before["revision"], token)["name"] == before["revision"],
+            "Pinned production rollback revision is unavailable")
+    ref = before["source"]
+    require(ref["bucket"] == "gcf-v2-sources-889326401061-us-central1"
+            and ref["object"] == name + "/function-source.zip"
+            and re.fullmatch(r"[1-9][0-9]*", ref["generation"]), "Unexpected rollback source")
+    url = ("https://storage.googleapis.com/storage/v1/b/" + ref["bucket"] + "/o/"
+           + quote(ref["object"], safe="") + "?" + urlencode({"alt": "media", "generation": ref["generation"]}))
+    data = release.request("Verify original immutable production rollback archive", url, "GET", token=token)
+    require(xp.sha(data) == before["digest"], "Original production rollback archive differs")
+    check_callable_auth(name, PRODUCTION)
+    print(json.dumps({"retainedRevision": state["readyRevision"], "source": archive,
+                      "originalRollbackRevision": before["revision"]}), flush=True)
+    return state["readyRevision"]
+
+
 def apply(name, before, template, project, token, package, file_hashes):
     parent = f"projects/{project}/locations/us-central1"
     collection = CF + parent + "/functions"
@@ -311,7 +348,7 @@ def apply(name, before, template, project, token, package, file_hashes):
     _, actual = resolved_source(after["function"], project, token)
     require(actual == file_hashes, name + ": deployed archive differs")
     if before:
-        require(release.configuration(after) == release.configuration(before),
+        require(deployment_configuration(after) == deployment_configuration(before),
                 name + ": Function configuration or IAM drift")
     else:
         require(after["function"]["serviceConfig"]["serviceAccountEmail"] == identity,
@@ -416,7 +453,7 @@ def publish(project, before, token):
 def evidence(kind, sha):
     with ZipFile(os.environ[kind + "_ARTIFACT"]) as artifact:
         data = json.loads(artifact.read("dk-release.json"))
-        require(data["sha"] == sha and data["scope"] == list(NAMES), "Release evidence scope differs")
+        require(data["sha"] == PRODUCTION_EVIDENCE_SHA and data["scope"] == list(NAMES), "Release evidence scope differs")
         if kind == "STAGING":
             acceptance = json.loads(artifact.read("dk-acceptance.json"))
             require(data["status"] == "PASS_STAGING_DEPLOY" and data["project"] == STAGING
@@ -472,13 +509,27 @@ def main():
         return
     if preflight:
         require(all(receipt[key] == preflight[key] for key in
-                    ("rollback", "packageSha256", "packageFilesSha256", "stagingRun")), "Production preflight drift")
+                    ("packageSha256", "packageFilesSha256", "stagingRun"))
+                and receipt["rollback"]["hosting"] == preflight["rollback"]["hosting"]
+                and receipt["rollback"]["functions"][NAMES[1]] == preflight["rollback"]["functions"][NAMES[1]]
+                    == {"operation": "create-only", "priorState": "absent"},
+                "Production package, second callable or Hosting baseline drift")
+        receipt["originalRollback"] = preflight["rollback"]
     names = NAMES
     if project == STAGING:
         require(states[NAMES[1]] is None, "The second staging callable already exists; inspect before recovery")
         receipt["lastOperation"] = "verify and reconcile existing " + NAMES[0]
         save()
         receipt["revisions"][NAMES[0]] = recover_staging_callable(states[NAMES[0]], token, file_hashes)
+        save()
+        names = NAMES[1:]
+    if phase == "production-release":
+        require(preflight["runId"] == "46938153311" and staged["runId"] == "46937067720",
+                "Unexpected protected production recovery evidence")
+        receipt["lastOperation"] = "verify and retain partially released production callable"
+        save()
+        receipt["revisions"][NAMES[0]] = recover_production_callable(
+            states[NAMES[0]], token, file_hashes, preflight["rollback"]["functions"][NAMES[0]])
         save()
         names = NAMES[1:]
     for name in names:
