@@ -56,11 +56,24 @@ jobs:
       - name: Build and verify Administrative DK
         run: |
           set -euo pipefail
-          npm ci --prefix functions
-          npm run build --prefix functions
-          node --check functions/scripts/administrative-dk-acceptance.mjs
-          node --check public/management/xp-adjustments/xp-adjustments.js
-          node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+          git worktree add --detach "$RUNNER_TEMP/dk-build" "$(git rev-parse HEAD)"
+          (
+            cd "$RUNNER_TEMP/dk-build"
+            npm ci --prefix functions
+            echo "Tracked changes after dependency installation"
+            git diff --name-status HEAD
+            npm run build --prefix functions
+            echo "Tracked changes after TypeScript compilation"
+            git diff --name-status HEAD
+            node --check functions/scripts/administrative-dk-acceptance.mjs
+            node --check public/management/xp-adjustments/xp-adjustments.js
+            node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+            echo "Tracked changes after focused tests"
+            git diff --name-status HEAD
+            git diff --exit-code HEAD -- . ':!functions/lib'
+          )
+          git diff --exit-code HEAD -- .
+          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; dk.bundle(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
           python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
@@ -101,10 +114,23 @@ jobs:
       - name: Build and run focused DK tests
         run: |
           set -euo pipefail
-          npm ci --prefix functions
-          npm run build --prefix functions
-          node --check public/management/xp-adjustments/xp-adjustments.js
-          node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+          git worktree add --detach "$RUNNER_TEMP/dk-build" "$(git rev-parse HEAD)"
+          (
+            cd "$RUNNER_TEMP/dk-build"
+            npm ci --prefix functions
+            echo "Tracked changes after dependency installation"
+            git diff --name-status HEAD
+            npm run build --prefix functions
+            echo "Tracked changes after TypeScript compilation"
+            git diff --name-status HEAD
+            node --check functions/scripts/administrative-dk-acceptance.mjs
+            node --check public/management/xp-adjustments/xp-adjustments.js
+            node --test tests/functions/management-xp-classification.test.mjs tests/functions/decay-production-relaunch.test.mjs
+            echo "Tracked changes after focused tests"
+            git diff --name-status HEAD
+            git diff --exit-code HEAD -- . ':!functions/lib'
+          )
+          git diff --exit-code HEAD -- .
       - name: Retrieve successful protected run evidence
         if: inputs.phase != 'staging'
         env:
@@ -167,7 +193,7 @@ jobs:
           SANDMAN_STAGING_WEB_CONFIG: '{"projectId":"sandman-combat-staging","appId":"1:991554514268:web:d347519f89c22b972a2599","storageBucket":"sandman-combat-staging.firebasestorage.app","apiKey":"AIzaSyAdUNx3-YYon4GEqGAOaLYK2N-3bfEefZI","authDomain":"sandman-combat-staging.firebaseapp.com","messagingSenderId":"991554514268"}'
         run: |
           set -euo pipefail
-          node functions/scripts/administrative-dk-acceptance.mjs > dk-acceptance.json
+          node "$RUNNER_TEMP/dk-build/functions/scripts/administrative-dk-acceptance.mjs" > dk-acceptance.json
           jq -e '.ok and .projectId == "sandman-combat-staging"' dk-acceptance.json >/dev/null
       - name: Retain scoped preflight, rollback and release evidence
         if: always()
