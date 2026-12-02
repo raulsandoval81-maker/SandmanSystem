@@ -12,19 +12,19 @@ on:
       phase:
         type: choice
         required: true
-        options: [staging, production-preflight, production-release]
+        options: [ci, staging, production-preflight, production-release]
       confirm_project:
         description: Exact Firebase target project
         type: string
-        required: true
+        required: false
       confirm_sha:
         description: Exact main commit tested through all phases
         type: string
-        required: true
+        required: false
       release_approval:
         description: 'APPROVE_ADMINISTRATIVE_DK_STAGING, APPROVE_ADMINISTRATIVE_DK_PRODUCTION_PREFLIGHT or APPROVE_ADMINISTRATIVE_DK_PRODUCTION_RELEASE'
         type: string
-        required: true
+        required: false
       staging_run:
         description: Successful protected staging run ID required for production
         type: string
@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   focused-ci:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.phase == 'ci')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -79,7 +79,7 @@ jobs:
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
   release:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && (inputs.phase == 'staging' || inputs.phase == 'production-preflight' || inputs.phase == 'production-release') && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     permissions:
       contents: read
