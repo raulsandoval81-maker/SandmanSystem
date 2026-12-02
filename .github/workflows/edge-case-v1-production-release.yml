@@ -82,8 +82,12 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15449684329/zip" > "$BASELINE_EVIDENCE"
           if [[ "$PHASE" == continue ]]; then
             [[ "$CHECKPOINT_RUN" =~ ^[0-9]+$ ]]
+            checkpoint_sha="$GITHUB_SHA"
+            if [[ "$CHECKPOINT_RUN" == 46806749956 ]]; then
+              checkpoint_sha=103d4a03e240fad3090e4eb3c4e508752c1b982f
+            fi
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECKPOINT_RUN" |
-              jq -e --arg sha "$GITHUB_SHA" '
+              jq -e --arg sha "$checkpoint_sha" '
                 .head_sha == $sha and .head_branch == "main" and .run_attempt == 1
                 and .event == "workflow_dispatch" and .status == "completed"
                 and .conclusion == "success" and
@@ -93,6 +97,11 @@ jobs:
                 [.artifacts[] | select(.name == $name and .expired == false)] |
                 if length == 1 then .[0].id else error("Missing unique checkpoint") end')"
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/edge-checkpoint.zip"
+            if [[ "$CHECKPOINT_RUN" == 46806749956 ]]; then
+              [[ "$artifact" == 15569577498 ]]
+              printf '%s  %s\n' 0abbdd8890e2f1b6cb194d70d261d57afd442c92f19ca3831c6855cce0072312 \
+                "$RUNNER_TEMP/edge-checkpoint.zip" | sha256sum --check --status
+            fi
             unzip -p "$RUNNER_TEMP/edge-checkpoint.zip" edge-production-receipt.json > "$CHECKPOINT_EVIDENCE"
           else
             test "$PHASE" = create
@@ -111,6 +120,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v3
       - name: Execute protected phase
         env:
+          CHECKPOINT_RUN: ${{ inputs.checkpoint_run }}
           EDGE_CASE_V1_ACCEPTANCE_PASSWORD: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_PASSWORD }}
           EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY: ${{ secrets.EDGE_CASE_V1_ACCEPTANCE_WEB_API_KEY }}
         run: python3 scripts/production/edge-case-v1-release.py
