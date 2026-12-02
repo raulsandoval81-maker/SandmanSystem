@@ -239,8 +239,10 @@ def updated_runtime_matches(name, before, after, sanitized_baseline=False):
 
 
 def partial_revisions():
-    if os.environ.get("CHECKPOINT_RUN") != "46806749956":
+    if os.environ["PHASE"] != "recover":
+        require(os.environ.get("CHECKPOINT_RUN") != "46806749956", "Partial deployment requires recover phase")
         return {}
+    require(os.environ.get("CHECKPOINT_RUN") == "46806749956", "Unexpected recovery checkpoint")
     partial = Path(os.environ["RUNNER_TEMP"]) / "edge-partial.zip"
     require(pf.api.sha(partial.read_bytes()) ==
             "c6d1ad41cce7ad8bb1cb6aa83f1132586fcd52c1d6c3b2fd6134b3c37e6aef71",
@@ -274,6 +276,7 @@ def continue_release(receipt, bundle, token):
             and created["run"].get("invokerIamDisabled") is True, "Exact operator transport change unverified")
     verify_source(CREATE, created, bundle, token)
     adopted = {CREATE: created["run"]["latestReadyRevision"]}
+    adopted_snapshots = {CREATE: created}
     for name, revision in deployed.items():
         if name != CREATE:
             live = snapshot(name, token)
@@ -284,11 +287,16 @@ def continue_release(receipt, bundle, token):
                     name + ": partial deployment runtime or revision drift")
             verify_source(name, live, bundle, token)
             adopted[name] = revision
+            adopted_snapshots[name] = live
         else:
             require(adopted[CREATE] == revision, "CREATE revision differs from partial receipt")
     callable_acceptance(fresh_acceptance_token())
-    record(stage="authenticated-transport-passed", revisions=adopted,
-           adoptedRevisions=adopted if deployed else {})
+    if deployed:
+        for name, verified in adopted_snapshots.items():
+            require(snapshot(name, token) == verified, name + ": drift after recovery verification")
+    record(stage="partial-recovery-verified" if deployed else "authenticated-transport-passed",
+           revisions=adopted, adoptedRevisions=adopted if deployed else {},
+           pendingFunctions=[name for name in ORDER if name not in adopted])
     for name in ORDER:
         if name in adopted:
             continue
@@ -449,7 +457,7 @@ def main():
         fresh_acceptance_token()
         print("PASS: cryptographically verified production acceptance identity")
         return
-    require(os.environ["PHASE"] in ("create", "continue"), "Unknown deployment phase")
+    require(os.environ["PHASE"] in ("create", "continue", "recover"), "Unknown deployment phase")
     if sys.argv[1:] == ["--package"]:
         package()
         return
@@ -467,7 +475,7 @@ def main():
            stage="preflight", bundleFiles=bundle_files)
     if os.environ["PHASE"] == "create":
         create(old, bundle, token)
-    elif os.environ["PHASE"] == "continue":
+    elif os.environ["PHASE"] in ("continue", "recover"):
         continue_release(old, bundle, token)
     else:
         raise RuntimeError("Unknown deployment phase")
