@@ -73,8 +73,40 @@ def bundle(sha):
     os.environ["CANDIDATE_PACKAGE"] = str(Path(os.environ["RUNNER_TEMP"]) / "dk-functions.zip")
     helpers.package()
     path = Path(os.environ["CANDIDATE_PACKAGE"])
-    with ZipFile(path) as archive:
-        return path.read_bytes(), {name: xp.sha(archive.read(name)) for name in archive.namelist()}
+    package = path.read_bytes()
+    return package, package_hashes(package, sha)
+
+
+def package_hashes(package, sha):
+    with ZipFile(io.BytesIO(package)) as archive:
+        names = archive.namelist()
+        require(len(names) == len(set(names)), "Duplicate Function package entries")
+        require(archive.read("APPLICATION_SHA") == (sha + "\n").encode(),
+                "Packaged application SHA differs")
+        return {name: xp.sha(archive.read(name)) for name in names}
+
+
+def prepare_package(phase, sha):
+    require(not any(os.environ.get(key) for key in
+                    ("GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE",
+                     "GOOGLE_GHA_CREDS_PATH", "FIREBASE_CONFIG")),
+            "Prepare and smoke-test the package before cloud authentication")
+    package, hashes = bundle(sha)
+    if phase != "staging":
+        staged = evidence("STAGING", sha)
+        with ZipFile(os.environ["STAGING_ARTIFACT"]) as artifact:
+            package = artifact.read("dk-functions.zip")
+        require(xp.sha(package) == staged["packageSha256"]
+                and package_hashes(package, sha) == hashes
+                and sha_json(hashes) == staged["packageFilesSha256"],
+                "Production package differs from authenticated staging or the local build")
+    path = ROOT / "dk-functions.zip"
+    with path.open("xb") as stream:
+        stream.write(package)
+    path.chmod(0o444)
+    with Path(os.environ["GITHUB_ENV"]).open("a") as stream:
+        stream.write("DK_PACKAGE_SHA256=" + xp.sha(package) + "\n")
+    print("Verified DK package SHA-256: " + xp.sha(package), flush=True)
 
 
 def get(url, token):
@@ -328,7 +360,18 @@ def main():
     project = STAGING if phase == "staging" else PRODUCTION
     sha = os.environ["CONFIRM_SHA"]
     guard(phase, project, sha)
+    if sys.argv[1:] == ["prepare-package"]:
+        prepare_package(phase, sha)
+        return
+    require(not sys.argv[1:], "Unknown release command")
+    package = (ROOT / "dk-functions.zip").read_bytes()
+    digest = xp.sha(package)
+    require(digest == os.environ.get("DK_PACKAGE_SHA256"), "Verified package checksum changed")
+    file_hashes = package_hashes(package, sha)
     staged = evidence("STAGING", sha) if project == PRODUCTION else None
+    if staged:
+        require(digest == staged["packageSha256"] and sha_json(file_hashes) == staged["packageFilesSha256"],
+                "Production package differs from authenticated staging")
     preflight = evidence("PREFLIGHT", sha) if phase == "production-release" else None
     credentials = os.environ.get("CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE", "")
     require(Path(credentials).is_file(), "Protected Google credential file missing")
@@ -337,10 +380,9 @@ def main():
     require(token and not any(char.isspace() for char in token), "Google credential returned no token")
     states, hosting, baseline = capture(project, token)
     verify_permissions(project, states, token)
-    package, file_hashes = bundle(sha)
     receipt = {"status": "STOP_NO_RETRY", "project": project, "sha": sha, "scope": list(NAMES),
                "runId": os.environ["GITHUB_RUN_ID"], "rollback": baseline,
-               "packageFilesSha256": sha_json(file_hashes), "revisions": {},
+               "packageSha256": digest, "packageFilesSha256": sha_json(file_hashes), "revisions": {},
                "stagingRun": staged["runId"] if staged else None}
 
     def save():
@@ -353,10 +395,7 @@ def main():
         return
     if preflight:
         require(all(receipt[key] == preflight[key] for key in
-                    ("rollback", "packageFilesSha256", "stagingRun")), "Production preflight drift")
-    if staged:
-        require(receipt["packageFilesSha256"] == staged["packageFilesSha256"],
-                "Production source package differs from authenticated staging")
+                    ("rollback", "packageSha256", "packageFilesSha256", "stagingRun")), "Production preflight drift")
     for name in NAMES:
         receipt["lastOperation"] = name
         save()

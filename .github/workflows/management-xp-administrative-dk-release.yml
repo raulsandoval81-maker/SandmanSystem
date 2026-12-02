@@ -74,7 +74,7 @@ jobs:
             git diff --exit-code HEAD -- . ':!functions/lib'
           )
           git diff --exit-code HEAD -- .
-          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.bundle(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
+          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.prepare_package("staging", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
           python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
@@ -157,6 +157,8 @@ jobs:
           if [ "$PHASE" = production-release ]; then
             read_evidence PREFLIGHT "$PREFLIGHT_RUN" production-preflight
           fi
+      - name: Prepare and smoke-test the exact package before Google Cloud authentication
+        run: python3 scripts/production/management_xp_administrative_dk_release.py prepare-package
       - id: stage-auth
         if: inputs.phase == 'staging'
         uses: google-github-actions/auth@v3
@@ -203,5 +205,6 @@ jobs:
           name: administrative-dk-${{ inputs.phase }}-${{ github.run_id }}
           path: |
             dk-release.json
+            dk-functions.zip
             dk-acceptance.json
           if-no-files-found: ignore
