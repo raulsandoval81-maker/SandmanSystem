@@ -25,6 +25,9 @@ WORKFLOW = "management-xp-administrative-dk-release.yml"
 REVIEWED = "440c26e187091ce0e9e65cd43bc607e38f7f4415"
 STAGING = "sandman-combat-staging"
 PRODUCTION = "sandmandashboard"
+RECOVERY_SHA = "6b39bfea4f37515c9539c9eef037754eb107956a"
+RECOVERY_DIGEST = "1e921e65c7c3d60cd6410cf3238d2d0300966f56a709d16d872a425679dafda1"
+RECOVERY_REVISION = "createmanagementxpadjustment-00001-ril"
 NAMES = ("createManagementXpAdjustment", "resolveManagementInactivityState")
 ASSETS = ("/management/xp-adjustments/index.html", "/management/xp-adjustments/xp-adjustments.js")
 SOURCE = ("functions/src/index.ts", "functions/src/management/managementXpTools.ts",
@@ -92,14 +95,26 @@ def prepare_package(phase, sha):
                      "GOOGLE_GHA_CREDS_PATH", "FIREBASE_CONFIG")),
             "Prepare and smoke-test the package before cloud authentication")
     package, hashes = bundle(sha)
-    if phase != "staging":
-        staged = evidence("STAGING", sha)
-        with ZipFile(os.environ["STAGING_ARTIFACT"]) as artifact:
+    if phase != "ci":
+        if phase == "staging":
+            artifact_path = os.environ["RECOVERY_ARTIFACT"]
+            with ZipFile(artifact_path) as artifact:
+                receipt = json.loads(artifact.read("dk-release.json"))
+            require(receipt["sha"] == RECOVERY_SHA and receipt["project"] == STAGING
+                    and receipt["runId"] == "46930586828" and receipt["scope"] == list(NAMES)
+                    and receipt["status"] == "STOP_NO_RETRY" and receipt["revisions"] == {}
+                    and receipt["lastOperation"] == NAMES[0], "Unexpected staging recovery receipt")
+        else:
+            artifact_path = os.environ["STAGING_ARTIFACT"]
+            receipt = evidence("STAGING", sha)
+        with ZipFile(artifact_path) as artifact:
             package = artifact.read("dk-functions.zip")
-        require(xp.sha(package) == staged["packageSha256"]
-                and package_hashes(package, sha) == hashes
-                and sha_json(hashes) == staged["packageFilesSha256"],
-                "Production package differs from authenticated staging or the local build")
+        recovered = package_hashes(package, RECOVERY_SHA)
+        require(xp.sha(package) == RECOVERY_DIGEST == receipt["packageSha256"]
+                and sha_json(recovered) == receipt["packageFilesSha256"]
+                and {k: v for k, v in recovered.items() if k != "APPLICATION_SHA"}
+                    == {k: v for k, v in hashes.items() if k != "APPLICATION_SHA"},
+                "Sealed recovery package differs from the verified local build")
     path = ROOT / "dk-functions.zip"
     with path.open("xb") as stream:
         stream.write(package)
@@ -136,7 +151,26 @@ def resolved_source(fn, project, token):
     return {"source": ref, "digest": xp.sha(data)}, hashes
 
 
-def snapshot(name, project, token):
+def serving_revision(service, fn, run):
+    revision = run.get("latestReadyRevision", "")
+    prefix = service + "/revisions/"
+    short = revision.removeprefix(prefix)
+    traffic = run.get("trafficStatuses") or []
+    checks = {
+        "revisionIdentity": bool(short) and "/" not in short and short == fn["serviceConfig"].get("revision"),
+        "reconciled": not run.get("reconciling"),
+        "ready": run.get("terminalCondition", {}).get("state") == "CONDITION_SUCCEEDED",
+        "allTrafficToReadyRevision": len(traffic) == 1 and traffic[0].get("percent") == 100
+        and traffic[0].get("revision") in (short, prefix + short),
+    }
+    detail = {"checks": checks, "latestReadyRevision": revision,
+              "functionRevision": fn["serviceConfig"].get("revision"),
+              "traffic": [{"revision": row.get("revision"), "percent": row.get("percent")} for row in traffic]}
+    require(all(checks.values()), "Serving-state verification failed: " + json.dumps(detail, sort_keys=True))
+    return prefix + short
+
+
+def snapshot(name, project, token, *, wait_for_reconciliation=False):
     parent = "projects/" + project + "/locations/us-central1"
     f_url = CF + parent + "/functions/" + name
     try:
@@ -150,14 +184,21 @@ def snapshot(name, project, token):
             and fn["environment"] == "GEN_2" and fn["serviceConfig"]["service"] == service
             and not fn.get("eventTrigger"), name + ": unexpected Function identity or state")
     run = get(RUN + service, token)
-    revision = run["latestReadyRevision"]
-    require(revision.startswith(service + "/revisions/")
-            and revision.split("/")[-1] == fn["serviceConfig"]["revision"]
-            and not run.get("reconciling") and run["terminalCondition"]["state"] == "CONDITION_SUCCEEDED"
-            and [(row["revision"], row["percent"]) for row in run["trafficStatuses"]] == [(revision, 100)],
-            name + ": unexpected serving state")
+    if wait_for_reconciliation:
+        # After a completed write, poll reads only while Google reports reconciliation.
+        for _ in range(12):
+            if not run.get("reconciling") or run.get("terminalCondition", {}).get("state") == "CONDITION_FAILED":
+                break
+            time.sleep(5)
+            fn = get(f_url, token)
+            run = get(RUN + service, token)
+        require(fn.get("name") == parent + "/functions/" + name and fn.get("state") == "ACTIVE"
+                and fn.get("serviceConfig", {}).get("service") == service,
+                name + ": Function identity or state drift during reconciliation")
+    revision = serving_revision(service, fn, run)
     require(get(RUN + revision, token)["name"] == revision, name + ": rollback revision unavailable")
-    return {"function": fn, "run": run, "functionIam": get(f_url + ":getIamPolicy", token),
+    return {"function": fn, "run": run, "readyRevision": revision,
+            "functionIam": get(f_url + ":getIamPolicy", token),
             "runIam": get(RUN + service + ":getIamPolicy", token)}
 
 
@@ -194,7 +235,7 @@ def capture(project, token):
         require(project == STAGING or not markers, "Production Function contains staging configuration")
         archive, _ = resolved_source(fn, project, token)
         rollback[name] = {**archive, "operation": "update-source", "stateSha256": sha_json(state),
-                          "revision": state["run"]["latestReadyRevision"]}
+                          "revision": state["readyRevision"]}
     hosting = hosting_baseline(project, token)
     return states, hosting, {"functions": rollback, "hosting": {
         "release": hosting["release"], "version": hosting["version"], "sha256": sha_json(hosting)}}
@@ -266,7 +307,7 @@ def apply(name, before, template, project, token, package, file_hashes):
         time.sleep(5)
     else:
         raise RuntimeError(name + ": Function operation timed out")
-    after = snapshot(name, project, token)
+    after = snapshot(name, project, token, wait_for_reconciliation=True)
     _, actual = resolved_source(after["function"], project, token)
     require(actual == file_hashes, name + ": deployed archive differs")
     if before:
@@ -275,15 +316,29 @@ def apply(name, before, template, project, token, package, file_hashes):
     else:
         require(after["function"]["serviceConfig"]["serviceAccountEmail"] == identity,
                 name + ": new Function runtime identity differs")
-        require(not after["runIam"].get("bindings"), name + ": unexpected new transport IAM bindings")
-        # This applies only to the new callable. Firebase auth and Management role
-        # checks remain mandatory, matching other protected Gen 2 callables.
+        after = enable_callable_transport(name, project, token, after)
+    check_callable_auth(name, project)
+    return after["readyRevision"]
+
+
+def enable_callable_transport(name, project, token, before):
+    require(not before["runIam"].get("bindings") and not before["functionIam"].get("bindings"),
+            name + ": unexpected callable IAM bindings")
+    require(snapshot(name, project, token) == before, name + ": callable drift before transport verification")
+    if before["run"].get("invokerIamDisabled") is not True:
         subprocess.run(["gcloud", "run", "services", "update", name.lower(), "--project=" + project,
                         "--region=us-central1", "--no-invoker-iam-check", "--quiet"],
                        check=True, timeout=300)
-        after = snapshot(name, project, token)
-        require(after["run"].get("invokerIamDisabled") is True and not after["runIam"].get("bindings"),
-                name + ": callable transport verification failed")
+    after = snapshot(name, project, token, wait_for_reconciliation=True)
+    require(after["run"].get("invokerIamDisabled") is True and after["runIam"] == before["runIam"]
+            and after["functionIam"] == before["functionIam"]
+            and after["readyRevision"] == before["readyRevision"]
+            and after["function"]["buildConfig"] == before["function"]["buildConfig"],
+            name + ": callable transport or source verification failed")
+    return after
+
+
+def check_callable_auth(name, project):
     request = Request(f"https://us-central1-{project}.cloudfunctions.net/{name}",
                       b'{"data":{}}', {"Content-Type": "application/json"})
     try:
@@ -292,7 +347,28 @@ def apply(name, before, template, project, token, package, file_hashes):
     except HTTPError as error:
         require(error.code == 401 and json.load(error).get("error", {}).get("status") == "UNAUTHENTICATED",
                 name + ": signed-out request did not reach the callable auth guard")
-    return after["run"]["latestReadyRevision"]
+
+
+def recover_staging_callable(state, token, hashes):
+    name = NAMES[0]
+    require(state is not None, "The existing staging recovery callable is missing")
+    fn = state["function"]
+    build, runtime = fn["buildConfig"], fn["serviceConfig"]
+    require(state["readyRevision"].rsplit("/", 1)[-1] == RECOVERY_REVISION
+            and build["entryPoint"] == name and build["runtime"] == "nodejs22"
+            and build["serviceAccount"] == f"projects/{STAGING}/serviceAccounts/sandman-practice-build@{STAGING}.iam.gserviceaccount.com"
+            and runtime["serviceAccountEmail"] == f"sandman-billing-runtime@{STAGING}.iam.gserviceaccount.com"
+            and state["run"]["template"]["serviceAccount"] == runtime["serviceAccountEmail"],
+            "Recovered staging callable revision or identity differs")
+    archive, actual = resolved_source(fn, STAGING, token)
+    require(archive["digest"] == RECOVERY_DIGEST and actual == hashes,
+            "Recovered staging callable source differs from the sealed package")
+    print(json.dumps({"recoveredRevision": state["readyRevision"], "source": archive,
+                      "runtime": runtime["serviceAccountEmail"], "traffic": state["run"]["trafficStatuses"]}),
+          flush=True)
+    after = enable_callable_transport(name, STAGING, token, state)
+    check_callable_auth(name, STAGING)
+    return after["readyRevision"]
 
 
 def publish(project, before, token):
@@ -367,7 +443,8 @@ def main():
     package = (ROOT / "dk-functions.zip").read_bytes()
     digest = xp.sha(package)
     require(digest == os.environ.get("DK_PACKAGE_SHA256"), "Verified package checksum changed")
-    file_hashes = package_hashes(package, sha)
+    require(digest == RECOVERY_DIGEST, "Unexpected recovery package checksum")
+    file_hashes = package_hashes(package, RECOVERY_SHA)
     staged = evidence("STAGING", sha) if project == PRODUCTION else None
     if staged:
         require(digest == staged["packageSha256"] and sha_json(file_hashes) == staged["packageFilesSha256"],
@@ -396,10 +473,18 @@ def main():
     if preflight:
         require(all(receipt[key] == preflight[key] for key in
                     ("rollback", "packageSha256", "packageFilesSha256", "stagingRun")), "Production preflight drift")
-    for name in NAMES:
+    names = NAMES
+    if project == STAGING:
+        require(states[NAMES[1]] is None, "The second staging callable already exists; inspect before recovery")
+        receipt["lastOperation"] = "verify and reconcile existing " + NAMES[0]
+        save()
+        receipt["revisions"][NAMES[0]] = recover_staging_callable(states[NAMES[0]], token, file_hashes)
+        save()
+        names = NAMES[1:]
+    for name in names:
         receipt["lastOperation"] = name
         save()
-        receipt["revisions"][name] = apply(name, states[name], states[NAMES[0]], project, token,
+        receipt["revisions"][name] = apply(name, states[name], None if project == STAGING else states[NAMES[0]], project, token,
                                            package, file_hashes)
         save()
     receipt["lastOperation"] = "publish two XP Management Hosting assets"
