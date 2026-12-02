@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: Create, continue after operator approval, or diagnose acceptance without deployment
+        description: Create, continue, recover the pinned partial production release, or diagnose acceptance
         type: choice
-        options: [create, continue, diagnose]
+        options: [create, continue, recover, diagnose]
         required: true
       confirm_project:
         description: Type sandmandashboard
@@ -20,7 +20,7 @@ on:
         type: string
         required: true
       checkpoint_run:
-        description: Successful create run ID (continue only)
+        description: Successful create run ID (continue or recover)
         type: string
 
 permissions:
@@ -80,10 +80,15 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15439162088/zip" > "$STAGING_EVIDENCE"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15449684329/zip" > "$BASELINE_EVIDENCE"
-          if [[ "$PHASE" == continue ]]; then
+          if [[ "$PHASE" == continue || "$PHASE" == recover ]]; then
             [[ "$CHECKPOINT_RUN" =~ ^[0-9]+$ ]]
+            if [[ "$PHASE" == recover ]]; then
+              [[ "$CHECKPOINT_RUN" == 46806749956 ]]
+            else
+              [[ "$CHECKPOINT_RUN" != 46806749956 ]]
+            fi
             checkpoint_sha="$GITHUB_SHA"
-            if [[ "$CHECKPOINT_RUN" == 46806749956 ]]; then
+            if [[ "$PHASE" == recover ]]; then
               checkpoint_sha=103d4a03e240fad3090e4eb3c4e508752c1b982f
             fi
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECKPOINT_RUN" |
@@ -97,7 +102,7 @@ jobs:
                 [.artifacts[] | select(.name == $name and .expired == false)] |
                 if length == 1 then .[0].id else error("Missing unique checkpoint") end')"
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/edge-checkpoint.zip"
-            if [[ "$CHECKPOINT_RUN" == 46806749956 ]]; then
+            if [[ "$PHASE" == recover ]]; then
               [[ "$artifact" == 15569577498 ]]
               gh api "repos/$GITHUB_REPOSITORY/actions/runs/46809341923" |
                 jq -e '.head_sha == "751323339a55a9609cd746aa46ad77e188840ead"
