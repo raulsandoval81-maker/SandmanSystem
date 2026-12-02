@@ -27,7 +27,7 @@ STAGING = "sandman-combat-staging"
 PRODUCTION = "sandmandashboard"
 PRODUCTION_EVIDENCE_SHA = "2137807bdea83d25c336dc8ef5ca616945b7161d"
 PRODUCTION_RECOVERY_STATE = "20a9c1576276d5ba687f6756d3037e45a641678714b161090fee6c5920bf90c3"
-PRODUCTION_SECOND_STATE = "d051ae809f84b5647caf3fc7a5462b36daf73e467b38f252242fb43663a85a74"
+PRODUCTION_SECOND_STATE = "4ede2e380c70d5c98b0467e68acca97c5bb57768170472ad51ea591d7b9449e9"
 PRODUCTION_SECOND_REVISION = "resolvemanagementinactivitystate-00001-tec"
 PRODUCTION_SECOND_GENERATION = "1796248730745508"
 PRODUCTION_RECOVERY_REVISION = "createmanagementxpadjustment-00021-reh"
@@ -304,9 +304,12 @@ def recover_second_production_callable(state, token, hashes):
             and archive["digest"] == RECOVERY_DIGEST and actual == hashes,
             "Existing second callable source differs from the approved ZIP")
     print(json.dumps({"retainedSecondRevision": state["readyRevision"], "source": archive}), flush=True)
-    after = enable_callable_transport(name, PRODUCTION, token, state)
+    require(state["run"].get("invokerIamDisabled") is True
+            and not state["runIam"].get("bindings") and not state["functionIam"].get("bindings")
+            and snapshot(name, PRODUCTION, token) == state,
+            "Operator-configured callable transport or IAM drift")
     check_callable_auth(name, PRODUCTION)
-    return after["readyRevision"]
+    return state["readyRevision"]
 
 
 def apply(name, before, template, project, token, package, file_hashes):
