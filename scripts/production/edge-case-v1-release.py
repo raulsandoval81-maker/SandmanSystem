@@ -85,10 +85,11 @@ def snapshot(name, token):
             "runIam": get(name + " Run IAM", pf.RUN + service + ":getIamPolicy", token)}
 
 
-def same_baseline(receipt, token):
+def same_baseline(receipt, token, deployed=()):
     for name in ORDER:
         row = receipt["functions"][name]
-        require(pf.api.sanitize(snapshot(name, token)) == row["configuration"], name + ": production baseline drift")
+        if name not in deployed:
+            require(pf.api.sanitize(snapshot(name, token)) == row["configuration"], name + ": production baseline drift")
         archive = row["recovery"]
         ref = archive["reference"]
         url = (f"https://storage.googleapis.com/storage/v1/b/{ref['bucket']}/o/"
@@ -216,13 +217,54 @@ def matches_checkpoint_transport(live, before, checkpoint_run):
     return live == before
 
 
+def updated_runtime_matches(name, before, after, sanitized_baseline=False):
+    old = runtime(before)
+    new = runtime(after)
+    old_build = old["transport"]["run"]["buildConfig"]
+    new_build = new["transport"]["run"]["buildConfig"]
+    if old_build.get("imageUri") != new_build.get("imageUri"):
+        # The build can move from a shared image to the Function's own managed image.
+        image_name = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+        repository = ("us-central1-docker.pkg.dev/sandmandashboard/gcf-artifacts/"
+                      "sandmandashboard__us--central1__" + image_name)
+        image_uri = new_build.get("imageUri", "")
+        containers = after["run"]["template"]["containers"]
+        if (image_uri != repository + ":version_1" or len(containers) != 1
+                or not re.fullmatch(re.escape(repository) + r"(?::version_1|@sha256:[a-f0-9]{64})",
+                                    containers[0].get("image", ""))):
+            return False
+        old_build.pop("imageUri", None)
+        new_build.pop("imageUri")
+    return old == pf.api.sanitize(new) if sanitized_baseline else old == new
+
+
+def partial_revisions():
+    if os.environ.get("CHECKPOINT_RUN") != "46806749956":
+        return {}
+    partial = Path(os.environ["RUNNER_TEMP"]) / "edge-partial.zip"
+    require(pf.api.sha(partial.read_bytes()) ==
+            "c6d1ad41cce7ad8bb1cb6aa83f1132586fcd52c1d6c3b2fd6134b3c37e6aef71",
+            "Partial production receipt digest differs")
+    with ZipFile(partial) as artifact:
+        prior = json.loads(artifact.read("edge-production-receipt.json"))
+    require(prior["status"] == "STOP_NO_RETRY" and prior["stage"] == "update-source"
+            and prior["target"] == ORDER[2] and not prior.get("hostingRelease")
+            and prior["applicationSha"] == pf.SHA and prior["baselineSha256"] == BASELINE_HASH
+            and prior["bundleFiles"] == json.loads(RECEIPT.read_text())["bundleFiles"]
+            and set(prior["revisions"]) == {CREATE, *ORDER[:2]}, "Unexpected partial production receipt")
+    target = ORDER[2]
+    return {**prior["revisions"], target: pf.PARENT + "/services/" + target.lower()
+            + "/revisions/hydrateenrollmentintakeprefill-00007-yoc"}
+
+
 def continue_release(receipt, bundle, token):
     checkpoint = json.loads(Path(os.environ["CHECKPOINT_EVIDENCE"]).read_text())
     require(checkpoint["status"] == "WAITING_FOR_OPERATOR" and checkpoint["service"] == SERVICE
             and checkpoint["applicationSha"] == pf.SHA and checkpoint["baselineSha256"] == BASELINE_HASH
             and checkpoint["bundleFiles"] == json.loads(RECEIPT.read_text())["bundleFiles"],
             "Unexpected operator checkpoint")
-    same_baseline(receipt, token)
+    deployed = partial_revisions()
+    same_baseline(receipt, token, deployed)
     created = snapshot(CREATE, token)
     require(pf.api.sanitize(created["function"]) == checkpoint["checkpointFunction"]
             and created["iam"] == checkpoint["checkpointFunctionIam"]
@@ -231,9 +273,25 @@ def continue_release(receipt, bundle, token):
                                              os.environ.get("CHECKPOINT_RUN"))
             and created["run"].get("invokerIamDisabled") is True, "Exact operator transport change unverified")
     verify_source(CREATE, created, bundle, token)
+    adopted = {CREATE: created["run"]["latestReadyRevision"]}
+    for name, revision in deployed.items():
+        if name != CREATE:
+            live = snapshot(name, token)
+            baseline = receipt["functions"][name]["configuration"]
+            require(live["run"]["latestReadyRevision"] == live["run"]["latestCreatedRevision"] == revision
+                    and revision != baseline["run"]["latestReadyRevision"]
+                    and updated_runtime_matches(name, baseline, live, sanitized_baseline=True),
+                    name + ": partial deployment runtime or revision drift")
+            verify_source(name, live, bundle, token)
+            adopted[name] = revision
+        else:
+            require(adopted[CREATE] == revision, "CREATE revision differs from partial receipt")
     callable_acceptance(fresh_acceptance_token())
-    record(stage="authenticated-transport-passed", revisions={CREATE: created["run"]["latestReadyRevision"]})
+    record(stage="authenticated-transport-passed", revisions=adopted,
+           adoptedRevisions=adopted if deployed else {})
     for name in ORDER:
+        if name in adopted:
+            continue
         old = snapshot(name, token)
         require(pf.api.sanitize(old) == receipt["functions"][name]["configuration"], name + ": drift before update")
         record(stage="update-source", target=name)
@@ -241,7 +299,9 @@ def continue_release(receipt, bundle, token):
         apply(name, token, bundle, {"name": resource, "buildConfig": {}}, "PATCH",
               pf.FUNCTIONS + name + "?updateMask=buildConfig.source.storageSource")
         new = snapshot(name, token)
-        require(runtime(old) == runtime(new) and new["run"]["latestReadyRevision"] != old["run"]["latestReadyRevision"],
+        require(updated_runtime_matches(name, old, new)
+                and new["run"]["latestReadyRevision"] == new["run"]["latestCreatedRevision"]
+                and new["run"]["latestReadyRevision"] != old["run"]["latestReadyRevision"],
                 name + ": runtime, IAM or serving revision differs")
         verify_source(name, new, bundle, token)
         revisions = json.loads(RECEIPT.read_text())["revisions"]
