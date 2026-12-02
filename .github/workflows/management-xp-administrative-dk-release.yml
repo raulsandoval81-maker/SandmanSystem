@@ -48,6 +48,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -73,7 +74,7 @@ jobs:
             git diff --exit-code HEAD -- . ':!functions/lib'
           )
           git diff --exit-code HEAD -- .
-          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; dk.bundle(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
+          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.bundle(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
           python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
