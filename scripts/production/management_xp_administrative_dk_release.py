@@ -54,7 +54,8 @@ def guard(phase, project, sha):
     require(re.fullmatch(r"[0-9a-f]{40}", sha) and git("rev-parse", "HEAD").decode() == sha,
             "Candidate checkout mismatch")
     require(not git("diff", REVIEWED, "HEAD", "--", *SOURCE), "Reviewed DK application files changed")
-    require(not git("status", "--porcelain", "--untracked-files=no"), "Candidate checkout modified")
+    changed = git("status", "--porcelain", "--untracked-files=no").decode()
+    require(not changed, "Candidate checkout modified:\n" + changed)
 
 
 def bundle(sha):
@@ -63,7 +64,12 @@ def bundle(sha):
     helpers.FUNCTIONS = dict.fromkeys(NAMES, 2)
     helpers.ENTRY_POINTS = dict.fromkeys(NAMES, "lib/management/managementXpTools.js")
     helpers.guard = lambda _: None  # The DK workflow guard has already run.
-    os.environ["PR614_BUILD_ROOT"] = str(ROOT)
+    build_root = Path(os.environ["RUNNER_TEMP"]) / "dk-build"
+    require(build_root.resolve() == build_root and build_root != ROOT,
+            "Expected an isolated DK build worktree")
+    subprocess.run(["git", "-C", str(build_root), "diff", "--exit-code", "HEAD",
+                    "--", ".", ":!functions/lib"], check=True)
+    os.environ["PR614_BUILD_ROOT"] = str(build_root)
     os.environ["CANDIDATE_PACKAGE"] = str(Path(os.environ["RUNNER_TEMP"]) / "dk-functions.zip")
     helpers.package()
     path = Path(os.environ["CANDIDATE_PACKAGE"])
