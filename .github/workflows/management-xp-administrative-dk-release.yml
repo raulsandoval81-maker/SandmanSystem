@@ -12,7 +12,7 @@ on:
       phase:
         type: choice
         required: true
-        options: [ci, staging, production-preflight, production-release]
+        options: [ci, staging, production-preflight, production-release, production-target-repair]
       confirm_project:
         description: Exact Firebase target project
         type: string
@@ -22,7 +22,7 @@ on:
         type: string
         required: false
       release_approval:
-        description: 'APPROVE_ADMINISTRATIVE_DK_STAGING, APPROVE_ADMINISTRATIVE_DK_PRODUCTION_PREFLIGHT or APPROVE_ADMINISTRATIVE_DK_PRODUCTION_RELEASE'
+        description: 'APPROVE_ADMINISTRATIVE_DK_STAGING, APPROVE_ADMINISTRATIVE_DK_PRODUCTION_PREFLIGHT or APPROVE_ADMINISTRATIVE_DK_PRODUCTION_RELEASE or APPROVE_ADMINISTRATIVE_DK_PRODUCTION_TARGET_REPAIR'
         type: string
         required: false
       staging_run:
@@ -106,7 +106,7 @@ jobs:
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
   release:
-    if: github.event_name == 'workflow_dispatch' && (inputs.phase == 'staging' || inputs.phase == 'production-preflight' || inputs.phase == 'production-release') && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && (inputs.phase == 'staging' || inputs.phase == 'production-preflight' || inputs.phase == 'production-release' || inputs.phase == 'production-target-repair') && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -130,7 +130,7 @@ jobs:
           test "$CONFIRM_SHA" = "$GITHUB_SHA"
           case "$PHASE" in
             staging) test "$CONFIRM_PROJECT" = sandman-combat-staging ;;
-            production-preflight|production-release) test "$CONFIRM_PROJECT" = sandmandashboard ;;
+            production-preflight|production-release|production-target-repair) test "$CONFIRM_PROJECT" = sandmandashboard ;;
             *) exit 64 ;;
           esac
           test "$RELEASE_APPROVAL" = "APPROVE_ADMINISTRATIVE_DK_$(tr 'a-z-' 'A-Z_' <<<"$PHASE")"
@@ -160,7 +160,7 @@ jobs:
           )
           git diff --exit-code HEAD -- .
       - name: Retrieve successful protected run evidence
-        if: inputs.phase != 'staging'
+        if: inputs.phase == 'production-preflight' || inputs.phase == 'production-release'
         env:
           GH_TOKEN: ${{ github.token }}
           STAGING_RUN: ${{ inputs.staging_run }}
@@ -196,6 +196,7 @@ jobs:
           printf '%s  %s\n' 8c7e18641bbe748e7e7f1e805288f3d376bfc55146126c0c5598deb32a579930 "$RUNNER_TEMP/dk-recovery.zip" | sha256sum -c
           echo "RECOVERY_ARTIFACT=$RUNNER_TEMP/dk-recovery.zip" >> "$GITHUB_ENV"
       - name: Prepare and smoke-test the exact package before Google Cloud authentication
+        if: inputs.phase != 'production-target-repair'
         run: python3 scripts/production/management_xp_administrative_dk_release.py prepare-package
       - id: stage-auth
         if: inputs.phase == 'staging'
