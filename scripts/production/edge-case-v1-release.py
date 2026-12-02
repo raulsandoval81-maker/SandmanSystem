@@ -191,7 +191,13 @@ def runtime(snapshot):
     mapped = {"function": snapshot["function"], "transport": {
         "functions": snapshot["iam"], "run": snapshot["run"], "runIam": snapshot["runIam"],
     }}
-    return helpers.preserved_runtime_config(copy.deepcopy(mapped))
+    normalized = helpers.preserved_runtime_config(copy.deepcopy(mapped))
+    function_id = snapshot["function"]["name"].rsplit("/", 1)[-1]
+    annotations = normalized["transport"]["run"]["annotations"]
+    key = "cloudfunctions.googleapis.com/function-id"
+    if annotations.get(key) == function_id:
+        annotations.pop(key)
+    return normalized
 
 
 def transport_invariant(service):
@@ -245,18 +251,18 @@ def partial_revisions():
     require(os.environ.get("CHECKPOINT_RUN") == "46806749956", "Unexpected recovery checkpoint")
     partial = Path(os.environ["RUNNER_TEMP"]) / "edge-partial.zip"
     require(pf.api.sha(partial.read_bytes()) ==
-            "c6d1ad41cce7ad8bb1cb6aa83f1132586fcd52c1d6c3b2fd6134b3c37e6aef71",
+            "4354fcdd5c08d050f32651f199f7168b3040ff16ac1c806f75f9593986b8d79d",
             "Partial production receipt digest differs")
     with ZipFile(partial) as artifact:
         prior = json.loads(artifact.read("edge-production-receipt.json"))
+    target = "createProposalAutopaySetup"
     require(prior["status"] == "STOP_NO_RETRY" and prior["stage"] == "update-source"
-            and prior["target"] == ORDER[2] and not prior.get("hostingRelease")
+            and prior["target"] == target and not prior.get("hostingRelease")
             and prior["applicationSha"] == pf.SHA and prior["baselineSha256"] == BASELINE_HASH
             and prior["bundleFiles"] == json.loads(RECEIPT.read_text())["bundleFiles"]
-            and set(prior["revisions"]) == {CREATE, *ORDER[:2]}, "Unexpected partial production receipt")
-    target = ORDER[2]
+            and set(prior["revisions"]) == {CREATE, *ORDER[:ORDER.index(target)]}, "Unexpected partial production receipt")
     return {**prior["revisions"], target: pf.PARENT + "/services/" + target.lower()
-            + "/revisions/hydrateenrollmentintakeprefill-00007-yoc"}
+            + "/revisions/createproposalautopaysetup-00002-qaf"}
 
 
 def continue_release(receipt, bundle, token):
