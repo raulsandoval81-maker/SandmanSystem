@@ -104,13 +104,13 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/edge-checkpoint.zip"
             if [[ "$PHASE" == recover ]]; then
               [[ "$artifact" == 15569577498 ]]
-              gh api "repos/$GITHUB_REPOSITORY/actions/runs/46809341923" |
-                jq -e '.head_sha == "751323339a55a9609cd746aa46ad77e188840ead"
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/46812316741" |
+                jq -e '.head_sha == "55b9868ca2acee194181bba542ebfdf46ca5d48f"
                   and .head_branch == "main" and .run_attempt == 1
                   and .event == "workflow_dispatch" and .status == "completed"
                   and .conclusion == "failure"
                   and .path == ".github/workflows/edge-case-v1-production-release.yml"'
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15570816732/zip" > "$RUNNER_TEMP/edge-partial.zip"
+              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15574047581/zip" > "$RUNNER_TEMP/edge-partial.zip"
               printf '%s  %s\n' 0abbdd8890e2f1b6cb194d70d261d57afd442c92f19ca3831c6855cce0072312 \
                 "$RUNNER_TEMP/edge-checkpoint.zip" | sha256sum --check --status
             fi
