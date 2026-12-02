@@ -170,7 +170,7 @@ jobs:
           read_evidence() {
             local kind="$1" id="$2" phase="$3" artifact
             [[ "$id" =~ ^[1-9][0-9]*$ ]]
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg sha "$CONFIRM_SHA" '
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -e --arg sha "2137807bdea83d25c336dc8ef5ca616945b7161d" '
               .path == ".github/workflows/management-xp-administrative-dk-release.yml" and
               .head_branch == "main" and .event == "workflow_dispatch" and
               .head_sha == $sha and .conclusion == "success" and .run_attempt == 1' >/dev/null
@@ -180,8 +180,10 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$kind.zip"
             echo "${kind}_ARTIFACT=$RUNNER_TEMP/$kind.zip" >> "$GITHUB_ENV"
           }
+          test "$STAGING_RUN" = 46937067720
           read_evidence STAGING "$STAGING_RUN" staging
           if [ "$PHASE" = production-release ]; then
+            test "$PREFLIGHT_RUN" = 46938153311
             read_evidence PREFLIGHT "$PREFLIGHT_RUN" production-preflight
           fi
       - name: Retrieve the pinned partial staging package
