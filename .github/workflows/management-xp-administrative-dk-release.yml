@@ -44,6 +44,9 @@ jobs:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.phase == 'ci')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,6 +57,14 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: functions/package-lock.json
+      - name: Retrieve the pinned partial staging package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15634631607/zip" > "$RUNNER_TEMP/dk-recovery.zip"
+          printf '%s  %s\n' 8c7e18641bbe748e7e7f1e805288f3d376bfc55146126c0c5598deb32a579930 "$RUNNER_TEMP/dk-recovery.zip" | sha256sum -c
+          echo "RECOVERY_ARTIFACT=$RUNNER_TEMP/dk-recovery.zip" >> "$GITHUB_ENV"
       - name: Build and verify Administrative DK
         run: |
           set -euo pipefail
@@ -75,6 +86,22 @@ jobs:
           )
           git diff --exit-code HEAD -- .
           PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.prepare_package("staging", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
+          PYTHONPATH=scripts/production python3 - <<'PY'
+          from management_xp_administrative_dk_release import serving_revision
+          service = "projects/sandman-combat-staging/locations/us-central1/services/createmanagementxpadjustment"
+          name = "createmanagementxpadjustment-00001-ril"
+          full = service + "/revisions/" + name
+          fn = {"serviceConfig": {"revision": name}}
+          run = {"latestReadyRevision": full, "terminalCondition": {"state": "CONDITION_SUCCEEDED"}}
+          for revision in (name, full):
+              assert serving_revision(service, fn, dict(run, trafficStatuses=[{"revision": revision, "percent": 100}])) == full
+          for revision, percent in ((name, 99), ("wrong-revision", 100), ("unexpected/" + name, 100)):
+              try:
+                  serving_revision(service, fn, dict(run, trafficStatuses=[{"revision": revision, "percent": percent}]))
+              except RuntimeError:
+                  continue
+              raise AssertionError("Unexpected serving state was accepted")
+          PY
           python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
 
@@ -157,6 +184,15 @@ jobs:
           if [ "$PHASE" = production-release ]; then
             read_evidence PREFLIGHT "$PREFLIGHT_RUN" production-preflight
           fi
+      - name: Retrieve the pinned partial staging package
+        if: inputs.phase == 'staging'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15634631607/zip" > "$RUNNER_TEMP/dk-recovery.zip"
+          printf '%s  %s\n' 8c7e18641bbe748e7e7f1e805288f3d376bfc55146126c0c5598deb32a579930 "$RUNNER_TEMP/dk-recovery.zip" | sha256sum -c
+          echo "RECOVERY_ARTIFACT=$RUNNER_TEMP/dk-recovery.zip" >> "$GITHUB_ENV"
       - name: Prepare and smoke-test the exact package before Google Cloud authentication
         run: python3 scripts/production/management_xp_administrative_dk_release.py prepare-package
       - id: stage-auth
