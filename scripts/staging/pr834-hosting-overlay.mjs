@@ -8,6 +8,23 @@ const mode = process.argv[2];
 const project = 'sandman-combat-staging';
 const site = `sites/${project}`;
 const profiles = {
+  studio: {
+    "candidateSha": "e3cb540ca32ffd281afca3a4bec005f23331aa5f",
+    "approval": "APPROVE_STUDIO_ONLY_E3CB540C_STAGING",
+    "targets": [
+        [
+            "/coaches/curriculum/curriculum.html",
+            "5fdc15c3fd776508427ca092d33bb7eff3e196f80ba2f7c30cd38a06e325204a"
+        ],
+        [
+            "/coaches/curriculum/studio.html",
+            "ff1a9bf3d6fc1274d55a61ce0b33f9514ff7e8e443d7fabdcb1904b3288c34f0"
+        ]
+    ],
+    "additions": [
+        "/coaches/curriculum/studio.html"
+    ]
+},
   sprint3group: {
     approval: 'APPROVE_SPRINT3_STAGING_SKILL_CHECK_AND_FOUR_HOSTING',
     candidateSha: '9248bfc4b25e1da2ad95e7a4cbbc29da05db9ba3',
@@ -146,6 +163,25 @@ const version = await call(baseline.version);
 assert.equal(version.status, 'FINALIZED');
 const live = await manifest(baseline.version);
 assert.deepEqual(await activeRelease(), baseline, 'Active release changed during inventory');
+let config = version.config;
+if (profileName === 'studio') {
+  if (mode === 'deploy') assert.equal(process.env.STUDIO_ACTION, 'studio-deploy');
+  assert(['studio-preflight', 'studio-deploy'].includes(process.env.STUDIO_ACTION));
+  const before = {baseline, config, files: Object.fromEntries([...live].sort())};
+  const receipt = JSON.stringify(before);
+  if (mode === 'preflight') writeFileSync('studio-before/hosting.json', receipt);
+  else assert.equal(receipt, readFileSync('studio-before/hosting.json', 'utf8'), 'Hosting baseline drift');
+  assert(!live.has('/coaches/curriculum/studio.html'));
+  const original = execFileSync('git',['-C','candidate','show','e48a0d8c7afa72c4a78915e4eb5f64031038e2d1:public/coaches/curriculum/curriculum.html']);
+  assert.equal(live.get('/coaches/curriculum/curriculum.html'), sha256(gzipSync(original)), 'Live Notes differs from reviewed parent');
+  assert(![...live.keys()].some(path => path.startsWith('/coach/studio/')));
+  // Reject any route whose literal prefix cannot rule out overlap.
+  for (const rule of [...(config.rewrites ?? []), ...(config.redirects ?? [])]) {
+    const prefix = /^\/?[a-zA-Z0-9_/-]+/.exec(rule.glob ?? '')?.[0];
+    assert(prefix && !rule.regex && !'/coach/studio/'.startsWith(prefix) && !prefix.startsWith('/coach/studio/'), 'Ambiguous Hosting route');
+  }
+  config = {...config, rewrites: [...(config.rewrites ?? []), {glob:'/coach/studio/**', run:{serviceId:'coachcurriculumstudio', region:'us-central1'}}]};
+}
 const proposed = new Map(live);
 for (const [path, asset] of assets) {
   assert(live.has(path) || profile.additions?.includes(path), 'Target missing from active manifest: ' + path);
@@ -161,7 +197,7 @@ if (mode === 'preflight') process.exit(0);
 
 assert(version.config && typeof version.config === 'object');
 assert.deepEqual(await activeRelease(), baseline, 'Hosting baseline changed before version creation');
-const created = await call(site + '/versions', 'POST', {config: version.config});
+const created = await call(site + '/versions', 'POST', {config});
 assert.match(created.name, /^sites\/sandman-combat-staging\/versions\/[\w-]+$/);
 const entries = [...proposed];
 for (let offset = 0; offset < entries.length; offset += 900) {
@@ -172,7 +208,7 @@ for (let offset = 0; offset < entries.length; offset += 900) {
     assert(asset, 'Hosting requested an unrelated upload');
     const upload = new URL(populated.uploadUrl);
     assert.equal(upload.origin, 'https://upload-firebasehosting.googleapis.com');
-    if (profileName === 'sprint3group') {
+    if (profileName === 'sprint3group' || profileName === 'studio') {
       assert.equal(upload.pathname.replace(/\/$/, ''), '/upload/' + created.name + '/files');
       assert(!upload.username && !upload.password && !upload.search && !upload.hash);
     }
@@ -181,6 +217,7 @@ for (let offset = 0; offset < entries.length; offset += 900) {
 }
 await call(created.name + '?update_mask=status', 'PATCH', {status: 'FINALIZED'});
 assert.deepEqual(await manifest(created.name), proposed);
+if (profileName === "studio") assert.deepEqual((await call(created.name)).config, config);
 assert.deepEqual(await activeRelease(), baseline, 'Hosting baseline changed before publish');
 const released = await call(site + '/releases?' + new URLSearchParams({versionName: created.name}), 'POST', {});
 const after = await activeRelease();

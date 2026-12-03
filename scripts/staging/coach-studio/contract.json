@@ -1,0 +1,26 @@
+{
+  "applicationSha": "e3cb540ca32ffd281afca3a4bec005f23331aa5f",
+  "project": "sandman-combat-staging",
+  "function": "coachCurriculumStudio",
+  "region": "us-central1",
+  "runtime": "nodejs22",
+  "hostingRewrite": {
+    "source": "/coach/studio/**",
+    "function": {
+      "functionId": "coachCurriculumStudio",
+      "region": "us-central1"
+    }
+  },
+  "hostingMode": "Overlay only the two listed pages onto the active Hosting version. Preserve all unrelated files, hashes, config and rewrite order. Abort on conflicting routes or baseline drift.",
+  "rollbackPrerequisite": "Capture active release and version IDs, full file manifest and config, and existing function revision or confirmed absence before writes. Recheck active baseline immediately before publish.",
+  "files": {
+    "functions/lib/modules/coachCurriculumStudio.js": "e24d1e0cf956ea5036ecf965b9f50ff54dd597a1b031aac4a672fb003c86fd00",
+    "functions/lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412",
+    "functions/lib/coach-studio-catalog.json": "8c41fc044d04b2d558bb268ecca7ccb46f667cad4b92c5f4b7f4c28b1753692e",
+    "functions/package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+    "functions/package.json": "22ff5276e5ee5397b952baecc3eca604317f1fe4edc1d5a55b98ce2e909868fb",
+    "functions/index.js": "7c97d5e64532327bc652525e6585f5b7f1a8d8fe28670ff4477ce3316002ba6d",
+    "hosting-overlay/coaches/curriculum/curriculum.html": "5fdc15c3fd776508427ca092d33bb7eff3e196f80ba2f7c30cd38a06e325204a",
+    "hosting-overlay/coaches/curriculum/studio.html": "ff1a9bf3d6fc1274d55a61ce0b33f9514ff7e8e443d7fabdcb1904b3288c34f0"
+  }
+}
