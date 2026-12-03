@@ -28,6 +28,7 @@ export function athleteCompetitionEventId(athleteId: unknown, eventId: unknown):
 export type CompetitionEventInput = {
   eventId?: unknown;
   name?: unknown;
+  competitionFormat?: unknown;
   disciplineId?: unknown;
   programScopes?: unknown;
   seasonYear?: unknown;
@@ -119,7 +120,19 @@ export function normalizeCompetitionEvent(input: CompetitionEventInput) {
   try { new Intl.DateTimeFormat("en-US", { timeZone }).format(new Date()); }
   catch { throw new Error("Competition timeZone must be a valid IANA timezone."); }
   if (weighInAnchorTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(weighInAnchorTime)) throw new Error("weighInAnchorTime must use HH:MM.");
+  const competitionFormat = cleanCompetitionValue(input.competitionFormat);
+  if (competitionFormat && !["regular", "dual-meet", "league-round-robin"].includes(competitionFormat)) {
+    throw new Error("Invalid competition format.");
+  }
+  if (["dual-meet", "league-round-robin"].includes(competitionFormat)
+    && (disciplineId !== "wrestling" || !programScopes.includes("wrestling"))) {
+    throw new Error("This competition format requires wrestling discipline and program scope.");
+  }
+  if (competitionFormat === "league-round-robin" && ((endDate && endDate !== startDate) || input.endAt)) {
+    throw new Error("League Round Robin must be a one-day competition.");
+  }
   return {
+    ...(competitionFormat ? { competitionFormat } : {}),
     eventId: cleanCompetitionValue(input.eventId) || competitionEventId(name, startDate),
     eventType: COMPETITION_EVENT_TYPE,
     visibility: COMPETITION_VISIBILITY,

@@ -16,9 +16,9 @@
 <body class="coach-shell-page" data-coach-page="Duel Arena" data-coach-area="competition">
 <main class="wrap arena-xp-page" data-coach-shell-content>
 
-  <h1>XP Duel Arena</h1>
+  <h1><span id="formatTitle">Dual Meet</span> XP</h1>
   <div class="creed">
-    Duel Arena = Battle + Forfeit Win + No Opp Day + Match IQ + Sportsmanship.
+    <span id="formatPolicy">Award participation once for arriving ready and doing team warmups or work. A wrestled win earns a further 5 XP.</span>
   </div>
 
     <div class="steps">
@@ -28,13 +28,35 @@
         </div>
 
         <div class="row">
-          <input id="tournamentId" class="input" placeholder="Duel/Event ID required"/>
+          <input id="tournamentId" class="input" readonly placeholder="Choose a scheduled event"/>
           <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
         </div>
 
         <div class="hint">
-          Use a clean event ID like duel-2026-01-15.
+          <a href="/coaches/competition-schedule/">Choose an event from the competition schedule.</a>
         </div>
+
+        <details>
+          <summary>Find or log a meet</summary>
+          <form id="quickMeetForm">
+            <label for="quickMeetDate">Meet date</label>
+            <input id="quickMeetDate" class="input" type="date" required>
+            <button id="quickMeetFind" class="btn btn-ghost" type="button">Find events on this date</button>
+            <p id="quickMeetStatus" role="status" aria-live="polite"></p>
+            <ul id="quickMeetResults"></ul>
+            <label for="quickMeetName">Meet name or opponent</label>
+            <input id="quickMeetName" class="input" maxlength="120" required>
+            <label for="quickMeetLocation">Venue</label>
+            <input id="quickMeetLocation" class="input" maxlength="120" required>
+            <label for="quickMeetFormat">Competition format</label>
+            <select id="quickMeetFormat" class="select">
+              <option value="dual-meet">Dual Meet</option>
+              <option value="league-round-robin">League Round Robin</option>
+            </select>
+            <p class="hint">Use the existing event if it is listed. Otherwise, create a staff-only draft. This does not publish it.</p>
+            <button id="quickMeetCreate" class="btn btn-ghost" type="submit" disabled>Create staff-only draft</button>
+          </form>
+        </details>
       </div>
 
       <div class="step">
@@ -58,9 +80,9 @@
         </div>
 
         <div class="row">
-          <button id="battleAll" class="btn btn-full" disabled type="button">+10 Battle</button>
-          <button id="forfeitAll" class="btn btn-part" disabled type="button">+5 Forfeit Win</button>
-          <button id="noOppAll" class="btn btn-part" disabled type="button">+5 No Opp Day</button>
+          <button id="battleAll" class="btn btn-full" disabled type="button">+5 Wrestled win after participation</button>
+          <button id="forfeitAll" class="btn btn-part" disabled type="button">+5 Participation (forfeit)</button>
+          <button id="noOppAll" class="btn btn-part" disabled type="button">+5 Participation (show, loss or no match)</button>
           <button id="iqAll" class="btn btn-style" disabled type="button">+5 Match IQ</button>
           <button id="sportsmanshipAll" class="btn btn-penalty" disabled type="button">−5 Sportsmanship</button>
         </div>
@@ -75,10 +97,6 @@
             <option value="gorilla">Gorilla — Control</option>
             <option value="shark">Shark — Hunt</option>
           </select>
-        </div>
-
-        <div class="hint">
-          No Opp Day is dual-only: athlete was ready, available, and received no match opportunity.
         </div>
       </div>
     </div>

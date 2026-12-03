@@ -1,7 +1,7 @@
 // public/coaches/arena-xp/duel-arena.js
 import "/coaches/_ui/dev-boot.js";
 
-import { db, collection, getDocs } from "/assets/js/firebase-init.js";
+import { db, collection, getDocs, functions, httpsCallable } from "/assets/js/firebase-init.js";
 import { postAuthoritativeXp } from "/assets/js/authoritative-xp-client.js";
 import { LADDER_F4, LADDER_F8, canonicalF8RankName, canonicalF8XpCap } from "/assets/js/ladder.service.js";
 import {
@@ -38,48 +38,143 @@ const refreshBtn = document.getElementById("refreshBtn");
 const pickAllEl = document.getElementById("pickAll");
 const clearAllEl = document.getElementById("clearAll");
 
-// Dual scoring is additive:
-// SHOW +5, FORFEIT +5, WIN +10.
-// Existing HTML ids are retained for compatibility.
-const winAllEl =
-  document.getElementById("battleAll") ||
-  document.getElementById("fullAll");
-
-const forfeitAllEl =
-  document.getElementById("forfeitAll");
-
-const showAllEl =
-  document.getElementById("noOppAll");
-
-const iqAllEl =
-  document.getElementById("iqAll") ||
-  document.getElementById("styleAll");
-
-const sportsmanshipAllEl =
-  document.getElementById("sportsmanshipAll");
-
+const league = competitionParams.get("format") === "league-round-robin";
+const winAllEl = document.getElementById("battleAll");
+const forfeitAllEl = document.getElementById("forfeitAll");
+const showAllEl = document.getElementById("noOppAll");
+const iqAllEl = document.getElementById("iqAll");
 const iqSelectEl = document.getElementById("iqSelect");
+const sportsmanshipAllEl = document.getElementById("sportsmanshipAll");
+if (league) {
+  document.getElementById("formatTitle").textContent = "League Round Robin";
+  document.getElementById("formatPolicy").textContent = "Select only athletes who actually wrestled. Each earns 10 XP once for this event.";
+  showAllEl.textContent = "+10 Confirm selected athletes wrestled";
+  winAllEl.hidden = true;
+  forfeitAllEl.hidden = true;
+  iqAllEl.hidden = true;
+  iqSelectEl.hidden = true;
+}
+
+
+const quickMeetForm = document.getElementById("quickMeetForm");
+const quickMeetDate = document.getElementById("quickMeetDate");
+const quickMeetName = document.getElementById("quickMeetName");
+const quickMeetLocation = document.getElementById("quickMeetLocation");
+const quickMeetFormat = document.getElementById("quickMeetFormat");
+const quickMeetFind = document.getElementById("quickMeetFind");
+const quickMeetCreate = document.getElementById("quickMeetCreate");
+const quickMeetStatus = document.getElementById("quickMeetStatus");
+const quickMeetResults = document.getElementById("quickMeetResults");
+const meetFormats = new Set(["dual-meet", "league-round-robin"]);
+const listMeets = httpsCallable(functions, "listCompetitionEvents");
+const saveMeet = httpsCallable(functions, "upsertCompetitionEvent");
+let lookedUpDate = "";
+let matchingMeets = [];
+let meetBusy = false;
+if (league && quickMeetFormat) quickMeetFormat.value = "league-round-robin";
+
+function meetUrl(event) {
+  const params = new URLSearchParams({
+    eventId: event.eventId, format: event.competitionFormat, eventName: event.name,
+    eventDate: event.startDate, location: event.locationName || "",
+  });
+  return "/coaches/arena-xp/duel-arena.html?" + params;
+}
+
+function sameMeetName(name) {
+  return String(name || "").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function clearMeetLookup() {
+  lookedUpDate = "";
+  matchingMeets = [];
+  quickMeetResults?.replaceChildren();
+  if (quickMeetCreate) quickMeetCreate.disabled = true;
+}
+
+quickMeetDate?.addEventListener("change", () => {
+  clearMeetLookup();
+  quickMeetStatus.textContent = "";
+});
+
+quickMeetFind?.addEventListener("click", async () => {
+  if (meetBusy || !quickMeetDate.reportValidity()) return;
+  const date = quickMeetDate.value;
+  clearMeetLookup();
+  meetBusy = true;
+  quickMeetFind.disabled = true;
+  quickMeetStatus.textContent = "Looking for existing events…";
+  try {
+    const result = await listMeets({ disciplineId: "wrestling" });
+    if (!Array.isArray(result.data?.events)) throw Error("The schedule did not return any results to check.");
+    if (date !== quickMeetDate.value) return;
+    matchingMeets = result.data.events.filter(event =>
+      event.startDate <= date && (event.endDate || event.startDate) >= date);
+    for (const event of matchingMeets) {
+      const item = document.createElement("li");
+      const label = event.name + (event.locationName ? " · " + event.locationName : "");
+      if (meetFormats.has(event.competitionFormat) && ["active", "completed"].includes(event.status)) {
+        const link = document.createElement("a");
+        link.href = meetUrl(event);
+        link.textContent = label;
+        item.append(link);
+      } else {
+        item.textContent = label + " (review format in Competition Schedule)";
+      }
+      quickMeetResults.append(item);
+    }
+    lookedUpDate = date;
+    quickMeetStatus.textContent = matchingMeets.length
+      ? "If this meet is listed, use that event instead of creating a duplicate."
+      : "No events found for that date. You can create a staff-only draft.";
+  } catch (error) {
+    quickMeetStatus.textContent = error.message || "Could not check the schedule.";
+  } finally {
+    meetBusy = false;
+    quickMeetFind.disabled = false;
+    quickMeetCreate.disabled = lookedUpDate !== quickMeetDate.value;
+  }
+});
+
+quickMeetForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const date = quickMeetDate.value;
+  const name = quickMeetName.value.trim();
+  const venue = quickMeetLocation.value.trim();
+  const format = quickMeetFormat.value;
+  if (meetBusy || !date || date !== lookedUpDate || !sameMeetName(name) || !venue || !meetFormats.has(format)) return;
+  if (matchingMeets.some(meet => sameMeetName(meet.name) === sameMeetName(name))) {
+    quickMeetStatus.textContent = "This meet already exists. Open it from the list or review it in the schedule.";
+    return;
+  }
+  meetBusy = true;
+  quickMeetFind.disabled = true;
+  quickMeetCreate.disabled = true;
+  quickMeetStatus.textContent = "Saving the staff-only draft…";
+  try {
+    const {data} = await saveMeet({
+      createOnly: true, name, startDate: date, locationName: venue, competitionFormat: format,
+      disciplineId: "wrestling", programScopes: ["wrestling"], seasonYear: Number(date.slice(0, 4)),
+    });
+    if (!data?.eventId || data.publicationStatus !== "draft") throw Error("Could not verify the draft.");
+    window.location.assign(meetUrl({
+      eventId: data.eventId, competitionFormat: format, name, startDate: date, locationName: venue,
+    }));
+  } catch (error) {
+    clearMeetLookup();
+    quickMeetStatus.textContent = (error.message || "Could not create the draft.") + " Check the date again.";
+  } finally {
+    meetBusy = false;
+    quickMeetFind.disabled = false;
+  }
+});
 
 const sessionBar = document.getElementById("sessionBar");
 const sbLoaded = document.getElementById("sb-loaded");
 const sbAwarded = document.getElementById("sb-awarded");
 const sbXP = document.getElementById("sb-xp");
 const sbReceipts = document.getElementById("sb-receipts");
-
-const trackF8OnlyEl = document.getElementById("trackF8Only");
-
-// Clarify the additive dual doctrine in the existing UI.
-if (showAllEl) {
-  showAllEl.textContent = "+5 Show / Loss / No Match";
-}
-
-if (forfeitAllEl) {
-  forfeitAllEl.textContent = "+5 Forfeit";
-}
-
-if (winAllEl) {
-  winAllEl.textContent = "+10 Win";
-}
 
 /* -----------------------------
    State
@@ -265,7 +360,7 @@ async function load() {
   }));
 
   const dev = isDevMode();
-  const wanted = trackWanted();
+
 
   roster = roster.filter((a) => {
     const status = a.rosterStatus || "current";
@@ -304,7 +399,7 @@ async function load() {
   updateButtons();
 
   setStatus(
-    `${filtered.length} athletes loaded. (${dev ? "DEV" : "LIVE"} · ${wanted})`,
+    `${filtered.length} athletes loaded. (${dev ? "DEV" : "LIVE"})`,
     true
   );
 }
@@ -316,95 +411,13 @@ function updateButtons() {
   syncTournament();
 
   const hasEventId = !!currentTournamentId;
-  const hasIQ = !!String(iqSelectEl?.value || "").trim();
   const locked = isSaving;
 
   if (winAllEl) winAllEl.disabled = !hasEventId || locked;
   if (forfeitAllEl) forfeitAllEl.disabled = !hasEventId || locked;
   if (showAllEl) showAllEl.disabled = !hasEventId || locked;
-  if (iqAllEl) iqAllEl.disabled = !(hasEventId && hasIQ) || locked;
   if (sportsmanshipAllEl) sportsmanshipAllEl.disabled = !hasEventId || locked;
-}
-
-/* -----------------------------
-   Award Mapping
------------------------------ */
-function parseFunctionJson(raw) {
-  return raw?.result ?? raw?.data ?? raw;
-}
-
-function mapArenaAward(kind) {
-  if (kind === "show") {
-    return {
-      // Existing backend-compatible +5 arena receipt.
-      serverKind: "ARENA/NO_OPP_DAY",
-      amount: 5,
-      meta: {
-        duelLogic: true,
-        dualComponent: "SHOW",
-        outcomeCredit: "SHOW",
-        note:
-          "Base dual credit. Athlete attended, made weight, warmed up, and remained available. Covers loss, no match, or the base portion of a forfeit/win."
-      },
-    };
-  }
-
-  if (kind === "forfeit") {
-    return {
-      serverKind: "ARENA/FORFEIT_WIN",
-      amount: 5,
-      meta: {
-        duelLogic: true,
-        dualComponent: "FORFEIT",
-        outcomeCredit: "FORFEIT",
-        requiresShowCredit: true,
-        note:
-          "Additive dual credit. Award after SHOW +5 for a total of 10 XP."
-      },
-    };
-  }
-
-  if (kind === "win") {
-    return {
-      // Existing battle kind is retained as the +10 competitive win receipt.
-      serverKind: "ARENA/BATTLE",
-      amount: 10,
-      meta: {
-        duelLogic: true,
-        dualComponent: "WIN",
-        outcomeCredit: "WIN",
-        requiresShowCredit: true,
-        note:
-          "Additive dual credit. Award after SHOW +5 for a total of 15 XP."
-      },
-    };
-  }
-
-  if (kind === "iq") {
-    const matchIq = String(iqSelectEl?.value || "").trim();
-
-    if (!matchIq) {
-      throw new Error("Pick Match IQ first.");
-    }
-
-    return {
-      serverKind: "ARENA/STYLEIQ",
-      amount: 5,
-      meta: {
-        matchIq,
-      },
-    };
-  }
-
-  if (kind === "sportsmanship") {
-    return {
-      serverKind: "ARENA/SPORTSMANSHIP",
-      amount: -5,
-      meta: {},
-    };
-  }
-
-  throw new Error("Unknown Duel Arena award: " + kind);
+  if (iqAllEl) iqAllEl.disabled = league || !hasEventId || !iqSelectEl?.value || locked;
 }
 
 /* -----------------------------
@@ -423,19 +436,22 @@ async function giveToOne(id, kind) {
 
   const row = document.querySelector(`tr[data-id="${id}"]`);
 
-  const mapped = mapArenaAward(kind);
+  const sportsmanship = kind === "sportsmanship";
+  const matchIq = kind === "iq" ? String(iqSelectEl?.value || "").trim() : "";
+  if (kind === "iq" && (league || !matchIq)) return { ok: false, delta: 0, error: "Pick Match IQ for a dual meet." };
+  const serverKind = sportsmanship ? "ARENA/SPORTSMANSHIP" : matchIq ? "ARENA/STYLEIQ"
+    : league ? "ARENA/LEAGUE_WRESTLED" : kind === "win" ? "ARENA/DUAL_WRESTLED_WIN" : "ARENA/DUAL_READY";
+  const outcome = league ? "wrestled" : kind === "win" ? "wrestled-win" : kind === "forfeit" ? "forfeit" : "ready";
 
   const payload = {
     uid: a.uidCode || a.uid || a.id,
-    kind: mapped.serverKind,
-    amount: mapped.amount,
+    kind: serverKind,
+    amount: sportsmanship ? -5 : league ? 10 : 5,
     meta: {
       tournamentId: currentTournamentId,
       eventId: currentTournamentId,
-      eventType: "duel",
+      ...(sportsmanship ? {} : matchIq ? { matchIq } : { outcome }),
       source: "duel-arena",
-      track: trackWanted(),
-      ...mapped.meta,
     },
   };
 
@@ -446,6 +462,7 @@ async function giveToOne(id, kind) {
     return { ok: false, delta: 0, error: error?.message || "XP request rejected" };
   }
 
+  if (data.duplicate) return { ok: false, delta: 0, error: "Already credited" };
   const delta = Number(data.delta ?? payload.amount ?? 0);
 
   const afterFromServer =
@@ -493,10 +510,6 @@ async function bulkGive(kind, label) {
       throw new Error("Duel/Event ID required.");
     }
 
-    if (kind === "iq" && !String(iqSelectEl?.value || "").trim()) {
-      throw new Error("Pick Match IQ first.");
-    }
-
     isSaving = true;
     updateButtons();
 
@@ -505,6 +518,7 @@ async function bulkGive(kind, label) {
     let ok = 0;
     let xp = 0;
     let failed = 0;
+    let firstError = "";
 
     for (const id of ids) {
       const r = await giveToOne(id, kind);
@@ -514,6 +528,7 @@ async function bulkGive(kind, label) {
         xp += r.delta;
         receipts++;
       } else {
+        firstError ||= r.error;
         failed++;
       }
     }
@@ -526,7 +541,7 @@ async function bulkGive(kind, label) {
     await load();
 
     setStatus(
-      `Saved ${label}. ok:${ok}/${ids.length} • XP:${xp}${failed ? ` • Rejected:${failed}` : ""}`,
+      `Saved ${label}. ok:${ok}/${ids.length} • XP:${xp}${failed ? ` • Rejected:${failed} (${firstError})` : ""}`,
       failed === 0
     );
   } catch (e) {
@@ -545,7 +560,8 @@ async function bulkGive(kind, label) {
 });
 
 searchEl?.addEventListener("input", () => load());
-iqSelectEl?.addEventListener("change", () => updateButtons());
+iqSelectEl?.addEventListener("change", updateButtons);
+
 
 refreshBtn?.addEventListener("click", () => load());
 
@@ -566,7 +582,7 @@ clearAllEl?.addEventListener("click", () => {
 });
 
 showAllEl?.addEventListener("click", () => {
-  bulkGive("show", "+5 Show / Loss / No Match");
+  bulkGive("show", league ? "Round Robin" : "Participation");
 });
 
 forfeitAllEl?.addEventListener("click", () => {
@@ -574,17 +590,11 @@ forfeitAllEl?.addEventListener("click", () => {
 });
 
 winAllEl?.addEventListener("click", () => {
-  bulkGive("win", "+10 Win");
+  bulkGive("win", "+5 Wrestled win");
 });
 
-iqAllEl?.addEventListener("click", () => {
-  bulkGive("iq", "+5 Match IQ");
-});
-
-sportsmanshipAllEl?.addEventListener("click", () => {
-  bulkGive("sportsmanship", "-5 Sportsmanship");
-});
-
+iqAllEl?.addEventListener("click", () => bulkGive("iq", "+5 Match IQ"));
+sportsmanshipAllEl?.addEventListener("click", () => bulkGive("sportsmanship", "−5 Sportsmanship"));
 
 /* -----------------------------
    Init

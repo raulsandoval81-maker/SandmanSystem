@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { OPERATIONAL_STAFF_ROLES, requireActiveStaff } from "../services/staffAuthorization";
+import { OPERATIONAL_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
 import { competitionAuditRole, competitionEventId, normalizeCompetitionEvent } from "./competitionPolicy";
 
 const db = getFirestore();
@@ -20,16 +20,42 @@ export const upsertCompetitionEvent = onCall(async (req) => {
   try { event = normalizeCompetitionEvent(req.data || {}); }
   catch (error) { throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "Invalid competition event."); }
   if (!/^[a-z0-9][a-z0-9-]{2,159}$/.test(event.eventId)) throw new HttpsError("invalid-argument", "Invalid eventId.");
+  const createOnly = req.data?.createOnly === true;
+  if (createOnly && (req.data?.eventId || !["dual-meet", "league-round-robin"].includes(event.competitionFormat || ""))) {
+    throw new HttpsError("invalid-argument", "A quick draft requires a canonical new dual or league round robin.");
+  }
   const ref = db.doc(`events/${event.eventId}`);
   let savedPublicationStatus = "draft";
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    if (createOnly && snap.exists) {
+      throw new HttpsError("already-exists", "This meet already exists. Find it on the schedule instead.");
+    }
     const existing = snap.data() || {};
     if (!snap.exists && event.eventId !== competitionEventId(event.name, event.startDate)) {
       throw new HttpsError("invalid-argument", "New competition eventId must use the canonical name/date identity.");
     }
     if (snap.exists && existing.eventType && existing.eventType !== "competition") {
       throw new HttpsError("failed-precondition", "This eventId belongs to another event type.");
+    }
+    const format = existing.competitionFormat || event.competitionFormat;
+    if (format === "dual-meet" || format === "league-round-robin" || event.competitionFormat === "dual-meet" || event.competitionFormat === "league-round-robin") {
+      if (existing.competitionFormat && event.competitionFormat && existing.competitionFormat !== event.competitionFormat) {
+        throw new HttpsError("failed-precondition", "The event already has an assigned format.");
+      }
+      const locations = snap.exists ? existing.locationIds || [] : event.locationIds;
+      if (owner.role !== "admin" && ((locations.length && !locations.some((id: string) => staffHasLocation(owner.staff, id)))
+        || (snap.exists && !locations.length && existing.createdBy !== owner.uid))) {
+        throw new HttpsError("permission-denied", "Event outside staff ownership.");
+      }
+      if (snap.exists) {
+        event.locationIds = locations;
+        event.teamIds = existing.teamIds || [];
+      }
+      if (format !== "regular") {
+        // Older scheduler clients can omit the format on edit.
+        normalizeCompetitionEvent({ ...event, competitionFormat: format });
+      }
     }
     // Saving event details never publishes them. Existing publication state is
     // preserved; new records are always drafts until the explicit publish call.
