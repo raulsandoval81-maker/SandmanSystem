@@ -1,6 +1,6 @@
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { OPERATIONAL_STAFF_ROLES, requireActiveStaff } from "../services/staffAuthorization";
+import { OPERATIONAL_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
 import { competitionAuditRole, competitionEventId, normalizeCompetitionEvent } from "./competitionPolicy";
 
 const db = getFirestore();
@@ -30,6 +30,25 @@ export const upsertCompetitionEvent = onCall(async (req) => {
     }
     if (snap.exists && existing.eventType && existing.eventType !== "competition") {
       throw new HttpsError("failed-precondition", "This eventId belongs to another event type.");
+    }
+    const format = existing.competitionFormat || event.competitionFormat;
+    if (format === "dual-meet" || format === "league-round-robin" || event.competitionFormat === "dual-meet" || event.competitionFormat === "league-round-robin") {
+      if (existing.competitionFormat && event.competitionFormat && existing.competitionFormat !== event.competitionFormat) {
+        throw new HttpsError("failed-precondition", "The event already has an assigned format.");
+      }
+      const locations = snap.exists ? existing.locationIds || [] : event.locationIds;
+      if (owner.role !== "admin" && ((locations.length && !locations.some((id: string) => staffHasLocation(owner.staff, id)))
+        || (snap.exists && !locations.length && existing.createdBy !== owner.uid))) {
+        throw new HttpsError("permission-denied", "Event outside staff ownership.");
+      }
+      if (snap.exists) {
+        event.locationIds = locations;
+        event.teamIds = existing.teamIds || [];
+      }
+      if (format !== "regular") {
+        // Older scheduler clients can omit the format on edit.
+        normalizeCompetitionEvent({ ...event, competitionFormat: format });
+      }
     }
     // Saving event details never publishes them. Existing publication state is
     // preserved; new records are always drafts until the explicit publish call.

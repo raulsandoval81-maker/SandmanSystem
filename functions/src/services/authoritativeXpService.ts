@@ -1,3 +1,5 @@
+import { athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
+import { staffHasLocation, normalizeStaffRole, normalizeStaffList } from "./staffAuthorization";
 import { SPARTAN_SOURCE, requireSpartanCoach, requireSpartanYouthEligibility, spartanAward, spartanRefs, spartanSessionNumber } from "./spartanSessions";
 import { createHash } from "node:crypto";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
@@ -44,6 +46,9 @@ const F4_CAPS: Readonly<Record<string, number>> = Object.freeze({
 });
 
 const ARENA_AMOUNTS: Readonly<Record<string, number>> = Object.freeze({
+  "ARENA/DUAL_READY": 5,
+  "ARENA/DUAL_WRESTLED_WIN": 5,
+  "ARENA/LEAGUE_WRESTLED": 10,
   "ARENA/BATTLE": 10,
   "ARENA/WEEKEND_BATTLE": 15,
   "ARENA/PODIUM": 5,
@@ -470,6 +475,7 @@ function validateAndResolveAmount(base: AthleteBase, request: NormalizedXpReques
   if (!(kind in ARENA_AMOUNTS)) throw new HttpsError("invalid-argument", `Unsupported kind: ${kind}`);
   if (amount !== ARENA_AMOUNTS[kind]) throw new HttpsError("invalid-argument", `${kind} amount is not approved`);
   if (base === "F8") {
+    if (["ARENA/DUAL_READY", "ARENA/DUAL_WRESTLED_WIN", "ARENA/LEAGUE_WRESTLED"].includes(kind)) return amount;
     if (kind === "ARENA/BATTLE") return 10;
     if (kind === "ARENA/WEEKEND_BATTLE") return 15;
     if (kind === "ARENA/STYLEIQ") return 0;
@@ -665,6 +671,72 @@ export async function verifySpartanStrengthXp(coachUid: string, athleteId: strin
     uid: athleteId, kind: "STRENGTH", note: "Coach verified Spartan Training",
     meta: { source: SPARTAN_SOURCE, key: `spartan-session-${sessionN}` },
   }, { sessionN: spartanSessionNumber(sessionN), verifiedMinutes, revision });
+}
+
+async function validateCompetitionAward(
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  request: NormalizedXpRequest,
+  coachUid: string,
+  athlete: FirebaseFirestore.DocumentData
+) {
+  const id = requiredString(request.meta.tournamentId, "meta.tournamentId");
+  if (request.meta.eventId && request.meta.eventId !== id) {
+    throw new HttpsError("invalid-argument", "Competition identities disagree.");
+  }
+  const event = (await tx.get(db.collection("events").doc(id))).data();
+  const format = event?.competitionFormat;
+  const dual = format === "dual-meet";
+  const league = format === "league-round-robin";
+  const ready = request.kind === "ARENA/DUAL_READY";
+  const win = request.kind === "ARENA/DUAL_WRESTLED_WIN";
+  const wrestled = request.kind === "ARENA/LEAGUE_WRESTLED";
+  if ((dual || league || ready || win || wrestled || request.meta.source === "duel-arena" || request.meta.duelLogic
+    || ["ARENA/NO_OPP_DAY", "ARENA/FORFEIT_WIN"].includes(request.kind))
+    && !(dual && (ready || win) || league && wrestled)) {
+    throw new HttpsError("failed-precondition", "Award does not match the scheduled competition format.");
+  }
+  if (dual || league) {
+    if (event?.eventType !== "competition" || event.visibility !== "internal" || event.disciplineId !== "wrestling"
+      || !event.programScopes?.includes("wrestling") || !["active", "completed"].includes(event.status)
+      || (league && event.endDate && event.endDate !== event.startDate) || request.meta.eventId !== id) {
+      throw new HttpsError("failed-precondition", "A valid scheduled wrestling event is required.");
+    }
+    const staff = (await tx.get(db.collection("staff").doc(coachUid))).data() || {};
+    const locations = event.locationIds || [];
+    if (normalizeStaffRole(staff.role) !== "admin" && (locations.length
+      ? !locations.includes(athlete.locationId) || !staffHasLocation(staff, athlete.locationId)
+      : event.createdBy !== coachUid)) {
+      throw new HttpsError("permission-denied", "Competition outside Coach location or ownership.");
+    }
+    const teams = normalizeStaffList(athlete.teamIds, athlete.teams, athlete.teamId);
+    if ((event.teamIds?.length && !event.teamIds.some((id: string) => teams.includes(id)))
+      || !athleteScheduleDisciplineIds(athlete).includes("wrestling")) {
+      throw new HttpsError("failed-precondition", "Athlete outside scheduled wrestling scope.");
+    }
+    const outcome = request.meta.outcome;
+    if (ready ? !["ready", "forfeit"].includes(outcome) : outcome !== (win ? "wrestled-win" : "wrestled")) {
+      throw new HttpsError("invalid-argument", "Coach must confirm the selected athlete's outcome.");
+    }
+    const legacyLayers = [...new Set(Object.keys(ARENA_AMOUNTS)
+      .filter(kind => !["ARENA/DUAL_READY", "ARENA/DUAL_WRESTLED_WIN", "ARENA/LEAGUE_WRESTLED"].includes(kind))
+      .map(arenaLayerKey))];
+    const receipt = (layer: string) => db.collection("xpAwardReceipts").doc(awardReceiptKey(request.uid, `arena:${id}:${layer}`));
+    const prior = await tx.getAll(...legacyLayers.map(receipt),
+      ...["championship-arena", "declared-championship"].map(source => db.collection("championshipXpState")
+        .doc(championshipEventKey(request.uid, id, source))));
+    if (prior.some(snapshot => snapshot.exists)) {
+      throw new HttpsError("failed-precondition", "Prior competition credit exists. Review the original receipts.");
+    }
+    if (win) {
+      const base = await tx.get(receipt("ARENA/DUAL_READY"));
+      if (base.data()?.outcome !== "ready") {
+        throw new HttpsError("failed-precondition", "Wrestled wins require prior participation credit without a forfeit.");
+      }
+    }
+    request.meta.competitionFormat = format;
+  }
+  return event;
 }
 
 async function awardWithEvidence(
@@ -983,6 +1055,8 @@ async function awardWithEvidence(
       }
     }
 
+    const competitionEvent = request.kind.startsWith("ARENA/") || request.kind.startsWith("CHAMPIONSHIP/")
+      ? await validateCompetitionAward(tx, db, request, coachUid, athlete) : undefined;
     const awardIdentity = requestAwardIdentity(request);
     const receiptRef = db.collection("xpAwardReceipts").doc(
       awardReceiptKey(request.uid, awardIdentity)
@@ -1029,17 +1103,8 @@ async function awardWithEvidence(
     if (resolveLifetimeDomain(request.kind) === "COMBAT") {
       let storedEventDiscipline: string | null = null;
       if (request.kind.startsWith("ARENA/") || request.kind.startsWith("CHAMPIONSHIP/")) {
-        const eventId = String(request.meta.eventId || request.meta.tournamentId || "").trim();
-        if (eventId) {
-          const eventSnap = await tx.get(db.doc(`events/${eventId}`));
-          if (eventSnap.exists) {
-            const event = eventSnap.data() || {};
-            try { storedEventDiscipline = competitionEventCombatDiscipline(event); }
-            catch (error: any) {
-              throw new HttpsError("failed-precondition", String(error?.message));
-            }
-          }
-        }
+        try { storedEventDiscipline = competitionEventCombatDiscipline(competitionEvent); }
+        catch (error: any) { throw new HttpsError("failed-precondition", String(error?.message)); }
       }
       try {
         canonicalCombatDiscipline = resolveAuthoritativeLifetimeCombatDiscipline({
@@ -1295,6 +1360,7 @@ async function awardWithEvidence(
     tx.create(receiptRef, {
       uid: request.uid, awardIdentity, progressionCycleId,
       kind: plan.kind, source: plan.source,
+      ...(request.kind === "ARENA/DUAL_READY" ? { outcome: request.meta.outcome } : {}),
       createdAt: now, logId: canonicalLogRef.id, result: awardResult,
     });
     if (spartan && spartanCompletion) {
