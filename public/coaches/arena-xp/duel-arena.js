@@ -1,7 +1,7 @@
 // public/coaches/arena-xp/duel-arena.js
 import "/coaches/_ui/dev-boot.js";
 
-import { db, collection, getDocs } from "/assets/js/firebase-init.js";
+import { db, collection, getDocs, functions, httpsCallable } from "/assets/js/firebase-init.js";
 import { postAuthoritativeXp } from "/assets/js/authoritative-xp-client.js";
 import { LADDER_F4, LADDER_F8, canonicalF8RankName, canonicalF8XpCap } from "/assets/js/ladder.service.js";
 import {
@@ -54,6 +54,121 @@ if (league) {
   iqAllEl.hidden = true;
   iqSelectEl.hidden = true;
 }
+
+
+const quickMeetForm = document.getElementById("quickMeetForm");
+const quickMeetDate = document.getElementById("quickMeetDate");
+const quickMeetName = document.getElementById("quickMeetName");
+const quickMeetLocation = document.getElementById("quickMeetLocation");
+const quickMeetFormat = document.getElementById("quickMeetFormat");
+const quickMeetFind = document.getElementById("quickMeetFind");
+const quickMeetCreate = document.getElementById("quickMeetCreate");
+const quickMeetStatus = document.getElementById("quickMeetStatus");
+const quickMeetResults = document.getElementById("quickMeetResults");
+const meetFormats = new Set(["dual-meet", "league-round-robin"]);
+const listMeets = httpsCallable(functions, "listCompetitionEvents");
+const saveMeet = httpsCallable(functions, "upsertCompetitionEvent");
+let lookedUpDate = "";
+let matchingMeets = [];
+let meetBusy = false;
+if (league && quickMeetFormat) quickMeetFormat.value = "league-round-robin";
+
+function meetUrl(event) {
+  const params = new URLSearchParams({
+    eventId: event.eventId, format: event.competitionFormat, eventName: event.name,
+    eventDate: event.startDate, location: event.locationName || "",
+  });
+  return "/coaches/arena-xp/duel-arena.html?" + params;
+}
+
+function sameMeetName(name) {
+  return String(name || "").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function clearMeetLookup() {
+  lookedUpDate = "";
+  matchingMeets = [];
+  quickMeetResults?.replaceChildren();
+  if (quickMeetCreate) quickMeetCreate.disabled = true;
+}
+
+quickMeetDate?.addEventListener("change", () => {
+  clearMeetLookup();
+  quickMeetStatus.textContent = "";
+});
+
+quickMeetFind?.addEventListener("click", async () => {
+  if (meetBusy || !quickMeetDate.reportValidity()) return;
+  const date = quickMeetDate.value;
+  clearMeetLookup();
+  meetBusy = true;
+  quickMeetFind.disabled = true;
+  quickMeetStatus.textContent = "Looking for existing events…";
+  try {
+    const result = await listMeets({ disciplineId: "wrestling" });
+    if (!Array.isArray(result.data?.events)) throw Error("The schedule did not return any results to check.");
+    if (date !== quickMeetDate.value) return;
+    matchingMeets = result.data.events.filter(event =>
+      event.startDate <= date && (event.endDate || event.startDate) >= date);
+    for (const event of matchingMeets) {
+      const item = document.createElement("li");
+      const label = event.name + (event.locationName ? " · " + event.locationName : "");
+      if (meetFormats.has(event.competitionFormat) && ["active", "completed"].includes(event.status)) {
+        const link = document.createElement("a");
+        link.href = meetUrl(event);
+        link.textContent = label;
+        item.append(link);
+      } else {
+        item.textContent = label + " (review format in Competition Schedule)";
+      }
+      quickMeetResults.append(item);
+    }
+    lookedUpDate = date;
+    quickMeetStatus.textContent = matchingMeets.length
+      ? "If this meet is listed, use that event instead of creating a duplicate."
+      : "No events found for that date. You can create a staff-only draft.";
+  } catch (error) {
+    quickMeetStatus.textContent = error.message || "Could not check the schedule.";
+  } finally {
+    meetBusy = false;
+    quickMeetFind.disabled = false;
+    quickMeetCreate.disabled = lookedUpDate !== quickMeetDate.value;
+  }
+});
+
+quickMeetForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const date = quickMeetDate.value;
+  const name = quickMeetName.value.trim();
+  const venue = quickMeetLocation.value.trim();
+  const format = quickMeetFormat.value;
+  if (meetBusy || !date || date !== lookedUpDate || !sameMeetName(name) || !venue || !meetFormats.has(format)) return;
+  if (matchingMeets.some(meet => sameMeetName(meet.name) === sameMeetName(name))) {
+    quickMeetStatus.textContent = "This meet already exists. Open it from the list or review it in the schedule.";
+    return;
+  }
+  meetBusy = true;
+  quickMeetFind.disabled = true;
+  quickMeetCreate.disabled = true;
+  quickMeetStatus.textContent = "Saving the staff-only draft…";
+  try {
+    const {data} = await saveMeet({
+      createOnly: true, name, startDate: date, locationName: venue, competitionFormat: format,
+      disciplineId: "wrestling", programScopes: ["wrestling"], seasonYear: Number(date.slice(0, 4)),
+    });
+    if (!data?.eventId || data.publicationStatus !== "draft") throw Error("Could not verify the draft.");
+    window.location.assign(meetUrl({
+      eventId: data.eventId, competitionFormat: format, name, startDate: date, locationName: venue,
+    }));
+  } catch (error) {
+    clearMeetLookup();
+    quickMeetStatus.textContent = (error.message || "Could not create the draft.") + " Check the date again.";
+  } finally {
+    meetBusy = false;
+    quickMeetFind.disabled = false;
+  }
+});
 
 const sessionBar = document.getElementById("sessionBar");
 const sbLoaded = document.getElementById("sb-loaded");

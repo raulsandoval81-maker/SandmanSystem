@@ -35,6 +35,28 @@
         <div class="hint">
           <a href="/coaches/competition-schedule/">Choose an event from the competition schedule.</a>
         </div>
+
+        <details>
+          <summary>Find or log a meet</summary>
+          <form id="quickMeetForm">
+            <label for="quickMeetDate">Meet date</label>
+            <input id="quickMeetDate" class="input" type="date" required>
+            <button id="quickMeetFind" class="btn btn-ghost" type="button">Find events on this date</button>
+            <p id="quickMeetStatus" role="status" aria-live="polite"></p>
+            <ul id="quickMeetResults"></ul>
+            <label for="quickMeetName">Meet name or opponent</label>
+            <input id="quickMeetName" class="input" maxlength="120" required>
+            <label for="quickMeetLocation">Venue</label>
+            <input id="quickMeetLocation" class="input" maxlength="120" required>
+            <label for="quickMeetFormat">Competition format</label>
+            <select id="quickMeetFormat" class="select">
+              <option value="dual-meet">Dual Meet</option>
+              <option value="league-round-robin">League Round Robin</option>
+            </select>
+            <p class="hint">Use the existing event if it is listed. Otherwise, create a staff-only draft. This does not publish it.</p>
+            <button id="quickMeetCreate" class="btn btn-ghost" type="submit" disabled>Create staff-only draft</button>
+          </form>
+        </details>
       </div>
 
       <div class="step">

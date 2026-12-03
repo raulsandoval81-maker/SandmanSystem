@@ -20,10 +20,17 @@ export const upsertCompetitionEvent = onCall(async (req) => {
   try { event = normalizeCompetitionEvent(req.data || {}); }
   catch (error) { throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "Invalid competition event."); }
   if (!/^[a-z0-9][a-z0-9-]{2,159}$/.test(event.eventId)) throw new HttpsError("invalid-argument", "Invalid eventId.");
+  const createOnly = req.data?.createOnly === true;
+  if (createOnly && (req.data?.eventId || !["dual-meet", "league-round-robin"].includes(event.competitionFormat || ""))) {
+    throw new HttpsError("invalid-argument", "A quick draft requires a canonical new dual or league round robin.");
+  }
   const ref = db.doc(`events/${event.eventId}`);
   let savedPublicationStatus = "draft";
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    if (createOnly && snap.exists) {
+      throw new HttpsError("already-exists", "This meet already exists. Find it on the schedule instead.");
+    }
     const existing = snap.data() || {};
     if (!snap.exists && event.eventId !== competitionEventId(event.name, event.startDate)) {
       throw new HttpsError("invalid-argument", "New competition eventId must use the canonical name/date identity.");

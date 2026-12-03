@@ -41,6 +41,17 @@ test("Coach schedule and authenticated XP HTTP entry point", async (t) => {
     competitionFormat: format, disciplineId: "wrestling", programScopes: ["wrestling"],
     startDate: "2026-12-01", seasonYear: 2026, ...fields,
   });
+  const quick = { createOnly: true, name: "Quick meet " + run, locationName: "Fixture venue" };
+  const concurrentDrafts = await Promise.allSettled([schedule("dual-meet", quick), schedule("dual-meet", quick)]);
+  assert.deepEqual(concurrentDrafts.map(r => r.status).sort(), ["fulfilled", "rejected"]);
+  const quickResult = concurrentDrafts.find(r => r.status === "fulfilled").value;
+  assert.equal(quickResult.publicationStatus, "draft");
+  const quickRef = db.doc("events/" + quickResult.eventId);
+  const quickBefore = (await quickRef.get()).data();
+  await assert.rejects(schedule("dual-meet", { ...quick, locationName: "Should not overwrite" }), /already exists/);
+  assert.deepEqual((await quickRef.get()).data(), quickBefore);
+  await assert.rejects(schedule("dual-meet", { ...quick, eventId: quickResult.eventId }), /canonical new/);
+  await assert.rejects(schedule("regular", quick), /canonical new/);
   const dual = (await schedule("dual-meet")).eventId;
   const league = (await schedule("league-round-robin")).eventId;
   const regular = (await schedule("regular")).eventId;
