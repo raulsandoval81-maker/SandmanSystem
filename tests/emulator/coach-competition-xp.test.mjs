@@ -82,6 +82,15 @@ test("Coach schedule and authenticated XP HTTP entry point", async (t) => {
   await assert.rejects(award(legacy, dual, "DUAL_READY", "ready"), /Prior competition credit/);
   assert.equal(await xp(legacy), 55);
   assert.deepEqual((await receipt.get()).data(), { kind: "ARENA/BATTLE", source: "duel-arena" });
+  const conduct = await athlete("conduct");
+  assert.equal((await award(conduct, dual, "SPORTSMANSHIP", undefined, { source: "duel-arena" })).delta, -5);
+  assert.equal((await award(conduct, dual, "DUAL_READY", "ready")).delta, 5);
+  assert.equal((await award(conduct, dual, "DUAL_WRESTLED_WIN", "wrestled-win")).delta, 5);
+  assert.equal((await award(conduct, dual, "SPORTSMANSHIP", undefined, { source: "duel-arena" })).delta, 0);
+  assert.equal((await award(conduct, dual, "STYLEIQ", undefined, { matchIq: "bull", source: "duel-arena" })).delta, 5);
+  assert.equal((await award(conduct, league, "LEAGUE_WRESTLED", "wrestled")).delta, 10);
+  assert.equal((await award(conduct, league, "SPORTSMANSHIP", undefined, { source: "duel-arena" })).delta, -5);
+  await assert.rejects(award(conduct, league, "STYLEIQ", undefined, { matchIq: "bull", source: "duel-arena" }), /format/);
   const other = await athlete("other", { locationId: "elsewhere" });
   await assert.rejects(award(other, league, "LEAGUE_WRESTLED", "wrestled"), /scope/);
 });

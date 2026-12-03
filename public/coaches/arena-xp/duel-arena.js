@@ -42,12 +42,17 @@ const league = competitionParams.get("format") === "league-round-robin";
 const winAllEl = document.getElementById("battleAll");
 const forfeitAllEl = document.getElementById("forfeitAll");
 const showAllEl = document.getElementById("noOppAll");
+const iqAllEl = document.getElementById("iqAll");
+const iqSelectEl = document.getElementById("iqSelect");
+const sportsmanshipAllEl = document.getElementById("sportsmanshipAll");
 if (league) {
   document.getElementById("formatTitle").textContent = "League Round Robin";
   document.getElementById("formatPolicy").textContent = "Select only athletes who actually wrestled. Each earns 10 XP once for this event.";
   showAllEl.textContent = "+10 Confirm selected athletes wrestled";
   winAllEl.hidden = true;
   forfeitAllEl.hidden = true;
+  iqAllEl.hidden = true;
+  iqSelectEl.hidden = true;
 }
 
 const sessionBar = document.getElementById("sessionBar");
@@ -296,6 +301,8 @@ function updateButtons() {
   if (winAllEl) winAllEl.disabled = !hasEventId || locked;
   if (forfeitAllEl) forfeitAllEl.disabled = !hasEventId || locked;
   if (showAllEl) showAllEl.disabled = !hasEventId || locked;
+  if (sportsmanshipAllEl) sportsmanshipAllEl.disabled = !hasEventId || locked;
+  if (iqAllEl) iqAllEl.disabled = league || !hasEventId || !iqSelectEl?.value || locked;
 }
 
 /* -----------------------------
@@ -314,19 +321,22 @@ async function giveToOne(id, kind) {
 
   const row = document.querySelector(`tr[data-id="${id}"]`);
 
-  const serverKind = league ? "ARENA/LEAGUE_WRESTLED" : kind === "win" ? "ARENA/DUAL_WRESTLED_WIN" : "ARENA/DUAL_READY";
+  const sportsmanship = kind === "sportsmanship";
+  const matchIq = kind === "iq" ? String(iqSelectEl?.value || "").trim() : "";
+  if (kind === "iq" && (league || !matchIq)) return { ok: false, delta: 0, error: "Pick Match IQ for a dual meet." };
+  const serverKind = sportsmanship ? "ARENA/SPORTSMANSHIP" : matchIq ? "ARENA/STYLEIQ"
+    : league ? "ARENA/LEAGUE_WRESTLED" : kind === "win" ? "ARENA/DUAL_WRESTLED_WIN" : "ARENA/DUAL_READY";
   const outcome = league ? "wrestled" : kind === "win" ? "wrestled-win" : kind === "forfeit" ? "forfeit" : "ready";
 
   const payload = {
     uid: a.uidCode || a.uid || a.id,
     kind: serverKind,
-    amount: league ? 10 : 5,
+    amount: sportsmanship ? -5 : league ? 10 : 5,
     meta: {
       tournamentId: currentTournamentId,
       eventId: currentTournamentId,
-      outcome,
+      ...(sportsmanship ? {} : matchIq ? { matchIq } : { outcome }),
       source: "duel-arena",
-
     },
   };
 
@@ -435,6 +445,7 @@ async function bulkGive(kind, label) {
 });
 
 searchEl?.addEventListener("input", () => load());
+iqSelectEl?.addEventListener("change", updateButtons);
 
 
 refreshBtn?.addEventListener("click", () => load());
@@ -466,6 +477,9 @@ forfeitAllEl?.addEventListener("click", () => {
 winAllEl?.addEventListener("click", () => {
   bulkGive("win", "+5 Wrestled win");
 });
+
+iqAllEl?.addEventListener("click", () => bulkGive("iq", "+5 Match IQ"));
+sportsmanshipAllEl?.addEventListener("click", () => bulkGive("sportsmanship", "−5 Sportsmanship"));
 
 /* -----------------------------
    Init

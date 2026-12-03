@@ -691,9 +691,12 @@ async function validateCompetitionAward(
   const ready = request.kind === "ARENA/DUAL_READY";
   const win = request.kind === "ARENA/DUAL_WRESTLED_WIN";
   const wrestled = request.kind === "ARENA/LEAGUE_WRESTLED";
+  const sportsmanship = request.kind === "ARENA/SPORTSMANSHIP";
+  const matchIq = request.kind === "ARENA/STYLEIQ";
+  const ancillary = sportsmanship || matchIq;
+  const permitted = dual ? ready || win || ancillary : league ? wrestled || sportsmanship : ancillary;
   if ((dual || league || ready || win || wrestled || request.meta.source === "duel-arena" || request.meta.duelLogic
-    || ["ARENA/NO_OPP_DAY", "ARENA/FORFEIT_WIN"].includes(request.kind))
-    && !(dual && (ready || win) || league && wrestled)) {
+    || ["ARENA/NO_OPP_DAY", "ARENA/FORFEIT_WIN"].includes(request.kind)) && !permitted) {
     throw new HttpsError("failed-precondition", "Award does not match the scheduled competition format.");
   }
   if (dual || league) {
@@ -714,12 +717,15 @@ async function validateCompetitionAward(
       || !athleteScheduleDisciplineIds(athlete).includes("wrestling")) {
       throw new HttpsError("failed-precondition", "Athlete outside scheduled wrestling scope.");
     }
+    request.meta.competitionFormat = format;
+    if (ancillary) return event;
     const outcome = request.meta.outcome;
     if (ready ? !["ready", "forfeit"].includes(outcome) : outcome !== (win ? "wrestled-win" : "wrestled")) {
       throw new HttpsError("invalid-argument", "Coach must confirm the selected athlete's outcome.");
     }
     const legacyLayers = [...new Set(Object.keys(ARENA_AMOUNTS)
-      .filter(kind => !["ARENA/DUAL_READY", "ARENA/DUAL_WRESTLED_WIN", "ARENA/LEAGUE_WRESTLED"].includes(kind))
+      .filter(kind => !["ARENA/DUAL_READY", "ARENA/DUAL_WRESTLED_WIN", "ARENA/LEAGUE_WRESTLED",
+        "ARENA/SPORTSMANSHIP", "ARENA/STYLEIQ"].includes(kind))
       .map(arenaLayerKey))];
     const receipt = (layer: string) => db.collection("xpAwardReceipts").doc(awardReceiptKey(request.uid, `arena:${id}:${layer}`));
     const prior = await tx.getAll(...legacyLayers.map(receipt),
@@ -734,7 +740,6 @@ async function validateCompetitionAward(
         throw new HttpsError("failed-precondition", "Wrestled wins require prior participation credit without a forfeit.");
       }
     }
-    request.meta.competitionFormat = format;
   }
   return event;
 }
