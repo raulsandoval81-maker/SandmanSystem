@@ -329,6 +329,7 @@
             />
           </div>
           <p id="heroText">Keep showing up. Your journey is building.</p>
+          <a id="rankPortraitLink" hidden href="/athletes/profile/">View my rank portrait</a>
 
           <section class="athlete-room-standard"
                    aria-label="Sandman Combat daily standard">
@@ -445,6 +446,9 @@ async function load(){
   }
 
   setLinks(finalId);
+  const portraitLink = $("rankPortraitLink");
+  portraitLink.href = `/athletes/profile/mini-profile.html?id=${encodeURIComponent(finalId)}#rank-portrait`;
+  portraitLink.hidden = false;
 
   try {
     const dashboard = await loadAthleteDashboard({

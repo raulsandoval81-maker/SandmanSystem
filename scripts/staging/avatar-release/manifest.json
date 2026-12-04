@@ -1,0 +1,52 @@
+{
+  "project": "sandman-combat-staging",
+  "sourceBase": "55295b0c5d37b4ebf16cfeea3af77c3fda7b6323",
+  "candidate": {
+    "/assets/css/athlete-rank-portrait.css": "878ac59b6d7977a35443608e86e27a008676d31a3ef039a93cce28f2a224a5bb",
+    "/assets/images/badges/bonsai-portrait/older-apprentice-white.webp": "56eb62e544a5294c3e65622249e5cbcb9178440012843d8a9842868f7ced7d5a",
+    "/assets/images/badges/bonsai-portrait/older-apprentice.webp": "0ea2f4066cee1e6461fc8b8e74731ae6d7c433e6c573ea10c2da228ddcfb46a5",
+    "/assets/images/badges/bonsai-portrait/older-hero.webp": "6076d849dcb287b7422a99d8c35b6c337ff366bcec0d4090f04b069b5ee3e2ca",
+    "/assets/images/badges/bonsai-portrait/older-legend.webp": "53b494f59adeca9531e1a7a2c0860ea2328f3c2d82f1782b7ae096569746089d",
+    "/assets/images/badges/bonsai-portrait/older-master.webp": "42abfd909ab885084a82c3c89670960789efc4cedcdc071201542ab7614ec63c",
+    "/assets/images/badges/bonsai-portrait/older-veteran.webp": "0c83fc41534a015c590de3de8dc3a2cc925c2fa8e9ddcbc28ed7bb7584ee3d78",
+    "/assets/images/badges/bonsai-portrait/older-warrior.webp": "70c206eee02e3ebef5b08d210e3c275a7bd570afaa65946ca5fc306a517c9ff8",
+    "/assets/images/badges/bonsai-portrait/sandman-combat-back-dark.webp": "cbbdbe892d00c82e1b145f114811d9daec4293d710de0e76a625f934dc4db02a",
+    "/assets/images/badges/bonsai-portrait/sandman-combat-back-light.webp": "62e93ec9967cdcac049c19c63dca98fbd17e5029ffb21dfc0390e1bbed5fe1a0",
+    "/assets/images/badges/bonsai-portrait/youth-champion.webp": "c524829c79a7ed7107a419319457e53756e9458982762e039b6e4eaa4cf84c7c",
+    "/assets/images/badges/bonsai-portrait/youth-competitor.webp": "c0b7b34e172cdcf8ace135a019c7fcab1008a6f360b9ed961259bc495b4354fe",
+    "/assets/images/badges/bonsai-portrait/youth-contender.webp": "9f7e1f392e7f179ba617cb67b6951d2a7e1acac4c547d9821c1a8ba8a0a0b4d5",
+    "/assets/images/badges/bonsai-portrait/youth-prospect.webp": "2e8de6a300f982b6055eea6b3c1ec56f930b738a2871ffc0103de6b7c122a124",
+    "/assets/images/badges/bonsai-portrait/youth-shadow-gray.webp": "b0ec66c7d4362d0635bc5828382ede91ea9b5aac874a7636529c38977869cfde",
+    "/assets/images/badges/bonsai-portrait/youth-shadow.webp": "7893fd280f284a9f7d8ce87c65c5165be569e82ce650721e894dd89bf7df4a40",
+    "/assets/js/athlete-portrait-editor.js": "4a7af36ba85e75f0482c491aba29cc5b38a7cd2ebad3c13ad80546e8b0edc3a2",
+    "/assets/js/athlete-portrait-style.js": "bb1b5e6ce92e9728c510dd89b32c356ae07a4cc2a1924f7f53b81c0aad630b25",
+    "/assets/js/athlete-rank-portrait.js": "720601e48409b1e30fa444f65060e8f40ebfca336d4211eef79e8f31e8b48443",
+    "/athletes/hub/full-hub.html": "3219c46d7fa09f20a18ca8832af9b5c87b60478a49631ac3bfc1e04fdb798892",
+    "/athletes/hub/mini-hub.html": "8cecd52c31b14cabd3a840962f7f576b6f210b6ada7aab51a792a9895b4db564",
+    "/athletes/profile/adult-profile.html": "c28e59ff1df2a76bc2e17bc3555dafff89324eb4ea8c071182b6db37c24e7f45",
+    "/athletes/profile/adult-profile.js": "46f50951494c84eee2dcf2725fe12073ec2fd0a9b913418f3bc78e8891c3ef69",
+    "/athletes/profile/athlete-profile.html": "bab5d5f61c7234f6966a5ae2289136e1afd607048c66f6c8d8ae573e533ff2c8",
+    "/athletes/profile/mini-profile.html": "0c256b7b74da7b7e54fb55e58de07356bfc634d7d92999303b5d49ac109438e3",
+    "/athletes/profile/mini-profile.js": "35f423d355340b38f36b6b4737deeb44e2f267def54dce25d4bb16af54801a46",
+    "/athletes/profile/profile.js": "d18b51292788882414a54bd2a82af35c1476c433d86023455ec496a7d5b2b0bd"
+  },
+  "existing": {
+    "/athletes/hub/full-hub.html": "cbfdac67ec300148ba55d015762c703ec41b08c46e2be455e498f91ce1a180d5",
+    "/athletes/hub/mini-hub.html": "d3cca2b9fc858593d7d81ba00a780dc8e64494cce1c5ba375a11bcee79d2756a",
+    "/athletes/profile/adult-profile.html": "9a6c9c32cd6f952e1a0a46bc461094f484553fe0799d5defa926869493affcf8",
+    "/athletes/profile/adult-profile.js": "d9ae879ce99305a274b43b0ecede7efbe0d16cd5831183784cfa42610af88482",
+    "/athletes/profile/athlete-profile.html": "d972382b527dbcb64f42c4ca389267bacb79f5ce8f47300a2ed00b4c1ec6f1dd",
+    "/athletes/profile/mini-profile.html": "139b4f8a8a0e6d116674f6ca77d0fee3b532d6804980aac9e2f6ebf4a448a965",
+    "/athletes/profile/mini-profile.js": "cede7de6591632ca47935d96e6423c60514d7019b311b213b05ef54b9771f2c4",
+    "/athletes/profile/profile.js": "c885bb02259678566f6cdc151f9965ca57a04c2a8676effb0b75c7f128244802"
+  },
+  "dependencies": {
+    "/staging-environment.json": "8263ce4d6eb73eba6111c29482e41a3f9633cee751975b8de9075e4bf0228d10",
+    "/assets/js/runtime-environment.js": "8d167a01b3c0451427d4f3baf3734fad731579fec7e2931abe194f374456d8bb",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "/assets/js/athlete-profile-read.js": "52886346e6be2003ecf947c4e500d08315c703027347ddac487cec90d99f6360",
+    "/assets/js/digital-belt.js": "5fd7dd9a4eca7bf6c52a902b0315f0e2409d4cedd43de31c57eece5a0c5f528e",
+    "/assets/images/badges/ranks-v2/hero-purple-v3.png": "6521fe084e3d2ca7d8b0b76cf8ab8346a434c378d5994e955fed1ee04bf2f6c8",
+    "/assets/images/badges/ranks-v2/master-black-gold-v3.png": "8c93893942f786956ca29beed5e5ddf07ca71228892c179564209b20d9fa0ebe"
+  }
+}

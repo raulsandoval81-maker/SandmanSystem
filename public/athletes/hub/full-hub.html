@@ -809,6 +809,7 @@
             >
           </div>
           <p id="heroText">Welcome back. Stay disciplined — your journey continues.</p>
+          <a id="rankPortraitLink" hidden href="/athletes/profile/">View my rank portrait</a>
 
 
 <section class="athlete-room-standard" aria-label="Sandman athlete room standard">
@@ -1049,6 +1050,10 @@ function setProfileLink(id, athlete = {}) {
         `;
         return;
       }
+
+      const portraitLink = $("rankPortraitLink");
+      portraitLink.href = getProfileUrl(id, A) + "#rank-portrait";
+      portraitLink.hidden = false;
 
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
 

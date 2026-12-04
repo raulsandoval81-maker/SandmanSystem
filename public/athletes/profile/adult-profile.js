@@ -1,3 +1,6 @@
+import { auth as portraitAuth } from "/assets/js/firebase-init.js";
+import { addPortraitEditor } from "/assets/js/athlete-portrait-editor.js";
+import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 // /athletes/profile/adult-profile.js
 // ============================
@@ -12,6 +15,7 @@ import {
   collection, query, where, orderBy, limit, getDocs
 } from "/assets/js/firebase-init.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
+import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js";
 
 import {
   canonicalPath2LegendRankName,
@@ -715,6 +719,8 @@ if (reviewMode) setAllDrops(true);
 // MAIN
 // ===============================
 (async () => {
+  await portraitAuth.authStateReady();
+  const portraitUser = portraitAuth.currentUser;
   const a = await readAuthorizedAthleteProfile(athleteId);
   if (!a) {
     document.body.innerHTML = "<main class='wrap'><p>Athlete profile unavailable.</p></main>";
@@ -1052,6 +1058,7 @@ if (typeof combat.tier === "number") {
   );
 
 const badgeRow = $("ath-badge-history");
+let portraitBadgeFile = "";
 
 if (badgeRow) {
   badgeRow.innerHTML = "";
@@ -1109,6 +1116,7 @@ const currentTier =
       ).replace("T", "")
     ) || 0;
   const currentFile = BADGES[`t${currentTierNum}`] || BADGES.t0;
+  portraitBadgeFile = currentFile;
   const currentImg = document.createElement("img");
   currentImg.src = `/assets/images/badges/ranks-v2/${currentFile}`;
   currentImg.className = "badge-current-big";
@@ -1210,6 +1218,16 @@ safeHTML(
       percent: xpCap ? xpNow / xpCap : 0
   })
 );
+const portraitRoot = document.getElementById("rank-portrait");
+const portraitArt = renderAthleteRankPortrait(portraitRoot, {
+  rank: rankName, shirtColor: rankColor, beltClass: mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
+  track: "adult",
+  discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
+});
+addPortraitEditor(portraitRoot, portraitArt, {
+  key: selfPortraitKey(portraitUser, a),
+  isCurrent: () => portraitAuth.currentUser === portraitUser,
+});
   const xpEl = document.getElementById("xpText");
 if (xpEl) {
   xpEl.textContent = `${xpNow} / ${xpCap} XP`;
