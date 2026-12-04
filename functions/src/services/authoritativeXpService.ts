@@ -633,6 +633,10 @@ function stateKey(parts: unknown[]): string {
   return createHash("sha256").update(parts.map((part) => String(part ?? "")).join("|")).digest("hex").slice(0, 32);
 }
 
+export function practiceDayStateKey(uid: string, dateKey: string, discipline: string): string {
+  return stateKey([uid, dateKey, discipline]);
+}
+
 function validationObservationFullCredit(observation: any): boolean {
   if (!observation || typeof observation !== "object") return false;
 
@@ -777,6 +781,7 @@ async function awardWithEvidence(
       || `legacy:${athleteTier(athlete, provisionalBase)}`;
     let trustedDiscipline = "";
     let trustedPracticeDayKey = "";
+    delete request.meta.completedPracticeEntry;
     let exactCoachVerifiedOverlap: Record<string, any> | null = null;
     let validationPinRef: FirebaseFirestore.DocumentReference | null = null;
     let validationPracticeDaysAfter: string[] | null = null;
@@ -869,6 +874,7 @@ async function awardWithEvidence(
           trustedDiscipline = practiceDiscipline;
           request.meta.discipline = practiceDiscipline;
           request.meta.canonicalEntryMode = String(practice.entryMode || "normal");
+          request.meta.completedPracticeEntry = practice.attendanceOnly === true;
           const practiceKey = String(practice.practiceKey || "").trim();
           request.meta.practiceEvidenceKey = practiceKey
             ? attendancePracticeEvidenceKey(trustedPracticeDayKey, trustedDiscipline, practiceKey)
@@ -1164,7 +1170,7 @@ async function awardWithEvidence(
 
     if (request.kind === "ATTENDANCE") {
       practiceStateRef = db.collection("f8PracticeDayState").doc(
-        stateKey([request.uid, trustedPracticeDayKey, trustedDiscipline])
+        practiceDayStateKey(request.uid, trustedPracticeDayKey, trustedDiscipline)
       );
       practiceState = (await tx.get(practiceStateRef)).data() || {};
       const evidenceKeys = Array.isArray(practiceState.evidenceKeys)
@@ -1172,6 +1178,11 @@ async function awardWithEvidence(
       const evidenceKey = requiredString(request.meta.practiceEvidenceKey, "attendance practice evidence");
       if (evidenceKeys.includes(evidenceKey)) {
         throw new HttpsError("already-exists", "ATTENDANCE_PRACTICE_ALREADY_AWARDED");
+      }
+      if (request.meta.completedPracticeEntry === true &&
+        request.meta.source !== COACH_VERIFIED_PRACTICE_SOURCE &&
+        Number(practiceState.count || 0) > 0) {
+        throw new HttpsError("failed-precondition", "PRIOR_SAME_DAY_PRACTICE_XP_REQUIRES_REVIEW");
       }
       if (Number(practiceState.count || 0) > 0 && evidenceKeys.length === 0
         && ["coach-directed", "after-the-fact"].includes(String(request.meta.canonicalEntryMode || ""))) {

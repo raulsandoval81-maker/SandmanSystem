@@ -69,6 +69,8 @@
       <p id="bulkXpStatus" class="muted" role="status" aria-live="polite">Choose a starting amount, then adjust individual athlete cards below.</p>
     </div>
 
+    <label id="pastRosterFilter" hidden>Find an athlete <input id="pastRosterSearch" type="search" placeholder="Name or athlete ID"></label>
+
     <div id="athleteList" class="athlete-list">
       <p class="muted">
         Loading attendance...
@@ -92,12 +94,13 @@
     <div class="action-row" style="margin-top:16px">
       <button id="issuePracticeXp" class="pill primary" type="button">Approve Session XP</button>
     </div>
+    <a id="pastPracticeClipboard" hidden>Open Post-Practice Clipboard</a>
     <p id="practiceXpStatus" class="muted" role="status" aria-live="polite"></p>
   </section>
 
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=3"></script>
-<script type="module" src="/coaches/attendance/attendance.js?v=bulk-xp-only3"></script>
+<script type="module" src="/coaches/attendance/attendance.js?v=past-attendance-1"></script>
 
 </body>
 </html>
