@@ -1,5 +1,15 @@
 name: Avatar Hosting Only (Staging)
 on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - .github/workflows/avatar-staging-hosting.yml
+      - scripts/staging/avatar-release/**
+      - public/athletes/**
+      - public/assets/js/athlete-*portrait*.js
+      - public/assets/css/athlete-rank-portrait.css
+      - public/assets/images/badges/bonsai-portrait/**
+      - tests/functions/athlete-*portrait*.test.mjs
   workflow_dispatch:
     inputs:
       operation:
@@ -16,12 +26,38 @@ on:
         type: string
 permissions:
   contents: read
-  id-token: write
 concurrency:
-  group: sandman-staging-hosting-only
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-staging-hosting-only' || format('avatar-pr-{0}', github.ref) }}
   cancel-in-progress: false
 jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test portrait and check the approved Hosting payload
+        run: |
+          node --test tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-portrait-style.test.mjs
+          python3 - <<'PYTHON'
+          import runpy
+          r = runpy.run_path('scripts/staging/avatar-release/release.py')
+          plan, payload = r['local_inputs']()
+          assert len(payload) == 27 and len(plan['existing']) == 8 and len(plan['dependencies']) == 7
+          current = {'/unrelated-existing-file': 'unchanged'}
+          overlay, _ = r['overlay'](current, payload)
+          assert len(overlay) == 28 and overlay['/unrelated-existing-file'] == 'unchanged'
+          PYTHON
   avatar:
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
