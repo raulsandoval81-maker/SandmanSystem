@@ -160,3 +160,16 @@ select{
 .entry-actions{
   align-items:center;
 }
+
+.practice-entry [hidden] {
+  display: none !important;
+}
+
+#matchingPractices {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#newPractice {
+  margin-top: 1rem;
+}
