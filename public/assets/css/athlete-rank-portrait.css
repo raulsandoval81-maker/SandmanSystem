@@ -1,0 +1,96 @@
+.rank-portrait[hidden]{display:none!important}
+.rank-portrait{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,264px) minmax(104px,1fr);align-items:center;gap:10px;max-width:510px;margin:14px auto;padding:8px 12px;background:#0d161e;color:#f7f4ec;border:1px solid #634f2b;border-radius:16px}
+.rank-portrait__art{--portrait-shirt:var(--belt-color,#758297);position:relative;aspect-ratio:4/3;width:100%;min-width:0}
+.rank-portrait__art svg{display:block;width:100%;height:auto}
+.rank-portrait__bonsai{display:block;width:clamp(47px,15vw,82px);height:clamp(54px,18vw,96px);object-fit:contain;object-position:center;margin-bottom:3px}
+.rank-portrait__badge{position:absolute;top:62%;left:57%;transform:translateX(-50%);display:block;width:9%;aspect-ratio:1;object-fit:contain;border:0;background:none}
+.rank-portrait__belt{position:absolute;top:80%;left:36%;width:28%;height:10%}
+.rank-portrait__belt .sm-belt.small{height:100%;min-height:8px;border-width:1px;border-radius:4px}
+.rank-portrait__belt .sm-belt.small .sm-belt-patch{box-sizing:border-box;min-width:0;width:43%;right:0;padding:0 6%;display:flex;align-items:center;justify-content:center;background:#1a1c20}
+.rank-portrait__belt .sm-belt-text{display:none}
+.rank-portrait__belt .sm-belt.small .sm-belt-stripes{display:flex;align-items:stretch;gap:1px;width:100%;height:70%;position:static;transform:none}
+.rank-portrait__belt .sm-belt.small .sm-stripe{flex:1;min-width:0;width:auto;height:auto;margin:0;border-radius:1px}
+.rank-portrait__belt .sm-belt.small .sm-stripe.filled{background:#fff1bd}
+.rank-portrait__caption{min-width:0;display:grid;justify-items:center;gap:5px;text-align:center;font:600 12px/1.25 system-ui;color:#e0d2ab}
+.rank-portrait__caption strong{color:#fff;font-size:clamp(18px,4vw,30px);overflow-wrap:anywhere}
+@media(max-width:370px){.rank-portrait{padding:5px 7px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(91px,.7fr)}}
+
+.portrait-hair-curls,.portrait-hair-buzz{display:none}
+.rank-portrait__art[data-hair=curls] .portrait-hair-short,.rank-portrait__art[data-hair=buzz] .portrait-hair-short{display:none}
+.rank-portrait__art[data-hair=curls] .portrait-hair-curls,.rank-portrait__art[data-hair=buzz] .portrait-hair-buzz{display:inline}
+.rank-portrait__art[data-tone=porcelain]{--portrait-face:#f4d3bf;--portrait-side:#dbad96;--portrait-shadow:#bf8e78}
+.rank-portrait__art[data-tone=light]{--portrait-face:#e9b997;--portrait-side:#d39a78;--portrait-shadow:#b77c62}
+.rank-portrait__art[data-tone=golden]{--portrait-face:#d8a170;--portrait-side:#bd845a;--portrait-shadow:#9e6748}
+.rank-portrait__art[data-tone=brown]{--portrait-face:#99634a;--portrait-side:#82503d;--portrait-shadow:#693b2e}
+.rank-portrait__art[data-tone=deep]{--portrait-face:#71493b;--portrait-side:#603c34;--portrait-shadow:#4f2e28}
+.portrait-shirt-raglan,.portrait-shirt-training{display:none}
+.rank-portrait__art[data-shirt=raglan]{
+  --portrait-shirt-body:#101318;
+  --portrait-moon-fill:color-mix(in srgb,var(--portrait-shirt) 48%,#151e25);
+  --portrait-moon-edge:color-mix(in srgb,var(--portrait-shirt) 78%,#d7d8d8);
+  --portrait-moon-reflection:var(--portrait-shirt);
+}
+/* Raglan is a belt-free silhouette; the real stripe count stays in the caption. */
+.rank-portrait__art[data-shirt=raglan] .rank-portrait__belt{display:none}
+.rank-portrait__art[data-shirt=raglan] .portrait-shirt-raglan,.rank-portrait__art[data-shirt=training] .portrait-shirt-training{display:inline}
+.rank-portrait__edit{box-sizing:border-box;grid-column:1/-1;padding:0 5px 7px;display:grid;gap:8px;font:500 13px/1.4 system-ui}
+.rank-portrait__edit [hidden]{display:none!important}
+.rank-portrait__edit section{display:grid;gap:8px;padding:8px;border:1px solid #665a41;border-radius:9px}
+.rank-portrait__edit p{margin:0;color:#dfd4bb}
+.rank-portrait__edit label{display:grid;grid-template-columns:6em 1fr;gap:6px;align-items:center}
+.rank-portrait__edit button,.rank-portrait__edit select{font:inherit;min-height:44px;border:1px solid #907644;border-radius:8px;background:#17232d;color:#fff;padding:6px 9px}
+.rank-portrait__edit :focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
+
+/* Only the illustrated starter belt; shared progression belt styles stay unchanged. */
+.rank-portrait__belt .belt-z2h-shadow-gray{--belt-color:#9ca3af;--belt-center:#6b7280}
+
+.portrait-pose-ready,.portrait-back{display:none}
+.rank-portrait__art[data-pose=ready] .portrait-pose-ease{display:none}
+.rank-portrait__art[data-pose=ready] .portrait-pose-ready{display:inline}
+.rank-portrait__art[data-pose=victory] .portrait-front,
+.rank-portrait__art[data-pose=victory] .rank-portrait__badge,
+.rank-portrait__art[data-pose=victory] .rank-portrait__belt{display:none}
+.rank-portrait__art[data-shirt=raglan] .portrait-rear-belt{display:none}
+.rank-portrait__art[data-pose=victory] .portrait-back{display:inline}
+
+.portrait-print-dark{display:none}
+.rank-portrait__art[data-back-ink=dark]:not([data-shirt=raglan]):not([data-shirt=sport]) .portrait-print-dark{display:inline}
+.rank-portrait__art[data-back-ink=dark]:not([data-shirt=raglan]):not([data-shirt=sport]) .portrait-print-light{display:none}
+
+/* Sport uses the approved lane silhouette with no progression belt. */
+.portrait-sport-top,.portrait-sport-legs,.portrait-sport-arms,.sport-hands{display:none}
+.rank-portrait__art[data-shirt=sport][data-sport-kit]{aspect-ratio:264/309}
+.rank-portrait__art[data-shirt=sport][data-sport-kit] :is(.portrait-casual-pants,.portrait-casual-top,.portrait-casual-seam,.portrait-casual-arms,.portrait-pose-ease,.portrait-pose-ready,.rank-portrait__belt,.portrait-rear-belt){display:none}
+.rank-portrait__art[data-shirt=sport][data-sport-kit] :is(.portrait-sport-top,.portrait-sport-legs,.sport-hands-back){display:inline}
+.rank-portrait__art[data-shirt=sport][data-sport-kit]:not([data-pose=ready]):not([data-pose=sport-stance]) :is(.sport-hands-ease,.portrait-sport-arms-ease),
+.rank-portrait__art[data-shirt=sport][data-sport-kit][data-pose=ready] :is(.sport-hands-ready,.portrait-sport-arms-ready),
+.rank-portrait__art[data-shirt=sport][data-sport-kit][data-pose=victory] .portrait-sport-arms-back{display:inline}
+.rank-portrait__art[data-shirt=sport][data-sport-kit] .rank-portrait__badge{top:41%}
+[data-sport-kit]:not([data-sport-kit=wrestling]) .kit-wrestling,
+[data-sport-kit]:not([data-sport-kit=boxing]) .kit-boxing,
+[data-sport-kit]:not([data-sport-kit=muay-thai]) .kit-muay-thai,
+[data-sport-kit]:not([data-sport-kit=mma]) .kit-mma,
+[data-sport-kit]:not([data-sport-kit=wrestling]):not([data-sport-kit=boxing]) .kit-laced-shoes{display:none}
+
+/* Give only the full-body kit a wider illustration column and mobile stack. */
+.rank-portrait[data-fit=sport]{
+  max-width:560px;
+  grid-template-columns:minmax(0,340px) minmax(112px,1fr);
+  padding:12px;
+}
+.rank-portrait[data-fit=sport] .rank-portrait__art{
+  width:100%;
+  max-width:338px;
+  justify-self:center;
+}
+@media(max-width:550px){
+  .rank-portrait[data-fit=sport]{grid-template-columns:minmax(0,1fr);gap:4px}
+  .rank-portrait[data-fit=sport] .rank-portrait__art{width:min(100%,300px)}
+  .rank-portrait[data-fit=sport] .rank-portrait__caption{padding:0 0 8px}
+}
+
+.portrait-sport-stance{display:none}
+.rank-portrait__art[data-shirt=sport][data-pose=sport-stance] .portrait-sport-stance{display:inline}
+.rank-portrait__art[data-shirt=sport][data-pose=sport-stance] .portrait-pose-ease{display:none}
+.rank-portrait__art[data-shirt=sport][data-pose=sport-stance][data-sport-kit=wrestling] .portrait-front{transform:translateY(7px)}
+.rank-portrait__art[data-shirt=sport][data-pose=sport-stance][data-sport-kit=wrestling] .rank-portrait__badge{top:43.4%}

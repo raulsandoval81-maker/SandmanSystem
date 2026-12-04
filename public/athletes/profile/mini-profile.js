@@ -1,5 +1,9 @@
+import { auth as portraitAuth } from "/assets/js/firebase-init.js";
+import { addPortraitEditor } from "/assets/js/athlete-portrait-editor.js";
+import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
+import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js";
 import {
   LADDER_F8
 } from "/assets/js/ladder.service.js";
@@ -134,6 +138,8 @@ async function load() {
     return;
   }
 
+  await portraitAuth.authStateReady();
+  const portraitUser = portraitAuth.currentUser;
   const A = await readAuthorizedAthleteProfile(id);
   if (!A) {
     document.body.innerHTML = "<main class='wrap'><p>Athlete profile unavailable.</p></main>";
@@ -440,8 +446,9 @@ if (art === "muay-thai") {
     `<span style="width:10px;height:10px;border-radius:50%;background:${rankColor};display:inline-block;margin-right:6px"></span>${rankName}`
   );
 
-  // ===== CURRENT FOUNDRY 8 BONSAI BADGE =====
+  // ===== CURRENT FOUNDRY 8 RANK BADGE =====
   const badgeRow = $("ath-badge-history");
+let portraitBadgeFile = "";
 
   if (badgeRow) {
     badgeRow.innerHTML = "";
@@ -454,13 +461,14 @@ if (art === "muay-thai") {
       Champion: "champion-black-v3.png"
     };
 
-    const bonsaiFile = ROAD2CHAMPION_V3_BADGES[rankName];
+    const rankBadgeFile = ROAD2CHAMPION_V3_BADGES[rankName];
 
-    if (bonsaiFile) {
+    if (rankBadgeFile) {
+      portraitBadgeFile = rankBadgeFile;
       const img = document.createElement("img");
-      img.src = `/assets/images/badges/ranks-v2/${bonsaiFile}`;
+      img.src = `/assets/images/badges/ranks-v2/${rankBadgeFile}`;
       img.className = "tier-badge";
-      img.alt = `${rankName} bonsai rank badge`;
+      img.alt = `${rankName} rank badge`;
       badgeRow.appendChild(img);
     }
   }
@@ -499,6 +507,16 @@ if (art === "muay-thai") {
       size: "small"
     })
   );
+const portraitRoot = document.getElementById("rank-portrait");
+const portraitArt = renderAthleteRankPortrait(portraitRoot, {
+  rank: rankName, shirtColor: rankColor, beltClass: mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
+  track: "youth",
+  discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
+});
+addPortraitEditor(portraitRoot, portraitArt, {
+  key: selfPortraitKey(portraitUser, A),
+  isCurrent: () => portraitAuth.currentUser === portraitUser,
+});
 
   const percent = pct(xpNow, xpCap);
 
