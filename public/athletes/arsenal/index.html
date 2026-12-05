@@ -28,7 +28,9 @@
   "
 >
   <main>
-    <p>Routing Arsenal…</p>
+    <p id="arsenal-route-status" role="status" aria-live="polite">Routing Arsenal…</p>
+    <button id="arsenal-route-retry" type="button" hidden>Try again</button>
+    <a id="arsenal-route-access" href="/athletes/auth/" style="color:#fff" hidden>Return to Athlete Access</a>
 
     <noscript>
       <p>
@@ -39,7 +41,7 @@
 
   <script
     type="module"
-    src="/athletes/arsenal/arsenal.linker.js"
+    src="/athletes/arsenal/arsenal.linker.js?v=transient-retry-1"
   ></script>
 </body>
 </html>
