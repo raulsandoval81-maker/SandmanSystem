@@ -1,4 +1,4 @@
-name: Athlete profile verified-source production Hosting
+name: Athlete route verified-source production Hosting
 on:
   pull_request:
     paths:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preflight (read-only) or deploy thirteen verified athlete profile files
+        description: Preflight (read-only) or deploy seventeen verified athlete profile files
         type: choice
         options: [preflight, deploy]
         default: preflight
@@ -27,7 +27,7 @@ on:
         description: Exact rollback Hosting version from the production preflight
         type: string
       approval:
-        description: Type APPROVE_ATHLETE_PROFILE_PRODUCTION_13_ASSETS (deploy only)
+        description: Type APPROVE_ATHLETE_ROUTE_PRODUCTION_17_ASSETS (deploy only)
         type: string
 permissions:
   contents: read
@@ -45,12 +45,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify thirteen pinned files and exercise release safeguards without credentials
+      - name: Verify seventeen pinned files and exercise release safeguards without credentials
         run: |
           set -euo pipefail
           AVATAR_MODE=verify python3 scripts/releases/athlete-profile-archive-production/publish.py
           python3 scripts/releases/athlete-profile-archive-production/test_publish.py
-          node --test scripts/releases/avatar-polish/verify.mjs tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-development-panels.test.mjs
+          node --test scripts/releases/avatar-polish/verify.mjs tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/mini-profile-id-case.test.mjs
   release:
     if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     needs: verify
@@ -74,7 +74,7 @@ jobs:
           case "$AVATAR_MODE" in
             preflight) ;;
             deploy)
-              test "$AVATAR_APPROVAL" = APPROVE_ATHLETE_PROFILE_PRODUCTION_13_ASSETS
+              test "$AVATAR_APPROVAL" = APPROVE_ATHLETE_ROUTE_PRODUCTION_17_ASSETS
               [[ "$AVATAR_EXPECTED_RELEASE" =~ ^sites/sandman-main/releases/[a-zA-Z0-9_-]+$ ]]
               [[ "$AVATAR_EXPECTED_VERSION" =~ ^sites/sandman-main/versions/[a-zA-Z0-9_-]+$ ]]
               ;;
