@@ -7,6 +7,8 @@ const preseasonBtn = document.getElementById("strength-preseason");
 const inseasonBtn = document.getElementById("strength-inseason");
 const postseasonBtn = document.getElementById("strength-postseason");
 const conditioningBtn = document.getElementById("strength-conditioning");
+const seasonNote = document.querySelector(".lane-desc");
+const SEASON_LABELS = { preseason: "Preseason", inseason: "In-Season", postseason: "Postseason" };
 
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "no-store" });
@@ -105,6 +107,11 @@ async function initStrengthMenu() {
       );
     }
 
+    if (seasonNote) {
+      const activeLabel = SEASON_LABELS[activePhase] || "Preseason";
+      seasonNote.textContent = `Current training phase: ${activeLabel}. Other seasonal sessions stay locked until their phase is active.`;
+    }
+
     // Coach-controlled seasonal access
     if (activePhase === "preseason") {
       openTile(
@@ -134,6 +141,7 @@ async function initStrengthMenu() {
 
   } catch (err) {
     console.error("Strength menu init failed:", err);
+    if (seasonNote) seasonNote.textContent = "The current training phase couldn’t load. Available training is shown below.";
 
     if (!isYouth) {
       openTile(

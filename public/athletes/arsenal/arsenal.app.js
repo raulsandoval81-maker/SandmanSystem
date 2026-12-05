@@ -647,7 +647,7 @@ async function loadUnlocks() {
           ? "Earn Stripe 2 to unlock Strength."
           : isF8
             ? "Remote Strength unlocks at Prospect Stripe 1."
-            : `Earn Stripe ${strengthRequired} to unlock Strength.`
+            : `Earn Stripe ${strengthRequired} in ${disciplineName} to unlock Strength.`
       );
     }
 
