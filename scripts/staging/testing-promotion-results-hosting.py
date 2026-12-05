@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish only the reviewed Coach result asset to isolated staging, then let acceptance test it."""
+"""Publish only one reviewed Coach asset to isolated staging, then let acceptance test it."""
 from pathlib import Path
 import json
 import os
@@ -16,7 +16,15 @@ AFTER = "2dbe7800fefc360aa206f8ee1d16e5301d343ed4ba7cb125a14e8d5f28b97afa"
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "sandman-combat-staging"
 REPO = "raulsandoval81-maker/SandmanSystem"
-APPROVAL = "APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING"
+RESULTS_APPROVAL = "APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING"
+CEREMONY_APPROVAL = "APPROVE_TESTING_PROMOTION_BROWSER_AND_CEREMONY_ROSTER"
+if os.environ.get("FIXTURE_APPROVAL") == CEREMONY_APPROVAL:
+    ASSET = "/coaches/ceremonies/index.html"
+    BEFORE = "ec1efd195cb7de9e35b903e3bc8a69b7e912aced6d78e11cdf6528c1ceb2709e"
+    AFTER = "514094d1ef7be04a77f354d83a06c2614a35ad57b55d96b79ee78402a0ca444a"
+    APPROVAL = CEREMONY_APPROVAL
+else:
+    APPROVAL = RESULTS_APPROVAL
 
 def main():
     api_helpers = runpy.run_path(str(Path(__file__).with_name("testing-promotion-ceremony-hosting.py")))
@@ -96,7 +104,7 @@ def main():
         if sha(public(ASSET, candidate)) == AFTER:
             receipt.update(verified=True)
             save()
-            print("Verified only the reviewed Results Board asset was published to staging.", flush=True)
+            print("Verified only the reviewed asset was published to staging: " + ASSET, flush=True)
             return
     raise ValueError("Release was created; public asset is not verified. Do not retry.")
 
