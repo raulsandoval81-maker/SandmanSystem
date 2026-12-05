@@ -106,6 +106,14 @@ APPROVED_EDGE_CASE_INDEX_EXPORT = (
 )
 
 
+# #970 added one reviewed export in the existing Management XP export block.
+APPROVED_DK_INDEX_ANCHOR = (
+    b'  createManagementXpAdjustment,\n'
+    b'} from "./management/managementXpTools";\n'
+)
+APPROVED_DK_INDEX_EXPORT = b'  resolveManagementInactivityState,\n'
+
+
 def index_source_matches(reviewed, current):
     spartan = reviewed + APPROVED_INDEX_SUFFIX
     if current in (reviewed, spartan):
@@ -114,7 +122,17 @@ def index_source_matches(reviewed, current):
     if spartan.count(anchor) != 1:
         return False
     approved = spartan.replace(anchor, anchor + APPROVED_EDGE_CASE_INDEX_EXPORT, 1)
-    return current == approved
+    if current == approved:
+        return True
+    if approved.count(APPROVED_DK_INDEX_ANCHOR) != 1:
+        return False
+    with_dk = approved.replace(
+        APPROVED_DK_INDEX_ANCHOR,
+        b'  createManagementXpAdjustment,\n' + APPROVED_DK_INDEX_EXPORT
+        + b'} from "./management/managementXpTools";\n',
+        1,
+    )
+    return current == with_dk
 
 
 def source():

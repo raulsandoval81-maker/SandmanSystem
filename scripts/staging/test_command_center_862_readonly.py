@@ -71,6 +71,21 @@ class CommandCenterReadOnlyTests(TestCase):
                         approved.replace(b"getCommandCenterSnapshot", b"changedCommandCenterSnapshot")):
             self.assertFalse(cc.index_source_matches(reviewed, changed))
 
+    def test_matches_exact_merged_administrative_dk_export_only(self):
+        path = ":functions/src/index.ts"
+        original = cc.git("show", cc.MERGED_SHA + path)
+        prior = cc.git("show", "954962c6739a08932ae5e5c0ed56ed9842709674" + path)
+        approved = cc.git("show", "702e894750ba8a5bc7df60878fd784791271a308" + path)
+        export = cc.APPROVED_DK_INDEX_EXPORT
+        self.assertEqual(approved.count(export), 1)
+        self.assertEqual(approved.replace(export, b"", 1), prior)
+        self.assertTrue(cc.index_source_matches(original, approved))
+        for changed in (approved + b"\n// unexpected\n",
+                        approved.replace(export, export + export),
+                        prior + export,
+                        approved.replace(b"getCommandCenterSnapshot", b"changedCommandCenterSnapshot")):
+            self.assertFalse(cc.index_source_matches(original, changed))
+
     def test_reviewed_rules_add_only_server_private_collections(self):
         live = (ROOT / "scripts/staging/p0-containment/firestore.rules").read_text()
         reviewed = (ROOT / "firestore.rules").read_text()

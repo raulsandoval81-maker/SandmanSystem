@@ -89,6 +89,7 @@ on:
           - winter-management-pr528-e19f9cf
           - winter-promotions-pr530-531-bb9fc78
           - sprint4-pr898-58ebcd5
+          - avatar-r1-pr990
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -97,6 +98,7 @@ on:
         options:
           - validate
           - diagnose
+          - avatar-hosting-readonly
           - sprint4-validate-source
           - sprint4-live-readonly
           - sprint4-guardian-readonly
@@ -7398,3 +7400,67 @@ jobs:
             studio-function-receipt.json
             studio-deployed.json
           if-no-files-found: ignore
+
+  avatar-hosting-readonly:
+    if: inputs.action == 'avatar-hosting-readonly' && inputs.release_id == 'avatar-r1-pr990' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - name: Confirm protected staging workflow and first attempt
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          ref: ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          persist-credentials: false
+      - name: Validate the exact 27 payload files before cloud authentication
+        run: |
+          python3 - <<'PYTHON'
+          import runpy
+          r = runpy.run_path('scripts/staging/avatar-release/release.py')
+          plan, payload = r['local_inputs']()
+          assert len(payload) == 27 and len(plan['existing']) == 8 and len(plan['dependencies']) == 7
+          PYTHON
+      - id: avatar_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Verify exact staging identity
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Read only the current staging Hosting baseline
+        env:
+          AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
+        run: |
+          python3 - <<'PYTHON'
+          import runpy, sys
+          main = runpy.run_path('scripts/staging/avatar-release/release.py')['main']
+          namespace = main.__globals__
+          read = namespace['read']
+          def read_only(url, method='GET', *args, **kwargs):
+              if method != 'GET':
+                  raise RuntimeError('Read-only avatar preflight cannot issue writes')
+              return read(url, method, *args, **kwargs)
+          namespace['read'] = read_only
+          sys.argv = ['release.py', 'check']
+          main()
+          PYTHON
