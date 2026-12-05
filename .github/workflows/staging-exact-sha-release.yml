@@ -121,6 +121,7 @@ on:
           - arsenal-pillar-cards-accept-teen
           - testing-promotion-preflight
           - testing-promotion-install-check
+          - testing-promotion-staging-permissions
           - testing-promotion-install
           - academy-checkout-return-readonly
           - academy-checkout-return-publish
@@ -8114,3 +8115,84 @@ jobs:
           name: testing-promotion-install-${{ github.run_id }}
           path: testing-promotion-install-receipt.json
           if-no-files-found: ignore
+
+  testing-promotion-staging-permissions:
+    if: inputs.action == 'testing-promotion-staging-permissions' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        deployer: [sandman-practice-deployer, sandman-staging-deployer]
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      DEPLOYER: ${{ matrix.deployer }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: ${{ matrix.deployer }}@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+    steps:
+      - name: Verify this is a protected staging-only diagnostic
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          case "$DEPLOYER" in sandman-practice-deployer|sandman-staging-deployer) ;; *) exit 64;; esac
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: diagnostic_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: ${{ matrix.deployer }}@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+      - name: Probe only existing staging IAM permissions; do not grant or deploy
+        env:
+          STAGING_ACCESS_TOKEN: ${{ steps.diagnostic_auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          node scripts/staging/verify-staging-boundary.mjs
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from urllib.error import HTTPError
+          PROJECT = 'sandman-combat-staging'
+          token = os.environ['STAGING_ACCESS_TOKEN']
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *_):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+          def probe(url, wanted):
+              req = urllib.request.Request(url, method='POST', data=json.dumps({'permissions': wanted}).encode(),
+                  headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+              try:
+                  with opener.open(req, timeout=35) as response:
+                      got = json.load(response).get('permissions', [])
+              except HTTPError as err:
+                  return {'httpStatus': err.code, 'granted': None}
+              return {'httpStatus': 200, 'granted': sorted(name for name in wanted if name in got)}
+          report = {'project': PROJECT, 'deployer': os.environ['DEPLOYER']}
+          want = ['cloudfunctions.functions.create', 'cloudfunctions.functions.sourceCodeSet', 'cloudfunctions.operations.get']
+          report['create'] = probe('https://cloudresourcemanager.googleapis.com/v1/projects/' + PROJECT + ':testIamPermissions', want)
+          for short in ('sandman-wrestling-runtime', 'sandman-practice-build'):
+              account = short + '@' + PROJECT + '.iam.gserviceaccount.com'
+              report[short] = probe('https://iam.googleapis.com/v1/projects/' + PROJECT + '/serviceAccounts/' + account + ':testIamPermissions', ['iam.serviceAccounts.actAs'])
+          report['qualified'] = (report['create']['granted'] == sorted(want)
+              and all(report[x]['granted'] == ['iam.serviceAccounts.actAs'] for x in ('sandman-wrestling-runtime', 'sandman-practice-build')))
+          print(json.dumps(report, sort_keys=True))
+          with open('testing-promotion-staging-permissions.json', 'x') as output:
+              json.dump(report, output, sort_keys=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testing-promotion-permissions-${{ matrix.deployer }}-${{ github.run_id }}
+          path: testing-promotion-staging-permissions.json
+          if-no-files-found: error
