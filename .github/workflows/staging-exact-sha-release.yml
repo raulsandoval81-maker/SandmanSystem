@@ -8215,7 +8215,6 @@ jobs:
       AVATAR_EXPECTED_VERSION: ${{ inputs.protected_2c_expected_hosting_version }}
       AVATAR_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
       AVATAR_MODE: ${{ inputs.action == 'testing-promotion-ceremony-publish' && 'deploy' || 'preflight' }}
-      TESTING_BASELINE_JSON: ${{ runner.temp }}/testing-promotion-baseline/testing-promotion-staging-baseline.json
       SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
       SANDMAN_STAGING_ACK: ${{ inputs.confirm_project }}
       SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
@@ -8233,6 +8232,8 @@ jobs:
           name: testing-promotion-staging-baseline-47491602659
           path: ${{ runner.temp }}/testing-promotion-baseline
       - name: Verify pinned ceremony payload before authenticating
+        env:
+          TESTING_BASELINE_JSON: ${{ runner.temp }}/testing-promotion-baseline/testing-promotion-staging-baseline.json
         run: AVATAR_MODE=verify python3 scripts/staging/testing-promotion-ceremony-hosting.py
       - id: ceremony_auth
         uses: google-github-actions/auth@v3
@@ -8245,5 +8246,6 @@ jobs:
       - run: node scripts/staging/verify-staging-boundary.mjs
       - name: Verify or publish only the three ceremony Hosting assets
         env:
+          TESTING_BASELINE_JSON: ${{ runner.temp }}/testing-promotion-baseline/testing-promotion-staging-baseline.json
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.ceremony_auth.outputs.access_token }}
         run: python3 scripts/staging/testing-promotion-ceremony-hosting.py
