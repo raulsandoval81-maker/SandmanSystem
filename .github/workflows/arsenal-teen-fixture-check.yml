@@ -1,0 +1,31 @@
+name: Arsenal synthetic teen fixture safeguards
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/arsenal-teen-fixture-check.yml'
+      - 'scripts/staging/arsenal-pillar-authenticated-acceptance.mjs'
+      - 'functions/scripts/arsenal-teen-staging-fixture.mjs'
+permissions:
+  contents: read
+jobs:
+  safety:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix functions
+      - run: node --check scripts/staging/arsenal-pillar-authenticated-acceptance.mjs
+      - run: node --check functions/scripts/arsenal-teen-staging-fixture.mjs
+      - run: |
+          set -euo pipefail
+          out=$(mktemp)
+          if node functions/scripts/arsenal-teen-staging-fixture.mjs >"$out" 2>&1; then
+            echo 'Fixture runner unexpectedly started without staging credentials' >&2
+            exit 1
+          fi
+          # Do not run the real fixture outside a separately protected dispatch.
+          grep -q 'SYNTHETIC TEEN TEST STOPPED: environment guard' "$out"

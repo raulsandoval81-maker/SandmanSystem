@@ -25,7 +25,11 @@ function allowed(r,own) {
 try {
   const f=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}"), own=f.ownAthlete, fixture=f.roles?.athlete;
   const password=process.env.P0_STAGING_PASSWORD;
-  need(typeof own==="string"&&/^staging-[a-zA-Z0-9_-]+$/.test(own)&&/^staging-[a-zA-Z0-9_-]+$/.test(fixture?.uid||"")&&/^[^@\s]+@example\.(com|net|org|invalid)$/.test(fixture?.email||"")&&password);
+  const perRun = /^F4_STAGING_ARSENAL_[0-9]{6,20}$/.test(own || "") &&
+    own === "F4_STAGING_ARSENAL_"+process.env.GITHUB_RUN_ID && fixture?.uid === own &&
+    fixture.email === own.toLowerCase()+"@example.invalid" && process.env.P0_EPHEMERAL_ARSENAL_FIXTURE==="true";
+  const priorFixture=typeof own==="string"&&/^staging-[a-zA-Z0-9_-]+$/.test(own)&&/^staging-[a-zA-Z0-9_-]+$/.test(fixture?.uid||"")&&/^[^@\s]+@example\.(com|net|org|invalid)$/.test(fixture?.email||"");
+  need((priorFixture||perRun)&&password);
   const marker=await (await fetch(origin+"/staging-environment.json",{redirect:"error"})).json();
   need(marker.projectId===project&&marker.environment==="staging"&&marker.syntheticDataOnly===true);
   const {chromium}=await import(pathToFileURL(process.env.P0_PLAYWRIGHT).href);
@@ -80,6 +84,7 @@ try {
   if(result.experience!=="full"||result.profileType!=="teen"||!record("wrestling")||!record("boxing")){
     console.log("NOT RUN: teen Wrestling/Boxing comparison requires a staging fixture enrolled in both disciplines.");
     console.log("SIGNED-IN VERIFICATION PARTIAL");
+    if (perRun) throw new Error("Ephemeral fixture did not exercise both sports");
   }else{
     step="teen profile discipline switch";
     await page.goto(origin+"/athletes/profile/?discipline=wrestling");
