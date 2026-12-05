@@ -25,17 +25,19 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     r.url() === "https://us-central1-sandman-combat-staging.cloudfunctions.net/"+name
     && r.request().method() === "POST");
 
-  async function pageFor(coach) {
+  async function pageFor(coach, landing = "/coaches/testing/testing-command-center.html") {
     assert.match(coach.email, /^stg_test_coach_[ab]_[\da-f_]+@example\.invalid$/);
     const context = await browser.newContext();
     contexts.push(context);
     const page = await context.newPage();
     page.setDefaultTimeout(15000);
-    const landing = "/coaches/testing/testing-command-center.html";
     const login = cleanUrl("/coaches/auth/login.html?returnUrl="+encodeURIComponent(landing));
     await page.goto(login.href);
     await page.locator("#email").fill(coach.email);
     await page.locator("#password").fill(coach.password);
+    // Each fresh runner-only context is destroyed in finally; persistence here
+    // keeps sign-in across the route transition, not across acceptance runs.
+    await page.locator("#keepSignedIn").check();
     await page.locator("#loginBtn").click();
     await page.waitForURL(u => u.origin === site && !u.pathname.includes("/auth/") && !u.pathname.includes("login"));
     return page;
@@ -61,7 +63,9 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
   const qp = new URLSearchParams({id:athleteId});
   const panel = cleanUrl("/coaches/testing/coach-athlete-panel.html?"+qp).href;
   async function ceremony(page, rx) {
-    await page.goto(cleanUrl("/coaches/ceremonies/index.html").href);
+    const target=cleanUrl("/coaches/ceremonies/index.html").href;
+    if(page.url()===target) await page.reload();
+    else await page.goto(target);
     const info = page.locator("#resultInfo");
     const terminal = info.filter({hasText:/^(Loaded |Load failed:)/});
     await terminal.waitFor({state:"visible"});
@@ -177,9 +181,13 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     });
     record("Coach UI: cooldown blocked promotion");
     // Evaluate the planner independently; a failure must not mask the promotion result.
-    const planner=await a.context().newPage();
-    planner.setDefaultTimeout(20000);
-    await checkCeremony(planner,"cooldown appears as planning only",/Cooldown.*planning only/i);
+    let planner;
+    try {
+      planner=await pageFor(coaches[0],"/coaches/ceremonies/index.html");
+      await checkCeremony(planner,"cooldown appears as planning only",/Cooldown.*planning only/i);
+    } catch {
+      rosterIssues.push("fictional coach could not sign in to the ceremony planner");
+    }
     await step("explicit promotion after simulated cooldown",async()=>{
       await advance();
       await a.goto(panel);
@@ -191,7 +199,7 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
       const s=await read();assert.equal(s.tier,"T1");assert.equal(s.xp,0);assert.equal(s.xpLifetime,4321);assert.equal(s.stripeCount,0);
     });
     record("Coach UI: explicit promotion advanced one rank and preserved lifetime XP");
-    await checkCeremony(planner,"promoted athlete appears as promotion recorded",/Promotion recorded/i);
+    if(planner) await checkCeremony(planner,"promoted athlete appears as promotion recorded",/Promotion recorded/i);
     if(rosterIssues.length) throw Error("Ceremony roster acceptance incomplete: "+rosterIssues.join("; "));
     record("Coach UI: ceremony planning roster passed; saving a ceremony date is not implemented");
   } finally {
