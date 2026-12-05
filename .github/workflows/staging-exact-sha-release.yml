@@ -8294,6 +8294,7 @@ jobs:
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
           token_format: access_token
           access_token_lifetime: 1800s
+      - uses: google-github-actions/setup-gcloud@v3
       - name: Verify deployed identity, enable exact browser transport and test sign-in denial
         env:
           INSTALL_RECEIPT: ${{ runner.temp }}/testing-promotion-install/testing-promotion-install-receipt.json
