@@ -4,7 +4,7 @@ import { verifyStagingBoundary } from "./verify-staging-boundary.mjs";
 
 const project = "sandman-combat-staging";
 const targets = new Set(["scheduleTesting", "startTesting"]);
-const names = [...targets, "finalizeTestingSession", "retestAthlete", "promoteTierAction"];
+const names = [...targets, "finalizeTestingSession", "retestAthlete", "promoteTier"];
 const paths = [
   "/coaches/ceremonies/index.html",
   "/coaches/ceremonies/history.html",
