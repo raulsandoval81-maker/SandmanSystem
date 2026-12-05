@@ -1,5 +1,7 @@
 import { normalizePortraitStyle, portraitStyleSettings, styleOptions } from "./athlete-portrait-style.js";
 
+import { positionSportAccessories } from "./athlete-rank-portrait.js";
+
 export function addPortraitEditor(root, art, {key, isCurrent, storage = () => window.localStorage}) {
   if (!root || !art || !key || !isCurrent()) return;
   const settings = portraitStyleSettings(key, storage);
@@ -20,6 +22,7 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
     const svg = art.querySelector("svg");
     svg?.setAttribute("viewBox", fullBody ? "0 -4 264 309" : "0 0 264 198");
     svg?.setAttribute("preserveAspectRatio","xMidYMid meet");
+    positionSportAccessories(art, choices.pose, choices.shirt);
   };
   const doc = root.ownerDocument;
   const node = (type, text) => {
@@ -38,10 +41,11 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   open.setAttribute("aria-expanded", "false");
   form.append(node("p", "Style only. Your earned rank and stripes stay the same."));
   const fields = {};
-  const labels = {tone: "Skin tone", hair: "Hair", shirt: "Shirt style", pose: "Pose"};
+  const labels = {avatar: "Avatar", tone: "Skin tone", hair: "Hair", shirt: "Shirt style", pose: "Pose"};
   for (const [category, options] of Object.entries(styleOptions)) {
     const label = node("label", labels[category]);
     const select = node("select");
+    select.setAttribute("aria-label", labels[category]);
     for (const [key, name] of Object.entries(options)) {
       if (!supportsSport && (key === "sport" || key === "sport-stance")) continue;
       const option = node("option", name);

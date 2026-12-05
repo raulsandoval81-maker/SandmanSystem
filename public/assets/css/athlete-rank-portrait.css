@@ -94,3 +94,30 @@
 .rank-portrait__art[data-shirt=sport][data-pose=sport-stance] .portrait-pose-ease{display:none}
 .rank-portrait__art[data-shirt=sport][data-pose=sport-stance][data-sport-kit=wrestling] .portrait-front{transform:translateY(7px)}
 .rank-portrait__art[data-shirt=sport][data-pose=sport-stance][data-sport-kit=wrestling] .rank-portrait__badge{top:43.4%}
+
+/* Sport gear polish stays separate from earned rank and avatar preferences. */
+.portrait-face-female,.portrait-extra-hair,.portrait-soft-sport-waist,.portrait-wrestling-singlet{display:none}
+.rank-portrait__art[data-avatar=female] .portrait-face-original{display:none}
+.rank-portrait__art[data-avatar=female] .portrait-face-female{display:inline}
+.rank-portrait__art[data-hair=pony] .demo-pony,.rank-portrait__art[data-hair=braid] .demo-braid{display:inline}
+.rank-portrait__art[data-shirt=sport][data-sport-kit] .portrait-sport-top,
+.rank-portrait__art[data-shirt=sport][data-sport-kit] .portrait-rear-seam,
+.rank-portrait__art[data-shirt=sport][data-sport-kit=mma] :is(.portrait-old-mma-trim,.portrait-old-mma-lace){display:none}
+.rank-portrait__art[data-shirt=sport][data-sport-kit]:not([data-sport-kit=wrestling]) .portrait-soft-sport-waist{display:inline}
+.rank-portrait__art[data-shirt=sport][data-sport-kit=wrestling] .portrait-wrestling-singlet{display:inline;--portrait-singlet-fill:color-mix(in srgb,var(--portrait-shirt,#8d5ec9) 28%,#111422)}
+.rank-portrait__art[data-shirt=sport][data-sport-kit=wrestling] .portrait-sport-legs .kit-wrestling{display:none}
+.rank-portrait__art[data-shirt=sport][data-sport-kit] .portrait-arena-lines{opacity:.35}
+.rank-portrait__art[data-shirt=sport][data-sport-kit=muay-thai]:has(.thai-gear) :is(.sport-hands,.portrait-sport-stance .kit-muay-thai > path:not(:first-child)){visibility:hidden}
+.rank-portrait__art[data-shirt=sport][data-sport-kit=mma][data-pose=sport-stance] .mma-glove-detail{transform:translateY(-3px)}
+.identity-box[data-avatar-replaced]{display:none}
+[data-collected-badges]{margin-top:.75rem;border:1px solid #465364;border-radius:10px;padding:0 .7rem;background:#18212b}
+[data-collected-badges] summary{cursor:pointer;display:flex;align-items:center;gap:.6rem;min-height:44px;font-weight:700;list-style:none}
+[data-collected-badges] summary::-webkit-details-marker{display:none}
+[data-collected-badges] summary::after{content:"";width:.42rem;height:.42rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:.2rem}
+[data-collected-badges][open] summary::after{transform:rotate(225deg)}
+[data-collected-badges] .collected-badges__count{margin-left:auto;font-size:.8rem;color:#c0c9d4;font-weight:500}
+[data-collected-badges] .collected-badges__context{margin:0 0 .45rem;font-size:.82rem;color:#c0c9d4}
+[data-collected-badges] ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:.45rem;padding:0;margin:0 0 .7rem;list-style:none}
+[data-collected-badges] li{display:flex;align-items:center;gap:.4rem;padding:.35rem;background:#111921;border-radius:8px;font-size:.85rem}
+[data-collected-badges] img{width:28px;height:28px;object-fit:contain}
+[data-collected-badges] summary:focus-visible{outline:2px solid #dcbd77;outline-offset:2px}

@@ -90,6 +90,7 @@ on:
           - winter-promotions-pr530-531-bb9fc78
           - sprint4-pr898-58ebcd5
           - avatar-r1-pr990
+          - avatar-polish-4-files
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -100,6 +101,8 @@ on:
           - diagnose
           - avatar-hosting-readonly
           - avatar-hosting-publish
+          - avatar-polish-readonly
+          - avatar-polish-publish
           - sprint4-validate-source
           - sprint4-live-readonly
           - sprint4-guardian-readonly
@@ -7536,3 +7539,57 @@ jobs:
           sys.argv = ['release.py', 'PUBLISH_AVATAR_STAGING_ONLY']
           main()
           PYTHON
+
+  avatar-polish-hosting:
+    if: (inputs.action == 'avatar-polish-readonly' || inputs.action == 'avatar-polish-publish') && inputs.release_id == 'avatar-polish-4-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AVATAR_ENV: staging
+      AVATAR_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      AVATAR_CONFIRM_SOURCE: ${{ inputs.protected_2c_exact_merge_sha }}
+      AVATAR_EXPECTED_RELEASE: ${{ inputs.protected_2c_expected_hosting_release }}
+      AVATAR_EXPECTED_VERSION: ${{ inputs.protected_2c_expected_hosting_version }}
+      AVATAR_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      AVATAR_MODE: ${{ inputs.action == 'avatar-polish-publish' && 'deploy' || 'preflight' }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - name: Confirm protected staging workflow and first attempt
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact reviewed source and four-file payload
+        run: |
+          set -euo pipefail
+          test "$AVATAR_CONFIRM_SOURCE" = "$GITHUB_SHA"
+          AVATAR_MODE=verify python3 scripts/releases/avatar-polish/publish.py
+      - id: avatar_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Verify exact staging identity
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Verify or publish the four-file staging overlay
+        env:
+          AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
+        run: python3 scripts/releases/avatar-polish/publish.py
