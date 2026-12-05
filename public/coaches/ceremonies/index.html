@@ -287,7 +287,7 @@
       <section class="card">
         <h2>Upcoming Ceremony</h2>
         <p class="small">
-          Date: <strong id="ceremonyDate">June 13</strong> ·
+          Date: <strong id="ceremonyDate">Not scheduled here</strong> ·
           Window: <strong id="ceremonyWindow">Q2</strong> ·
           Track: <strong id="ceremonyTrack">Foundry 4</strong>
         </p>
@@ -303,7 +303,7 @@
       <section class="card">
         <h3>Ceremony Roster</h3>
         <p class="small">
-          Current bridge view pulls promoted/cooldown athletes until the dedicated ceremony status is finalized.
+          Planning only. Cooldown, a passed test, and a ready certificate are not a promotion or a confirmed ceremony.
         </p>
 
         <div class="table-wrap">
@@ -334,6 +334,8 @@
     getDocs,
     ensureSignedIn
   } from "/assets/js/firebase-init.js";
+
+  import { ceremonyPlanningState } from "./ceremony-planning-state.js";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);
@@ -406,44 +408,37 @@
     const athletes = await getAthletesByTrack(track);
 
     return athletes
-      .filter(({ data }) => {
-        const state = String(data.testing?.state || "").toUpperCase();
-        return state === "COOLDOWN" || data.ceremony?.pending === true || data.certificate?.ready === true;
+      .flatMap(({ id, data }) => {
+        const state = ceremonyPlanningState(data);
+        return state ? [{
+          id, name: data.publicName || data.fullName || id, track: mapTrackFromId(id),
+          tier: data.rankName || data.tierName || data.tier || "—",
+          ...state, cooldownUntil: data.testing?.cooldownUntil || "",
+          decision: data.testing?.lastDecision || data.testing?.baseCheckV1?.decision || data.testing?.lastTestResult || "",
+        }] : [];
       })
-      .map(({ id, data }) => ({
-        id,
-        name: data.publicName || data.fullName || id,
-        track: mapTrackFromId(id),
-        tier: data.rankName || data.tierName || data.tier || "—",
-        status: data.ceremony?.pending === true
-          ? "ceremony pending"
-          : data.certificate?.ready === true
-            ? "certificate ready"
-            : "progression bridge",
-        statusClass: data.ceremony?.pending === true || data.certificate?.ready === true ? "ok" : "warn",
-        cooldownUntil: data.testing?.cooldownUntil || "",
-        decision: data.testing?.lastDecision || data.testing?.baseCheckV1?.decision || data.testing?.lastTestResult || ""
-      }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   function renderRoster(list) {
+    rosterTBody.replaceChildren();
     if (!list.length) {
-      rosterTBody.innerHTML = `<tr><td colspan="7" class="muted">No ceremony roster athletes for this filter.</td></tr>`;
+      const cell = rosterTBody.insertRow().insertCell();
+      cell.colSpan = 7;
+      cell.className = "muted";
+      cell.textContent = "No ceremony planning items for this filter.";
       return;
     }
-
-    rosterTBody.innerHTML = list.map((a) => `
-      <tr>
-        <td>${a.id}</td>
-        <td>${a.name}</td>
-        <td>${trackName(a.track)}</td>
-        <td>${a.tier}</td>
-        <td><span class="${a.statusClass}">${a.status}</span></td>
-        <td>${fmtDate(a.cooldownUntil)}</td>
-        <td>${a.decision || "—"}</td>
-      </tr>
-    `).join("");
+    for (const a of list) {
+      const row = rosterTBody.insertRow();
+      for (const value of [a.id, a.name, trackName(a.track), a.tier]) row.insertCell().textContent = value;
+      const pill = document.createElement("span");
+      pill.className = a.statusClass;
+      pill.textContent = a.status;
+      row.insertCell().append(pill);
+      row.insertCell().textContent = fmtDate(a.cooldownUntil);
+      row.insertCell().textContent = a.decision || "—";
+    }
   }
 
   async function applyFilters() {
@@ -460,7 +455,7 @@
 
     cerWinEl.textContent = q;
     cerTrackEl.textContent = trackName(t);
-    cerDateEl.textContent = "June 13";
+    cerDateEl.textContent = "Not scheduled here";
   }
 
   function downloadJSON(name, obj) {
@@ -486,12 +481,13 @@
     infoEl.textContent = "Ready.";
     cerWinEl.textContent = "Q2";
     cerTrackEl.textContent = "Foundry 4";
-    cerDateEl.textContent = "June 13";
+    cerDateEl.textContent = "Not scheduled here";
   });
 
   byId("exportRoster").addEventListener("click", async () => {
     const roster = await loadRoster(trackEl.value);
     downloadJSON("ceremony_roster", {
+      planningOnly: true,
       quarter: quarterEl.value,
       track: trackEl.value,
       roster
