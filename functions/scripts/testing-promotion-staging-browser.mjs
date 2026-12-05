@@ -14,8 +14,17 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     return u;
   };
   const step = async (label, fn) => {
-    try { return await fn(); } catch { throw Error("Browser checkpoint failed: "+label); }
+    try { return await fn(); } catch(e) {
+      const category = e?.name === "TimeoutError" ? "UI timeout" : e?.name === "AssertionError" ? "unexpected result" : "checkpoint did not complete";
+      throw Error("Browser checkpoint failed: "+label+" ("+category+")");
+    }
   };
+  const panelState = (page, label) =>
+    page.locator("#testing-state").getByText(label,{exact:true}).waitFor({state:"visible"});
+  const functionReply = (page,name) => page.waitForResponse(r =>
+    r.url() === "https://us-central1-sandman-combat-staging.cloudfunctions.net/"+name
+    && r.request().method() === "POST");
+
   async function pageFor(coach) {
     assert.match(coach.email, /^stg_test_coach_[ab]_[\da-f_]+@example\.invalid$/);
     const context = await browser.newContext();
@@ -64,14 +73,28 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     record("Coach UI: both fictional coaches signed in");
     await step("schedule test in coach panel",async()=>{
       await a.goto(panel);
-      await a.locator("#btn-ready").waitFor({state:"visible"});
+    });
+    await step("load the fictional athlete and Eligible to Test state",async()=>{
+      await panelState(a,"Eligible to Test");
+      assert.equal(await a.locator("#athlete-name").innerText(),"Synthetic QA Progression");
+    });
+    await step("submit the scheduled date",async()=>{
       await a.locator("#test-date").fill(date);
-      await a.locator("#btn-ready").click();
+      const [response]=await Promise.all([functionReply(a,"scheduleTesting"),a.locator("#btn-ready").click()]);
+      if(!response.ok()) {
+        console.log("Coach UI: scheduleTesting returned HTTP "+response.status());
+        throw Error("Schedule request did not succeed");
+      }
+    });
+    await step("verify the saved scheduled state",async()=>{
       await assertState("READY");
+      await panelState(a,"Test Scheduled");
     });
     await step("start scheduled test",async()=>{
-      await a.locator("#btn-start").click();
+      const [response]=await Promise.all([functionReply(a,"startTesting"),a.locator("#btn-start").click()]);
+      assert.ok(response.ok());
       await assertState("TESTING");
+      await panelState(a,"Test in Progress");
     });
     record("Coach UI: scheduled and started a test");
     const links = await step("generate panel links in Test Session",async()=>{
@@ -108,7 +131,7 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     });
     await step("cooldown gate and planning roster",async()=>{
       await a.goto(panel);
-      await a.getByText("Cooldown",{exact:true}).first().waitFor({state:"visible"});
+      await panelState(a,"Cooldown");
       assert.equal(await a.locator("#btn-promote").isVisible(),false);
       await ceremony(a,/Cooldown.*planning only/i);
     });
@@ -117,6 +140,7 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
       await advance();
       await a.goto(panel);
       const btn=a.locator("#btn-promote");
+      await panelState(a,"Cooldown");
       await btn.waitFor({state:"visible"});
       await btn.click();
       await a.getByText(/Promoted one rank to T1/).first().waitFor({state:"visible"});
