@@ -1,9 +1,21 @@
-import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { resolveSignedInSelfAthlete, loadHonorCardContext } from "/assets/js/athlete-dashboard-data.js";
 import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   resolveF8RemoteAccess,
   resolveF8ShadowActs
 } from "/assets/js/f8-strength-honor-access.js";
+
+import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { spartanCardLabel, characterCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
+
+function fillOpenPillarSubtitle(card, loadLabel) {
+  const subtitle = card?.querySelector(".lane-subtitle");
+  if (!subtitle) return;
+  // This is optional presentation and does not control any unlock or link.
+  Promise.resolve().then(loadLabel).then(label => {
+    if (label && card.getAttribute("aria-disabled") !== "true") subtitle.textContent = label;
+  }).catch(() => {});
+}
 
 function setLocked(card, title, desc) {
   if (!card) return;
@@ -639,6 +651,7 @@ async function loadUnlocks() {
         `/athletes/arsenal/strength/` +
         `?id=${encodedId}`
       );
+      fillOpenPillarSubtitle(strengthCard, async () => spartanCardLabel(await spartanAction("load", { athleteId })));
     } else {
       setLocked(
         strengthCard,
@@ -659,6 +672,7 @@ async function loadUnlocks() {
         `/athletes/arsenal/honor/` +
         `?id=${encodedId}`
       );
+      fillOpenPillarSubtitle(honorCard, async () => characterCardLabel(await loadHonorCardContext({ athleteId, athlete })));
     } else {
       setLocked(
         honorCard,
