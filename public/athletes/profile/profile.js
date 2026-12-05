@@ -1,4 +1,6 @@
-import { renderDevelopmentProgress } from "/athletes/profile/development-progress.js";
+import {
+  renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
+} from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -564,19 +566,7 @@ const activeDiscipline =
                 "wrestling"
               );
 
-const rootDiscipline =
-  normalizeDiscipline(
-    a.discipline ||
-    a.primaryDiscipline ||
-    a.art ||
-    a.sport ||
-    ""
-  );
-
-const combat =
-  activeDiscipline === rootDiscipline
-    ? a
-    : (a.disciplines?.[activeDiscipline] || {});
+const combat = selectProfileCombatLane(a, activeDiscipline, normalizeDiscipline);
 
 function formatDisciplineLabel(value) {
   const labels = {
@@ -828,24 +818,11 @@ if (
   const ladder = LADDER_F4;
 
 
-  let tierNum = 0;
-  if (typeof a.tier === "number") tierNum = a.tier;
-  else if (typeof a.tier === "string") tierNum = Number(a.tier.replace(/[^\d]/g, "")) || 0;
-  else if (typeof a.rank === "string") tierNum = Number(a.rank.replace(/[^\d]/g, "")) || 0;
-
-
-  // -----------------------------
-  // Combat XP buckets
-  // -----------------------------
-  const xpDaily = Number(a.xpDaily ?? 0);
-  const xpArena = Number(a.xpArena ?? 0);
-  const xpFightIQ = Number(a.xpFightIQ ?? 0);
-
-  const combatXp = Number(
-    a.xp ??
-    a.currentTierXP ??
-    0
-  );
+  // Rank, stripes and Combat XP are display data from the same discipline record.
+  const xpDaily = Number(combat.xpDaily ?? 0);
+  const xpArena = Number(combat.xpArena ?? 0);
+  const xpFightIQ = Number(combat.xpFightIQ ?? 0);
+  const combatXp = Number(combat.xp ?? combat.currentTierXP ?? 0);
 
   const historicalCombatXp =
     xpDaily + xpArena + xpFightIQ;
@@ -860,10 +837,10 @@ if (
   // -----------------------------
   // Stripe info
   // -----------------------------
-const storedTierNum = getStoredTierNum(a);
-const storedStripes = getStoredStripes(a);
+const storedTierNum = profileCombatTier(combat);
+const storedStripes = Number(combat.stripeCount ?? combat.stripesEarned ?? combat.stripes ?? 0);
 
-  const storedXpCap = getStoredXpCap(a, ladder, storedTierNum);
+  const storedXpCap = getStoredXpCap(combat, ladder, storedTierNum);
 
   const tierInfo = ladder?.[storedTierNum] || {};
   const req = unlockRules({ athlete: a });
@@ -871,20 +848,15 @@ const storedStripes = getStoredStripes(a);
   // -----------------------------
   // Rank / Color display
   // -----------------------------
-  const storedRankName =
-    a.rankName ||
-    a.tierName ||
-    a.rank ||
-    tierInfo?.rank ||
-    tierInfo?.name ||
-    combat.rankName ||
-    "Apprentice";
-  const rankName = canonicalPath2LegendRankName(a, storedRankName) || storedRankName;
-
+  const rankName = canonicalPath2LegendRankName(
+    { ...combat, id: a.id, progressionTier: `T${storedTierNum}` },
+    combat.rankName || combat.tierName || tierInfo?.name || "Apprentice",
+  ) || tierInfo?.name || "Apprentice";
+  const beltClass = profilePath2LegendBelt(storedTierNum, activeDiscipline);
   const rankColor =
     combat.rankColor ||
-    tierInfo?.color ||
-    tierInfo?.rankColor ||
+    (storedTierNum === 0 && beltClass.endsWith("-gray") ? "#9ca3af" :
+      ["#f4f4f4","#2196f3","#9c27b0","#6d2b24","#000000"][storedTierNum]) ||
     "#ffffff";
 
   safeHTML(
@@ -910,21 +882,21 @@ if (badgeRow) {
   badgeRow.innerHTML = "";
 
   const P2L_V3_BADGES = {
-    t0: art === "boxing" || art === "muay-thai"
+    t0: profilePath2LegendBelt(0, activeDiscipline).endsWith("-gray")
       ? "apprentice-gray-v3.png"
       : "apprentice-white-v3.png",
     t1: "warrior-blue-v3.png",
-    t2: "champion-black-v3.png",
+    t2: "hero-purple-v3.png",
     t3: "veteran-brown-v3.png",
     t4: "legend-black-gold-v3.png"
   };
 
-  const currentTier = String(combat.tier || "T0").toUpperCase();
+  const currentTier = `T${storedTierNum}`;
 
   const badges =
     Array.isArray(combat.badges) && combat.badges.length
       ? combat.badges
-      : [{ tier: a.tier || a.progressionTier || "T0", rankName }];
+      : [{ tier: currentTier, rankName }];
 
   // Past badges only
   const pastBadges = badges.filter(
@@ -946,8 +918,7 @@ if (badgeRow) {
   });
 
   // Render current badge big
-  const currentTierNum = Number(String(a.tier || a.progressionTier || "T0").replace("T", "")) || 0;
-  const currentFile = P2L_V3_BADGES[`t${currentTierNum}`] || P2L_V3_BADGES.t0;
+  const currentFile = P2L_V3_BADGES[`t${storedTierNum}`] || P2L_V3_BADGES.t0;
 
   portraitBadgeFile = currentFile;
   const currentImg = document.createElement("img");
@@ -972,30 +943,6 @@ if (badgeRow) {
     storedStripes,
     stripeMax
   });
-
-// ===== NEW BELT RENDER =====
-
-const isStriking =
-  art === "boxing" ||
- art === "muay-thai";
-
-const currentTier =
-  String(a.tier || a.progressionTier || "T0").toUpperCase();
-
-const beltMap = {
-  T0: isStriking
-    ? "belt-p2l-apprentice-gray"
-    : "belt-p2l-apprentice",
-
-  T1: "belt-p2l-warrior",
-  T2: "belt-p2l-champion",
-  T3: "belt-p2l-veteran",
-  T4: "belt-p2l-legend"
-};
-
-const beltClass =
-  beltMap[currentTier] ||
-  beltMap.T0;
 
 safeHTML(
   "rankBar",
@@ -1023,12 +970,19 @@ addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const xpEl = document.getElementById("xpText");
 if (xpEl) {
-  xpEl.textContent = `${xpNow} / ${xpCap} XP`;
+  xpEl.textContent = formatCombatXp(xpNow, xpCap);
 }
   // LANE LOCKS
+// Keep existing Strength/Honor entitlement inputs while correcting Combat display.
+const strengthHonorLegacyTier = getStoredTierNum(a);
+const strengthHonorLegacyStripes = getEffectiveStripes({
+  xpNow: Number(a.xp ?? a.currentTierXP ?? 0),
+  xpCap: getStoredXpCap(a, ladder, strengthHonorLegacyTier),
+  storedStripes: getStoredStripes(a), stripeMax,
+});
 applyLaneLocks({
   tierName: rankName,
-  stripesEarned: displayStripes,
+  stripesEarned: strengthHonorLegacyStripes,
   athlete: a,
 });
   // -----------------------------

@@ -1,3 +1,4 @@
+import { formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -525,7 +526,7 @@ addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const percent = pct(xpNow, xpCap);
 
-  if ($("percentText")) $("percentText").textContent = `${xpNow} / ${xpCap} XP`;
+  if ($("percentText")) $("percentText").textContent = formatCombatXp(xpNow, xpCap);
   if ($("progressLabel")) $("progressLabel").textContent = progressLabel(percent);
 
   const stripeEl = $("stripeText");

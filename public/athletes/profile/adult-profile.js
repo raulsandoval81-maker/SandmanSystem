@@ -1,4 +1,4 @@
-import { renderDevelopmentProgress } from "/athletes/profile/development-progress.js";
+import { renderDevelopmentProgress, formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -1039,7 +1039,7 @@ addPortraitDisciplineSwitcher(portraitRoot, {
 addPortraitEditor(portraitRoot, portraitArt, portraitControls);
   const xpEl = document.getElementById("xpText");
 if (xpEl) {
-  xpEl.textContent = `${xpNow} / ${xpCap} XP`;
+  xpEl.textContent = formatCombatXp(xpNow, xpCap);
 }
 
   // LANE LOCKS
