@@ -332,9 +332,11 @@
     db,
     collection,
     getDocs,
-    ensureSignedIn
+    query,
+    where
   } from "/assets/js/firebase-init.js";
 
+  import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
 
   const $ = (s, root = document) => root.querySelector(s);
@@ -386,12 +388,18 @@
   }
 
   async function getAthletesByTrack(track) {
-    await ensureSignedIn();
-
-    const snap = await getDocs(collection(db, "athletes"));
+    const { uid, staff } = await requireCoach();
+    const athletes = collection(db, "athletes");
+    const sources = staff.role === "admin" ? [athletes] : [
+      query(athletes, where("coachUid", "==", uid)),
+      query(athletes, where("coachIds", "array-contains", uid)),
+      ...staff.scope.locationIds.map(locationId => query(athletes, where("locationId", "==", locationId))),
+    ];
+    const snapshots = await Promise.all(sources.map(source => getDocs(source)));
+    const unique = new Map(snapshots.flatMap(snapshot => snapshot.docs.map(row => [row.id, row])));
     const list = [];
 
-    snap.forEach((docSnap) => {
+    unique.forEach((docSnap) => {
       const data = docSnap.data() || {};
       const id = docSnap.id;
 

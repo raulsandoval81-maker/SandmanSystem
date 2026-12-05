@@ -8333,7 +8333,7 @@ jobs:
           set -euo pipefail
           test "$SANDMAN_STAGING_ACK" = sandman-combat-staging
           case "$FIXTURE_APPROVAL" in
-            APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING) ;;
+            APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING|APPROVE_TESTING_PROMOTION_BROWSER_AND_CEREMONY_ROSTER) ;;
             *) exit 1 ;;
           esac
           test "$GITHUB_RUN_ATTEMPT" = 1
@@ -8358,7 +8358,7 @@ jobs:
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm run build --prefix functions
       - name: Prepare runner browser for optional coach-screen test
-        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES' || env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING'
+        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES' || env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING' || env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_CEREMONY_ROSTER'
         run: |
           set -euo pipefail
           node --check functions/scripts/testing-promotion-staging-browser.mjs
@@ -8372,8 +8372,8 @@ jobs:
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
           token_format: access_token
           access_token_lifetime: 1200s
-      - name: Publish only the approved Results Board asset to staging
-        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING'
+      - name: Publish only the approved Coach asset to staging
+        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING' || env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_CEREMONY_ROSTER'
         env:
           AVATAR_MODE: deploy
           RESULTS_EXACT_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
