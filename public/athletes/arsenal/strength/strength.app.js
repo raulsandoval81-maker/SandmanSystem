@@ -56,8 +56,10 @@ async function initStrengthMenu() {
   const isYouth = athleteId.startsWith("F8");
   if (isYouth && !resolveF8RemoteAccess(athlete).strength) return;
   const assigned = document.getElementById("strength-spartan-assigned");
-  const track = isYouth || /^(z2h|zero2hero|road2champion)$/i.test(athlete.journey || "") ? "f8" : "f4";
-  if (assigned) {
+  // The workout menu needs the verified athlete’s training track. An older
+  // Foundry 4 athlete can still carry a previous youth journey value.
+  const track = isTeen ? "f4" : isYouth ? "f8" : "";
+  if (assigned && track) {
     assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
     assigned.hidden = false;
   }
