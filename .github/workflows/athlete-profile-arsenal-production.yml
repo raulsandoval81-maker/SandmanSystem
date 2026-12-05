@@ -1,0 +1,94 @@
+name: Athlete Profile and Arsenal production Hosting
+on:
+  pull_request:
+    paths:
+      - .github/workflows/athlete-profile-arsenal-production.yml
+      - scripts/releases/athlete-profile-arsenal-production/**
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preflight (read-only) or deploy twenty verified athlete profile and Arsenal files
+        type: choice
+        options: [preflight, deploy]
+        default: preflight
+        required: true
+      confirm_project:
+        description: Type sandmandashboard
+        type: string
+        required: true
+      confirm_source:
+        description: Reviewed athlete profile and Arsenal release merge SHA
+        type: string
+        required: true
+      expected_release:
+        description: Exact active Hosting release from the production preflight
+        type: string
+      expected_version:
+        description: Exact rollback Hosting version from the production preflight
+        type: string
+      approval:
+        description: Type APPROVE_ATHLETE_PROFILE_ARSENAL_PRODUCTION_20_ASSETS (deploy only)
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: Athlete profile regression and payload tests without cloud access
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify twenty pinned files and exercise release safeguards without credentials
+        run: |
+          set -euo pipefail
+          AVATAR_MODE=verify python3 scripts/releases/athlete-profile-arsenal-production/publish.py
+          python3 scripts/releases/athlete-profile-arsenal-production/test_publish.py
+          node --test scripts/releases/avatar-polish/verify.mjs tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 12
+    env:
+      AVATAR_MODE: ${{ inputs.mode }}
+      AVATAR_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      AVATAR_CONFIRM_SOURCE: ${{ inputs.confirm_source }}
+      AVATAR_EXPECTED_RELEASE: ${{ inputs.expected_release }}
+      AVATAR_EXPECTED_VERSION: ${{ inputs.expected_version }}
+      AVATAR_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - name: Confirm protected workflow, target and exact source before cloud access
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/athlete-profile-arsenal-production.yml@refs/heads/main"
+          test "$AVATAR_CONFIRM_PROJECT" = sandmandashboard
+          test "$AVATAR_CONFIRM_SOURCE" = "$GITHUB_SHA"
+          case "$AVATAR_MODE" in
+            preflight) ;;
+            deploy)
+              test "$AVATAR_APPROVAL" = APPROVE_ATHLETE_PROFILE_ARSENAL_PRODUCTION_20_ASSETS
+              [[ "$AVATAR_EXPECTED_RELEASE" =~ ^sites/sandman-main/releases/[a-zA-Z0-9_-]+$ ]]
+              [[ "$AVATAR_EXPECTED_VERSION" =~ ^sites/sandman-main/versions/[a-zA-Z0-9_-]+$ ]]
+              ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install google-auth requests
+      - run: python scripts/releases/athlete-profile-arsenal-production/publish.py
