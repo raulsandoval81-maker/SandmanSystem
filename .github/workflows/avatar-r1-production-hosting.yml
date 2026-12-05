@@ -1,0 +1,108 @@
+name: Athlete avatar R1 protected production Hosting
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preflight (read-only) or deploy the 27 avatar assets
+        type: choice
+        options: [preflight, deploy]
+        default: preflight
+        required: true
+      confirm_project:
+        description: Type sandmandashboard
+        type: string
+        required: true
+      confirm_source_sha:
+        description: Exact avatar source merge SHA from PR 990
+        type: string
+        required: true
+      expected_release:
+        description: Exact live release from the successful production preflight (deploy only)
+        type: string
+      expected_version:
+        description: Exact rollback version from the successful production preflight (deploy only)
+        type: string
+      approval:
+        description: Type APPROVE_AVATAR_PRODUCTION_27_ASSETS (deploy only)
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/avatar-r1-production-hosting.yml
+      - scripts/production/avatar-r1/**
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    name: Validate exact avatar payload without cloud credentials
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          path: reviewed-avatar
+          persist-credentials: false
+      - name: Validate source and production adapters offline
+        env:
+          AVATAR_MODE: verify
+          AVATAR_SOURCE_ROOT: reviewed-avatar
+        run: |
+          set -euo pipefail
+          test "$(git -C reviewed-avatar rev-parse HEAD)" = ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          python3 scripts/production/avatar-r1/release.py
+          for f in scripts/production/avatar-r1/profiles/*.js; do
+            node --input-type=module --check < "$f"
+          done
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 12
+    env:
+      AVATAR_MODE: ${{ inputs.mode }}
+      AVATAR_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      AVATAR_CONFIRM_SOURCE: ${{ inputs.confirm_source_sha }}
+      AVATAR_EXPECTED_RELEASE: ${{ inputs.expected_release }}
+      AVATAR_EXPECTED_VERSION: ${{ inputs.expected_version }}
+      AVATAR_APPROVAL: ${{ inputs.approval }}
+      AVATAR_SOURCE_ROOT: reviewed-avatar
+    steps:
+      - name: Validate production target and reviewed input before cloud access
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/avatar-r1-production-hosting.yml@refs/heads/main"
+          test "$AVATAR_CONFIRM_PROJECT" = sandmandashboard
+          test "$AVATAR_CONFIRM_SOURCE" = ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          case "$AVATAR_MODE" in
+            preflight) ;;
+            deploy)
+              test "$AVATAR_APPROVAL" = APPROVE_AVATAR_PRODUCTION_27_ASSETS
+              [[ "$AVATAR_EXPECTED_RELEASE" =~ ^sites/sandman-main/releases/[a-zA-Z0-9_-]+$ ]]
+              [[ "$AVATAR_EXPECTED_VERSION" =~ ^sites/sandman-main/versions/[a-zA-Z0-9_-]+$ ]]
+              ;;
+            *) exit 1 ;;
+          esac
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          path: reviewed-avatar
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install google-auth requests
+      - name: Verify or publish only the avatar Hosting overlay
+        run: python scripts/production/avatar-r1/release.py
