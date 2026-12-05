@@ -22,6 +22,8 @@ import {
   requireCoachAthleteAccess,
 } from "../services/staffAuthorization";
 
+import { assertMayScheduleTesting } from "../policy/testingEntryPolicy";
+
 export const scheduleTesting = onCall(async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign-in required.");
   const actor = await requireActiveStaff(req.auth.uid, COACH_STAFF_ROLES, "Active Coach access required.");
@@ -50,32 +52,26 @@ export const scheduleTesting = onCall(async (req) => {
   const athleteRef =
     db.collection("athletes").doc(uid);
 
-  const snap =
-    await athleteRef.get();
-
-  if (!snap.exists) {
-    throw new HttpsError(
-      "not-found",
-      "Athlete not found"
-    );
-  }
-
-  const athlete =
-    snap.data() || {};
-  requireCoachAthleteAccess(actor, athlete);
-
-  await athleteRef.update({
-    "testing.state": "READY",
-    "testing.preReadyState":
-      athlete?.testing?.state || null,
-    "testing.coachReady": true,
-    "testing.scheduledDate": scheduledDate,
-    "testing.scheduledAt":
-      FieldValue.serverTimestamp(),
-    "testing.coachReadyAt":
-      FieldValue.serverTimestamp(),
-    updatedAt:
-      FieldValue.serverTimestamp(),
+  const athlete = await db.runTransaction(async tx => {
+    const snap = await tx.get(athleteRef);
+    if (!snap.exists) throw new HttpsError("not-found", "Athlete not found");
+    const athlete = snap.data() || {};
+    requireCoachAthleteAccess(actor, athlete);
+    assertMayScheduleTesting(athlete.testing);
+    tx.update(athleteRef, {
+      "testing.state": "READY",
+      "testing.preReadyState":
+        athlete?.testing?.state || null,
+      "testing.coachReady": true,
+      "testing.scheduledDate": scheduledDate,
+      "testing.scheduledAt":
+        FieldValue.serverTimestamp(),
+      "testing.coachReadyAt":
+        FieldValue.serverTimestamp(),
+      updatedAt:
+        FieldValue.serverTimestamp(),
+    });
+    return athlete;
   });
 
   const athleteName =

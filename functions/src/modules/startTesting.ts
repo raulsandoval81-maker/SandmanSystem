@@ -22,6 +22,9 @@ import {
   requireCoachAthleteAccess,
 } from "../services/staffAuthorization";
 
+import { assertMayStartTesting } from "../policy/testingEntryPolicy";
+import { activeXpCap, classifyAthlete } from "../services/authoritativeXpService";
+
 export const startTesting = onCall(async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sign-in required.");
   const actor = await requireActiveStaff(req.auth.uid, COACH_STAFF_ROLES, "Active Coach access required.");
@@ -40,29 +43,25 @@ export const startTesting = onCall(async (req) => {
   const athleteRef =
     db.collection("athletes").doc(uid);
 
-  const snap =
-    await athleteRef.get();
-
-  if (!snap.exists) {
-    throw new HttpsError(
-      "not-found",
-      "Athlete not found"
-    );
-  }
-
-  const athlete =
-    snap.data() || {};
-  requireCoachAthleteAccess(actor, athlete);
-
-  await athleteRef.update({
-    "testing.state": "TESTING",
-    "testing.testingStartedAt":
-      FieldValue.serverTimestamp(),
-    "testing.lastTestResult": null,
-    "testing.freezeUntil": null,
-    "testing.cooldownUntil": null,
-    updatedAt:
-      FieldValue.serverTimestamp(),
+  const athlete = await db.runTransaction(async tx => {
+    const snap = await tx.get(athleteRef);
+    if (!snap.exists) throw new HttpsError("not-found", "Athlete not found");
+    const athlete = snap.data() || {};
+    requireCoachAthleteAccess(actor, athlete);
+    const base = classifyAthlete(athlete, uid);
+    if (base === "ADULT") throw new HttpsError("failed-precondition", "Unsupported testing program");
+    assertMayStartTesting(athlete.testing, Number(athlete.xp ?? 0), activeXpCap(athlete, base));
+    tx.update(athleteRef, {
+      "testing.state": "TESTING",
+      "testing.testingStartedAt":
+        FieldValue.serverTimestamp(),
+      "testing.lastTestResult": null,
+      "testing.freezeUntil": null,
+      "testing.cooldownUntil": null,
+      updatedAt:
+        FieldValue.serverTimestamp(),
+    });
+    return athlete;
   });
 
   const athleteName =

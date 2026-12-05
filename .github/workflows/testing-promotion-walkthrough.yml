@@ -1,0 +1,32 @@
+name: Testing to promotion walkthrough (emulator)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/testing-promotion-walkthrough.yml'
+      - 'functions/src/modules/*Testing*.ts'
+      - 'functions/src/modules/promotion/**'
+      - 'functions/src/policy/testingEntryPolicy.ts'
+      - 'functions/tests/testingPromotionWalkthrough.integration.cjs'
+      - 'public/coaches/ceremonies/**'
+permissions:
+  contents: read
+jobs:
+  progression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --prefix functions
+      - run: npm run build --prefix functions
+      - name: Exercise two fictional athletes using emulator only
+        run: |
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-testing-walkthrough --config firebase.preview.json --only firestore 'cd functions && REQUIRE_TESTING_EMULATOR=true GCLOUD_PROJECT=demo-testing-walkthrough node --test tests/testingPromotionWalkthrough.integration.cjs'
