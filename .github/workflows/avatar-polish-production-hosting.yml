@@ -5,6 +5,10 @@ on:
       - .github/workflows/avatar-polish-production-hosting.yml
       - .github/workflows/staging-exact-sha-release.yml
       - scripts/releases/avatar-polish/**
+      - public/assets/js/athlete-nav.js
+      - public/athletes/profile/*.js
+      - tests/functions/athlete-portrait-*.test.mjs
+      - tests/functions/athlete-rank-portrait.test.mjs
       - public/assets/js/athlete-portrait-*.js
       - public/assets/js/athlete-rank-portrait.js
       - public/assets/css/athlete-rank-portrait.css
@@ -49,11 +53,44 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
+      - name: Check out the immutable four-file polish payload for PR checks
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          ref: c5513d986253ddecfe8ee3c1cc64f2d10fc652fe
+          path: avatar-polish-baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/css/athlete-rank-portrait.css
+            /public/assets/js/athlete-rank-portrait.js
+            /public/assets/js/athlete-portrait-editor.js
+            /public/assets/js/athlete-portrait-style.js
+      - name: Verify the previous release payload with the current manifest and validator
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          mkdir -p avatar-polish-baseline/scripts/releases/avatar-polish
+          cp scripts/releases/avatar-polish/{manifest.json,publish.py} avatar-polish-baseline/scripts/releases/avatar-polish/
+          AVATAR_MODE=verify python3 avatar-polish-baseline/scripts/releases/avatar-polish/publish.py
+      - name: Verify exact dispatch checkout before any cloud access
+        if: github.event_name == 'workflow_dispatch'
+        run: |
           set -euo pipefail
           AVATAR_MODE=verify python3 scripts/releases/avatar-polish/publish.py
+      - name: Test the avatar code in this checkout
+        run: |
+          set -euo pipefail
           node --test scripts/releases/avatar-polish/verify.mjs
           for f in public/assets/js/{athlete-rank-portrait,athlete-portrait-editor,athlete-portrait-style}.js; do
+            node --input-type=module --check < "$f"
+          done
+      - name: Test current Athlete Settings and discipline switching
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          node --test tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs
+          for f in public/assets/js/athlete-nav.js public/athletes/profile/{profile,mini-profile,adult-profile}.js; do
             node --input-type=module --check < "$f"
           done
   release:

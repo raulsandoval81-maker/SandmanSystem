@@ -1,5 +1,5 @@
 .rank-portrait[hidden]{display:none!important}
-.rank-portrait{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,264px) minmax(104px,1fr);align-items:center;gap:10px;max-width:510px;margin:14px auto;padding:8px 12px;background:#0d161e;color:#f7f4ec;border:1px solid #634f2b;border-radius:16px}
+.rank-portrait{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,264px) minmax(104px,1fr);align-items:center;gap:10px;max-width:510px;margin:14px auto;padding:8px 12px;background:#0d161e;color:#f7f4ec;border:1px solid #634f2b;border-radius:16px}
 .rank-portrait__art{--portrait-shirt:var(--belt-color,#758297);position:relative;aspect-ratio:4/3;width:100%;min-width:0}
 .rank-portrait__art svg{display:block;width:100%;height:auto}
 .rank-portrait__bonsai{display:block;width:clamp(47px,15vw,82px);height:clamp(54px,18vw,96px);object-fit:contain;object-position:center;margin-bottom:3px}
@@ -39,6 +39,9 @@
 .rank-portrait__edit p{margin:0;color:#dfd4bb}
 .rank-portrait__edit label{display:grid;grid-template-columns:6em 1fr;gap:6px;align-items:center}
 .rank-portrait__edit button,.rank-portrait__edit select{font:inherit;min-height:44px;border:1px solid #907644;border-radius:8px;background:#17232d;color:#fff;padding:6px 9px}
+.rank-portrait__edit:has(.rank-portrait__edit-pencil):not(:has(section:not([hidden]))){display:contents}
+.rank-portrait__edit .rank-portrait__edit-pencil{position:absolute;top:4px;right:4px;min-width:44px;border:0;background:transparent;color:#e0d2ab;font-size:19px;z-index:1}
+.rank-portrait__edit-status:not(.is-error){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rank-portrait__edit :focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
 
 /* Only the illustrated starter belt; shared progression belt styles stay unchanged. */
@@ -121,3 +124,8 @@
 [data-collected-badges] li{display:flex;align-items:center;gap:.4rem;padding:.35rem;background:#111921;border-radius:8px;font-size:.85rem}
 [data-collected-badges] img{width:28px;height:28px;object-fit:contain}
 [data-collected-badges] summary:focus-visible{outline:2px solid #dcbd77;outline-offset:2px}
+
+.rank-portrait__discipline{min-width:0;width:100%;max-width:15rem;display:grid;gap:2px;margin-top:5px;font-size:11px;text-align:left}
+.rank-portrait__discipline select{width:100%;min-width:0;min-height:44px;padding:4px 6px;border:1px solid #78643f;border-radius:7px;background:#14212b;color:#fff;font:600 12px system-ui}
+.rank-portrait__discipline select:focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
+.rank-portrait:has(.rank-portrait__edit-pencil) .rank-portrait__caption{padding-top:34px}
