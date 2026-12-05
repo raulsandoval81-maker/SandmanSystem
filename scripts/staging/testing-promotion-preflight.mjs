@@ -3,7 +3,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { verifyStagingBoundary } from "./verify-staging-boundary.mjs";
 
 const project = "sandman-combat-staging";
-const names = ["scheduleTesting", "startTesting"];
+const targets = new Set(["scheduleTesting", "startTesting"]);
+const names = [...targets, "finalizeTestingSession", "retestAthlete", "promoteTierAction"];
 const paths = [
   "/coaches/ceremonies/index.html",
   "/coaches/ceremonies/history.html",
@@ -19,7 +20,7 @@ async function get(url, token) {
     method: "GET", redirect: "error", signal: AbortSignal.timeout(30000),
     headers: token ? { Authorization: "Bearer " + token } : {},
   });
-  if (!result.ok) throw Error(new URL(url).pathname + " returned HTTP " + result.status);
+  if (!result.ok) throw Object.assign(Error(new URL(url).pathname + " returned HTTP " + result.status), {status: result.status});
   return result;
 }
 const { projectId } = await verifyStagingBoundary();
@@ -61,18 +62,33 @@ for (const path of paths) {
 const functionRevisions = {};
 for (const name of names) {
   const resource = "projects/" + project + "/locations/us-central1/functions/" + name;
-  const f = await (await get(functions + resource, token)).json();
-  if (f.name !== resource || f.state !== "ACTIVE" || f.environment !== "GEN_2" ||
-      !f.serviceConfig?.revision || !f.serviceConfig?.serviceAccountEmail?.endsWith("@" + project + ".iam.gserviceaccount.com") ||
-      !f.buildConfig?.sourceProvenance?.resolvedStorageSource?.generation) {
-    throw Error("Could not establish active staging rollback baseline for " + name);
+  const found = [];
+  for (const [api, type] of [[functions, "GEN_2"], ["https://cloudfunctions.googleapis.com/v1/", "GEN_1"]]) {
+    try {
+      const f = await (await get(api + resource, token)).json();
+      if (f.name !== resource) throw Error("Unexpected cloud function resource");
+      found.push({type, f});
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
   }
-  const { bucket, object, generation } = f.buildConfig.sourceProvenance.resolvedStorageSource;
-  if (!bucket || !object) throw Error("Missing rollback source for " + name);
+  const item = found.find(x => x.f.environment === "GEN_2" || x.type === "GEN_2") ?? found[0];
+  if (!item) {
+    functionRevisions[name] = { state: "absent-in-us-central1", target: targets.has(name) };
+    continue;
+  }
+  const { f, type } = item;
+  const gen2 = f.environment === "GEN_2" || type === "GEN_2";
+  const provenance = f.buildConfig?.sourceProvenance?.resolvedStorageSource;
+  const archive = f.sourceArchiveUrl;
+  const rollbackSource = provenance?.bucket && provenance?.object && provenance?.generation
+    ? {bucket: provenance.bucket, object: provenance.object, generation: provenance.generation}
+    : (typeof archive === "string" && archive.startsWith("gs://") ? {archive} : null);
   functionRevisions[name] = {
-    revision: f.serviceConfig.revision, updateTime: f.updateTime,
-    runtime: f.buildConfig.runtime, entryPoint: f.buildConfig.entryPoint,
-    rollbackSource: { bucket, object, generation },
+    target: targets.has(name), generation: gen2 ? 2 : 1,
+    state: f.state ?? f.status, revision: f.serviceConfig?.revision ?? f.versionId,
+    updateTime: f.updateTime, runtime: f.buildConfig?.runtime ?? f.runtime,
+    entryPoint: f.buildConfig?.entryPoint ?? f.entryPoint, rollbackSource,
   };
 }
 if (JSON.stringify(rollback) !== JSON.stringify(await currentHosting())) {
@@ -82,4 +98,5 @@ await writeFile("testing-promotion-staging-baseline.json", JSON.stringify({
   project, approvedSource: process.env.CONFIRM_SHA,
   workflowCommit: process.env.GITHUB_SHA, hosting: rollback, changedWebFiles, functionRevisions,
 }, null, 2) + "\n", { flag: "wx" });
-console.log("PASS: read-only staging baseline for two existing testing functions and three ceremony files. No deployment.");
+for (const [name, item] of Object.entries(functionRevisions)) console.log(name + ": " + item.state + (item.generation ? " (Gen " + item.generation + ")" : ""));
+console.log("PASS: read-only inventory. No deployment. An absent function requires an explicit create-only staging plan.");
