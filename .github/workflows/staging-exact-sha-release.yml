@@ -94,6 +94,7 @@ on:
           - athlete-profile-11-files
           - athlete-route-17-files
           - strength-menu-2-files
+          - arsenal-pillar-cards-4-files
           - academy-checkout-return-2-files
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
@@ -113,6 +114,9 @@ on:
           - athlete-route-publish
           - strength-menu-readonly
           - strength-menu-publish
+          - arsenal-pillar-cards-readonly
+          - arsenal-pillar-cards-publish
+          - arsenal-pillar-cards-accept
           - academy-checkout-return-readonly
           - academy-checkout-return-publish
           - sprint4-validate-source
@@ -7836,3 +7840,93 @@ jobs:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/strength-menu-staging/publish.py
 
+
+  arsenal-pillar-cards-hosting:
+    if: (inputs.action == 'arsenal-pillar-cards-readonly' || inputs.action == 'arsenal-pillar-cards-publish') && inputs.release_id == 'arsenal-pillar-cards-4-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    concurrency:
+      group: sandman-staging-athlete-profile-hosting
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AVATAR_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      AVATAR_CONFIRM_SOURCE: ${{ inputs.protected_2c_exact_merge_sha }}
+      AVATAR_EXPECTED_RELEASE: ${{ inputs.protected_2c_expected_hosting_release }}
+      AVATAR_EXPECTED_VERSION: ${{ inputs.protected_2c_expected_hosting_version }}
+      AVATAR_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      AVATAR_MODE: ${{ inputs.action == 'arsenal-pillar-cards-publish' && 'deploy' || 'preflight' }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - name: Confirm protected staging workflow and first attempt
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact reviewed source and four-file payload
+        run: |
+          set -euo pipefail
+          test "$AVATAR_CONFIRM_SOURCE" = "$GITHUB_SHA"
+          AVATAR_MODE=verify python3 scripts/releases/arsenal-pillar-cards-staging/publish.py
+          python3 scripts/releases/arsenal-pillar-cards-staging/test_publish.py
+          node --test tests/functions/strength-assigned-route.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs
+      - id: avatar_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Verify exact staging identity
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Verify or publish the four-file staging overlay
+        env:
+          AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
+        run: python3 scripts/releases/arsenal-pillar-cards-staging/publish.py
+
+
+  arsenal-pillar-cards-acceptance:
+    if: always() && inputs.release_id == 'arsenal-pillar-cards-4-files' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && (inputs.action == 'arsenal-pillar-cards-accept' || (inputs.action == 'arsenal-pillar-cards-publish' && needs.arsenal-pillar-cards-hosting.result == 'success'))
+    needs: arsenal-pillar-cards-hosting
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
+    steps:
+      - run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$CONFIRM_SHA" = "$GITHUB_SHA"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the pinned synthetic browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/arsenal-acceptance" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/arsenal-acceptance/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Read-only authenticated athlete verification
+        env:
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/arsenal-acceptance/node_modules/playwright/index.mjs
+        run: node scripts/staging/arsenal-pillar-authenticated-acceptance.mjs
