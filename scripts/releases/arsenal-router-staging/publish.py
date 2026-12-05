@@ -6,7 +6,7 @@ import gzip, hashlib, json, os, re, time, urllib.error, urllib.parse, urllib.req
 
 PROJECT = SITE = "sandman-combat-staging"
 HOST = "https://sandman-combat-staging.web.app"
-WORKFLOW = ".github/workflows/arsenal-router-staging.yml"
+WORKFLOW = ".github/workflows/staging-exact-sha-release.yml"
 BASE = "https://firebasehosting.googleapis.com/v1beta1/"
 ROOT = Path(__file__).resolve().parent
 ID = re.compile(r"[a-zA-Z0-9_-]+")
