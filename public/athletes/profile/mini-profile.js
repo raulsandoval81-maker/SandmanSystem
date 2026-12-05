@@ -1,3 +1,4 @@
+import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import { formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
@@ -146,6 +147,14 @@ async function load() {
     document.body.innerHTML = "<main class='wrap'><p>Athlete profile unavailable.</p></main>";
     return;
   }
+
+  const alternateProfile = verifiedProfileRedirect(A, id, new URL(location.href));
+  if (alternateProfile !== null) {
+    if (alternateProfile) location.replace(alternateProfile);
+    else document.body.textContent = "Unable to determine the athlete profile type.";
+    return;
+  }
+
 
   // Multi-discipline Combat resolver.
   // Identity stays on A. Combat progression comes from combat.
@@ -350,31 +359,6 @@ function renderDisciplineSelector() {
   renderDisciplineSelector();
 
   // Road2Champion youth only
-  const journey = String(
-    A.journey ||
-    A.programTrack ||
-    A.program ||
-    A.track ||
-    ""
-  )
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-
-  const isRoad2Champion =
-    journey === "road2champion" ||
-    journey === "r2c" ||
-    journey === "z2h" ||
-    journey === "zero2hero" ||
-    id.toUpperCase().startsWith("F8_");
-
-  if (!isRoad2Champion) {
-    window.location.replace(
-      `/athletes/profile/athlete-profile.html?id=${encodeURIComponent(id)}`
-    );
-    return;
-  }
-
   let combatArcLabel = "🤼 Wrestling · Road2Champion";
 
 if (art === "muay-thai") {

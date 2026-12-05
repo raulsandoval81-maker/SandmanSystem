@@ -3,7 +3,7 @@
   import {
     athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId,
     clearUnverifiedAthleteId,
-  } from "/assets/js/athlete-journey-routes.js";
+  } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 
   async function route() {
     try {
@@ -13,8 +13,16 @@
         location.replace("/athletes/auth/");
         return;
       }
+      const page = athleteProfilePage(athlete, athleteId);
+      if (!page) {
+        clearUnverifiedAthleteId();
+        document.body.textContent = "Unable to determine the athlete profile type.";
+        return;
+      }
       persistVerifiedAthleteId(athleteId);
-      location.replace(canonicalAthleteHref(athleteProfilePage(athlete, athleteId), athleteId));
+      const url = new URL(location.href);
+      const hash = ["#edit-avatar","#rank-portrait"].includes(url.hash) ? url.hash : "";
+      location.replace(canonicalAthleteHref(page, athleteId, url.searchParams.get("discipline") || "") + hash);
     } catch (error) {
       clearUnverifiedAthleteId();
       document.body.textContent = "Unable to route profile securely. Return to Athlete Access.";

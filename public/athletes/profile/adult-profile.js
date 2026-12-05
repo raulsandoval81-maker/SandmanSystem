@@ -1,3 +1,4 @@
+import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import { renderDevelopmentProgress, formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
@@ -167,12 +168,6 @@ const athleteIdRaw =
   localStorage.getItem("currentAthleteId");
 
 const athleteId = normalizeAthleteId(athleteIdRaw);
-
-// 🔥 HARD F8 GUARD — youth must use mini profile
-if (String(athleteId || "").toUpperCase().startsWith("F8_")) {
-  window.location.replace(`/athletes/profile/mini-profile.html?id=${encodeURIComponent(athleteId)}`);
-  throw new Error("F8 redirected to mini profile");
-}
 
 // Keep URL canonical if needed
 if (athleteIdRaw && athleteId && athleteId !== athleteIdRaw) {
@@ -531,6 +526,14 @@ if (reviewMode) setAllDrops(true);
     document.body.innerHTML = "<main class='wrap'><p>Athlete profile unavailable.</p></main>";
     return;
   }
+
+  const alternateProfile = verifiedProfileRedirect(a, athleteId, new URL(location.href));
+  if (alternateProfile !== null) {
+    if (alternateProfile) location.replace(alternateProfile);
+    else document.body.textContent = "Unable to determine the athlete profile type.";
+    return;
+  }
+
 
   const disciplineIds = Array.from(
     new Set(

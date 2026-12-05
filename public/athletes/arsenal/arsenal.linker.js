@@ -2,7 +2,7 @@ import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js
 import {
   athleteArsenalPage, canonicalAthleteHref, persistVerifiedAthleteId,
   clearUnverifiedAthleteId,
-} from "/assets/js/athlete-journey-routes.js";
+} from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 
 const params = new URLSearchParams(location.search);
 async function routeArsenal() {

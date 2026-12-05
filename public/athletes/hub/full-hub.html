@@ -876,8 +876,9 @@
     import {
       loadAthleteDashboard,
       renderAthleteDashboard,
-      resolveSignedInAthlete,
+      resolveSignedInSelfAthlete,
     } from "/assets/js/athlete-dashboard-data.js";
+import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
     import {
       normalizeDisciplineId,
       resolveAthleteDisciplineContext,
@@ -889,32 +890,8 @@
     function norm(x){ return (x || "").toString().trim().toUpperCase(); }
 
 function getProfileUrl(id, athlete = {}) {
-
-  const programTrack =
-    String(athlete.programTrack || "")
-      .trim()
-      .toLowerCase();
-
-  const trackCode =
-    String(athlete.trackCode || "")
-      .trim()
-      .toLowerCase();
-
-  if (
-    programTrack === "quest2mastery" ||
-    trackCode === "quest2mastery-mma"
-  ) {
-    return `/athletes/profile/adult-profile.html?id=${encodeURIComponent(id)}`;
-  }
-
-  if (
-    String(id).toUpperCase().startsWith("F8_") ||
-    programTrack === "zero2hero"
-  ) {
-    return `/athletes/profile/mini-profile.html?id=${encodeURIComponent(id)}`;
-  }
-
-  return `/athletes/profile/athlete-profile.html?id=${encodeURIComponent(id)}`;
+  const path = athleteProfilePage(athlete, id);
+  return canonicalAthleteHref(path, id, new URL(location.href).searchParams.get("discipline") || "");
 }
 
 function setProfileLink(id, athlete = {}) {
@@ -966,7 +943,7 @@ function setProfileLink(id, athlete = {}) {
 
     async function loadAthlete(){
       const params = new URLSearchParams(location.search);
-      const resolved = await resolveSignedInAthlete(params.get("id") || params.get("uid"));
+      const resolved = await resolveSignedInSelfAthlete();
       const id = resolved.athleteId;
 
       if (!id) {
@@ -975,13 +952,22 @@ function setProfileLink(id, athlete = {}) {
         return;
       }
 
+      const A = resolved.athlete || {};
+      const targetHub = athleteHubPage(A, id);
+      if (!targetHub) {
+        setFallbackText();
+        return;
+      }
+      persistVerifiedAthleteId(id);
+      if (targetHub !== location.pathname || params.get("id") !== id) {
+        location.replace(canonicalAthleteHref(targetHub,id,params.get("discipline") || ""));
+        return;
+      }
+
       showSignIn(false);
-      localStorage.setItem(LAST_UID_KEY, id);
       setArsenalLink(id);
       setLeaderboardLink(id);
 
-
-      const A = resolved.athlete || {};
 
       const disciplineIds = Array.from(new Set([
         ...(Array.isArray(A.disciplineIds) ? A.disciplineIds : []),

@@ -30,16 +30,12 @@ test("Mini Profile skills reader preserves the exact case-sensitive document ID"
   assert.doesNotMatch(declaration[0], /toUpperCase\(/);
 });
 
-test("Mini Profile keeps Z2H on its verified Youth Mini route", () => {
-  const declaration = mini.match(/const isRoad2Champion\s*=\s*[\s\S]*?id\.toUpperCase\(\)\.startsWith\("F8_"\);/);
-  assert.ok(declaration, "Mini routing decision changed");
-  const decide = (journey, id) =>
-    runInNewContext(declaration[0] + "\nisRoad2Champion;", { journey, id });
-  for (const journey of ["z2h", "zero2hero", "road2champion", "r2c"]) {
-    assert.equal(decide(journey, "staging-athlete-beginner"), true, journey);
-  }
-  assert.equal(decide("", "f8_Legacy"), true);
-  assert.equal(decide("p2l", "F4_Legacy"), false);
+test("Mini Profile checks the authorized athlete's presentation before rendering or redirecting", () => {
+  const verified = mini.indexOf("await readAuthorizedAthleteProfile(id)");
+  const outcome = mini.indexOf("verifiedProfileRedirect(A, id, new URL(location.href))");
+  assert.ok(verified >= 0 && outcome > verified);
+  assert.match(mini.slice(outcome, outcome+400), /location.replace\(alternateProfile\)/);
+  assert.doesNotMatch(mini, /if \(!isRoad2Champion\)/);
 });
 
 test("direct Profile and Skills reads require a same-ID server grant before reading Firestore", async () => {

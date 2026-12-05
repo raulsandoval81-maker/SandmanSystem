@@ -27,9 +27,9 @@
   <script type="module">
     import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
     import {
-      athleteExperience, canonicalAthleteHref, persistVerifiedAthleteId,
+      athleteHubPage, canonicalAthleteHref, persistVerifiedAthleteId,
       clearUnverifiedAthleteId,
-    } from "/assets/js/athlete-journey-routes.js";
+    } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 
     function stop(message) {
       document.querySelector(".msg").textContent = message;
@@ -44,16 +44,15 @@
           return;
         }
 
-        const experience = athleteExperience(athlete, athleteId);
-        if (!experience) {
+        const target = athleteHubPage(athlete, athleteId);
+        if (!target) {
           clearUnverifiedAthleteId();
           stop("Unable to determine athlete journey");
           return;
         }
         persistVerifiedAthleteId(athleteId);
-        const target = experience === "mini"
-          ? "/athletes/hub/mini-hub.html" : "/athletes/hub/full-hub.html";
-        location.replace(canonicalAthleteHref(target, athleteId));
+        const discipline = new URL(location.href).searchParams.get("discipline") || "";
+        location.replace(canonicalAthleteHref(target, athleteId, discipline));
       } catch (error) {
         clearUnverifiedAthleteId();
         stop("Unable to route athlete securely. Return to Athlete Access.");

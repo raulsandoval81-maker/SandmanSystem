@@ -1,3 +1,4 @@
+import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
 } from "/athletes/profile/development-progress.js?v=discipline-display-1";
@@ -137,12 +138,6 @@ const athleteIdRaw =
   localStorage.getItem("currentAthleteId");
 
 const athleteId = normalizeAthleteId(athleteIdRaw);
-
-// 🔥 HARD F8 GUARD — youth must use mini profile
-if (String(athleteId || "").toUpperCase().startsWith("F8_")) {
-  window.location.replace(`/athletes/profile/mini-profile.html?id=${encodeURIComponent(athleteId)}`);
-  throw new Error("F8 redirected to mini profile");
-}
 
 // Keep URL canonical if needed
 if (athleteIdRaw && athleteId && athleteId !== athleteIdRaw) {
@@ -506,6 +501,14 @@ if (reviewMode) setAllDrops(true);
     document.body.innerHTML = "<main class='wrap'><p>Athlete profile unavailable.</p></main>";
     return;
   }
+
+  const alternateProfile = verifiedProfileRedirect(a, athleteId, new URL(location.href));
+  if (alternateProfile !== null) {
+    if (alternateProfile) location.replace(alternateProfile);
+    else document.body.textContent = "Unable to determine the athlete profile type.";
+    return;
+  }
+
 
 // Multi-discipline Combat resolver.
 // Shared athlete data continues to come from `a`.

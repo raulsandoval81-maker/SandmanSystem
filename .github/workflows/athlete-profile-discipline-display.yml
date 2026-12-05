@@ -4,6 +4,10 @@ on:
     paths:
       - .github/workflows/athlete-profile-discipline-display.yml
       - public/athletes/profile/**
+      - public/athletes/hub/**
+      - public/athletes/arsenal/*.js
+      - public/assets/js/athlete-journey-routes.js
+      - tests/functions/athlete-presentation-routing.test.mjs
       - tests/functions/athlete-profile-discipline-display.test.mjs
 permissions:
   contents: read
@@ -17,4 +21,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs
+      - run: node --test tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs
