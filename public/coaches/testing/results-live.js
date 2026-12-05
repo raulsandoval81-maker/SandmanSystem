@@ -5,7 +5,8 @@ import {
   collection,
   getDocs,
   doc,
-  getDoc
+  getDoc,
+  ensureSignedIn
 } from "/assets/js/firebase-init.js";
 
 const finalizeTestingSessionCall = httpsCallable(functions, "finalizeTestingSession");
@@ -35,6 +36,8 @@ async function load() {
     wrap.innerHTML = "Missing sessionId in URL";
     return;
   }
+
+  await ensureSignedIn();
 
   const logsRef = collection(db, "athletes", athleteId, "testingLogs");
   const snap = await getDocs(logsRef);
@@ -100,7 +103,7 @@ async function load() {
     <div style="margin-bottom:14px;"><strong>Provisional: ${finalResult}</strong></div>
 
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-      <button id="finalizeBtn" style="padding:10px 14px; border-radius:8px; cursor:pointer;">Finalize Result</button>
+      <button id="finalizeBtn" disabled style="padding:10px 14px; border-radius:8px; cursor:pointer;">Finalize Result</button>
     </div>
 
     <div id="decisionStatus" style="font-weight:600;"></div>
@@ -130,7 +133,12 @@ async function load() {
     return totals.length >= REQUIRED_PANEL;
   }
 
+  const finalizeButton = document.getElementById("finalizeBtn");
+  let busy = false;
   async function finalizeResult() {
+    if (busy) return;
+    busy = true;
+    finalizeButton.disabled = true;
     try {
       if (!canDecide()) {
         alert("Panel incomplete. Need at least 2 coach submissions.");
@@ -142,6 +150,9 @@ async function load() {
         testType
       });
       const authoritative = finalized.data || {};
+      if (authoritative.ok !== true || !["PASS", "FAIL"].includes(authoritative.result)) {
+        throw new Error("No authoritative result returned.");
+      }
 
       document.getElementById("decisionStatus").textContent =
         `Authoritative ${authoritative.result}: ${authoritative.average} / 100`;
@@ -149,10 +160,16 @@ async function load() {
     } catch (err) {
       console.error("finalization failed:", err);
       alert(`Finalization failed: ${err.message || err}`);
+    } finally {
+      busy = false;
+      if (!document.getElementById("decisionStatus").textContent.startsWith("Authoritative ")) {
+        finalizeButton.disabled = false;
+      }
     }
   }
 
-  document.getElementById("finalizeBtn").addEventListener("click", finalizeResult);
+  finalizeButton.addEventListener("click", finalizeResult);
+  finalizeButton.disabled = !canDecide();
 }
 
 load().catch((err) => {

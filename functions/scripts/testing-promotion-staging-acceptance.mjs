@@ -21,7 +21,7 @@ assert.equal(process.env.GITHUB_WORKFLOW_REF,repo+"/.github/workflows/staging-ex
 assert.equal(process.env.GITHUB_REF,"refs/heads/main");
 assert.equal(process.env.GITHUB_EVENT_NAME,"workflow_dispatch");
 assert.equal(process.env.GITHUB_RUN_ATTEMPT,"1");
-const browserMode=process.env.FIXTURE_APPROVAL==="APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES";
+const browserMode=["APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES","APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING"].includes(process.env.FIXTURE_APPROVAL);
 assert.ok(browserMode || process.env.FIXTURE_APPROVAL==="APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES");
 assert.match(id,/^[0-9]{6,20}$/);
 assert.equal((await verifyStagingBoundary()).projectId,project);

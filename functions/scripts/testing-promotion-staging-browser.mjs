@@ -123,12 +123,29 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
       }
     });
     record("Coach UI: both panel scores submitted");
-    await step("finalize passing result",async()=>{
+    await step("read both panel scores on Results Board",async()=>{
       await a.goto(links[2]);
-      await clickDialog(a,"#finalizeBtn",/^Result finalized: PASS$/);
-      await assertState("COOLDOWN");
-      const s=await read();assert.equal(s.tier,"T0");assert.equal(s.xp,1000);assert.equal(s.xpLifetime,4321);
+      await a.getByText("Tests counted: 2",{exact:true}).waitFor({state:"visible"});
     });
+    await step("submit Finalize Result and inspect the staging reply",async()=>{
+      const [response] = await Promise.all([
+        functionReply(a,"finalizeTestingSession"),
+        clickDialog(a,"#finalizeBtn",/^(Result finalized: (PASS|FAIL)|Finalization failed: .+)$/)
+      ]);
+      const envelope = await response.json().catch(()=>null);
+      const code = String(envelope?.error?.status||"").replace(/[^A-Z_]/g,"").slice(0,45);
+      const message = String(envelope?.error?.message||"");
+      const policy = /^(TWO_TO_THREE_PANEL_SUBMISSIONS_REQUIRED|MALFORMED_BASE_CHECK_SUBMISSION|INVALID_PANEL_SLOT|MALFORMED_PANEL_SCORES|MALFORMED_PANEL_SCORE_VALUE|PANEL_TOTAL_MISMATCH|DUPLICATE_PANEL_SLOT|DUPLICATE_PANEL_COACH|MISSING_REQUIRED_PANEL_SLOT)$/.test(message)?message:"";
+      console.log("Finalize Result reply: HTTP "+response.status()+(code?" "+code:"")+(policy?" "+policy:""));
+      assert.ok(response.ok());
+      assert.equal(envelope?.result?.result,"PASS");
+      await a.getByText(/^Authoritative PASS:/).waitFor({state:"visible"});
+    });
+    await step("verify saved result enters cooldown without promotion",async()=>{
+      await assertState("COOLDOWN");
+      const s=await read();assert.equal(s.testing.baseCheckV1?.decision,"PASS");assert.equal(s.tier,"T0");assert.equal(s.xp,1000);assert.equal(s.xpLifetime,4321);
+    });
+    record("Coach UI: finalized PASS, saved cooldown and retained rank");
     await step("cooldown gate and planning roster",async()=>{
       await a.goto(panel);
       await panelState(a,"Cooldown");

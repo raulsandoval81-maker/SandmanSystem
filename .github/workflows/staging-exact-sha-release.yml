@@ -8333,7 +8333,7 @@ jobs:
           set -euo pipefail
           test "$SANDMAN_STAGING_ACK" = sandman-combat-staging
           case "$FIXTURE_APPROVAL" in
-            APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES) ;;
+            APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING) ;;
             *) exit 1 ;;
           esac
           test "$GITHUB_RUN_ATTEMPT" = 1
@@ -8358,7 +8358,7 @@ jobs:
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm run build --prefix functions
       - name: Prepare runner browser for optional coach-screen test
-        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES'
+        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES' || env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING'
         run: |
           set -euo pipefail
           node --check functions/scripts/testing-promotion-staging-browser.mjs
@@ -8372,6 +8372,16 @@ jobs:
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
           token_format: access_token
           access_token_lifetime: 1200s
+      - name: Publish only the approved Results Board asset to staging
+        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_AND_RESULTS_HOSTING'
+        env:
+          AVATAR_MODE: deploy
+          RESULTS_EXACT_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
+          SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.acceptance_auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          node scripts/staging/verify-staging-boundary.mjs
+          python3 scripts/staging/testing-promotion-results-hosting.py
       - name: Exercise signed-in staging callables with isolated fixtures and clean up
         env:
           TRANSPORT_RECEIPT: ${{ runner.temp }}/testing-promotion-transport/testing-promotion-transport.json
@@ -8381,5 +8391,7 @@ jobs:
         if: always()
         with:
           name: testing-promotion-acceptance-${{ github.run_id }}
-          path: testing-promotion-staging-acceptance.json
+          path: |
+            testing-promotion-staging-acceptance.json
+            testing-promotion-results-hosting.json
           if-no-files-found: ignore
