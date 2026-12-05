@@ -1,6 +1,7 @@
 """Staging-only browser transport for the exact five verified callables."""
 import json
 import os
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -69,19 +70,15 @@ def read_service(name):
 
 def patch(name, obj, public, dry_run=False):
     target = service_target(name)
-    query = "?updateMask=invokerIamDisabled" + ("&validateOnly=true" if dry_run else "")
-    op = api(RUN, target+query, "PATCH", {"name":target,"etag":obj["etag"],"invokerIamDisabled":public})
     if dry_run:
+        permissions = {"run.services.update", "run.services.setIamPolicy"}
+        actual = api(RUN, target+":testIamPermissions", "POST", {"permissions":sorted(permissions)})
+        require(permissions.issubset(set(actual.get("permissions",[]))), "Missing existing Cloud Run transport permissions: "+name)
         return
-    path=op.get("name","")
-    require(path.startswith((ROOT+"operations/", NUMERIC_ROOT+"operations/")), "Unexpected Cloud Run operation")
-    for _ in range(45):
-        op=api(RUN,path)
-        if op.get("done"):
-            require(not op.get("error"), "Cloud Run transport operation failed: "+name)
-            return
-        time.sleep(2)
-    raise RuntimeError("Cloud Run transport result uncertain: "+name)
+    require(read_service(name)["etag"]==obj["etag"], "Staging service changed before update: "+name)
+    subprocess.run(["gcloud","run","services","update",name.lower(),"--project="+PROJECT,
+                    "--region=us-central1","--no-invoker-iam-check" if public else "--invoker-iam-check",
+                    "--quiet"], check=True, timeout=240)
 
 
 def assert_app_gate(name):
@@ -124,7 +121,7 @@ def main():
     save(receipt)
     for name, obj in services.items():
         patch(name,obj,True,dry_run=True)
-    print("PASS: all five staging-only access changes validated without writes.",flush=True)
+    print("PASS: all five staging-only permissions verified without writes.",flush=True)
     changed=[]
     try:
         for name, obj in services.items():
