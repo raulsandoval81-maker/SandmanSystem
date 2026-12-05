@@ -1,3 +1,4 @@
+import { renderDevelopmentProgress } from "/athletes/profile/development-progress.js";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -38,9 +39,6 @@ function safeHTML(id, html) {
   el.innerHTML = html;
 }
 
-function clamp(n, a, b) {
-  return Math.max(a, Math.min(b, n));
-}
 
 function normalizeDiscipline(value = "") {
   const raw = String(value || "")
@@ -286,128 +284,7 @@ const WISDOM_SMALL_SVG = `
           opacity=".6"/>
 </svg>`;
 
-const POWER_PREMIUM_SVG = `
-<svg viewBox="0 0 120 120"
-     class="decal-svg power-premium"
-     aria-hidden="true"
-     focusable="false">
-  <defs>
-    <radialGradient id="pp_base" cx="35%" cy="30%" r="80%">
-      <stop offset="0%" stop-color="rgba(255,255,255,.22)"/>
-      <stop offset="55%" stop-color="rgba(255,255,255,.08)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,.65)"/>
-    </radialGradient>
 
-    <linearGradient id="pp_rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,.30)"/>
-      <stop offset="50%" stop-color="rgba(255,255,255,.10)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,.72)"/>
-    </linearGradient>
-  </defs>
-
-  <circle cx="60" cy="60" r="46" fill="url(#pp_base)" opacity=".78"/>
-
-  <circle cx="60" cy="60" r="44"
-          fill="none" stroke="url(#pp_rim)"
-          stroke-width="10" opacity=".75"/>
-
-  <circle cx="60" cy="60" r="34"
-          fill="none" stroke="rgba(0,0,0,.45)"
-          stroke-width="2" opacity=".85"/>
-
-  <circle class="prog-bg"
-          cx="60" cy="60" r="44"
-          fill="none"
-          stroke="rgba(255,255,255,.10)"
-          stroke-width="10"/>
-
-  <circle class="prog-fg"
-        cx="60" cy="60" r="44"
-        fill="none"
-        stroke="var(--powStroke, rgba(255,210,60,1))"
-        stroke-width="10"
-        stroke-linecap="round"
-        transform="rotate(-90 60 60)"/>
-
-  <circle cx="60" cy="60" r="20"
-          fill="rgba(0,0,0,.22)"
-          stroke="rgba(255,255,255,.12)"
-          stroke-width="2"/>
-</svg>`;
-
-const WISDOM_PREMIUM_SVG = `
-<svg viewBox="0 0 120 120"
-     class="decal-svg wisdom-premium"
-     aria-hidden="true"
-     focusable="false">
-  <defs>
-    <radialGradient id="wp_base" cx="40%" cy="35%" r="85%">
-      <stop offset="0%" stop-color="rgba(255,255,255,.14)"/>
-      <stop offset="55%" stop-color="rgba(255,255,255,.05)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,.72)"/>
-    </radialGradient>
-
-    <linearGradient id="wp_rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="rgba(255,255,255,.22)"/>
-      <stop offset="55%" stop-color="rgba(255,255,255,.06)"/>
-      <stop offset="100%" stop-color="rgba(0,0,0,.78)"/>
-    </linearGradient>
-
-    <filter id="wp_grain" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise"
-        baseFrequency="0.9"
-        numOctaves="2"
-        seed="7"
-        result="noise"/>
-      <feColorMatrix in="noise" type="matrix"
-        values="
-          1 0 0 0 0
-          0 0.45 0 0 0
-          0 0 0.15 0 0
-          0 0 0 0.55 0"
-        result="grain"/>
-      <feGaussianBlur in="grain" stdDeviation="0.35"/>
-    </filter>
-
-    <mask id="wp_bandMask">
-      <rect width="120" height="120" fill="black"/>
-      <circle cx="60" cy="60" r="46" fill="white"/>
-      <circle cx="60" cy="60" r="22" fill="black"/>
-    </mask>
-  </defs>
-
-  <circle cx="60" cy="60" r="46" fill="url(#wp_base)" opacity=".88"/>
-  <circle cx="60" cy="60" r="46" fill="none" stroke="url(#wp_rim)" stroke-width="4" opacity=".85"/>
-
-  <g mask="url(#wp_bandMask)" filter="url(#wp_grain)" opacity=".12">
-    <circle cx="60" cy="60" r="46" style="fill: var(--wis-tan, rgb(205,170,120)); fill-opacity:1"/>
-  </g>
-
-  <circle class="honor-grow-fill"
-          cx="60" cy="60" r="0"
-          style="fill: var(--wis-tan, rgb(205,170,120)); fill-opacity:.85"/>
-
-  <g class="tracks" fill="none" stroke-width="6" opacity=".55">
-    <circle class="track t0" cx="60" cy="60" r="46" stroke="rgba(255,255,255,.10)"/>
-    <circle class="track t1" cx="60" cy="60" r="40" stroke="rgba(255,255,255,.10)"/>
-    <circle class="track t2" cx="60" cy="60" r="34" stroke="rgba(255,255,255,.10)"/>
-    <circle class="track t3" cx="60" cy="60" r="28" stroke="rgba(255,255,255,.10)"/>
-  </g>
-
-  <g class="bands" fill="none" stroke-width="4">
-    <circle class="band b0" cx="60" cy="60" r="46" stroke="var(--wis1, #3b2a1a)"/>
-    <circle class="band b1" cx="60" cy="60" r="40" stroke="var(--wis2, #6b4a2a)"/>
-    <circle class="band b2" cx="60" cy="60" r="34" stroke="var(--wis3, #c2a476)"/>
-    <circle class="band b3" cx="60" cy="60" r="28" stroke="var(--wis4, #f3e7cf)"/>
-  </g>
-
-  <circle cx="60" cy="60" r="20"
-          fill="rgba(0,0,0,.22)"
-          stroke="rgba(255,255,255,.12)"
-          stroke-width="2"/>
-  <circle cx="54" cy="52" r="10" fill="rgba(255,255,255,.08)" opacity=".70"/>
-  <circle cx="56" cy="54" r="4" fill="rgba(0,0,0,.25)" opacity=".55"/>
-</svg>`;
 // ===============================
 // SVG ID DE-DUPLICATION
 // ===============================
@@ -449,34 +326,6 @@ function uniquifySvg(svg, kind, idx) {
 function smallSvgFor(kind, athleteKey) {
   const raw = kind === "strength" ? POWER_SMALL_SVG : WISDOM_SMALL_SVG;
   return uniquifySvg(raw, `${kind}-small`, athleteKey);
-}
-
-function premiumSvgFor(kind, athleteKey) {
-  const raw = kind === "strength" ? POWER_PREMIUM_SVG : WISDOM_PREMIUM_SVG;
-  return uniquifySvg(raw, `${kind}-premium`, athleteKey);
-}
-
-// ===============================
-// Progress helpers
-// ===============================
-function setCircleProgress(circleEl, pct01, cx = 60, cy = 60) {
-  if (!circleEl) return;
-  const pct = clamp(Number(pct01 || 0), 0, 1);
-
-  const r = Number(circleEl.getAttribute("r"));
-  const c = 2 * Math.PI * r;
-
-  circleEl.style.strokeDasharray = `${c}`;
-  circleEl.style.strokeDashoffset = `${c * (1 - pct)}`;
-  circleEl.style.transform = "rotate(-90deg)";
-  circleEl.style.transformOrigin = `${cx}px ${cy}px`;
-}
-
-function setRingProgress(svgEl, pct01) {
-  if (!svgEl) return;
-  const fg = svgEl.querySelector(".prog-fg");
-  if (!fg) return;
-  setCircleProgress(fg, pct01, 60, 60);
 }
 
 // ===============================
@@ -566,51 +415,8 @@ function paintLane({
 
   if (unitsLeftEl) unitsLeftEl.textContent = "";
 
-  if (decalEl) {
-    decalEl.classList.add("lane-decal");
-    decalEl.classList.toggle("power", kind === "strength");
-    decalEl.classList.toggle("wisdom", kind !== "strength");
-
-    decalEl.innerHTML = premiumSvgFor(kind, athleteKey);
-
-    if (kind === "strength") {
-      const stage = unitXP < 100 ? 0 : unitXP < 200 ? 1 : unitXP < 300 ? 2 : 3;
-      decalEl.classList.remove("stage-0", "stage-1", "stage-2", "stage-3");
-      decalEl.classList.add(`stage-${stage}`);
-
-      const svg = decalEl.querySelector("svg");
-      setRingProgress(svg, clamp(unitXP / 400, 0, 1));
-    } else {
-      const svg = decalEl.querySelector("svg");
-      if (!svg) return;
-
-      const pct01 = clamp(unitXP / 400, 0, 1);
-      const pct100 = pct01 * 100;
-
-      // Honor fills from inside → outside
-      const fill = svg.querySelector(".honor-grow-fill");
-      if (fill) {
-        fill.setAttribute("r", 20 + (26 * pct01));
-      }
-
-      // Honor rings unlock from inside → outside
-      const bands = [
-        svg.querySelector(".band.b3"), // inner
-        svg.querySelector(".band.b2"),
-        svg.querySelector(".band.b1"),
-        svg.querySelector(".band.b0")  // outer
-      ];
-
-      bands.forEach((band, i) => {
-        if (!band) return;
-        const threshold = (i + 1) * 25;
-        band.style.opacity = pct100 >= threshold ? "1" : "0.1";
-      });
-    }
-  }
-
-  const unitPct = Math.floor((unitXP / step) * 100);
-  if (metaRightEl) metaRightEl.textContent = `Progress: ${unitPct}%`;
+  const caption = renderDevelopmentProgress(decalEl, {kind, unitXP, step});
+  if (metaRightEl && caption) metaRightEl.textContent = caption;
 }
 // ---------- drop lock helpers ----------
 function setDropLocked(block, locked) {
@@ -629,7 +435,7 @@ function setDropLocked(block, locked) {
   if (head) head.style.pointerEvents = locked ? "none" : "";
 
   const body = section.querySelector(".drop-body");
-  if (body) body.classList.toggle("collapsed", !!locked);
+  if (body && locked) body.classList.add("collapsed");
 
   syncDrop(section);
 }
