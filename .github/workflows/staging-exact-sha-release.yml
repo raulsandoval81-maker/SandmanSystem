@@ -123,6 +123,7 @@ on:
           - testing-promotion-install-check
           - testing-promotion-ceremony-check
           - testing-promotion-browser-transport
+          - testing-promotion-staging-acceptance
           - testing-promotion-ceremony-publish
           - testing-promotion-staging-permissions
           - testing-promotion-install
@@ -8308,4 +8309,67 @@ jobs:
         with:
           name: testing-promotion-transport-${{ github.run_id }}
           path: testing-promotion-transport.json
+          if-no-files-found: ignore
+
+  testing-promotion-staging-acceptance:
+    if: inputs.action == 'testing-promotion-staging-acceptance' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      FIXTURE_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+    steps:
+      - name: Confirm exact synthetic staging fixture scope
+        run: |
+          set -euo pipefail
+          test "$SANDMAN_STAGING_ACK" = sandman-combat-staging
+          test "$FIXTURE_APPROVAL" = APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: raulsandoval81-maker/SandmanSystem
+          run-id: '47538344736'
+          name: testing-promotion-transport-47538344736
+          path: ${{ runner.temp }}/testing-promotion-transport
+      - name: Verify fixture and build pinned testing code
+        run: |
+          set -euo pipefail
+          node --check functions/scripts/testing-promotion-staging-acceptance.mjs
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+      - id: acceptance_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1200s
+      - name: Exercise signed-in staging callables with isolated fixtures and clean up
+        env:
+          TRANSPORT_RECEIPT: ${{ runner.temp }}/testing-promotion-transport/testing-promotion-transport.json
+          SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.acceptance_auth.outputs.access_token }}
+        run: node functions/scripts/testing-promotion-staging-acceptance.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testing-promotion-acceptance-${{ github.run_id }}
+          path: testing-promotion-staging-acceptance.json
           if-no-files-found: ignore
