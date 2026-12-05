@@ -91,6 +91,7 @@ on:
           - sprint4-pr898-58ebcd5
           - avatar-r1-pr990
           - avatar-polish-4-files
+          - athlete-profile-11-files
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -103,6 +104,8 @@ on:
           - avatar-hosting-publish
           - avatar-polish-readonly
           - avatar-polish-publish
+          - athlete-profile-update-readonly
+          - athlete-profile-update-publish
           - sprint4-validate-source
           - sprint4-live-readonly
           - sprint4-guardian-readonly
@@ -7593,3 +7596,60 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/avatar-polish/publish.py
+
+  athlete-profile-update-hosting:
+    if: (inputs.action == 'athlete-profile-update-readonly' || inputs.action == 'athlete-profile-update-publish') && inputs.release_id == 'athlete-profile-11-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    concurrency:
+      group: sandman-staging-athlete-profile-hosting
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AVATAR_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      AVATAR_CONFIRM_SOURCE: ${{ inputs.protected_2c_exact_merge_sha }}
+      AVATAR_EXPECTED_RELEASE: ${{ inputs.protected_2c_expected_hosting_release }}
+      AVATAR_EXPECTED_VERSION: ${{ inputs.protected_2c_expected_hosting_version }}
+      AVATAR_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      AVATAR_MODE: ${{ inputs.action == 'athlete-profile-update-publish' && 'deploy' || 'preflight' }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - name: Confirm protected staging workflow and first attempt
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact reviewed source and eleven-file payload
+        run: |
+          set -euo pipefail
+          test "$AVATAR_CONFIRM_SOURCE" = "$GITHUB_SHA"
+          AVATAR_MODE=verify python3 scripts/releases/athlete-profile-update/publish.py
+          python3 scripts/releases/athlete-profile-update/test_publish.py
+      - id: avatar_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Verify exact staging identity
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Verify or publish the eleven-file staging overlay
+        env:
+          AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
+        run: python3 scripts/releases/athlete-profile-update/publish.py
