@@ -34,6 +34,14 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   const container = node("div");
   container.className = "rank-portrait__edit";
   const open = button("Make it mine");
+  let customized = settings.hasSaved();
+  const updateTrigger = () => {
+    open.classList.toggle("rank-portrait__edit-pencil", customized);
+    open.textContent = customized ? "✎" : "Make it mine";
+    open.setAttribute("aria-label", customized ? "Edit avatar" : "Make it mine");
+    open.title = customized ? "Edit avatar" : "";
+  };
+  updateTrigger();
   const form = node("section");
   form.hidden = true;
   form.id = "rank-portrait-style";
@@ -69,6 +77,7 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   };
   const live = node("p");
   live.setAttribute("role", "status");
+  live.className = "rank-portrait__edit-status";
   const close = () => {
     form.hidden = true;
     open.hidden = false;
@@ -81,23 +90,38 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   container.append(open, form, live);
   root.append(container);
   paint(saved);
-  open.addEventListener("click", () => {
+  const openEditor = () => {
     if (!isCurrent()) return;
+    live.classList.remove("is-error");
     live.textContent = "";
     load();
     form.hidden = false;
     open.setAttribute("aria-expanded", "true");
     open.hidden = true;
     fields.tone.focus();
-  });
+  };
+  open.addEventListener("click", openEditor);
+  const view = doc.defaultView;
+  const openFromSettings = () => {
+    if (!isCurrent() || view?.location.hash !== "#edit-avatar") return;
+    openEditor();
+    const url = new URL(view.location.href);
+    url.hash = "";
+    view.history.replaceState(view.history.state, "", url);
+  };
+  view?.addEventListener("hashchange", openFromSettings);
+  openFromSettings();
   form.addEventListener("change", () => { if (isCurrent()) { syncPose(); paint(read()); } });
   cancel.addEventListener("click", () => { if (!isCurrent()) return; paint(saved); close(); });
   save.addEventListener("click", () => {
     if (!isCurrent()) return;
     const next = availableStyle(read());
-    if (!settings.save(next)) { live.textContent = "Couldn't save on this device. Your previous look is unchanged."; return; }
+    if (!settings.save(next)) { live.classList.add("is-error"); live.textContent = "Couldn't save on this device. Your previous look is unchanged."; return; }
     saved = next;
+    customized = true;
+    updateTrigger();
     paint(saved);
+    live.classList.remove("is-error");
     live.textContent = "Look saved on this device.";
     close();
   });

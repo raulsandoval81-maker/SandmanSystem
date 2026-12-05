@@ -22,13 +22,17 @@ export function selfPortraitKey(user, athlete) {
 }
 
 export function portraitStyleSettings(key, storage) {
+  const read = () => {
+    if (!key) return null;
+    try {
+      const value = JSON.parse(storage().getItem(key));
+      return value && typeof value === "object" && !Array.isArray(value) &&
+        Object.keys(defaults).some((part) => typeof value[part] === "string" && Object.hasOwn(styleOptions[part], value[part])) ? value : null;
+    } catch { return null; }
+  };
   return {
-    load() {
-      if (key) {
-        try { return normalizePortraitStyle(JSON.parse(storage().getItem(key))); } catch {}
-      }
-      return normalizePortraitStyle();
-    },
+    hasSaved() { return read() !== null; },
+    load() { return normalizePortraitStyle(read()); },
     save(value) {
       if (!key) return false;
       try {
