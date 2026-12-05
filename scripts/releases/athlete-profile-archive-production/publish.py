@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Protected, rollback-pinned thirteen-file athlete profile Hosting overlay. Production only after staging byte verification."""
+"""Protected, rollback-pinned seventeen-file athlete profile Hosting overlay. Production only after staging byte verification."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import gzip, hashlib, io, json, os, re, time, zipfile, urllib.error, urllib.parse, urllib.request, uuid
@@ -12,29 +12,21 @@ BASE = "https://firebasehosting.googleapis.com/v1beta1/"
 ROOT = Path(__file__).resolve().parent
 ID = re.compile(r"[a-zA-Z0-9_-]+")
 HEX = re.compile(r"[0-9a-f]{64}")
-CODE_FILES = {
-    "/assets/css/athlete-rank-portrait.css",
-    "/assets/js/athlete-nav.js",
-    "/assets/js/athlete-portrait-editor.js",
-    "/assets/js/athlete-portrait-style.js",
-    "/athletes/profile/adult-profile.html",
-    "/athletes/profile/adult-profile.js",
-    "/athletes/profile/athlete-profile.html",
-    "/athletes/profile/development-progress.js",
-    "/athletes/profile/mini-profile.js",
-    "/athletes/profile/profile.css",
-    "/athletes/profile/profile.js",
-}
-ADDITIONS = {
-    "/athletes/profile/development-progress.js",
-    "/assets/js/athlete-profile-read.js",
-    "/assets/js/athlete-journey-routes.js",
-}
-CODE_FILES |= ADDITIONS
+CODE_FILES = {"/assets/css/athlete-rank-portrait.css", "/assets/js/athlete-journey-routes.js", "/assets/js/athlete-portrait-editor.js", "/athletes/arsenal/arsenal.app.js", "/athletes/arsenal/arsenal.linker.js", "/athletes/arsenal/mini-arsenal.app.js", "/athletes/hub/full-hub.html", "/athletes/hub/index.html", "/athletes/hub/mini-hub.html", "/athletes/profile/adult-profile.html", "/athletes/profile/adult-profile.js", "/athletes/profile/athlete-profile.html", "/athletes/profile/development-progress.js", "/athletes/profile/index.html", "/athletes/profile/mini-profile.html", "/athletes/profile/mini-profile.js", "/athletes/profile/profile.js"}
+ADDITIONS = set()
 INHERITED = {
-    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
-    "/assets/js/athlete-dashboard-data.js": "7475f55caccd43316e22f4ec51cbe76e2ac5edfadd04aa67ea5332391e967554",
+    "/assets/js/athlete-nav.js": "67d976625145a600b0436c5f3e586842af506e3ef0ffc0e05aa2928d5073112c",
+    "/assets/js/athlete-profile-read.js": "52886346e6be2003ecf947c4e500d08315c703027347ddac487cec90d99f6360",
     "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a",
+    "/assets/js/athlete-portrait-style.js": "2b3244198eab9ea5769b28740595f2100a1884b7db1a5f785340e8bcb1408b64",
+    "/assets/js/athlete-dashboard-data.js": "7475f55caccd43316e22f4ec51cbe76e2ac5edfadd04aa67ea5332391e967554",
+    "/assets/js/athlete-rank-portrait.js": "903b196a774b4d059cab8f666b2c41f4057dcc9914e8bbb5dda12a9e8257d41d",
+    "/assets/js/ladder.service.js": "b3b625edeba87024e630c88c8752b79420c4ccfc0f72d211e9c8f1fd57e1c9fa",
+    "/assets/js/digital-belt.js": "5fd7dd9a4eca7bf6c52a902b0315f0e2409d4cedd43de31c57eece5a0c5f528e",
+    "/athletes/arsenal/index.html": "dd1d9e825ed5f946411c94884cd55476757c67e3c6e19f153581e0dac7794346",
+    "/athletes/auth/auth.js": "9e92e8ae29843f7a47fb4a49d3dab4786d7e7cf639c8494051584e4ca0006760",
+    "/athletes/profile/profile.css": "5881effc414ce779ef5e0d3c0ffbce0849a8f853e8220acf043f7adf17e6b0c0",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831"
 }
 FUNCTION_RESOURCE = "projects/sandmandashboard/locations/us-central1/functions/getAthleteProfileFeed"
 FUNCTION_URL = "https://cloudfunctions.googleapis.com/v2/" + FUNCTION_RESOURCE
@@ -127,7 +119,7 @@ def verify_staged(checks):
     with ThreadPoolExecutor(max_workers=8) as pool:
         differences=[path for path in pool.map(mismatch, checks.items()) if path]
     require(not differences, "Staging files differ from the production candidate: "+", ".join(differences))
-    print("ATHLETE PROFILE STAGING MATCH: all 13 Hosting files.",flush=True)
+    print("ATHLETE ROUTE STAGING MATCH: all 13 Hosting files.",flush=True)
 
 def production_token():
     import google.auth
@@ -185,7 +177,7 @@ def verify_profile_backend(token):
     pointer=function_source_pointer(json.loads(read(FUNCTION_URL,token=token)))
     signed=json.loads(read(SOURCE_URL_REQUEST, "POST", b"{}", token))["downloadUrl"]
     source_inventory(download_source(signed,pointer))
-    print("ATHLETE PROFILE PRODUCTION CALLABLE PROVENANCE PASS: exact approved source archive (not signed-in acceptance).",flush=True)
+    print("ATHLETE ROUTE PRODUCTION CALLABLE PROVENANCE PASS: exact approved source archive (not signed-in acceptance).",flush=True)
     return pointer
 
 def main():
@@ -193,7 +185,7 @@ def main():
     require(mode in {"verify", "preflight", "deploy"}, "Unknown mode")
     plan,candidate=local_inputs()
     if mode=="verify":
-        print(f"ATHLETE PROFILE OFFLINE PAYLOAD PASS: {len(candidate)} Hosting files.",flush=True)
+        print(f"ATHLETE ROUTE OFFLINE PAYLOAD PASS: {len(candidate)} Hosting files.",flush=True)
         return
     require(os.environ.get("AVATAR_CONFIRM_PROJECT")==PROJECT,"Wrong project acknowledgement")
     source=os.environ.get("GITHUB_SHA","")
@@ -204,8 +196,8 @@ def main():
             os.environ.get("GITHUB_WORKFLOW_REF")==f"raulsandoval81-maker/SandmanSystem/{WORKFLOW}@refs/heads/main" and
             os.environ.get("GITHUB_RUN_ATTEMPT")=="1","Wrong protected release context")
     if mode=="deploy":
-        require(os.environ.get("AVATAR_APPROVAL")=="APPROVE_ATHLETE_PROFILE_PRODUCTION_13_ASSETS",
-                "Missing exact thirteen-file production approval")
+        require(os.environ.get("AVATAR_APPROVAL")=="APPROVE_ATHLETE_ROUTE_PRODUCTION_17_ASSETS",
+                "Missing exact seventeen-file production approval")
         expected=(res(os.environ.get("AVATAR_EXPECTED_RELEASE"),"releases"),res(os.environ.get("AVATAR_EXPECTED_VERSION"),"versions"))
     verify_staged(plan["candidate"])
     token=production_token()
@@ -218,11 +210,11 @@ def main():
     old_map=files(token,old_version)
     require(len(old_map)==int(baseline.get("fileCount",0)) and len(old_map)>100,"Incomplete production file inventory")
     require((CODE_FILES - ADDITIONS) | INHERITED.keys() <= old_map.keys(), "Expected live profile files missing")
-    require(not ADDITIONS.intersection(old_map), "Expected new profile assets already exist in production; recheck baseline before retrying")
+    require(not ADDITIONS.intersection(old_map), "Unexpected new path overlaps production")
     diffs=verify_public({**INHERITED, **{path: digest for path,digest in plan["prior"].items() if digest is not None}},old_version)
     require(not diffs, "Live profile baseline changed; do not overwrite: "+", ".join(diffs))
     require(active(token)==(old_release,old_version),"Active production changed during preflight")
-    print(f"ATHLETE PROFILE PRODUCTION PREFLIGHT PASS: {len(candidate)} Hosting files only; release {old_release}; rollback {old_version}",flush=True)
+    print(f"ATHLETE ROUTE PRODUCTION PREFLIGHT PASS: {len(candidate)} Hosting files only; release {old_release}; rollback {old_version}",flush=True)
     if mode=="preflight": return
     expected,blobs=overlay(old_map,candidate)
     created=api(token,"POST",f"sites/{SITE}/versions",{"config":baseline["config"]})
@@ -245,14 +237,14 @@ def main():
     require(active(token)==(old_release,old_version),"Active production changed; stopped before release")
     published=api(token,"POST",f"sites/{SITE}/releases?"+urllib.parse.urlencode({"versionName":new_version}),{})
     new_release=res(published["name"],"releases")
-    print(f"ATHLETE PROFILE PRODUCTION RELEASE CREATED: {new_release}\nPrior version: {old_version}",flush=True)
+    print(f"ATHLETE ROUTE PRODUCTION RELEASE CREATED: {new_release}\nPrior version: {old_version}",flush=True)
     require(active(token)==(new_release,new_version),"Could not confirm active release. Do not rerun.")
     for delay in (0,3,7):
         if delay: time.sleep(delay)
-        diffs=verify_public(plan["candidate"],new_version)
+        diffs=verify_public({**INHERITED, **plan["candidate"]},new_version)
         if not diffs: break
     require(not diffs,"Release exists; public asset verification still pending. Do not rerun: "+", ".join(diffs))
-    print(f"ATHLETE PROFILE PRODUCTION HOSTING PASS. Authenticated visual acceptance remains separate.",flush=True)
+    print(f"ATHLETE ROUTE PRODUCTION HOSTING PASS. Authenticated visual acceptance remains separate.",flush=True)
 if __name__=="__main__":
     try: main()
     except urllib.error.HTTPError as failure:

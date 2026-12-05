@@ -11,9 +11,9 @@ VERSION = "sites/sandman-main/versions/test"
 SHA = "a" * 40
 
 class ReleaseTests(unittest.TestCase):
-    def test_exact_payload_and_three_known_new_files(self):
+    def test_exact_payload_and_no_new_files(self):
         plan, payload = publish.local_inputs()
-        self.assertEqual(len(payload), 13)
+        self.assertEqual(len(payload), 17)
         self.assertEqual({k for k,v in plan["prior"].items() if v is None}, publish.ADDITIONS)
         self.assertEqual(set(payload), publish.CODE_FILES)
 
@@ -30,7 +30,7 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Writes are disabled"):
                 publish.read("https://sandman-combat-staging.web.app/", method="POST")
 
-    def run_preflight(self, occupied=False):
+    def run_preflight(self, missing=False):
         env = {
             "AVATAR_MODE": "preflight", "AVATAR_CONFIRM_PROJECT": publish.PROJECT,
             "AVATAR_CONFIRM_SOURCE": SHA, "GITHUB_SHA": SHA,
@@ -39,7 +39,7 @@ class ReleaseTests(unittest.TestCase):
             "GITHUB_WORKFLOW_REF": "raulsandoval81-maker/SandmanSystem/"+publish.WORKFLOW+"@refs/heads/main",
             
         }
-        paths = {p:"a"*64 for p in (publish.CODE_FILES if occupied else publish.CODE_FILES-publish.ADDITIONS)}
+        paths = {p:"a"*64 for p in (publish.CODE_FILES - ({next(iter(publish.CODE_FILES))} if missing else set()))}
         paths.update(publish.INHERITED)
         paths.update({f"/fixture-{i}":"b"*64 for i in range(105)})
         with (patch.dict(os.environ, env, clear=True), patch.object(publish, "active", return_value=(RELEASE, VERSION)),
@@ -53,12 +53,12 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(publish.ADDITIONS.intersection(digests.call_args.args[0]))
             self.assertTrue(publish.INHERITED.keys() <= digests.call_args.args[0].keys())
 
-    def test_preflight_is_read_only_and_skips_new_path_on_public_baseline_check(self):
+    def test_preflight_is_read_only_and_checks_all_baselines(self):
         self.run_preflight()
 
-    def test_preflight_does_not_overwrite_preexisting_progress_module(self):
-        with self.assertRaisesRegex(ValueError, "already exist"):
-            self.run_preflight(occupied=True)
+    def test_preflight_rejects_missing_route_asset(self):
+        with self.assertRaisesRegex(ValueError, "files missing"):
+            self.run_preflight(missing=True)
 
     def test_rejects_mismatch_in_the_staged_candidate(self):
         from urllib.parse import urlsplit
