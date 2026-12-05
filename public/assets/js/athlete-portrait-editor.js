@@ -126,3 +126,42 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
     close();
   });
 }
+
+// Switch the profile view only. The caller supplies the already-resolved
+// disciplines; this control never grants enrollment or changes progression.
+export function addPortraitDisciplineSwitcher(root, {key, isCurrent, athleteId, disciplines, active, storage = () => window.localStorage}) {
+  if (!key || !isCurrent() || !root || root.hidden || !athleteId) return false;
+  const caption = root.querySelector(".rank-portrait__caption");
+  const view = root.ownerDocument.defaultView;
+  const choices = [...new Set(disciplines)].filter((value) => typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(value));
+  if (!caption || !view || choices.length < 2 || !choices.includes(active)) return false;
+
+  const doc = root.ownerDocument;
+  const label = doc.createElement("label");
+  label.className = "rank-portrait__discipline";
+  const captionText = doc.createElement("span");
+  captionText.textContent = "Combat discipline";
+  const select = doc.createElement("select");
+  for (const value of choices) {
+    const option = doc.createElement("option");
+    option.value = value;
+    option.textContent = value === "mma" ? "MMA" : value.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    select.append(option);
+  }
+  select.value = active;
+  select.addEventListener("change", () => {
+    const next = select.value;
+    if (!isCurrent() || !choices.includes(next) || next === active) {
+      select.value = active;
+      return;
+    }
+    const url = new URL(view.location.href);
+    url.searchParams.set("discipline", next);
+    if (url.hash === "#edit-avatar") url.hash = "";
+    try { storage().setItem(`sandman_active_discipline_${athleteId}`, next); } catch {}
+    view.location.replace(url.toString());
+  });
+  label.append(captionText, select);
+  caption.append(label);
+  return true;
+}

@@ -124,3 +124,8 @@
 [data-collected-badges] li{display:flex;align-items:center;gap:.4rem;padding:.35rem;background:#111921;border-radius:8px;font-size:.85rem}
 [data-collected-badges] img{width:28px;height:28px;object-fit:contain}
 [data-collected-badges] summary:focus-visible{outline:2px solid #dcbd77;outline-offset:2px}
+
+.rank-portrait__discipline{min-width:0;width:100%;max-width:15rem;display:grid;gap:2px;margin-top:5px;font-size:11px;text-align:left}
+.rank-portrait__discipline select{width:100%;min-width:0;min-height:44px;padding:4px 6px;border:1px solid #78643f;border-radius:7px;background:#14212b;color:#fff;font:600 12px system-ui}
+.rank-portrait__discipline select:focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
+.rank-portrait:has(.rank-portrait__edit-pencil) .rank-portrait__caption{padding-top:34px}

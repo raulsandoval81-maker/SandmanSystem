@@ -5,7 +5,7 @@ import { test } from "node:test";
 const uri = (source) => "data:text/javascript;base64," + Buffer.from(source).toString("base64");
 const asset = (name) => readFileSync("public/assets/js/" + name, "utf8");
 const styleUri = uri(asset("athlete-portrait-style.js"));
-const { addPortraitEditor } = await import(uri(asset("athlete-portrait-editor.js")
+const { addPortraitEditor, addPortraitDisciplineSwitcher } = await import(uri(asset("athlete-portrait-editor.js")
   .replace("./athlete-portrait-style.js", styleUri)
   .replace("./athlete-rank-portrait.js", uri("export function positionSportAccessories() {}"))));
 const { selfPortraitKey } = await import(styleUri);
@@ -94,4 +94,47 @@ test("shared drawer routes Settings to the verified athlete's profile editor",()
   assert.match(nav,/"Edit Avatar":"Editar avatar"/);
   assert.ok(nav.includes('value="en">English'));
   assert.ok(nav.includes('value="es">Español'));
+});
+
+function disciplineFixture(disciplines, {key="owner", active="wrestling"}={}) {
+  const f=fixture(rootUrl);
+  const root=f.doc.createElement("section");
+  const caption=f.doc.createElement("div");
+  root.querySelector=(name)=>name===".rank-portrait__caption" ? caption : null;
+  const routes=[];
+  const storage=new Map();
+  f.location.replace=(url)=>routes.push(new URL(url));
+  let current=true;
+  const shown=addPortraitDisciplineSwitcher(root,{key,disciplines,active,athleteId:"fixture",
+    isCurrent:()=>current,storage:()=>({setItem:(name,value)=>storage.set(name,value)})});
+  const select=caption.children[0]?.children[1];
+  return {shown,select,routes,storage,signOut:()=>{current=false}};
+}
+
+test("portrait shows Combat discipline only for an owned multi-discipline profile",()=>{
+  for (const [choices, opts] of [
+    [["wrestling"],{}], [["wrestling","wrestling"],{}],
+    [["wrestling","boxing"],{key:""}], [["wrestling","boxing"],{active:"mma"}],
+  ]) assert.equal(disciplineFixture(choices,opts).shown,false);
+  const f=disciplineFixture(["wrestling","boxing","wrestling","<img>"]);
+  assert.equal(f.shown,true);
+  assert.deepEqual(f.select.options.map(o=>o.value),["wrestling","boxing"]);
+  assert.equal(f.select.value,"wrestling");
+});
+
+test("discipline switching preserves identity and changes only the verified viewing lane",()=>{
+  const f=disciplineFixture(["wrestling","boxing"]);
+  f.select.value="mma";
+  f.select.fire("change");
+  assert.equal(f.routes.length,0);
+  f.select.value="boxing";
+  f.select.fire("change");
+  assert.equal(f.routes.length,1);
+  assert.equal(f.routes[0].pathname,"/athletes/profile/mini-profile.html");
+  assert.equal(f.routes[0].searchParams.get("id"),"fixture");
+  assert.equal(f.routes[0].searchParams.get("discipline"),"boxing");
+  assert.deepEqual([...f.storage],[["sandman_active_discipline_fixture","boxing"]]);
+  f.signOut();
+  f.select.fire("change");
+  assert.equal(f.routes.length,1);
 });

@@ -1,5 +1,5 @@
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
-import { addPortraitEditor } from "/assets/js/athlete-portrait-editor.js";
+import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
@@ -513,10 +513,15 @@ const portraitArt = renderAthleteRankPortrait(portraitRoot, {
   track: "youth",
   discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
 });
-addPortraitEditor(portraitRoot, portraitArt, {
+const portraitControls = {
   key: selfPortraitKey(portraitUser, A),
   isCurrent: () => portraitAuth.currentUser === portraitUser,
+};
+const portraitDisciplineVisible = addPortraitDisciplineSwitcher(portraitRoot, {
+  ...portraitControls, athleteId: id, disciplines: disciplineIds, active: activeDiscipline,
 });
+if (portraitDisciplineVisible && $("disciplineSelectorWrap")) $("disciplineSelectorWrap").style.display = "none";
+addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const percent = pct(xpNow, xpCap);
 
