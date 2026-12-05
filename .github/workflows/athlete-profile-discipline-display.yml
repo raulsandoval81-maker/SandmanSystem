@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/athlete-profile-discipline-display.yml
+      - scripts/releases/strength-menu-staging/**
       - public/athletes/profile/**
       - public/athletes/hub/**
       - public/athletes/arsenal/*.js
@@ -23,4 +24,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: AVATAR_MODE=verify python3 scripts/releases/strength-menu-staging/publish.py
+      - run: python3 scripts/releases/strength-menu-staging/test_publish.py
       - run: node --test tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs

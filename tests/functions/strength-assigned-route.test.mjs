@@ -17,24 +17,26 @@ async function render(athleteId, athlete, youthEligible=false) {
     return [name,e];
   }));
   let reads = 0;
+  const seasonNote={textContent:""};
   await runInNewContext(source,{
     console:{log(){},error(){}},
     resolveSignedInSelfAthlete: async()=>({athleteId,athlete}),
     resolveF8RemoteAccess: ()=>({strength:youthEligible}),
-    document:{getElementById:id=>els[id.replace('strength-','')]},
+    document:{getElementById:id=>els[id.replace('strength-','')],querySelector:()=>seasonNote},
     fetch:async url=>{assert.equal(url,'/vault/system-status.json');reads++;return {ok:true,json:async()=>({strength:{seasonPhase:'postseason'}})};},
   });
-  return {els,reads};
+  return {els,reads,seasonNote};
 }
 
 test('a verified older athlete with a former youth journey gets the F4 assigned workout',async()=>{
-  const {els} = await render('F4_FIXTURE',{profileType:'teen',journey:'Road2Champion'});
+  const {els,seasonNote} = await render('F4_FIXTURE',{profileType:'teen',journey:'Road2Champion'});
   assert.equal(els['spartan-assigned'].href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
   assert.equal(els['spartan-assigned'].hidden,false);
   assert.match(els.conditioning.href,/f4-conditioning/);
   assert.equal(els.preseason.attr['aria-disabled'],'true');
   assert.equal(els.inseason.attr['aria-disabled'],'true');
   assert.match(els.postseason.href,/postseason/);
+  assert.match(seasonNote.textContent,/Current training phase: Postseason/);
 });
 test('a verified eligible youth athlete gets the F8 assigned workout',async()=>{
   const {els} = await render('F8_FIXTURE',{profileType:'youth',journey:'Road2Champion'},true);
@@ -64,10 +66,11 @@ const fullArsenal = readFileSync(new URL('../../public/athletes/arsenal/arsenal.
 
 async function fullStrength(discipline, unlocked=false) {
   const id='F4_FIXTURE', attrs={};
+  const description={};
   const classes=new Set();
   classes.remove=classes.delete.bind(classes);
   const card={id:'strength-card',classList:classes,
-    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:()=>null};
+    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>sel==='p'?description:null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(e){throw e;}},
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
@@ -80,10 +83,11 @@ async function fullStrength(discipline, unlocked=false) {
     window:{location:{search:'?id='+id+'&discipline='+discipline}}, URLSearchParams,
     localStorage:{getItem:()=>null,setItem(){}},
   });
-  return attrs;
+  return {...attrs, description:description.textContent};
 }
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
   assert.match((await fullStrength('wrestling')).href,/arsenal\/strength/);
   assert.equal((await fullStrength('boxing'))['aria-disabled'],'true');
+  assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 to unlock Strength/);
   assert.match((await fullStrength('boxing',true)).href,/arsenal\/strength/);
 });
