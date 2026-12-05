@@ -20,7 +20,7 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
     }
   };
   const panelState = (page, label) =>
-    page.locator("#testing-state").getByText(label,{exact:true}).waitFor({state:"visible"});
+    page.locator("#testing-state").filter({hasText:new RegExp("^"+label+"$")}).waitFor({state:"visible"});
   const functionReply = (page,name) => page.waitForResponse(r =>
     r.url() === "https://us-central1-sandman-combat-staging.cloudfunctions.net/"+name
     && r.request().method() === "POST");
