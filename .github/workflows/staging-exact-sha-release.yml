@@ -120,6 +120,8 @@ on:
           - arsenal-pillar-cards-accept
           - arsenal-pillar-cards-accept-teen
           - testing-promotion-preflight
+          - testing-promotion-install-check
+          - testing-promotion-install
           - academy-checkout-return-readonly
           - academy-checkout-return-publish
           - sprint4-validate-source
@@ -8036,3 +8038,79 @@ jobs:
           name: testing-promotion-staging-baseline-${{ github.run_id }}
           path: testing-promotion-staging-baseline.json
           if-no-files-found: error
+
+  testing-promotion-install:
+    if: (inputs.action == 'testing-promotion-install-check' || inputs.action == 'testing-promotion-install') && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      INSTALL_ACTION: ${{ inputs.action }}
+      INSTALL_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+      CONFIRM_SOURCE: ${{ inputs.protected_2c_exact_merge_sha }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: reviewed-application
+          ref: d38a917752f38b6f52989a5527a6d091c1bc9ea2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify the five named callables
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$CONFIRM_SOURCE" = d38a917752f38b6f52989a5527a6d091c1bc9ea2
+          if test "$INSTALL_ACTION" = testing-promotion-install; then
+            test "$INSTALL_APPROVAL" = APPROVE_TESTING_PROMOTION_ONLY_ON_STAGING
+          else
+            test -z "$INSTALL_APPROVAL"
+          fi
+          npm ci --prefix reviewed-application/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix reviewed-application/functions
+          python3 scripts/staging/testing-promotion-install.py package reviewed-application "$RUNNER_TEMP/testing-promotion-source"
+          npm ci --prefix "$RUNNER_TEMP/testing-promotion-source" --omit=dev --ignore-scripts --no-audit --no-fund
+          node - "$RUNNER_TEMP/testing-promotion-source" <<'JS'
+          const assert = require('node:assert/strict');
+          const loaded = require(process.argv[2]);
+          const expected = ['finalizeTestingSession', 'promoteTier', 'retestAthlete', 'scheduleTesting', 'startTesting'];
+          assert.deepEqual(Object.keys(loaded).sort(), expected);
+          for (const fn of Object.values(loaded)) assert.ok(fn.__endpoint?.callableTrigger);
+          JS
+          rm -rf -- "$RUNNER_TEMP/testing-promotion-source/node_modules"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify staging environment and existing scoped identity
+        run: |
+          node scripts/staging/verify-staging-boundary.mjs
+          curl --silent --show-error --fail https://sandman-combat-staging.web.app/staging-environment.json | jq -e '.projectId == "sandman-combat-staging" and .environment == "staging" and .syntheticDataOnly == true'
+      - name: Preflight or create exactly five private functions
+        run: |
+          set -euo pipefail
+          mode=check
+          if test "$INSTALL_ACTION" = testing-promotion-install; then mode=create; fi
+          python3 scripts/staging/testing-promotion-install.py "$mode" "$RUNNER_TEMP/testing-promotion-source"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testing-promotion-install-${{ github.run_id }}
+          path: testing-promotion-install-receipt.json
+          if-no-files-found: ignore
