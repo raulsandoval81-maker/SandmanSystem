@@ -13,8 +13,8 @@ test("only the profile owner has a style key; account and athlete IDs are isolat
   assert.ok(selfPortraitKey(u,{id:"alpha"}));
 });
 test("only neutral cosmetics survive normalization; rank and invalid markup are discarded", () => {
-  assert.deepEqual(normalizePortraitStyle({tone:"deep",hair:"curls",shirt:"raglan",rank:"Legend",stripes:4}),{tone:"deep",hair:"curls",shirt:"raglan",pose:"ease"});
-  assert.deepEqual(normalizePortraitStyle({tone:"<img>",hair:"__proto__",shirt:[],shirtColor:"#000"}),{tone:"tan",hair:"short",shirt:"classic",pose:"ease"});
+  assert.deepEqual(normalizePortraitStyle({tone:"deep",hair:"curls",shirt:"raglan",rank:"Legend",stripes:4}),{avatar:"original",tone:"deep",hair:"curls",shirt:"raglan",pose:"ease"});
+  assert.deepEqual(normalizePortraitStyle({tone:"<img>",hair:"__proto__",shirt:[],shirtColor:"#000"}),{avatar:"original",tone:"tan",hair:"short",shirt:"classic",pose:"ease"});
 });
 test("cosmetics persist to the owned key, don't follow the next athlete, fail safely if unavailable", () => {
   const data=new Map(), storage=()=>({setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)});

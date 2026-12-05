@@ -43,6 +43,14 @@ jobs:
       - name: Test portrait and check the approved Hosting payload
         run: |
           node --test tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-portrait-style.test.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
+          path: avatar-r1-original
+          persist-credentials: false
+      - name: Verify the unchanged Release 1 archive against its immutable manifest
+        working-directory: avatar-r1-original
+        run: |
           python3 - <<'PYTHON'
           import runpy
           r = runpy.run_path('scripts/staging/avatar-release/release.py')
@@ -80,6 +88,7 @@ jobs:
           case "$OPERATION" in check|PUBLISH_AVATAR_STAGING_ONLY) ;; *) exit 1 ;; esac
       - uses: actions/checkout@v4
         with:
+          ref: ccc6d0646089e78b6b78cc97dcd8b4c8c2d61035
           persist-credentials: false
       - id: auth
         uses: google-github-actions/auth@v3
