@@ -40,32 +40,32 @@ function fixture(href="https://example.test/athletes/profile/athlete-profile.htm
 }
 const rootUrl="https://example.test/athletes/profile/mini-profile.html?id=fixture&discipline=wrestling";
 
-test("first setup becomes a pencil only after a successful save, including after refresh",()=>{
+test("avatar appearance saves and reloads without displaying a profile edit button",()=>{
   const f=fixture();
   const key=selfPortraitKey({uid:"owner"},{id:"fixture",authUid:"owner"});
-  const [trigger,form]=f.render(key);
-  assert.equal(trigger.textContent,"Make it mine");
+  const [form]=f.render(key);
+  assert.equal(form.tag,"section");
   assert.equal(form.hidden,true);
-  trigger.fire("click");
+  f.location.hash="#edit-avatar";
+  f.listeners.hashchange();
   assert.equal(form.hidden,false);
-  form.children.at(-1).fire("click");
-  assert.equal(trigger.textContent,"Make it mine");
-  trigger.fire("click");
+  form.children.find(n=>n.tag==="label" && n.textContent==="Hair").children[0].value="curls";
   form.children.at(-2).fire("click");
   assert.equal(form.hidden,true);
-  assert.equal(trigger.attributes["aria-label"],"Edit avatar");
-  assert.ok(trigger.classList.contains("rank-portrait__edit-pencil"));
-  assert.equal(f.render(key)[0].attributes["aria-label"],"Edit avatar");
-  assert.equal(f.render("another account")[0].textContent,"Make it mine");
+  assert.equal(JSON.parse(f.data.get(key)).hair,"curls");
+  assert.equal(f.render(key)[0].hidden,true);
+  assert.equal(f.art.dataset.hair,"curls");
+  assert.equal(f.render("another account")[0].hidden,true);
+  assert.equal(f.art.dataset.hair,"short");
 });
 
-test("Settings opens the same editor even after mount and keeps the selected discipline",()=>{
+test("Settings is the only edit entry and keeps the selected discipline",()=>{
   const f=fixture(rootUrl+"#edit-avatar");
-  const [trigger,form]=f.render("owned");
+  const [form]=f.render("owned");
   assert.equal(form.hidden,false);
-  assert.equal(trigger.attributes["aria-expanded"],"true");
   assert.equal(f.location.href,rootUrl);
   form.children.at(-1).fire("click");
+  assert.equal(form.hidden,true);
   f.location.hash="#edit-avatar";
   f.listeners.hashchange();
   assert.equal(form.hidden,false);
@@ -79,11 +79,10 @@ test("Settings cannot open a viewer's or stale owner's editor",()=>{
   assert.equal(f.location.hash,"#edit-avatar");
   let signedIn=true;
   f.location.hash="";
-  const [trigger,form]=f.render("owned",()=>signedIn);
+  const [form]=f.render("owned",()=>signedIn);
   signedIn=false;
   f.location.hash="#edit-avatar";
   f.listeners.hashchange();
-  trigger.fire("click");
   assert.equal(form.hidden,true);
 });
 

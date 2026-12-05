@@ -1,5 +1,5 @@
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
-import { athleteExperience, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js";
+import { athleteExperience, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 
 const $ = (id) => document.getElementById(id);
 
@@ -423,7 +423,7 @@ async function loadAthlete() {
 
     const experience = athleteExperience(athlete, athleteId);
     if (experience === "full") {
-      window.location.replace(canonicalAthleteHref("/athletes/arsenal/arsenal.html", athleteId));
+      window.location.replace(canonicalAthleteHref("/athletes/arsenal/arsenal.html", athleteId, params.get("discipline") || ""));
       return;
     }
     if (experience !== "mini") {

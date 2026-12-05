@@ -19,3 +19,41 @@ export function renderDevelopmentProgress(target, {kind, unitXP, step}) {
   </svg><span class="development-progress__percent" aria-hidden="true">${percent}%</span>`;
   return `${xp} / ${cap} XP`;
 }
+
+// A secondary Combat lane must never borrow another discipline's earned progress.
+export function selectProfileCombatLane(athlete, discipline, normalize) {
+  const tracks = Object.entries(athlete.disciplines || {});
+  const root = normalize(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport || "");
+  if (root && root === discipline) return athlete;
+  const match = tracks.find(([key]) => normalize(key) === discipline)?.[1];
+  if (match && typeof match === "object" && !Array.isArray(match)) return match;
+  const declared = Array.isArray(athlete.disciplineIds) ? athlete.disciplineIds.map(normalize).filter(Boolean) : [];
+  return !root && !tracks.length && declared.length <= 1 && (!declared.length || declared[0] === discipline) ? athlete : {};
+}
+
+export function profileCombatTier(combat) {
+  for (const raw of [combat.tier, combat.progressionTier, combat.tierCode]) {
+    const tier = String(raw ?? "").trim().match(/^(?:T|R)?([0-4])$/i);
+    if (tier) return Number(tier[1]);
+  }
+  const byName = {apprentice:0,warrior:1,hero:2,champion:2,veteran:3,legend:4,master:4,mastery:4};
+  for (const raw of [combat.rankName, combat.tierName, combat.rank]) {
+    const key = String(raw ?? "").trim().toLowerCase();
+    if (Object.hasOwn(byName, key)) return byName[key];
+  }
+  return 0;
+}
+
+export function profilePath2LegendBelt(tier, discipline) {
+  const starter = ["boxing","muay-thai","kickboxing","karate","taekwondo"].includes(discipline)
+    ? "belt-p2l-apprentice-gray" : "belt-p2l-apprentice";
+  return [starter,"belt-p2l-warrior","belt-p2l-champion","belt-p2l-veteran","belt-p2l-legend"][tier] || starter;
+}
+
+export function formatCombatXp(value, maximum) {
+  const xp = Math.max(0, Math.round(Number(value) || 0));
+  const cap = Math.max(0, Math.round(Number(maximum) || 0));
+  if (!Number.isFinite(xp) || !Number.isFinite(cap)) return "— XP";
+  if (!cap) return `${xp} XP`;
+  return `${xp} / ${cap} XP · ${Math.min(100,Math.floor(xp / cap * 100))}%`;
+}

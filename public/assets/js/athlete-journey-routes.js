@@ -14,6 +14,11 @@ export function athleteJourney(athlete = {}) {
 }
 
 export function athleteExperience(athlete = {}, verifiedId = "") {
+  // profileType is the enrolled presentation chosen by the academy, never
+  // an age calculation, URL parameter, or remembered athlete ID.
+  const enrolledType = code(athlete.profileType);
+  if (enrolledType === "youth") return "mini";
+  if (enrolledType === "teen" || enrolledType === "adult") return "full";
   const journey = athleteJourney(athlete);
   if (["road2champion", "r2c", "z2h", "zero2hero"].includes(journey)) return "mini";
   if (["path2legend", "p2l", "quest2mastery", "q2m"].includes(journey)) return "full";
@@ -24,12 +29,22 @@ export function athleteExperience(athlete = {}, verifiedId = "") {
   return "";
 }
 
+export function athleteHubPage(athlete = {}, verifiedId = "") {
+  const experience = athleteExperience(athlete, verifiedId);
+  if (!experience) return "";
+  return experience === "mini" ? "/athletes/hub/mini-hub.html" : "/athletes/hub/full-hub.html";
+}
+
 export function athleteProfilePage(athlete = {}, verifiedId = "") {
-  if (athleteExperience(athlete, verifiedId) === "mini") return "/athletes/profile/mini-profile.html";
+  const experience = athleteExperience(athlete, verifiedId);
+  if (!experience) return "";
+  if (experience === "mini") return "/athletes/profile/mini-profile.html";
   const journey = athleteJourney(athlete);
   const profileType = code(athlete.profileType);
+  if (profileType === "teen") return "/athletes/profile/athlete-profile.html";
+  if (profileType === "adult") return "/athletes/profile/adult-profile.html";
   const discipline = code(athlete.art || athlete.primaryDiscipline || athlete.discipline);
-  if (["quest2mastery", "q2m"].includes(journey) || profileType === "adult" || discipline === "mma") {
+  if (["quest2mastery", "q2m"].includes(journey) || discipline === "mma") {
     return "/athletes/profile/adult-profile.html";
   }
   return "/athletes/profile/athlete-profile.html";
@@ -45,6 +60,19 @@ export function canonicalAthleteHref(path, verifiedId, discipline = "") {
   const params = new URLSearchParams({ id: verifiedId });
   if (discipline && /^[a-z0-9_-]{1,40}$/i.test(discipline)) params.set("discipline", discipline);
   return path + "?" + params.toString();
+}
+
+// Return null on the correct page, an empty string if presentation is unknown,
+// or the authorized record's matching leaf. Do not carry arbitrary parameters.
+export function verifiedProfileRedirect(athlete, athleteId, currentUrl) {
+  const path = athleteProfilePage(athlete, athleteId);
+  if (!path) return "";
+  if (path === currentUrl.pathname) return null;
+  const target = new URL(canonicalAthleteHref(path, athleteId, currentUrl.searchParams.get("discipline") || ""), currentUrl.origin);
+  const mode = currentUrl.searchParams.get("mode");
+  if (mode === "coach" || mode === "full") target.searchParams.set("mode", mode);
+  if (["#edit-avatar", "#rank-portrait"].includes(currentUrl.hash)) target.hash = currentUrl.hash;
+  return target.pathname + target.search + target.hash;
 }
 
 export function persistVerifiedAthleteId(id) {

@@ -1,5 +1,5 @@
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
-import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js";
+import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   resolveF8RemoteAccess,
   resolveF8ShadowActs
@@ -372,7 +372,7 @@ async function loadUnlocks() {
     const page = athleteArsenalPage(athlete, athleteId);
     if (page !== "/athletes/arsenal/arsenal.html") {
       if (page === "/athletes/arsenal/mini-arsenal.html") {
-        window.location.replace(canonicalAthleteHref(page, athleteId));
+        window.location.replace(canonicalAthleteHref(page, athleteId, params.get("discipline") || ""));
       } else {
         setLocked(combatCard, "Combat unavailable", "Unable to determine the authorized Arsenal.");
       }

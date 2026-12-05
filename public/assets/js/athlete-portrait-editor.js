@@ -33,20 +33,10 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   const button = (text) => Object.assign(node("button", text), {type: "button"});
   const container = node("div");
   container.className = "rank-portrait__edit";
-  const open = button("Make it mine");
-  let customized = settings.hasSaved();
-  const updateTrigger = () => {
-    open.classList.toggle("rank-portrait__edit-pencil", customized);
-    open.textContent = customized ? "✎" : "Make it mine";
-    open.setAttribute("aria-label", customized ? "Edit avatar" : "Make it mine");
-    open.title = customized ? "Edit avatar" : "";
-  };
-  updateTrigger();
   const form = node("section");
   form.hidden = true;
   form.id = "rank-portrait-style";
-  open.setAttribute("aria-controls", form.id);
-  open.setAttribute("aria-expanded", "false");
+  form.setAttribute("aria-label", "Edit avatar");
   form.append(node("p", "Style only. Your earned rank and stripes stay the same."));
   const fields = {};
   const labels = {avatar: "Avatar", tone: "Skin tone", hair: "Hair", shirt: "Shirt style", pose: "Pose"};
@@ -80,14 +70,13 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
   live.className = "rank-portrait__edit-status";
   const close = () => {
     form.hidden = true;
-    open.hidden = false;
-    open.setAttribute("aria-expanded", "false");
-    open.focus();
+    root.setAttribute("tabindex", "-1");
+    root.focus({ preventScroll: true });
   };
   const save = button("Save on this device");
   const cancel = button("Cancel");
   form.append(save, cancel);
-  container.append(open, form, live);
+  container.append(form, live);
   root.append(container);
   paint(saved);
   const openEditor = () => {
@@ -96,11 +85,8 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
     live.textContent = "";
     load();
     form.hidden = false;
-    open.setAttribute("aria-expanded", "true");
-    open.hidden = true;
     fields.tone.focus();
   };
-  open.addEventListener("click", openEditor);
   const view = doc.defaultView;
   const openFromSettings = () => {
     if (!isCurrent() || view?.location.hash !== "#edit-avatar") return;
@@ -118,8 +104,6 @@ export function addPortraitEditor(root, art, {key, isCurrent, storage = () => wi
     const next = availableStyle(read());
     if (!settings.save(next)) { live.classList.add("is-error"); live.textContent = "Couldn't save on this device. Your previous look is unchanged."; return; }
     saved = next;
-    customized = true;
-    updateTrigger();
     paint(saved);
     live.classList.remove("is-error");
     live.textContent = "Look saved on this device.";

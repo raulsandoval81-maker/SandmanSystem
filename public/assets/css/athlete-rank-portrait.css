@@ -39,8 +39,7 @@
 .rank-portrait__edit p{margin:0;color:#dfd4bb}
 .rank-portrait__edit label{display:grid;grid-template-columns:6em 1fr;gap:6px;align-items:center}
 .rank-portrait__edit button,.rank-portrait__edit select{font:inherit;min-height:44px;border:1px solid #907644;border-radius:8px;background:#17232d;color:#fff;padding:6px 9px}
-.rank-portrait__edit:has(.rank-portrait__edit-pencil):not(:has(section:not([hidden]))){display:contents}
-.rank-portrait__edit .rank-portrait__edit-pencil{position:absolute;top:4px;right:4px;min-width:44px;border:0;background:transparent;color:#e0d2ab;font-size:19px;z-index:1}
+.rank-portrait__edit:not(:has(section:not([hidden]))){display:contents}
 .rank-portrait__edit-status:not(.is-error){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rank-portrait__edit :focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
 
@@ -128,4 +127,3 @@
 .rank-portrait__discipline{min-width:0;width:100%;max-width:15rem;display:grid;gap:2px;margin-top:5px;font-size:11px;text-align:left}
 .rank-portrait__discipline select{width:100%;min-width:0;min-height:44px;padding:4px 6px;border:1px solid #78643f;border-radius:7px;background:#14212b;color:#fff;font:600 12px system-ui}
 .rank-portrait__discipline select:focus-visible{outline:2px solid #ffd36e;outline-offset:2px}
-.rank-portrait:has(.rank-portrait__edit-pencil) .rank-portrait__caption{padding-top:34px}
