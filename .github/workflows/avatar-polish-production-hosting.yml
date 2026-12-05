@@ -7,6 +7,9 @@ on:
       - scripts/releases/avatar-polish/**
       - public/assets/js/athlete-nav.js
       - public/athletes/profile/*.js
+      - public/athletes/profile/*.html
+      - public/athletes/profile/profile.css
+      - tests/functions/athlete-development-panels.test.mjs
       - tests/functions/athlete-portrait-*.test.mjs
       - tests/functions/athlete-rank-portrait.test.mjs
       - public/assets/js/athlete-portrait-*.js
@@ -85,12 +88,12 @@ jobs:
           for f in public/assets/js/{athlete-rank-portrait,athlete-portrait-editor,athlete-portrait-style}.js; do
             node --input-type=module --check < "$f"
           done
-      - name: Test current Athlete Settings and discipline switching
+      - name: Test current Athlete Settings, discipline switching, and development panels
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
-          node --test tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs
-          for f in public/assets/js/athlete-nav.js public/athletes/profile/{profile,mini-profile,adult-profile}.js; do
+          node --test tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-development-panels.test.mjs
+          for f in public/assets/js/athlete-nav.js public/athletes/profile/{profile,mini-profile,adult-profile,development-progress}.js; do
             node --input-type=module --check < "$f"
           done
   release:

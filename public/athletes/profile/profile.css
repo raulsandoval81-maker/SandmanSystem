@@ -1048,3 +1048,27 @@ html[data-athlete-theme="day"] body.f4-athlete .rank-box{
   background:#e9e1d3;
   border-color:#a99d89;
 }
+
+/* Keep each illustration and its current XP unit in the same disclosure body. */
+.development-pillar-body .development-pillar-art{display:grid;justify-items:center;margin:4px 0 12px}
+.development-pillar-body .development-pillar-art img{display:block;width:min(100%,360px);height:auto;border-radius:12px}
+.development-pillar-body .lane-row{flex-wrap:wrap;justify-content:center;gap:10px}
+.development-pillar-body .lane-left[hidden]{display:none}
+.development-pillar-body .active-slot.lane-right{
+  box-sizing:border-box;display:grid;grid-template-columns:68px minmax(0,1fr);
+  grid-template-rows:auto auto;align-content:center;align-items:center;justify-content:initial;text-align:left;
+  column-gap:12px;row-gap:1px;width:min(100%,360px);min-width:0;padding:9px 12px;
+  border:1px solid #465467;border-radius:12px;background:#131e2b;color:#f4f6f9;
+  --development-accent:#f4c965;
+}
+#honorLane .development-pillar-body .active-slot{--development-accent:#e8cfaa}
+.development-progress{width:68px;aspect-ratio:1;position:relative;display:grid;place-items:center;grid-row:1/3}
+.development-progress svg{position:absolute;inset:0;width:100%;height:100%}
+.development-progress__track,.development-progress__fill{stroke-width:6}
+.development-progress__track{stroke:#46566c}
+.development-progress__fill{stroke:var(--development-accent);stroke-linecap:round}
+.development-progress__percent{font-size:15px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.development-progress__label{align-self:end;color:#c7d2e0;font-size:.8rem;font-weight:600}
+html body.f4-athlete .development-pillar-body .lane-meta{
+  align-self:start;text-align:left;color:#f4f6f9;font-size:.94rem;font-weight:750;font-variant-numeric:tabular-nums;
+}

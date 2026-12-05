@@ -4,9 +4,9 @@
   <meta charset="utf-8"/>
   <title>Quest2Mastery · Athlete Profile</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <link rel="stylesheet" href="/athletes/profile/profile.css"/>
+  <link rel="stylesheet" href="/athletes/profile/profile.css?v=development-panels-1"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
-  <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css"/>
+  <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css?v=development-panels-1"/>
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
   <link rel="stylesheet" href="/assets/css/f4-athlete.css"/>
   <script type="module" src="/assets/js/athlete-nav.js"></script>
@@ -125,20 +125,6 @@
 </style>
 
 
-<style>
-.development-pillar-art{
-  display:flex;
-  justify-content:center;
-  margin:8px auto 18px;
-}
-
-.development-pillar-art img{
-  display:block;
-  width:min(92%, 360px);
-  height:auto;
-  border-radius:14px;
-}
-</style>
 
 </head>
 
@@ -231,14 +217,14 @@
 <span class="chev" aria-hidden="true">▾</span>
 </button>
 
-    <div class="development-pillar-art">
-      <img
-        src="/assets/img/pillars/strength-hero-en-v1.png"
-        alt="Strength"
-      >
-    </div>
-
-    <div id="strengthBody" class="drop-body collapsed">
+    <div id="strengthBody" class="drop-body collapsed development-pillar-body">
+      <div class="development-pillar-art">
+        <img
+          src="/assets/img/pillars/strength-hero-en-v1.png"
+          loading="lazy"
+          alt="Strength"
+        >
+      </div>
       <div class="lane-row">
         <div class="lane-left">
           <div id="strengthRings" class="rings-row"></div>
@@ -248,9 +234,9 @@
         </div>
 
         <div class="active-slot lane-right">
-          <div class="lane-decal" id="strengthDecal"></div>
-          <div class="muted" style="margin-top:4px;font-size:.75rem;">XP</div>
-          <div class="lane-meta" id="strengthMetaRight">0/400 XP</div>
+          <div class="development-progress" id="strengthDecal"></div>
+          <div class="development-progress__label">Current unit</div>
+          <div class="lane-meta" id="strengthMetaRight">— XP</div>
         </div>
       </div>
     </div>
@@ -266,14 +252,14 @@
 <span class="chev" aria-hidden="true">▾</span>
 </button>
 
-    <div class="development-pillar-art">
-      <img
-        src="/assets/img/pillars/honor-hero-en-v1.png"
-        alt="Honor"
-      >
-    </div>
-
-    <div id="honorBody" class="drop-body collapsed">
+    <div id="honorBody" class="drop-body collapsed development-pillar-body">
+      <div class="development-pillar-art">
+        <img
+          src="/assets/img/pillars/honor-hero-en-v1.png"
+          loading="lazy"
+          alt="Honor"
+        >
+      </div>
       <div class="lane-row">
         <div class="lane-left">
           <div id="honorRings" class="wisdom-row"></div>
@@ -283,9 +269,9 @@
         </div>
 
         <div class="active-slot lane-right">
-          <div class="lane-decal" id="honorDecal"></div>
-          <div class="muted" style="margin-top:4px;font-size:.75rem;">XP</div>
-          <div class="lane-meta" id="honorMetaRight">0/400 XP</div>
+          <div class="development-progress" id="honorDecal"></div>
+          <div class="development-progress__label">Current unit</div>
+          <div class="lane-meta" id="honorMetaRight">— XP</div>
         </div>
       </div>
     </div>
@@ -359,31 +345,7 @@
     <details class="profile-accordion">
       <summary>Competition / Stats</summary>
 
-      <div class="competition-stats-grid">
-        <div class="competition-stat">
-          <span>Record</span>
-          <strong>0–0</strong>
-        </div>
-
-        <div class="competition-stat">
-          <span>Matches</span>
-          <strong>0</strong>
-        </div>
-
-        <div class="competition-stat">
-          <span>Wins</span>
-          <strong>0</strong>
-        </div>
-
-        <div class="competition-stat">
-          <span>Events</span>
-          <strong>0</strong>
-        </div>
-      </div>
-
-      <p class="competition-note muted">
-        Competition results will appear here as they are recorded.
-      </p>
+      <p class="muted competition-note">No verified competition results to display here yet.</p>
     </details>
   </section>
 
@@ -408,7 +370,7 @@
 
 </main>
 
-<script type="module" src="/athletes/profile/adult-profile.js?v=avatar-r1"></script>
+<script type="module" src="/athletes/profile/adult-profile.js?v=development-panels-1"></script>
 </body>
 </html>
 
