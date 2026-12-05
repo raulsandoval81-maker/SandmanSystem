@@ -1,11 +1,12 @@
 // Cosmetic controls only. This module has no access to progression or photo data.
 export const styleOptions = Object.freeze({
   tone: Object.freeze({ porcelain: "Porcelain", light: "Light", golden: "Golden", tan: "Tan", brown: "Brown", deep: "Deep" }),
-  hair: Object.freeze({ short: "Short", curls: "Curls", buzz: "Buzz" }),
+  avatar: Object.freeze({ original: "Original", female: "Female" }),
+  hair: Object.freeze({ short: "Short", curls: "Curls", buzz: "Buzz", pony: "Ponytail", braid: "Braids" }),
   shirt: Object.freeze({ classic: "Classic", training: "Training Tee", raglan: "Raglan", sport: "Sport" }),
   pose: Object.freeze({ ease: "At Ease", ready: "Ready Stance", victory: "Victory (Back View)", "sport-stance": "Sport Stance" }),
 });
-const defaults = Object.freeze({ tone: "tan", hair: "short", shirt: "classic", pose: "ease" });
+const defaults = Object.freeze({ avatar: "original", tone: "tan", hair: "short", shirt: "classic", pose: "ease" });
 export function normalizePortraitStyle(input) {
   return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
     const value = input?.[key];

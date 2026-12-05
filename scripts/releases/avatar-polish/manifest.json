@@ -1,0 +1,14 @@
+{
+  "candidate": {
+    "/assets/css/athlete-rank-portrait.css": "590b189c45a29033393f3d71dba98d604672a9910b9654925880883c0a9a62db",
+    "/assets/js/athlete-portrait-editor.js": "f59ed8dce224b9bec11e3f3377c81ae8a763e745020cfbd19bf25f0b336bc5cf",
+    "/assets/js/athlete-portrait-style.js": "f82b94feaf02e2a4f339fa8753acb451ba82f3486f6ecf1c35d4630df11ad357",
+    "/assets/js/athlete-rank-portrait.js": "903b196a774b4d059cab8f666b2c41f4057dcc9914e8bbb5dda12a9e8257d41d"
+  },
+  "prior": {
+    "/assets/css/athlete-rank-portrait.css": "878ac59b6d7977a35443608e86e27a008676d31a3ef039a93cce28f2a224a5bb",
+    "/assets/js/athlete-portrait-editor.js": "4a7af36ba85e75f0482c491aba29cc5b38a7cd2ebad3c13ad80546e8b0edc3a2",
+    "/assets/js/athlete-portrait-style.js": "bb1b5e6ce92e9728c510dd89b32c356ae07a4cc2a1924f7f53b81c0aad630b25",
+    "/assets/js/athlete-rank-portrait.js": "720601e48409b1e30fa444f65060e8f40ebfca336d4211eef79e8f31e8b48443"
+  }
+}
