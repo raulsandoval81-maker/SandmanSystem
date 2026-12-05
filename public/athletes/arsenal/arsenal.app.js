@@ -1,4 +1,5 @@
-import { resolveSignedInSelfAthlete, loadHonorCardContext } from "/assets/js/athlete-dashboard-data.js";
+import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js";
 import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   resolveF8RemoteAccess,
