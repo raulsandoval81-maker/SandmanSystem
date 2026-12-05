@@ -5,6 +5,7 @@ on:
       - '.github/workflows/staging-exact-sha-release.yml'
       - '.github/workflows/athlete-route-staging-check.yml'
       - 'scripts/releases/athlete-route-staging/**'
+      - 'scripts/releases/arsenal-router-staging/**'
       - 'public/athletes/arsenal/index.html'
       - 'public/athletes/arsenal/arsenal.linker.js'
       - 'tests/functions/arsenal-router-retry.test.mjs'
@@ -30,3 +31,6 @@ jobs:
           AVATAR_MODE=verify python3 scripts/releases/athlete-route-staging/publish.py
           python3 scripts/releases/athlete-route-staging/test_publish.py
       - run: node --test tests/functions/athlete-presentation-routing.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-portrait-edit-entry.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/arsenal-router-retry.test.mjs
+      - run: |
+          AVATAR_MODE=verify python3 scripts/releases/arsenal-router-staging/publish.py
+          python3 scripts/releases/arsenal-router-staging/test_publish.py
