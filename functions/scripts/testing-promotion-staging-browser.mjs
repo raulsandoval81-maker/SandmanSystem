@@ -62,11 +62,33 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
   const panel = cleanUrl("/coaches/testing/coach-athlete-panel.html?"+qp).href;
   async function ceremony(page, rx) {
     await page.goto(cleanUrl("/coaches/ceremonies/index.html").href);
+    const info = page.locator("#resultInfo");
+    const terminal = info.filter({hasText:/^(Loaded |Load failed:)/});
+    await terminal.waitFor({state:"visible"});
+    const message = await info.innerText();
+    if(message.startsWith("Load failed:")) {
+      const category = /permission|access denied/i.test(message) ? "permissions" : /sign.?in|auth/i.test(message) ? "sign-in" : "other";
+      throw Error("roster load rejected ("+category+")");
+    }
     const row = page.locator("#roster tbody tr").filter({hasText:athleteId});
-    await row.waitFor({state:"visible"});
-    assert.match(await row.innerText(),rx);
-    assert.equal(await page.locator("#ceremonyDate").innerText(),"Not scheduled here");
-    assert.equal(await page.locator("input[type=date]").count(),0);
+    if(!await row.isVisible()) throw Error("roster loaded but the fictional athlete is absent");
+    if(!rx.test(await row.innerText())) throw Error("fictional athlete has the wrong planning status");
+    if(await page.locator("#ceremonyDate").innerText()!=="Not scheduled here" ||
+       await page.locator("input[type=date]").count()!==0) throw Error("ceremony date boundary differs");
+  }
+
+  const rosterIssues=[];
+  async function checkCeremony(page, name, status) {
+    try {
+      await ceremony(page,status);
+      record("Coach UI ceremony roster: "+name);
+    } catch(e) {
+      const issue=e?.name==="TimeoutError"?"planner never reported a completed load":String(e.message);
+      const allowed=/^(planner never reported a completed load|roster load rejected \((permissions|sign-in|other)\)|roster loaded but the fictional athlete is absent|fictional athlete has the wrong planning status|ceremony date boundary differs)$/;
+      const safe=allowed.test(issue)?issue:"unexpected planner error";
+      rosterIssues.push(name+": "+safe);
+      console.log("Ceremony check blocked: "+name+": "+safe);
+    }
   }
   try {
     const [a,b] = await step("two isolated coach logins",()=>Promise.all(coaches.map(pageFor)));
@@ -146,13 +168,18 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
       const s=await read();assert.equal(s.testing.baseCheckV1?.decision,"PASS");assert.equal(s.tier,"T0");assert.equal(s.xp,1000);assert.equal(s.xpLifetime,4321);
     });
     record("Coach UI: finalized PASS, saved cooldown and retained rank");
-    await step("cooldown gate and planning roster",async()=>{
+    await step("Coach panel shows cooldown",async()=>{
       await a.goto(panel);
       await panelState(a,"Cooldown");
-      assert.equal(await a.locator("#btn-promote").isVisible(),false);
-      await ceremony(a,/Cooldown.*planning only/i);
     });
-    record("Coach UI: cooldown blocked promotion; ceremony roster showed planning only");
+    await step("promotion control is hidden during cooldown",async()=>{
+      assert.equal(await a.locator("#btn-promote").isVisible(),false);
+    });
+    record("Coach UI: cooldown blocked promotion");
+    // Evaluate the planner independently; a failure must not mask the promotion result.
+    const planner=await a.context().newPage();
+    planner.setDefaultTimeout(20000);
+    await checkCeremony(planner,"cooldown appears as planning only",/Cooldown.*planning only/i);
     await step("explicit promotion after simulated cooldown",async()=>{
       await advance();
       await a.goto(panel);
@@ -163,8 +190,10 @@ export async function runCoachBrowser({ chromium, site, coaches, athleteId, date
       await a.getByText(/Promoted one rank to T1/).first().waitFor({state:"visible"});
       const s=await read();assert.equal(s.tier,"T1");assert.equal(s.xp,0);assert.equal(s.xpLifetime,4321);assert.equal(s.stripeCount,0);
     });
-    await step("promoted athlete in ceremony roster",()=>ceremony(a,/Promotion recorded/i));
-    record("Coach UI: explicit promotion and ceremony roster passed; saving a ceremony date is not implemented");
+    record("Coach UI: explicit promotion advanced one rank and preserved lifetime XP");
+    await checkCeremony(planner,"promoted athlete appears as promotion recorded",/Promotion recorded/i);
+    if(rosterIssues.length) throw Error("Ceremony roster acceptance incomplete: "+rosterIssues.join("; "));
+    record("Coach UI: ceremony planning roster passed; saving a ceremony date is not implemented");
   } finally {
     await Promise.allSettled(contexts.map(c=>c.close()));
     await browser.close();
