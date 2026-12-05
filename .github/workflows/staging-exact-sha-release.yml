@@ -96,6 +96,7 @@ on:
           - strength-menu-2-files
           - arsenal-pillar-cards-4-files
           - academy-checkout-return-2-files
+          - testing-promotion-1012
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -118,6 +119,7 @@ on:
           - arsenal-pillar-cards-publish
           - arsenal-pillar-cards-accept
           - arsenal-pillar-cards-accept-teen
+          - testing-promotion-preflight
           - academy-checkout-return-readonly
           - academy-checkout-return-publish
           - sprint4-validate-source
@@ -7984,3 +7986,53 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.fixture_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/arsenal-acceptance/node_modules/playwright/index.mjs
         run: node functions/scripts/arsenal-teen-staging-fixture.mjs
+
+  testing-promotion-preflight:
+    if: inputs.action == 'testing-promotion-preflight' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: ${{ inputs.confirm_project }}
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pin reviewed source and verify staging-only dispatch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CONFIRM_SHA" = d38a917752f38b6f52989a5527a6d091c1bc9ea2
+          test "$SANDMAN_STAGING_ACK" = sandman-combat-staging
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          git merge-base --is-ancestor "$CONFIRM_SHA" "$GITHUB_SHA"
+          git diff --exit-code "$CONFIRM_SHA" "$GITHUB_SHA" -- functions/src/modules/scheduleTesting.ts functions/src/modules/startTesting.ts functions/src/policy/testingEntryPolicy.ts public/coaches/ceremonies/index.html public/coaches/ceremonies/history.html public/coaches/ceremonies/ceremony-planning-state.js
+      - id: testing_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+      - name: Capture staging Hosting rollback and existing testing function revisions
+        env:
+          STAGING_ACCESS_TOKEN: ${{ steps.testing_auth.outputs.access_token }}
+        run: node scripts/staging/testing-promotion-preflight.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testing-promotion-staging-baseline-${{ github.run_id }}
+          path: testing-promotion-staging-baseline.json
+          if-no-files-found: error
