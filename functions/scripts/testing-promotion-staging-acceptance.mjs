@@ -13,13 +13,16 @@ const repo="raulsandoval81-maker/SandmanSystem", id=process.env.GITHUB_RUN_ID||"
 const suffix=id+"_"+randomBytes(4).toString("hex"), locationId="testing_fixture_"+suffix;
 const actors=["a","b"].map(ch=>"stg_test_coach_"+ch+"_"+suffix);
 const ids=["pass","fail"].map(ch=>"F4_STG_TEST_"+ch+"_"+suffix);
+// Browser fixture must not be filtered from the staging-only ceremony roster.
+const browserId="F4_STG_QA_PASS_"+suffix.toUpperCase();
 const stagedReceipt=JSON.parse(await readFile(process.env.TRANSPORT_RECEIPT,"utf8"));
 assert.equal(process.env.GITHUB_REPOSITORY,repo);
 assert.equal(process.env.GITHUB_WORKFLOW_REF,repo+"/.github/workflows/staging-exact-sha-release.yml@refs/heads/main");
 assert.equal(process.env.GITHUB_REF,"refs/heads/main");
 assert.equal(process.env.GITHUB_EVENT_NAME,"workflow_dispatch");
 assert.equal(process.env.GITHUB_RUN_ATTEMPT,"1");
-assert.equal(process.env.FIXTURE_APPROVAL,"APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES");
+const browserMode=process.env.FIXTURE_APPROVAL==="APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES";
+assert.ok(browserMode || process.env.FIXTURE_APPROVAL==="APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES");
 assert.match(id,/^[0-9]{6,20}$/);
 assert.equal((await verifyStagingBoundary()).projectId,project);
 assert.equal(stagedReceipt.project,project);
@@ -33,7 +36,7 @@ assert.ok(conf.ok,"No staging runtime configuration");
 const src=await conf.text(), raw=src.match(/runtimeFirebaseConfig\s*=\s*Object\.freeze\((\{[\s\S]*?\})\)/);
 assert.ok(raw && /runtimeEnvironment\s*=\s*"staging"/.test(src),"Unexpected staging config");
 const config=JSON.parse(raw[1]);assert.equal(config.projectId,project);assert.equal(config.authDomain,project+".firebaseapp.com");assert.match(config.apiKey,/^AIza[\w-]+$/);
-const receipt={project, fixtureRun:id, checks:[], cleanup:false};
+const receipt={project, fixtureRun:id, mode:browserMode?"browser":"callables", checks:[], cleanup:false};
 const app=initializeApp({projectId:project,credential:{getAccessToken:async()=>({access_token:process.env.SANDMAN_STAGING_ACCESS_TOKEN,expires_in:1200})}},"progression-staging-fixtures");
 const db=new Firestore({projectId:project});const auth=getAuth(app);
 const ownStaff=new Set(), ownAthletes=new Set(), ownAuth=new Set();
@@ -80,7 +83,7 @@ try{
   const { BASE_CHECK_SCORE_KEYS: keys } = await import("../lib/modules/finalizeTestingSession.js");
   check(Array.isArray(keys)&&keys.length===20,"Unexpected score template");
   const ceremony=await import("data:text/javascript;base64,"+Buffer.from(await (await fetch(site+"/coaches/ceremonies/ceremony-planning-state.js",{redirect:"error",signal:AbortSignal.timeout(12000)})).arrayBuffer()).toString("base64"));
-  const sessions=[];
+  const sessions=[],coaches=[];
   for (const uid of actors){
     const email=uid+"@example.invalid",password=randomBytes(30).toString("base64url")+"Aa7!";
     await auth.createUser({uid,email,password,emailVerified:true,displayName:"Synthetic Testing Coach"});
@@ -88,8 +91,22 @@ try{
     await auth.setCustomUserClaims(uid,{synthetic:true,environment:"staging",testingFixtureRun:id});
     await ref("staff",uid).create({role:"coach",status:"active",locationIds:[locationId],synthetic:true,testingFixtureRun:id});
     ownStaff.add(uid);
-    sessions.push(await signIn(email,password,uid));
+    if(browserMode) coaches.push({email,password,uid});
+    else sessions.push(await signIn(email,password,uid));
   }
+  if(browserMode) {
+    const uid=browserId, athlete=ref("athletes",uid);
+    await athlete.create({uid,synthetic:true,testingFixtureRun:id,trackBase:"F4",programKind:"wrestling",profileType:"teen",rosterStatus:"current",
+      locationId,coachIds:actors,tier:"T0",rankName:"Apprentice",xp:1000,xpCap:1000,xpLifetime:4321,stripeCount:4,
+      testing:{state:"ELIGIBLE"},publicName:"Synthetic QA Progression"});
+    ownAthletes.add(uid);
+    const read=async()=>{const snap=await athlete.get();checkOwned(snap);return snap.data();};
+    const { chromium }=await import("playwright");
+    const { runCoachBrowser }=await import("./testing-promotion-staging-browser.mjs");
+    await runCoachBrowser({chromium,site,coaches,athleteId:uid,date:new Date(Date.now()+86400000).toISOString().slice(0,10),read,record,
+      advance:()=>fixtureUpdate(athlete,{"testing.cooldownUntil":Timestamp.fromMillis(Date.now()-60000)})});
+    assert.equal((await athlete.collection("promotionHistory").get()).size,1);
+  } else {
   record("Two fictional coach accounts signed in to staging");
   for(const [i,uid] of ids.entries()){
     const athlete=ref("athletes",uid);
@@ -136,6 +153,7 @@ try{
       assert.equal((await athlete.collection("promotionHistory").get()).size,0);
       record("FAIL kept rank and XP; retest only became available after the freeze");
     }
+  }
   }
 }catch(e){failure=e;console.error("STOP: "+String(e.message).slice(0,240));}
 finally{
