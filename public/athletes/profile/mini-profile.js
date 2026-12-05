@@ -1,6 +1,6 @@
 import { formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
-import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js";
+import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
