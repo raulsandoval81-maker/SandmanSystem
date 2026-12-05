@@ -8332,7 +8332,10 @@ jobs:
         run: |
           set -euo pipefail
           test "$SANDMAN_STAGING_ACK" = sandman-combat-staging
-          test "$FIXTURE_APPROVAL" = APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES
+          case "$FIXTURE_APPROVAL" in
+            APPROVE_TESTING_PROMOTION_EPHEMERAL_FIXTURES|APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES) ;;
+            *) exit 1 ;;
+          esac
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
       - uses: actions/checkout@v4
@@ -8354,6 +8357,13 @@ jobs:
           node --check functions/scripts/testing-promotion-staging-acceptance.mjs
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm run build --prefix functions
+      - name: Prepare runner browser for optional coach-screen test
+        if: env.FIXTURE_APPROVAL == 'APPROVE_TESTING_PROMOTION_BROWSER_FIXTURES'
+        run: |
+          set -euo pipefail
+          node --check functions/scripts/testing-promotion-staging-browser.mjs
+          npm install --prefix functions --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.57.0
+          google-chrome --version
       - id: acceptance_auth
         uses: google-github-actions/auth@v3
         with:
