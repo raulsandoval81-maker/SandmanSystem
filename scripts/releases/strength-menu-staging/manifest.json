@@ -1,18 +1,18 @@
 {
   "prior": {
-    "/athletes/arsenal/arsenal.app.js": "f39d56c9cbd39d3377e7e825c9a276ea870340d0d9ae14eb2f378e3ce5601cb4",
-    "/athletes/arsenal/strength/strength.app.js": "c1259b8d18823fd554c750e504690a67242ca2701bd398cef4504f5b5799e87d"
+    "/athletes/arsenal/strength/strength.app.js": "c1259b8d18823fd554c750e504690a67242ca2701bd398cef4504f5b5799e87d",
+    "/athletes/arsenal/strength/index.html": "06ab87f4456dde29faf0563ad793da3aca3e15f7ed2b6d0fc33fe15ea0ccfcad"
   },
   "candidate": {
-    "/athletes/arsenal/arsenal.app.js": "31898a646f7565b8ed90d1ae9e42d2213624368f8e30b8e78aa3978540167c1d",
-    "/athletes/arsenal/strength/strength.app.js": "f6350de4b157a75b894d6ac6311f1afd133c0b6b8ed108738d54189ffb3b8104"
+    "/athletes/arsenal/strength/strength.app.js": "f6350de4b157a75b894d6ac6311f1afd133c0b6b8ed108738d54189ffb3b8104",
+    "/athletes/arsenal/strength/index.html": "8e5854407f2c03f06c6ac5eb93f4411b9691eb8c250834fce46dbc52b48e6394"
   },
   "dependencies": {
     "/assets/js/athlete-journey-routes.js": "eb8c7b61abc10ab733bf0d81e0e935c8b083ade57cabc138de04219bf01d0086",
     "/assets/js/f8-strength-honor-access.js": "38f7dd1f0ca11eebeab7bcb95f5146c47426448d866d86c3f9ff20d1ca5b455c",
-    "/athletes/arsenal/strength/index.html": "06ab87f4456dde29faf0563ad793da3aca3e15f7ed2b6d0fc33fe15ea0ccfcad",
     "/athletes/arsenal/arsenal.html": "5713bed98d34fd45a0bd4b18860a0122831f453587b6e22b02b81f025c95045c",
     "/assets/js/athlete-dashboard-data.js": "00da9df0d0e10eddefdb89576d7b4ab45219600ec162f71902549674aa0fe7ea",
-    "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a"
+    "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a",
+    "/athletes/arsenal/arsenal.app.js": "f39d56c9cbd39d3377e7e825c9a276ea870340d0d9ae14eb2f378e3ce5601cb4"
   }
 }

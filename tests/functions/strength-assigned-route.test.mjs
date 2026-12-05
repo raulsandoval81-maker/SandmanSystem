@@ -88,6 +88,6 @@ async function fullStrength(discipline, unlocked=false) {
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
   assert.match((await fullStrength('wrestling')).href,/arsenal\/strength/);
   assert.equal((await fullStrength('boxing'))['aria-disabled'],'true');
-  assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 in Boxing/);
+  assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 to unlock Strength/);
   assert.match((await fullStrength('boxing',true)).href,/arsenal\/strength/);
 });

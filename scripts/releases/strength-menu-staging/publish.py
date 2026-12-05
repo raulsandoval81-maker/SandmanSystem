@@ -11,8 +11,8 @@ BASE = "https://firebasehosting.googleapis.com/v1beta1/"
 ROOT = Path(__file__).resolve().parent
 ID = re.compile(r"[a-zA-Z0-9_-]+")
 HEX = re.compile(r"[0-9a-f]{64}")
-CODE_FILES = {"/athletes/arsenal/arsenal.app.js", "/athletes/arsenal/strength/strength.app.js"}
-DEPENDENCIES = {"/assets/js/athlete-journey-routes.js", "/assets/js/f8-strength-honor-access.js", "/athletes/arsenal/strength/index.html", "/athletes/arsenal/arsenal.html", "/assets/js/athlete-dashboard-data.js", "/assets/js/athlete-self-context.js"}
+CODE_FILES = {"/athletes/arsenal/strength/strength.app.js", "/athletes/arsenal/strength/index.html"}
+DEPENDENCIES = {"/assets/js/athlete-journey-routes.js", "/assets/js/f8-strength-honor-access.js", "/athletes/arsenal/arsenal.html", "/assets/js/athlete-dashboard-data.js", "/assets/js/athlete-self-context.js", "/athletes/arsenal/arsenal.app.js"}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *_): return None
 opener = urllib.request.build_opener(NoRedirect)
