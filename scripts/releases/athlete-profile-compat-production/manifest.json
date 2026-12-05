@@ -1,0 +1,32 @@
+{
+  "candidate": {
+    "/assets/css/athlete-rank-portrait.css": "4f70a90ee1e80e9d6a947ed540009d70e19368ede52d46cce1df1a4b927db589",
+    "/assets/js/athlete-journey-routes.js": "b781a10ae9be023f0ebf759a768c8fd436f708ef8c649fab76a448acbd74270a",
+    "/assets/js/athlete-nav.js": "67d976625145a600b0436c5f3e586842af506e3ef0ffc0e05aa2928d5073112c",
+    "/assets/js/athlete-portrait-editor.js": "8308a555903330ff8262f2c8d8d4f8696d9d3b10e4a3cd902925bd3c4f76a0a1",
+    "/assets/js/athlete-portrait-style.js": "2b3244198eab9ea5769b28740595f2100a1884b7db1a5f785340e8bcb1408b64",
+    "/assets/js/athlete-profile-read.js": "52886346e6be2003ecf947c4e500d08315c703027347ddac487cec90d99f6360",
+    "/athletes/profile/adult-profile.html": "b6f9f3ca9ffe8b122e6e032e7b2ad9b1b025e9a37a26931adab450e1a5ed6257",
+    "/athletes/profile/adult-profile.js": "9502c19214d183ebe83fd81be8e90d5fbf829bc0336db9e414ea68c659260e3a",
+    "/athletes/profile/athlete-profile.html": "dd10c98be749db7602429d3bedee5e863b4304c87c23ba331d649cac524fef56",
+    "/athletes/profile/development-progress.js": "9d36d1ec01587d209ffa4ac9cd5681b393b20a693c0792e476ec4bcfcd7c990b",
+    "/athletes/profile/mini-profile.js": "6c9b609fbb25c2d2fd45aa21ca05c4785dbc706496a3fc1bcf69c88e139a9ab4",
+    "/athletes/profile/profile.css": "5881effc414ce779ef5e0d3c0ffbce0849a8f853e8220acf043f7adf17e6b0c0",
+    "/athletes/profile/profile.js": "dbb52e5610ea54dfb9846e6aea7d2e1e79a9c6991328ecaad79aaae27025814a"
+  },
+  "prior": {
+    "/assets/css/athlete-rank-portrait.css": "590b189c45a29033393f3d71dba98d604672a9910b9654925880883c0a9a62db",
+    "/assets/js/athlete-journey-routes.js": null,
+    "/assets/js/athlete-nav.js": "3a44e224c92159609bb3c547a19181e64252fcf61496bae3ff3061a0539ecc7f",
+    "/assets/js/athlete-portrait-editor.js": "f59ed8dce224b9bec11e3f3377c81ae8a763e745020cfbd19bf25f0b336bc5cf",
+    "/assets/js/athlete-portrait-style.js": "f82b94feaf02e2a4f339fa8753acb451ba82f3486f6ecf1c35d4630df11ad357",
+    "/assets/js/athlete-profile-read.js": null,
+    "/athletes/profile/adult-profile.html": "c28e59ff1df2a76bc2e17bc3555dafff89324eb4ea8c071182b6db37c24e7f45",
+    "/athletes/profile/adult-profile.js": "b2ff00f991b70ca962eb9b9f6b0124b40f9693d629fe068d6e654407f7c1b4b4",
+    "/athletes/profile/athlete-profile.html": "bab5d5f61c7234f6966a5ae2289136e1afd607048c66f6c8d8ae573e533ff2c8",
+    "/athletes/profile/development-progress.js": null,
+    "/athletes/profile/mini-profile.js": "05bd9813dcff30de4b929c516b3757b5f9c31765f38120932f985303744edc4b",
+    "/athletes/profile/profile.css": "669f5843028fe9e7635cdba9482c8d527c4aa2f6f523ae789a1ad9dd3602ae53",
+    "/athletes/profile/profile.js": "58f02802b80bb5b0a2bba2393bb9592cee6644819cf98657aed0e07341150136"
+  }
+}
