@@ -1,0 +1,32 @@
+name: Shadow Trainer checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/shadow-trainer-checks.yml'
+      - 'public/lab/timer-engine/**'
+      - 'public/assets/js/athlete-shadow-route.js'
+      - 'public/assets/js/discipline-policy.js'
+      - 'public/assets/js/athlete-self-context.js'
+      - 'public/athletes/shadow-trainer/**'
+      - 'public/athletes/arsenal/combat/index.html'
+      - 'public/athletes/arsenal/combat/p2l/boxing/index.html'
+      - 'public/athletes/arsenal/combat/p2l/kickboxing/index.html'
+      - 'tests/timer-engine/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check public/athletes/shadow-trainer/bootstrap.js
+          node --check public/athletes/shadow-trainer/auth-context.js
+          node --check public/athletes/shadow-trainer/combat-entry.js
+          node --test tests/timer-engine/*.test.mjs tests/functions/strength-assigned-route.test.mjs

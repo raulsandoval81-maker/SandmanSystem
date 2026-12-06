@@ -1,6 +1,6 @@
 import { buildShadowTrainingPlan } from "/lab/timer-engine/engine/shadow-sequence-builder.js";
 import { ShadowTrainingEngine } from "/lab/timer-engine/engine/shadow-training-engine.js";
-import { resolveCombatTrainingPresetFromSearch } from "/lab/timer-engine/engine/combat-training-preset-resolver.js";
+import { resolveCombatTrainingPreset, resolveCombatTrainingPresetFromSearch } from "/lab/timer-engine/engine/combat-training-preset-resolver.js";
 
 const byId = id => document.getElementById(id);
 const ui = {
@@ -12,7 +12,14 @@ const ui = {
   volume: byId("volume"), dots: [...document.querySelectorAll(".round-dot")]
 };
 
-const preset = resolveCombatTrainingPresetFromSearch(window.location.search);
+const assigned = document.body.dataset;
+const hasVerifiedLaunch = assigned.shadowAthlete === "true";
+if (hasVerifiedLaunch && !(assigned.assignedSport && assigned.assignedJourney && assigned.assignedTier)) {
+  throw new Error("Assigned Shadow Trainer session not verified");
+}
+const preset = hasVerifiedLaunch ? resolveCombatTrainingPreset({
+  discipline: assigned.assignedSport, journey: assigned.assignedJourney, tier: assigned.assignedTier
+}) : resolveCombatTrainingPresetFromSearch(window.location.search);
 const plan = buildShadowTrainingPlan(preset);
 document.title = `${preset.label} Training`;
 document.querySelector(".training-header h1").textContent = preset.label;
