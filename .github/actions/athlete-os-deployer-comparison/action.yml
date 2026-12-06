@@ -13,6 +13,11 @@ runs:
         COMPARE_ACCESS_TOKEN: ${{ inputs.staging-token }}
         COMPARE_ACCOUNT: sandman-staging-deployer
       run: python3 scripts/releases/athlete-os-cleanup-staging/compare_deployers.py
+    - name: Identify changed runtime field names after run 587 (read only)
+      shell: bash
+      env:
+        COMPARE_ACCESS_TOKEN: ${{ inputs.staging-token }}
+      run: python3 scripts/releases/athlete-os-cleanup-staging/hosting_runtime_diff.py
     - id: practice
       uses: google-github-actions/auth@v3
       with:
