@@ -24,6 +24,7 @@ RUN = f"https://run.googleapis.com/v2/{SID}/services/challengeblockcall"
 F = p.FUNCTIONS + p.FUNCTION
 PROJECT_NUMBER = "889326401061"
 EXISTING_CHALLENGE_DEFAULT_ACCOUNT = f"{PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+SOURCE_UPLOAD_BUCKET = f"gcf-v2-uploads-{PROJECT_NUMBER}.us-central1.cloudfunctions.appspot.com"
 JOURNAL = "athlete-os-cleanup-production-release.jsonl"
 
 
@@ -171,10 +172,24 @@ def prepare_hosting(get, w, config, target, blobs):
 
 def patch_payload(storage):
     p.require(isinstance(storage, dict) and set(storage) <= {"bucket", "object", "generation"}
-              and re.fullmatch(r"gcf-v2-uploads-889326401061-us-central1(?:\.cloudfunctions\.appspot\.com)?", storage.get("bucket", ""))
-              and storage.get("object"), "Source upload storage was not an expected production Functions slot")
+              and storage.get("bucket") == SOURCE_UPLOAD_BUCKET
+              and isinstance(storage.get("object"), str) and bool(storage["object"].strip()),
+              "Source upload storage was not the verified production Functions slot")
     return {"name": p.FUNCTION, "buildConfig": {"source": {"storageSource": storage}}}
 
+
+def validate_source_slot(upload):
+    p.require(isinstance(upload, dict), "Invalid Functions source slot response")
+    slot = upload.get("storageSource")
+    payload = patch_payload(slot)
+    upload_url = upload.get("uploadUrl")
+    p.require(isinstance(upload_url, str), "No production source upload URL")
+    signed = urlsplit(upload_url)
+    p.require(signed.scheme == "https" and signed.netloc == "storage.googleapis.com"
+              and not signed.fragment and bool(signed.query)
+              and unquote(signed.path) == f'/{slot["bucket"]}/{slot["object"]}',
+              "Signed URL and production upload slot differ")
+    return upload_url, payload
 
 def deploy(api, baseline, plan, bundle, make_cdn):
     get, write = api.get, api.write
@@ -203,15 +218,13 @@ def deploy(api, baseline, plan, bundle, make_cdn):
     target, blobs = safe_overlay(live, plan["candidate"], p.ROOT)
     assert_live(get, old, prior)
     save("permissions-and-rollback-verified", baseline=baseline["hosting"]["release"], priorRevision=prior["revision"])
-    version = prepare_hosting(get, write, row["config"], target, blobs)
-    assert_live(get, old, prior)
     upload = write(p.FUNCTIONS + SID + "/functions:generateUploadUrl", "Request production Function source slot",
                    body={"environment": "GEN_2"})
-    payload = patch_payload(upload.get("storageSource"))
-    slot = upload["storageSource"]
-    signed_path = unquote(urlsplit(upload["uploadUrl"]).path)
-    p.require(signed_path == f'/{slot["bucket"]}/{slot["object"]}', "Signed URL and production upload slot differ")
-    write(upload["uploadUrl"], "Upload staged ZIP to production source slot", method="PUT",
+    upload_url, payload = validate_source_slot(upload)
+    save("production-source-slot-verified", bucket=SOURCE_UPLOAD_BUCKET)
+    version = prepare_hosting(get, write, row["config"], target, blobs)
+    assert_live(get, old, prior)
+    write(upload_url, "Upload staged ZIP to production source slot", method="PUT",
           data=bundle, signed=True, mime="application/zip")
     assert_live(get, old, prior)
     save("requesting-source-only-callable-update", candidateHosting=version)
