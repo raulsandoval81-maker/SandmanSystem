@@ -27,6 +27,7 @@ jobs:
       - run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
       - run: python3 scripts/releases/athlete-os-cleanup-staging/test_preflight.py
       - run: python3 scripts/releases/athlete-os-cleanup-staging/test_release.py
+      - run: python3 scripts/releases/athlete-os-cleanup-staging/test_readiness.py
       - run: npm ci --prefix functions
       - run: npm run build --prefix functions
       - run: node --test tests/functions/athlete-os-cleanup.test.mjs tests/functions/arsenal-access-retry.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
