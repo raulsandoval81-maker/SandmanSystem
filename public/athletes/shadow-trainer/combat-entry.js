@@ -11,7 +11,9 @@ async function showAssignedLaunch() {
   // trainer to a page explicitly showing someone else's record.
   if (!user || auth.currentUser?.uid !== user.uid || !verified?.athleteId ||
       search.get("id") !== verified.athleteId) return;
-  const href = athleteShadowHref(resolveAthleteShadowRoute(verified, container.dataset.discipline));
+  const route = resolveAthleteShadowRoute(verified, container.dataset.discipline);
+  if (container.dataset.journey && route?.journey !== container.dataset.journey) return;
+  const href = athleteShadowHref(route);
   if (!href) return;
   link.href = href;
   container.hidden = false;

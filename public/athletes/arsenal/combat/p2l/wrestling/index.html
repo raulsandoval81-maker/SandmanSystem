@@ -269,6 +269,7 @@
     <h1 class="title">
       Path to Legend — Combat Skills Tree
     </h1>
+    <p id="assignedShadowLauncher" data-discipline="wrestling" data-journey="path2legend" hidden><a>Open Wrestling Shadow Trainer</a></p>
   </header>
 
   <section class="grid">
@@ -505,7 +506,7 @@
 <script type="module">
   import {
     lockTierView
-  } from "/assets/js/combat-lock.js";
+  } from "/athletes/shadow-trainer/pilot-combat-lock-v1.js";
 
   const params =
     new URLSearchParams(
@@ -675,5 +676,6 @@
     });
 </script>
 
+<script type="module" src="/athletes/shadow-trainer/combat-entry.js"></script>
 </body>
 </html>
