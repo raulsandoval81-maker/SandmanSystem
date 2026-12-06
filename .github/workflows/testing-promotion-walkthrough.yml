@@ -7,6 +7,9 @@ on:
       - 'functions/src/modules/promotion/**'
       - 'functions/src/policy/testingEntryPolicy.ts'
       - 'functions/tests/testingPromotionWalkthrough.integration.cjs'
+      - 'functions/tests/ceremonySchedule.integration.cjs'
+      - 'functions/src/ceremonies/**'
+      - 'tests/browser/ceremony-schedule-ui.test.mjs'
       - 'public/coaches/ceremonies/**'
 permissions:
   contents: read
@@ -27,6 +30,7 @@ jobs:
           java-version: '21'
       - run: npm ci --prefix functions
       - run: npm run build --prefix functions
-      - name: Exercise two fictional athletes using emulator only
+      - run: node --test tests/browser/ceremony-schedule-ui.test.mjs
+      - name: Exercise progression and staff ceremony scheduling using emulator only
         run: |
-          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-testing-walkthrough --config firebase.preview.json --only firestore 'cd functions && REQUIRE_TESTING_EMULATOR=true GCLOUD_PROJECT=demo-testing-walkthrough node --test tests/testingPromotionWalkthrough.integration.cjs'
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-testing-walkthrough --config firebase.preview.json --only firestore 'cd functions && REQUIRE_TESTING_EMULATOR=true GCLOUD_PROJECT=demo-testing-walkthrough node --test tests/testingPromotionWalkthrough.integration.cjs tests/ceremonySchedule.integration.cjs'

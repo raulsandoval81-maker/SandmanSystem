@@ -215,6 +215,10 @@
     }
 
     .ok{color:var(--green);font-weight:900}
+    #ceremonyScheduleForm{margin:14px 0 18px}
+    #ceremonyScheduleForm .row + .row{margin-top:10px}
+    #ceremonyScheduleForm input{width:100%;min-width:0;box-sizing:border-box;padding:8px;border-radius:6px}
+    #ceremonyScheduleForm button:disabled{opacity:.5;cursor:not-allowed}
     .warn{color:var(--warn);font-weight:900}
     .bad{color:#ff7b7b;font-weight:900}
   </style>
@@ -287,10 +291,29 @@
       <section class="card">
         <h2>Upcoming Ceremony</h2>
         <p class="small">
-          Date: <strong id="ceremonyDate">Not scheduled here</strong> ·
+          Date: <strong id="ceremonyDate">Checking schedule…</strong> ·
           Window: <strong id="ceremonyWindow">Q2</strong> ·
           Track: <strong id="ceremonyTrack">Foundry 4</strong>
         </p>
+
+        <form id="ceremonyScheduleForm">
+          <p class="small">Save one staff-only time per location, year, quarter, and track. This does not invite families, publish a calendar entry, or award a rank. The roster below is a separate planning aid.</p>
+          <div class="row">
+            <label>Location
+              <select name="location" required disabled><option value="">Choose a location</option></select>
+            </label>
+            <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
+          </div>
+          <div class="row">
+            <label>Ceremony date <input name="date" type="date" required disabled></label>
+            <label>Start time (Pacific) <input name="time" type="time" required disabled></label>
+          </div>
+          <div class="actions">
+            <button class="btn gold" name="save" type="submit" disabled>Save Ceremony Date</button>
+            <button class="btn" name="reload" type="button" disabled>Reload Schedule</button>
+          </div>
+          <p class="small" role="status" aria-live="polite"></p>
+        </form>
 
         <div class="actions">
           <a class="btn" href="/coaches/ceremonies/print-pack.html">Open Print Pack</a>
@@ -338,6 +361,7 @@
 
   import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
+  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=1";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);
@@ -350,6 +374,12 @@
   const cerDateEl = byId("ceremonyDate");
   const cerWinEl = byId("ceremonyWindow");
   const cerTrackEl = byId("ceremonyTrack");
+  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, trackEl, cerDateEl, updateScheduleLabels);
+  function updateScheduleLabels() {
+    cerWinEl.textContent = quarterEl.value;
+    cerTrackEl.textContent = trackName(trackEl.value);
+  }
+  for (const input of [quarterEl, trackEl]) input.addEventListener("change", updateScheduleLabels);
 
   function trackName(code) {
     if (code === "f8") return "Foundry 8";
@@ -461,9 +491,7 @@
     infoEl.textContent =
       `Loaded ${roster.length} ceremony roster item(s) for ${trackName(t)} • ${q}`;
 
-    cerWinEl.textContent = q;
-    cerTrackEl.textContent = trackName(t);
-    cerDateEl.textContent = "Not scheduled here";
+
   }
 
   function downloadJSON(name, obj) {
@@ -483,13 +511,12 @@
   byId("apply").addEventListener("click", () => applyFilters());
 
   byId("clear").addEventListener("click", () => {
-    quarterEl.value = "Q2";
+    quarterEl.value = schedule.currentQuarter;
     trackEl.value = "f4";
     renderRoster([]);
     infoEl.textContent = "Ready.";
-    cerWinEl.textContent = "Q2";
-    cerTrackEl.textContent = "Foundry 4";
-    cerDateEl.textContent = "Not scheduled here";
+    updateScheduleLabels();
+    schedule.load();
   });
 
   byId("exportRoster").addEventListener("click", async () => {

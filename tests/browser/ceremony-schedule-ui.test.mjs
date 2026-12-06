@@ -1,0 +1,63 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import test from "node:test";
+import vm from "node:vm";
+
+const code=readFileSync(new URL("../../public/coaches/ceremonies/ceremony-schedule-ui.js", import.meta.url),"utf8")
+  .replace(/^import .+;$/gm,"").replace("export function","function");
+const step=()=>new Promise(resolve=>setImmediate(resolve));
+async function harness(call) {
+  class Input {
+    value=""; disabled=true; validity={valid:true}; options=[{}];
+    handlers={};
+    get valueAsNumber(){return Number(this.value);}
+    set selectedIndex(i){this.value=this.options[i]?.value||"";}
+    addEventListener(event,fn){this.handlers[event]=fn;}
+    append(option){this.options.push(option);}
+    querySelector(){return this.status;}
+    reportValidity(){return true;}
+  }
+  const inputs=Object.fromEntries(["year","location","date","time","save","reload","quarter","track"].map(n=>[n,new Input()]));
+  inputs.track.value="f4";
+  const form=new Input(), summary={};
+  form.status={};form.elements={namedItem:n=>inputs[n]};
+  const context=vm.createContext({
+    functions:{},httpsCallable:(_,name)=>{assert.equal(name,"ceremonySchedule");return call;},
+    requireCoach:async()=>({staff:{role:"coach",scope:{locationIds:["santa-ynez-valley"]}}}),
+    LOCATION_IDS:["santa-ynez-valley"], LOCATION_NAMES:{"santa-ynez-valley":"Santa Ynez Valley"},
+    document:{createElement:()=>({})},form,inputs,summary
+  });
+  vm.runInContext(code+'\nmountCeremonySchedule(form, inputs.quarter, inputs.track, summary, () => {});',context);
+  await step();
+  return {form,inputs,summary};
+}
+test("loads the saved schedule, then saves only the selected staff slot",async()=>{
+  const calls=[];
+  const {form,inputs,summary}=await harness(async req=>{
+    calls.push(req);
+    return {data:{plan:{date:"2028-02-29",time:req.time||"18:15",revision:req.action==="save"?2:1}}};
+  });
+  assert.match(summary.textContent,/Feb 29, 2028, 6:15 PM Pacific/);
+  assert.equal(inputs.save.disabled,false);
+  inputs.time.value="19:00";
+  await form.handlers.submit({preventDefault(){}});
+  assert.equal(calls[1].revision,1);
+  assert.equal(calls[1].locationId,"santa-ynez-valley");
+  assert.equal(calls[1].track,"f4");
+  assert.equal(calls[1].action,"save");
+  assert.match(summary.textContent,/7:00 PM Pacific/);
+  assert.match(form.status.textContent,/Saved for staff/);
+});
+test("never presents a failed save as confirmed, and locks editing until reload",async()=>{
+  const {form,inputs,summary}=await harness(async req=>{
+    if(req.action==="save") throw Object.assign(new Error("timeout"),{code:"functions/unavailable"});
+    return {data:{plan:null}};
+  });
+  inputs.date.value="2028-02-29"; inputs.time.value="19:00";
+  await form.handlers.submit({preventDefault(){}});
+  assert.equal(summary.textContent,"Not scheduled");
+  assert.match(form.status.textContent,/Couldn’t confirm the save/);
+  assert.equal(inputs.save.disabled,true);
+  await inputs.reload.handlers.click();
+  assert.equal(inputs.save.disabled,false);
+});
