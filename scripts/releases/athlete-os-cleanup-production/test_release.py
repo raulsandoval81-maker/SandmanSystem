@@ -67,6 +67,26 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(runtime("old", "a", "same"), runtime("new", "b", "same"))
         self.assertNotEqual(runtime("old", "a", "old"), runtime("new", "b", "changed"))
 
+    def test_accepts_exact_existing_challenge_compute_identity(self):
+        identity = "889326401061-compute@developer.gserviceaccount.com"
+        self.assertEqual(r.account(identity), identity)
+        self.assertEqual(r.account("projects/sandmandashboard/serviceAccounts/" + identity, prefix=True), identity)
+        explicit = "dedicated-build@sandmandashboard.iam.gserviceaccount.com"
+        self.assertEqual(r.account("projects/sandmandashboard/serviceAccounts/" + explicit, prefix=True), explicit)
+
+    def test_identity_check_rejects_foreign_compute_and_build_project(self):
+        identity = "889326401061-compute@developer.gserviceaccount.com"
+        for value in (None, "", identity + ".example", "991554514268-compute@developer.gserviceaccount.com",
+                      "889326401061@cloudbuild.gserviceaccount.com", "sandbox@sandman-combat-staging.iam.gserviceaccount.com"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "not an explicit production account"):
+                r.account(value)
+        for path in (identity, "projects/sandman-combat-staging/serviceAccounts/" + identity,
+                     "projects/991554514268/serviceAccounts/" + identity):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "not an explicit production account"):
+                r.account(path, prefix=True)
+        with self.assertRaises(ValueError):
+            r.account("projects/sandmandashboard/serviceAccounts/" + identity)
+
     def test_failed_iam_probe_blocks(self):
         write = Mock(return_value={"permissions": []})
         with self.assertRaisesRegex(ValueError, "permissions missing"):

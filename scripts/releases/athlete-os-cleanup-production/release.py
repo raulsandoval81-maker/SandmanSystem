@@ -23,6 +23,7 @@ SID = f"projects/{p.PROJECT}/locations/us-central1"
 RUN = f"https://run.googleapis.com/v2/{SID}/services/challengeblockcall"
 F = p.FUNCTIONS + p.FUNCTION
 PROJECT_NUMBER = "889326401061"
+EXISTING_CHALLENGE_DEFAULT_ACCOUNT = f"{PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 JOURNAL = "athlete-os-cleanup-production-release.jsonl"
 
 
@@ -63,7 +64,10 @@ def stable_function(row):
 def account(raw, prefix=False):
     match = re.fullmatch(
         (rf"projects/(?:{p.PROJECT}|{PROJECT_NUMBER}|-)/serviceAccounts/" if prefix else "")
-        + rf"([a-z][a-z0-9-]+@{p.PROJECT}\.iam\.gserviceaccount\.com)", raw or "")
+        # The signed rollback baseline pins the function configuration. Allow
+        # the exact existing Compute account, not arbitrary developer accounts.
+        + rf"([a-z][a-z0-9-]+@{p.PROJECT}\.iam\.gserviceaccount\.com|{re.escape(EXISTING_CHALLENGE_DEFAULT_ACCOUNT)})",
+        raw or "")
     p.require(match, "Existing build or runtime identity is not an explicit production account")
     return match[1]
 
