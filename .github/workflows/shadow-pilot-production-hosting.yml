@@ -1,0 +1,81 @@
+name: Shadow Trainer scoped production Hosting release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/shadow-pilot-production-hosting.yml'
+      - 'scripts/releases/shadow-pilot-production-hosting/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed release merge SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_SHADOW_PILOT_PRODUCTION_11_HOSTING_FILES
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python3 scripts/releases/shadow-pilot-production-hosting/release.py verify
+          python3 -m unittest discover -s scripts/releases/shadow-pilot-production-hosting -p 'test_*.py'
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          CONFIRM_APPROVAL: ${{ inputs.approval }}
+        run: |
+          test "$CONFIRM_PROJECT" = sandmandashboard
+          test "$CONFIRM_HEAD" = "$GITHUB_SHA"
+          test "$CONFIRM_APPROVAL" = APPROVE_SHADOW_PILOT_PRODUCTION_11_HOSTING_FILES
+
+  release:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/releases/shadow-pilot-production-hosting/release.py release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow-pilot-production-hosting-journal
+          path: shadow-pilot-production-hosting.jsonl
+          if-no-files-found: ignore

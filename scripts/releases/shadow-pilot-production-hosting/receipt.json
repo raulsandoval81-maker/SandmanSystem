@@ -1,0 +1,39 @@
+{
+  "candidate": "6867147894a5dabf5c216100398ddf706f03b20a",
+  "stagingRun": "47710294716",
+  "release": "sites/sandman-main/releases/1796592446251000",
+  "version": "sites/sandman-main/versions/bf294eaa820533a9",
+  "fileCount": 3108,
+  "inventorySha256": "087da3b640641205927cb895eaf698b11f1141938b0fb53a1c780d49c715adfd",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "paths": {
+    "/athletes/shadow-trainer/pilot-combat-lock-v1.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
+    "/athletes/shadow-trainer/pilot-timer-v1.css": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
+    "/athletes/shadow-trainer/pilot-timer-v1.js": "78672b32a6c957fe74d82c5676f284d58d94884e",
+    "/assets/js/athlete-shadow-route.js": "5d1b4fa849e3575c5195d2fbe937b822306dc8d4",
+    "/athletes/arsenal/combat/index.html": "c561ec9cdea3e2601a462f109c22923050217a71",
+    "/athletes/arsenal/combat/p2l/boxing/index.html": "49fe56926302cec8279360f5349b12dd22ddc4dc",
+    "/athletes/arsenal/combat/p2l/kickboxing/index.html": "3a2995b3ef91b630223784358f5ef69e262511b2",
+    "/athletes/shadow-trainer/auth-context.js": "577ddc0c4103f0e7ef7a5da681b6903c62778b23",
+    "/athletes/shadow-trainer/bootstrap.js": "a8ddb7c89635d5bb4a2767b44482aa962dc90681",
+    "/athletes/shadow-trainer/combat-entry.js": "602c8e3a981a434a444578fe4c52a065bb3a697d",
+    "/athletes/shadow-trainer/index.html": "e7a3a1f15ce1052840ad84523929281bc53ba38c"
+  },
+  "priorHashes": {
+    "/athletes/shadow-trainer/pilot-combat-lock-v1.js": null,
+    "/athletes/shadow-trainer/pilot-timer-v1.css": null,
+    "/athletes/shadow-trainer/pilot-timer-v1.js": null,
+    "/assets/js/athlete-shadow-route.js": null,
+    "/athletes/arsenal/combat/index.html": "4a2f2e2d4126375727e0d6494d8381754d5b15b193dc2853e8143be348fd8957",
+    "/athletes/arsenal/combat/p2l/boxing/index.html": "c03a4f031d6dc0c8dc26258a17b3240424d6799d0acbdcf991213691883b4eef",
+    "/athletes/arsenal/combat/p2l/kickboxing/index.html": "7727a651ca8a5a2dd9eb648f750256cdffd43af70efbfc90faad188c24e09c45",
+    "/athletes/shadow-trainer/auth-context.js": null,
+    "/athletes/shadow-trainer/bootstrap.js": null,
+    "/athletes/shadow-trainer/combat-entry.js": null,
+    "/athletes/shadow-trainer/index.html": null,
+    "/assets/js/combat-lock.js": "27544cfa325be1d4f528f665d51b0ebaaa49a803eb62d16b88b9da100c76bf11",
+    "/lab/timer-engine/ui/athlete/sandman-timer-mobile.html": "74ba10d4ceece0566a0c6893c0f5996e28cb1d2e41040149307443724ea97d3e",
+    "/lab/timer-engine/ui/athlete/sandman-timer-mobile.js": "dee7068ac5d24c1219ec2de156ea01131e89bb164575a08cb83b1574e5e4f515",
+    "/lab/timer-engine/ui/athlete/sandman-timer-mobile.css": "939efc87c9acf8880cee21b627785208edb443f24878b764de50490c8fa03740"
+  }
+}
