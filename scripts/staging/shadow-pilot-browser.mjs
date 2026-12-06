@@ -111,19 +111,32 @@ try {
   assert.notEqual(tier('boxing'),tier('muay-thai'));
   const ranks=['Apprentice','Warrior','Hero','Veteran','Legend'];
   for(const [id, name, cue] of [['boxing','Boxing',/Straight Shots/],['muay-thai','Muay Thai',/Close Range/]]) {
-    stage='Combat → '+name+' → assigned tier and cues';
     const dest=new URL(base+'/',origin);dest.searchParams.set('id',record.id);dest.searchParams.set('discipline',id);
+    stage=name+': open Combat page';
     await page.goto(dest.href);
-    await page.getByRole('link',{name:'Open '+name+' Shadow Trainer',exact:true}).click();
+    const launch=page.getByRole('link',{name:'Open '+name+' Shadow Trainer',exact:true});
+    stage=name+': find trainer launch link';
+    await launch.waitFor();
+    stage=name+': follow trainer launch link';
+    await launch.click();
+    stage=name+': reach trainer URL for assigned discipline';
     await page.waitForURL(u=>u.origin===origin&&u.pathname==='/athletes/shadow-trainer/'&&u.searchParams.get('discipline')===id);
     const rank=ranks[tier(id)];
+    stage=name+': show assigned rank heading';
     await page.getByRole('heading',{name:rank+' '+name,exact:true}).waitFor();
+    stage=name+': show expected warm-up cue';
     assert.match(await page.locator('#briefFocus').textContent(),cue);
+    stage=name+': match assigned tier marker';
     assert.equal(await page.locator('body').getAttribute('data-assigned-tier'),'t'+tier(id));
+    stage=name+': start session';
     await page.getByRole('button',{name:'Start session',exact:true}).click();
+    stage=name+': enter active round';
     await page.locator('body[data-training-state=working]').waitFor();
+    stage=name+': show active coaching cue';
     assert.ok((await page.locator('#coachingCue').textContent()).trim());
+    stage=name+': stop session';
     await page.getByRole('button',{name:'Stop',exact:true}).click();
+    stage=name+': show finish screen';
     await page.locator('#shadowFinish').waitFor();
     console.log('PASS: '+name+' Combat entry, '+rank+' cues, live round and finish');
   }
