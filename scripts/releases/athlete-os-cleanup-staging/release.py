@@ -78,62 +78,71 @@ def stable_config(row):
             {k:v for k,v in row["serviceConfig"].items() if k not in {"revision","uri"}},
             row.get("labels"),row.get("eventTrigger"),row.get("environment"))
 
-def deploy(token, root, plan, before, bundle):
-    require(p.inspect(token,plan,SHA)==before,"Staging differs from run #580")
+def deploy(hosting_token, root, plan, before, bundle, *, function_token):
+    require(all(t and not any(c.isspace() for c in t) for t in (hosting_token,function_token))
+            and hosting_token!=function_token,"Two distinct staging credentials are required")
+    require(p.inspect(hosting_token,plan,SHA)==before,"Staging differs from run #580")
     old=before["hosting"]
     old_release,old_version=old["release"],old["rollbackVersion"]
     callable_url=p.FUNCTIONS+p.CALLABLE
-    function_before=cloud.request(token,callable_url)
-    require(p.function_state(token)==before["callable"],"Callable drifted during preflight")
-    permissions=readiness.checks(p,token,before,function_before)
-    save(stage="release-readiness",checks=permissions)
+    function_before=cloud.request(function_token,callable_url)
+    require(p.function_state(function_token)==before["callable"],"Callable drifted during preflight")
+    permissions=readiness.checks(p,function_token,before,function_before)
+    needed={"firebasehosting.sites.update"}
+    allowed=cloud.permission_probe(hosting_token,
+                                  f"https://cloudresourcemanager.googleapis.com/v1/projects/{p.PROJECT}:testIamPermissions",
+                                  needed)
+    permissions["Staging Hosting update"]=({"status":"pass"} if needed <= allowed else
+                                           {"status":"blocked","detail":"Missing firebasehosting.sites.update"})
+    save(stage="release-readiness",checks=permissions,
+         callablePrincipal="sandman-practice-deployer",hostingPrincipal="sandman-staging-deployer")
     require(readiness.passed(permissions),readiness.summarize(permissions))
     save(stage="rollback-verified",prior=before,packageSha256=p.digest(bundle))
-    if h.active(token)!=(old_release,old_version) or p.function_state(token)!=before["callable"]:
+    if h.active(hosting_token)!=(old_release,old_version) or p.function_state(function_token)!=before["callable"]:
         raise ValueError("Staging drifted before source upload")
     parent=p.CALLABLE.rsplit("/functions/",1)[0]
     save(stage="requesting-function-source-upload")
-    upload=cloud.request(token,p.FUNCTIONS+parent+"/functions:generateUploadUrl","POST",{"environment":"GEN_2"})
+    upload=cloud.request(function_token,p.FUNCTIONS+parent+"/functions:generateUploadUrl","POST",{"environment":"GEN_2"})
     storage=cloud.upload_gen2_source(upload,bundle)
-    require(p.function_state(token)==before["callable"] and h.active(token)==(old_release,old_version),
+    require(p.function_state(function_token)==before["callable"] and h.active(hosting_token)==(old_release,old_version),
             "Staging changed before callable update")
     save(stage="requesting-source-only-callable-update")
-    op=cloud.request(token,callable_url+"?updateMask=buildConfig.source","PATCH",
+    op=cloud.request(function_token,callable_url+"?updateMask=buildConfig.source","PATCH",
                        {"name":p.CALLABLE,"buildConfig":{"source":{"storageSource":storage}}})
     save(stage="callable-operation",operation=op["name"])
-    cloud.wait_operation(token,op["name"],p.CALLABLE)
-    function_after=cloud.request(token,callable_url)
-    nextfn=p.function_state(token)
+    cloud.wait_operation(function_token,op["name"],p.CALLABLE)
+    function_after=cloud.request(function_token,callable_url)
+    nextfn=p.function_state(function_token)
     require(nextfn["revision"]!=before["callable"]["revision"] and stable_config(function_after)==stable_config(function_before)
             and all(nextfn["source"].get(k)==storage.get(k) for k in ("bucket","object")),
             "New callable revision or preserved configuration could not be verified")
     save(stage="callable-source-verified",after=nextfn)
-    require(h.active(token)==(old_release,old_version),"Staging Hosting changed before publish")
-    baseline=h.api(token,"GET",old_version)
-    inventory=h.files(token,old_version)
+    require(h.active(hosting_token)==(old_release,old_version),"Staging Hosting changed before publish")
+    baseline=h.api(hosting_token,"GET",old_version)
+    inventory=h.files(hosting_token,old_version)
     require(p.canonical_digest(inventory)==old["inventorySha256"] and p.canonical_digest(baseline["config"])==old["configSha256"],
             "Hosting inventory or configuration differs from preflight")
     candidate={path:(root/"public"/path.lstrip("/")).read_bytes() for path in plan["candidate"]}
     target,blobs=h.overlay(inventory,candidate)
     save(stage="creating-hosting-candidate")
-    version=h.res(h.api(token,"POST",f"sites/{p.PROJECT}/versions",{"config":baseline["config"]})["name"],"versions")
+    version=h.res(h.api(hosting_token,"POST",f"sites/{p.PROJECT}/versions",{"config":baseline["config"]})["name"],"versions")
     save(stage="hosting-candidate-created",version=version)
     ordered=sorted(target.items()); uploads=set()
     upload_url="https://upload-firebasehosting.googleapis.com/upload/"+version+"/files"
     for i in range(0,len(ordered),900):
-        row=h.api(token,"POST",version+":populateFiles",{"files":dict(ordered[i:i+900])})
+        row=h.api(hosting_token,"POST",version+":populateFiles",{"files":dict(ordered[i:i+900])})
         needed=set(row.get("uploadRequiredHashes",[]))
         require(needed<=blobs.keys() and (not needed or row.get("uploadUrl")==upload_url),"Unexpected Hosting upload request")
         uploads.update(needed)
-    for digest in sorted(uploads): h.read(upload_url+"/"+digest,"POST",blobs[digest],token,"application/octet-stream")
-    final=h.api(token,"PATCH",version+"?updateMask=status",{"status":"FINALIZED"})
-    require(final.get("status")=="FINALIZED" and final.get("config")==baseline["config"] and h.files(token,version)==target,
+    for digest in sorted(uploads): h.read(upload_url+"/"+digest,"POST",blobs[digest],hosting_token,"application/octet-stream")
+    final=h.api(hosting_token,"PATCH",version+"?updateMask=status",{"status":"FINALIZED"})
+    require(final.get("status")=="FINALIZED" and final.get("config")==baseline["config"] and h.files(hosting_token,version)==target,
             "Candidate Hosting could not be verified")
-    require(h.active(token)==(old_release,old_version) and p.function_state(token)==nextfn,"Staging changed before the final release")
+    require(h.active(hosting_token)==(old_release,old_version) and p.function_state(function_token)==nextfn,"Staging changed before the final release")
     save(stage="requesting-hosting-publish",version=version)
-    release=h.res(h.api(token,"POST",f"sites/{p.PROJECT}/releases?"+urlencode({"versionName":version}),{})["name"],"releases")
+    release=h.res(h.api(hosting_token,"POST",f"sites/{p.PROJECT}/releases?"+urlencode({"versionName":version}),{})["name"],"releases")
     save(stage="hosting-released",release=release,version=version)
-    require(h.active(token)==(release,version),"New release cannot be verified")
+    require(h.active(hosting_token)==(release,version),"New release cannot be verified")
     require(not h.verify_public(plan["candidate"],version),"Staging asset readback mismatch")
     save(stage="pass",release=release,version=version,callable=nextfn["revision"],hostingFiles=len(candidate))
     print("STAGING ONLY: one source-only callable update and nineteen Hosting assets verified.")
@@ -151,9 +160,9 @@ if __name__=="__main__":
             require(mode=="deploy" and len(rest)==1,"Unexpected release arguments")
             head=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
             guard(os.environ,head)
-            token=os.environ.get("ATHLETE_OS_STAGING_TOKEN","").strip()
-            require(token and not any(x.isspace() for x in token),"Missing staging token")
-            deploy(token,root,plan,receipt(rest[0],plan),Path(archive).read_bytes())
+            deploy(os.environ.get("ATHLETE_OS_STAGING_TOKEN","").strip(),root,plan,
+                   receipt(rest[0],plan),Path(archive).read_bytes(),
+                   function_token=os.environ.get("ATHLETE_OS_PRACTICE_TOKEN","").strip())
     except (HTTPError, URLError, OSError, RuntimeError, ValueError, KeyError) as exc:
         if isinstance(exc,HTTPError): message=f"HTTP {exc.code}"
         elif isinstance(exc,URLError): message="Network error"
