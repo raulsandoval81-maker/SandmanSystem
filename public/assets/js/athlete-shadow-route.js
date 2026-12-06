@@ -1,6 +1,6 @@
 import { normalizeDisciplineId, findCanonicalDisciplineRecord } from "./discipline-policy.js";
 
-const pilotSports = new Set(["boxing", "muay-thai"]);
+const pilotSports = new Set(["boxing", "muay-thai", "wrestling"]);
 const inactive = new Set(["archived", "cancelled", "canceled", "disabled", "dropped", "frozen", "inactive",
   "paused", "removed", "revoked", "suspended", "withdrawn"]);
 const norm = value => String(value ?? "").trim().toLowerCase();

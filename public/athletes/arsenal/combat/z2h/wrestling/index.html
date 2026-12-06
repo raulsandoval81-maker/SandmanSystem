@@ -282,6 +282,7 @@
     <h1 class="title">
       Zero to Hero — Combat Skills Tree
     </h1>
+    <p id="assignedShadowLauncher" data-discipline="wrestling" data-journey="road2champion" hidden><a>Open Wrestling Shadow Trainer</a></p>
   </header>
 
   <section class="grid">
@@ -581,7 +582,7 @@
 <script type="module">
   import {
     lockTierView
-  } from "/assets/js/combat-lock.js";
+  } from "/athletes/shadow-trainer/pilot-combat-lock-v1.js";
 
   const params =
     new URLSearchParams(
@@ -757,5 +758,6 @@ await lockTierView(athleteId, "wrestling");
     });
 </script>
 
+<script type="module" src="/athletes/shadow-trainer/combat-entry.js"></script>
 </body>
 </html>
