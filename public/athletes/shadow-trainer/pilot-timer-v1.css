@@ -1,0 +1,466 @@
+:root{
+  --bg:#000000;
+  --panel:#0b0b0b;
+  --line:#2a2a2a;
+  --text:#f5f5f5;
+  --muted:#9a9a9a;
+  --gold:#d7b26d;
+  --gold-2:#8b6a2f;
+  --shadow:0 14px 40px rgba(0,0,0,.45);
+  --rim-neutral:#41464d;
+  --rim-prepare:#d4af37;
+  --rim-work:#3f9b63;
+  --rim-short:#b52b2f;
+  --rim-rest:#20a6a2;
+  --rim-paused:#718096;
+  --rim-complete:#e6d7ad;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,
+body{
+  margin:0;
+  padding:0;
+  min-height:100%;
+  background:#000;
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  transition:background .12s ease,color .12s ease,border-color .12s ease;
+}
+
+body{
+  overflow-x:hidden;
+  background:#000 !important;
+  color:var(--text);
+}
+
+.icon-btn{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:12px;
+  min-width:44px;
+  min-height:44px;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+}
+
+/* ========================================
+   CLOCK SHELL
+======================================== */
+
+.clock-shell{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #2a2a2a;
+  background:#111;
+  border-radius:24px;
+  padding:18px 14px 20px;
+  text-align:center;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);
+  transition:background .12s ease,border-color .12s ease,box-shadow .12s ease;
+}
+
+.status,
+.round-label,
+.clock{
+  color:#fff;
+}
+
+.status{
+  position:relative;
+  z-index:3;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  margin-bottom:8px;
+  color:var(--muted);
+}
+
+.round-label{
+  position:relative;
+  z-index:3;
+  font-size:20px;
+  font-weight:700;
+  min-height:28px;
+  margin-bottom:10px;
+}
+
+.clock{
+  position:relative;
+  z-index:3;
+  font-size:clamp(96px,22vw,180px);
+  line-height:.9;
+  font-weight:900;
+  letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+  color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.35);
+}
+
+/* ========================================
+   CONTROLS
+======================================== */
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:14px;
+}
+
+.btn{
+  background:#111;
+  color:#fff;
+  border:1px solid #343434;
+  border-radius:14px;
+  padding:14px 16px;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+}
+
+.btn-primary{
+  border-color:#22c55e;
+  box-shadow:inset 0 0 0 1px rgba(34,197,94,.25);
+}
+
+.btn-danger{
+  border-color:#ef4444;
+  box-shadow:inset 0 0 0 1px rgba(239,68,68,.25);
+}
+
+.btn-secondary{
+  border-color:#4b4b4b;
+}
+
+#startBtn{
+  background:#111;
+  color:#fff;
+  border:1px solid #22c55e;
+}
+
+#stopBtn{
+  background:#111;
+  color:#fff;
+  border:1px solid #ef4444;
+}
+
+/* ========================================
+   SETTINGS MODAL
+======================================== */
+
+.settings{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.78);
+  padding:18px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:50;
+}
+
+.settings[hidden]{
+  display:none !important;
+}
+
+.settings-card{
+  width:min(100%,720px);
+  background:#0d0d0d;
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:16px;
+  box-shadow:var(--shadow);
+}
+
+.settings-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.settings-head h2{
+  margin:0;
+  font-size:20px;
+  color:var(--text);
+}
+
+.settings-grid{
+  display:grid;
+  gap:12px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.field span{
+  font-size:13px;
+  color:var(--muted);
+}
+
+.field.inline{
+  flex-direction:row;
+  align-items:center;
+  gap:10px;
+}
+
+.field input[type="range"]{
+  width:100%;
+}
+
+/* Shared Shadow Training Engine presentation */
+.training-app{width:min(100%,760px);min-height:100vh;margin:0 auto;padding:18px 18px 28px}
+.training-header,.stage-topline,.settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.training-header{margin-bottom:18px}.training-header h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}
+.eyebrow,.round-purpose{margin:0 0 6px;color:var(--gold);font-size:.75rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.training-stage{padding:clamp(24px,6vw,46px);text-align:center}.stage-topline{margin-bottom:32px}
+.state-badge{padding:7px 12px;border-radius:999px;background:var(--text);color:#080808!important;font-size:.75rem;font-weight:900;letter-spacing:.1em}
+.round-label{min-height:0;margin:0;color:var(--muted);font-size:1rem}.round-purpose{margin-top:0}
+.current-action{min-height:1.2em;margin:10px 0;color:#fff;font-size:clamp(2.2rem,10vw,5rem);line-height:1;letter-spacing:-.035em}
+.training-stage .clock{margin:22px 0;font-size:clamp(4.6rem,22vw,9rem)}
+.coaching-cue{min-height:2.8em;max-width:34rem;margin:18px auto;color:#f2ead8;font-size:clamp(1rem,4vw,1.25rem);line-height:1.4}
+.next-action{display:grid;gap:4px;max-width:28rem;margin:24px auto 0;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}
+.next-action span{color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}.next-action strong{color:#fff}
+.round-progress{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:28px}.round-dot{height:5px;border-radius:99px;background:#444}.round-dot.is-complete{background:var(--gold)}.round-dot.is-current{background:#fff}
+.training-app>.controls{grid-template-columns:1.4fr 1fr 1fr}.completion-message{text-align:center;color:#f2ead8}
+.btn:disabled{cursor:not-allowed;opacity:.42}.settings[hidden],.completion-message[hidden]{display:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:430px){.training-app{padding:12px}.training-header{align-items:flex-start}.training-stage{padding:20px 14px 24px}.training-app>.controls{grid-template-columns:1fr 1fr}.training-app>.controls .btn-primary{grid-column:1/-1}.current-action{font-size:clamp(2rem,12vw,3.2rem)}}
+
+/* Restrained semantic state rim. */
+.training-stage{
+  --state-rim:var(--rim-neutral);
+  position:relative;
+  border:4px solid var(--state-rim);
+  box-shadow:0 24px 70px rgba(0,0,0,.42),0 0 0 1px color-mix(in srgb,var(--state-rim) 30%,transparent),inset 0 0 28px color-mix(in srgb,var(--state-rim) 7%,transparent);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+
+body[data-training-state="preparing"] .training-stage{--state-rim:var(--rim-prepare)}
+body[data-training-state="working"] .training-stage,
+body[data-training-state="transitioning"] .training-stage{--state-rim:var(--rim-work)}
+body[data-short-time="true"] .training-stage{--state-rim:var(--rim-short)}
+body[data-training-state="resting"] .training-stage{--state-rim:var(--rim-rest)}
+body[data-training-state="paused"] .training-stage{--state-rim:var(--rim-paused)}
+body[data-training-state="completed"] .training-stage{--state-rim:var(--rim-complete)}
+body[data-training-state="stopped"] .training-stage{--state-rim:var(--rim-neutral)}
+
+body[data-short-time="true"] .state-badge{background:var(--rim-short)}
+body[data-training-state="preparing"] .state-badge{background:var(--rim-prepare);color:#080808!important}
+body[data-training-state="resting"] .state-badge{background:var(--rim-rest);color:#061616!important}
+body[data-training-state="paused"] .state-badge{background:var(--rim-paused);color:#fff!important}
+body[data-training-state="completed"] .state-badge{background:var(--rim-complete);color:#080808!important}
+
+.round-purpose{margin-bottom:12px}.current-action{margin-block:0 16px}
+.training-stage .clock{margin-block:18px 20px;line-height:.86}
+.coaching-cue{margin-block:22px 20px}.next-action{margin-top:26px;padding-block:15px}
+.training-app>.controls{align-items:stretch}.training-app>.controls .btn{min-height:52px}
+.training-app>.controls .btn-primary{box-shadow:0 8px 24px rgba(212,175,55,.13)}
+.training-app>.controls .btn-danger{background:transparent;border-color:#555;color:#d8d8d4;box-shadow:none}
+.training-app>.controls .btn-danger:not(:disabled):hover{border-color:#8a8f95;background:#1f2225}
+.completion-message{max-width:34rem;margin:18px auto 0;padding:14px 18px;border:1px solid rgba(230,215,173,.28);border-radius:14px;background:rgba(230,215,173,.06)}
+
+@media(min-width:900px){
+  .training-app{width:min(92vw,980px)}
+  .training-stage{padding-inline:clamp(48px,8vw,92px)}
+  .next-action{max-width:32rem}
+}
+
+@media(max-width:360px){
+  .training-app{padding-inline:8px}
+  .training-header{gap:8px}.training-header h1{font-size:1.25rem}.eyebrow{font-size:.65rem}
+  .training-header .icon-btn{min-width:0;padding-inline:10px}
+  .training-stage{padding:18px 10px 22px}.stage-topline{gap:8px;margin-bottom:24px}
+  .round-label{font-size:.88rem}.current-action{font-size:clamp(1.85rem,11vw,2.65rem)}
+  .training-stage .clock{font-size:clamp(4rem,24vw,5.4rem)}
+  .coaching-cue{font-size:.96rem}.next-action{margin-top:20px}
+}
+
+@media(prefers-reduced-motion:reduce){.training-stage{transition:none}}
+
+/* Canonical room-readable state surfaces. */
+
+.training-stage{
+  --state-surface:#050505;
+  --state-text:#ffffff;
+  --state-muted:#a7a7a7;
+  --state-cue:#f2ead8;
+  --state-panel:rgba(255,255,255,.05);
+
+  background:var(--state-surface);
+  color:var(--state-text);
+
+  transition:
+    background .16s ease,
+    color .16s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+.training-stage .current-action,
+.training-stage .clock,
+.training-stage .next-action strong{
+  color:var(--state-text);
+}
+
+.training-stage .round-label,
+.training-stage .next-action span{
+  color:var(--state-muted);
+}
+
+.training-stage .coaching-cue{
+  color:var(--state-cue);
+}
+
+.training-stage .next-action{
+  background:var(--state-panel);
+}
+
+/* PREP — dark board / gold signal */
+body[data-training-state="preparing"] .training-stage{
+  --state-surface:#050505;
+  --state-text:#ffffff;
+  --state-muted:#bcbcbc;
+  --state-cue:#f2ead8;
+}
+
+/* WORK — bright board / green signal */
+body[data-training-state="working"] .training-stage{
+  --state-surface:#f5f5f2;
+  --state-text:#080808;
+  --state-muted:#4b4b4b;
+  --state-cue:#202020;
+  --state-panel:rgba(0,0,0,.055);
+}
+
+body[data-training-state="working"] .state-badge{
+  background:var(--rim-work);
+  color:#06130b!important;
+}
+
+/* HAND FIGHT — light board / gold signal */
+body[data-training-state="transitioning"] .training-stage{
+  --state-surface:#f5f5f2;
+  --state-text:#a87900;
+  --state-muted:#6f5700;
+  --state-cue:#8a6900;
+  --state-panel:rgba(212,175,55,.09);
+  --state-rim:var(--rim-prepare);
+}
+
+body[data-training-state="transitioning"] .state-badge{
+  background:var(--rim-prepare);
+  color:#080808!important;
+}
+
+/* SHORT TIME — light board / red signal */
+body[data-short-time="true"] .training-stage{
+  --state-surface:#f5f5f2;
+  --state-text:#b22222;
+  --state-muted:#8f2020;
+  --state-cue:#b22222;
+  --state-panel:rgba(178,34,34,.06);
+  --state-rim:var(--rim-short);
+}
+
+body[data-short-time="true"] .state-badge{
+  background:var(--rim-short);
+  color:#ffffff!important;
+}
+
+/* RECOVERY — dark board / teal signal */
+body[data-training-state="resting"] .training-stage{
+  --state-surface:#050505;
+  --state-text:#ffffff;
+  --state-muted:#b7b7b7;
+  --state-cue:#f1f1ed;
+  --state-panel:rgba(255,255,255,.05);
+}
+
+/* PAUSED — dark board / slate signal */
+body[data-training-state="paused"] .training-stage{
+  --state-surface:#090a0b;
+  --state-text:#ffffff;
+  --state-muted:#b2b6bb;
+  --state-cue:#e4e6e8;
+}
+
+/* COMPLETE — dark board / cream signal */
+body[data-training-state="completed"] .training-stage{
+  --state-surface:#050505;
+  --state-text:#f7f0dc;
+  --state-muted:#c9bea1;
+  --state-cue:#f2ead8;
+}
+
+/* STOPPED / READY — return to neutral dark board */
+body[data-training-state="stopped"] .training-stage,
+body[data-training-state="idle"] .training-stage{
+  --state-surface:#050505;
+  --state-text:#ffffff;
+  --state-muted:#9a9a9a;
+  --state-cue:#e5e5e5;
+}
+
+/* Progress marks must remain visible on both light and dark surfaces */
+body[data-training-state="working"] .round-dot,
+body[data-training-state="transitioning"] .round-dot,
+body[data-short-time="true"] .round-dot{
+  background:#b7b7b3;
+}
+
+body[data-training-state="working"] .round-dot.is-current{
+  background:#080808;
+}
+
+body[data-training-state="transitioning"] .round-dot.is-current{background:var(--rim-prepare)}
+body[data-short-time="true"] .round-dot.is-current{background:var(--rim-short)}
+
+body[data-training-state="working"] .round-dot.is-complete{
+  background:var(--gold-2);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .training-stage{
+    transition:none;
+  }
+}
+
+/* Four-discipline presentation pass; state rim and activity colors remain canonical above. */
+.shadow-brief[hidden], .shadow-now[hidden],
+body[data-shadow-polish] .training-stage[hidden],
+body[data-shadow-polish] .controls button[hidden]{display:none!important}
+.shadow-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+body[data-shadow-polish] .shadow-brief{padding:clamp(20px,5vw,36px);border:1px solid var(--rim-neutral);border-radius:23px;background:#151619;margin-bottom:14px}
+body[data-shadow-polish] .shadow-brief h2{margin:.25rem 0 .8rem;font-size:clamp(1.65rem,6.5vw,2.65rem);line-height:1.08;letter-spacing:-.04em}
+body[data-shadow-polish] .shadow-stats{margin:1.25rem 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+body[data-shadow-polish] .shadow-stats div{min-width:0;padding:10px 5px;border:1px solid #54565b;border-radius:12px;display:flex;flex-direction:column-reverse;text-align:center;gap:5px}
+body[data-shadow-polish] .shadow-stats dt{color:#dbdbe0;font-size:.72rem;line-height:1.1}
+body[data-shadow-polish] .shadow-stats dd{margin:0;color:#fff;font-variant-numeric:tabular-nums;font-size:clamp(1rem,4.5vw,1.4rem);font-weight:850}
+body[data-shadow-polish] .shadow-feedback{color:#e1e1e4;font-size:.85rem;margin:.45rem 0 0}
+body[data-shadow-polish] .shadow-feedback:empty{display:none}
+body[data-shadow-polish] .stage-topline{grid-area:top;margin:0 0 12px}
+body[data-shadow-polish] .training-stage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "clock" "phase" "now" "action" "cue" "next" "progress";gap:0}
+body[data-shadow-polish] .training-stage .clock{grid-area:clock;margin:10px 0 16px;font-variant-numeric:tabular-nums}
+body[data-shadow-polish] .round-purpose{grid-area:phase;margin:0 0 .4rem}
+body[data-shadow-polish] .shadow-now{grid-area:now;line-height:1.1;color:#fff;font-size:.69rem;font-weight:850;letter-spacing:.11em;text-transform:uppercase;margin:0}
+body[data-shadow-polish] .current-action{grid-area:action;margin:.4rem 0 .65rem;overflow-wrap:anywhere;font-size:clamp(1.85rem,8vw,4rem)}
+body[data-shadow-polish] .coaching-cue{grid-area:cue;margin:0 auto 16px;min-height:0;max-width:34ch}
+body[data-shadow-polish] .next-action{grid-area:next;margin:0 auto .65rem;padding-block:.6rem;width:100%}
+body[data-shadow-polish] .round-progress{grid-area:progress}
+body[data-shadow-polish] .controls{grid-template-columns:1fr 1fr}
+body[data-shadow-polish] .controls .btn-primary{grid-column:1/-1}
+body[data-shadow-polish] .shadow-finish-count{color:#fff;font-weight:850;font-size:1.2rem;margin:.75rem 0}
+body[data-shadow-polish] .shadow-finish>.icon-btn{margin-top:1rem}
+body[data-shadow-polish] .shadow-outline{display:grid;gap:.25rem;margin:0 0 1rem;color:#dcdce2;line-height:1.35;font-size:.88rem}
+body[data-shadow-polish] .shadow-outline strong{color:#fff}

@@ -10,7 +10,7 @@
 <article class="tier-card" data-tier="T4"><h2>Legend</h2><p>Legacy curriculum stage T4</p><p><a href="/athletes/arsenal/combat/p2l/kickboxing/train/t4.html">Train</a> · <a href="/athletes/arsenal/combat/p2l/kickboxing/study/skilltree.html">Study</a></p></article>
 </section></main>
 <script type="module">
-import { lockTierView } from "/assets/js/combat-lock.js";
+import { lockTierView } from "/athletes/shadow-trainer/pilot-combat-lock-v1.js";
 const params=new URLSearchParams(window.location.search);
 const athleteId=String(params.get("id")||params.get("athleteId")||localStorage.getItem("currentAthleteId")||"").trim().toUpperCase();
 if(!athleteId)throw new Error("Missing athlete ID");
