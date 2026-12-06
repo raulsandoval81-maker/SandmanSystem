@@ -8,14 +8,15 @@ import { athleteArsenalPage } from "../../public/assets/js/athlete-journey-route
 const source = readFileSync("public/athletes/arsenal/arsenal.app.js", "utf8");
 
 test("Full Arsenal never reads a URL or storage ID directly from Firestore", () => {
-  assert.match(source, /const resolved = await resolveSignedInSelfAthlete\(\)/);
+  assert.match(source, /resolved = await resolveArsenalAccess\(resolveSignedInSelfAthlete, /);
+  assert.doesNotMatch(source, /resolveSignedInSelfAthlete\([^)]*[A-Za-z][^)]*\)/);
   assert.match(source, /const athleteId = resolved\.athleteId;/);
   assert.match(source, /const athlete = resolved\.athlete;/);
   assert.doesNotMatch(source, /doc\(db,\s*"athletes",\s*athleteId\)/);
   assert.doesNotMatch(source, /ensureSignedIn\(\)/);
   assert.match(source, /requestedId !== athleteId/);
   const requested = source.indexOf("const requestedId = String(");
-  const verified = source.indexOf("const resolved = await resolveSignedInSelfAthlete()");
+  const verified = source.indexOf("resolved = await resolveArsenalAccess(resolveSignedInSelfAthlete,");
   const route = source.indexOf("const page = athleteArsenalPage(athlete, athleteId)");
   const discipline = source.indexOf("const urlDiscipline =", route);
   assert.ok(requested >= 0 && verified > requested && route > verified && discipline > route);
