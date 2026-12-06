@@ -1,0 +1,108 @@
+name: Athlete OS scoped production release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/athlete-os-cleanup-production-release.yml'
+      - 'scripts/releases/athlete-os-cleanup-production/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed release merge SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_ATHLETE_OS_PRODUCTION_19_ASSETS_ONE_CALLABLE
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 0e6ca0e16261f118a31b4845d1aa806d02569919
+          path: athlete-os-reviewed
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47681319352
+          name: athlete-os-cleanup-production-rollback-baseline
+          path: release-inputs
+      - run: |
+          set -euo pipefail
+          echo '3c7a0c9b974f44ee3e253c2c900acbb50795ef3a56f54013ebebb1b7a855ff10  release-inputs/athlete-os-cleanup-production-preflight.json' | sha256sum -c -
+          python3 scripts/releases/athlete-os-cleanup-production/preflight.py verify
+          python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-production -p 'test_*.py'
+          npm ci --prefix athlete-os-reviewed/functions
+          npm run build --prefix athlete-os-reviewed/functions
+          python3 scripts/releases/athlete-os-cleanup-staging/release.py package athlete-os-reviewed release-inputs/challenge-block-reviewed.zip
+          echo '0b493d4a865ef0481a70d2017f1c02caa070dd7f7c85be6e894702c6e4abeb  release-inputs/challenge-block-reviewed.zip' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: verified-athlete-os-release-inputs
+          path: release-inputs/
+          if-no-files-found: error
+  release:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    environment: production
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - name: Confirm protected workflow, exact reviewed source and production approval
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/athlete-os-cleanup-production-release.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandmandashboard
+          test "$CONFIRM_HEAD" = "$GITHUB_SHA"
+          test "$CONFIRM_APPROVAL" = APPROVE_ATHLETE_OS_PRODUCTION_19_ASSETS_ONE_CALLABLE
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-athlete-os-release-inputs
+          path: release-inputs
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/releases/athlete-os-cleanup-production/release.py release-inputs/athlete-os-cleanup-production-preflight.json release-inputs/challenge-block-reviewed.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-os-production-release-journal
+          path: athlete-os-cleanup-production-release.jsonl
+          if-no-files-found: ignore
