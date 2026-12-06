@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import urllib.request
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -70,8 +69,16 @@ def inspect(token, plan, head):
     release, version=hosting.active(token)
     row=hosting.api(token,"GET",version)
     live=hosting.files(token,version)
-    require(row.get("status")=="FINALIZED" and isinstance(row.get("config"),dict)
-            and len(live)==row.get("fileCount") and len(live)>100, "Incomplete staging Hosting inventory")
+    # Firebase's JSON mapping returns int64 fileCount as a decimal string.
+    # Accept that shape (and integer fixtures) without accepting coercion or drift.
+    declared=row.get("fileCount")
+    require(row.get("status")=="FINALIZED" and isinstance(row.get("config"),dict),
+            "Staging Hosting version is not finalized or its config is missing")
+    require(type(declared) is int or (isinstance(declared,str) and re.fullmatch(r"(?:0|[1-9][0-9]{0,18})",declared)),
+            "Staging Hosting fileCount is missing or not an integer")
+    count=int(declared)
+    require(len(live)==count and len(live)>100,
+            f"Incomplete staging Hosting inventory: expected {count}, read {len(live)}")
     marker=json.loads(hosting.public("/staging-environment.json",version))
     require(marker.get("projectId")==PROJECT and marker.get("environment")=="staging"
             and marker.get("syntheticDataOnly") is True, "Staging isolation marker did not pass")
