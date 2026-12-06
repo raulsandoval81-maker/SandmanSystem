@@ -35,12 +35,22 @@ class Preflight(unittest.TestCase):
         live.update({f"/fixture-{n}":"c"*64 for n in range(110)})
         marker={"projectId":PROJECT,"environment":"staging","syntheticDataOnly":True}
         good=(f"sites/{PROJECT}/releases/x",f"sites/{PROJECT}/versions/y")
-        row={"status":"FINALIZED","fileCount":len(live),"config":{}}
+        row={"status":"FINALIZED","fileCount":str(len(live)),"config":{}}
         with patch.object(hosting,"active",return_value=good) as active, patch.object(hosting,"api",return_value=row) as api, \
              patch.object(hosting,"files",return_value=live), patch.object(hosting,"public",return_value=json.dumps(marker)), \
              patch("preflight.function_state",return_value={"revision":"r1"}):
             self.assertTrue(inspect("t",data,HEAD)["readOnly"])
             self.assertTrue(all(c.args[1]=="GET" for c in api.call_args_list))
+            row["fileCount"]=str(len(live)+1)
+            with self.assertRaisesRegex(ValueError,"expected .* read"):
+                inspect("t",data,HEAD)
+            for invalid in (True, None, " 123 ", "123.0"):
+                row["fileCount"]=invalid
+                with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError,"not an integer"):
+                    inspect("t",data,HEAD)
+            row["fileCount"]=len(live)
+            self.assertTrue(inspect("t",data,HEAD)["readOnly"])
+
             active.side_effect=[good,(good[0],good[1]+"changed")]
             with self.assertRaisesRegex(ValueError,"changed"):
                 inspect("t",data,HEAD)
