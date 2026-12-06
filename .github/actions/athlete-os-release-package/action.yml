@@ -1,5 +1,5 @@
-name: Release reviewed Athlete OS package in staging
-description: Verify the approved application source, callable bundle, and rollback receipt.
+name: Resume reviewed Athlete OS Hosting in staging
+description: Publish just the reviewed Hosting overlay after verifying existing staging state.
 inputs:
   token:
     description: Read-only workflow artifact download token
@@ -21,15 +21,9 @@ runs:
     - uses: actions/setup-node@v4
       with:
         node-version: '22'
-    - name: Build and verify reviewed source and exact rollback receipt
+    - name: Verify offline staging checks
       shell: bash
-      run: |
-        set -euo pipefail
-        echo '395c9db4f9d412bf7cb8d4d41879c058c82ed585ae21afa1989cd89161495d2e  reviewed-receipt/athlete-os-cleanup-staging-receipt.json' | sha256sum -c -
-        npm ci --prefix athlete-os-reviewed/functions
-        npm run build --prefix athlete-os-reviewed/functions
-        python3 scripts/releases/athlete-os-cleanup-staging/test_release.py
-        python3 scripts/releases/athlete-os-cleanup-staging/release.py package athlete-os-reviewed challenge-block-reviewed.zip
+      run: python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-staging -p 'test_*.py'
     - id: staging_publisher
       uses: google-github-actions/auth@v3
       with:
@@ -42,26 +36,15 @@ runs:
         access_token_lifetime: 1800s
     - shell: bash
       run: node scripts/staging/verify-staging-boundary.mjs
-    - id: practice_function_publisher
-      uses: google-github-actions/auth@v3
-      with:
-        project_id: sandman-combat-staging
-        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-        service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
-        create_credentials_file: false
-        export_environment_variables: false
-        token_format: access_token
-        access_token_lifetime: 1800s
-    - name: Release the exact staging callable and Hosting overlay with their separate identities
+    - name: Verify existing callable and publish only the exact Hosting overlay
       env:
         ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_publisher.outputs.access_token }}
-        ATHLETE_OS_PRACTICE_TOKEN: ${{ steps.practice_function_publisher.outputs.access_token }}
       shell: bash
-      run: python3 scripts/releases/athlete-os-cleanup-staging/release.py deploy athlete-os-reviewed challenge-block-reviewed.zip reviewed-receipt/athlete-os-cleanup-staging-receipt.json
+      run: python3 scripts/releases/athlete-os-cleanup-staging/hosting_resume.py athlete-os-reviewed reviewed-receipt/athlete-os-cleanup-staging-receipt.json
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: athlete-os-cleanup-staging-release-journal
+        name: athlete-os-cleanup-staging-hosting-only-journal
         path: athlete-os-cleanup-release.jsonl
         if-no-files-found: ignore
         retention-days: 14
