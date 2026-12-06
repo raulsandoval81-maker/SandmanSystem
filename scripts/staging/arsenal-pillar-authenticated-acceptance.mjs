@@ -101,16 +101,41 @@ try {
     await page.waitForURL(u=>u.searchParams.get("discipline")==="boxing",{timeout:12000});
     await checkProfile("boxing");
     console.log("PASS: Wrestling and Boxing belt and XP switched to their own progression");
-    step="per-discipline Strength lock";
-    for(const sport of ["wrestling","boxing"]){
-      await goArsenal(sport);
-      const c=page.locator("#strength-card");
-      await page.waitForFunction(()=>{const p=document.querySelector("#strength-card p");return p&&/Shared Strength|unlock Strength|Remote Strength/.test(p.textContent);},undefined,{timeout:10000});
-      const r=result.disciplines[sport]||record(sport);
-      const open=result.earnedShared||Number(r.stripeCount??r.stripesEarned??r.stripes??0)>=(result.legacy?2:1);
-      need(((await c.getAttribute("aria-disabled"))!=="true")===open);
+    // The Combat link is populated when Arsenal has resolved the athlete and sport.
+    // Do not use Strength or Honor marketing copy as an access-readiness signal.
+    const waitForArsenalSport=async(sport)=>{
+      await page.waitForFunction(({sport,own})=>{
+        const href=document.querySelector("#combat-card")?.getAttribute("href");
+        if(!href) return false;
+        const url=new URL(href,location.origin);
+        return url.origin===location.origin&&url.pathname==="/athletes/arsenal/combat/"&&
+          url.searchParams.get("discipline")===sport&&url.searchParams.get("id")===own;
+      },{sport,own},{timeout:12000});
+    };
+    const checkArsenalAccess=async(lane,open)=>{
+      const card=page.locator("#"+lane+"-card");
+      const href=await card.getAttribute("href"), disabled=await card.getAttribute("aria-disabled");
+      if(open){
+        need(Boolean(href)&&disabled!=="true");
+        const url=new URL(href,origin);
+        need(url.origin===origin&&url.pathname==="/athletes/arsenal/"+lane+"/"&&url.searchParams.get("id")===own);
+      }else{
+        need(href===null&&disabled==="true");
+      }
+      return card;
+    };
+    if(!perRun){
+      for(const sport of ["wrestling","boxing"]){
+        step="Arsenal readiness ("+sport+")";
+        await goArsenal(sport);
+        await waitForArsenalSport(sport);
+        const r=result.disciplines[sport]||record(sport);
+        const open=result.earnedShared||Number(r.stripeCount??r.stripesEarned??r.stripes??0)>=(result.legacy?2:1);
+        step="Strength access ("+sport+")";
+        await checkArsenalAccess("strength",open);
+      }
+      console.log("PASS: Strength access matched each discipline’s unchanged eligibility");
     }
-    console.log("PASS: Strength lock matched each discipline’s unchanged eligibility");
     if(perRun){
       for(const [sport,xp,cap,percent,open] of [
         ["wrestling","640","1,600","40%",true],
@@ -128,17 +153,18 @@ try {
           need(((await card.locator("strong").textContent()).trim()!=="Not yet unlocked")===open);
           if(!open)need(/Earn Stripe [12] in this sport/.test(await card.textContent()));
         }
-        step="Arsenal lock agreement ("+sport+")";
+        step="Arsenal readiness ("+sport+")";
         await goArsenal(sport);
-        await page.waitForFunction(expectedOpen=>[...document.querySelectorAll("#strength-card p,#honor-card p")].length===2&&
-          [...document.querySelectorAll("#strength-card p,#honor-card p")].every(p=>
-            (expectedOpen?/^Shared (Strength|Honor)/:/^Earn Stripe [12] in /).test(p.textContent.trim())),
-          open,{timeout:12000});
+        await waitForArsenalSport(sport);
         for(const lane of ["strength","honor"]){
-          const card=page.locator("#"+lane+"-card");
-          need(((await card.getAttribute("aria-disabled"))!=="true")===open);
-          if(!open)need((await card.textContent()).includes("Stripe"));
+          step="Arsenal "+lane+" access ("+sport+")";
+          const card=await checkArsenalAccess(lane,open);
+          if(!open){
+            step="Arsenal "+lane+" lock explanation ("+sport+")";
+            need(/^Earn Stripe [12] in Boxing\b/i.test((await card.locator("p").textContent()).trim()));
+          }
         }
+        console.log("PASS: Home Base and Arsenal "+sport+" access matched staging fixture expectations");
         if(open){
           step="Strength opens Spartan first";
           await page.locator("#strength-card").click();
