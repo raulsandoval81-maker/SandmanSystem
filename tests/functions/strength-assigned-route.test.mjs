@@ -1,29 +1,27 @@
+import { ironWorkPhase, olderPillarAvailability } from "../../public/assets/js/athlete-cleanup-copy.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../public/athletes/arsenal/strength/strength.app.js',import.meta.url),'utf8')
-  .replace(/^import .*;\n/gm,'')
-  .replace('initStrengthMenu();','initStrengthMenu()');
+  .replace(/^import .*;\n/gm,'');
 
 async function render(athleteId, athlete, youthEligible=false) {
-  const els = Object.fromEntries(['preseason','inseason','postseason','spartan-assigned','conditioning'].map(name=>{
-    const e = {hidden:name==='spartan-assigned',classList:new Set(),attr:{},label:{}};
-    e.classList.remove = e.classList.delete.bind(e.classList);
-    e.setAttribute = (key,val)=>{e.attr[key]=val;};
-    e.removeAttribute = key=>{delete e.attr[key]; if(key==='href') delete e.href;};
+  const els = Object.fromEntries(['iron-work','spartan-assigned','spartan-session','conditioning'].map(name=>{
+    const e = {hidden:true, label:{}};
     e.querySelector = ()=>e.label;
     return [name,e];
   }));
   let reads = 0;
   const seasonNote={textContent:""};
   await runInNewContext(source,{
-    console:{log(){},error(){}},
     resolveSignedInSelfAthlete: async()=>({athleteId,athlete}),
     resolveF8RemoteAccess: ()=>({strength:youthEligible}),
     document:{getElementById:id=>els[id.replace('strength-','')],querySelector:()=>seasonNote},
-    fetch:async url=>{assert.equal(url,'/vault/system-status.json');reads++;return {ok:true,json:async()=>({strength:{seasonPhase:'postseason'}})};},
+    readCoachedStrengthPhase:async()=>{ reads++; return {phase:'inseason',source:'operational'}; },
+    spartanAction:async()=>({session:null}), spartanCardLabel:()=>"Spartan",
+    ironWorkPhase,
   });
   return {els,reads,seasonNote};
 }
@@ -33,31 +31,32 @@ test('a verified older athlete with a former youth journey gets the F4 assigned 
   assert.equal(els['spartan-assigned'].href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
   assert.equal(els['spartan-assigned'].hidden,false);
   assert.match(els.conditioning.href,/f4-conditioning/);
-  assert.equal(els.preseason.attr['aria-disabled'],'true');
-  assert.equal(els.inseason.attr['aria-disabled'],'true');
-  assert.match(els.postseason.href,/postseason/);
-  assert.match(seasonNote.textContent,/Current training phase: Postseason/);
+  assert.equal(els['iron-work'].href,'/athletes/lanes/strength/?id=F4_FIXTURE');
+  assert.equal(els['iron-work'].label.textContent,'Iron Work · In-Season');
+  assert.match(seasonNote.textContent,/Iron Work is optional/);
 });
 test('a verified eligible youth athlete gets the F8 assigned workout',async()=>{
   const {els} = await render('F8_FIXTURE',{profileType:'youth',journey:'Road2Champion'},true);
   assert.equal(els['spartan-assigned'].href,'/athletes/lanes/f8-conditioning/?spartan=assigned');
-  assert.equal(els.conditioning.attr['aria-disabled'],'true');
+  assert.equal(els.conditioning.hidden,true);
+  assert.equal(els.conditioning.href,undefined);
 });
 test('an ineligible youth athlete cannot open assigned or seasonal tiles',async()=>{
   const {els,reads} = await render('F8_FIXTURE',{profileType:'youth'},false);
   assert.equal(reads,0);
   assert.equal(els['spartan-assigned'].hidden,true);
-  assert.equal(els.postseason.attr['aria-disabled'],'true');
+  assert.equal(els['iron-work'].hidden,true);
 });
 test('no verified athlete means no assigned or seasonal links',async()=>{
   const {els,reads} = await render('',null);
   assert.equal(reads,0);
   assert.equal(els['spartan-assigned'].hidden,true);
-  assert.equal(els.postseason.attr['aria-disabled'],'true');
+  assert.equal(els['iron-work'].hidden,true);
 });
 test('an unknown training track does not receive a guessed assigned link',async()=>{
   const {els}=await render('OTHER_FIXTURE',{journey:'Road2Champion'});
   assert.equal(els['spartan-assigned'].hidden,true);
+  assert.equal(els['iron-work'].hidden,true);
 });
 
 const retryModule = await import("data:text/javascript;base64,"+
@@ -75,7 +74,7 @@ async function fullStrength(discipline, unlocked=false) {
     removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>sel==='p'?description:null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(e){throw e;}},
-    ...retryModule,
+    ...retryModule, olderPillarAvailability,
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
       profileType:'teen',primaryDiscipline:'wrestling',journey:'Path2Legend',
       disciplines:{wrestling:{stripeCount:2},boxing:{stripeCount:0}},unlocks:{strength:unlocked}
@@ -91,6 +90,6 @@ async function fullStrength(discipline, unlocked=false) {
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
   assert.match((await fullStrength('wrestling')).href,/arsenal\/strength/);
   assert.equal((await fullStrength('boxing'))['aria-disabled'],'true');
-  assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 to unlock Strength/);
+  assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 in Boxing/);
   assert.match((await fullStrength('boxing',true)).href,/arsenal\/strength/);
 });
