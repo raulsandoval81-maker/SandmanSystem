@@ -1,3 +1,4 @@
+import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
 import { olderPillarAvailability } from "/assets/js/athlete-cleanup-copy.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveArsenalAccess, isArsenalAccessUnavailable } from "/athletes/arsenal/arsenal-access-retry.js?v=1";
@@ -640,6 +641,16 @@ async function loadUnlocks() {
       disciplineLabel(
         activeDiscipline
       );
+
+    const shadow = resolveAthleteShadowRoute({athleteId, athlete}, activeDiscipline);
+    const shadowHref = athleteShadowHref(shadow);
+    const shadowEntry = document.getElementById("shadow-trainer-entry");
+    const shadowLink = document.getElementById("shadow-trainer-link");
+    if (shadowHref && shadowEntry && shadowLink) {
+      shadowLink.href = shadowHref;
+      shadowLink.textContent = "Open " + disciplineName + " Shadow Trainer";
+      shadowEntry.hidden = false;
+    }
 
     const encodedId =
       encodeURIComponent(athleteId);
