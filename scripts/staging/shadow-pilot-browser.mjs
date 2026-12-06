@@ -31,7 +31,7 @@ if (process.argv[2]==='--verify') process.exit(0);
 let stage = 'configured synthetic staging fixture', browser;
 try {
   assert.equal(process.env.GITHUB_REPOSITORY, 'raulsandoval81-maker/SandmanSystem');
-  assert.equal(process.env.GITHUB_WORKFLOW_REF, 'raulsandoval81-maker/SandmanSystem/.github/workflows/shadow-pilot-staging.yml@refs/heads/main');
+  assert.equal(process.env.GITHUB_WORKFLOW_REF, 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main');
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch');
   assert.equal(process.env.GITHUB_RUN_ATTEMPT,'1');
   assert.equal(process.env.CONFIRM_PROJECT,project);

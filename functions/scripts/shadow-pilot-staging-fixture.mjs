@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 
 const project='sandman-combat-staging';
 const repo='raulsandoval81-maker/SandmanSystem';
-const workflow=repo+'/.github/workflows/shadow-pilot-staging.yml@refs/heads/main';
+const workflow=repo+'/.github/workflows/staging-exact-sha-release.yml@refs/heads/main';
 const require=(ok)=>{if(!ok)throw Error('Staging fixture guard failed');};
 const id=process.env.GITHUB_RUN_ID||'';
 const token=process.env.SANDMAN_STAGING_ACCESS_TOKEN;
