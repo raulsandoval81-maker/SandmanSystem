@@ -2,7 +2,7 @@ import {
   db,
   doc,
   getDoc
-} from "/assets/js/firebase-init-para.js";
+} from "/assets/js/firebase-init.js";
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
 import {
   normalizeDisciplineId
