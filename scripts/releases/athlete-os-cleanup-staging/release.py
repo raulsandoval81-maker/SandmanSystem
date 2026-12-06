@@ -12,6 +12,7 @@ from urllib.error import HTTPError, URLError
 import zipfile
 
 import preflight as p
+import readiness
 
 SHA = "0e6ca0e16261f118a31b4845d1aa806d02569919"
 RECEIPT_HASH = "395c9db4f9d412bf7cb8d4d41879c058c82ed585ae21afa1989cd89161495d2e"
@@ -84,19 +85,9 @@ def deploy(token, root, plan, before, bundle):
     callable_url=p.FUNCTIONS+p.CALLABLE
     function_before=cloud.request(token,callable_url)
     require(p.function_state(token)==before["callable"],"Callable drifted during preflight")
-    runtime=function_before["serviceConfig"]["serviceAccountEmail"]
-    need={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeSet"}
-    have=cloud.permission_probe(token,f"https://cloudresourcemanager.googleapis.com/v1/projects/{p.PROJECT}:testIamPermissions",need)
-    require(need<=have,"Staging identity lacks callable update or source permission")
-    require("iam.serviceAccounts.actAs" in cloud.permission_probe(token,
-        f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{runtime}:testIamPermissions",{"iam.serviceAccounts.actAs"}),
-        "Staging identity lacks actAs on the existing callable runtime")
-    # Verify the pinned rollback object still exists and is visible; do not fetch source bytes.
-    src=before["callable"]["source"]
-    from urllib.parse import quote
-    url="https://storage.googleapis.com/storage/v1/b/"+quote(src["bucket"],safe="")+"/o/"+quote(src["object"],safe="")+"?"+urlencode({"generation":src["generation"]})
-    previous=json.loads(h.read(url,token=token))
-    require(str(previous.get("generation"))==str(src["generation"]),"Callable rollback generation is not readable")
+    permissions=readiness.checks(p,token,before,function_before)
+    save(stage="release-readiness",checks=permissions)
+    require(readiness.passed(permissions),readiness.summarize(permissions))
     save(stage="rollback-verified",prior=before,packageSha256=p.digest(bundle))
     if h.active(token)!=(old_release,old_version) or p.function_state(token)!=before["callable"]:
         raise ValueError("Staging drifted before source upload")

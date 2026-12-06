@@ -37,8 +37,9 @@ class Release(unittest.TestCase):
         state={"callable":{"revision":"prior"},"hosting":{"release":"old-r","rollbackVersion":"old-v"}}
         row={"serviceConfig":{"serviceAccountEmail":"fixture@"+p.PROJECT+".iam.gserviceaccount.com"}}
         with patch("release.p.inspect",return_value=state), patch("release.p.function_state",return_value=state["callable"]), \
-                patch("release.cloud.request",return_value=row) as request, patch("release.cloud.permission_probe",return_value=set()):
-            with self.assertRaisesRegex(ValueError,"lacks callable update"):
+                patch("release.cloud.request",return_value=row) as request, patch("release.readiness.checks",return_value={
+                    "Function update and source permissions":{"status":"blocked","detail":"Missing update"}}),patch("release.save"):
+            with self.assertRaisesRegex(ValueError,"Missing update"):
                 deploy("fixture",Path.cwd(),{},state,b"archive")
             self.assertEqual(len(request.call_args.args),2)
 

@@ -109,6 +109,10 @@ if __name__ == "__main__":
             receipt=inspect(token,plan,head)
             output=Path("athlete-os-cleanup-staging-receipt.json")
             output.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
-            print("Read-only staging preflight passed: 19 Hosting entries and existing Challenge Block rollback evidence.")
+            print("Read-only staging baseline passed: 19 Hosting entries and existing Challenge Block rollback evidence.",flush=True)
+            import readiness
+            result=readiness.checks(sys.modules[__name__],token,receipt)
+            print("Staging release readiness (no writes): "+readiness.summarize(result),flush=True)
+            require(readiness.passed(result),"Staging release readiness is blocked; no deployment attempted")
     except (OSError,ValueError,KeyError) as exc:
         raise SystemExit(f"STOP: {exc}") from None
