@@ -15,7 +15,7 @@
   />
   <link rel="stylesheet" href="/assets/css/athlete-ui.css" />
   <link rel="stylesheet" href="/assets/css/f4-athlete.css" />
-  <script type="module" src="/assets/js/athlete-nav.js"></script>
+  <script type="module" src="/assets/js/athlete-nav.js?v=full-arsenal-retry-1"></script>
 
   <link rel="icon" href="data:," />
 </head>
@@ -178,6 +178,11 @@
        Unlock Reminder
   ========================== -->
 
+  <section id="arsenal-access-status" class="card" hidden>
+    <p id="arsenal-access-message" role="status" aria-live="polite"></p>
+    <button id="arsenal-access-retry" type="button" hidden>Try again</button>
+  </section>
+
   <section
     id="arsenalModePanel"
     class="card"
@@ -192,7 +197,7 @@
 
 <script
   type="module"
-  src="/athletes/arsenal/arsenal.app.js"
+  src="/athletes/arsenal/arsenal.app.js?v=access-retry-1"
 ></script>
 
 </body>

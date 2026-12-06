@@ -10,7 +10,9 @@ const dashboard = readFileSync("public/assets/js/athlete-dashboard-data.js", "ut
 
 test("Mini Arsenal and drawer use only the authenticated self resolver, not URL or storage for Firestore reads", () => {
   assert.match(mini, /const resolved = await resolveSignedInSelfAthlete\(\)/);
-  assert.match(nav, /const resolved = await resolveSignedInSelfAthlete\(\)/);
+  assert.match(nav, /location\.pathname === "\/athletes\/arsenal\/arsenal\.html"/);
+  assert.match(nav, /resolveArsenalAccess\(resolveSignedInSelfAthlete\)\s*: await resolveSignedInSelfAthlete\(\)/);
+  assert.doesNotMatch(nav, /resolveSignedInSelfAthlete\([^)]*[A-Za-z][^)]*\)/);
   assert.doesNotMatch(mini, /getDoc\(athleteRef\)|doc\(\s*db,\s*"athletes"/);
   assert.doesNotMatch(nav, /resolveSignedInAthlete\(reportedId\)/);
   assert.match(dashboard, /export async function resolveSignedInSelfAthlete\(\)/);
