@@ -1,0 +1,75 @@
+name: Athlete OS cleanup production preflight (read-only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/athlete-os-cleanup-production-preflight.yml'
+      - 'scripts/releases/athlete-os-cleanup-production/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed preflight merge SHA
+        required: true
+        type: string
+      confirm_staged_candidate:
+        description: Exact staging acceptance SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/releases/athlete-os-cleanup-production/preflight.py verify
+      - run: python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-production -p 'test_*.py'
+  preflight:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      EXPECTED_STAGED_CANDIDATE: ${{ inputs.confirm_staged_candidate }}
+    steps:
+      - name: Require exact production target and commit before auth
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/athlete-os-cleanup-production-preflight.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandmandashboard
+          test "$CONFIRM_HEAD" = "$GITHUB_SHA"
+          test "$EXPECTED_STAGED_CANDIDATE" = 24a8e826f8dd08987d32301f8994df63aec72db9
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/releases/athlete-os-cleanup-production/preflight.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athlete-os-cleanup-production-rollback-baseline
+          path: athlete-os-cleanup-production-preflight.json
+          if-no-files-found: error
