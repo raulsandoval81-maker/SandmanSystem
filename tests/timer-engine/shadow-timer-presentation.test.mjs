@@ -49,7 +49,7 @@ function setup(query = "", voice = false) {
 
 test("pilot overview uses actual presets with sport-specific round themes", () => {
   const sports = [
-    ["wrestling", /Level/], ["boxing", /Straight Shots/], ["muay-thai", /Close Range/]
+    ["wrestling", /Level/], ["boxing", /Straight Shots/], ["muay-thai", /Close Range/], ["mma", /Entry/]
   ];
   const themes = [];
   for (const [sport, expected] of sports) {
@@ -65,7 +65,7 @@ test("pilot overview uses actual presets with sport-specific round themes", () =
     assert.equal(v.nextLabel.textContent, "Up next");
     themes.push(v.ui.briefFocus.textContent);
   }
-  assert.equal(new Set(themes).size, 3);
+  assert.equal(new Set(themes).size, 4);
   assert.equal(setup("?discipline=boxing&track=f8&tier=t0").ui.briefDuration.textContent, "15:05");
 });
 
@@ -107,10 +107,23 @@ test("finish after all 10 real rounds; other sport UI remains legacy", () => {
   for (let i = 0; v.state() !== "completed" && i < 300; ++i) v.next();
   assert.equal(v.state(), "completed");
   assert.equal(v.ui.shadowRoundsDone.textContent, "10 / 10 rounds completed");
-  const legacy = setup("?discipline=mma");
+  const legacy = setup("?discipline=submission-grappling");
   assert.equal(legacy.body.dataset.shadowPolish, undefined);
   assert.equal(legacy.stage.attrs["aria-live"], "polite");
   assert.equal(legacy.ui.startBtn.textContent, "Start");
+});
+
+test("MMA retains its own authored rounds and voice when the UI is polished", () => {
+  const v = setup("?discipline=mma&track=f4&tier=t1", true);
+  assert.equal(v.ui.briefDuration.textContent, "25:05");
+  assert.equal(v.title.textContent, "Warrior MMA");
+  v.ui.startBtn.buttons.click();
+  v.next();
+  assert.equal(v.state(), "working");
+  assert.ok(v.speech.length > 0);
+  for (let i = 0; v.state() !== "completed" && i < 300; ++i) v.next();
+  assert.equal(v.state(), "completed");
+  assert.equal(v.ui.shadowRoundsDone.textContent, "10 / 10 rounds completed");
 });
 
 test("no discipline picker, write path, or replacement rim", () => {

@@ -436,7 +436,7 @@ body[data-training-state="working"] .round-dot.is-complete{
   }
 }
 
-/* Three-discipline presentation pass; state rim and activity colors remain canonical above. */
+/* Four-discipline presentation pass; state rim and activity colors remain canonical above. */
 .shadow-brief[hidden], .shadow-now[hidden],
 body[data-shadow-polish] .training-stage[hidden],
 body[data-shadow-polish] .controls button[hidden]{display:none!important}

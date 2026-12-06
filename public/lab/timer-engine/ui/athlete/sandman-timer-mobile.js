@@ -17,7 +17,7 @@ const plan = buildShadowTrainingPlan(preset);
 document.title = `${preset.label} Training`;
 document.querySelector(".training-header h1").textContent = preset.label;
 // First presentation pass only. The plan, timer, rank and launch policy are unchanged.
-const polished = ["wrestling", "boxing", "muay-thai"].includes(preset.discipline);
+const polished = ["wrestling", "boxing", "muay-thai", "mma"].includes(preset.discipline);
 const brief = byId("sessionBrief");
 const finish = byId("shadowFinish");
 const stage = document.querySelector(".training-stage");
