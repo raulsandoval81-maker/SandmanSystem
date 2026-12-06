@@ -99,6 +99,7 @@ on:
           - arsenal-router-2-files
           - arsenal-page-4-files
           - testing-promotion-1012
+          - athlete-os-cleanup-1039
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -134,6 +135,7 @@ on:
           - arsenal-router-readonly
           - arsenal-router-publish
           - arsenal-page-readonly
+          - athlete-os-cleanup-readonly
           - arsenal-page-publish
           - sprint4-validate-source
           - sprint4-live-readonly
@@ -8517,3 +8519,62 @@ jobs:
             testing-promotion-staging-acceptance.json
             testing-promotion-results-hosting.json
           if-no-files-found: ignore
+
+  athlete-os-cleanup-readonly:
+    if: inputs.action == 'athlete-os-cleanup-readonly' && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    concurrency:
+      group: sandman-staging-athlete-profile-hosting
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      ATHLETE_OS_SOURCE: ${{ inputs.protected_2c_exact_merge_sha }}
+      ATHLETE_OS_ACTION: ${{ inputs.action }}
+      ATHLETE_OS_RELEASE_ID: ${{ inputs.release_id }}
+      AVATAR_MODE: preflight
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact staging scope and approved source before credentials
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
+          python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
+          python3 scripts/releases/athlete-os-cleanup-staging/test_preflight.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: staging_identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Read Hosting and callable rollback evidence without changing staging
+        env:
+          ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_identity.outputs.access_token }}
+        run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: athlete-os-cleanup-staging-receipt
+          path: athlete-os-cleanup-staging-receipt.json
+          if-no-files-found: error
+          retention-days: 7
