@@ -39,10 +39,10 @@ try{
     active:true,rosterStatus:"active",status:"active",locationId:"santa-ynez-valley",academyId:"staging-academy",
     profileType:"teen",journey:"P2L",programTrack:"Path2Legend",trackCode:"F4",
     primaryDiscipline:"wrestling",discipline:"wrestling",disciplineIds:["wrestling","boxing"],
-    rank:"Warrior",rankName:"Warrior",tier:1,xp:640,stripeCount:2,
+    rank:"Warrior",rankName:"Warrior",tier:1,xp:640,xpCap:1600,stripeCount:2,
     disciplines:{
-      wrestling:{state:"active",trackCode:"F4",rankName:"Warrior",tier:1,xp:640,stripeCount:2},
-      boxing:{state:"active",trackCode:"F4",rankName:"Apprentice",tier:0,xp:180,stripeCount:0}
+      wrestling:{state:"active",trackCode:"F4",rankName:"Warrior",tier:1,xp:640,xpCap:1600,stripeCount:2},
+      boxing:{state:"active",trackCode:"F4",rankName:"Apprentice",tier:0,xp:180,xpCap:1000,stripeCount:0}
     },
   });
   recordCreated=true;
