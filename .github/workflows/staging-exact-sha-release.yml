@@ -101,6 +101,7 @@ on:
           - testing-promotion-1012
           - athlete-os-cleanup-1039
           - shadow-pilot-1057
+          - shadow-wrestling-1067
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
