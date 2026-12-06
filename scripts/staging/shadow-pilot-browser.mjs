@@ -114,6 +114,33 @@ try {
     const dest=new URL(base+'/',origin);dest.searchParams.set('id',record.id);dest.searchParams.set('discipline',id);
     stage=name+': open Combat page';
     await page.goto(dest.href);
+    const combatPage=base+'/p2l/'+(id==='boxing'?'boxing':'kickboxing')+'/index.html';
+    stage=name+': reach its Combat page with the unchanged athlete ID';
+    await page.waitForURL(u=>u.origin===origin&&u.pathname===combatPage&&
+      u.searchParams.get('id')===record.id&&u.searchParams.get('discipline')===id);
+    stage=name+': find launcher markup for the assigned discipline';
+    const launcher=page.locator('#assignedShadowLauncher');
+    await launcher.waitFor({state:'attached'});
+    assert.equal(await launcher.getAttribute('data-discipline'),id);
+    stage=name+': load the same auth and route modules as the launcher';
+    const routeCheck=await page.evaluate(async ({own,id})=>{
+      const {verifyShadowSelf}=await import('/athletes/shadow-trainer/auth-context.js');
+      const {resolveAthleteShadowRoute}=await import('/assets/js/athlete-shadow-route.js');
+      const {user,verified}=await verifyShadowSelf();
+      if(!user) return 'no-user';
+      if(verified?.athleteId!==own) return 'wrong-owner';
+      if(!resolveAthleteShadowRoute(verified,id)) return 'unresolved-route';
+      return 'verified';
+    },{own:record.id,id});
+    const verifyLabels=new Map([
+      ['no-user','restore signed-in athlete on Combat page'],
+      ['wrong-owner','verify athlete ownership on Combat page'],
+      ['unresolved-route','resolve assigned discipline and tier on Combat page'],
+    ]);
+    stage=name+': '+(verifyLabels.get(routeCheck)||'confirm canonical launcher eligibility');
+    assert.equal(routeCheck,'verified');
+    stage=name+': reveal eligible launcher';
+    await launcher.waitFor({state:'visible'});
     const launch=page.getByRole('link',{name:'Open '+name+' Shadow Trainer',exact:true});
     stage=name+': find trainer launch link';
     await launch.waitFor();
