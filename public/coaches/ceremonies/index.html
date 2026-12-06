@@ -215,6 +215,10 @@
     }
 
     .ok{color:var(--green);font-weight:900}
+    #ceremonyScheduleForm{margin:14px 0 18px}
+    #ceremonyScheduleForm .row + .row{margin-top:10px}
+    #ceremonyScheduleForm input{width:100%;min-width:0;box-sizing:border-box;padding:8px;border-radius:6px}
+    #ceremonyScheduleForm button:disabled{opacity:.5;cursor:not-allowed}
     .warn{color:var(--warn);font-weight:900}
     .bad{color:#ff7b7b;font-weight:900}
   </style>
@@ -287,10 +291,25 @@
       <section class="card">
         <h2>Upcoming Ceremony</h2>
         <p class="small">
-          Date: <strong id="ceremonyDate">Not scheduled here</strong> ·
-          Window: <strong id="ceremonyWindow">Q2</strong> ·
-          Track: <strong id="ceremonyTrack">Foundry 4</strong>
+          Date: <strong id="ceremonyDate">Checking schedule…</strong> ·
+          Window: <strong id="ceremonyWindow">Q2</strong>
         </p>
+
+        <form id="ceremonyScheduleForm">
+          <p class="small">Admin sets one Sandman-wide ceremony date. Teams celebrate locally. The track filter applies only to the roster below.</p>
+          <div class="row">
+            <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
+          </div>
+          <div class="actions">
+            <button class="btn" name="reload" type="button" disabled>Reload Schedule</button>
+          </div>
+          <p class="small" role="status" aria-live="polite"></p>
+          <div class="row">
+            <label>First local graduation date <input type="date" name="firstGraduation" min="2000-01-01" max="2100-12-31" disabled></label>
+            <button class="btn" type="button" name="findNext" disabled>Find Next National Date</button>
+          </div>
+          <p data-ceremony-next role="status" aria-live="polite"></p>
+        </form>
 
         <div class="actions">
           <a class="btn" href="/coaches/ceremonies/print-pack.html">Open Print Pack</a>
@@ -338,6 +357,7 @@
 
   import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
+  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=4";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);
@@ -349,7 +369,11 @@
   const infoEl = byId("resultInfo");
   const cerDateEl = byId("ceremonyDate");
   const cerWinEl = byId("ceremonyWindow");
-  const cerTrackEl = byId("ceremonyTrack");
+  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, cerDateEl, updateScheduleLabels, {loadStaff:requireCoach});
+  function updateScheduleLabels() {
+    cerWinEl.textContent = quarterEl.value;
+  }
+  quarterEl.addEventListener("change", updateScheduleLabels);
 
   function trackName(code) {
     if (code === "f8") return "Foundry 8";
@@ -461,9 +485,7 @@
     infoEl.textContent =
       `Loaded ${roster.length} ceremony roster item(s) for ${trackName(t)} • ${q}`;
 
-    cerWinEl.textContent = q;
-    cerTrackEl.textContent = trackName(t);
-    cerDateEl.textContent = "Not scheduled here";
+
   }
 
   function downloadJSON(name, obj) {
@@ -483,13 +505,12 @@
   byId("apply").addEventListener("click", () => applyFilters());
 
   byId("clear").addEventListener("click", () => {
-    quarterEl.value = "Q2";
+    quarterEl.value = schedule.currentQuarter;
     trackEl.value = "f4";
     renderRoster([]);
     infoEl.textContent = "Ready.";
-    cerWinEl.textContent = "Q2";
-    cerTrackEl.textContent = "Foundry 4";
-    cerDateEl.textContent = "Not scheduled here";
+    updateScheduleLabels();
+    schedule.load();
   });
 
   byId("exportRoster").addEventListener("click", async () => {
