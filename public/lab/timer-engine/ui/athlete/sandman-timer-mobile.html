@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Shadow Wrestling Training</title>
-  <link rel="stylesheet" href="/lab/timer-engine/ui/athlete/sandman-timer-mobile.css" />
+  <link rel="stylesheet" href="/lab/timer-engine/ui/athlete/sandman-timer-mobile.css?v=shadow-polish-1" />
   <link rel="icon" href="data:," />
 </head>
 <body data-training-state="idle">
@@ -16,12 +16,25 @@
       </div>
       <button id="gearBtn" class="icon-btn" type="button" aria-label="Open settings">Settings</button>
     </header>
+    <section id="sessionBrief" class="shadow-brief" aria-labelledby="briefTitle" hidden>
+      <p class="eyebrow">Session overview</p>
+      <h2 id="briefTitle">Know the round before it starts.</h2>
+      <dl class="shadow-stats">
+        <div><dt>Total time</dt><dd id="briefDuration"></dd></div>
+        <div><dt>Rounds</dt><dd id="briefRounds"></dd></div>
+        <div><dt>Recovery</dt><dd id="briefRecovery"></dd></div>
+      </dl>
+      <p class="shadow-outline"><strong>In this session</strong><span id="briefFocus"></span></p>
+      <button id="briefVoice" class="icon-btn" type="button">Preview voice cue</button>
+      <p id="briefVoiceStatus" class="shadow-feedback" role="status"></p>
+    </section>
     <section class="clock-shell training-stage" aria-live="polite">
       <div class="stage-topline">
         <span id="status" class="status state-badge">READY</span>
         <span id="roundLabel" class="round-label">Round 1 of 10</span>
       </div>
       <p id="roundPurpose" class="round-purpose">FOUNDATION</p>
+      <p class="shadow-now" aria-hidden="true" hidden>Right now</p>
       <h2 id="currentAction" class="current-action">Move Your Feet</h2>
       <div id="clock" class="clock" aria-label="Time remaining">00:45</div>
       <p id="coachingCue" class="coaching-cue">Build a balanced stance and move under control.</p>
@@ -37,6 +50,14 @@
       <button id="startBtn" class="btn btn-primary" type="button">Start</button>
       <button id="pauseBtn" class="btn btn-secondary" type="button" disabled>Pause</button>
       <button id="stopBtn" class="btn btn-danger" type="button" disabled>Stop</button>
+    </section>
+    <p id="shadowPhaseAnnouncement" class="shadow-visually-hidden" role="status" aria-live="polite"></p>
+    <section id="shadowFinish" class="shadow-brief shadow-finish" aria-labelledby="shadowFinishTitle" hidden>
+      <p class="eyebrow">Session summary</p>
+      <h2 id="shadowFinishTitle"></h2>
+      <p id="shadowRoundsDone" class="shadow-finish-count"></p>
+      <p>Take it to practice: pick one thing you want to sharpen next time.</p>
+      <button id="shadowOverview" class="icon-btn" type="button">Back to overview</button>
     </section>
     <p id="completionMessage" class="completion-message" hidden>Ten rounds complete. Recover, breathe, and return ready.</p>
     <section id="settings" class="settings" hidden>
@@ -55,6 +76,6 @@
       </div>
     </section>
   </main>
-  <script type="module" src="/lab/timer-engine/ui/athlete/sandman-timer-mobile.js"></script>
+  <script type="module" src="/lab/timer-engine/ui/athlete/sandman-timer-mobile.js?v=shadow-polish-1"></script>
 </body>
 </html>
