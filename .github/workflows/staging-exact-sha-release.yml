@@ -137,7 +137,7 @@ on:
           - arsenal-page-readonly
           - athlete-os-cleanup-readonly
           - athlete-os-compare-readonly
-          - athlete-os-cleanup-publish
+          - athlete-os-cleanup-hosting-resume
           - arsenal-page-publish
           - sprint4-validate-source
           - sprint4-live-readonly
@@ -8589,8 +8589,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  athlete-os-cleanup-publish:
-    if: inputs.action == 'athlete-os-cleanup-publish' && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+  athlete-os-cleanup-hosting-resume:
+    if: inputs.action == 'athlete-os-cleanup-hosting-resume' && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 28
@@ -8620,7 +8620,7 @@ jobs:
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
           test "$CONFIRM_PROJECT" = sandman-combat-staging
           test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
-          test "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_ATHLETE_OS_CLEANUP_STAGING_19_ASSETS_ONE_CALLABLE
+          test "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_ATHLETE_OS_STAGING_HOSTING_ONLY_19_ASSETS
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
