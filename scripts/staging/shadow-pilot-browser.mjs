@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const project = 'sandman-combat-staging', origin = 'https://'+project+'.web.app';
 const overlay = {
+  "/assets/js/combat-lock.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
   "/lab/timer-engine/ui/athlete/sandman-timer-mobile.css": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
   "/lab/timer-engine/ui/athlete/sandman-timer-mobile.js": "78672b32a6c957fe74d82c5676f284d58d94884e",
   "/assets/js/athlete-shadow-route.js": "5d1b4fa849e3575c5195d2fbe937b822306dc8d4",
@@ -26,7 +27,7 @@ const source = new Map(Object.entries(overlay).map(([path, expected])=>{
   assert.equal(createHash('sha1').update('blob '+content.length+'\0').update(content).digest('hex'), expected, path);
   return [path, content];
 }));
-console.log('PASS: exact 10-file candidate overlay verified');
+console.log('PASS: exact 11-file candidate overlay verified');
 if (process.argv[2]==='--verify') process.exit(0);
 let stage = 'configured synthetic staging fixture', browser;
 try {
