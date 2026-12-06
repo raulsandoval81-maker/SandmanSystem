@@ -148,3 +148,5 @@
 
   color:#facc15;
 }
+.chapter-card--primary { border-color: #d3a845; }
+.chapter-card[hidden] { display: none; }

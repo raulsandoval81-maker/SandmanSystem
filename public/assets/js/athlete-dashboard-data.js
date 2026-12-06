@@ -1,3 +1,7 @@
+import { normalizeDisciplineId } from "./discipline-policy.js";
+import { olderPillarAvailability, rankProgressCopy } from "./athlete-cleanup-copy.js";
+import { characterCardLabel, spartanCardLabel } from "./athlete-pillar-card-labels.js";
+import { spartanAction } from "./spartan-session-client.js";
 import { renderChallengeBlock } from "./challenge-block-client.js";
 import {
   auth,
@@ -81,18 +85,24 @@ export async function resolveSignedInSelfAthlete() {
   return result;
 }
 
-export async function loadAthleteDashboard({ athleteId, athlete, now = new Date() }) {
-  const [submissionSnapshot, systemStatus, operationalPhase] = await Promise.all([
+export async function readCoachedStrengthPhase() {
+  return loadStrengthPhaseContext({
+    operationalPhaseLoader: async () => {
+      const snapshot = await getDoc(doc(db, "strengthPhaseSettings", "system"));
+      return snapshot.exists() ? snapshot.data()?.activePhase : null;
+    },
+  });
+}
+
+export async function loadAthleteDashboard({ athleteId, athlete, discipline = "", now = new Date() }) {
+  const [submissionSnapshot, systemStatus, phaseContext] = await Promise.all([
     getDoc(doc(db, "laneSubmissions", athleteId)),
     fetchJson("/vault/system-status.json"),
-    getDoc(doc(db, "strengthPhaseSettings", "system")).catch(() => null),
+    readCoachedStrengthPhase(),
   ]);
   const submissions = submissionSnapshot.exists() ? submissionSnapshot.data() || {} : {};
   const strengthSegment = String(systemStatus?.strength?.activeSegment || "segment1");
   const honorSegment = String(systemStatus?.honor?.activeSegment || "segment1");
-  const phaseContext = await loadStrengthPhaseContext({
-    operationalPhase: operationalPhase?.exists?.() ? operationalPhase.data()?.activePhase : null,
-  });
   const [strengthMeta, strengthData, honorMeta, honorData] = await Promise.all([
     fetchJson(`/vault/strength/${strengthSegment}/${strengthSegment}.meta.json`),
     fetchJson(`/vault/strength/${strengthSegment}/sessions.json`),
@@ -110,8 +120,13 @@ export async function loadAthleteDashboard({ athleteId, athlete, now = new Date(
     .sort((a, b) => Number(b.closedAt?.seconds || 0) - Number(a.closedAt?.seconds || 0))
     .slice(0, 5);
 
+  const selected = normalizeDisciplineId(discipline || athlete.activeDiscipline || athlete.primaryDiscipline || athlete.discipline);
+  const olderAccess = athleteId.startsWith("F4") ? olderPillarAvailability(
+    athlete, athlete.disciplines?.[selected] || athlete
+  ) : null;
   return {
-    combat: combatDashboardModel(athlete),
+    olderAccess, discipline: selected,
+    combat: combatDashboardModel(athlete, discipline),
     strength: laneDashboardModel({
       lane: "strength", segmentId: strengthSegment, sessions: sessionsOf(strengthData),
       submissions, athlete, phase: phaseContext.phase, now,
@@ -125,29 +140,39 @@ export async function loadAthleteDashboard({ athleteId, athlete, now = new Date(
   };
 }
 
-const labels = {
-  preseason: "Preseason", inseason: "In-Season", postseason: "Postseason",
-  self: "Self", teammates: "Teammates", team: "Team", competition: "Competition",
-  leadership: "Leadership", legacy: "Legacy",
-};
+const labels = { preseason: "Preseason", inseason: "In-Season", postseason: "Postseason" };
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 
-function laneCard(lane, model, athleteId) {
-  const context = labels[model.phase || model.category] || "Current program";
-  const release = model.nextReleaseAt ? `Next release: ${formatLaneReleaseAt(model.nextReleaseAt)}` : dashboardStatusLabel(model.status);
-  return `<a class="athlete-status-card athlete-status-card--${lane}" href="/athletes/lanes/${lane}/?id=${encodeURIComponent(athleteId)}">
-    <span>${lane}</span><strong>Mission ${model.missionN || "—"} / 40</strong>
-    <p>${context}</p><p class="athlete-status-card__state">${release}</p><b>${model.xp.toLocaleString()} XP</b>
+function laneCard(lane, model, athleteId, phaseSource, access, discipline) {
+  const strength = lane === "strength";
+  const available = access?.[lane] !== false;
+  const title = available ? (strength ? "Spartan" : characterCardLabel(model)) : "Not yet unlocked";
+  const phase = available && strength && phaseSource !== "fallback" ? labels[model.phase] : "";
+  const path = !available ? "/athletes/arsenal/arsenal.html" :
+    strength ? "/athletes/arsenal/strength/" : "/athletes/lanes/honor/";
+  const suffix = discipline ? `&discipline=${encodeURIComponent(discipline)}` : "";
+  const state = !available ? `Earn Stripe ${access[`${lane}Required`]} in this sport.` : strength ? "Bodyweight training" :
+    model.nextReleaseAt ? `Next release: ${formatLaneReleaseAt(model.nextReleaseAt)}` : dashboardStatusLabel(model.status);
+  return `<a class="athlete-status-card athlete-status-card--${lane}" href="${path}?id=${encodeURIComponent(athleteId)}${suffix}">
+    <span>${lane}</span><strong${available && strength ? ' data-home-spartan' : ''}>${escapeHtml(title)}</strong>
+    <p class="athlete-status-card__state">${escapeHtml(state)}</p>
+    ${phase ? `<p class="athlete-status-card__state">Iron Work · ${phase} · Optional</p>` : ""}<b>${model.xp.toLocaleString()} XP</b>
   </a>`;
 }
 
 export function renderAthleteDashboard(container, dashboard, athleteId) {
   if (!container) return;
   const combat = dashboard.combat;
+  const progress = rankProgressCopy(combat.xp, combat.cap);
   container.innerHTML = `<a class="athlete-status-card athlete-status-card--combat" href="/athletes/profile/?id=${encodeURIComponent(athleteId)}">
-      <span>Combat</span><strong>${combat.rank}</strong>
-      <p>${combat.xp.toLocaleString()}${combat.cap ? ` / ${combat.cap.toLocaleString()}` : ""} XP</p>
+      <span>Combat</span><strong>${escapeHtml(combat.rank)}${progress.status ? ` · ${progress.status}` : ""}</strong>
+      <p>${progress.amount}</p>
       <p class="athlete-status-card__state">Current rank progress</p>
-    </a>${laneCard("strength", dashboard.strength, athleteId)}${laneCard("honor", dashboard.honor, athleteId)}`;
+    </a>${laneCard("strength", dashboard.strength, athleteId, dashboard.sources?.strengthPhaseSource, dashboard.olderAccess, dashboard.discipline)}${laneCard("honor", dashboard.honor, athleteId, null, dashboard.olderAccess, dashboard.discipline)}`;
+  const spartan = container.querySelector("[data-home-spartan]");
+  if (spartan) spartanAction("load", { athleteId }).then(state => {
+    if (spartan?.isConnected) spartan.textContent = spartanCardLabel(state);
+  }).catch(() => { /* keep generic label when a session cannot be verified */ });
   renderChallengeBlock(container, athleteId);
   container.hidden = false;
 }

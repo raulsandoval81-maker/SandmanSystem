@@ -582,7 +582,7 @@ if (isFoundry8(athleteId)) {
       return;
     }
 
-    const contextualTitle = strengthContextTitle(phaseContext.phase, sessionN);
+    const contextualTitle = `Iron Work · ${strengthContextTitle(phaseContext.phase, sessionN)}`;
     const pageHeading = document.querySelector(".athlete-lane-page .hero h1");
     if (pageHeading) pageHeading.textContent = contextualTitle;
     document.title = `${contextualTitle} | Sandman System`;

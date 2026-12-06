@@ -18,16 +18,19 @@ export async function renderChallengeBlock(container, athleteId) {
     const spanish = document.documentElement.dataset.athleteLanguage === "es";
     title.textContent = spanish ? "Bloque de retos" : "Challenge Block";
     card.append(title, status);
-    const setClosed = () => {
-      status.textContent = spanish
-        ? "Cerrado hasta verificar las actividades requeridas."
-        : "Closed until your required core activities are verified.";
+    const setClosed = (missing = []) => {
+      const names = missing.map(lane => lane === "strength" ? "Spartan" :
+        lane === "honor" ? (spanish ? "Carácter" : "Character") : null).filter(Boolean);
+      status.textContent = names.length
+        ? (spanish ? `Falta verificar: ${names.join(" y ")}.` : `Needs coach verification: ${names.join(" and ")}.`)
+        : (spanish ? "Cerrado hasta verificar las actividades requeridas."
+          : "Closed until your required core activities are verified.");
     };
     if (state.open && Number.isFinite(state.closesAt) && state.closesAt > Date.now()) {
       status.textContent = spanish ? "Abierto" : "Open";
-      setTimeout(setClosed, state.closesAt - Date.now());
+      setTimeout(() => setClosed(), state.closesAt - Date.now());
     } else {
-      setClosed();
+      setClosed(Array.isArray(state.pending) ? state.pending : []);
     }
     card.hidden = false;
   } catch {

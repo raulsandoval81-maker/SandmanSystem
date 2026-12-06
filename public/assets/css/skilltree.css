@@ -142,3 +142,12 @@
     text-align: left;
   }
 }
+
+.simplified-tree .skilltree-header {
+  padding: 16px;
+  background: #10192c;
+  border: 1px solid #46526c;
+  border-radius: 12px;
+}
+.simplified-tree .skilltree-header .skilltree-kicker,
+.simplified-tree .skilltree-header .skilltree-sub { color: #d0d6dd; }

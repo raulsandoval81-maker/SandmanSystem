@@ -1068,7 +1068,7 @@ function setProfileLink(id, athlete = {}) {
         `${displayName}, your profile is ready. Keep building.`;
 
       try {
-        const dashboard = await loadAthleteDashboard({ athleteId: id, athlete: A });
+        const dashboard = await loadAthleteDashboard({ athleteId: id, athlete: A, discipline: activeDiscipline });
         renderAthleteDashboard($("athleteStatusGrid"), dashboard, id);
       } catch (error) {
         console.error("Athlete dashboard status failed:", error);

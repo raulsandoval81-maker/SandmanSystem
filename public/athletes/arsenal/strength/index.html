@@ -11,49 +11,32 @@
   <div class="wrap">
     <header class="header">
       <button class="back-btn" type="button" onclick="history.back()">← Back</button>
-      <h1 class="title">Strength Development Track</h1>
+      <h1 class="title">Strength</h1>
     </header>
 
     <section class="lane-block">
       <div class="lane-name">Strength</div>
       <p class="lane-desc" role="status">
-        Strength unlocks through Combat progress. Your coach selects the active seasonal phase.
+        Checking your training access…
       </p>
 
 <div class="chapter-grid">
-
-
-  <a id="strength-preseason" class="chapter-card locked" href="#">
-    <div class="chapter-title">Preseason</div>
-    <p>Build your foundation.</p>
+  <a id="strength-spartan-assigned" class="chapter-card chapter-card--primary" hidden>
+    <div class="chapter-title">Start Spartan</div>
+    <p id="strength-spartan-session">Bodyweight training you can do anywhere.</p>
   </a>
-
-  <a id="strength-inseason" class="chapter-card locked" aria-disabled="true">
-    <div class="chapter-title">In-Season</div>
-    <p>Maintain performance.</p>
+  <a id="strength-iron-work" class="chapter-card" hidden>
+    <div class="chapter-title">Iron Work</div>
+    <p>Optional sport-focused lifting when you have access to a weight room.</p>
   </a>
-
-  <a id="strength-postseason" class="chapter-card locked" aria-disabled="true">
-    <div class="chapter-title">Postseason</div>
-    <p>Recover and rebuild.</p>
+  <a id="strength-conditioning" class="chapter-card" hidden>
+    <div class="chapter-title">Spartan Training Library</div>
+    <p>Review the available conditioning sessions.</p>
   </a>
-
-    <a id="strength-spartan-assigned" class="chapter-card" hidden>
-      <div class="chapter-title">Assigned Spartan Training</div>
-      <p>Open your current Coach-assigned session and view your progress.</p>
-    </a>
-
-    <a id="strength-conditioning" class="chapter-card">
-    <div class="chapter-title">Spartan Training</div>
-    <p>Coach-guided conditioning and movement development.</p>
-  </a>
-
-
 </div>
-
     </section>
   </div>
 
-  <script type="module" src="/athletes/arsenal/strength/strength.app.js"></script>
+  <script type="module" src="/athletes/arsenal/strength/strength.app.js?v=athlete-cleanup-1"></script>
 </body>
 </html>

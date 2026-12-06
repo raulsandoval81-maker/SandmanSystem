@@ -1,3 +1,4 @@
+import { normalizeDisciplineId, resolveAthleteDisciplineContext } from "./discipline-policy.js";
 import {
   resolveLaneSubmissionIdentity,
   normalizeHonorCategory,
@@ -16,13 +17,15 @@ function matchingEntry(submissions, lane, segmentId, sessionN) {
     ) || null;
 }
 
-export function combatDashboardModel(athlete = {}) {
-  const discipline = String(athlete.activeDiscipline || athlete.primaryDiscipline || "").trim().toLowerCase();
-  const combat = athlete.disciplines?.[discipline] || athlete;
-  const xp = Number(athlete.xp ?? combat.xp ?? combat.xpCombat ?? athlete.xpCombat ?? 0);
-  const cap = Number(combat.xpCap ?? combat.cap ?? athlete.xpCap ?? 0);
+export function combatDashboardModel(athlete = {}, selectedDiscipline = "") {
+  const discipline = normalizeDisciplineId(selectedDiscipline || athlete.activeDiscipline || athlete.primaryDiscipline || athlete.discipline);
+  const context = resolveAthleteDisciplineContext(athlete, discipline);
+  const combat = discipline ? context.progression : athlete;
+  const storedXp = context.usesTopLevelXp ? (athlete.xp ?? combat.xp ?? combat.xpCombat) : (combat.xp ?? combat.xpCombat);
+  const xp = Number(storedXp ?? 0);
+  const cap = Number(combat.xpCap ?? combat.cap ?? (context.usesTopLevelXp ? athlete.xpCap : 0) ?? 0);
   return {
-    rank: String(combat.rankName || combat.tierName || athlete.rankName || "Current rank"),
+    rank: String(combat.rankName || combat.tierName || (context.usesTopLevelXp ? athlete.rankName : "") || "Current rank"),
     xp: Number.isFinite(xp) ? xp : 0,
     cap: Number.isFinite(cap) ? cap : 0,
   };

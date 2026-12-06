@@ -47,18 +47,18 @@ export function evaluateChallengeBlock(
   now: number,
   nextSpartanAssigned: boolean,
 ) {
-  if (!required.length || (nextSpartanAssigned && required.includes("strength"))) {
-    return { open: false, closesAt: null, required };
-  }
-  let closesAt = Infinity;
-  for (const lane of required) {
+  // Report the same existing decision with actionable evidence. The XP,
+  // review requirements and next release calculations remain unchanged.
+  const pending = required.filter(lane => {
+    if (lane === "strength" && nextSpartanAssigned) return true;
     const time = verified[lane]?.toMillis();
-    if (time === undefined || time > now) return { open: false, closesAt: null, required };
-    closesAt = Math.min(closesAt, nextChallengeCoreRelease(lane, time));
+    return time === undefined || time > now || nextChallengeCoreRelease(lane, time) <= now;
+  });
+  if (!required.length || pending.length) {
+    return { open: false, closesAt: null, required, pending };
   }
-  return closesAt > now
-    ? { open: true, closesAt, required }
-    : { open: false, closesAt: null, required };
+  const closesAt = Math.min(...required.map(lane => nextChallengeCoreRelease(lane, verified[lane]!.toMillis())));
+  return { open: true, closesAt, required, pending };
 }
 
 export function challengeHonorIdentity(key: unknown) {
