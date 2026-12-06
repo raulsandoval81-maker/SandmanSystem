@@ -142,7 +142,11 @@ drawer.querySelector("[data-athlete-language]").addEventListener("change",event=
 drawer.querySelector("[data-athlete-signout]").addEventListener("click",async()=>{try{await signOut(auth)}finally{ID_KEYS.forEach((key)=>localStorage.removeItem(key));sessionStorage.removeItem("currentAthleteId");location.replace("/athletes/auth/")}});
 async function hydrateNavigation(){
   try {
-    const resolved = await resolveSignedInSelfAthlete();
+    // Only the Full Arsenal drawer shares this outage behavior. Keep
+    // all other routes and scoped Coach views on the existing access path.
+    const resolved = location.pathname === "/athletes/arsenal/arsenal.html"
+      ? await (await import("/athletes/arsenal/arsenal-access-retry.js?v=1")).resolveArsenalAccess(resolveSignedInSelfAthlete)
+      : await resolveSignedInSelfAthlete();
     if(!resolved.athleteId || !resolved.athlete){
       // These shared Profile pages are also used by scoped Coach viewers.
       // No Athlete drawer links without Athlete ownership, but leave the

@@ -8,6 +8,8 @@ on:
       - public/athletes/hub/**
       - public/athletes/arsenal/*.js
       - public/athletes/arsenal/arsenal.html
+      - public/assets/js/athlete-nav.js
+      - tests/functions/arsenal-access-retry.test.mjs
       - scripts/releases/arsenal-pillar-cards-staging/**
       - scripts/staging/arsenal-pillar-authenticated-acceptance.mjs
       - public/assets/js/athlete-dashboard-data.js
@@ -32,7 +34,16 @@ jobs:
           node-version: '22'
       - run: AVATAR_MODE=verify python3 scripts/releases/strength-menu-staging/publish.py
       - run: python3 scripts/releases/strength-menu-staging/test_publish.py
-      - run: AVATAR_MODE=verify python3 scripts/releases/arsenal-pillar-cards-staging/publish.py
-      - run: python3 scripts/releases/arsenal-pillar-cards-staging/test_publish.py
+      - uses: actions/checkout@v5
+        with:
+          ref: 42473612107ccf10470c20a6f79f4756d2521041
+          path: arsenal-cards-baseline
+          persist-credentials: false
+      - name: Verify the earlier staging overlay against its original bytes
+        run: |
+          diff -qr arsenal-cards-baseline/scripts/releases/arsenal-pillar-cards-staging scripts/releases/arsenal-pillar-cards-staging
+          cd arsenal-cards-baseline
+          AVATAR_MODE=verify python3 scripts/releases/arsenal-pillar-cards-staging/publish.py
+          python3 scripts/releases/arsenal-pillar-cards-staging/test_publish.py
       - run: node --check scripts/staging/arsenal-pillar-authenticated-acceptance.mjs
-      - run: node --test tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs
+      - run: node --test tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-presentation-routing.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs tests/functions/arsenal-access-retry.test.mjs

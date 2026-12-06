@@ -1,4 +1,5 @@
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { resolveArsenalAccess, isArsenalAccessUnavailable } from "/athletes/arsenal/arsenal-access-retry.js?v=1";
 import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js";
 import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
@@ -373,13 +374,42 @@ async function loadUnlocks() {
     "Loading Honor access..."
   );
 
+  const status = document.getElementById("arsenal-access-status");
+  const message = document.getElementById("arsenal-access-message");
+  const retry = document.getElementById("arsenal-access-retry");
+  let resolved;
   try {
-    const resolved = await resolveSignedInSelfAthlete();
-    if (!resolved.athleteId || !resolved.athlete) {
-      setLocked(combatCard, "Combat unavailable", "Unable to verify athlete access.");
-      return;
+    resolved = await resolveArsenalAccess(resolveSignedInSelfAthlete, { onRetry() {
+      if (status) status.hidden = false;
+      if (message) message.textContent = "Reconnecting to verify athlete access…";
+    } });
+  } catch (error) {
+    console.error("[Full Arsenal] checked access failed:", error?.code || "runtime-error");
+    const temporary = isArsenalAccessUnavailable(error);
+    const text = temporary ? "Athlete access is temporarily unavailable." : "Unable to verify athlete access.";
+    if (status) status.hidden = false;
+    if (message) message.textContent = text;
+    if (retry && temporary) {
+      retry.hidden = false;
+      retry.addEventListener("click", () => window.location.reload(), { once: true });
     }
+    setLocked(combatCard, "Combat unavailable", text);
+    setLocked(strengthCard, "Strength 🔒", text);
+    setLocked(honorCard, "Honor 🔒", text);
+    return;
+  }
+  if (!resolved.athleteId || !resolved.athlete) {
+    const text = "Unable to verify athlete access.";
+    if (status) status.hidden = false;
+    if (message) message.textContent = text;
+    setLocked(combatCard, "Combat unavailable", text);
+    setLocked(strengthCard, "Strength 🔒", text);
+    setLocked(honorCard, "Honor 🔒", text);
+    return;
+  }
+  if (status) status.hidden = true;
 
+  try {
     const athleteId = resolved.athleteId;
     const athlete = resolved.athlete;
     const page = athleteArsenalPage(athlete, athleteId);
@@ -705,11 +735,12 @@ async function loadUnlocks() {
       err
     );
 
-    setLocked(
-      combatCard,
-      "Combat unavailable",
-      "Unable to verify athlete access."
-    );
+    const text = "Unable to load Arsenal cards.";
+    if (status) status.hidden = false;
+    if (message) message.textContent = text;
+    setLocked(combatCard, "Combat unavailable", text);
+    setLocked(strengthCard, "Strength 🔒", text);
+    setLocked(honorCard, "Honor 🔒", text);
 
     const panel =
       document.getElementById(

@@ -60,6 +60,8 @@ test('an unknown training track does not receive a guessed assigned link',async(
   assert.equal(els['spartan-assigned'].hidden,true);
 });
 
+const retryModule = await import("data:text/javascript;base64,"+
+  readFileSync(new URL("../../public/athletes/arsenal/arsenal-access-retry.js",import.meta.url)).toString("base64"));
 const fullArsenal = readFileSync(new URL('../../public/athletes/arsenal/arsenal.app.js',import.meta.url),'utf8')
   .replace(/^import [\s\S]*?from "[^"]+";\n/gm,'')
   .replace('await loadUnlocks();','loadUnlocks()');
@@ -73,6 +75,7 @@ async function fullStrength(discipline, unlocked=false) {
     removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>sel==='p'?description:null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(e){throw e;}},
+    ...retryModule,
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
       profileType:'teen',primaryDiscipline:'wrestling',journey:'Path2Legend',
       disciplines:{wrestling:{stripeCount:2},boxing:{stripeCount:0}},unlocks:{strength:unlocked}
