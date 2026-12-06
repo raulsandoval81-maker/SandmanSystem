@@ -136,6 +136,7 @@ on:
           - arsenal-router-publish
           - arsenal-page-readonly
           - athlete-os-cleanup-readonly
+          - athlete-os-compare-readonly
           - athlete-os-cleanup-publish
           - arsenal-page-publish
           - sprint4-validate-source
@@ -8522,7 +8523,7 @@ jobs:
           if-no-files-found: ignore
 
   athlete-os-cleanup-readonly:
-    if: inputs.action == 'athlete-os-cleanup-readonly' && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: (inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 10
@@ -8553,8 +8554,10 @@ jobs:
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
           test "$CONFIRM_PROJECT" = sandman-combat-staging
           test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
-          python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
-          python3 scripts/releases/athlete-os-cleanup-staging/test_preflight.py
+          if [ "$ATHLETE_OS_ACTION" = athlete-os-cleanup-readonly ]; then
+            python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
+          fi
+          python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-staging -p 'test_*.py'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -8569,11 +8572,17 @@ jobs:
           token_format: access_token
           access_token_lifetime: 900s
       - run: node scripts/staging/verify-staging-boundary.mjs
+      - if: inputs.action == 'athlete-os-compare-readonly'
+        uses: ./.github/actions/athlete-os-deployer-comparison
+        with:
+          staging-token: ${{ steps.staging_identity.outputs.access_token }}
       - name: Read Hosting and callable rollback evidence without changing staging
+        if: inputs.action == 'athlete-os-cleanup-readonly'
         env:
           ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_identity.outputs.access_token }}
         run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py
       - uses: actions/upload-artifact@v4
+        if: inputs.action == 'athlete-os-cleanup-readonly'
         with:
           name: athlete-os-cleanup-staging-receipt
           path: athlete-os-cleanup-staging-receipt.json
