@@ -30,6 +30,20 @@ class HostingResume(TestCase):
         changed=deepcopy(new); changed["containers"][0]["env"][0]["value"]="different"
         self.assertNotEqual(x.normalize_revision(old,x.PREVIOUS),x.normalize_revision(changed,x.REVISION))
 
+    def test_runtime_gate_excludes_only_verified_build_source_location(self):
+        old=revision(x.PREVIOUS,"old")
+        new=revision(x.REVISION,"new")
+        old["containers"][0]["buildInfo"]={"functionTarget":"challengeBlockCall", "sourceLocation":"prior"}
+        new["containers"][0]["buildInfo"]={"functionTarget":"challengeBlockCall", "sourceLocation":"uploaded"}
+        normalize=lambda row, rev: x.normalize_revision(row,rev,compare_runtime_only=True)
+        self.assertNotEqual(x.normalize_revision(old,x.PREVIOUS),x.normalize_revision(new,x.REVISION))
+        self.assertEqual(normalize(old,x.PREVIOUS),normalize(new,x.REVISION))
+        self.assertEqual(new["containers"][0]["buildInfo"]["sourceLocation"],"uploaded")
+        for name,value in (("functionTarget","wrong"),("sourceLocation",None)):
+            changed=deepcopy(new)
+            changed["containers"][0]["buildInfo"][name]=value
+            self.assertNotEqual(normalize(old,x.PREVIOUS),normalize(changed,x.REVISION))
+
     def test_runtime_identity_required(self):
         row=revision(x.REVISION,"new")
         with self.assertRaises(ValueError):

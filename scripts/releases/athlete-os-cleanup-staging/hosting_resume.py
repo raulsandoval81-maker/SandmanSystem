@@ -36,7 +36,7 @@ def guard(env, head):
     require(re.fullmatch(r"[a-f0-9]{40}", head or "") and env.get("GITHUB_SHA") == head
             and env.get("ATHLETE_OS_SOURCE") == head, "Reviewed workflow SHA differs")
 
-def normalize_revision(row, revision):
+def normalize_revision(row, revision, *, compare_runtime_only=False):
     require(row.get("name") == f"{SERVICE}/revisions/{revision}"
             and row.get("serviceAccount") == RUNTIME, "Unexpected Cloud Run revision or runtime")
     containers = row.get("containers")
@@ -44,6 +44,14 @@ def normalize_revision(row, revision):
             all(isinstance(x, dict) and x.get("image") for x in containers), "Cloud Run containers not verified")
     settings = {key: row.get(key) for key in RUN_SETTINGS}
     settings["containers"] = [{key: val for key, val in x.items() if key != "image"} for x in containers]
+    if compare_runtime_only:
+        for container in settings["containers"]:
+            info = container.get("buildInfo")
+            if isinstance(info, dict) and isinstance(info.get("sourceLocation"), str) and info["sourceLocation"]:
+                # #588 confirmed only this output-only field changed. The active
+                # source generation is checked independently, against the verified ZIP.
+                # Preserve the field's presence and type, and compare all its neighbors.
+                container["buildInfo"] = dict(info, sourceLocation="<output-only-build-source>")
     return settings
 
 def verify_function(token, state, old):
@@ -61,7 +69,8 @@ def verify_function(token, state, old):
     run_base = "https://run.googleapis.com/v2/" + SERVICE + "/revisions/"
     def fetch_revision(revision):
         try:
-            return normalize_revision(json.loads(h.read(run_base + revision, token=token)), revision)
+            return normalize_revision(json.loads(h.read(run_base + revision, token=token)),
+                                      revision, compare_runtime_only=True)
         except HTTPError as exc:
             raise ValueError(f"Cloud Run revision {revision} could not be read (HTTP {exc.code})") from None
     before, after = fetch_revision(PREVIOUS), fetch_revision(REVISION)
