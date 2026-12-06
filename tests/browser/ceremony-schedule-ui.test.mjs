@@ -6,7 +6,7 @@ import vm from "node:vm";
 const code=readFileSync(new URL("../../public/coaches/ceremonies/ceremony-schedule-ui.js", import.meta.url),"utf8")
   .replace(/^import .+;$/gm,"").replace("export function","function");
 const step=()=>new Promise(resolve=>setImmediate(resolve));
-async function harness(call, editable = true, role = "management") {
+async function harness(call, editable = true, role = "admin") {
   class Input {
     value=""; disabled=true; validity={valid:true}; options=[{}];
     handlers={};
@@ -28,7 +28,7 @@ async function harness(call, editable = true, role = "management") {
     LOCATION_IDS:["santa-ynez-valley"], LOCATION_NAMES:{"santa-ynez-valley":"Santa Ynez Valley"},
     document:{createElement:()=>({})},form,inputs,summary
   });
-  vm.runInContext(code+'\nmountCeremonySchedule(form, inputs.quarter, inputs.track, summary, () => {}, {loadStaff, editable});',context);
+  vm.runInContext(code+'\nmountCeremonySchedule(form, inputs.quarter, summary, () => {}, {loadStaff, editable});',context);
   await step();
   return {form,inputs,summary};
 }
@@ -43,8 +43,7 @@ test("loads the saved schedule, then saves only the selected staff slot",async()
   inputs.time.value="19:00";
   await form.handlers.submit({preventDefault(){}});
   assert.equal(calls[1].revision,1);
-  assert.equal(calls[1].locationId,"santa-ynez-valley");
-  assert.equal(calls[1].track,"f4");
+  assert.deepEqual(Object.keys(calls[1]).sort(),["action","date","quarter","revision","time","year"]);
   assert.equal(calls[1].action,"save");
   assert.match(summary.textContent,/7:00 PM Pacific/);
   assert.match(form.status.textContent,/Saved for staff/);
@@ -74,11 +73,11 @@ test("a Coach sees the saved date but cannot submit even if the form is triggere
   assert.deepEqual(calls.map(x=>x.action),["load"]);
 });
 
-test("Admin oversight remains read-only even on the Management page",async()=>{
+test("Management cannot edit the global ceremony even if edit controls are requested",async()=>{
   const calls=[];
   const {form,inputs}=await harness(async req=>{
     calls.push(req);return {data:{plan:null}};
-  },true,"admin");
+  },true,"management");
   assert.equal(inputs.save.disabled,true);
   await form.handlers.submit({preventDefault(){}});
   assert.deepEqual(calls.map(x=>x.action),["load"]);

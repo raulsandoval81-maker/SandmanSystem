@@ -1,13 +1,12 @@
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { OPERATIONAL_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
+import { OPERATIONAL_STAFF_ROLES, requireActiveStaff } from "../services/staffAuthorization";
 
 // Internal planning only. Nothing in this module writes athlete progression,
 // recognition, notifications, a public calendar, or the ceremony roster.
 export const CEREMONY_TIME_ZONE = "America/Los_Angeles";
-const ADMIN_LOCATIONS = ["santa-ynez-valley", "lompoc", "elk-grove"];
 
-type Staff = { role: string; staff: Record<string, unknown> };
+type Staff = { role: string };
 type Plan = { date: string; time: string; revision: number };
 
 function invalid(message: string): never {
@@ -16,21 +15,15 @@ function invalid(message: string): never {
 
 export function ceremonyCommand(data: any, actor: Staff) {
   if (!data || typeof data !== "object" || Array.isArray(data)) invalid("A schedule request is required.");
-  const { action, locationId, year, quarter, track } = data;
+  const { action, year, quarter } = data;
   if (action !== "load" && action !== "save") invalid("Choose load or save.");
-  if (action === "save" && actor.role !== "management") {
-    throw new HttpsError("permission-denied", "Only Management can save ceremony dates.");
+  if (action === "save" && actor.role !== "admin") {
+    throw new HttpsError("permission-denied", "Only Admin can save the global ceremony date.");
   }
-  if (typeof locationId !== "string" || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(locationId)) invalid("Choose a valid location.");
-  const inScope = staffHasLocation(actor.staff, locationId);
-  if (!inScope && !(actor.role === "admin" && ADMIN_LOCATIONS.includes(locationId))) {
-    throw new HttpsError("permission-denied", "This location is outside your ceremony scheduling scope.");
-  }
+  if ("locationId" in data || "track" in data) invalid("The global ceremony does not use a location or track slot.");
   if (!Number.isInteger(year) || year < 2000 || year > 2100) invalid("Choose a valid year.");
   if (!["Q1", "Q2", "Q3", "Q4"].includes(quarter)) invalid("Choose a valid quarter.");
-  if (!["f4", "f8", "lead"].includes(track)) invalid("Choose a valid track.");
-  const id = `${locationId}--${year}--${quarter}--${track}`;
-  const key = { id, locationId: locationId as string, year: year as number, quarter: quarter as string, track: track as string };
+  const key = { id: `global--${year}--${quarter}`, year: year as number, quarter: quarter as string };
   if (action === "load") return { ...key, action: "load" as const };
   const { date, time, revision } = data;
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) invalid("Enter a valid ceremony date.");
@@ -55,7 +48,7 @@ export function nextCeremonyPlan(current: Plan | null, requested: Plan): Plan {
   // Identical retries do not increment the revision or rewrite audit fields.
   if (current && current.date === requested.date && current.time === requested.time) return current;
   if ((current?.revision ?? 0) !== requested.revision) {
-    throw new HttpsError("aborted", "Another coach changed this ceremony. Reload before saving.");
+    throw new HttpsError("aborted", "Another Admin changed this ceremony. Reload before saving.");
   }
   return { date: requested.date, time: requested.time, revision: requested.revision + 1 };
 }
@@ -85,8 +78,8 @@ export const ceremonySchedule = onCall(async (request) => {
     const next = nextCeremonyPlan(current, command);
     if (next !== current) {
       transaction.set(ref, {
-        locationId: command.locationId, year: command.year, quarter: command.quarter,
-        track: command.track, timeZone: CEREMONY_TIME_ZONE, ...next,
+        scope: "global", year: command.year, quarter: command.quarter,
+        timeZone: CEREMONY_TIME_ZONE, ...next,
         updatedBy: actor.uid, updatedAt: FieldValue.serverTimestamp(),
         ...(snapshot.exists ? {} : { createdBy: actor.uid, createdAt: FieldValue.serverTimestamp() }),
       }, { merge: true });

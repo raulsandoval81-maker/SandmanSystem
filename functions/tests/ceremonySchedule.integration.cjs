@@ -8,14 +8,17 @@ const project = "demo-testing-walkthrough";
 const local = /^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST || "") && process.env.GCLOUD_PROJECT === project;
 if (process.env.REQUIRE_TESTING_EMULATOR === "true" && !local) throw new Error("Isolated local test emulator is required");
 
-const staff = {role:"management", staff:{locationIds:["santa-ynez-valley"]}};
-const data = {action:"save",locationId:"santa-ynez-valley",year:2028,quarter:"Q1",track:"f4",date:"2028-02-29",time:"18:15",revision:0};
+const staff = {role:"admin"};
+const data = {action:"save",year:2028,quarter:"Q1",date:"2028-02-29",time:"18:15",revision:0};
 
-test("keys each ceremony by location, year, quarter and track",()=>{
-  assert.equal(ceremonyCommand(data,staff).id,"santa-ynez-valley--2028--Q1--f4");
-  assert.notEqual(ceremonyCommand({...data,track:"f8"},staff).id,ceremonyCommand(data,staff).id);
-  assert.throws(()=>ceremonyCommand({...data,locationId:"lompoc"},staff),{code:"permission-denied"});
-  assert.throws(()=>ceremonyCommand({...data,locationId:"../staff"},staff),{code:"invalid-argument"});
+test("uses one global slot per year and quarter and only Admin can save",()=>{
+  assert.equal(ceremonyCommand(data,staff).id,"global--2028--Q1");
+  assert.throws(()=>ceremonyCommand({...data,track:"f8"},staff),{code:"invalid-argument"});
+  assert.throws(()=>ceremonyCommand({...data,locationId:"lompoc"},staff),{code:"invalid-argument"});
+  for (const role of ["coach","management","parent"]) {
+    assert.throws(()=>ceremonyCommand(data,{role}),{code:"permission-denied"});
+  }
+  assert.equal(ceremonyCommand({...data,action:"load"},{role:"coach"}).id,"global--2028--Q1");
 });
 test("validates calendar date, Pacific time and the selected window",()=>{
   for (const variation of [{year:2027,date:"2027-02-29"},{date:"2028-04-01"},{time:"24:00"},{date:"2028-03-12",time:"02:30"},{date:"2028-11-05",quarter:"Q4",time:"01:15"},{track:"unknown"},{revision:-1}]) {
@@ -32,14 +35,14 @@ test("rejects stale competing saves and makes identical retries idempotent",()=>
 });
 test("authenticated planners share a durable staff-only schedule without changing progression",{skip:!local},async()=>{
   const app=initializeApp({projectId:project}), db=getFirestore(app), key=randomUUID();
-  const locationId="fixture-"+key, one="management-"+key, two="second-management-"+key, admin="admin-"+key, coach="coach-"+key, outsider="outsider-"+key, inactive="inactive-"+key, parent="parent-"+key;
-  const draft={...data,locationId};
-  const ref=db.doc("coachCeremonySchedules/"+locationId+"--2028--Q1--f4");
+  const locationId="fixture-"+key, one="admin-"+key, two="second-admin-"+key, manager="management-"+key, coach="coach-"+key, outsider="outsider-"+key, inactive="inactive-"+key, parent="parent-"+key;
+  const draft={...data};
+  const ref=db.doc("coachCeremonySchedules/global--2028--Q1");
   const athlete=db.doc("athletes/F4_TEST_"+key);
   const before={rankName:"Apprentice",xp:1000,xpLifetime:4321,testing:{state:"COOLDOWN"},certificate:{ready:true}};
   const run=(uid,payload)=>ceremonySchedule.run({...(uid?{auth:{uid}}:{}),data:payload});
   try {
-    for (const [uid,role,status,loc] of [[one,"management","active",locationId],[two,"management","active",locationId],[admin,"admin","active",locationId],[coach,"coach","active",locationId],[outsider,"management","active","other"],[inactive,"management","inactive",locationId],[parent,"parent","active",locationId]]) {
+    for (const [uid,role,status,loc] of [[one,"admin","active",locationId],[two,"admin","active",locationId],[manager,"management","active","other"],[coach,"coach","active",locationId],[outsider,"athlete","active","other"],[inactive,"management","inactive",locationId],[parent,"parent","active",locationId]]) {
       await db.doc("staff/"+uid).set({role,status,locationIds:[loc]});
     }
     await athlete.set(before);
@@ -53,11 +56,11 @@ test("authenticated planners share a durable staff-only schedule without changin
     assert.deepEqual(created,{plan:{date:data.date,time:data.time,revision:1},timeZone:"America/Los_Angeles"});
     assert.deepEqual(await run(two,{...draft,action:"load"}),created);
     assert.deepEqual(await run(coach,{...draft,action:"load"}),created);
-    await assert.rejects(run(admin,{...draft,revision:1,time:"20:00"}),{code:"permission-denied"});
-    assert.deepEqual(await run(admin,{...draft,action:"load"}),created);
-    assert.equal((await run(admin,{...draft,action:"load",locationId:"santa-ynez-valley"})).plan,null);
-    await assert.rejects(run(coach,{...draft,revision:1,time:"20:00"}),{code:"permission-denied"});
-    assert.equal((await run(two,{...draft,track:"f8",action:"load"})).plan,null);
+    assert.deepEqual(await run(manager,{...draft,action:"load"}),created);
+    for (const uid of [coach,manager]) {
+      await assert.rejects(run(uid,{...draft,revision:1,time:"20:00"}),{code:"permission-denied"});
+    }
+    assert.equal((await run(two,{action:"load",year:2028,quarter:"Q2"})).plan,null);
     assert.equal((await run(two,{...draft,revision:1,time:"19:00"})).plan.revision,2);
     await assert.rejects(run(one,{...draft,time:"20:00"}),{code:"aborted"});
     const saved=(await ref.get()).data();
@@ -69,7 +72,7 @@ test("authenticated planners share a durable staff-only schedule without changin
     const direct=await fetch("http://"+process.env.FIRESTORE_EMULATOR_HOST+"/v1/projects/"+project+"/databases/(default)/documents/"+ref.path);
     assert.equal(direct.status,403);
   } finally {
-    await Promise.all([ref,athlete,...[one,two,admin,coach,outsider,inactive,parent].map(uid=>db.doc("staff/"+uid))].map(d=>d.delete()));
+    await Promise.all([ref,athlete,...[one,two,manager,coach,outsider,inactive,parent].map(uid=>db.doc("staff/"+uid))].map(d=>d.delete()));
     await db.terminate(); await deleteApp(app);
   }
 });

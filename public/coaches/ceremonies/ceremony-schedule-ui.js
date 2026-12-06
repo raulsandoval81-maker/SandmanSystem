@@ -1,12 +1,11 @@
 import { functions, httpsCallable } from "/assets/js/firebase-init.js";
-import { LOCATION_IDS, LOCATION_NAMES } from "/assets/js/location-schedule.js";
 
 const pacific = "America/Los_Angeles";
 
-export function mountCeremonySchedule(form, quarter, track, summary, onScopeChange, {loadStaff, editable = false}) {
+export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {loadStaff, editable = false}) {
   const call = httpsCallable(functions, "ceremonySchedule");
   const get = name => form.elements.namedItem(name);
-  const year = get("year"), location = get("location"), date = get("date"), time = get("time");
+  const year = get("year"), date = get("date"), time = get("time");
   const save = get("save"), reload = get("reload");
   const status = form.querySelector("[role=status]");
   const now = new Intl.DateTimeFormat("en-US", {timeZone:pacific,year:"numeric",month:"numeric"}).formatToParts();
@@ -17,7 +16,7 @@ export function mountCeremonySchedule(form, quarter, track, summary, onScopeChan
   let loaded = null, token = 0, maySave = false;
 
   function scope() {
-    return {locationId:location.value, year:year.valueAsNumber, quarter:quarter.value, track:track.value};
+    return {year:year.valueAsNumber, quarter:quarter.value};
   }
   const key = () => JSON.stringify(scope());
   function ready(enabled) {
@@ -39,9 +38,9 @@ export function mountCeremonySchedule(form, quarter, track, summary, onScopeChan
     loaded = null;
     ready(false);
     render(null);
-    if (!requested.locationId || !year.validity.valid) {
+    if (!year.validity.valid) {
       summary.textContent = "Schedule not loaded";
-      status.textContent = "Choose a location and valid year.";
+      status.textContent = "Choose a valid year.";
       return;
     }
     summary.textContent = "Checking schedule…";
@@ -82,35 +81,20 @@ export function mountCeremonySchedule(form, quarter, track, summary, onScopeChan
       } else {
         loaded = null;
         status.textContent = code === "functions/aborted"
-          ? "Another coach changed this slot. Reload the schedule before saving."
+          ? "Another Admin changed this ceremony. Reload the schedule before saving."
           : "Couldn’t confirm the save. Reload the schedule before trying again.";
       }
     }
   });
-  for (const input of [year, location, quarter, track]) input.addEventListener("change", load);
+  for (const input of [year, quarter]) input.addEventListener("change", load);
   reload.addEventListener("click", load);
   ready(false);
   loadStaff().then(({staff}) => {
-    maySave = editable && staff.role === "management";
+    maySave = editable && staff.role === "admin";
     if (editable) {
       for (const field of form.querySelectorAll("[data-ceremony-edit]")) field.hidden = !maySave;
     }
-    const locations = new Set(staff.scope.locationIds);
-    if (staff.role === "admin") LOCATION_IDS.forEach(id => locations.add(id));
-    for (const id of locations) {
-      if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(id)) continue;
-      const option = document.createElement("option");
-      option.value = id;
-      option.textContent = Object.hasOwn(LOCATION_NAMES,id) ? LOCATION_NAMES[id] : id;
-      location.append(option);
-    }
-    if (location.options.length <= 1) {
-      summary.textContent = "Schedule unavailable";
-      status.textContent = "A location assignment is required to view a ceremony schedule.";
-      return;
-    }
-    location.disabled = year.disabled = reload.disabled = false;
-    if (location.options.length === 2) location.selectedIndex = 1;
+    year.disabled = reload.disabled = false;
     load();
   }).catch(() => {
     summary.textContent = "Schedule unavailable";

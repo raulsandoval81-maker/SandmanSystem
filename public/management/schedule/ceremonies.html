@@ -23,14 +23,13 @@
 <body>
   <main>
     <a href="/management/schedule/">Back to Management Schedule</a>
-    <h1>Ceremony Scheduling</h1>
-    <p>Management saves one staff-only ceremony date and Pacific start time per location, year, quarter, and track. Admin can review schedules. Coaches see the date on their ceremony roster page. This does not publish a calendar entry, notify families, or award a rank.</p>
+    <h1>Global Ceremonies</h1>
+    <p>Admin sets a single Sandman-wide ceremony date each quarter. Management can view the same date here. This does not publish a calendar entry, notify families, or award a rank.</p>
     <p>Saved date: <strong id="ceremonyDate">Checking schedule…</strong></p>
     <form id="ceremonyScheduleForm">
       <fieldset>
         <legend>Ceremony details</legend>
         <div class="fields">
-          <label>Location <select name="location" required disabled><option value="">Choose a location</option></select></label>
           <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
           <label>Quarter
             <select id="quarter" disabled>
@@ -38,16 +37,8 @@
               <option value="Q3">Q3 (Jul–Sep)</option><option value="Q4">Q4 (Oct–Dec)</option>
             </select>
           </label>
-          <label>Track
-            <select id="track" disabled>
-              <option value="f4">Foundry 4</option><option value="f8">Foundry 8</option><option value="lead">Leadership</option>
-            </select>
-          </label>
-          <label data-ceremony-edit hidden>Ceremony date <input name="date" type="date" required disabled></label>
-          <label data-ceremony-edit hidden>Start time (Pacific) <input name="time" type="time" required disabled></label>
         </div>
         <div class="actions">
-          <button data-ceremony-edit hidden name="save" type="submit" disabled>Save Ceremony Date</button>
           <button name="reload" type="button" disabled>Reload Schedule</button>
         </div>
         <p role="status" aria-live="polite"></p>
@@ -57,14 +48,13 @@
   </main>
   <script type="module">
     import { requireManagement } from "/management/shared/guards/management-guard.js";
-    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=2";
+    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=3";
     const byId = id => document.getElementById(id);
-    const quarter = byId("quarter"), track = byId("track");
-    mountCeremonySchedule(byId("ceremonyScheduleForm"), quarter, track, byId("ceremonyDate"), () => {}, {
-      editable:true,
+    const quarter = byId("quarter");
+    mountCeremonySchedule(byId("ceremonyScheduleForm"), quarter, byId("ceremonyDate"), () => {}, {
       loadStaff:async () => {
         const context = await requireManagement();
-        quarter.disabled = track.disabled = false;
+        quarter.disabled = false;
         return context;
       }
     });

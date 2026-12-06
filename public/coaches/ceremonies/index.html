@@ -292,16 +292,12 @@
         <h2>Upcoming Ceremony</h2>
         <p class="small">
           Date: <strong id="ceremonyDate">Checking schedule…</strong> ·
-          Window: <strong id="ceremonyWindow">Q2</strong> ·
-          Track: <strong id="ceremonyTrack">Foundry 4</strong>
+          Window: <strong id="ceremonyWindow">Q2</strong>
         </p>
 
         <form id="ceremonyScheduleForm">
-          <p class="small">Management sets the ceremony date. Coaches can view it here. The roster below remains a separate planning aid.</p>
+          <p class="small">Admin sets one Sandman-wide ceremony date. The track filter applies to the roster below, not the ceremony date.</p>
           <div class="row">
-            <label>Location
-              <select name="location" required disabled><option value="">Choose a location</option></select>
-            </label>
             <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
           </div>
           <div class="actions">
@@ -356,7 +352,7 @@
 
   import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
-  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=2";
+  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=3";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);
@@ -368,13 +364,11 @@
   const infoEl = byId("resultInfo");
   const cerDateEl = byId("ceremonyDate");
   const cerWinEl = byId("ceremonyWindow");
-  const cerTrackEl = byId("ceremonyTrack");
-  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, trackEl, cerDateEl, updateScheduleLabels, {loadStaff:requireCoach});
+  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, cerDateEl, updateScheduleLabels, {loadStaff:requireCoach});
   function updateScheduleLabels() {
     cerWinEl.textContent = quarterEl.value;
-    cerTrackEl.textContent = trackName(trackEl.value);
   }
-  for (const input of [quarterEl, trackEl]) input.addEventListener("change", updateScheduleLabels);
+  quarterEl.addEventListener("change", updateScheduleLabels);
 
   function trackName(code) {
     if (code === "f8") return "Foundry 8";
