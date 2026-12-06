@@ -1,0 +1,30 @@
+{
+  "additions": [
+    "/assets/js/athlete-cleanup-copy.js"
+  ],
+  "candidate": {
+    "/assets/css/skilltree.css": "0bae22760d9083f31c6494b0bb025f83cb73d4c6f2ad2a310c3cc00b63780f2e",
+    "/assets/js/athlete-cleanup-copy.js": "dc378c6b1194c8fc4764d38ae3187b5f26b508c8bdfaf9f3936cdb86a3381568",
+    "/assets/js/athlete-dashboard-data.js": "f3ba25b5d24e2205d370c70a588cd84633e4812bc91d0eeca2c799aece6c77e0",
+    "/assets/js/challenge-block-client.js": "b220c1e0c1a7bc43a3fdfee48e63ac1b3d798d264a12e94cb715eb4bcfd8be3f",
+    "/assets/js/lane-dashboard-state.js": "8257a4220cd75724b04fe6917013c542db5b2e6ec4419a004e21d428bd8948b1",
+    "/athletes/arsenal/arsenal.app.js": "140b8eb9582c5e38163b67be829310096dc0ecab5d47335847af0b114192fbee",
+    "/athletes/arsenal/arsenal.html": "b49ffd03cc89afb22bf2de59c1ac832592b160205fbc027e51cab51480445027",
+    "/athletes/arsenal/combat/p2l/wrestling/study/skilltree.html": "b962d43c3231b146554d3a4303da743ffb038dff1b954e870c0b45faacbe2fa8",
+    "/athletes/arsenal/strength/index.html": "f2f1a6c803aa908da21c473700b7d2c51bc1a6fb601adacdaa6470944eadbae1",
+    "/athletes/arsenal/strength/strength.app.js": "5a2a436efa0867167c878ce7b672aa55fb588ea50d432268737db56ad4ef13af",
+    "/athletes/arsenal/strength/strength.css": "2dddbe88e1c56bce60535d9f79ccbd6661e86804dd514821322d5daa979edff1",
+    "/athletes/hub/full-hub.html": "7956186ec593503251921692d4e30cd70db650b423a717a2eb2da6769b7cd72c",
+    "/athletes/lanes/strength/strength.js": "b839715cf17549be9b3ba87efe413debfb7bde2e764ea27457f73664d79a6748",
+    "/athletes/leaderboard/leaderboard.css": "01c7c71449f10c92e81c45d26e5d6ff2b33212beaaea02ef40d7fac7f4d4b3e6",
+    "/athletes/profile/adult-profile.html": "1162ff3fa5b7fce007cc166611fc0affc66e078191a7820e40fc77f4f2cac991",
+    "/athletes/profile/adult-profile.js": "a29dd1e5d64538e207a9fbe4fccd6223cda7d85b8965ae0afdb66bb9923a3d6d",
+    "/athletes/profile/athlete-profile.html": "e12a1fea4958e40462a80415a7ba09347901874f7c0e5f29691a6411d8fb1a7e",
+    "/athletes/profile/profile-core.js": "9a16d9c54d7c651e6d92f3530f158bf43db74ea1ac7d80c1339ed5f067c27fd1",
+    "/athletes/profile/profile.js": "d8d7082b1b43f83762ed9c1688fb3bf1158ca52260e1fe57c8a1cf8059a56d0a"
+  },
+  "functions": [
+    "challengeBlockCall"
+  ],
+  "project": "sandman-combat-staging"
+}

@@ -1,3 +1,4 @@
+import { latestPositiveAward } from "/assets/js/athlete-cleanup-copy.js";
 import {
   functions,
   httpsCallable
@@ -221,18 +222,32 @@ export async function renderAthleteActivity({
   athleteId,
   targetId = "activityFeed",
   max = 5,
+  lifetimeXp,
 }) {
   const target =
     document.getElementById(targetId);
 
   if (!target || !athleteId) return;
 
-  target.innerHTML =
-    `<p class="muted">Loading activity...</p>`;
+  const stats = document.getElementById("profile-xp-summary");
+  const lifetime = stats?.querySelector("[data-lifetime-xp]");
+  const last = stats?.querySelector("[data-last-award]");
+  if (lifetime && lifetimeXp !== undefined && lifetimeXp !== null && lifetimeXp !== "" &&
+      Number.isFinite(Number(lifetimeXp)) && Number(lifetimeXp) >= 0) {
+    lifetime.textContent = `Lifetime XP: ${Number(lifetimeXp).toLocaleString()}`;
+    stats.hidden = false;
+  }
+  target.innerHTML = `<p class="muted">Loading activity...</p>`;
 
   try {
     const data =
       await getFeed(athleteId);
+
+    const award = latestPositiveAward(data.activity);
+    if (last && award) {
+      last.textContent = `Last recorded award: +${award.amount} ${activityLaneLabel(award)} XP · ${formatDate(award.createdAt)}`;
+      stats.hidden = false;
+    }
 
     const items =
       (data.activity || [])

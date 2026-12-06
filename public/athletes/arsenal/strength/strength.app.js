@@ -1,165 +1,54 @@
-console.log("Strength lane loaded");
-
-import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
+import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { spartanCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
+import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 
-const preseasonBtn = document.getElementById("strength-preseason");
-const inseasonBtn = document.getElementById("strength-inseason");
-const postseasonBtn = document.getElementById("strength-postseason");
-const conditioningBtn = document.getElementById("strength-conditioning");
-const seasonNote = document.querySelector(".lane-desc");
-const SEASON_LABELS = { preseason: "Preseason", inseason: "In-Season", postseason: "Postseason" };
+const note = document.querySelector(".lane-desc");
+const assigned = document.getElementById("strength-spartan-assigned");
+const detail = document.getElementById("strength-spartan-session");
+const library = document.getElementById("strength-conditioning");
+const iron = document.getElementById("strength-iron-work");
 
-async function fetchJson(url) {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Fetch failed ${res.status}: ${url}`);
-  return await res.json();
-}
-
-function lockTile(el, label) {
-  if (!el) return;
-
-  el.removeAttribute("href");
-  el.classList.add("locked");
-  el.setAttribute("aria-disabled", "true");
-
-  const title = el.querySelector(".chapter-title");
-  if (title && label) title.textContent = label;
-}
-
-function openTile(el, href, label) {
-  if (!el) return;
-
-  el.classList.remove("locked");
-  el.removeAttribute("aria-disabled");
-  el.href = href;
-
-  const title = el.querySelector(".chapter-title");
-  if (title && label) title.textContent = label;
-}
-
-async function initStrengthMenu() {
-  lockTile(preseasonBtn, "Preseason 🔒");
-  lockTile(inseasonBtn, "In-Season 🔒");
-  lockTile(postseasonBtn, "Postseason 🔒");
-  lockTile(conditioningBtn, "Spartan Training 🔒");
-
-  let identity;
-  try {
-    identity = await resolveSignedInSelfAthlete();
-  } catch (error) {
-    console.error("Strength identity verification failed:", error);
+async function load() {
+  const { athleteId, athlete } = await resolveSignedInSelfAthlete();
+  if (!athleteId || !athlete) {
+    note.textContent = "Sign in as an athlete to see your training.";
     return;
   }
-  const { athleteId, athlete } = identity;
-  if (!athleteId || !athlete) return;
-
-  const isTeen = athleteId.startsWith("F4");
-  const isYouth = athleteId.startsWith("F8");
-  if (isYouth && !resolveF8RemoteAccess(athlete).strength) return;
-  const assigned = document.getElementById("strength-spartan-assigned");
-  // The workout menu needs the verified athlete’s training track. An older
-  // Foundry 4 athlete can still carry a previous youth journey value.
-  const track = isTeen ? "f4" : isYouth ? "f8" : "";
-  if (assigned && track) {
-    assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
-    assigned.hidden = false;
+  const track = athleteId.startsWith("F4") ? "f4" : athleteId.startsWith("F8") ? "f8" : "";
+  if (!track) { note.textContent = "Training is not available for this track."; return; }
+  if (track === "f8" && !resolveF8RemoteAccess(athlete).strength) {
+    note.textContent = "Remote Strength opens at Prospect Stripe 1.";
+    return;
   }
 
-
-  try {
-    const status = await fetchJson("/vault/system-status.json");
-    const strength = status?.strength || {};
-
-    const activePhase = String(
-      strength.seasonPhase || "preseason"
-    )
-      .trim()
-      .toLowerCase();
-
-    console.log(
-      "Strength phase:",
-      activePhase,
-      "| teen:",
-      isTeen,
-      "| youth:",
-      isYouth
-    );
-
-    const preseasonHref =
-      `/athletes/arsenal/strength/preseason.html?id=${encodeURIComponent(athleteId)}`;
-
-    const inseasonHref =
-      `/athletes/arsenal/strength/inseason.html?id=${encodeURIComponent(athleteId)}`;
-
-    const postseasonHref =
-      `/athletes/arsenal/strength/postseason.html?id=${encodeURIComponent(athleteId)}`;
-
-    // F4 only
-    if (isTeen) {
-      const conditioningHref =
-        `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`;
-
-      openTile(
-        conditioningBtn,
-        conditioningHref,
-        "Spartan Training"
-      );
-    }
-
-    if (seasonNote) {
-      const activeLabel = SEASON_LABELS[activePhase] || "Preseason";
-      seasonNote.textContent = `Current training phase: ${activeLabel}. Other seasonal sessions stay locked until their phase is active.`;
-    }
-
-    // Coach-controlled seasonal access
-    if (activePhase === "preseason") {
-      openTile(
-        preseasonBtn,
-        preseasonHref,
-        "Preseason"
-      );
-    } else if (activePhase === "inseason") {
-      openTile(
-        inseasonBtn,
-        inseasonHref,
-        "In-Season"
-      );
-    } else if (activePhase === "postseason") {
-      openTile(
-        postseasonBtn,
-        postseasonHref,
-        "Postseason"
-      );
-    } else {
-      openTile(
-        preseasonBtn,
-        preseasonHref,
-        "Preseason"
-      );
-    }
-
-  } catch (err) {
-    console.error("Strength menu init failed:", err);
-    if (seasonNote) seasonNote.textContent = "The current training phase couldn’t load. Available training is shown below.";
-
-    if (!isYouth) {
-      openTile(
-        preseasonBtn,
-        `/athletes/arsenal/strength/preseason.html?id=${encodeURIComponent(athleteId)}`,
-        "Preseason"
-      );
-    }
-
-    // Still expose Conditioning for F4 even if status.json fails
-    if (isTeen) {
-      openTile(
-        conditioningBtn,
-        `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`,
-        "Spartan Training"
-      );
-    }
+  note.textContent = "Start with Spartan. Iron Work is optional when you have a weight room.";
+  assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
+  assigned.hidden = false;
+  if (track === "f4") {
+    library.href = `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`;
+    library.hidden = false;
   }
+  await Promise.allSettled([
+    spartanAction("load", { athleteId }).then(state => {
+      const label = spartanCardLabel(state);
+      if (state.complete === true) {
+        assigned.querySelector(".chapter-title").textContent = "View Spartan Progress";
+        detail.textContent = label;
+      } else if (label !== "Spartan" && state.session.track === track) {
+        assigned.querySelector(".chapter-title").textContent = state.nextSessionN > 1 ? "Continue Spartan" : "Start Spartan";
+        detail.textContent = label;
+      }
+    }),
+    readCoachedStrengthPhase().then(({ phase, source }) => {
+      const context = ironWorkPhase(phase, source);
+      if (!context) { note.textContent += " The Iron Work season is unavailable."; return; }
+      iron.querySelector(".chapter-title").textContent = `Iron Work · ${context.label}`;
+      iron.href = `/athletes/lanes/strength/?id=${encodeURIComponent(athleteId)}`;
+      iron.hidden = false;
+    }),
+  ]);
 }
 
-initStrengthMenu();
+load().catch(() => { note.textContent = "Couldn’t verify Strength access. Reload to try again."; });

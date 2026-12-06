@@ -1,3 +1,4 @@
+import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
@@ -885,9 +886,7 @@ if (badgeRow) {
   badgeRow.innerHTML = "";
 
   const P2L_V3_BADGES = {
-    t0: profilePath2LegendBelt(0, activeDiscipline).endsWith("-gray")
-      ? "apprentice-gray-v3.png"
-      : "apprentice-white-v3.png",
+    t0: apprenticeBadgeFile(activeDiscipline),
     t1: "warrior-blue-v3.png",
     t2: "hero-purple-v3.png",
     t3: "veteran-brown-v3.png",
@@ -1065,6 +1064,7 @@ const canSeeHonor =
 await renderAthleteActivity({
   athleteId,
   targetId: "activityFeed",
+    lifetimeXp: a.lifetimeXp ?? a.xpLifetime,
   max: 5,
 });
 

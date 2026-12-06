@@ -1,3 +1,4 @@
+import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import { renderDevelopmentProgress, formatCombatXp } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
@@ -872,7 +873,7 @@ if (badgeRow) {
   badgeRow.innerHTML = "";
 
 const BADGES = {
-  t0: "apprentice-gray-v3.png",
+  t0: apprenticeBadgeFile(activeDiscipline),
   t1: "warrior-blue-v3.png",
   t2: "champion-black-v3.png",
   t3: "veteran-brown-v3.png",
@@ -1210,6 +1211,7 @@ if (!honorBlocked) {
   await renderAthleteActivity({
     athleteId,
     targetId: "activityFeed",
+    lifetimeXp: a.lifetimeXp ?? a.xpLifetime,
     max: 5,
   });
 

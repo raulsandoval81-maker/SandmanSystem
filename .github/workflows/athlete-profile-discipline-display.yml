@@ -33,8 +33,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: AVATAR_MODE=verify python3 scripts/releases/strength-menu-staging/publish.py
-      - run: python3 scripts/releases/strength-menu-staging/test_publish.py
+      - uses: actions/checkout@v5
+        with:
+          ref: f0c549cb977faa42c1e43b8b450c804f6b59d26e
+          path: strength-menu-baseline
+          persist-credentials: false
+      - name: Verify the original Strength menu package and preserve its safeguards
+        run: |
+          diff -qr strength-menu-baseline/scripts/releases/strength-menu-staging scripts/releases/strength-menu-staging
+          cd strength-menu-baseline
+          AVATAR_MODE=verify python3 scripts/releases/strength-menu-staging/publish.py
+          python3 scripts/releases/strength-menu-staging/test_publish.py
       - uses: actions/checkout@v5
         with:
           ref: 42473612107ccf10470c20a6f79f4756d2521041

@@ -1,3 +1,4 @@
+import { olderPillarAvailability } from "/assets/js/athlete-cleanup-copy.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveArsenalAccess, isArsenalAccessUnavailable } from "/athletes/arsenal/arsenal-access-retry.js?v=1";
 import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js";
@@ -25,6 +26,8 @@ function setLocked(card, title, desc) {
   card.classList.add("locked");
   card.removeAttribute("href");
   card.setAttribute("aria-disabled", "true");
+  const mark = card.querySelector(".lock-mark");
+  if (mark) mark.hidden = !/Earn Stripe|unlocks at/.test(desc);
 
   const h2 = card.querySelector("h2");
   const p = card.querySelector("p");
@@ -48,6 +51,8 @@ function setOpen(card, title, desc, href) {
   card.classList.remove("locked");
   card.setAttribute("href", href);
   card.removeAttribute("aria-disabled");
+  const mark = card.querySelector(".lock-mark");
+  if (mark) mark.hidden = true;
 
   const h2 = card.querySelector("h2");
   const p = card.querySelector("p");
@@ -191,10 +196,7 @@ function combatForDiscipline(
   const normalized =
     normalizeDiscipline(discipline);
 
-  return (
-    athlete.disciplines?.[normalized] ||
-    athlete
-  );
+  return athlete.disciplines?.[normalized] || athlete;
 }
 
 function getStripeCount(combat = {}) {
@@ -281,13 +283,6 @@ function isF8Athlete(
       athlete,
       combat
     ) === "F8"
-  );
-}
-
-function isLegacyAthlete(athlete = {}) {
-  return (
-    athlete.legacyAthlete === true ||
-    athlete.legacy === true
   );
 }
 
@@ -599,8 +594,7 @@ async function loadUnlocks() {
         combat
       );
 
-    const isLegacy =
-      isLegacyAthlete(athlete);
+    const olderAccess = olderPillarAvailability(athlete, combat);
 
     /*
       New teen/adult / F4
@@ -612,15 +606,7 @@ async function loadUnlocks() {
       Honor: Stripe 3
     */
 
-    const strengthRequired =
-      isLegacy
-          ? 2
-          : 1;
-
-    const honorRequired =
-      isLegacy
-          ? 3
-          : 2;
+    const { strengthRequired, honorRequired } = olderAccess;
 
     const r2cShadowAccess =
       isR2C
@@ -639,8 +625,7 @@ async function loadUnlocks() {
         )
       : isF8
         ? f8RemoteAccess.strength
-        : athlete.unlocks?.strength === true ||
-          stripe >= strengthRequired;
+        : olderAccess.strength;
 
     const honorUnlocked = isR2C
       ? (
@@ -649,8 +634,7 @@ async function loadUnlocks() {
         )
       : isF8
         ? f8RemoteAccess.honor
-        : athlete.unlocks?.honor === true ||
-          stripe >= honorRequired;
+        : olderAccess.honor;
 
     const disciplineName =
       disciplineLabel(
@@ -691,7 +675,7 @@ async function loadUnlocks() {
           ? "Earn Stripe 2 to unlock Strength."
           : isF8
             ? "Remote Strength unlocks at Prospect Stripe 1."
-            : `Earn Stripe ${strengthRequired} to unlock Strength.`
+            : `Earn Stripe ${strengthRequired} in ${disciplineName}, or ask Coach about shared Strength access.`
       );
     }
 
@@ -712,7 +696,7 @@ async function loadUnlocks() {
           ? "Earn Stripe 3 to unlock Honor."
           : isF8
             ? "Remote Honor unlocks at Prospect Stripe 1."
-            : `Earn Stripe ${honorRequired} to unlock Honor.`
+            : `Earn Stripe ${honorRequired} in ${disciplineName}, or ask Coach about shared Honor access.`
       );
     }
 
