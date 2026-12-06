@@ -1,6 +1,7 @@
 """Read-only permission and rollback checks, shared by preflight and publish."""
 import importlib.util
 import json
+import re
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -33,13 +34,31 @@ def checks(context, token, receipt, before=None):
         need={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeSet"}
         have=cloud.permission_probe(token,f"https://cloudresourcemanager.googleapis.com/v1/projects/{project}:testIamPermissions",need)
         if need-have: return "Missing "+", ".join(sorted(need-have))
-    def act_as():
-        if not existing: return "Existing callable identity is unavailable"
-        runtime=existing.get("serviceConfig",{}).get("serviceAccountEmail","")
-        if not runtime.endswith(f"@{project}.iam.gserviceaccount.com"): return "Runtime is outside the staging project"
-        endpoint=f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{runtime}:testIamPermissions"
+    def verify_act_as(account):
+        endpoint=f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{account}:testIamPermissions"
         if "iam.serviceAccounts.actAs" not in cloud.permission_probe(token,endpoint,{"iam.serviceAccounts.actAs"}):
             return "Missing iam.serviceAccounts.actAs"
+
+    def staging_account(value):
+        return isinstance(value,str) and re.fullmatch(
+            r"[a-z][a-z0-9-]{4,29}@" + re.escape(project) + r"\.iam\.gserviceaccount\.com", value)
+
+    def runtime_act_as():
+        if not existing: return "Existing callable identity is unavailable"
+        runtime=existing.get("serviceConfig",{}).get("serviceAccountEmail","")
+        if not staging_account(runtime): return "Runtime is not a verified staging service account"
+        return verify_act_as(runtime)
+
+    def build_act_as():
+        if not existing: return "Existing callable identity is unavailable"
+        configured=existing.get("buildConfig",{}).get("serviceAccount","")
+        if not isinstance(configured,str): return "Build service account is not explicit"
+        parts=configured.split("/")
+        if (len(parts)!=4 or parts[0]!="projects" or parts[1] not in (project,"991554514268","-")
+            or parts[2]!="serviceAccounts" or not staging_account(parts[3])):
+            return "Build service account is not an explicit staging identity"
+        return verify_act_as(parts[3])
+
     def archive():
         src=receipt["callable"]["source"]
         url="https://storage.googleapis.com/storage/v1/b/"+quote(src["bucket"],safe="")+"/o/"+quote(src["object"],safe="")+"?"+urlencode({"generation":src["generation"]})
@@ -47,7 +66,8 @@ def checks(context, token, receipt, before=None):
         if str(row.get("generation"))!=str(src["generation"]): return "Rollback object generation differs"
 
     for label,step in (("Existing callable read",read_callable),("Function update and source permissions",update_access),
-                       ("Existing runtime actAs",act_as),("Rollback object metadata read",archive)):
+                       ("Existing runtime actAs",runtime_act_as),("Existing build actAs",build_act_as),
+                       ("Rollback object metadata read",archive)):
         probe(label,step)
     return results
 
