@@ -16,6 +16,28 @@ const preset = resolveCombatTrainingPresetFromSearch(window.location.search);
 const plan = buildShadowTrainingPlan(preset);
 document.title = `${preset.label} Training`;
 document.querySelector(".training-header h1").textContent = preset.label;
+// First presentation pass only. The plan, timer, rank and launch policy are unchanged.
+const polished = ["wrestling", "boxing", "muay-thai"].includes(preset.discipline);
+const brief = byId("sessionBrief");
+const finish = byId("shadowFinish");
+const stage = document.querySelector(".training-stage");
+let completedRounds = 0;
+let lastPhaseAnnouncement = "";
+if (polished) {
+  document.body.dataset.shadowPolish = "true";
+  document.querySelector(".shadow-now").hidden = false;
+  document.querySelector(".next-action span").textContent = "Up next";
+  stage.removeAttribute("aria-live");
+  byId("briefDuration").textContent = formatTime(
+    plan.prerollDuration + plan.rounds.reduce((sum, round) => sum + round.roundDuration, 0)
+      + plan.rounds.length * plan.restDuration
+  );
+  byId("briefRounds").textContent = plan.rounds.length;
+  byId("briefRecovery").textContent = formatTime(plan.restDuration);
+  byId("briefFocus").textContent = [...new Set(
+    plan.rounds.slice(0, plan.authoredRoundCount).map(round => round.purpose)
+  )].join(" · ");
+}
 let cueGeneration = 0;
 let lastAnnouncement = "";
 
@@ -109,11 +131,41 @@ function render(view) {
   if (view.state === "stopped") { action = "Session Stopped"; cue = "Start again when you are ready."; next = plan.rounds[0].actions[0].label; }
   ui.action.textContent = action; ui.cue.textContent = cue; ui.next.textContent = next;
   ui.clock.textContent = formatTime(view.remaining);
-  ui.completion.hidden = view.state !== "completed";
+  ui.completion.hidden = polished || view.state !== "completed";
+
+  if (polished) {
+    const fresh = view.state === "idle" || view.state === "preparing" && view.reason === "session-start";
+    if (fresh) completedRounds = 0;
+    if (view.state === "resting" || view.state === "completed") {
+      completedRounds = Math.max(completedRounds, view.roundNumber);
+    }
+    const finished = view.state === "completed" || view.state === "stopped";
+    brief.hidden = view.state !== "idle";
+    finish.hidden = !finished;
+    stage.hidden = view.state === "idle" || finished;
+    // The clock updates visually without announcing every tick.
+    const announcement = finished
+      ? (view.state === "completed" ? "Training complete" : "Session ended") + ". " +
+          completedRounds + " of " + view.roundCount + " rounds completed."
+      : view.state === "idle" ? "" : labels[view.state] + " · Round " + view.roundNumber + " · " + action;
+    if (lastPhaseAnnouncement !== announcement) {
+      lastPhaseAnnouncement = announcement;
+      byId("shadowPhaseAnnouncement").textContent = announcement;
+    }
+    if (finished) {
+      byId("shadowFinishTitle").textContent = view.state === "completed" ? "Work done." : "Session ended.";
+      byId("shadowRoundsDone").textContent = completedRounds + " / " + view.roundCount + " rounds completed";
+    }
+  }
 
   const active = ["preparing", "working", "transitioning", "resting", "paused"].includes(view.state);
   ui.start.disabled = active;
-  ui.start.textContent = ["completed", "stopped"].includes(view.state) ? "Start Again" : "Start";
+  if (polished) {
+    ui.start.hidden = active;
+    ui.pause.hidden = !active;
+    ui.stop.hidden = !active;
+  }
+  ui.start.textContent = ["completed", "stopped"].includes(view.state) ? "Start Again" : polished ? "Start session" : "Start";
   ui.pause.disabled = !active; ui.pause.textContent = view.state === "paused" ? "Resume" : "Pause";
   ui.stop.disabled = !active;
   ui.dots.forEach((dot, index) => {
@@ -124,6 +176,24 @@ function render(view) {
 }
 
 const engine = new ShadowTrainingEngine(plan, { onChange: render });
+byId("briefVoice").addEventListener("click", () => {
+  if (!polished || engine.state !== "idle") return;
+  const cue = plan.rounds[0].actions[0].spokenCommands[0] || plan.rounds[0].actions[0].label;
+  if (!ui.voice.checked || Number(ui.volume.value) === 0) {
+    byId("briefVoiceStatus").textContent = "Voice is muted. Example: " + cue;
+  } else if (!("speechSynthesis" in window)) {
+    byId("briefVoiceStatus").textContent = "Voice unavailable here. Example: " + cue;
+  } else {
+    cancelCues();
+    speak(cue);
+    byId("briefVoiceStatus").textContent = cue;
+  }
+});
+byId("shadowOverview").addEventListener("click", () => {
+  cancelCues();
+  engine.reset();
+  ui.start.focus();
+});
 ui.start.addEventListener("click", () => { cancelCues(); lastAnnouncement = ""; engine.start(); });
 ui.pause.addEventListener("click", () => {
   cancelCues(); engine.state === "paused" ? engine.resume() : engine.pause();
