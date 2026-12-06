@@ -1,0 +1,15 @@
+{
+  "prior": {
+    "/athletes/arsenal/index.html": "dd1d9e825ed5f946411c94884cd55476757c67e3c6e19f153581e0dac7794346",
+    "/athletes/arsenal/arsenal.linker.js": "ed440ba0695d0c00089bfc53e569d30a2badef4dd1e34c2a1b90b2bf0cbf07ce"
+  },
+  "candidate": {
+    "/athletes/arsenal/index.html": "6ffb568a3e7f4c0645acb09ddd45987723a039abf0b2599a9c14ec1234b21364",
+    "/athletes/arsenal/arsenal.linker.js": "6c7938a99c1e5b1e4c8b4ab523fede54902dbe3c44ce73703a616818cea881ea"
+  },
+  "dependencies": {
+    "/assets/js/athlete-journey-routes.js": "eb8c7b61abc10ab733bf0d81e0e935c8b083ade57cabc138de04219bf01d0086",
+    "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a",
+    "/assets/js/athlete-dashboard-data.js": "7475f55caccd43316e22f4ec51cbe76e2ac5edfadd04aa67ea5332391e967554"
+  }
+}
