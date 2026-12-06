@@ -5,18 +5,22 @@ import { pathToFileURL } from 'node:url';
 
 const project = 'sandman-combat-staging', origin = 'https://'+project+'.web.app';
 const overlay = {
-  "/assets/js/combat-lock.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
-  "/lab/timer-engine/ui/athlete/sandman-timer-mobile.css": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
-  "/lab/timer-engine/ui/athlete/sandman-timer-mobile.js": "78672b32a6c957fe74d82c5676f284d58d94884e",
+  "/athletes/shadow-trainer/pilot-combat-lock-v1.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
+  "/athletes/shadow-trainer/pilot-timer-v1.css": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
+  "/athletes/shadow-trainer/pilot-timer-v1.js": "78672b32a6c957fe74d82c5676f284d58d94884e",
   "/assets/js/athlete-shadow-route.js": "5d1b4fa849e3575c5195d2fbe937b822306dc8d4",
   "/athletes/arsenal/combat/index.html": "c561ec9cdea3e2601a462f109c22923050217a71",
-  "/athletes/arsenal/combat/p2l/boxing/index.html": "e46a402eb870e7a5fb2f08f1a333126711624b86",
-  "/athletes/arsenal/combat/p2l/kickboxing/index.html": "6b3caa38f4f51a901a21ecbb8e60c8f56d7c784b",
+  "/athletes/arsenal/combat/p2l/boxing/index.html": "49fe56926302cec8279360f5349b12dd22ddc4dc",
+  "/athletes/arsenal/combat/p2l/kickboxing/index.html": "3a2995b3ef91b630223784358f5ef69e262511b2",
   "/athletes/shadow-trainer/auth-context.js": "577ddc0c4103f0e7ef7a5da681b6903c62778b23",
-  "/athletes/shadow-trainer/bootstrap.js": "4b8991ebcdeb47e8374b5ac9ed4d9842c319cc15",
+  "/athletes/shadow-trainer/bootstrap.js": "a8ddb7c89635d5bb4a2767b44482aa962dc90681",
   "/athletes/shadow-trainer/combat-entry.js": "602c8e3a981a434a444578fe4c52a065bb3a697d",
-  "/athletes/shadow-trainer/index.html": "b987a4c056078a0e5b169250c94328af42ddc0bb"
+  "/athletes/shadow-trainer/index.html": "e7a3a1f15ce1052840ad84523929281bc53ba38c"
 };
+// The Boxing/Muay Thai pilot must not overlay assets used by legacy Wrestling.
+for (const path of ["/lab/timer-engine/ui/athlete/sandman-timer-mobile.css","/lab/timer-engine/ui/athlete/sandman-timer-mobile.js","/assets/js/combat-lock.js","/lab/timer-engine/ui/athlete/sandman-timer-mobile.html","/athletes/arsenal/combat/p2l/wrestling/index.html"]) {
+  assert.equal(Object.hasOwn(overlay, path), false, 'Legacy Wrestling asset must stay out of pilot: '+path);
+}
 const base = '/athletes/arsenal/combat';
 const pages = {
   [base+'/']: base+'/index.html',

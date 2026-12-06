@@ -16,7 +16,7 @@ async function loadAssignedTrainer() {
     return;
   }
   Object.assign(document.body.dataset, { assignedSport: route.discipline, assignedJourney: route.journey, assignedTier: route.tier });
-  await import("/lab/timer-engine/ui/athlete/sandman-timer-mobile.js?v=shadow-athlete-route-1");
+  await import("/athletes/shadow-trainer/pilot-timer-v1.js");
   if (auth.currentUser?.uid !== user.uid) return;
   message.hidden = true;
   content.hidden = false;
