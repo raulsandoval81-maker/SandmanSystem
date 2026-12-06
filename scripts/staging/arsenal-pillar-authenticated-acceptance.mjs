@@ -111,6 +111,60 @@ try {
       need(((await c.getAttribute("aria-disabled"))!=="true")===open);
     }
     console.log("PASS: Strength lock matched each discipline’s unchanged eligibility");
+    if(perRun){
+      for(const [sport,xp,cap,percent,open] of [
+        ["wrestling","640","1,600","40%",true],
+        ["boxing","180","1,000","18%",false],
+      ]){
+        step="Home Base XP and lock messages ("+sport+")";
+        await page.goto(origin+"/athletes/hub/?discipline="+sport);
+        await page.waitForURL(u=>u.origin===origin&&u.pathname==="/athletes/hub/full-hub.html"&&
+          u.searchParams.get("id")===own&&u.searchParams.get("discipline")===sport,{timeout:12000});
+        const combat=page.locator(".athlete-status-card--combat");
+        await combat.getByText(xp+" / "+cap+" XP",{exact:true}).waitFor({timeout:12000});
+        need((await combat.locator("strong").textContent()).includes(percent+" to next rank"));
+        for(const lane of ["strength","honor"]){
+          const card=page.locator(".athlete-status-card--"+lane);
+          need(((await card.locator("strong").textContent()).trim()!=="Not yet unlocked")===open);
+          if(!open)need(/Earn Stripe [12] in this sport/.test(await card.textContent()));
+        }
+        step="Arsenal lock agreement ("+sport+")";
+        await goArsenal(sport);
+        await page.waitForFunction(expectedOpen=>[...document.querySelectorAll("#strength-card p,#honor-card p")].length===2&&
+          [...document.querySelectorAll("#strength-card p,#honor-card p")].every(p=>
+            (expectedOpen?/^Shared (Strength|Honor)/:/^Earn Stripe [12] in /).test(p.textContent.trim())),
+          open,{timeout:12000});
+        for(const lane of ["strength","honor"]){
+          const card=page.locator("#"+lane+"-card");
+          need(((await card.getAttribute("aria-disabled"))!=="true")===open);
+          if(!open)need((await card.textContent()).includes("Stripe"));
+        }
+        if(open){
+          step="Strength opens Spartan first";
+          await page.locator("#strength-card").click();
+          await page.waitForURL(u=>u.origin===origin&&/^\/athletes\/arsenal\/strength\/(?:index\.html)?$/.test(u.pathname),{timeout:12000});
+          const primary=page.locator("#strength-spartan-assigned");
+          await primary.waitFor({state:"visible",timeout:12000});
+          need((await primary.getAttribute("href"))==="/athletes/lanes/f4-conditioning/?spartan=assigned");
+          need(/Start Spartan|Continue Spartan|View Spartan Progress/.test(await primary.locator(".chapter-title").textContent()));
+          need((await primary.locator("..").locator("a").first().getAttribute("id"))==="strength-spartan-assigned");
+          step="Optional Iron Work coach phase";
+          const iron=page.locator("#strength-iron-work"), status=page.locator(".lane-desc");
+          await page.waitForFunction(()=>!document.querySelector("#strength-iron-work").hidden||
+            /season is unavailable/.test(document.querySelector(".lane-desc").textContent),undefined,{timeout:12000});
+          need(/Iron Work is optional/.test(await status.textContent()));
+          if(await iron.isVisible()){
+            need(/^Iron Work · (Preseason|In-Season|Postseason)$/.test((await iron.locator(".chapter-title").textContent()).trim()));
+            need((await iron.getAttribute("href")).startsWith("/athletes/lanes/strength/?id="));
+            console.log("PASS: signed-in Strength lands on Spartan first, with separate optional Iron Work");
+          }else{
+            console.log("PASS: signed-in Strength lands on Spartan first");
+            console.log("NOT RUN: no verified coach season was available to display the optional Iron Work card");
+          }
+        }
+      }
+      console.log("PASS: both disciplines showed their actual XP and consistent Home Base and Arsenal locks");
+    }
     console.log("SIGNED-IN VERIFICATION PASS");
   }
 }catch{console.error("SIGNED-IN VERIFICATION STOPPED: "+step);process.exitCode=1;}
