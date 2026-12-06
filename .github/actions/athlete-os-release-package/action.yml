@@ -1,0 +1,56 @@
+name: Release reviewed Athlete OS package in staging
+description: Verify the approved application source, callable bundle, and rollback receipt.
+inputs:
+  token:
+    description: Read-only workflow artifact download token
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: 0e6ca0e16261f118a31b4845d1aa806d02569919
+        path: athlete-os-reviewed
+        persist-credentials: false
+    - uses: actions/download-artifact@v4
+      with:
+        github-token: ${{ inputs.token }}
+        run-id: 47609175730
+        name: athlete-os-cleanup-staging-receipt
+        path: reviewed-receipt
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Build and verify reviewed source and exact rollback receipt
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo '395c9db4f9d412bf7cb8d4d41879c058c82ed585ae21afa1989cd89161495d2e  reviewed-receipt/athlete-os-cleanup-staging-receipt.json' | sha256sum -c -
+        npm ci --prefix athlete-os-reviewed/functions
+        npm run build --prefix athlete-os-reviewed/functions
+        python3 scripts/releases/athlete-os-cleanup-staging/test_release.py
+        python3 scripts/releases/athlete-os-cleanup-staging/release.py package athlete-os-reviewed challenge-block-reviewed.zip
+    - id: staging_publisher
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        create_credentials_file: true
+        export_environment_variables: true
+        token_format: access_token
+        access_token_lifetime: 1800s
+    - shell: bash
+      run: node scripts/staging/verify-staging-boundary.mjs
+    - name: Release the exact staging callable source and Hosting overlay
+      env:
+        ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_publisher.outputs.access_token }}
+      shell: bash
+      run: python3 scripts/releases/athlete-os-cleanup-staging/release.py deploy athlete-os-reviewed challenge-block-reviewed.zip reviewed-receipt/athlete-os-cleanup-staging-receipt.json
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: athlete-os-cleanup-staging-release-journal
+        path: athlete-os-cleanup-release.jsonl
+        if-no-files-found: ignore
+        retention-days: 14
