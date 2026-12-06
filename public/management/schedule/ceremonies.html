@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Ceremony Scheduling | Academy Management</title>
+  <style>
+    body{margin:0;background:#111;color:#f7f5ef;font:1rem/1.5 system-ui,sans-serif}
+    main{max-width:42rem;margin:auto;padding:2rem 1rem}
+    a{color:#f7d56d}
+    fieldset{border:1px solid #777;border-radius:.5rem;padding:1rem}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:1rem}
+    label{display:grid;gap:.25rem}
+    input,select,button{font:inherit;min-height:2.5rem;box-sizing:border-box;max-width:100%}
+    input,select{color-scheme:dark}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+    button{padding:.45rem .75rem}
+    :disabled{opacity:.6}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/management/schedule/">Back to Management Schedule</a>
+    <h1>Ceremony Scheduling</h1>
+    <p>Management saves one staff-only ceremony date and Pacific start time per location, year, quarter, and track. Admin can review schedules. Coaches see the date on their ceremony roster page. This does not publish a calendar entry, notify families, or award a rank.</p>
+    <p>Saved date: <strong id="ceremonyDate">Checking schedule…</strong></p>
+    <form id="ceremonyScheduleForm">
+      <fieldset>
+        <legend>Ceremony details</legend>
+        <div class="fields">
+          <label>Location <select name="location" required disabled><option value="">Choose a location</option></select></label>
+          <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
+          <label>Quarter
+            <select id="quarter" disabled>
+              <option value="Q1">Q1 (Jan–Mar)</option><option value="Q2">Q2 (Apr–Jun)</option>
+              <option value="Q3">Q3 (Jul–Sep)</option><option value="Q4">Q4 (Oct–Dec)</option>
+            </select>
+          </label>
+          <label>Track
+            <select id="track" disabled>
+              <option value="f4">Foundry 4</option><option value="f8">Foundry 8</option><option value="lead">Leadership</option>
+            </select>
+          </label>
+          <label data-ceremony-edit hidden>Ceremony date <input name="date" type="date" required disabled></label>
+          <label data-ceremony-edit hidden>Start time (Pacific) <input name="time" type="time" required disabled></label>
+        </div>
+        <div class="actions">
+          <button data-ceremony-edit hidden name="save" type="submit" disabled>Save Ceremony Date</button>
+          <button name="reload" type="button" disabled>Reload Schedule</button>
+        </div>
+        <p role="status" aria-live="polite"></p>
+      </fieldset>
+    </form>
+    <a href="/management/auth/?returnUrl=%2Fmanagement%2Fschedule%2Fceremonies.html">Sign in to Management</a>
+  </main>
+  <script type="module">
+    import { requireManagement } from "/management/shared/guards/management-guard.js";
+    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=2";
+    const byId = id => document.getElementById(id);
+    const quarter = byId("quarter"), track = byId("track");
+    mountCeremonySchedule(byId("ceremonyScheduleForm"), quarter, track, byId("ceremonyDate"), () => {}, {
+      editable:true,
+      loadStaff:async () => {
+        const context = await requireManagement();
+        quarter.disabled = track.disabled = false;
+        return context;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -11,6 +11,7 @@ on:
       - 'functions/src/ceremonies/**'
       - 'tests/browser/ceremony-schedule-ui.test.mjs'
       - 'public/coaches/ceremonies/**'
+      - 'public/management/schedule/**'
 permissions:
   contents: read
 jobs:

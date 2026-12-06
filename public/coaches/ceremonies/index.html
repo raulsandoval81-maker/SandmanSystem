@@ -297,19 +297,14 @@
         </p>
 
         <form id="ceremonyScheduleForm">
-          <p class="small">Save one staff-only time per location, year, quarter, and track. This does not invite families, publish a calendar entry, or award a rank. The roster below is a separate planning aid.</p>
+          <p class="small">Management sets the ceremony date. Coaches can view it here. The roster below remains a separate planning aid.</p>
           <div class="row">
             <label>Location
               <select name="location" required disabled><option value="">Choose a location</option></select>
             </label>
             <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
           </div>
-          <div class="row">
-            <label>Ceremony date <input name="date" type="date" required disabled></label>
-            <label>Start time (Pacific) <input name="time" type="time" required disabled></label>
-          </div>
           <div class="actions">
-            <button class="btn gold" name="save" type="submit" disabled>Save Ceremony Date</button>
             <button class="btn" name="reload" type="button" disabled>Reload Schedule</button>
           </div>
           <p class="small" role="status" aria-live="polite"></p>
@@ -361,7 +356,7 @@
 
   import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
-  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=1";
+  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=2";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);
@@ -374,7 +369,7 @@
   const cerDateEl = byId("ceremonyDate");
   const cerWinEl = byId("ceremonyWindow");
   const cerTrackEl = byId("ceremonyTrack");
-  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, trackEl, cerDateEl, updateScheduleLabels);
+  const schedule = mountCeremonySchedule(byId("ceremonyScheduleForm"), quarterEl, trackEl, cerDateEl, updateScheduleLabels, {loadStaff:requireCoach});
   function updateScheduleLabels() {
     cerWinEl.textContent = quarterEl.value;
     cerTrackEl.textContent = trackName(trackEl.value);

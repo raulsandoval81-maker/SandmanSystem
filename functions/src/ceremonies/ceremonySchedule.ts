@@ -1,6 +1,6 @@
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { COACH_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
+import { OPERATIONAL_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
 
 // Internal planning only. Nothing in this module writes athlete progression,
 // recognition, notifications, a public calendar, or the ceremony roster.
@@ -18,6 +18,9 @@ export function ceremonyCommand(data: any, actor: Staff) {
   if (!data || typeof data !== "object" || Array.isArray(data)) invalid("A schedule request is required.");
   const { action, locationId, year, quarter, track } = data;
   if (action !== "load" && action !== "save") invalid("Choose load or save.");
+  if (action === "save" && actor.role !== "management") {
+    throw new HttpsError("permission-denied", "Only Management can save ceremony dates.");
+  }
   if (typeof locationId !== "string" || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(locationId)) invalid("Choose a valid location.");
   const inScope = staffHasLocation(actor.staff, locationId);
   if (!inScope && !(actor.role === "admin" && ADMIN_LOCATIONS.includes(locationId))) {
@@ -67,8 +70,8 @@ function planFrom(data: FirebaseFirestore.DocumentData | undefined): Plan | null
 }
 
 export const ceremonySchedule = onCall(async (request) => {
-  if (!request.auth) throw new HttpsError("unauthenticated", "Coach sign-in required.");
-  const actor = await requireActiveStaff(request.auth.uid, COACH_STAFF_ROLES);
+  if (!request.auth) throw new HttpsError("unauthenticated", "Staff sign-in required.");
+  const actor = await requireActiveStaff(request.auth.uid, OPERATIONAL_STAFF_ROLES);
   const command = ceremonyCommand(request.data, actor);
   // Default-closed Firestore rules: only this callable can access the plan.
   const db = getFirestore();

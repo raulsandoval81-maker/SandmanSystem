@@ -6,7 +6,7 @@ import vm from "node:vm";
 const code=readFileSync(new URL("../../public/coaches/ceremonies/ceremony-schedule-ui.js", import.meta.url),"utf8")
   .replace(/^import .+;$/gm,"").replace("export function","function");
 const step=()=>new Promise(resolve=>setImmediate(resolve));
-async function harness(call) {
+async function harness(call, editable = true, role = "management") {
   class Input {
     value=""; disabled=true; validity={valid:true}; options=[{}];
     handlers={};
@@ -15,6 +15,7 @@ async function harness(call) {
     addEventListener(event,fn){this.handlers[event]=fn;}
     append(option){this.options.push(option);}
     querySelector(){return this.status;}
+    querySelectorAll(){return [];}
     reportValidity(){return true;}
   }
   const inputs=Object.fromEntries(["year","location","date","time","save","reload","quarter","track"].map(n=>[n,new Input()]));
@@ -23,11 +24,11 @@ async function harness(call) {
   form.status={};form.elements={namedItem:n=>inputs[n]};
   const context=vm.createContext({
     functions:{},httpsCallable:(_,name)=>{assert.equal(name,"ceremonySchedule");return call;},
-    requireCoach:async()=>({staff:{role:"coach",scope:{locationIds:["santa-ynez-valley"]}}}),
+    loadStaff:async()=>({staff:{role,scope:{locationIds:["santa-ynez-valley"]}}}), editable,
     LOCATION_IDS:["santa-ynez-valley"], LOCATION_NAMES:{"santa-ynez-valley":"Santa Ynez Valley"},
     document:{createElement:()=>({})},form,inputs,summary
   });
-  vm.runInContext(code+'\nmountCeremonySchedule(form, inputs.quarter, inputs.track, summary, () => {});',context);
+  vm.runInContext(code+'\nmountCeremonySchedule(form, inputs.quarter, inputs.track, summary, () => {}, {loadStaff, editable});',context);
   await step();
   return {form,inputs,summary};
 }
@@ -60,4 +61,25 @@ test("never presents a failed save as confirmed, and locks editing until reload"
   assert.equal(inputs.save.disabled,true);
   await inputs.reload.handlers.click();
   assert.equal(inputs.save.disabled,false);
+});
+
+test("a Coach sees the saved date but cannot submit even if the form is triggered",async()=>{
+  const calls=[];
+  const {form,inputs,summary}=await harness(async req=>{
+    calls.push(req);return {data:{plan:{date:"2028-02-29",time:"18:15",revision:1}}};
+  },false,"coach");
+  assert.match(summary.textContent,/6:15 PM Pacific/);
+  assert.equal(inputs.save.disabled,true);
+  await form.handlers.submit({preventDefault(){}});
+  assert.deepEqual(calls.map(x=>x.action),["load"]);
+});
+
+test("Admin oversight remains read-only even on the Management page",async()=>{
+  const calls=[];
+  const {form,inputs}=await harness(async req=>{
+    calls.push(req);return {data:{plan:null}};
+  },true,"admin");
+  assert.equal(inputs.save.disabled,true);
+  await form.handlers.submit({preventDefault(){}});
+  assert.deepEqual(calls.map(x=>x.action),["load"]);
 });
