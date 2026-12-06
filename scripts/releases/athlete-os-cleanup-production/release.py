@@ -15,7 +15,7 @@ import preflight as p
 
 RECEIPT = "3c7a0c9b974f44ee3e253c2c900acbb50795ef3a56f54013ebebb1b7a855ff10"
 RECEIPT_HEAD = "3a6dd85144456ca97fcc4decd9fbbf0f3bed6584"
-BUNDLE = "0b493d4a865ef0481a70d2017f1c02caa070dd7f7c85be6e894702c6e4abeb"
+BUNDLE = "0b493d4a865ef0481a70d2017f1c02caa070dd7f7e7c85be6e894702c6e4abeb"
 WORKFLOW = ".github/workflows/athlete-os-cleanup-production-release.yml"
 APPROVAL = "APPROVE_ATHLETE_OS_PRODUCTION_19_ASSETS_ONE_CALLABLE"
 ACCOUNT = "github-action-1258739245@sandmandashboard.iam.gserviceaccount.com"
