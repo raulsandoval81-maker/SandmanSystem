@@ -1,14 +1,15 @@
 import { functions, httpsCallable } from "/assets/js/firebase-init.js";
 
-const pacific = "America/Los_Angeles";
+const formatDate = date => new Intl.DateTimeFormat("en-US", {timeZone:"UTC",dateStyle:"medium"})
+  .format(new Date(date + "T00:00:00Z"));
 
 export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {loadStaff, editable = false}) {
   const call = httpsCallable(functions, "ceremonySchedule");
   const get = name => form.elements.namedItem(name);
-  const year = get("year"), date = get("date"), time = get("time");
+  const year = get("year"), date = get("date");
   const save = get("save"), reload = get("reload");
   const status = form.querySelector("[role=status]");
-  const now = new Intl.DateTimeFormat("en-US", {timeZone:pacific,year:"numeric",month:"numeric"}).formatToParts();
+  const now = new Intl.DateTimeFormat("en-US", {year:"numeric",month:"numeric"}).formatToParts();
   year.value = now.find(p => p.type === "year").value;
   const currentQuarter = `Q${Math.floor((Number(now.find(p => p.type === "month").value) - 1) / 3) + 1}`;
   quarter.value = currentQuarter;
@@ -20,18 +21,15 @@ export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {lo
   }
   const key = () => JSON.stringify(scope());
   function ready(enabled) {
-    if (save) date.disabled = time.disabled = save.disabled = !(enabled && maySave);
+    if (save) date.disabled = save.disabled = !(enabled && maySave);
   }
   function render(plan) {
-    if (save) { date.value = plan?.date || ""; time.value = plan?.time || ""; }
+    if (save) date.value = plan?.date || "";
     if (!plan) {
       summary.textContent = "Not scheduled";
       return;
     }
-    const day = new Intl.DateTimeFormat("en-US", {timeZone:"UTC",dateStyle:"medium"})
-      .format(new Date(plan.date + "T00:00:00Z"));
-    const [h,m] = plan.time.split(":").map(Number);
-    summary.textContent = `${day}, ${h % 12 || 12}:${String(m).padStart(2,"0")} ${h >= 12 ? "PM" : "AM"} Pacific`;
+    summary.textContent = formatDate(plan.date);
   }
   async function load() {
     const n = ++token, requested = scope(), scopeKey = key();
@@ -62,7 +60,7 @@ export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {lo
     event.preventDefault();
     if (!maySave || !save || !loaded || loaded.key !== key() || !form.reportValidity()) return;
     const n = ++token, current = loaded;
-    const payload = { action:"save", ...scope(), date:date.value, time:time.value, revision:current.revision };
+    const payload = { action:"save", ...scope(), date:date.value, revision:current.revision };
     ready(false);
     status.textContent = "Saving ceremony schedule…";
     try {
@@ -76,7 +74,7 @@ export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {lo
       if (n !== token) return;
       const code = err?.code;
       if (code === "functions/invalid-argument") {
-        status.textContent = err.message || "Check the date and time.";
+        status.textContent = err.message || "Check the date.";
         ready(true);
       } else {
         loaded = null;
@@ -86,6 +84,34 @@ export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {lo
       }
     }
   });
+  const first = get("firstGraduation"), find = get("findNext"), result = form.querySelector("[data-ceremony-next]");
+  if (first && find && result) {
+    let lookup = 0;
+    first.addEventListener("change", () => {
+      ++lookup;
+      find.disabled = false;
+      result.textContent = "";
+    });
+    find.addEventListener("click", async () => {
+      if (!first.value || !first.reportValidity()) {
+        result.textContent = "Enter your team’s first local graduation date.";
+        return;
+      }
+      const n = ++lookup, afterDate = first.value;
+      find.disabled = true;
+      result.textContent = "Checking the next national date…";
+      try {
+        const {data} = await call({action:"next", afterDate});
+        if (n !== lookup) return;
+        result.textContent = data.plan ? `Next national date: ${formatDate(data.plan.date)}. Celebrate in your city.`
+          : data.quarter ? `Admin hasn’t set the date for ${data.quarter} ${data.year} yet.` : "No later quarter is available.";
+      } catch {
+        if (n === lookup) result.textContent = "Couldn’t check the next national date. Try again.";
+      } finally {
+        if (n === lookup) find.disabled = false;
+      }
+    });
+  }
   for (const input of [year, quarter]) input.addEventListener("change", load);
   reload.addEventListener("click", load);
   ready(false);
@@ -94,6 +120,7 @@ export function mountCeremonySchedule(form, quarter, summary, onScopeChange, {lo
     if (editable) {
       for (const field of form.querySelectorAll("[data-ceremony-edit]")) field.hidden = !maySave;
     }
+    if (first && find) first.disabled = find.disabled = false;
     year.disabled = reload.disabled = false;
     load();
   }).catch(() => {

@@ -23,8 +23,8 @@
 <body>
   <main>
     <a href="/admin/hub/dashboard.html">Back to Admin Hub</a>
-    <h1>Global Ceremonies</h1>
-    <p>Set a single Sandman-wide ceremony date each quarter for all locations and tracks. Staff can view the saved date. This does not publish a calendar entry, notify families, or award a rank.</p>
+    <h1>National Ceremonies</h1>
+    <p>Set a single Sandman-wide ceremony date each quarter for all locations and tracks. Teams celebrate in their own cities and choose their own venues and start times. This does not publish a calendar entry, notify families, or award a rank.</p>
     <p>Saved date: <strong id="ceremonyDate">Checking schedule…</strong></p>
     <form id="ceremonyScheduleForm">
       <fieldset>
@@ -38,7 +38,6 @@
             </select>
           </label>
           <label data-ceremony-edit hidden>Ceremony date <input name="date" type="date" required disabled></label>
-          <label data-ceremony-edit hidden>Start time (Pacific) <input name="time" type="time" required disabled></label>
         </div>
         <div class="actions">
           <button data-ceremony-edit hidden name="save" type="submit" disabled>Save Ceremony Date</button>
@@ -51,7 +50,7 @@
   </main>
   <script type="module">
     import { requireAdmin } from "/assets/js/admin-guard.js";
-    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=3";
+    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=4";
     const byId = id => document.getElementById(id);
     const quarter = byId("quarter");
     mountCeremonySchedule(byId("ceremonyScheduleForm"), quarter, byId("ceremonyDate"), () => {}, {

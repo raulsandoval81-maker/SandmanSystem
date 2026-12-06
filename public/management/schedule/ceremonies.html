@@ -23,8 +23,8 @@
 <body>
   <main>
     <a href="/management/schedule/">Back to Management Schedule</a>
-    <h1>Global Ceremonies</h1>
-    <p>Admin sets a single Sandman-wide ceremony date each quarter. Management can view the same date here. This does not publish a calendar entry, notify families, or award a rank.</p>
+    <h1>National Ceremonies</h1>
+    <p>Admin sets a single Sandman-wide ceremony date each quarter. Teams celebrate locally and pick their own venues and start times. This does not publish a calendar entry, notify families, or award a rank.</p>
     <p>Saved date: <strong id="ceremonyDate">Checking schedule…</strong></p>
     <form id="ceremonyScheduleForm">
       <fieldset>
@@ -42,13 +42,18 @@
           <button name="reload" type="button" disabled>Reload Schedule</button>
         </div>
         <p role="status" aria-live="polite"></p>
+          <div class="fields">
+            <label>First local graduation date <input type="date" name="firstGraduation" min="2000-01-01" max="2100-12-31" disabled></label>
+            <button class="btn" type="button" name="findNext" disabled>Find Next National Date</button>
+          </div>
+          <p data-ceremony-next role="status" aria-live="polite"></p>
       </fieldset>
     </form>
     <a href="/management/auth/?returnUrl=%2Fmanagement%2Fschedule%2Fceremonies.html">Sign in to Management</a>
   </main>
   <script type="module">
     import { requireManagement } from "/management/shared/guards/management-guard.js";
-    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=3";
+    import { mountCeremonySchedule } from "/coaches/ceremonies/ceremony-schedule-ui.js?v=4";
     const byId = id => document.getElementById(id);
     const quarter = byId("quarter");
     mountCeremonySchedule(byId("ceremonyScheduleForm"), quarter, byId("ceremonyDate"), () => {}, {

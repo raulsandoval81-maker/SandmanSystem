@@ -296,7 +296,7 @@
         </p>
 
         <form id="ceremonyScheduleForm">
-          <p class="small">Admin sets one Sandman-wide ceremony date. The track filter applies to the roster below, not the ceremony date.</p>
+          <p class="small">Admin sets one Sandman-wide ceremony date. Teams celebrate locally. The track filter applies only to the roster below.</p>
           <div class="row">
             <label>Year <input name="year" type="number" min="2000" max="2100" step="1" required disabled></label>
           </div>
@@ -304,6 +304,11 @@
             <button class="btn" name="reload" type="button" disabled>Reload Schedule</button>
           </div>
           <p class="small" role="status" aria-live="polite"></p>
+          <div class="row">
+            <label>First local graduation date <input type="date" name="firstGraduation" min="2000-01-01" max="2100-12-31" disabled></label>
+            <button class="btn" type="button" name="findNext" disabled>Find Next National Date</button>
+          </div>
+          <p data-ceremony-next role="status" aria-live="polite"></p>
         </form>
 
         <div class="actions">
@@ -352,7 +357,7 @@
 
   import { requireCoach } from "/assets/js/coach-guard.js";
   import { ceremonyPlanningState } from "./ceremony-planning-state.js";
-  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=3";
+  import { mountCeremonySchedule } from "./ceremony-schedule-ui.js?v=4";
 
   const $ = (s, root = document) => root.querySelector(s);
   const byId = (id) => document.getElementById(id);

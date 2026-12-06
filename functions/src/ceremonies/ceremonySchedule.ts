@@ -4,62 +4,72 @@ import { OPERATIONAL_STAFF_ROLES, requireActiveStaff } from "../services/staffAu
 
 // Internal planning only. Nothing in this module writes athlete progression,
 // recognition, notifications, a public calendar, or the ceremony roster.
-export const CEREMONY_TIME_ZONE = "America/Los_Angeles";
 
 type Staff = { role: string };
-type Plan = { date: string; time: string; revision: number };
+type Plan = { date: string; revision: number };
 
 function invalid(message: string): never {
   throw new HttpsError("invalid-argument", message);
 }
 
+function calendarDate(date: unknown): Date {
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) invalid("Enter a valid date.");
+  const parsed = new Date(date + "T00:00:00Z");
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date ||
+      parsed.getUTCFullYear() < 2000 || parsed.getUTCFullYear() > 2100) invalid("Enter a valid date.");
+  return parsed;
+}
+
+function quarterSlot(year: number, quarter: string) {
+  return { id: `global--${year}--${quarter}`, year, quarter };
+}
+
+export function nextCeremonySlots(afterDate: string) {
+  const date = calendarDate(afterDate);
+  const year = date.getUTCFullYear(), quarter = Math.floor(date.getUTCMonth() / 3);
+  const slots = [quarterSlot(year, `Q${quarter + 1}`)];
+  if (quarter < 3) slots.push(quarterSlot(year, `Q${quarter + 2}`));
+  else if (year < 2100) slots.push(quarterSlot(year + 1, "Q1"));
+  return slots;
+}
+
 export function ceremonyCommand(data: any, actor: Staff) {
   if (!data || typeof data !== "object" || Array.isArray(data)) invalid("A schedule request is required.");
   const { action, year, quarter } = data;
-  if (action !== "load" && action !== "save") invalid("Choose load or save.");
+  if ("locationId" in data || "track" in data || "time" in data) invalid("The national calendar uses dates only and is shared across locations and tracks.");
+  if (action === "next") return { action: "next" as const, afterDate: data.afterDate as string, slots: nextCeremonySlots(data.afterDate) };
+  if (action !== "load" && action !== "save") invalid("Choose load, save, or next.");
   if (action === "save" && actor.role !== "admin") {
-    throw new HttpsError("permission-denied", "Only Admin can save the global ceremony date.");
+    throw new HttpsError("permission-denied", "Only Admin can save the national ceremony date.");
   }
-  if ("locationId" in data || "track" in data) invalid("The global ceremony does not use a location or track slot.");
   if (!Number.isInteger(year) || year < 2000 || year > 2100) invalid("Choose a valid year.");
   if (!["Q1", "Q2", "Q3", "Q4"].includes(quarter)) invalid("Choose a valid quarter.");
-  const key = { id: `global--${year}--${quarter}`, year: year as number, quarter: quarter as string };
+  const key = quarterSlot(year, quarter);
   if (action === "load") return { ...key, action: "load" as const };
-  const { date, time, revision } = data;
-  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) invalid("Enter a valid ceremony date.");
-  const parsed = new Date(date + "T00:00:00Z");
-  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) invalid("Enter a valid ceremony date.");
+  const { date, revision } = data;
+  const parsed = calendarDate(date);
   if (parsed.getUTCFullYear() !== year || `Q${Math.floor(parsed.getUTCMonth() / 3) + 1}` !== quarter) {
     invalid("The ceremony date must be in the selected year and quarter.");
   }
-  if (typeof time !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) invalid("Enter a valid Pacific start time.");
-  // The event is stored and shown as local time, not converted through the
-  // operator's browser zone. Reject the missing/repeated hour on DST Sundays.
-  const month = parsed.getUTCMonth(), day = parsed.getUTCDate(), sunday = parsed.getUTCDay() === 0;
-  if (sunday && ((month === 2 && day >= 8 && day <= 14 && time.startsWith("02:"))
-    || (month === 10 && day <= 7 && time.startsWith("01:")))) {
-    invalid("Choose a different start time on this daylight saving transition.");
-  }
   if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER) invalid("Reload the schedule before saving.");
-  return { ...key, action: "save" as const, date, time, revision: revision as number };
+  return { ...key, action: "save" as const, date: date as string, revision: revision as number };
 }
 
 export function nextCeremonyPlan(current: Plan | null, requested: Plan): Plan {
   // Identical retries do not increment the revision or rewrite audit fields.
-  if (current && current.date === requested.date && current.time === requested.time) return current;
+  if (current && current.date === requested.date) return current;
   if ((current?.revision ?? 0) !== requested.revision) {
     throw new HttpsError("aborted", "Another Admin changed this ceremony. Reload before saving.");
   }
-  return { date: requested.date, time: requested.time, revision: requested.revision + 1 };
+  return { date: requested.date, revision: requested.revision + 1 };
 }
 
 function planFrom(data: FirebaseFirestore.DocumentData | undefined): Plan | null {
   if (!data) return null;
-  if (typeof data.date !== "string" || typeof data.time !== "string" ||
-      !Number.isSafeInteger(data.revision) || data.revision < 1 || data.timeZone !== CEREMONY_TIME_ZONE) {
+  if (typeof data.date !== "string" || !Number.isSafeInteger(data.revision) || data.revision < 1) {
     throw new HttpsError("failed-precondition", "This ceremony plan could not be read.");
   }
-  return { date: data.date, time: data.time, revision: data.revision };
+  return { date: data.date, revision: data.revision };
 }
 
 export const ceremonySchedule = onCall(async (request) => {
@@ -68,9 +78,19 @@ export const ceremonySchedule = onCall(async (request) => {
   const command = ceremonyCommand(request.data, actor);
   // Default-closed Firestore rules: only this callable can access the plan.
   const db = getFirestore();
-  const ref = db.collection("coachCeremonySchedules").doc(command.id);
+  const schedules = db.collection("coachCeremonySchedules");
+  if (command.action === "next") {
+    // One consistent read, without storing the local graduation or reserving a spot.
+    const snapshots = await db.getAll(...command.slots.map(slot => schedules.doc(slot.id)));
+    const current = planFrom(snapshots[0].data());
+    if (!current || current.date > command.afterDate) {
+      return { plan: current, quarter: command.slots[0].quarter, year: command.slots[0].year };
+    }
+    return { plan: planFrom(snapshots[1]?.data()), quarter: command.slots[1]?.quarter, year: command.slots[1]?.year };
+  }
+  const ref = schedules.doc(command.id);
   if (command.action === "load") {
-    return { plan: planFrom((await ref.get()).data()), timeZone: CEREMONY_TIME_ZONE };
+    return { plan: planFrom((await ref.get()).data()) };
   }
   const plan = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -79,12 +99,12 @@ export const ceremonySchedule = onCall(async (request) => {
     if (next !== current) {
       transaction.set(ref, {
         scope: "global", year: command.year, quarter: command.quarter,
-        timeZone: CEREMONY_TIME_ZONE, ...next,
+        ...next,
         updatedBy: actor.uid, updatedAt: FieldValue.serverTimestamp(),
         ...(snapshot.exists ? {} : { createdBy: actor.uid, createdAt: FieldValue.serverTimestamp() }),
       }, { merge: true });
     }
     return next;
   });
-  return { plan, timeZone: CEREMONY_TIME_ZONE };
+  return { plan };
 });
