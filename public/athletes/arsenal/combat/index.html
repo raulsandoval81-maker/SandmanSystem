@@ -174,8 +174,10 @@
         buildUrl(
           discipline === "boxing"
           ? "/athletes/arsenal/combat/p2l/boxing/index.html"
-          : discipline === "mma"
-            ? "/athletes/arsenal/combat/q2m/mma/index.html"
+          : /^(?:muay[-_ ]?thai|kick[-_ ]?boxing)$/i.test(discipline)
+            ? "/athletes/arsenal/combat/p2l/kickboxing/index.html"
+            : discipline === "mma"
+              ? "/athletes/arsenal/combat/q2m/mma/index.html"
             : "/athletes/arsenal/combat/p2l/wrestling/index.html"
         )
       );

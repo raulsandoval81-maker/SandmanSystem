@@ -49,10 +49,13 @@ test("ambiguous aliases, suspensions, missing tier and unknown journeys fail clo
 test("athlete launch bootstrap uses the existing self resolver and passes only verified context",()=>{
   const route=root+"athletes/shadow-trainer/";
   const boot=readFileSync(route+"bootstrap.js","utf8");
+  const auth=readFileSync(route+"auth-context.js","utf8");
+  const entry=readFileSync(route+"combat-entry.js","utf8");
   const html=readFileSync(route+"index.html","utf8");
   const timer=readFileSync(root+"lab/timer-engine/ui/athlete/sandman-timer-mobile.js","utf8");
-  assert.match(boot,/resolveAuthenticatedSelfAthlete\(\{/);
+  assert.match(auth,/resolveAuthenticatedSelfAthlete\(\{/);
   assert.doesNotMatch(boot,/params\.get\("(?:id|tier|track|journey)"\)|\b(?:setDoc|addDoc|updateDoc)\b/);
+  assert.match(entry,/search\.get\("id"\) !== verified\.athleteId/);
   assert.match(boot,/assignedSport: route\.discipline, assignedJourney: route\.journey, assignedTier: route\.tier/);
   assert.match(html,/<main class="training-app" hidden>/);
   assert.match(timer,/const preset = hasVerifiedLaunch \? resolveCombatTrainingPreset\(\{/);
