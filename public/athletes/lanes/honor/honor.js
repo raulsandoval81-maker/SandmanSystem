@@ -65,6 +65,7 @@ function getSessionList(active) {
 async function loadHonorSession() {
   if (!container) return;
   try {
+    // Direct Arsenal links have no ID. Resolve the signed-in athlete before using lane records.
     const { athleteId, athlete } = await resolveSignedInSelfAthlete();
     if (!athleteId || !athlete) {
       container.textContent = "Verified Athlete sign-in is required.";
