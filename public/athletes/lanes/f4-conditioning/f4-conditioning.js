@@ -1,5 +1,6 @@
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
-import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
+import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
   db,
   ensureSignedIn,
@@ -351,6 +352,19 @@ backBtn?.addEventListener("click", () => {
         </div>
       </div>
     `;
+
+    if (spartan?.workout && container.isConnected) {
+      const workoutCard = container.querySelector(".lane-card");
+      readCoachedStrengthPhase().then(({ phase, source }) => {
+        const season = ironWorkPhase(phase, source);
+        if (!season || !workoutCard?.isConnected) return;
+        const iron = document.createElement("a");
+        iron.href = `/athletes/lanes/strength/?id=${encodeURIComponent(athleteId)}`;
+        iron.textContent = `Optional Iron Work · ${season.label}`;
+        iron.style.cssText = "display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:#ffd633;";
+        workoutCard.append(iron);
+      }).catch(() => {});
+    }
 
     if (questions.length && existingBody) {
       const chunks = String(existingBody)

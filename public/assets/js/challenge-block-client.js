@@ -4,7 +4,7 @@ export async function challengeBlockAction(action, fields) {
   return (await httpsCallable(functions, "challengeBlockCall")({ action, ...fields })).data;
 }
 
-export async function renderChallengeBlock(container, athleteId) {
+export async function renderChallengeBlock(container, athleteId, { coachTitle = false } = {}) {
   const card = document.createElement("section");
   card.className = "athlete-status-card";
   card.setAttribute("role", "status");
@@ -17,7 +17,14 @@ export async function renderChallengeBlock(container, athleteId) {
     const status = document.createElement("p");
     const spanish = document.documentElement.dataset.athleteLanguage === "es";
     title.textContent = spanish ? "Bloque de retos" : "Challenge Block";
-    card.append(title, status);
+    if (coachTitle) {
+      title.textContent = spanish ? "Bloque de retos del entrenador" : "Coach’s Challenge Block";
+      const bonus = document.createElement("p");
+      bonus.textContent = spanish ? "XP extra opcional" : "Optional bonus XP";
+      card.append(title, bonus, status);
+    } else {
+      card.append(title, status);
+    }
     const setClosed = (missing = []) => {
       const names = missing.map(lane => lane === "strength" ? "Spartan" :
         lane === "honor" ? (spanish ? "Carácter" : "Character") : null).filter(Boolean);

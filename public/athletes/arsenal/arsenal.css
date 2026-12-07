@@ -252,3 +252,27 @@ body {
   border-color: #ffdd48;
   font-weight: 700;
 }
+
+/* Carry the Home Base pillar hierarchy into the larger Arsenal cards. */
+.athlete-app .grid .pillar-card {
+  min-height: 166px;
+  padding: 20px;
+  border-radius: 18px;
+  border-top: 4px solid #b39449;
+}
+.athlete-app .grid .pillar-card .lane-subtitle { font-size: 1rem; }
+.athlete-app .grid .pillar-card .pillar-progress { margin-top: 10px; font-weight: 700; }
+.athlete-app .grid .pillar-card .pillar-action:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #ffd84f;
+  color: #151000;
+  font-weight: 800;
+}
+.athlete-app .grid .pillar-card[href]:focus-visible { outline: 3px solid #ffd84f; outline-offset: 3px; }
+.athlete-app .grid .pillar-card.pillar-status-only { opacity: 1; filter: none; }
+.athlete-app #arsenal-access-status[hidden], .athlete-app #arsenalModePanel[hidden] { display: none; }

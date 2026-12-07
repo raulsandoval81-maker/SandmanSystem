@@ -548,7 +548,8 @@
       user-select:none;
     }
 
-    .athlete-status-card:hover{
+    article.athlete-status-card { cursor: default; }
+    a.athlete-status-card:hover{
       transform:none;
     }
 
@@ -836,32 +837,32 @@
     </section>
 
     <section class="athlete-journey-grid" aria-label="Your Athlete journey">
-      <a class="athlete-journey-card athlete-status-card" id="journeyProgress" aria-disabled="true">
+      <article class="athlete-journey-card athlete-status-card" id="journeyProgress">
         <span>Your Journey</span>
         <strong>My Progress</strong>
-        <p>See what has changed in your progression.</p>
-      </a>
-      <a class="athlete-journey-card athlete-status-card" id="journeyArsenal" aria-disabled="true">
+        <p id="homeRankSummary">Current rank and progress.</p>
+      </article>
+      <article class="athlete-journey-card athlete-status-card" id="journeyArsenal">
         <span>Train</span>
         <strong>Arsenal</strong>
-        <p>Open Combat, Strength, and Honor.</p>
-      </a>
-      <a class="athlete-journey-card athlete-status-card" id="journeyComms" aria-disabled="true">
+        <p>Combat, Strength, and Honor training.</p>
+      </article>
+      <article class="athlete-journey-card athlete-status-card" id="journeyComms">
         <span>From Your Coach</span>
         <strong>Communications</strong>
         <p>Messages and announcements waiting for you.</p>
-        <div class="hub-status" id="communicationsStatus" aria-live="polite">No unread messages</div>
-      </a>
-      <a class="athlete-journey-card athlete-status-card" id="journeyLeaderboard" aria-disabled="true">
+      </article>
+      <article class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
         <span>Measure</span>
         <strong>Leaderboard</strong>
         <p>Watch for movement in your standing.</p>
-        <div class="hub-status" id="leaderboardStatus" aria-live="polite">No new movement</div>
-      </a>
+      </article>
     </section>
   </main>
 
   <script type="module">
+    import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
+    import { rankProgressCopy } from "/assets/js/athlete-cleanup-copy.js";
     import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
     const $ = (id) => document.getElementById(id);
@@ -876,12 +877,9 @@ import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifi
         link.classList.remove("btn-disabled");
         link.removeAttribute("aria-disabled");
       };
-      ["profileLink", "journeyProgress"].forEach(key => set(key, profilePath));
-      ["arsenalLink", "journeyArsenal"].forEach(key => set(key, "/athletes/arsenal/"));
-      ["leaderboardLink", "journeyLeaderboard"].forEach(key => set(key, "/athletes/leaderboard/"));
-      const messages = $("journeyComms");
-      messages.href = "/athletes/bulletin/index.html";
-      messages.removeAttribute("aria-disabled");
+      set("profileLink", profilePath);
+      set("arsenalLink", "/athletes/arsenal/");
+      set("leaderboardLink", "/athletes/leaderboard/");
     }
 
     function showSignIn(show){
@@ -935,7 +933,13 @@ import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifi
       }
 
       showSignIn(false);
-      setHomeLinks(id, A, params.get("discipline") || "");
+      const discipline = params.get("discipline") || "";
+      setHomeLinks(id, A, discipline);
+      const rank = combatDashboardModel(A, discipline);
+      const progress = rankProgressCopy(rank.xp, rank.cap).status;
+      if (rank.rank !== "Current rank" || progress) {
+        $("homeRankSummary").textContent = [rank.rank, progress].filter(Boolean).join(" · ");
+      }
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
       $("heroTitle").textContent = `${displayName}'s Home Base`;
       $("homeWelcomeTitle").textContent = `Welcome back, ${displayName}.`;

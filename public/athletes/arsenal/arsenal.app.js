@@ -1,7 +1,9 @@
-import { olderPillarAvailability } from "/assets/js/athlete-cleanup-copy.js";
+import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
+import { formatLaneReleaseAt } from "/assets/js/lane-release-schedule.js";
+import { olderPillarAvailability, rankProgressCopy } from "/assets/js/athlete-cleanup-copy.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveArsenalAccess, isArsenalAccessUnavailable } from "/athletes/arsenal/arsenal-access-retry.js?v=1";
-import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js";
+import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js?v=pillar-cards-1";
 import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
   resolveF8RemoteAccess,
@@ -20,9 +22,24 @@ function fillOpenPillarSubtitle(card, loadLabel) {
   }).catch(() => {});
 }
 
+function pillarDetail(card, { progress = "", action = "" } = {}) {
+  const stat = card?.querySelector(".pillar-progress");
+  const cta = card?.querySelector(".pillar-action");
+  if (stat) { stat.hidden = !progress; stat.textContent = progress; }
+  if (cta) { cta.hidden = !action; cta.textContent = action ? `${action} ›` : ""; }
+}
+
+function keepPillarStatus(card, title, description, details) {
+  setLocked(card, title, description);
+  card.classList.add("pillar-status-only");
+  pillarDetail(card, details);
+}
+
 function setLocked(card, title, desc) {
   if (!card) return;
 
+  card.classList.remove("pillar-status-only");
+  pillarDetail(card);
   card.classList.add("locked");
   card.removeAttribute("href");
   card.setAttribute("aria-disabled", "true");
@@ -48,7 +65,7 @@ function setLocked(card, title, desc) {
 function setOpen(card, title, desc, href) {
   if (!card) return;
 
-  card.classList.remove("locked");
+  card.classList.remove("locked", "pillar-status-only");
   card.setAttribute("href", href);
   card.removeAttribute("aria-disabled");
   const mark = card.querySelector(".lock-mark");
@@ -658,7 +675,38 @@ async function loadUnlocks() {
       `&discipline=${encodedDiscipline}`
     );
 
-    if (strengthUnlocked) {
+    const directWork = athleteId.startsWith("F4_") && !isR2C && !isF8;
+    if (directWork) {
+      const rank = combatDashboardModel(athlete, activeDiscipline);
+      const progress = rankProgressCopy(rank.xp, rank.cap).status;
+      pillarDetail(combatCard, {
+        progress: rank.rank !== "Current rank" ? [rank.rank, progress].filter(Boolean).join(" · ") : progress,
+        action: "Open Combat",
+      });
+    }
+
+    if (strengthUnlocked && directWork) {
+      keepPillarStatus(strengthCard, "Strength", "Checking your Spartan session…");
+      spartanAction("load", { athleteId }).then(state => {
+        const label = spartanCardLabel(state);
+        const subtitle = strengthCard.querySelector(".lane-subtitle");
+        if (state?.complete) {
+          keepPillarStatus(strengthCard, "Strength", "Spartan Levels 1–3 complete.", { progress: "100% complete" });
+        } else if (label !== "Spartan" && state?.session?.track === "f4") {
+          subtitle.textContent = `Spartan ${state.level}`;
+          const progress = `${Math.floor((state.nextSessionN - 1 - (state.level - 1) * 40) * 100 / 40)}% of this level complete`;
+          const mission = `Session ${state.nextSessionN} · Conditioning`;
+          if (["assigned", "needs_revision"].includes(state.session.status)) {
+            setOpen(strengthCard, "Strength", mission, "/athletes/lanes/f4-conditioning/?spartan=assigned");
+            pillarDetail(strengthCard, { progress, action: "Continue Spartan" });
+          } else {
+            keepPillarStatus(strengthCard, "Strength", state.session.status === "submitted" ? `${mission} · Awaiting coach review` : `${mission} · No session ready`, { progress });
+          }
+        } else {
+          keepPillarStatus(strengthCard, "Strength", "Waiting for a Spartan assignment.");
+        }
+      }).catch(() => keepPillarStatus(strengthCard, "Strength", "Couldn’t load Spartan. Reload to try again."));
+    } else if (strengthUnlocked) {
       setOpen(
         strengthCard,
         "Strength",
@@ -679,7 +727,26 @@ async function loadUnlocks() {
       );
     }
 
-    if (honorUnlocked) {
+    if (honorUnlocked && directWork) {
+      keepPillarStatus(honorCard, "Honor", "Checking your Character session…");
+      loadHonorCardContext({ athleteId, athlete, includeProgress: true }).then(context => {
+        const subtitle = honorCard.querySelector(".lane-subtitle");
+        const label = characterCardLabel(context);
+        subtitle.textContent = label.split(" · ")[0];
+        const progress = Number.isInteger(context?.completionPercent) ? `${context.completionPercent}% of this segment complete` : "";
+        const mission = label.split(" · ").slice(1).join(" · ");
+        const releaseTime = context?.nextReleaseAt ? formatLaneReleaseAt(context.nextReleaseAt) : "";
+        if (context?.missionN && ["active", "incomplete", "revision"].includes(context.status)) {
+          setOpen(honorCard, "Honor", mission, "/athletes/lanes/honor/");
+          pillarDetail(honorCard, { progress, action: "Continue Character" });
+        } else {
+          const summary = context?.status === "pending" ? "Awaiting coach review." :
+            (context?.status === "waiting" && releaseTime) ? `Next release: ${releaseTime}` :
+            context?.completionPercent === 100 ? "Character segment complete." : "No Character session ready.";
+          keepPillarStatus(honorCard, "Honor", [mission, summary].filter(Boolean).join(" · "), { progress });
+        }
+      }).catch(() => keepPillarStatus(honorCard, "Honor", "Couldn’t load Character. Reload to try again."));
+    } else if (honorUnlocked) {
       setOpen(
         honorCard,
         "Honor",
