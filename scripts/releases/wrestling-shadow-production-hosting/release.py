@@ -1,4 +1,4 @@
-"""Release the exact #598 Wrestling Shadow Trainer Hosting overlay, never the repo tree."""
+"""Release the exact #599 Wrestling Shadow Trainer access fix, never the repo tree."""
 from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
@@ -17,14 +17,14 @@ API = "https://firebasehosting.googleapis.com/v1beta1/"
 UPLOAD = "https://upload-firebasehosting.googleapis.com/upload/"
 REPO = "raulsandoval81-maker/SandmanSystem"
 WORKFLOW = ".github/workflows/wrestling-shadow-production-hosting.yml"
-APPROVAL = "APPROVE_WRESTLING_SHADOW_PRODUCTION_4_HOSTING_FILES"
+APPROVAL = "APPROVE_WRESTLING_SHADOW_PRODUCTION_1_ROUTE_FILE"
 ACCOUNT = "github-action-1258739245@sandmandashboard.iam.gserviceaccount.com"
 JOURNAL = Path("wrestling-shadow-production-hosting.jsonl")
 COMBAT = "/athletes/arsenal/combat/"
 OLD = "/lab/timer-engine/ui/athlete/sandman-timer-mobile."
-REPLACE = frozenset(["/assets/js/athlete-shadow-route.js","/athletes/shadow-trainer/combat-entry.js","/athletes/arsenal/combat/p2l/wrestling/index.html","/athletes/arsenal/combat/z2h/wrestling/index.html"])
+REPLACE = frozenset(["/assets/js/athlete-shadow-route.js"])
 ADD = frozenset()
-SUPPORT = frozenset(["/athletes/shadow-trainer/pilot-combat-lock-v1.js","/athletes/shadow-trainer/pilot-timer-v1.css","/athletes/shadow-trainer/pilot-timer-v1.js","/athletes/arsenal/combat/index.html","/athletes/arsenal/combat/p2l/boxing/index.html","/athletes/arsenal/combat/p2l/kickboxing/index.html","/athletes/shadow-trainer/auth-context.js","/athletes/shadow-trainer/bootstrap.js","/athletes/shadow-trainer/index.html"])
+SUPPORT = frozenset(["/athletes/shadow-trainer/pilot-combat-lock-v1.js","/athletes/shadow-trainer/pilot-timer-v1.css","/athletes/shadow-trainer/pilot-timer-v1.js","/athletes/arsenal/combat/index.html","/athletes/arsenal/combat/p2l/boxing/index.html","/athletes/arsenal/combat/p2l/kickboxing/index.html","/athletes/shadow-trainer/auth-context.js","/athletes/shadow-trainer/bootstrap.js","/athletes/shadow-trainer/index.html","/athletes/shadow-trainer/combat-entry.js","/athletes/arsenal/combat/p2l/wrestling/index.html","/athletes/arsenal/combat/z2h/wrestling/index.html"])
 INVENTORY_PROTECTED = frozenset(["/assets/js/combat-lock.js","/athletes/arsenal/combat/p2l/boxing/index.html","/athletes/arsenal/combat/p2l/kickboxing/index.html","/athletes/shadow-trainer/pilot-combat-lock-v1.js","/athletes/shadow-trainer/pilot-timer-v1.js","/athletes/shadow-trainer/pilot-timer-v1.css","/lab/timer-engine/ui/athlete/sandman-timer-mobile.html","/lab/timer-engine/ui/athlete/sandman-timer-mobile.js","/lab/timer-engine/ui/athlete/sandman-timer-mobile.css"])
 PROTECTED = {
     "/assets/js/combat-lock.js": "62e7e0678dedec271932d4d3682bf945b0ff121ca88010c2021b3a2e88cfed45",
@@ -52,13 +52,13 @@ def git_blob(raw):
 
 
 def shape(plan):
-    require(set(plan["paths"]) == REPLACE and len(plan["paths"]) == 4
-            and set(plan["support"]) == SUPPORT and len(plan["support"]) == 9
+    require(set(plan["paths"]) == REPLACE and len(plan["paths"]) == 1
+            and set(plan["support"]) == SUPPORT and len(plan["support"]) == 12
             and set(plan["priorHashes"]) == REPLACE | INVENTORY_PROTECTED
             and all(re.fullmatch(r"[a-f0-9]{64}", v) for v in plan["priorHashes"].values())
             and all(re.fullmatch(r"[a-f0-9]{40}", v) for v in
                     list(plan["paths"].values()) + list(plan["support"].values())),
-            "Reviewed package does not match the four-file allowlist")
+            "Reviewed package does not match the one-file allowlist")
 
 
 def package(root, plan):
@@ -232,7 +232,7 @@ def main():
     plan = json.loads((HERE / "receipt.json").read_text())
     payload, support = package(ROOT, plan)
     if sys.argv[1:] == ["verify"]:
-        print("PASS: four replacement blobs and nine unchanged stage-tested dependencies; legacy timer excluded")
+        print("PASS: one route replacement blob and twelve unchanged stage-tested dependencies; legacy timer excluded")
         return
     require(sys.argv[1:] == ["release"], "Expected verify or release")
     guard(os.environ, subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())

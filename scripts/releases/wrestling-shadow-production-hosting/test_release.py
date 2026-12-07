@@ -73,11 +73,12 @@ class TestRelease(unittest.TestCase):
     def test_verified_receipt_scope(self):
         plan = json.loads((Path(__file__).parent / "receipt.json").read_text())
         m.shape(plan)
-        self.assertEqual(len(plan["paths"]), 4)
+        self.assertEqual(len(plan["paths"]), 1)
         self.assertFalse(set(plan["paths"]) & m.PROTECTED.keys())
+        self.assertEqual(len(plan["support"]), 12)
         modified = copy.deepcopy(plan)
         modified["paths"]["/unexpected"] = "a" * 40
-        with self.assertRaisesRegex(ValueError, "four-file allowlist"):
+        with self.assertRaisesRegex(ValueError, "one-file allowlist"):
             m.shape(modified)
 
     def test_only_overlay_changes(self):
