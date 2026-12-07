@@ -1,16 +1,13 @@
 {
-  "candidate": "af6435bb5c64bfb38fa1e1d5a49ad30893ae9724",
-  "stagingRun": "47719081986",
-  "release": "sites/sandman-main/releases/1796598405778000",
-  "version": "sites/sandman-main/versions/01ffc7ce5187dde7",
+  "candidate": "a9567dad272161fbc4c2caf333e6e2f12ade7d79",
+  "stagingRun": "47730625098",
+  "release": "sites/sandman-main/releases/1796603302699000",
+  "version": "sites/sandman-main/versions/f1597466b08eadf9",
   "fileCount": 3116,
-  "inventorySha256": "296bd5cbce1ec8c000ede25a0c680e431ab679a2db6b5148d4bd4f8b0fc4d0a7",
+  "inventorySha256": "e9fa13b8312bba27da9a6316681a71005d9d2a09a699adb222d7d95ec56a0f93",
   "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
   "paths": {
-    "/assets/js/athlete-shadow-route.js": "9e749db1db987c4a040ceb403af8f59dc9bb4e04",
-    "/athletes/shadow-trainer/combat-entry.js": "224e1ff5960499552da66a2843b181b20d1d79fb",
-    "/athletes/arsenal/combat/p2l/wrestling/index.html": "61b3b19831f8ed9ea30af87812fd2e23d98d4562",
-    "/athletes/arsenal/combat/z2h/wrestling/index.html": "2ec6d2924a36c66475d3c565a0c12ff02c5838de"
+    "/assets/js/athlete-shadow-route.js": "d1e218e12e704409a0be97eeeb7598d338fdcd7c"
   },
   "support": {
     "/athletes/shadow-trainer/pilot-combat-lock-v1.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
@@ -21,13 +18,13 @@
     "/athletes/arsenal/combat/p2l/kickboxing/index.html": "3a2995b3ef91b630223784358f5ef69e262511b2",
     "/athletes/shadow-trainer/auth-context.js": "577ddc0c4103f0e7ef7a5da681b6903c62778b23",
     "/athletes/shadow-trainer/bootstrap.js": "a8ddb7c89635d5bb4a2767b44482aa962dc90681",
-    "/athletes/shadow-trainer/index.html": "e7a3a1f15ce1052840ad84523929281bc53ba38c"
+    "/athletes/shadow-trainer/index.html": "e7a3a1f15ce1052840ad84523929281bc53ba38c",
+    "/athletes/shadow-trainer/combat-entry.js": "224e1ff5960499552da66a2843b181b20d1d79fb",
+    "/athletes/arsenal/combat/p2l/wrestling/index.html": "61b3b19831f8ed9ea30af87812fd2e23d98d4562",
+    "/athletes/arsenal/combat/z2h/wrestling/index.html": "2ec6d2924a36c66475d3c565a0c12ff02c5838de"
   },
   "priorHashes": {
-    "/assets/js/athlete-shadow-route.js": "12a572657c2f71b8cb4cb144a92eaf896d683ab58133db464e2c8c0c758284f0",
-    "/athletes/shadow-trainer/combat-entry.js": "676cc96a791ff5ad47bebc2459d159316c91252f1c3dae7265da242fdaf68fe2",
-    "/athletes/arsenal/combat/p2l/wrestling/index.html": "76aff806f0480100928043083814c092883f7d51268d2dfb149394993bbb147e",
-    "/athletes/arsenal/combat/z2h/wrestling/index.html": "0431abcafcec5a724e6d76c0d7b2eb6bd3c1abecf01adc4ef54c4634f6759241",
+    "/assets/js/athlete-shadow-route.js": "89f111eed08907a219bd3d67df856696ad6e5d34e69468891b48d9e4ed99d2b2",
     "/assets/js/combat-lock.js": "27544cfa325be1d4f528f665d51b0ebaaa49a803eb62d16b88b9da100c76bf11",
     "/athletes/arsenal/combat/p2l/boxing/index.html": "42e6478787d2a142ade23239b88665a8f8e9bd5d7a00a80c92a884b10ae9ef99",
     "/athletes/arsenal/combat/p2l/kickboxing/index.html": "ba9ba355d105aefc9cfe6cb9367c04f37f70531a8190db422a25ac216120c754",
@@ -37,5 +34,6 @@
     "/lab/timer-engine/ui/athlete/sandman-timer-mobile.html": "74ba10d4ceece0566a0c6893c0f5996e28cb1d2e41040149307443724ea97d3e",
     "/lab/timer-engine/ui/athlete/sandman-timer-mobile.js": "dee7068ac5d24c1219ec2de156ea01131e89bb164575a08cb83b1574e5e4f515",
     "/lab/timer-engine/ui/athlete/sandman-timer-mobile.css": "939efc87c9acf8880cee21b627785208edb443f24878b764de50490c8fa03740"
-  }
+  },
+  "stagingJob": "146338938550"
 }

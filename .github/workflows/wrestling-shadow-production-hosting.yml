@@ -15,7 +15,7 @@ on:
         required: true
         type: string
       approval:
-        description: Type APPROVE_WRESTLING_SHADOW_PRODUCTION_4_HOSTING_FILES
+        description: Type APPROVE_WRESTLING_SHADOW_PRODUCTION_1_ROUTE_FILE
         required: true
         type: string
 
@@ -48,7 +48,7 @@ jobs:
         run: |
           test "$CONFIRM_PROJECT" = sandmandashboard
           test "$CONFIRM_HEAD" = "$GITHUB_SHA"
-          test "$CONFIRM_APPROVAL" = APPROVE_WRESTLING_SHADOW_PRODUCTION_4_HOSTING_FILES
+          test "$CONFIRM_APPROVAL" = APPROVE_WRESTLING_SHADOW_PRODUCTION_1_ROUTE_FILE
 
   release:
     needs: verify
