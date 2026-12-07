@@ -23,6 +23,9 @@ PROJECT_IAM = f"https://cloudresourcemanager.googleapis.com/v1/projects/{P}:test
 PLAN = json.loads(Path(__file__).with_name("leaderboard-1092-staging-release.json").read_text())
 JOURNAL = Path("leaderboard-staging-release.jsonl")
 BEFORE = Path("leaderboard-hosting-before.json")
+FAILED_BEFORE = Path("leaderboard-failed-615-before.sha256")
+APPROVAL_CREATE = "APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES"
+APPROVAL_REPAIR = "APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT"
 require = api.require
 
 
@@ -40,9 +43,9 @@ def guard(env):
         "GITHUB_WORKFLOW_REF": "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main",
         "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": P,
         "ATHLETE_OS_RELEASE_ID": "leaderboard-1092", "ATHLETE_OS_ACTION": "leaderboard-staging-deploy",
-        "ATHLETE_OS_RELEASE_APPROVAL": "APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES",
     }.items():
         require(env.get(key) == val, f"Staging guard mismatch: {key}")
+    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR}, "Missing exact staging approval")
     require(re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", "")) and
             env["GITHUB_SHA"] == env.get("ATHLETE_OS_SOURCE"), "Wrong workflow SHA")
 
@@ -56,8 +59,16 @@ def asset(name, package):
     return (package / "hosting-overlay" / name.lstrip("/")).read_bytes()
 
 
+def is_repair():
+    return os.environ.get("ATHLETE_OS_RELEASE_APPROVAL") == APPROVAL_REPAIR
+
+
 def check_package(package):
     expected = PLAN["package"]
+    if is_repair():
+        pinned = PLAN["repair615"]
+        require(expected["files"]["functions/entry.cjs"] == pinned["priorEntrySha256"], "Original package pin differs")
+        expected = {**expected, "files": {**expected["files"], "functions/entry.cjs": pinned["entrySha256"]}}
     require(json.loads((package / "receipt.json").read_text()) == expected, "Package receipt differs")
     actual = {}
     for entry in package.rglob("*"):
@@ -91,18 +102,42 @@ def absent_function(token):
     raise RuntimeError("Callable already exists; no update or retry allowed")
 
 
+def failed_function(host, practice):
+    pinned = PLAN["repair615"]
+    op = api.request(practice, CF + pinned["failedOperation"])
+    require(op.get("name") == pinned["failedOperation"] and op.get("done") is True
+            and op.get("error", {}).get("code") == 3, "Original failed create operation differs")
+    row = api.request(host, CF + FUNCTION)
+    require(row.get("name") == FUNCTION and row.get("state") == "FAILED"
+            and row.get("labels", {}).get("sandman-release") == "leaderboard-1092"
+            and row.get("buildConfig", {}).get("build") == pinned["build"],
+            "Refusing to patch anything except the exact failed #615 endpoint")
+    try:
+        api.request(host, "https://run.googleapis.com/v2/" + PARENT + "/services/getathleteleaderboard")
+    except HTTPError as exc:
+        require(exc.code == 404 and json.load(exc).get("error", {}).get("status") == "NOT_FOUND",
+                "Prior Cloud Run service absence not verified")
+    else:
+        raise RuntimeError("Refusing to overwrite an existing Cloud Run service")
+    return api.sha(json.dumps(row, sort_keys=True).encode())
+
+
 def preflight(host, practice, package):
     check_package(package)
     need_permissions(host, PROJECT_IAM, {"run.services.get", "run.services.update", "run.services.setIamPolicy",
                                          "firebasehosting.sites.get", "firebasehosting.sites.update"})
-    need_permissions(practice, PROJECT_IAM, {"cloudfunctions.functions.create",
+    required_write = "cloudfunctions.functions.update" if is_repair() else "cloudfunctions.functions.create"
+    need_permissions(practice, PROJECT_IAM, {required_write,
                      "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get"})
     for account in (api.RUNTIME, api.BUILDER):
         need_permissions(practice, f"https://iam.googleapis.com/v1/projects/{P}/serviceAccounts/{account}:testIamPermissions",
                          {"iam.serviceAccounts.actAs"})
     require(api.RUNTIME.endswith("@" + P + ".iam.gserviceaccount.com") and
             api.BUILDER.endswith("@" + P + ".iam.gserviceaccount.com"), "Unsafe build or runtime identity")
-    absent_function(host)
+    if is_repair():
+        FAILED_BEFORE.write_text(failed_function(host, practice))
+    else:
+        absent_function(host)
     snapshot = hosting_snapshot(host)
     require(hosting_snapshot(host) == snapshot, "Staging baseline changed during capture")
     BEFORE.write_text(json.dumps(snapshot, sort_keys=True))
@@ -125,7 +160,10 @@ def active(host):
 def create(host, practice, package):
     check_package(package)
     require(hosting_snapshot(host) == json.loads(BEFORE.read_text()), "Staging Hosting drifted before Function create")
-    absent_function(host)
+    if is_repair():
+        require(failed_function(host, practice) == FAILED_BEFORE.read_text(), "Failed target drifted before upload")
+    else:
+        absent_function(host)
     upload = api.request(practice, CF + PARENT + "/functions:generateUploadUrl", "POST", {"environment": "GEN_2"})
     expected = upload.get("storageSource", {})
     upload_url = urlsplit(upload.get("uploadUrl", ""))
@@ -136,16 +174,24 @@ def create(host, practice, package):
             and unquote(upload_url.path) == "/" + expected["bucket"] + "/" + expected["object"],
             "Unexpected staging source upload destination")
     storage = api.upload_gen2_source(upload, api.zip_source(package / "functions"))
-    log("submitting-create-only-callable")
-    op = api.request(practice, CF + PARENT + "/functions?functionId=getAthleteLeaderboard", "POST", {
-        "name": FUNCTION, "environment": "GEN_2", "labels": {"sandman-release": "leaderboard-1092"},
-        "buildConfig": {"runtime": "nodejs22", "entryPoint": "getAthleteLeaderboard",
-                       "source": {"storageSource": storage},
-                       "serviceAccount": f"projects/{P}/serviceAccounts/{api.BUILDER}"},
-        "serviceConfig": {"serviceAccountEmail": api.RUNTIME, "availableMemory": "256Mi",
-                          "availableCpu": "1", "timeoutSeconds": 60, "maxInstanceCount": 5,
-                          "maxInstanceRequestConcurrency": 20, "ingressSettings": "ALLOW_ALL"}})
-    log("callable-create-submitted", operation=op["name"])
+    if is_repair():
+        require(failed_function(host, practice) == FAILED_BEFORE.read_text(), "Failed target drifted before source update")
+        require(hosting_snapshot(host) == json.loads(BEFORE.read_text()), "Hosting changed before repair")
+        log("submitting-source-only-repair")
+        op = api.request(practice, CF + FUNCTION + "?updateMask=buildConfig.source", "PATCH",
+                         {"name": FUNCTION, "buildConfig": {"source": {"storageSource": storage}}})
+        log("callable-repair-submitted", operation=op["name"])
+    else:
+        log("submitting-create-only-callable")
+        op = api.request(practice, CF + PARENT + "/functions?functionId=getAthleteLeaderboard", "POST", {
+            "name": FUNCTION, "environment": "GEN_2", "labels": {"sandman-release": "leaderboard-1092"},
+            "buildConfig": {"runtime": "nodejs22", "entryPoint": "getAthleteLeaderboard",
+                           "source": {"storageSource": storage},
+                           "serviceAccount": f"projects/{P}/serviceAccounts/{api.BUILDER}"},
+            "serviceConfig": {"serviceAccountEmail": api.RUNTIME, "availableMemory": "256Mi",
+                              "availableCpu": "1", "timeoutSeconds": 60, "maxInstanceCount": 5,
+                              "maxInstanceRequestConcurrency": 20, "ingressSettings": "ALLOW_ALL"}})
+        log("callable-create-submitted", operation=op["name"])
     api.wait_operation(practice, op["name"], FUNCTION)
     v = active(host)
     service = v["serviceConfig"]["service"]

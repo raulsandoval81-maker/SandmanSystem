@@ -44,5 +44,13 @@
     "athleteWrites": false,
     "firestoreRules": false,
     "production": false
+  },
+  "repair615": {
+    "sourceJob": "https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47911399620/job/146949558330",
+    "evidenceJob": "https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47916995793/job/146969509971",
+    "build": "projects/991554514268/locations/us-central1/builds/cef4b878-c9dc-4bcb-b1d6-18a76f15ce56",
+    "failedOperation": "projects/sandman-combat-staging/locations/us-central1/operations/operation-1796675294099-6621110ae78f4-ae896b1c-5605dba3",
+    "entrySha256": "2f2a1a9c55465f6b908aff9abefe389cd5d3e07ac224a52c3f8e2d0f1e11f070",
+    "priorEntrySha256": "eb0fd7a0183e1dece4d5b0e599ee031326fb5f5891c7b17a663aeabfbb3d893d"
   }
 }

@@ -18,8 +18,8 @@ const inputs = {
   "functions/package.json": "0ef44171d9f3124321ab9bd377f40f9b53d0f376",
   "functions/package-lock.json": "b13aa3652fe199022435d9c43180a5f2ba081eab"
 };
-const [source, requestedProject, ...rest] = process.argv.slice(2);
-if (!source || requestedProject !== project || rest.length) {
+const [source, requestedProject, mode, ...rest] = process.argv.slice(2);
+if (!source || requestedProject !== project || rest.length || (mode && mode !== 'repair-615')) {
   throw new Error('Usage: node leaderboard-1092-package.mjs <candidate source directory> sandman-combat-staging');
 }
 const root = resolve(source);
@@ -50,7 +50,8 @@ try {
   delete pkg.scripts;
   put('functions/package.json', JSON.stringify(pkg, null, 2) + '\n');
   put('functions/package-lock.json', sourceByPath.get('functions/package-lock.json'));
-  put('functions/entry.cjs', '"use strict";\nif (process.env.GCLOUD_PROJECT !== "sandman-combat-staging") throw new Error("Staging project required");\nrequire("firebase-admin/app").initializeApp();\nmodule.exports = { getAthleteLeaderboard: require("./lib/modules/athlete/getAthleteLeaderboard").getAthleteLeaderboard };\n');
+  if (mode === 'repair-615') put('functions/entry.cjs', readFileSync(new URL('./leaderboard-staging-runtime.cjs', import.meta.url)));
+  else put('functions/entry.cjs', '"use strict";\nif (process.env.GCLOUD_PROJECT !== "sandman-combat-staging") throw new Error("Staging project required");\nrequire("firebase-admin/app").initializeApp();\nmodule.exports = { getAthleteLeaderboard: require("./lib/modules/athlete/getAthleteLeaderboard").getAthleteLeaderboard };\n');
   for (const name of functionSource) put('functions/' + name, sourceByPath.get('functions/' + name), false);
   put('functions/tsconfig.json', JSON.stringify({
     compilerOptions: {target: 'ES2020', module: 'commonjs', outDir: 'lib', rootDir: 'src', strict: true, esModuleInterop: true},

@@ -7,6 +7,14 @@ on:
       - '.github/actions/athlete-os-deployer-comparison/action.yml'
       - 'scripts/staging/leaderboard-615-operation.mjs'
       - 'tests/staging/leaderboard-615-operation.test.mjs'
+      - 'scripts/staging/leaderboard-staging-runtime.cjs'
+      - 'scripts/staging/leaderboard-1092-package.mjs'
+      - 'scripts/staging/leaderboard-1092-staging-release.json'
+      - 'scripts/staging/leaderboard-1092-release.py'
+      - 'functions/scripts/leaderboard-staging-acceptance.mjs'
+      - '.github/actions/leaderboard-staging-release/action.yml'
+      - 'tests/staging/test_leaderboard_staging_release.py'
+      - 'tests/staging/leaderboard-staging-runtime.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -20,4 +28,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/staging/leaderboard-615-operation.test.mjs
+      - run: node --test tests/staging/leaderboard-615-operation.test.mjs tests/staging/leaderboard-staging-runtime.test.mjs
+      - run: python3 tests/staging/test_leaderboard_staging_release.py
+      - run: node --check functions/scripts/leaderboard-staging-acceptance.mjs

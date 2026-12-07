@@ -1,0 +1,5 @@
+# Leaderboard #615 staging startup repair
+
+Google built the package, but the staged function failed to start. Its failed record remains and Cloud Run has no service. The staging account could not read the startup log (HTTP 403). The old package's startup crash when GCLOUD_PROJECT is unset is independently reproducible. The replacement entry checks Google-provided staging project metadata before the authenticated handler executes. Application source, other seven package hashes, and the three intended Hosting files do not change.
+
+Select leaderboard-1092 / leaderboard-staging-deploy and use the separate APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT value only after approval. The repair checks the pinned operation, failed state, pinned build and service absence before patching only source. It cannot create or delete a Function in repair mode. The existing Hosting baseline must match. Nothing publishes before signed-out rejection, Youth and Teen signed-in checks, and verified temporary staging cleanup. Production is out of scope.

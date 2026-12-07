@@ -32,7 +32,7 @@ function exactScope() {
     process.env.GITHUB_EVENT_NAME==='workflow_dispatch' && process.env.GITHUB_RUN_ATTEMPT==='1' &&
     process.env.CONFIRM_PROJECT===project && process.env.ATHLETE_OS_ACTION==='leaderboard-staging-deploy' &&
     process.env.ATHLETE_OS_RELEASE_ID==='leaderboard-1092' &&
-    process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES' &&
+    ['APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES','APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT'].includes(process.env.ATHLETE_OS_RELEASE_APPROVAL) &&
     /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||'') && process.env.GITHUB_SHA===process.env.ATHLETE_OS_SOURCE &&
     /^[0-9]{6,20}$/.test(attempt) && bundle && process.env.LB_HOSTING_TOKEN && process.env.LB_PRACTICE_TOKEN,
     'Wrong staging scope');
@@ -206,7 +206,9 @@ try {
       await useBrowser(role,seats[role],true);
     }
   }
-  stage='create only the pinned callable and configure Firebase application authentication';
+  stage=process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT'?
+    'repair only the pinned failed callable and configure Firebase application authentication':
+    'create only the pinned callable and configure Firebase application authentication';
   releasePhase('create');
   stage='verify signed-out rejection and signed-in browser behavior';
   const signedOut=await fetch(callable,{method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),
