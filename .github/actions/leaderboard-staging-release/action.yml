@@ -23,7 +23,7 @@ runs:
         test "$ATHLETE_OS_RELEASE_ID" = leaderboard-1092
         test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
         case "$ATHLETE_OS_RELEASE_APPROVAL" in
-          APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES|APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT|APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE|APPROVE_LEADERBOARD_621_STAGING_BROWSER_TEST_ONLY) ;;
+          APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES|APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT|APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE|APPROVE_LEADERBOARD_621_STAGING_BROWSER_TEST_ONLY|APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY) ;;
           *) exit 1 ;;
         esac
     - uses: actions/checkout@v5
@@ -35,6 +35,7 @@ runs:
       with:
         node-version: '22'
     - id: package
+      if: env.ATHLETE_OS_RELEASE_APPROVAL != 'APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY'
       shell: bash
       env:
         CI: 'true'
@@ -53,7 +54,19 @@ runs:
         pack="$(node scripts/staging/leaderboard-1092-package.mjs leaderboard-reviewed sandman-combat-staging "${mode[@]}" | tail -n1)"
         test -f "$pack/receipt.json"
         printf 'path=%s\n' "$pack" >> "$GITHUB_OUTPUT"
+    - name: Download the exact approved browser evidence
+      if: env.ATHLETE_OS_RELEASE_APPROVAL == 'APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        evidence="$(mktemp -d)"
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/47923437061" > "$evidence/run.json"
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16107245152/zip" > "$evidence/receipt.zip"
+        printf 'LB_REVIEWED_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
     - id: practice
+      if: env.ATHLETE_OS_RELEASE_APPROVAL != 'APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY'
       uses: google-github-actions/auth@v3
       with:
         project_id: sandman-combat-staging
@@ -74,7 +87,17 @@ runs:
         create_credentials_file: true
         export_environment_variables: true
     - uses: google-github-actions/setup-gcloud@v3
+    - name: Publish only the three reviewed Leaderboard Hosting assets
+      if: env.ATHLETE_OS_RELEASE_APPROVAL == 'APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY'
+      shell: bash
+      env:
+        LB_HOSTING_TOKEN: ${{ steps.hosting.outputs.access_token }}
+      run: |
+        set -euo pipefail
+        node scripts/staging/verify-staging-boundary.mjs
+        python3 scripts/staging/leaderboard-1092-release.py publish-reviewed leaderboard-reviewed
     - name: Deploy and verify only the approved Leaderboard scope
+      if: env.ATHLETE_OS_RELEASE_APPROVAL != 'APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY'
       shell: bash
       env:
         P0_STAGING_FIXTURES: ${{ inputs.fixtures }}

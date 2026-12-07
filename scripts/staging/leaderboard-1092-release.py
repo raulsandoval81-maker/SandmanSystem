@@ -30,6 +30,10 @@ APPROVAL_CREATE = "APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETE
 APPROVAL_REPAIR = "APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT"
 APPROVAL_RUNTIME = "APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE"
 APPROVAL_BROWSER = "APPROVE_LEADERBOARD_621_STAGING_BROWSER_TEST_ONLY"
+APPROVAL_HOSTING = "APPROVE_LEADERBOARD_623_STAGING_HOSTING_ONLY"
+BROWSER_RUN = "47923437061"
+BROWSER_SOURCE = "5032455b248d90ae0d3247605d05536fd455e6e0"
+BROWSER_ARTIFACT_SHA256 = "d66f35a6702f29c7f41f16b81b5f014592f13121af8389e65848b30c96d76f87"
 DEFAULT_STAGING_RUNTIME = "991554514268-compute@developer.gserviceaccount.com"
 RUNTIME_BASELINE = Path("leaderboard-runtime-before.json")
 require = api.require
@@ -51,7 +55,7 @@ def guard(env):
         "ATHLETE_OS_RELEASE_ID": "leaderboard-1092", "ATHLETE_OS_ACTION": "leaderboard-staging-deploy",
     }.items():
         require(env.get(key) == val, f"Staging guard mismatch: {key}")
-    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR, APPROVAL_RUNTIME, APPROVAL_BROWSER}, "Missing exact staging approval")
+    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR, APPROVAL_RUNTIME, APPROVAL_BROWSER, APPROVAL_HOSTING}, "Missing exact staging approval")
     require(re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", "")) and
             env["GITHUB_SHA"] == env.get("ATHLETE_OS_SOURCE"), "Wrong workflow SHA")
 
@@ -343,11 +347,50 @@ def publish(host, package):
             "Signed-in staging acceptance and cleanup are required before Hosting writes")
     old = json.loads(BEFORE.read_text())
     require(hosting_snapshot(host) == old, "Hosting drift before publishing")
+    publish_overlay(host, {p: asset(p, package) for p in PLAN["scope"]["hostingOverlay"]}, old, active(host))
+
+
+def reviewed_browser_receipt(run, raw):
+    require(run.get("id") == int(BROWSER_RUN) and run.get("head_sha") == BROWSER_SOURCE
+            and run.get("head_branch") == "main" and run.get("event") == "workflow_dispatch"
+            and run.get("path") == ".github/workflows/staging-exact-sha-release.yml"
+            and run.get("conclusion") == "success" and run.get("run_attempt") == 1,
+            "Exact successful staging browser run was not confirmed")
+    require(api.sha(raw) == BROWSER_ARTIFACT_SHA256, "Staging browser evidence archive digest differs")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        receipt = json.loads(archive.read("leaderboard-staging-acceptance.json"))
+    require(receipt == {"project": P, "run": BROWSER_RUN, "source": BROWSER_SOURCE, "signedOutDenied": True,
+                        "youth": True, "teen": True, "cleanupVerified": True},
+            "Staging acceptance and cleanup were not confirmed")
+
+
+def publish_hosting_only(host, candidate, run, raw):
+    guard(os.environ)
+    require(os.environ["ATHLETE_OS_RELEASE_APPROVAL"] == APPROVAL_HOSTING, "Missing Hosting-only approval")
+    reviewed_browser_receipt(run, raw)
+    paths = PLAN["scope"]["hostingOverlay"]
+    require(len(paths) == 3 and len(set(paths)) == 3, "Expected exactly three Hosting assets")
+    assets = {p: (candidate / "public" / p.lstrip("/")).read_bytes() for p in paths}
+    require(all(api.sha(data) == PLAN["package"]["files"]["hosting-overlay" + p] for p, data in assets.items()),
+            "Reviewed Hosting asset hashes differ")
+    old = hosting_snapshot(host)
     v = active(host)
+    verify_deployed_source(host, v)
+    transport = api.request(host, "https://run.googleapis.com/v2/" + PARENT + "/services/getathleteleaderboard")
+    require(transport.get("name") in {f"projects/{i}/locations/us-central1/services/getathleteleaderboard"
+                                    for i in (P, "991554514268")}
+            and transport.get("invokerIamDisabled") is True and active(host) == v,
+            "Staging browser transport or callable no longer matches")
+    require(hosting_snapshot(host) == old, "Staging Hosting drifted during preflight")
+    log("staging-hosting-only-preflight", browserRun=BROWSER_RUN, rollbackVersion=old["version"], assets=3)
+    publish_overlay(host, assets, old, v)
+
+
+def publish_overlay(host, assets, old, v):
     target = dict(old["files"])
     blobs = {}
-    for path in PLAN["scope"]["hostingOverlay"]:
-        gz = gzip.compress(asset(path, package), compresslevel=9, mtime=0)
+    for path, data in assets.items():
+        gz = gzip.compress(data, compresslevel=9, mtime=0)
         digest = api.sha(gz)
         target[path] = digest
         blobs[digest] = gz
@@ -373,9 +416,9 @@ def publish(host, package):
     row = api.request(host, HOST + SITE + "/releases?" + urlencode({"versionName": ver}), "POST", {})
     latest = api.request(host, HOST + SITE + "/channels/live/releases?pageSize=1")["releases"][0]
     require(latest["name"] == row["name"] and latest["version"]["name"] == ver, "Live staging Hosting version differs")
-    for path in PLAN["scope"]["hostingOverlay"]:
+    for path, data in assets.items():
         with urllib.request.urlopen(f"https://{P}.web.app{path}?release={ver.rsplit('/',1)[1]}", timeout=25) as response:
-            require(response.geturl().startswith(f"https://{P}.web.app{path}?") and response.read() == asset(path, package),
+            require(response.geturl().startswith(f"https://{P}.web.app{path}?") and response.read() == data,
                     "Served asset bytes differ: " + path)
     require(active(host) == v, "Callable changed during publication")
     log("PASS_STAGING_RELEASE", release=row["name"], version=ver, rollbackVersion=old["version"], assets=3)
@@ -452,7 +495,11 @@ def main():
     phase, package_dir = sys.argv[1:]
     host = os.environ["LB_HOSTING_TOKEN"]
     package = Path(package_dir)
-    if phase == "preflight":
+    if os.environ["ATHLETE_OS_RELEASE_APPROVAL"] == APPROVAL_HOSTING:
+        require(phase == "publish-reviewed", "Hosting-only mode prohibits all other phases")
+        evidence = Path(os.environ["LB_REVIEWED_EVIDENCE"])
+        publish_hosting_only(host, package, json.loads((evidence / "run.json").read_text()), (evidence / "receipt.zip").read_bytes())
+    elif phase == "preflight":
         preflight(host, os.environ["LB_PRACTICE_TOKEN"], package)
     elif phase == "create":
         create(host, os.environ["LB_PRACTICE_TOKEN"], package)
