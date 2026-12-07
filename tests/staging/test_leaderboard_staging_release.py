@@ -23,6 +23,10 @@ with patch.dict(sys.modules, {'command-center-862-release': fake}):
 
 class ReleaseContract(unittest.TestCase):
     def setUp(self):
+        # Cloud jobs export the real repair approval. Each unit test chooses its own mode.
+        approval = patch.dict('os.environ', {'ATHLETE_OS_RELEASE_APPROVAL': lb.APPROVAL_CREATE})
+        approval.start()
+        self.addCleanup(approval.stop)
         self.env={'GITHUB_REPOSITORY':'raulsandoval81-maker/SandmanSystem','GITHUB_REF':'refs/heads/main',
             'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_RUN_ATTEMPT':'1',
             'GITHUB_WORKFLOW_REF':'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main',
