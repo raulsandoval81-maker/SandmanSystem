@@ -1,0 +1,5 @@
+# Leaderboard account-only staging resume
+
+Run #620 proved the #619 repair is active. Its single mismatch is the runtime identity: Google’s default staging compute identity instead of the approved staging identity. This mode changes only the function's runtime account. It pins the #619 operation and build, verifies all five deployed source files before writing, and refuses to rebuild, upload, create, delete, change Firestore rules, or grant IAM. No production action.
+
+Run on the merged main SHA, release leaderboard-1092, action leaderboard-staging-deploy, confirm sandman-combat-staging, exact approval APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE. It must pass the existing staging review. Then verify the same deployed build and source, enable the already-reviewed Firebase sign-in path for that endpoint, verify signed-out denial and both signed-in test boards, and remove any temporary fixtures. Do not publish Hosting in this mode. The browser tests the same three pinned files through its local overlay; the current Hosting release is unchanged.

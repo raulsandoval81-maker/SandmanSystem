@@ -1,5 +1,6 @@
 """Exact staging-only create, then guarded three-file Hosting publication."""
 import gzip
+import io
 import hashlib
 import importlib
 import json
@@ -11,6 +12,7 @@ import sys
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit, unquote
 import urllib.request
+import zipfile
 
 api = importlib.import_module("command-center-862-release")
 P = "sandman-combat-staging"
@@ -26,6 +28,9 @@ BEFORE = Path("leaderboard-hosting-before.json")
 FAILED_BEFORE = Path("leaderboard-failed-615-before.sha256")
 APPROVAL_CREATE = "APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES"
 APPROVAL_REPAIR = "APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT"
+APPROVAL_RUNTIME = "APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE"
+DEFAULT_STAGING_RUNTIME = "991554514268-compute@developer.gserviceaccount.com"
+RUNTIME_BASELINE = Path("leaderboard-runtime-before.json")
 require = api.require
 
 
@@ -45,7 +50,7 @@ def guard(env):
         "ATHLETE_OS_RELEASE_ID": "leaderboard-1092", "ATHLETE_OS_ACTION": "leaderboard-staging-deploy",
     }.items():
         require(env.get(key) == val, f"Staging guard mismatch: {key}")
-    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR}, "Missing exact staging approval")
+    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR, APPROVAL_RUNTIME}, "Missing exact staging approval")
     require(re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", "")) and
             env["GITHUB_SHA"] == env.get("ATHLETE_OS_SOURCE"), "Wrong workflow SHA")
 
@@ -63,9 +68,13 @@ def is_repair():
     return os.environ.get("ATHLETE_OS_RELEASE_APPROVAL") == APPROVAL_REPAIR
 
 
+def is_runtime_resume():
+    return os.environ.get("ATHLETE_OS_RELEASE_APPROVAL") == APPROVAL_RUNTIME
+
+
 def check_package(package):
     expected = PLAN["package"]
-    if is_repair():
+    if is_repair() or is_runtime_resume():
         pinned = PLAN["repair615"]
         require(expected["files"]["functions/entry.cjs"] == pinned["priorEntrySha256"], "Original package pin differs")
         expected = {**expected, "files": {**expected["files"], "functions/entry.cjs": pinned["entrySha256"]}}
@@ -126,15 +135,19 @@ def preflight(host, practice, package):
     check_package(package)
     need_permissions(host, PROJECT_IAM, {"run.services.get", "run.services.update", "run.services.setIamPolicy",
                                          "firebasehosting.sites.get", "firebasehosting.sites.update"})
-    required_write = "cloudfunctions.functions.update" if is_repair() else "cloudfunctions.functions.create"
-    need_permissions(practice, PROJECT_IAM, {required_write,
-                     "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get"})
+    required_write = "cloudfunctions.functions.update" if is_repair() or is_runtime_resume() else "cloudfunctions.functions.create"
+    required = {required_write, "cloudfunctions.operations.get"}
+    if not is_runtime_resume():
+        required.add("cloudfunctions.functions.sourceCodeSet")
+    need_permissions(practice, PROJECT_IAM, required)
     for account in (api.RUNTIME, api.BUILDER):
         need_permissions(practice, f"https://iam.googleapis.com/v1/projects/{P}/serviceAccounts/{account}:testIamPermissions",
                          {"iam.serviceAccounts.actAs"})
     require(api.RUNTIME.endswith("@" + P + ".iam.gserviceaccount.com") and
             api.BUILDER.endswith("@" + P + ".iam.gserviceaccount.com"), "Unsafe build or runtime identity")
-    if is_repair():
+    if is_runtime_resume():
+        RUNTIME_BASELINE.write_text(json.dumps(verified_runtime_baseline(host, practice), sort_keys=True))
+    elif is_repair():
         FAILED_BEFORE.write_text(failed_function(host, practice))
     else:
         absent_function(host)
@@ -145,19 +158,95 @@ def preflight(host, practice, package):
         fileCount=len(snapshot["files"]))
 
 
-def active(host):
+def live_callable(host, runtime):
     v = api.request(host, CF + FUNCTION)
-    require(v.get("name") == FUNCTION and v.get("state") == "ACTIVE" and v.get("environment") == "GEN_2"
-            and v.get("buildConfig", {}).get("entryPoint") == "getAthleteLeaderboard"
-            and v["buildConfig"].get("runtime") == "nodejs22"
-            and v["serviceConfig"].get("serviceAccountEmail") == api.RUNTIME
-            and not v["serviceConfig"].get("secretEnvironmentVariables"),
-            "Unexpected callable source/runtime/configuration")
-    require(v["labels"].get("sandman-release") == "leaderboard-1092", "Unexpected release label")
+    build, svc = v.get("buildConfig", {}), v.get("serviceConfig", {})
+    checks = {
+        "name": v.get("name") == FUNCTION, "state": v.get("state") == "ACTIVE",
+        "generation": v.get("environment") == "GEN_2", "entryPoint": build.get("entryPoint") == "getAthleteLeaderboard",
+        "nodeRuntime": build.get("runtime") == "nodejs22", "runtimeAccount": svc.get("serviceAccountEmail") == runtime,
+        "noRuntimeSecrets": not svc.get("secretEnvironmentVariables"),
+        "releaseLabel": v.get("labels", {}).get("sandman-release") == "leaderboard-1092",
+        "buildAccount": build.get("serviceAccount") == f"projects/{P}/serviceAccounts/{api.BUILDER}",
+    }
+    require(all(checks.values()), "Callable did not match: " + ", ".join(k for k,v in checks.items() if not v))
     return v
 
 
+def active(host):
+    return live_callable(host, api.RUNTIME)
+
+
+def source_identity(row):
+    source = row["buildConfig"].get("sourceProvenance", {}).get("resolvedStorageSource", {})
+    require(source.get("bucket") in {"gcf-v2-sources-991554514268-us-central1",
+               "gcf-v2-uploads-991554514268.us-central1.cloudfunctions.appspot.com"}
+            and re.fullmatch(r"[A-Za-z0-9_./-]+", source.get("object",""))
+            and ".." not in source.get("object","").split("/")
+            and re.fullmatch(r"[0-9]+", str(source.get("generation",""))), "Unverified staging source generation")
+    return source
+
+
+def verify_deployed_source(host, row):
+    source = source_identity(row)
+    permissions = api.request(host, CF+FUNCTION+":testIamPermissions","POST",{"permissions":["cloudfunctions.functions.sourceCodeGet"]})
+    require("cloudfunctions.functions.sourceCodeGet" in permissions.get("permissions",[]), "Existing staging account cannot verify the staged source")
+    signed = api.request(host, CF+FUNCTION+":generateDownloadUrl","POST",{})["downloadUrl"]
+    downloader=importlib.import_module("sprint3-group-skill-release")
+    raw=downloader.download_resolved_source(signed,source,require_generation=True)
+    expected = {k.removeprefix("functions/"):v for k,v in PLAN["package"]["files"].items() if k.startswith("functions/")}
+    expected["entry.cjs"]=PLAN["repair615"]["entrySha256"]
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        names=archive.namelist()
+        require(len(names)==len(expected) and set(names)==set(expected), "Staging callable archive inventory differs")
+        require(all(api.sha(archive.read(n))==expected[n] for n in names), "Staging callable archive hashes differ")
+    return source
+
+
+def verified_runtime_baseline(host, practice):
+    p=PLAN["runtimeResume619"]
+    prior=api.request(practice,CF+p["operation"])
+    require(prior.get("name")==p["operation"] and prior.get("done") is True and not prior.get("error")
+            and prior.get("response",{}).get("name")==FUNCTION
+            and prior.get("response",{}).get("buildConfig",{}).get("build")==p["build"], "Run #619 operation differs")
+    row=live_callable(host,DEFAULT_STAGING_RUNTIME)
+    require(row["buildConfig"].get("build")==p["build"], "Existing build is not the exact repaired #619 build")
+    service=row["serviceConfig"].get("service")
+    allowed={f"projects/{i}/locations/us-central1/services/getathleteleaderboard" for i in (P,"991554514268")}
+    require(service in allowed, "Unexpected staging Cloud Run service")
+    transport=api.request(host,"https://run.googleapis.com/v2/"+PARENT+"/services/getathleteleaderboard")
+    require(transport.get("name") in allowed and transport.get("invokerIamDisabled", False) is False,
+            "Existing Cloud Run transport differs from the reviewed baseline")
+    source=verify_deployed_source(host,row)
+    require(live_callable(host,DEFAULT_STAGING_RUNTIME)==row, "Callable drifted during source verification")
+    return {"configuration":api.sha(json.dumps(row,sort_keys=True).encode()), "source":source,"service":service,
+            "revision":row["serviceConfig"]["revision"]}
+
+
+def resume_runtime(host,practice,package):
+    require(is_runtime_resume(), "Runtime-only repair not approved")
+    check_package(package)
+    require(hosting_snapshot(host)==json.loads(BEFORE.read_text()), "Staging Hosting drifted before account switch")
+    before=json.loads(RUNTIME_BASELINE.read_text())
+    require(verified_runtime_baseline(host,practice)==before, "Runtime baseline drift before account switch")
+    log("submitting-runtime-account-only-update")
+    operation=api.request(practice,CF+FUNCTION+"?updateMask=serviceConfig.serviceAccountEmail","PATCH",{
+        "name":FUNCTION,"serviceConfig":{"serviceAccountEmail":api.RUNTIME}
+    })
+    log("runtime-account-update-submitted",operation=operation["name"])
+    api.wait_operation(practice,operation["name"],FUNCTION)
+    row=active(host)
+    require(row["serviceConfig"]["service"]==before["service"] and
+            source_identity(row)==before["source"] and row["buildConfig"]["build"]==PLAN["runtimeResume619"]["build"],
+            "After account switch, branch or service source changed; no Hosting publish allowed")
+    log("runtime-account-verified",revision=row["serviceConfig"]["revision"],sourceUnchanged=True)
+    configure_transport(host,row)
+
+
 def create(host, practice, package):
+    if is_runtime_resume():
+        resume_runtime(host,practice,package)
+        return
     check_package(package)
     require(hosting_snapshot(host) == json.loads(BEFORE.read_text()), "Staging Hosting drifted before Function create")
     if is_repair():
@@ -194,12 +283,16 @@ def create(host, practice, package):
         log("callable-create-submitted", operation=op["name"])
     api.wait_operation(practice, op["name"], FUNCTION)
     v = active(host)
+    log("callable-active", revision=v["serviceConfig"]["revision"])
+    configure_transport(host,v)
+
+
+def configure_transport(host, v):
     service = v["serviceConfig"]["service"]
     require(service in {f"projects/{i}/locations/us-central1/services/getathleteleaderboard"
                         for i in (P, "991554514268")}, "Unexpected Cloud Run service identity")
     require(v["buildConfig"].get("serviceAccount") == f"projects/{P}/serviceAccounts/{api.BUILDER}",
             "Unexpected callable build account")
-    log("callable-active", revision=v["serviceConfig"]["revision"])
     subprocess.run(["gcloud", "run", "services", "update", "getathleteleaderboard", "--project=" + P,
                     "--region=us-central1", "--no-invoker-iam-check", "--quiet"],
                    env={**os.environ, "CLOUDSDK_AUTH_ACCESS_TOKEN": host}, check=True, stdout=subprocess.DEVNULL)
@@ -210,6 +303,7 @@ def create(host, practice, package):
 
 
 def publish(host, package):
+    require(not is_runtime_resume(), "Runtime-only resume does not authorize Hosting publication")
     check_package(package)
     result = json.loads(Path("leaderboard-staging-acceptance.json").read_text())
     require(result == {"project": P, "run": os.environ["GITHUB_RUN_ID"], "source": os.environ["GITHUB_SHA"],

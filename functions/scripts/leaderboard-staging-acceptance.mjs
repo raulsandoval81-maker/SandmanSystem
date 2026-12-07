@@ -32,7 +32,7 @@ function exactScope() {
     process.env.GITHUB_EVENT_NAME==='workflow_dispatch' && process.env.GITHUB_RUN_ATTEMPT==='1' &&
     process.env.CONFIRM_PROJECT===project && process.env.ATHLETE_OS_ACTION==='leaderboard-staging-deploy' &&
     process.env.ATHLETE_OS_RELEASE_ID==='leaderboard-1092' &&
-    ['APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES','APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT'].includes(process.env.ATHLETE_OS_RELEASE_APPROVAL) &&
+    ['APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES','APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT','APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE'].includes(process.env.ATHLETE_OS_RELEASE_APPROVAL) &&
     /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||'') && process.env.GITHUB_SHA===process.env.ATHLETE_OS_SOURCE &&
     /^[0-9]{6,20}$/.test(attempt) && bundle && process.env.LB_HOSTING_TOKEN && process.env.LB_PRACTICE_TOKEN,
     'Wrong staging scope');
@@ -206,7 +206,9 @@ try {
       await useBrowser(role,seats[role],true);
     }
   }
-  stage=process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT'?
+  stage=process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE'?
+    'switch only the approved staging runtime account and configure Firebase application authentication':
+    process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT'?
     'repair only the pinned failed callable and configure Firebase application authentication':
     'create only the pinned callable and configure Firebase application authentication';
   releasePhase('create');
@@ -230,4 +232,6 @@ if(!passed||!cleanup)process.exit(1);
 await writeFile('leaderboard-staging-acceptance.json',JSON.stringify({project,run:attempt,source:process.env.GITHUB_SHA,
   signedOutDenied:true,youth:true,teen:true,cleanupVerified:true}),{flag:'wx'});
 console.log('PASS: signed-out rejection and signed-in staging Youth and Teen board checks');
-releasePhase('publish');
+if(process.env.ATHLETE_OS_RELEASE_APPROVAL==='APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE'){
+  console.log('PASS_STAGING_RUNTIME_RESUME: approved account and signed-in checks verified; no Hosting publish');
+}else releasePhase('publish');

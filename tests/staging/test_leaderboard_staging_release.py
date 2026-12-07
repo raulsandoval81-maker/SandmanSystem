@@ -74,6 +74,37 @@ class ReleaseContract(unittest.TestCase):
                 lb.failed_function('host','practice')
             self.assertEqual(req.call_count,2)
 
+    def test_runtime_resume_only_patches_the_exact_account_field(self):
+        before = {'source':{'generation':'42'},'service':'exact-service','revision':'old'}
+        after = {'serviceConfig':{'service':'exact-service','revision':'new'},
+                 'buildConfig':{'build':lb.PLAN['runtimeResume619']['build']}}
+        with patch.object(lb,'check_package'),patch.object(lb,'hosting_snapshot',return_value={}), \
+             patch.object(lb,'verified_runtime_baseline',return_value=before), \
+             patch.object(lb,'active',return_value=after),patch.object(lb,'source_identity',return_value=before['source']), \
+             patch.object(Path,'read_text',side_effect=['{}',json.dumps(before)]), \
+             patch.object(fake,'request',return_value={'name':'operation-stub'},create=True) as req, \
+             patch.object(fake,'wait_operation',create=True),patch.object(lb,'configure_transport'),patch.object(lb,'log'), \
+             patch.dict('os.environ',{'ATHLETE_OS_RELEASE_APPROVAL':lb.APPROVAL_RUNTIME}):
+            lb.create('host','practice',Path('.'))
+            req.assert_called_once_with('practice',lb.CF+lb.FUNCTION+'?updateMask=serviceConfig.serviceAccountEmail',
+                                        'PATCH',{'name':lb.FUNCTION,'serviceConfig':{'serviceAccountEmail':fake.RUNTIME}})
+
+    def test_runtime_resume_stops_on_drift_before_mutation(self):
+        with patch.object(lb,'check_package'),patch.object(lb,'hosting_snapshot',return_value={}), \
+             patch.object(lb,'verified_runtime_baseline',return_value={'changed':True}), \
+             patch.object(Path,'read_text',side_effect=['{}','{}']),patch.object(fake,'request',create=True) as req, \
+             patch.dict('os.environ',{'ATHLETE_OS_RELEASE_APPROVAL':lb.APPROVAL_RUNTIME}):
+            with self.assertRaisesRegex(RuntimeError,'Runtime baseline drift'):
+                lb.create('host','practice',Path('.'))
+            req.assert_not_called()
+
+    def test_runtime_resume_cannot_publish_hosting(self):
+        with patch.object(fake,'request',create=True) as req, \
+             patch.dict('os.environ',{'ATHLETE_OS_RELEASE_APPROVAL':lb.APPROVAL_RUNTIME}):
+            with self.assertRaisesRegex(RuntimeError,'does not authorize Hosting'):
+                lb.publish('host',Path('.'))
+            req.assert_not_called()
+
     def test_hosting_cannot_publish_without_cleaned_acceptance(self):
         without_cleanup={'project':lb.P,'run':'12345','source':'a'*40,'signedOutDenied':True,'youth':True,'teen':True,'cleanupVerified':False}
         with patch.object(lb,'check_package'),patch.object(Path,'read_text',return_value=json.dumps(without_cleanup)), \

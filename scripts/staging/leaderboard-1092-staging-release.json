@@ -52,5 +52,12 @@
     "failedOperation": "projects/sandman-combat-staging/locations/us-central1/operations/operation-1796675294099-6621110ae78f4-ae896b1c-5605dba3",
     "entrySha256": "2f2a1a9c55465f6b908aff9abefe389cd5d3e07ac224a52c3f8e2d0f1e11f070",
     "priorEntrySha256": "eb0fd7a0183e1dece4d5b0e599ee031326fb5f5891c7b17a663aeabfbb3d893d"
+  },
+  "runtimeResume619": {
+    "build": "projects/991554514268/locations/us-central1/builds/ce499f36-e360-4fa2-b414-de132e09a3c6",
+    "operation": "projects/sandman-combat-staging/locations/us-central1/operations/operation-1796677543232-6621196bd8289-76aa5c3b-1d00b72e",
+    "target": "projects/sandman-combat-staging/locations/us-central1/functions/getAthleteLeaderboard",
+    "priorRuntime": "991554514268-compute@developer.gserviceaccount.com",
+    "evidence": "https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47920952255/job/146983525901"
   }
 }
