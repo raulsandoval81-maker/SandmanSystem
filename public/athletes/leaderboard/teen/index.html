@@ -11,6 +11,11 @@
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
   <link rel="stylesheet" href="/assets/css/f4-athlete.css"/>
   <script type="module" src="/assets/js/athlete-nav.js"></script>
+  <style>
+    #coach-challenge-block > section:not([hidden]) { margin: 16px 0; padding: 18px; border: 1px solid #ad924d; border-radius: 16px; }
+    #coach-challenge-block > section[hidden] { display: none; }
+    #coach-challenge-block strong { font-size: 1.15rem; }
+  </style>
 </head>
 
 <body class="athlete-app f4-athlete">
@@ -106,6 +111,7 @@
 
   </div>
 </section>
+<div id="coach-challenge-block" aria-label="Coach’s Challenge Block"></div>
 </main>
 
 <script>
@@ -157,6 +163,16 @@
   });
 </script>
 <script type="module" src="/athletes/leaderboard/leaderboard.app.js"></script>
+<script type="module">
+  import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+  import { renderChallengeBlock } from "/assets/js/challenge-block-client.js?v=coach-leaderboard-1";
+  resolveSignedInSelfAthlete().then(({ athleteId, athlete }) => {
+    if (!athleteId?.startsWith("F4_") || !athlete || athlete.active === false ||
+        athlete.rosterStatus === "suspended" || athlete?.discipline?.state === "suspended") return;
+    const target = document.getElementById("coach-challenge-block");
+    if (target) return renderChallengeBlock(target, athleteId, { coachTitle: true });
+  }).catch(() => {});
+</script>
 
 </body>
 </html>
