@@ -1,4 +1,5 @@
-import { ironWorkPhase, olderPillarAvailability } from "../../public/assets/js/athlete-cleanup-copy.js";
+import { spartanCardLabel, characterCardLabel } from "../../public/assets/js/athlete-pillar-card-labels.js";
+import { ironWorkPhase, olderPillarAvailability, rankProgressCopy } from "../../public/assets/js/athlete-cleanup-copy.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,31 +66,73 @@ const fullArsenal = readFileSync(new URL('../../public/athletes/arsenal/arsenal.
   .replace(/^import [\s\S]*?from "[^"]+";\n/gm,'')
   .replace('await loadUnlocks();','loadUnlocks()');
 
-async function fullStrength(discipline, unlocked=false) {
+const assignedSpartan = { level: 1, nextSessionN: 3, session: { level: 1, sessionN: 3, track: "f4", status: "assigned" } };
+
+async function fullStrength(discipline, unlocked=false, state=assignedSpartan, honorState=null) {
   const id='F4_FIXTURE', attrs={};
-  const description={};
+  const description={}, subtitle={}, action={}, progress={};
+  let reads = 0;
   const classes=new Set();
   classes.remove=classes.delete.bind(classes);
   const card={id:'strength-card',classList:classes,
-    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>sel==='p'?description:null};
+    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>({'p':description,'.lane-subtitle':subtitle,'.pillar-action':action,'.pillar-progress':progress})[sel]||null};
+  const honorAttrs={}, honorDescription={}, honorSubtitle={};
+  const honorClasses=new Set();
+  honorClasses.remove=honorClasses.delete.bind(honorClasses);
+  const honorCard={id:'honor-card',classList:honorClasses,
+    removeAttribute:k=>delete honorAttrs[k],setAttribute:(k,v)=>{honorAttrs[k]=v;},
+    querySelector:sel=>({'p':honorDescription,'.lane-subtitle':honorSubtitle})[sel]||null};
   await runInNewContext(fullArsenal,{
-    console:{log(){},error(e){throw e;}},
-    ...retryModule, olderPillarAvailability,
+    console:{log(){},error(_message,e){throw e;} },
+    ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
+    combatDashboardModel:()=>({rank:"Warrior",xp:1245,cap:1600}),
+    spartanAction:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
+    loadHonorCardContext:async()=>honorState,
+    formatLaneReleaseAt:()=>'Friday morning',
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
       profileType:'teen',primaryDiscipline:'wrestling',journey:'Path2Legend',
       disciplines:{wrestling:{stripeCount:2},boxing:{stripeCount:0}},unlocks:{strength:unlocked}
     }}),
     athleteArsenalPage:()=>'/athletes/arsenal/arsenal.html',
     canonicalAthleteHref:()=>{throw Error('Fixture should stay on Full Arsenal');},
-    document:{getElementById:key=>key==='strength-card'?card:null},
+    document:{getElementById:key=>key==='strength-card'?card:key==='honor-card'?honorCard:null},
     window:{location:{search:'?id='+id+'&discipline='+discipline}}, URLSearchParams,
     localStorage:{getItem:()=>null,setItem(){}},
   });
-  return {...attrs, description:description.textContent};
+  await new Promise(resolve=>setImmediate(resolve));
+  return {...attrs, description:description.textContent, action:action.textContent, progress:progress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent}};
 }
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
-  assert.match((await fullStrength('wrestling')).href,/arsenal\/strength/);
+  const wrestling = await fullStrength('wrestling');
+  assert.equal(wrestling.href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(wrestling.action,'Continue Spartan ›');
+  assert.equal(wrestling.progress,'5% of this level complete');
   assert.equal((await fullStrength('boxing'))['aria-disabled'],'true');
   assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 in Boxing/);
-  assert.match((await fullStrength('boxing',true)).href,/arsenal\/strength/);
+  assert.equal((await fullStrength('boxing')).reads,0);
+  assert.equal((await fullStrength('boxing',true)).href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
+});
+
+test('Full Arsenal never offers Continue on missing, wrong-track, submitted, complete, or failed Spartan reads', async () => {
+  for (const state of [null, { ...assignedSpartan, session: { ...assignedSpartan.session, track: "f8" } },
+    { ...assignedSpartan, session: { ...assignedSpartan.session, status: "submitted" } },
+    { complete: true }, new Error('unavailable')]) {
+    const result = await fullStrength('wrestling', false, state);
+    assert.equal(result.href, undefined);
+    assert.equal(result.action, '');
+    assert.equal(result['aria-disabled'], 'true');
+  }
+});
+
+test('Full Arsenal opens the current Character session only after release', async () => {
+  const context = { segmentId:"segment1", missionN:3, completionPercent:5 };
+  const ready = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'active'});
+  assert.equal(ready.honor.href, '/athletes/lanes/honor/');
+  assert.equal(ready.honor.title, 'Character 1');
+  assert.match(ready.honor.description, /Session 3/);
+  const waiting = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'waiting',nextReleaseAt:new Date()});
+  assert.equal(waiting.honor.href, undefined);
+  assert.match(waiting.honor.description, /Next release: Friday morning/);
+  const locked = await fullStrength('boxing', false, assignedSpartan, {...context,status:'active'});
+  assert.equal(locked.honor.href, undefined);
 });
