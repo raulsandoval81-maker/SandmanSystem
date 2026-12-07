@@ -22,6 +22,27 @@ const shape=msg=>{
   return 'UNCLASSIFIED';
 };
 
+const logFilter=[
+  'resource.type="cloud_run_revision"',
+  'resource.labels.service_name="getathleteleaderboard"',
+  'resource.labels.location="us-central1"',
+  'timestamp>="2026-12-07T20:28:13Z"',
+  'timestamp<="2026-12-07T20:29:15Z"',
+  '(severity>=ERROR OR log_id("run.googleapis.com/stderr"))',
+].join(' AND ');
+
+function classifyStartup(entry) {
+  const line=[entry?.textPayload,entry?.jsonPayload?.message,entry?.jsonPayload?.error,entry?.jsonPayload?.stack,
+      entry?.protoPayload?.status?.message].filter(x=>typeof x==='string').join('\n');
+  if(/staging project required|staging project mismatch/i.test(line))return 'STAGING_PROJECT_GUARD';
+  if(/cannot find module|cannot find package|module_not_found|err_module_not_found/i.test(line))return 'DEPENDENCY_MISSING';
+  if(/function .* is not defined|not a function|function .* not found|could not load the function/i.test(line))return 'FUNCTION_ENTRY_LOAD';
+  if(/unexpected token|require is not defined|err_require_esm|syntaxerror/i.test(line))return 'NODE_MODULE_FORMAT';
+  if(/permission denied|permission_denied|not authorized/i.test(line))return 'PERMISSION_OR_ACCESS';
+  if(/failed to (start|listen)|startup tcp probe|health.check/i.test(line))return 'CONTAINER_HEALTH_CHECK';
+  return null;
+}
+
 export async function inspect(env,fetcher=fetch) {
   if(env.GITHUB_WORKFLOW_REF!==repo+'/.github/workflows/staging-exact-sha-release.yml@refs/heads/main'||
     env.GITHUB_REPOSITORY!==repo||env.GITHUB_REF!=='refs/heads/main'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||
@@ -94,7 +115,24 @@ export async function inspect(env,fetcher=fetch) {
       transport.state=/^[A-Z_]{3,45}$/.test(s.json.terminalCondition?.state||'')?s.json.terminalCondition.state:null;
     }
   }
-  return {result:'READ_ONLY_RUN_615_DIAGNOSTIC',project,operation,endpoint,transport,
+  let startup={status:'UNVERIFIED_REQUEST'};
+  // entries:list uses POST to transmit the read filter; it cannot write log entries.
+  try{
+    const r=await fetcher('https://logging.googleapis.com/v2/entries:list',{
+      method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+      headers:{Authorization:'Bearer '+env.LB615_HOST_TOKEN,'Content-Type':'application/json'},
+      body:JSON.stringify({resourceNames:['projects/'+project],filter:logFilter,orderBy:'timestamp asc',pageSize:100})
+    });
+    if(!r.ok)startup={status:'HTTP_'+r.status};
+    else {
+      const rows=await r.json();
+      const entries=Array.isArray(rows.entries)?rows.entries:[];
+      startup={status:entries.length?'READ':'NO_ENTRIES',count:entries.length,
+        truncated:Boolean(rows.nextPageToken),
+        causes:[...new Set(entries.map(classifyStartup).filter(Boolean))]};
+    }
+  }catch{}
+  return {result:'READ_ONLY_RUN_615_DIAGNOSTIC',project,operation,endpoint,transport,startup,
     reconcileBeforeRetry:operation.status!=='FAILED'||endpoint.status!=='ABSENT'||transport.status!=='ABSENT'};
 }
 

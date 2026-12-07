@@ -11,7 +11,18 @@ const env={CONFIRM_PROJECT:p,GITHUB_REPOSITORY:repo,GITHUB_WORKFLOW_REF:repo+'/.
 const notFound=()=>Response.json({error:{status:'NOT_FOUND'}},{status:404});
 function mock({created=false,wrong=false,denied=false,mismatch=false}={}){
  return async (url,req)=>{
-  assert.equal(req.method,'GET');assert.equal(req.redirect,'error');
+  assert.equal(req.redirect,'error');
+  if(url==='https://logging.googleapis.com/v2/entries:list'){
+    assert.equal(req.method,'POST');
+    assert.equal(req.headers.Authorization,'Bearer mock-host');
+    const q=JSON.parse(req.body);
+    assert.deepEqual(q.resourceNames,['projects/'+p]);
+    assert.match(q.filter,/resource.labels.service_name="getathleteleaderboard"/);
+    assert.match(q.filter,/2026-12-07T20:28:13Z/);
+    assert.match(q.filter,/2026-12-07T20:29:15Z/);
+    return Response.json({entries:[{textPayload:'Error: Staging project required; private URL test should not be output.'}]});
+  }
+  assert.equal(req.method,'GET');
   if(url==='https://cloudfunctions.googleapis.com/v2/'+parent+'/operations/'+op){
     assert.equal(req.headers.Authorization,'Bearer mock-practice');
     return Response.json({name:wrong?parent+'/operations/unrelated':parent+'/operations/'+op,done:true,...(created?
@@ -31,6 +42,7 @@ test('classifies failed creation and verifies absent resources without logging r
  const r=await inspect(env,mock());
  assert.equal(r.operation.errorCategory,'CONTAINER_STARTUP');
  assert.equal(r.operation.errorCode,3);assert.equal(r.endpoint.status,'ABSENT');assert.equal(r.transport.status,'ABSENT');
+ assert.deepEqual(r.startup,{status:'READ',count:1,truncated:false,causes:['STAGING_PROJECT_GUARD']});
  assert.equal(r.reconcileBeforeRetry,false);assert.doesNotMatch(JSON.stringify(r),/private URL|mock-practice|mock-host/);
 });
 test('distinguishes partial endpoint, failed reads, and unknown scope',async()=>{
