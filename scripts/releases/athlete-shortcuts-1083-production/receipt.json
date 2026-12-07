@@ -1,0 +1,17 @@
+{
+  "release": "sites/sandman-main/releases/1796624555826000",
+  "version": "sites/sandman-main/versions/bda445c771ddd107",
+  "fileCount": 3117,
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "priorRawSha256": {
+    "/assets/css/skilltree.css": "0bae22760d9083f31c6494b0bb025f83cb73d4c6f2ad2a310c3cc00b63780f2e",
+    "/assets/js/athlete-nav.js": "1427d9cf87d4be48ffd3ccb74798a7d2821cd7e53d9c1e0165b69b4e2aaf676b",
+    "/assets/js/athlete-shadow-route.js": "d043ae5959841325750c4402f392d0fe2dbad6c61a9dad95da45f6805c4afe76",
+    "/assets/js/simplified-skill-tree-presentation.js": "4201580587ad02e02f453bf602ac86dae09c4b722fe1d0c8f0780123dca40aeb",
+    "/assets/js/youth-simplified-skill-tree.js": "bdba4d793a0d20d345790c929848a3468ccdb3eb0338557e10f95cb38122f837",
+    "/athletes/arsenal/arsenal.app.js": "71f32de6a0934b26f35f78d3149cb535679470c7c6a83b90430c5494ed815d5f",
+    "/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js": "2d8dff397d1e234271b15565ee798ff92f5b969782a36094e3a53e1347de043b",
+    "/athletes/arsenal/mini-arsenal.app.js": "d98a1f2a0f0eebbdc503970bb5382e2eb638a1daad80e3ea87e7568bfa6d0d73",
+    "/athletes/hub/full-hub.html": "7cc100689c211d4431355426036024beb088eeab3ae4d70b5dd81a3155d8dfdd"
+  }
+}
