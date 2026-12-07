@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {inspect} from '../../scripts/staging/leaderboard-615-operation.mjs';
+import {inspect,compareReleaseChecks} from '../../scripts/staging/leaderboard-615-operation.mjs';
 
 const p='sandman-combat-staging', repo='raulsandoval81-maker/SandmanSystem', sha='a'.repeat(40);
 const parent='projects/'+p+'/locations/us-central1';
@@ -23,6 +23,11 @@ function mock({created=false,wrong=false,denied=false,mismatch=false}={}){
     return Response.json({entries:[{textPayload:'Error: Staging project required; private URL test should not be output.'}]});
   }
   assert.equal(req.method,'GET');
+  if(url===`https://cloudfunctions.googleapis.com/v2/${parent}/operations/operation-1796677543232-6621196bd8289-76aa5c3b-1d00b72e`){
+    assert.equal(req.headers.Authorization,'Bearer mock-practice');
+    return Response.json({name:parent+'/operations/operation-1796677543232-6621196bd8289-76aa5c3b-1d00b72e',done:true,
+      response:{name:parent+'/functions/getAthleteLeaderboard',state:'ACTIVE',environment:'GEN_2'}});
+  }
   if(url==='https://cloudfunctions.googleapis.com/v2/'+parent+'/operations/'+op){
     assert.equal(req.headers.Authorization,'Bearer mock-practice');
     return Response.json({name:wrong?parent+'/operations/unrelated':parent+'/operations/'+op,done:true,...(created?
@@ -55,4 +60,17 @@ test('rejects wrong project, release and retries before requests',async()=>{
  for(const patch of [{CONFIRM_PROJECT:'sandmandashboard'},{GITHUB_RUN_ATTEMPT:'2'},{ATHLETE_OS_RELEASE_ID:'leaderboard-1092'},{GITHUB_EVENT_NAME:'pull_request'}]){
   await assert.rejects(inspect({...env,...patch},()=>assert.fail('unexpected request')),/Wrong read-only/);
  }
+});
+
+test('identifies exact fails without exposing secret values or an unknown account',()=>{
+ const r=compareReleaseChecks({name:'projects/991554514268/locations/us-central1/functions/getAthleteLeaderboard',
+   state:'ACTIVE',environment:'GEN_2',buildConfig:{entryPoint:'getAthleteLeaderboard',runtime:'nodejs22'},
+   serviceConfig:{serviceAccountEmail:'unexpected@example.invalid',secretEnvironmentVariables:[{key:'hidden-value'}]}});
+ assert.deepEqual(r.checks.filter(x=>!x.match).map(x=>[x.field,x.observed]),[
+   ['resource_name_exact','STAGING_PROJECT_NUMBER_ALIAS'],['runtime_account','OTHER_ACCOUNT'],['no_runtime_secrets','CONFIGURED']]);
+ assert.doesNotMatch(JSON.stringify(r),/hidden-value|unexpected@example.invalid/);
+});
+test('an empty list satisfies the no-secrets check',()=>{
+ const r=compareReleaseChecks({serviceConfig:{secretEnvironmentVariables:[]}});
+ assert.equal(r.checks.find(x=>x.field==='no_runtime_secrets').match,true);
 });
