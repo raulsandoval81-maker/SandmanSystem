@@ -1,0 +1,12 @@
+{
+  "release": "sites/sandman-main/releases/1796621920075000",
+  "version": "sites/sandman-main/versions/3ea600ec69496ccf",
+  "fileCount": 3117,
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "priorRawSha256": {
+    "/athletes/arsenal/arsenal.app.js": "fa9250b75e026059cb6ec46ce7d698805023be36609de2e6984aee724a4c2af7",
+    "/athletes/arsenal/arsenal.html": "7f5d839ea92e085aea90bad95b678ef448a5da345a0f0604740df83c718d78b8",
+    "/athletes/lanes/honor/honor.js": "5ddeae85316f47427055a2285211382550556cde75b51268ba43e1da53b7c21d",
+    "/athletes/lanes/honor/index.html": "a760c6e4c4b6b2a3bff8442675203b7202ceca7acf7f92ed738d333ca8729153"
+  }
+}

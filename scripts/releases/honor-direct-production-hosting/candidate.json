@@ -1,0 +1,11 @@
+{
+  "candidate": "4551fe52834429ebc0fc8bb468a4a4bb5e162f93",
+  "stagingRun": "47761627427",
+  "stagingJob": "146437201218",
+  "paths": {
+    "/athletes/arsenal/arsenal.app.js": "c1146f3fd1cd9c69f3625e5fc8d6f3eaac82036c",
+    "/athletes/arsenal/arsenal.html": "ad6a0e0d80c4ce21c9b7f22595726883f9eff1e5",
+    "/athletes/lanes/honor/honor.js": "388c696c2b2bedebebe1b913958588d74d378f31",
+    "/athletes/lanes/honor/index.html": "c1d4644d5aad9de1062813729894e9f77a39c8f2"
+  }
+}
