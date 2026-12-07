@@ -10,6 +10,7 @@ const workflow=repo+'/.github/workflows/staging-exact-sha-release.yml@refs/heads
 const require=(ok)=>{if(!ok)throw Error('Staging fixture guard failed');};
 const id=process.env.GITHUB_RUN_ID||'';
 const token=process.env.SANDMAN_STAGING_ACCESS_TOKEN;
+const mode=process.env.FIXTURE_APPROVAL==='APPROVE_1083_BOARD'?'leaderboard':'shortcuts';
 const uid='F4_STAGING_SHORTCUTS_1083_'+id;
 const email=uid.toLowerCase()+'@example.invalid';
 const name='Synthetic Athlete Shortcuts '+id;
@@ -27,7 +28,7 @@ try{
     process.env.GITHUB_RUN_ATTEMPT==='1' && /^[0-9]{6,20}$/.test(id) &&
     process.env.CONFIRM_PROJECT===project && /^[0-9a-f]{40}$/.test(process.env.CONFIRM_SHA||'') &&
     process.env.CONFIRM_SHA===process.env.GITHUB_SHA &&
-    process.env.FIXTURE_APPROVAL==='APPROVE_1083_ONE_TEMP_STAGING_ATHLETE' && token);
+    ['APPROVE_1083_ONE_TEMP_STAGING_ATHLETE','APPROVE_1083_BOARD'].includes(process.env.FIXTURE_APPROVAL) && token);
   stage='verify and extract exact #1083 candidate';
   const sha='bc32a3bfdf33ce3ed23fdfc9e8d7f397f2529405';
   const git=(...args)=>execFileSync('git',args,{encoding:'utf8',timeout:90000}).trim();
@@ -79,7 +80,7 @@ try{
     'GITHUB_EVENT_NAME','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','CONFIRM_PROJECT','CONFIRM_SHA','GITHUB_SHA','P0_PLAYWRIGHT']
     .map(k=>[k,process.env[k]]).filter(([,v])=>v!==undefined));
   const run=spawnSync(process.execPath,['scripts/staging/athlete-shortcuts-1083-browser.mjs'],{
-    timeout:120_000,stdio:'inherit',env:{...env,ATHLETE_SHORTCUTS_CANDIDATE:candidate,P0_STAGING_PASSWORD:password,
+    timeout:120_000,stdio:'inherit',env:{...env,ATHLETE_SHORTCUTS_CANDIDATE:candidate,ATHLETE_SHORTCUTS_TEST_MODE:mode,P0_STAGING_PASSWORD:password,
       P0_STAGING_FIXTURES:JSON.stringify({ownAthlete:uid,roles:{athlete:{uid,email}}})}});
   require(run.status===0);
   outcome=true;

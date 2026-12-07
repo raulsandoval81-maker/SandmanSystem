@@ -107,7 +107,7 @@ on:
           - shadow-wrestling-1067
           - athlete-shortcuts-1083
       action:
-        description: Validate, diagnose authorization, or execute the approved staging release
+        description: Staging action
         required: true
         default: validate
         type: choice
@@ -8783,7 +8783,7 @@ jobs:
         run: node functions/scripts/${{ inputs.action == 'honor-direct-signed-in' && 'honor-direct' || 'spartan-first' }}-staging-fixture.mjs
 
   shadow-wrestling-temp-fixtures:
-    if: inputs.action == 'shadow-pilot-temp-fixture' && ((inputs.release_id == 'shadow-wrestling-1067' && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_TWO_SEQUENTIAL_TEMP_STAGING_ATHLETES') || (inputs.release_id == 'athlete-shortcuts-1083' && inputs.protected_2c_deployment_approval == 'APPROVE_1083_ONE_TEMP_STAGING_ATHLETE')) && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha
+    if: inputs.action == 'shadow-pilot-temp-fixture' && ((inputs.release_id == 'shadow-wrestling-1067' && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_TWO_SEQUENTIAL_TEMP_STAGING_ATHLETES') || (inputs.release_id == 'athlete-shortcuts-1083' && contains(fromJSON('["APPROVE_1083_ONE_TEMP_STAGING_ATHLETE","APPROVE_1083_BOARD"]'), inputs.protected_2c_deployment_approval))) && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha
     environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 16
@@ -8813,7 +8813,7 @@ jobs:
           export_environment_variables: true
           token_format: access_token
           access_token_lifetime: 900s
-      - name: Verify and remove temporary staging test athletes
+      - name: Test temporary athletes
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
@@ -8826,9 +8826,8 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/shadow-browser/node_modules/playwright/index.mjs
         run: |
-          if [ "$FIXTURE_APPROVAL" = APPROVE_1083_ONE_TEMP_STAGING_ATHLETE ]; then
-            node functions/scripts/athlete-shortcuts-1083-staging-fixture.mjs
-          else
-            node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
-            node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion
-          fi
+          case "$FIXTURE_APPROVAL" in
+            APPROVE_1083_ONE_TEMP_STAGING_ATHLETE|APPROVE_1083_BOARD) node functions/scripts/athlete-shortcuts-1083-staging-fixture.mjs ;;
+            *) node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
+               node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion ;;
+          esac
