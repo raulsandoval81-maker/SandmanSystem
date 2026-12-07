@@ -105,6 +105,7 @@ on:
           - spartan-first-session
           - honor-direct-session
           - shadow-wrestling-1067
+          - athlete-shortcuts-1083
       action:
         description: Validate, diagnose authorization, or execute the approved staging release
         required: true
@@ -8782,7 +8783,7 @@ jobs:
         run: node functions/scripts/${{ inputs.action == 'honor-direct-signed-in' && 'honor-direct' || 'spartan-first' }}-staging-fixture.mjs
 
   shadow-wrestling-temp-fixtures:
-    if: inputs.action == 'shadow-pilot-temp-fixture' && inputs.release_id == 'shadow-wrestling-1067' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_TWO_SEQUENTIAL_TEMP_STAGING_ATHLETES'
+    if: inputs.action == 'shadow-pilot-temp-fixture' && ((inputs.release_id == 'shadow-wrestling-1067' && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_TWO_SEQUENTIAL_TEMP_STAGING_ATHLETES') || (inputs.release_id == 'athlete-shortcuts-1083' && inputs.protected_2c_deployment_approval == 'APPROVE_1083_ONE_TEMP_STAGING_ATHLETE')) && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha
     environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 16
@@ -8800,7 +8801,8 @@ jobs:
           npm ci --prefix functions
           npm install --prefix "$RUNNER_TEMP/shadow-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/shadow-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - run: node --test tests/shadow-wrestling-launch.test.mjs && node scripts/staging/shadow-wrestling-browser.mjs --verify
+      - if: inputs.release_id == 'shadow-wrestling-1067'
+        run: node --test tests/shadow-wrestling-launch.test.mjs && node scripts/staging/shadow-wrestling-browser.mjs --verify
       - id: stage_auth
         uses: google-github-actions/auth@v3
         with:
@@ -8811,7 +8813,7 @@ jobs:
           export_environment_variables: true
           token_format: access_token
           access_token_lifetime: 900s
-      - name: Verify and remove one older and then one youth staging athlete
+      - name: Verify and remove temporary staging test athletes
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_SHA: ${{ inputs.protected_2c_exact_merge_sha }}
@@ -8824,5 +8826,9 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/shadow-browser/node_modules/playwright/index.mjs
         run: |
-          node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
-          node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion
+          if [ "$FIXTURE_APPROVAL" = APPROVE_1083_ONE_TEMP_STAGING_ATHLETE ]; then
+            node functions/scripts/athlete-shortcuts-1083-staging-fixture.mjs
+          else
+            node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
+            node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion
+          fi

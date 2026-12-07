@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 const origin = 'https://sandman-combat-staging.web.app';
 const project = 'sandman-combat-staging';
-const candidate = resolve('candidate/public');
+const candidate = resolve(process.env.ATHLETE_SHORTCUTS_CANDIDATE || 'candidate', 'public');
 const stagingOnly = new Set(['/staging-environment.json', '/assets/js/runtime-environment.js']);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml',
@@ -15,14 +15,17 @@ const db = 'projects/' + project + '/databases/(default)';
 let step = 'protected workflow and existing fixture', browser;
 try {
   assert.equal(process.env.GITHUB_REPOSITORY, 'raulsandoval81-maker/SandmanSystem');
-  assert.equal(process.env.GITHUB_WORKFLOW_REF, 'raulsandoval81-maker/SandmanSystem/.github/workflows/athlete-shortcuts-1083-staging-test.yml@refs/heads/main');
+  assert.equal(process.env.GITHUB_WORKFLOW_REF, 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main');
+  assert.equal(process.env.CONFIRM_PROJECT, project);
+  assert.match(process.env.GITHUB_RUN_ID || '', /^[0-9]{6,20}$/);
   assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
   assert.equal(process.env.GITHUB_RUN_ATTEMPT, '1');
   const fixtures = JSON.parse(process.env.P0_STAGING_FIXTURES || '{}');
   const fixture = fixtures.roles?.athlete;
   const own = fixtures.ownAthlete;
   const password = process.env.P0_STAGING_PASSWORD;
-  assert.ok(/^F4_STAGING_[A-Z0-9_]+$/.test(own || ''));
+  assert.equal(own, 'F4_STAGING_SHORTCUTS_1083_' + process.env.GITHUB_RUN_ID);
+  assert.equal(fixture?.uid, own);
   assert.ok(/^(?:staging-[\w-]+|F[48]_STAGING_[A-Z0-9_]+)$/.test(fixture?.uid || ''));
   assert.ok(/^[^@\s]+@example\.(?:com|net|org|invalid)$/.test(fixture?.email || '') && password);
   step = 'confirm staging marker';
@@ -76,17 +79,17 @@ try {
   }, project);
   assert.ok(authKey);
   step = 'verify existing synthetic account ownership';
-  const signedIn = await page.evaluate(async ({ project, fixture, own, password }) => {
+  const signedIn = await page.evaluate(async ({ project, fixture, own, password, runId }) => {
     const { auth } = await import('/assets/js/firebase-init.js');
     const { signInWithEmailAndPassword } = await import('https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js');
     if (auth.app.options.projectId !== project) return false;
     const { user } = await signInWithEmailAndPassword(auth, fixture.email, password);
     const { claims } = await user.getIdTokenResult();
-    if (user.uid !== fixture.uid || claims.aud !== project || claims.synthetic !== true) return false;
+    if (user.uid !== fixture.uid || claims.aud !== project || claims.synthetic !== true || claims.shortcutsFixtureRun !== runId) return false;
     const { resolveSignedInSelfAthlete } = await import('/assets/js/athlete-dashboard-data.js');
     const resolved = await resolveSignedInSelfAthlete();
     return resolved.athleteId === own && Boolean(resolved.athlete);
-  }, {project, fixture, own, password});
+  }, {project, fixture, own, password, runId: process.env.GITHUB_RUN_ID});
   assert.ok(signedIn);
 
   const home = origin + '/athletes/hub/full-hub.html';
