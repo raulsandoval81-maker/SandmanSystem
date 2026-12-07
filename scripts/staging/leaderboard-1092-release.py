@@ -29,6 +29,7 @@ FAILED_BEFORE = Path("leaderboard-failed-615-before.sha256")
 APPROVAL_CREATE = "APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES"
 APPROVAL_REPAIR = "APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT"
 APPROVAL_RUNTIME = "APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE"
+APPROVAL_BROWSER = "APPROVE_LEADERBOARD_621_STAGING_BROWSER_TEST_ONLY"
 DEFAULT_STAGING_RUNTIME = "991554514268-compute@developer.gserviceaccount.com"
 RUNTIME_BASELINE = Path("leaderboard-runtime-before.json")
 require = api.require
@@ -50,7 +51,7 @@ def guard(env):
         "ATHLETE_OS_RELEASE_ID": "leaderboard-1092", "ATHLETE_OS_ACTION": "leaderboard-staging-deploy",
     }.items():
         require(env.get(key) == val, f"Staging guard mismatch: {key}")
-    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR, APPROVAL_RUNTIME}, "Missing exact staging approval")
+    require(env.get("ATHLETE_OS_RELEASE_APPROVAL") in {APPROVAL_CREATE, APPROVAL_REPAIR, APPROVAL_RUNTIME, APPROVAL_BROWSER}, "Missing exact staging approval")
     require(re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA", "")) and
             env["GITHUB_SHA"] == env.get("ATHLETE_OS_SOURCE"), "Wrong workflow SHA")
 
@@ -72,9 +73,13 @@ def is_runtime_resume():
     return os.environ.get("ATHLETE_OS_RELEASE_APPROVAL") == APPROVAL_RUNTIME
 
 
+def browser_only():
+    return os.environ.get("ATHLETE_OS_RELEASE_APPROVAL") == APPROVAL_BROWSER
+
+
 def check_package(package):
     expected = PLAN["package"]
-    if is_repair() or is_runtime_resume():
+    if is_repair() or is_runtime_resume() or browser_only():
         pinned = PLAN["repair615"]
         require(expected["files"]["functions/entry.cjs"] == pinned["priorEntrySha256"], "Original package pin differs")
         expected = {**expected, "files": {**expected["files"], "functions/entry.cjs": pinned["entrySha256"]}}
@@ -135,17 +140,23 @@ def preflight(host, practice, package):
     check_package(package)
     need_permissions(host, PROJECT_IAM, {"run.services.get", "run.services.update", "run.services.setIamPolicy",
                                          "firebasehosting.sites.get", "firebasehosting.sites.update"})
-    required_write = "cloudfunctions.functions.update" if is_repair() or is_runtime_resume() else "cloudfunctions.functions.create"
-    required = {required_write, "cloudfunctions.operations.get"}
-    if not is_runtime_resume():
-        required.add("cloudfunctions.functions.sourceCodeSet")
-    need_permissions(practice, PROJECT_IAM, required)
-    for account in (api.RUNTIME, api.BUILDER):
-        need_permissions(practice, f"https://iam.googleapis.com/v1/projects/{P}/serviceAccounts/{account}:testIamPermissions",
-                         {"iam.serviceAccounts.actAs"})
+    if browser_only():
+        need_permissions(practice, PROJECT_IAM, {"cloudfunctions.operations.get"})
+    else:
+        required_write = "cloudfunctions.functions.update" if is_repair() or is_runtime_resume() else "cloudfunctions.functions.create"
+        required = {required_write, "cloudfunctions.operations.get"}
+        if not is_runtime_resume():
+            required.add("cloudfunctions.functions.sourceCodeSet")
+        need_permissions(practice, PROJECT_IAM, required)
+        for account in (api.RUNTIME, api.BUILDER):
+            need_permissions(practice, f"https://iam.googleapis.com/v1/projects/{P}/serviceAccounts/{account}:testIamPermissions",
+                             {"iam.serviceAccounts.actAs"})
     require(api.RUNTIME.endswith("@" + P + ".iam.gserviceaccount.com") and
             api.BUILDER.endswith("@" + P + ".iam.gserviceaccount.com"), "Unsafe build or runtime identity")
-    if is_runtime_resume():
+    if browser_only():
+        report=compare_621(host,practice)
+        require(report["sourceBytesMatchReviewed"] is True, "Existing staged source does not match the reviewed package")
+    elif is_runtime_resume():
         RUNTIME_BASELINE.write_text(json.dumps(verified_runtime_baseline(host, practice), sort_keys=True))
     elif is_repair():
         FAILED_BEFORE.write_text(failed_function(host, practice))
@@ -243,7 +254,28 @@ def resume_runtime(host,practice,package):
     configure_transport(host,row)
 
 
+def resume_browser(host, practice, package):
+    require(browser_only(), "Only the staged browser check is authorized")
+    check_package(package)
+    require(hosting_snapshot(host)==json.loads(BEFORE.read_text()), "Staging Hosting drifted before browser check")
+    current=active(host)
+    report=compare_621(host,practice)
+    require(report["sourceBytesMatchReviewed"] is True and active(host)==current,
+            "Verified staged code or account changed")
+    if not report["firebaseBrowserTransportReady"]:
+        configure_transport(host,current)
+    ready=active(host)
+    require(ready["buildConfig"]["build"]==current["buildConfig"]["build"]
+            and source_identity(ready)==source_identity(current)
+            and ready["serviceConfig"]["service"]==current["serviceConfig"]["service"],
+            "Function source changed while preparing browser sign-in")
+    log("staging-browser-transport-verified",sourceUnchanged=True)
+
+
 def create(host, practice, package):
+    if browser_only():
+        resume_browser(host,practice,package)
+        return
     if is_runtime_resume():
         resume_runtime(host,practice,package)
         return
@@ -303,7 +335,7 @@ def configure_transport(host, v):
 
 
 def publish(host, package):
-    require(not is_runtime_resume(), "Runtime-only resume does not authorize Hosting publication")
+    require(not is_runtime_resume() and not browser_only(), "This mode does not authorize Hosting publication")
     check_package(package)
     result = json.loads(Path("leaderboard-staging-acceptance.json").read_text())
     require(result == {"project": P, "run": os.environ["GITHUB_RUN_ID"], "source": os.environ["GITHUB_SHA"],
@@ -384,7 +416,7 @@ def compare_621(host, practice):
     else:
         bytes_match = True
     require(active(host)==live, "Endpoint changed while comparing source")
-    print(json.dumps({
+    report = {
         "result": "LEADERBOARD_621_SOURCE_COMPARISON",
         "callableFilesVerified": 5 if bytes_match else 0, "sourceBytesMatchReviewed": bytes_match,
         "buildChanged": live_build!=past["buildConfig"].get("build"),
@@ -393,7 +425,9 @@ def compare_621(host, practice):
         "runtimeAccountMatches": True,
         "firebaseBrowserTransportReady": runtime.get("invokerIamDisabled") is True,
         "signedInChecksRan": False, "deployOrPublish": False,
-    },sort_keys=True))
+    }
+    print(json.dumps(report,sort_keys=True))
+    return report
 
 
 def guard_comparison(env):
