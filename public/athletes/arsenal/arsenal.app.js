@@ -1,3 +1,4 @@
+import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
 import { formatLaneReleaseAt } from "/assets/js/lane-release-schedule.js";
 import { olderPillarAvailability, rankProgressCopy } from "/assets/js/athlete-cleanup-copy.js";
@@ -688,11 +689,17 @@ async function loadUnlocks() {
 
     if (strengthUnlocked && directWork) {
       keepPillarStatus(strengthCard, "Strength", "Checking your Spartan session…");
-      spartanAction("load", { athleteId }).then(state => {
+      spartanAction("load", { athleteId }).then(async state => {
         const label = spartanCardLabel(state);
         const subtitle = strengthCard.querySelector(".lane-subtitle");
         if (state?.complete) {
           keepPillarStatus(strengthCard, "Strength", "Spartan Levels 1–3 complete.", { progress: "100% complete" });
+        } else if (isUnstartedSpartan(state) && canPreviewFirstSpartan(athleteId, athlete, activeDiscipline)) {
+          const workout = await loadFirstSpartanWorkout();
+          subtitle.textContent = "Spartan 1";
+          setOpen(strengthCard, "Strength", `Session 1 · ${workout.title}`,
+            `/athletes/lanes/f4-conditioning/?spartan=preview&discipline=${encodedDiscipline}`);
+          pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Open Session 1" });
         } else if (label !== "Spartan" && state?.session?.track === "f4") {
           subtitle.textContent = `Spartan ${state.level}`;
           const progress = `${Math.floor((state.nextSessionN - 1 - (state.level - 1) * 40) * 100 / 40)}% of this level complete`;
