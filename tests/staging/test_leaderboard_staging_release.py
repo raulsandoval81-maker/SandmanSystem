@@ -134,5 +134,37 @@ class ReleaseContract(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'cleanup are required'):
                 lb.publish('host',Path('.'))
 
+    def test_reviewed_browser_requires_exact_success_digest_and_cleanup(self):
+        import io
+        import zipfile
+        run = {"id": int(lb.BROWSER_RUN), "head_sha": lb.BROWSER_SOURCE, "head_branch": "main",
+               "event": "workflow_dispatch", "path": ".github/workflows/staging-exact-sha-release.yml",
+               "conclusion": "success", "run_attempt": 1}
+        receipt = {"project": lb.P, "run": lb.BROWSER_RUN, "source": lb.BROWSER_SOURCE, "signedOutDenied": True,
+                   "youth": True, "teen": True, "cleanupVerified": True}
+        for cleanup in (True, False):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as archive:
+                archive.writestr("leaderboard-staging-acceptance.json", json.dumps({**receipt, "cleanupVerified": cleanup}))
+            raw = buf.getvalue()
+            with patch.object(lb, "BROWSER_ARTIFACT_SHA256", fake.sha(raw)):
+                if cleanup:
+                    lb.reviewed_browser_receipt(run, raw)
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "cleanup"):
+                        lb.reviewed_browser_receipt(run, raw)
+                with self.assertRaisesRegex(RuntimeError, "archive digest"):
+                    lb.reviewed_browser_receipt(run, raw + b"!")
+                with self.assertRaisesRegex(RuntimeError, "successful staging"):
+                    lb.reviewed_browser_receipt({**run, "run_attempt": 2}, raw)
+
+    def test_hosting_approval_cannot_enter_create_or_preflight(self):
+        for phase in ("create", "preflight", "publish"):
+            with patch.dict('os.environ', {**self.env, 'ATHLETE_OS_RELEASE_APPROVAL': lb.APPROVAL_HOSTING,
+                                          'LB_HOSTING_TOKEN': 'fake'}), \
+                 patch.object(sys, "argv", ["release.py", phase, "."]), \
+                 self.assertRaisesRegex(RuntimeError, "prohibits"):
+                lb.main()
+
 if __name__=='__main__':
     unittest.main()
