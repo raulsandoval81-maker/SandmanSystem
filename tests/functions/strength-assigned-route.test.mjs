@@ -1,3 +1,4 @@
+import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "../../public/assets/js/spartan-first-session.js";
 import { spartanCardLabel, characterCardLabel } from "../../public/assets/js/athlete-pillar-card-labels.js";
 import { ironWorkPhase, olderPillarAvailability, rankProgressCopy } from "../../public/assets/js/athlete-cleanup-copy.js";
 import test from 'node:test';
@@ -85,6 +86,9 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
   await runInNewContext(fullArsenal,{
     console:{log(){},error(_message,e){throw e;} },
     ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
+    canPreviewFirstSpartan, isUnstartedSpartan,
+    loadFirstSpartanWorkout:()=>loadFirstSpartanWorkout(async path=>({ok:true,
+      json:async()=>JSON.parse(readFileSync(new URL("../../public"+path,import.meta.url),"utf8"))})) ,
     combatDashboardModel:()=>({rank:"Warrior",xp:1245,cap:1600}),
     spartanAction:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
     loadHonorCardContext:async()=>honorState,
@@ -100,7 +104,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     localStorage:{getItem:()=>null,setItem(){}},
   });
   await new Promise(resolve=>setImmediate(resolve));
-  return {...attrs, description:description.textContent, action:action.textContent, progress:progress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent}};
+  return {...attrs, description:description.textContent, title:subtitle.textContent, action:action.textContent, progress:progress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent}};
 }
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
   const wrestling = await fullStrength('wrestling');
@@ -135,4 +139,55 @@ test('Full Arsenal opens the current Character session only after release', asyn
   assert.match(waiting.honor.description, /Next release: Friday morning/);
   const locked = await fullStrength('boxing', false, assignedSpartan, {...context,status:'active'});
   assert.equal(locked.honor.href, undefined);
+});
+
+const unstarted = { level:1, nextSessionN:1, complete:false, session:null };
+
+test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero progress', async()=>{
+  const result = await fullStrength('wrestling', false, unstarted);
+  assert.equal(result.title,'Spartan 1');
+  assert.equal(result.progress,'0% of this level complete');
+  assert.equal(result.description,'Session 1 · Discipline Under Fatigue');
+  assert.equal(result.action,'Open Session 1 ›');
+  assert.equal(result.href,'/athletes/lanes/f4-conditioning/?spartan=preview&discipline=wrestling');
+  assert.equal((await fullStrength('boxing',false,unstarted)).href,undefined);
+  assert.equal((await fullStrength('wrestling',false,{...unstarted,nextSessionN:2})).href,undefined);
+});
+
+const conditioning = readFileSync(new URL('../../public/athletes/lanes/f4-conditioning/f4-conditioning.js',import.meta.url),'utf8')
+  .replace(/^import [\s\S]*?from "[^"]+";\n/gm,'')
+  .replace('if (previewSpartan) renderFirstSpartanPreview();','if (previewSpartan) await renderFirstSpartanPreview();');
+const older = {profileType:'teen',primaryDiscipline:'wrestling',disciplines:{wrestling:{stripeCount:2},boxing:{stripeCount:0}}};
+async function preview({athlete=older,id='F4_FIXTURE',discipline='wrestling',state=unstarted}={}) {
+  const reads=[], redirects=[], lane={}, back={};
+  const source='(async()=>{'+conditioning+'})()';
+  await runInNewContext(source,{
+    URLSearchParams, window:{location:{search:'?spartan=preview&discipline='+discipline+'&id=other',replace:p=>redirects.push(p)}},
+    document:{getElementById:key=>key==='lane-root'?lane:key==='backBtn'?back:null},
+    ensureSignedIn:async()=>{}, resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete}),
+    athleteArsenalPage:()=>'/athletes/arsenal/arsenal.html',
+    canPreviewFirstSpartan,isUnstartedSpartan,loadFirstSpartanWorkout:async()=>({title:'Lesson <One>',rounds:4,interval:{workSec:45,restSec:15},sequence:['Push-ups'],original:{objective:'Slow down.'}}),
+    spartanAction:async(action,{athleteId})=>{reads.push([action,athleteId]);return state;},
+    setDoc:()=>{throw Error('Preview must not write');},
+  });
+  return {reads,redirects,lane,back};
+}
+
+test('Session 1 preview only reads the signed-in record and never renders a submission form', async()=>{
+  const {lane,reads,back}=await preview();
+  assert.deepEqual(reads,[['load','F4_FIXTURE']]);
+  assert.match(lane.innerHTML,/Lesson &lt;One&gt;/);
+  assert.match(lane.innerHTML,/Spartan 1 · Session 1 · 0% complete/);
+  assert.doesNotMatch(lane.innerHTML,/<button|<form|<textarea/);
+  assert.match(back.href,/arsenal/);
+  assert.deepEqual((await preview({id:null,athlete:null})).reads,[]);
+  assert.deepEqual((await preview({id:'F8_FIXTURE'})).reads,[]);
+  assert.deepEqual((await preview({discipline:'boxing'})).reads,[]);
+  assert.deepEqual((await preview({discipline:'mma'})).reads,[]);
+  assert.deepEqual((await preview({athlete:{...older,rosterStatus:'suspended'}})).reads,[]);
+});
+
+test('Session 1 preview never guesses later work and yields to a real assignment', async()=>{
+  assert.equal((await preview({state:{...unstarted,nextSessionN:2}})).lane.innerHTML,undefined);
+  assert.deepEqual((await preview({state:assignedSpartan})).redirects,['/athletes/lanes/f4-conditioning/?spartan=assigned']);
 });

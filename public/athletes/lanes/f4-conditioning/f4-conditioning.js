@@ -1,3 +1,5 @@
+import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
+import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -15,8 +17,10 @@ await ensureSignedIn();
 const container = document.getElementById("lane-root");
 const params = new URLSearchParams(window.location.search);
 const assignedSpartan = params.get("spartan") === "assigned";
-const athleteId = assignedSpartan
-  ? (await resolveSignedInSelfAthlete()).athleteId
+const previewSpartan = params.get("spartan") === "preview";
+const self = assignedSpartan || previewSpartan ? await resolveSignedInSelfAthlete() : null;
+const athleteId = assignedSpartan || previewSpartan
+  ? self.athleteId
   : (params.get("id") || "").trim().toUpperCase();
 
 const ACTIVE_LANE = "conditioning";
@@ -467,4 +471,46 @@ backBtn?.addEventListener("click", () => {
   }
 }
 
-loadConditioningSession();
+async function renderFirstSpartanPreview() {
+  if (!container) return;
+  const discipline = params.get("discipline") || "";
+  try {
+    if (athleteArsenalPage(self.athlete, athleteId) !== "/athletes/arsenal/arsenal.html" ||
+        !canPreviewFirstSpartan(athleteId, self.athlete, discipline)) {
+      container.textContent = "This Spartan session isn’t available for this athlete.";
+      return;
+    }
+    const back = document.getElementById("backBtn");
+    if (back) {
+      back.href = `/athletes/arsenal/?discipline=${encodeURIComponent(discipline)}`;
+      back.textContent = "Back to Arsenal";
+    }
+    const state = await spartanAction("load", { athleteId });
+    if (state?.session?.track === "f4" && state.session.sessionN === state.nextSessionN &&
+        ["assigned", "needs_revision"].includes(state.session.status)) {
+      window.location.replace("/athletes/lanes/f4-conditioning/?spartan=assigned");
+      return;
+    }
+    if (!isUnstartedSpartan(state)) {
+      container.textContent = "Session 1 preview is no longer available. Return to Arsenal for your current Spartan status.";
+      return;
+    }
+    const workout = await loadFirstSpartanWorkout();
+    // A preview has no form, no assignment mutation and no XP submission handler.
+    container.innerHTML = `
+      <section class="lane-card">
+        <p>Spartan 1 · Session 1 · 0% complete</p>
+        <h2>${esc(workout.title)}</h2>
+        <p>Workout preview. Your coach assigns the session before you can submit it.</p>
+        <p>${esc(workout.original.objective || "")}</p>
+        <h3>Session Plan</h3>
+        <p>${workout.rounds} rounds · ${workout.interval.workSec}s work / ${workout.interval.restSec}s rest</p>
+        <ul>${workout.sequence.map(move => `<li>${esc(move)}</li>`).join("")}</ul>
+      </section>`;
+  } catch {
+    container.textContent = "Couldn’t load Spartan Session 1. Reload to try again.";
+  }
+}
+
+if (previewSpartan) renderFirstSpartanPreview();
+else loadConditioningSession();
