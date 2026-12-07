@@ -349,7 +349,71 @@ def publish(host, package):
     log("PASS_STAGING_RELEASE", release=row["name"], version=ver, rollbackVersion=old["version"], assets=3)
 
 
+def compare_621(host, practice):
+    prior_op = PLAN["runtimeResume619"]["operation"]
+    new_op = PARENT + "/operations/operation-1796678488937-66211cf1bd388-11acd50a-1f37d509"
+
+    def op_read(resource):
+        row = api.request(practice, CF+resource)
+        require(row.get("name")==resource and row.get("done") is True and not row.get("error")
+                and row.get("response",{}).get("name")==FUNCTION, "Exact staging operation not confirmed")
+        return row["response"]
+
+    past = op_read(prior_op)
+    update = op_read(new_op)
+    live = active(host)
+    live_build = live["buildConfig"].get("build")
+    live_service = live["serviceConfig"].get("service")
+    pinned = {f"projects/{p}/locations/us-central1/services/getathleteleaderboard" for p in (P,"991554514268")}
+    require(live_service in pinned, "Current staging Cloud Run service name not verified")
+    require(update["buildConfig"].get("build")==live_build
+            and update["serviceConfig"].get("revision")==live["serviceConfig"].get("revision")
+            and update["serviceConfig"].get("serviceAccountEmail")==api.RUNTIME
+            and source_identity(update)==source_identity(live), "Current staging endpoint differs from exact #621 operation")
+    runtime = api.request(host,"https://run.googleapis.com/v2/"+PARENT+"/services/getathleteleaderboard")
+    require(runtime.get("name") in pinned, "Cloud Run resource not verified")
+    require(past["buildConfig"].get("build")==PLAN["runtimeResume619"]["build"], "Previous staging build mismatch")
+    # The signed generation download is verified against the pinned five-file callable manifest.
+    try:
+        source = verify_deployed_source(host,live)
+    except (RuntimeError, ValueError, zipfile.BadZipFile) as exc:
+        if str(exc) not in {"Staging callable archive inventory differs","Staging callable archive hashes differ"}:
+            raise
+        source = source_identity(live)
+        bytes_match = False
+    else:
+        bytes_match = True
+    require(active(host)==live, "Endpoint changed while comparing source")
+    print(json.dumps({
+        "result": "LEADERBOARD_621_SOURCE_COMPARISON",
+        "callableFilesVerified": 5 if bytes_match else 0, "sourceBytesMatchReviewed": bytes_match,
+        "buildChanged": live_build!=past["buildConfig"].get("build"),
+        "sourceReferenceChanged": source!=source_identity(past),
+        "serviceReferenceChanged": live_service!=past["serviceConfig"].get("service"),
+        "runtimeAccountMatches": True,
+        "firebaseBrowserTransportReady": runtime.get("invokerIamDisabled") is True,
+        "signedInChecksRan": False, "deployOrPublish": False,
+    },sort_keys=True))
+
+
+def guard_comparison(env):
+    expected = {
+        "GITHUB_REPOSITORY": "raulsandoval81-maker/SandmanSystem",
+        "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "workflow_dispatch",
+        "GITHUB_WORKFLOW_REF": "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main",
+        "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": P,
+        "ATHLETE_OS_RELEASE_ID": "leaderboard-ready", "ATHLETE_OS_ACTION": "athlete-os-compare-readonly",
+    }
+    require(all(env.get(k)==v for k,v in expected.items()) and
+            re.fullmatch(r"[0-9a-f]{40}", env.get("GITHUB_SHA","")) and env["GITHUB_SHA"]==env.get("ATHLETE_OS_SOURCE"),
+            "Wrong protected read-only comparison scope")
+
+
 def main():
+    if sys.argv[1:]==["--compare-621-readonly"]:
+        guard_comparison(os.environ)
+        compare_621(os.environ["LB_COMPARE_HOST_TOKEN"], os.environ["LB_COMPARE_PRACTICE_TOKEN"])
+        return
     guard(os.environ)
     phase, package_dir = sys.argv[1:]
     host = os.environ["LB_HOSTING_TOKEN"]
