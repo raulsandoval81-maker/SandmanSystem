@@ -1,0 +1,27 @@
+{
+  "candidate": "bc32a3bfdf33ce3ed23fdfc9e8d7f397f2529405",
+  "stagingRun": "47845814549",
+  "stagingJob": "146721178164",
+  "paths": {
+    "/assets/css/skilltree.css": "d20f2d3db41b25a916c0299a76b6ade753cf9bc4",
+    "/assets/js/athlete-nav.js": "e6bdf0adfc63a519039c43828b0c2f763a56d8c4",
+    "/assets/js/athlete-shadow-route.js": "fb0c4408d6dc74be502a478624a8b1e0b91d3273",
+    "/assets/js/simplified-skill-tree-presentation.js": "f6da0af2aecbafca7bc1688de91cce8ec4c51a9f",
+    "/assets/js/youth-simplified-skill-tree.js": "3afa2f04cdab1c3677d19a287e82c20bbb6ce193",
+    "/athletes/arsenal/arsenal.app.js": "09ff2645eae898d3b2fae52787a4b99a736006fe",
+    "/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js": "71d35bcd68cea733e2ab77095944ccb20fdba6dc",
+    "/athletes/arsenal/mini-arsenal.app.js": "3136a35b113afed98fd6733a7707814379996810",
+    "/athletes/hub/full-hub.html": "c4e01d84070479c4d4439d6153615775944d7fee"
+  },
+  "rawSha256": {
+    "/assets/css/skilltree.css": "eb3055db3d9ac5fb8bc29bfa1aa74c11849603163fa607f032a7b41674299e48",
+    "/assets/js/athlete-nav.js": "ad65ca9a494fe19eb4af29111864f93b4f553ac5c643c348988392334dae7fce",
+    "/assets/js/athlete-shadow-route.js": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb",
+    "/assets/js/simplified-skill-tree-presentation.js": "345e41bc7a5e31aafe578b5a8e9c3925519be8cd417dff46f3b1747e2071cf2d",
+    "/assets/js/youth-simplified-skill-tree.js": "d7adff546de380204323dfbad26c46be7bc95168803c7dc8d1291cd1ff093e62",
+    "/athletes/arsenal/arsenal.app.js": "5dae05bb4f9c3cdb25344fcf0595b9a13c53b5fbfa312b960815ff4e3fbf410d",
+    "/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js": "a8fde47f21143bf38759d91c06aaa7aa9110202b74354105c54cfc74d8773365",
+    "/athletes/arsenal/mini-arsenal.app.js": "10db4cfdec69e174391a8ca09e3ac71dcbf5c04457c631edb4105d2bd8b8cc2f",
+    "/athletes/hub/full-hub.html": "53f8571223bf9599f7b4b8159422fb6b89a406e9c4ec292dc8d0eacb6eda810f"
+  }
+}
