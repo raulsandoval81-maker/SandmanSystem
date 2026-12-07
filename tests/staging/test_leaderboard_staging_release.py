@@ -61,6 +61,15 @@ class ReleaseContract(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,'Unexpected staging source upload destination'):
                     lb.create('host','practice',Path(tmp))
 
+    def test_retry_cannot_replace_an_unrelated_failed_endpoint(self):
+        original={'name':lb.PLAN['repair615']['failedOperation'],'done':True,'error':{'code':3}}
+        unrelated={'name':lb.FUNCTION,'state':'FAILED','labels':{'sandman-release':'leaderboard-1092'},
+                   'buildConfig':{'build':'other-build'}}
+        with patch.object(fake,'request',side_effect=[original,unrelated],create=True) as req:
+            with self.assertRaisesRegex(RuntimeError,'exact failed'):
+                lb.failed_function('host','practice')
+            self.assertEqual(req.call_count,2)
+
     def test_hosting_cannot_publish_without_cleaned_acceptance(self):
         without_cleanup={'project':lb.P,'run':'12345','source':'a'*40,'signedOutDenied':True,'youth':True,'teen':True,'cleanupVerified':False}
         with patch.object(lb,'check_package'),patch.object(Path,'read_text',return_value=json.dumps(without_cleanup)), \
