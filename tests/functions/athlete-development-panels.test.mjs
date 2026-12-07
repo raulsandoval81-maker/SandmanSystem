@@ -7,22 +7,34 @@ const files="public/athletes/profile/";
 const {renderDevelopmentProgress}=await import("data:text/javascript;base64,"+Buffer.from(read(files+"development-progress.js")).toString("base64"));
 
 for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","adult-profile.js"]]) {
-  test(page + " keeps each PNG and XP unit behind its own chevron",()=>{
+  test(page + " keeps both development panels visible and read-only",()=>{
     const html=read(files+page);
     for (const lane of ["strength","honor"]) {
       const section=html.match(new RegExp('<section id="'+lane+'Lane"[\\s\\S]+?</section>'))?.[0];
       assert.ok(section);
-      assert.match(section,new RegExp('aria-expanded="false" aria-controls="'+lane+'Body"'));
-      const [header,body]=section.split(new RegExp('<div id="'+lane+'Body" class="drop-body collapsed development-pillar-body">'));
-      assert.ok(body);
-      assert.doesNotMatch(header,/<img|Decal/);
-      assert.match(body,new RegExp('/'+lane+'-hero[^"]+\\.png'));
-      assert.match(body,new RegExp('id="'+lane+'Decal"'));
-      assert.match(body,new RegExp('id="'+lane+'MetaRight"'));
+      assert.match(section,new RegExp('class="card progress-pillar" aria-labelledby="'+lane+'Title"'));
+      assert.match(section,new RegExp('<h2 id="'+lane+'Title"'));
+      assert.match(section,new RegExp('id="'+lane+'Body" class="development-pillar-body"'));
+      assert.match(section,new RegExp('/'+lane+'-hero[^"]+\\.png'));
+      assert.match(section,new RegExp('id="'+lane+'Decal"'));
+      assert.match(section,new RegExp('id="'+lane+'MetaRight"'));
       assert.equal((html.match(new RegExp('id="'+lane+'Body"','g'))??[]).length,1);
-      assert.doesNotMatch(body,new RegExp(lane==="strength"?"/honor-hero":"/strength-hero"));
+      assert.doesNotMatch(section,/<button\b|<a\b|<details\b|data-block=|unlock-hint|lock-icon|\bcollapsed\b/);
+      assert.doesNotMatch(section,new RegExp(lane==="strength"?"/honor-hero":"/strength-hero"));
     }
-    assert.match(read(files+source),/if \(body && locked\) body\.classList\.add\("collapsed"\)/);
+    // Legacy display-lock helpers don't select these static cards. Leave training logic untouched.
+    assert.match(read(files+source),/querySelector\(\x60\.drop\[data-block=/);
+  });
+
+  test(page + " keeps only supporting rows as native, closed disclosures",()=>{
+    const html=read(files+page);
+    for (const id of ["skillsLane","statsLane","achievementLane","activityLane"]) {
+      const section=html.match(new RegExp('<section id="'+id+'"[\\s\\S]+?</section>'))?.[0];
+      assert.ok(section);
+      assert.match(section,/<details class="profile-accordion(?: recent-feed-accordion)?"\s*>\s*<summary>/);
+      assert.doesNotMatch(section,/<details[^>]*\sopen\b/);
+    }
+    assert.doesNotMatch(html,/content:\s*"[+＋−]"/);
   });
   test(page + " does not show placeholder competition records",()=>{
     const html=read(files+page);
@@ -53,4 +65,11 @@ test("Collected Badges uses explicit high contrast in both themes",()=>{
   const css=read("public/assets/css/athlete-rank-portrait.css");
   assert.match(css,/\[data-collected-badges\] summary\{[^}]+color:#f6f8fc/);
   assert.match(css,/\.collected-badges__count\{[^}]+color:#e4edf9;background:#2a384b/);
+});
+
+test("the shared chevron points down closed and up open, with a visible focus ring",()=>{
+  const css=read(files+"profile.css");
+  assert.match(css,/\.profile-accordion > summary::after\{[^}]+rotate\(45deg\)/);
+  assert.match(css,/\.profile-accordion\[open\] > summary::after\{[^}]+rotate\(225deg\)/);
+  assert.match(css,/\.profile-accordion > summary:focus-visible\{[^}]+outline:/);
 });
