@@ -1,0 +1,23 @@
+name: Leaderboard staging diagnostic tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/leaderboard-diagnostic-tests.yml'
+      - '.github/actions/athlete-os-deployer-comparison/action.yml'
+      - 'scripts/staging/leaderboard-615-operation.mjs'
+      - 'tests/staging/leaderboard-615-operation.test.mjs'
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/staging/leaderboard-615-operation.test.mjs

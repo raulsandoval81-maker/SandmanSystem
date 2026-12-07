@@ -51,3 +51,14 @@ runs:
         READINESS_HOSTING_TOKEN: ${{ inputs.staging-token }}
         READINESS_PRACTICE_TOKEN: ${{ steps.practice.outputs.access_token }}
       run: node scripts/staging/leaderboard-1092-readiness.mjs
+    - name: Verify the exact operation diagnostic offline
+      if: env.ATHLETE_OS_RELEASE_ID == 'leaderboard-ready'
+      shell: bash
+      run: node --test tests/staging/leaderboard-615-operation.test.mjs
+    - name: Read the exact run 615 operation and callable state
+      if: env.ATHLETE_OS_RELEASE_ID == 'leaderboard-ready'
+      shell: bash
+      env:
+        LB615_HOST_TOKEN: ${{ inputs.staging-token }}
+        LB615_PRACTICE_TOKEN: ${{ steps.practice.outputs.access_token }}
+      run: node scripts/staging/leaderboard-615-operation.mjs
