@@ -92,141 +92,147 @@ try {
   }, {project, fixture, own, password, runId: process.env.GITHUB_RUN_ID});
   assert.ok(signedIn);
 
-  const home = origin + '/athletes/hub/full-hub.html';
-  const shortcuts = [
-    ['journeyProgress', '/athletes/profile/'], ['journeyArsenal', '/athletes/arsenal/'],
-    ['journeyComms', '/communications/athlete/'], ['journeyLeaderboard', '/athletes/leaderboard/']
-  ];
-  step = 'four Home Base shortcuts';
-  await page.goto(home);
-  await page.locator('#journeyLeaderboard[href]').waitFor();
-  assert.equal(await page.locator('.athlete-journey-grid a[href]').count(), 4);
-  for (const [id, prefix] of shortcuts) {
+  if (process.env.ATHLETE_SHORTCUTS_TEST_MODE === 'leaderboard') {
+    step = 'signed-in Leaderboard diagnostic';
+    const { diagnoseLeaderboard } = await import('./leaderboard-1083-diagnostic.mjs');
+    await diagnoseLeaderboard(page, origin, own);
+  } else {
+    const home = origin + '/athletes/hub/full-hub.html';
+    const shortcuts = [
+      ['journeyProgress', '/athletes/profile/'], ['journeyArsenal', '/athletes/arsenal/'],
+      ['journeyComms', '/communications/athlete/'], ['journeyLeaderboard', '/athletes/leaderboard/']
+    ];
+    step = 'four Home Base shortcuts';
     await page.goto(home);
-    const link = page.locator('#' + id + '[href]');
-    await link.waitFor();
-    const dest = new URL(await link.getAttribute('href'), origin);
-    assert.ok(dest.origin === origin && dest.pathname.startsWith(prefix));
-    await Promise.all([
-      page.waitForURL(u => u.origin === origin && u.pathname.startsWith(prefix)),
-      link.click()
-    ]);
+    await page.locator('#journeyLeaderboard[href]').waitFor();
+    assert.equal(await page.locator('.athlete-journey-grid a[href]').count(), 4);
+    for (const [id, prefix] of shortcuts) {
+      await page.goto(home);
+      const link = page.locator('#' + id + '[href]');
+      await link.waitFor();
+      const dest = new URL(await link.getAttribute('href'), origin);
+      assert.ok(dest.origin === origin && dest.pathname.startsWith(prefix));
+      await Promise.all([
+        page.waitForURL(u => u.origin === origin && u.pathname.startsWith(prefix)),
+        link.click()
+      ]);
+    }
+    console.log('PASS: four Home Base shortcuts');
+
+    step = 'Skill Tree: await signed-in Home Base';
+    await page.goto(home);
+    await page.waitForURL(url => url.origin === origin &&
+      url.pathname === '/athletes/hub/full-hub.html' && url.searchParams.get('id') === own);
+    await page.locator('#journeyLeaderboard[href]').waitFor();
+    console.log('CHECKPOINT: signed-in Home Base ready');
+
+    // The staging-only informational banner can wrap over Menu. Keep it visible
+    // while making it non-interactive in this browser test only.
+    step = 'Skill Tree: verify visible staging banner in test browser';
+    const stagingBanner = page.getByRole('status').filter({
+      hasText: /^STAGING — synthetic data only — sandman-combat-staging$/,
+    });
+    await stagingBanner.waitFor();
+    const bannerInterceptedMenu = await stagingBanner.evaluate(banner => {
+      if (document.documentElement.dataset.sandmanEnvironment !== 'staging') throw new Error('Staging marker missing');
+      const button = document.querySelector('.athlete-menu-button');
+      const rect = button?.getBoundingClientRect();
+      const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+      banner.style.pointerEvents = 'none';
+      return Boolean(hit && banner.contains(hit));
+    });
+    assert.ok(await stagingBanner.isVisible());
+    console.log('CHECKPOINT: visible staging banner no longer intercepts taps; prior Menu overlap: ' + bannerInterceptedMenu);
+
+    step = 'Skill Tree: open athlete drawer';
+    const menu = page.locator('.athlete-menu-button');
+    try {
+      await menu.click();
+      await page.locator('#athleteDrawer[aria-hidden="false"]').waitFor();
+    } catch (error) {
+      const state = await page.evaluate(() => {
+        const buttons = document.querySelectorAll('.athlete-menu-button');
+        if (!buttons.length) return 'Menu button missing';
+        if (buttons.length !== 1) return 'multiple Menu buttons';
+        const button = buttons[0];
+        if (button.disabled || button.getAttribute('aria-disabled') === 'true') return 'Menu button disabled';
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || !rect.height || getComputedStyle(button).visibility !== 'visible') return 'Menu button hidden';
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        if (hit && !button.contains(hit)) return 'Menu button covered by another element';
+        return 'Menu button present but drawer did not open';
+      }).catch(() => 'Menu state unavailable');
+      console.error('DIAGNOSTIC: ' + state);
+      throw error;
+    }
+    console.log('CHECKPOINT: athlete drawer opened');
+
+    step = 'Skill Tree: locate assigned link in drawer';
+    const tree = page.locator('#athleteDrawer a').filter({ hasText: /^(Skill Tree|Árbol de habilidades)$/ });
+    await tree.waitFor();
+    console.log('CHECKPOINT: assigned Skill Tree link visible');
+
+    step = 'Skill Tree: validate and open assigned route';
+    const treeUrl = new URL(await tree.getAttribute('href'), origin);
+    assert.ok(treeUrl.origin === origin &&
+      /^\/athletes\/arsenal\/combat\/p2l\/(wrestling|boxing|kickboxing)\/study\/skilltree\.html$/.test(treeUrl.pathname));
+    await Promise.all([page.waitForURL(u => u.pathname === treeUrl.pathname), tree.click()]);
+    console.log('CHECKPOINT: assigned Skill Tree route opened');
+
+    step = 'Skill Tree: render current rank';
+    try {
+      await page.locator('.rank-tree.current-rank').waitFor();
+    } catch (error) {
+      // Report fixed labels only; never include page text, identifiers, or URLs.
+      const state = await page.evaluate(() => {
+        const root = document.getElementById('path2LegendSkillTree');
+        const message = document.getElementById('skillTreeMessage');
+        if (!root || !message) return 'page elements missing';
+        if (!root.hidden) return 'tree visible without a current-rank marker';
+        const status = message.textContent?.trim() ?? '';
+        if (/^Loading skill tree/.test(status)) return 'still loading';
+        if (/missing or insufficient permissions|permission.denied/i.test(status)) return 'permission error';
+        if (/^Athlete not found/.test(status)) return 'athlete unavailable';
+        if (/^Missing athlete id/.test(status)) return 'athlete ID absent from route';
+        if (/^Skill tree curriculum/.test(status)) return 'curriculum load error';
+        return 'tree did not render';
+      }).catch(() => 'page state unavailable');
+      console.error('DIAGNOSTIC: Skill Tree render state: ' + state);
+      throw error;
+    }
+    console.log('CHECKPOINT: current rank rendered');
+
+    step = 'Skill Tree: verify future ranks remain locked';
+    const currentTier = Number((await page.locator('.rank-tree.current-rank').getAttribute('data-tier')).slice(1));
+    const locked = page.locator('.rank-tree.locked-rank');
+    assert.ok(await locked.count() > 0);
+    for (const card of await locked.all()) {
+      assert.ok(Number((await card.getAttribute('data-tier')).slice(1)) > currentTier);
+      assert.equal(await card.locator('.simple-skill').count(), 0);
+    }
+    console.log('PASS: assigned Skill Tree shows current rank and withholds locked skill titles');
+
+    step = 'Combat opens assigned preview and timer only starts on tap';
+    await page.goto(origin + '/athletes/arsenal/');
+    const combat = page.locator('#combat-card[href]');
+    await combat.waitFor();
+    const trainer = new URL(await combat.getAttribute('href'), origin);
+    const discipline = treeUrl.pathname.split('/')[5];
+    const trainerDiscipline = trainer.searchParams.get('discipline');
+    assert.ok(trainer.origin === origin && trainer.pathname === '/athletes/shadow-trainer/');
+    assert.equal(trainerDiscipline, discipline === 'kickboxing' ? 'muay-thai' : discipline);
+    await Promise.all([page.waitForURL(u => u.pathname === trainer.pathname), combat.click()]);
+    await page.locator('#sessionBrief').waitFor();
+    const start = page.locator('#startBtn'), stop = page.locator('#stopBtn');
+    assert.ok(await start.isEnabled());
+    assert.ok(await stop.isDisabled());
+    await start.click();
+    await stop.waitFor();
+    assert.ok(await stop.isEnabled());
+    assert.ok(!(await page.locator('#sessionBrief').isVisible()));
+    await stop.click();
+    console.log('PASS: assigned Combat preview stays idle until Start Session');
   }
-  console.log('PASS: four Home Base shortcuts');
-
-  step = 'Skill Tree: await signed-in Home Base';
-  await page.goto(home);
-  await page.waitForURL(url => url.origin === origin &&
-    url.pathname === '/athletes/hub/full-hub.html' && url.searchParams.get('id') === own);
-  await page.locator('#journeyLeaderboard[href]').waitFor();
-  console.log('CHECKPOINT: signed-in Home Base ready');
-
-  // The staging-only informational banner can wrap over Menu. Keep it visible
-  // while making it non-interactive in this browser test only.
-  step = 'Skill Tree: verify visible staging banner in test browser';
-  const stagingBanner = page.getByRole('status').filter({
-    hasText: /^STAGING — synthetic data only — sandman-combat-staging$/,
-  });
-  await stagingBanner.waitFor();
-  const bannerInterceptedMenu = await stagingBanner.evaluate(banner => {
-    if (document.documentElement.dataset.sandmanEnvironment !== 'staging') throw new Error('Staging marker missing');
-    const button = document.querySelector('.athlete-menu-button');
-    const rect = button?.getBoundingClientRect();
-    const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
-    banner.style.pointerEvents = 'none';
-    return Boolean(hit && banner.contains(hit));
-  });
-  assert.ok(await stagingBanner.isVisible());
-  console.log('CHECKPOINT: visible staging banner no longer intercepts taps; prior Menu overlap: ' + bannerInterceptedMenu);
-
-  step = 'Skill Tree: open athlete drawer';
-  const menu = page.locator('.athlete-menu-button');
-  try {
-    await menu.click();
-    await page.locator('#athleteDrawer[aria-hidden="false"]').waitFor();
-  } catch (error) {
-    const state = await page.evaluate(() => {
-      const buttons = document.querySelectorAll('.athlete-menu-button');
-      if (!buttons.length) return 'Menu button missing';
-      if (buttons.length !== 1) return 'multiple Menu buttons';
-      const button = buttons[0];
-      if (button.disabled || button.getAttribute('aria-disabled') === 'true') return 'Menu button disabled';
-      const rect = button.getBoundingClientRect();
-      if (!rect.width || !rect.height || getComputedStyle(button).visibility !== 'visible') return 'Menu button hidden';
-      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      if (hit && !button.contains(hit)) return 'Menu button covered by another element';
-      return 'Menu button present but drawer did not open';
-    }).catch(() => 'Menu state unavailable');
-    console.error('DIAGNOSTIC: ' + state);
-    throw error;
-  }
-  console.log('CHECKPOINT: athlete drawer opened');
-
-  step = 'Skill Tree: locate assigned link in drawer';
-  const tree = page.locator('#athleteDrawer a').filter({ hasText: /^(Skill Tree|Árbol de habilidades)$/ });
-  await tree.waitFor();
-  console.log('CHECKPOINT: assigned Skill Tree link visible');
-
-  step = 'Skill Tree: validate and open assigned route';
-  const treeUrl = new URL(await tree.getAttribute('href'), origin);
-  assert.ok(treeUrl.origin === origin &&
-    /^\/athletes\/arsenal\/combat\/p2l\/(wrestling|boxing|kickboxing)\/study\/skilltree\.html$/.test(treeUrl.pathname));
-  await Promise.all([page.waitForURL(u => u.pathname === treeUrl.pathname), tree.click()]);
-  console.log('CHECKPOINT: assigned Skill Tree route opened');
-
-  step = 'Skill Tree: render current rank';
-  try {
-    await page.locator('.rank-tree.current-rank').waitFor();
-  } catch (error) {
-    // Report fixed labels only; never include page text, identifiers, or URLs.
-    const state = await page.evaluate(() => {
-      const root = document.getElementById('path2LegendSkillTree');
-      const message = document.getElementById('skillTreeMessage');
-      if (!root || !message) return 'page elements missing';
-      if (!root.hidden) return 'tree visible without a current-rank marker';
-      const status = message.textContent?.trim() ?? '';
-      if (/^Loading skill tree/.test(status)) return 'still loading';
-      if (/missing or insufficient permissions|permission.denied/i.test(status)) return 'permission error';
-      if (/^Athlete not found/.test(status)) return 'athlete unavailable';
-      if (/^Missing athlete id/.test(status)) return 'athlete ID absent from route';
-      if (/^Skill tree curriculum/.test(status)) return 'curriculum load error';
-      return 'tree did not render';
-    }).catch(() => 'page state unavailable');
-    console.error('DIAGNOSTIC: Skill Tree render state: ' + state);
-    throw error;
-  }
-  console.log('CHECKPOINT: current rank rendered');
-
-  step = 'Skill Tree: verify future ranks remain locked';
-  const currentTier = Number((await page.locator('.rank-tree.current-rank').getAttribute('data-tier')).slice(1));
-  const locked = page.locator('.rank-tree.locked-rank');
-  assert.ok(await locked.count() > 0);
-  for (const card of await locked.all()) {
-    assert.ok(Number((await card.getAttribute('data-tier')).slice(1)) > currentTier);
-    assert.equal(await card.locator('.simple-skill').count(), 0);
-  }
-  console.log('PASS: assigned Skill Tree shows current rank and withholds locked skill titles');
-
-  step = 'Combat opens assigned preview and timer only starts on tap';
-  await page.goto(origin + '/athletes/arsenal/');
-  const combat = page.locator('#combat-card[href]');
-  await combat.waitFor();
-  const trainer = new URL(await combat.getAttribute('href'), origin);
-  const discipline = treeUrl.pathname.split('/')[5];
-  const trainerDiscipline = trainer.searchParams.get('discipline');
-  assert.ok(trainer.origin === origin && trainer.pathname === '/athletes/shadow-trainer/');
-  assert.equal(trainerDiscipline, discipline === 'kickboxing' ? 'muay-thai' : discipline);
-  await Promise.all([page.waitForURL(u => u.pathname === trainer.pathname), combat.click()]);
-  await page.locator('#sessionBrief').waitFor();
-  const start = page.locator('#startBtn'), stop = page.locator('#stopBtn');
-  assert.ok(await start.isEnabled());
-  assert.ok(await stop.isDisabled());
-  await start.click();
-  await stop.waitFor();
-  assert.ok(await stop.isEnabled());
-  assert.ok(!(await page.locator('#sessionBrief').isVisible()));
-  await stop.click();
-  console.log('PASS: assigned Combat preview stays idle until Start Session');
 } catch {
   // Never print fixture details, URLs containing identifiers, or auth errors.
   console.error('STOP: ' + step);
