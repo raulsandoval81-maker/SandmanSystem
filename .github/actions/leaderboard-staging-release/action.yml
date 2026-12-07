@@ -23,7 +23,7 @@ runs:
         test "$ATHLETE_OS_RELEASE_ID" = leaderboard-1092
         test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
         case "$ATHLETE_OS_RELEASE_APPROVAL" in
-          APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES|APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT) ;;
+          APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES|APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT|APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE) ;;
           *) exit 1 ;;
         esac
     - uses: actions/checkout@v5
@@ -47,7 +47,9 @@ runs:
         node --check functions/scripts/leaderboard-staging-acceptance.mjs
         python3 -m py_compile scripts/staging/leaderboard-1092-release.py
         mode=()
-        if [ "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT ]; then mode=(repair-615); fi
+        case "$ATHLETE_OS_RELEASE_APPROVAL" in
+          APPROVE_LEADERBOARD_STAGING_615_REPAIR_ONE_ENDPOINT|APPROVE_LEADERBOARD_STAGING_619_RUNTIME_ACCOUNT_AND_ACCEPTANCE) mode=(repair-615) ;;
+        esac
         pack="$(node scripts/staging/leaderboard-1092-package.mjs leaderboard-reviewed sandman-combat-staging "${mode[@]}" | tail -n1)"
         test -f "$pack/receipt.json"
         printf 'path=%s\n' "$pack" >> "$GITHUB_OUTPUT"
