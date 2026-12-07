@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${ATHLETE_OS_RELEASE_ID:-}:${ATHLETE_OS_ACTION:-}" in
+  leaderboard-1092:athlete-os-compare-readonly)
+    exec node --test tests/staging/leaderboard-1092-baseline.test.mjs
+    ;;
+  athlete-os-cleanup-1039:athlete-os-cleanup-readonly|athlete-os-cleanup-1039:athlete-os-compare-readonly)
+    exec python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-staging -p 'test_*.py'
+    ;;
+  *)
+    echo "STOP: unrecognized read-only staging test scope" >&2
+    exit 1
+    ;;
+esac
