@@ -1,0 +1,92 @@
+name: Exact Athlete Leaderboard staging release
+description: Create one callable with Firebase application authentication and publish only three files after signed-in checks.
+inputs:
+  fixtures:
+    description: Existing approved synthetic staging fixture settings
+    required: false
+  password:
+    description: Existing approved synthetic staging fixture password
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Validate exact staging selection before credentials
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$GITHUB_REPOSITORY" = raulsandoval81-maker/SandmanSystem
+        test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+        test "$GITHUB_EVENT_NAME" = workflow_dispatch
+        test "$GITHUB_RUN_ATTEMPT" = 1
+        test "$CONFIRM_PROJECT" = sandman-combat-staging
+        test "$ATHLETE_OS_ACTION" = leaderboard-staging-deploy
+        test "$ATHLETE_OS_RELEASE_ID" = leaderboard-1092
+        test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
+        test "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES
+    - uses: actions/checkout@v5
+      with:
+        ref: 87e4d01b680881200dc096ad3cf9035ec58531da
+        path: leaderboard-reviewed
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - id: package
+      shell: bash
+      env:
+        CI: 'true'
+      run: |
+        set -euo pipefail
+        npm ci --prefix leaderboard-reviewed/functions
+        npm install --prefix "$RUNNER_TEMP/leaderboard-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+        "$RUNNER_TEMP/leaderboard-browser/node_modules/.bin/playwright" install --with-deps chromium
+        python3 tests/staging/test_leaderboard_staging_release.py
+        node --check functions/scripts/leaderboard-staging-acceptance.mjs
+        python3 -m py_compile scripts/staging/leaderboard-1092-release.py
+        pack="$(node scripts/staging/leaderboard-1092-package.mjs leaderboard-reviewed sandman-combat-staging | tail -n1)"
+        test -f "$pack/receipt.json"
+        printf 'path=%s\n' "$pack" >> "$GITHUB_OUTPUT"
+    - id: practice
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        token_format: access_token
+        access_token_lifetime: 1800s
+        create_credentials_file: false
+        export_environment_variables: false
+    - id: hosting
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        token_format: access_token
+        access_token_lifetime: 1800s
+        create_credentials_file: true
+        export_environment_variables: true
+    - uses: google-github-actions/setup-gcloud@v3
+    - name: Deploy and verify only the approved Leaderboard scope
+      shell: bash
+      env:
+        P0_STAGING_FIXTURES: ${{ inputs.fixtures }}
+        P0_STAGING_PASSWORD: ${{ inputs.password }}
+        LB_HOSTING_TOKEN: ${{ steps.hosting.outputs.access_token }}
+        LB_PRACTICE_TOKEN: ${{ steps.practice.outputs.access_token }}
+        LB_PACKAGE: ${{ steps.package.outputs.path }}
+        LB_PLAYWRIGHT: ${{ runner.temp }}/leaderboard-browser/node_modules/playwright/index.mjs
+      run: |
+        set -euo pipefail
+        node scripts/staging/verify-staging-boundary.mjs
+        ln -s "$PWD/leaderboard-reviewed/functions/node_modules" functions/node_modules
+        node functions/scripts/leaderboard-staging-acceptance.mjs "$LB_PACKAGE"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: leaderboard-1092-staging-evidence
+        path: |
+          leaderboard-staging-release.jsonl
+          leaderboard-staging-acceptance.json
+        if-no-files-found: ignore
+        retention-days: 14

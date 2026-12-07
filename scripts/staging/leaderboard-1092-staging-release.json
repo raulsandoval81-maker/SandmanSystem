@@ -1,0 +1,48 @@
+{
+  "state": "REVIEW_ONLY",
+  "appPR": 1092,
+  "reviewGate": "staging",
+  "baselineJob": "https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47898437541/job/146907220440",
+  "baseline": {
+    "result": "PASS_READ_ONLY",
+    "project": "sandman-combat-staging",
+    "source": "925a989baad5e32f5e9d06d733b4f87499d7613b",
+    "release": "sites/sandman-combat-staging/channels/live/releases/1796572823556000",
+    "rollbackVersion": "sites/sandman-combat-staging/versions/7de3363500c5c56c",
+    "callable": {
+      "name": "projects/sandman-combat-staging/locations/us-central1/functions/getAthleteLeaderboard",
+      "exists": false
+    }
+  },
+  "package": {
+    "disposition": "OFFLINE_PACKAGE_ONLY",
+    "project": "sandman-combat-staging",
+    "hostingSite": "sandman-combat-staging",
+    "candidate": "87e4d01b680881200dc096ad3cf9035ec58531da",
+    "endpoint": "getAthleteLeaderboard",
+    "files": {
+      "hosting-overlay/athletes/leaderboard/leaderboard.app.js": "eb50db5d8bddd91a3f9c74f03bbed51895e69c1c79c8903f281c508ecdc82b60",
+      "hosting-overlay/athletes/leaderboard/teen/index.html": "1ccb0c7451dd3ca2c5fe8b2e650c8f87f65dc563c77dea53df808ddc483651e5",
+      "hosting-overlay/athletes/leaderboard/youth/index.html": "25a99cfc2ca0c8c9626b8eef0c391a28d9771a213f11b8a256bf1f550e28c756",
+      "functions/package.json": "e9e0454401feeb08268e4a5ffcf98375aeb6a00b68054fab4196754e19821036",
+      "functions/package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+      "functions/entry.cjs": "eb0fd7a0183e1dece4d5b0e599ee031326fb5f5891c7b17a663aeabfbb3d893d",
+      "functions/lib/modules/athlete/getAthleteLeaderboard.js": "c9ecb0c13f9ece05e8bc8b042953a3e869a04e51cf3bd8b3a58392fa730ed71c",
+      "functions/lib/services/athleteLeaderboard.js": "0af20a5ebf8e18b37c2fbaf20ba4c234bc79d1dc580d0fa297b0bbce2052eb86"
+    }
+  },
+  "scope": {
+    "createOnly": [
+      "projects/sandman-combat-staging/locations/us-central1/functions/getAthleteLeaderboard"
+    ],
+    "hostingOverlay": [
+      "/athletes/leaderboard/leaderboard.app.js",
+      "/athletes/leaderboard/teen/index.html",
+      "/athletes/leaderboard/youth/index.html"
+    ],
+    "permissionChanges": false,
+    "athleteWrites": false,
+    "firestoreRules": false,
+    "production": false
+  }
+}
