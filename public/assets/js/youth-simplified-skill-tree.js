@@ -1,3 +1,4 @@
+import { rankHeading } from "/assets/js/simplified-skill-tree-presentation.js";
 import { db, doc, functions, getDoc, httpsCallable, ensureSignedIn } from "/assets/js/firebase-init.js";
 import {
   canViewPlacement, familyLabel, familyProgressById, groupPlacements,
@@ -14,11 +15,13 @@ function renderSkill(entry, familyProgress) {
 function renderRank(group, athlete, familyProgress) {
   const unlocked = canViewPlacement(group.placement, athlete.progressionTier, athlete.curriculumTier);
   const extension = group.placement === "CHAMPION_EXTENDED_DEVELOPMENT";
-  if (!unlocked) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}"><h2>${esc(group.name)} <span>${group.skills.length} skills</span></h2><p>${extension ? "Coach-directed development remains available through the existing legacy T7 access path." : "Continue progressing to view this rank's skill titles."}</p></section>`;
+  const current = group.placement === athlete.progressionTier;
+  const heading = rankHeading(group.name, group.skills.length, group.placement, current, true);
+  if (!unlocked) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}">${heading}<p>${extension ? "Coach-directed development remains available through the existing legacy T7 access path." : "Continue progressing to view this rank's skill titles."}</p></section>`;
   const families = new Map();
   group.skills.forEach((entry) => { if (!families.has(entry.familyId)) families.set(entry.familyId, []); families.get(entry.familyId).push(entry); });
   const sections = [...families.entries()].map(([familyId, skills]) => `<div class="skill-family"><h3>${esc(familyLabel(familyId))}</h3><ul>${skills.map((entry) => renderSkill(entry, familyProgress)).join("")}</ul></div>`).join("");
-  return `<section class="rank-tree" data-placement="${esc(group.placement)}"><h2>${esc(group.name)} <span>${group.skills.length} skills</span></h2>${extension ? '<p class="coach-directed">Coach-directed extension. This list does not create a new unlock or certification path.</p>' : ""}${sections}</section>`;
+  return `<section class="rank-tree${current ? " current-rank" : ""}" data-placement="${esc(group.placement)}">${heading}${extension ? '<p class="coach-directed">Coach-directed extension. This list does not create a new unlock or certification path.</p>' : ""}${sections}</section>`;
 }
 
 export async function loadYouthSimplifiedSkillTree(config) {

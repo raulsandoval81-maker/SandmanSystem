@@ -1,3 +1,5 @@
+import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
+import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteExperience, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 
@@ -307,6 +309,11 @@ function openCombat() {
     return;
   }
 
+  const trainer = resolveAthleteShadowRoute({ athleteId, athlete }, activeDiscipline);
+  if (trainer?.journey === "road2champion" && resolveF8RemoteAccess(athlete).combat) {
+    window.location.href = athleteShadowHref(trainer);
+    return;
+  }
   const query =
     new URLSearchParams();
 

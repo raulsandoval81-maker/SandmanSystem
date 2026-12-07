@@ -41,7 +41,7 @@ function tierFor(row) {
 
 // This helper consumes a record already obtained from the existing signed-in self resolver.
 // A URL sport can select only a documented assignment; URL IDs, tier and track are never used.
-export function resolveAthleteShadowRoute({ athlete, athleteId } = {}, requestedSport = "") {
+function resolveSportAssignment({ athlete, athleteId } = {}, requestedSport = "") {
   if (!athleteId || !object(athlete) || statusBlocks(athlete)) return null;
   const primary = normalizeDisciplineId(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport);
   const requested = String(requestedSport ?? "").trim();
@@ -61,11 +61,30 @@ export function resolveAthleteShadowRoute({ athlete, athleteId } = {}, requested
   const tier = tierFor(sport === primary ? athlete : record);
   const journey = object(record) && explicitValues(record, trackValues).length
     ? journeyFor(record, sport) : journeyFor(athlete, sport);
-  if (!tier || !journey) return null;
+  if (!journey) return null;
   return Object.freeze({ discipline: sport, journey, tier });
 }
 
 export function athleteShadowHref(route) {
   if (!route || !pilotSports.has(route.discipline)) return "";
   return "/athletes/shadow-trainer/?discipline=" + encodeURIComponent(route.discipline);
+}
+
+export function resolveAthleteShadowRoute(verified, sport) {
+  const assignment = resolveSportAssignment(verified, sport);
+  return assignment?.tier ? assignment : null;
+}
+
+export function athleteSkillTreePage(verified, sport, experience) {
+  const assignment = resolveSportAssignment(verified, sport);
+  if (!assignment) return "";
+  // Study pages currently uppercase their document key. Only link a matching key.
+  const id = verified.athleteId;
+  if (id !== id.toUpperCase()) return "";
+  const youth = assignment.journey === "road2champion";
+  if (experience !== (youth ? "mini" : "full") || id.startsWith(youth ? "F4_" : "F8_")) return "";
+  // Mini Arsenal has no active Boxing entry.
+  if (youth && assignment.discipline === "boxing") return "";
+  const folder = assignment.discipline === "muay-thai" ? "kickboxing" : assignment.discipline;
+  return `/athletes/arsenal/combat/${youth ? "z2h" : "p2l"}/${folder}/study/skilltree.html`;
 }

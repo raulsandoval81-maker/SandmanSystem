@@ -543,15 +543,8 @@
     }
 
 
-    .athlete-status-card{
-      cursor:default;
-      user-select:none;
-    }
-
-    article.athlete-status-card { cursor: default; }
-    a.athlete-status-card:hover{
-      transform:none;
-    }
+    a.athlete-status-card[href]{ cursor:pointer; text-decoration:none; }
+    a.athlete-status-card:focus-visible{ outline:3px solid currentColor; outline-offset:3px; }
 
     .hub-status{
       margin-top:12px;
@@ -579,7 +572,7 @@
       opacity:.62;
     }
 
-    .athlete-home-welcome h2{
+    .athlete-home-welcome h1{
       margin:0 0 8px;
       font-size:clamp(1.35rem, 3vw, 1.8rem);
     }
@@ -735,7 +728,7 @@
       opacity:1;
     }
 
-    html[data-athlete-theme="day"] body.f4-athlete .athlete-home-welcome h2{
+    html[data-athlete-theme="day"] body.f4-athlete .athlete-home-welcome h1{
       color:#1c1c1c;
       opacity:1;
     }
@@ -800,71 +793,49 @@
 
   <main class="wrap">
 
-    <section class="hero">
-      <div class="hero-inner">
-        <div>
-          <h1 id="heroTitle">Athlete Home Base</h1>
-
-          <div class="hub-rank-identity" aria-label="Sandman Combat identity">
-            <img
-              class="hub-house-badge"
-              src="/assets/img/brand/sandman-combat-shield-transparent.png"
-              alt="Sandman Combat"
-              style="width:min(360px, 78vw); height:auto;"
-            >
-          </div>
-<section class="athlete-room-standard" aria-label="Sandman athlete room standard">
-  <img
-    src="/assets/images/athletes/poster8.png"
-    alt="Sandman Combat Is Life — Focus, Effort, Attitude, Respect"
-    class="athlete-room-standard__image"
-  >
-</section>
-</div>
-      </div>
-    </section>
-
-    <section class="athlete-home-welcome" aria-label="Welcome to your Home Base">
-      <h2 id="homeWelcomeTitle">Welcome to your Home Base.</h2>
+    <section class="athlete-home-welcome" aria-labelledby="homeWelcomeTitle">
+      <h1 id="homeWelcomeTitle">Athlete Home Base</h1>
       <p id="homeWelcomeStatus" role="status" hidden></p>
     </section>
 
-    <section class="f4-homebase-divider" aria-label="My Home Base">
-      <div class="f4-homebase-line"></div>
-      <h2>MY HOME BASE</h2>
-      <p>Progress • Training • Messages • Competition</p>
-      <div class="f4-homebase-line"></div>
-    </section>
-
     <section class="athlete-journey-grid" aria-label="Your Athlete journey">
-      <article class="athlete-journey-card athlete-status-card" id="journeyProgress">
+      <a class="athlete-journey-card athlete-status-card" id="journeyProgress">
         <span>Your Journey</span>
         <strong>My Progress</strong>
-        <p id="homeRankSummary">Current rank and progress.</p>
-      </article>
-      <article class="athlete-journey-card athlete-status-card" id="journeyArsenal">
+        <p>See your progress and recent awards.</p>
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyArsenal">
         <span>Train</span>
         <strong>Arsenal</strong>
         <p>Combat, Strength, and Honor training.</p>
-      </article>
-      <article class="athlete-journey-card athlete-status-card" id="journeyComms">
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyComms">
         <span>From Your Coach</span>
         <strong>Communications</strong>
         <p>Messages and announcements waiting for you.</p>
-      </article>
-      <article class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
         <span>Measure</span>
         <strong>Leaderboard</strong>
         <p>Watch for movement in your standing.</p>
-      </article>
+      </a>
     </section>
+    <div class="hero">
+      <div class="hub-rank-identity" aria-label="Sandman Combat identity">
+        <img class="hub-house-badge" src="/assets/img/brand/sandman-combat-shield-transparent.png"
+             alt="Sandman Combat" style="width:min(360px, 78vw); height:auto;">
+      </div>
+      <section class="athlete-room-standard" aria-label="Sandman athlete room standard">
+        <img src="/assets/images/athletes/poster8.png"
+             alt="Sandman Combat Is Life — Focus, Effort, Attitude, Respect"
+             class="athlete-room-standard__image">
+      </section>
+    </div>
   </main>
 
   <script type="module">
-    import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
-    import { rankProgressCopy } from "/assets/js/athlete-cleanup-copy.js";
     import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
-import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
+    import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
     const $ = (id) => document.getElementById(id);
     const LAST_UID_KEY = "sandman_lastAthleteUid";
 
@@ -877,6 +848,10 @@ import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifi
         link.classList.remove("btn-disabled");
         link.removeAttribute("aria-disabled");
       };
+      set("journeyProgress", profilePath);
+      set("journeyArsenal", "/athletes/arsenal/");
+      set("journeyComms", "/communications/athlete/");
+      set("journeyLeaderboard", "/athletes/leaderboard/");
       set("profileLink", profilePath);
       set("arsenalLink", "/athletes/arsenal/");
       set("leaderboardLink", "/athletes/leaderboard/");
@@ -935,13 +910,7 @@ import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifi
       showSignIn(false);
       const discipline = params.get("discipline") || "";
       setHomeLinks(id, A, discipline);
-      const rank = combatDashboardModel(A, discipline);
-      const progress = rankProgressCopy(rank.xp, rank.cap).status;
-      if (rank.rank !== "Current rank" || progress) {
-        $("homeRankSummary").textContent = [rank.rank, progress].filter(Boolean).join(" · ");
-      }
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
-      $("heroTitle").textContent = `${displayName}'s Home Base`;
       $("homeWelcomeTitle").textContent = `Welcome back, ${displayName}.`;
     }
 
