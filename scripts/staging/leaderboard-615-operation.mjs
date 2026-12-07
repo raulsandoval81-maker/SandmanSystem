@@ -1,0 +1,104 @@
+import {pathToFileURL} from 'node:url';
+
+const project='sandman-combat-staging';
+const region='us-central1';
+const repo='raulsandoval81-maker/SandmanSystem';
+const target='getAthleteLeaderboard';
+const operationId='operation-1796675294099-6621110ae78f4-ae896b1c-5605dba3';
+const parent='projects/'+project+'/locations/'+region;
+const origin='https://cloudfunctions.googleapis.com/v2/';
+const op=parent+'/operations/'+operationId;
+const func=parent+'/functions/'+target;
+const run=parent+'/services/getathleteleaderboard';
+const equivalent=(name,type,leaf)=>[project,'991554514268'].some(p=>name==='projects/'+p+'/locations/'+region+'/'+type+'/'+leaf);
+const shape=msg=>{
+  const f=String(msg||'');
+  if(/health[ -]?check|failed to (start|listen)|container failed|PORT=8080/i.test(f))return 'CONTAINER_STARTUP';
+  if(/permission|not authorized|does not have access|denied/i.test(f))return 'PERMISSION_OR_ACCESS';
+  if(/quota|resource exhausted/i.test(f))return 'QUOTA';
+  if(/build|npm|package|artifact registry/i.test(f))return 'BUILD_OR_PACKAGE';
+  if(/already exists/i.test(f))return 'ALREADY_EXISTS';
+  if(/invalid|unsupported/i.test(f))return 'INVALID_CONFIGURATION';
+  return 'UNCLASSIFIED';
+};
+
+export async function inspect(env,fetcher=fetch) {
+  if(env.GITHUB_WORKFLOW_REF!==repo+'/.github/workflows/staging-exact-sha-release.yml@refs/heads/main'||
+    env.GITHUB_REPOSITORY!==repo||env.GITHUB_REF!=='refs/heads/main'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||
+    env.GITHUB_RUN_ATTEMPT!=='1'||env.CONFIRM_PROJECT!==project||env.ATHLETE_OS_ACTION!=='athlete-os-compare-readonly'||
+    env.ATHLETE_OS_RELEASE_ID!=='leaderboard-ready'||!/^[a-f0-9]{40}$/.test(env.GITHUB_SHA||'')||
+    env.GITHUB_SHA!==env.ATHLETE_OS_SOURCE||
+    !env.LB615_PRACTICE_TOKEN||!env.LB615_HOST_TOKEN) throw Error('Wrong read-only staging scope');
+  const get=async (url,token)=>{
+    try{
+      const r=await fetcher(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000),
+        headers:{Authorization:'Bearer '+token}});
+      const json=await r.json().catch(()=>null);
+      if(r.status===404&&json?.error?.status==='NOT_FOUND')return {status:'ABSENT'};
+      if(!r.ok)return {status:'HTTP_'+r.status};
+      return json&&typeof json==='object'?{status:'READ',json}:{status:'UNVERIFIED_RESPONSE'};
+    }catch{return {status:'UNVERIFIED_REQUEST'};}
+  };
+  const [o,f,s]=await Promise.all([
+    get(origin+op,env.LB615_PRACTICE_TOKEN),
+    get(origin+func+'?fields=name,state,environment,buildConfig(runtime,entryPoint,serviceAccount,build),serviceConfig(service,revision,serviceAccountEmail),labels',env.LB615_HOST_TOKEN),
+    get('https://run.googleapis.com/v2/'+run+'?fields=name,invokerIamDisabled,ingress,latestReadyRevision,terminalCondition(state)',env.LB615_HOST_TOKEN)
+  ]);
+  const operation={status:o.status};
+  const endpoint={status:f.status};
+  const transport={status:s.status};
+  if(o.status==='READ'){
+    const row=o.json;
+    if(!equivalent(row.name,'operations',operationId))operation.status='SCOPE_MISMATCH';
+    else{
+      operation.status=row.done===true?(row.error?'FAILED':'COMPLETED'):'IN_PROGRESS';
+      if(row.error){
+        operation.errorCode=Number.isSafeInteger(row.error.code)?row.error.code:null;
+        operation.errorCategory=shape(row.error.message);
+        operation.errorReasons=(Array.isArray(row.error.details)?row.error.details:[])
+          .map(x=>x?.reason).filter(x=>typeof x==='string'&&/^[A-Z_]{3,80}$/.test(x)).slice(0,6);
+      }
+      operation.targetMatches=equivalent(row.response?.name,'functions',target);
+      if(operation.status==='COMPLETED'&&!operation.targetMatches)operation.status='COMPLETED_UNVERIFIED_TARGET';
+      operation.metadataStages=(Array.isArray(row.metadata?.stages)?row.metadata.stages:[])
+       .filter(x=>/^[A-Z_]{3,40}$/.test(x?.name||'')&&/^[A-Z_]{3,40}$/.test(x?.state||''))
+       .map(x=>({name:x.name,state:x.state,category:shape(x.message)})).slice(0,12);
+    }
+  }
+  if(f.status==='READ'){
+    const row=f.json;
+    if(!equivalent(row.name,'functions',target))endpoint.status='SCOPE_MISMATCH';
+    else{
+      endpoint.status='PRESENT';
+      endpoint.state=/^[A-Z_]{3,45}$/.test(row.state||'')?row.state:null;
+      endpoint.pinnedRelease=row.labels?.['sandman-release']==='leaderboard-1092';
+      endpoint.configMatches=row.environment==='GEN_2'&&row.buildConfig?.runtime==='nodejs22'&&row.buildConfig?.entryPoint===target&&
+       row.serviceConfig?.serviceAccountEmail==='sandman-billing-runtime@'+project+'.iam.gserviceaccount.com';
+      const build=row.buildConfig?.build;
+      if(/^projects\/(?:sandman-combat-staging|991554514268)\/locations\/us-central1\/builds\/[a-f0-9-]{30,40}$/.test(build||'')){
+        endpoint.buildResource=build;
+        const br=await get('https://cloudbuild.googleapis.com/v1/'+build,env.LB615_HOST_TOKEN);
+        endpoint.buildRead=br.status;
+        if(br.status==='READ'){
+          endpoint.buildStatus=/^[A-Z_]{3,35}$/.test(br.json.status||'')?br.json.status:null;
+          endpoint.buildFailureCategory=shape(br.json.failureInfo?.detail);
+        }
+      }
+    }
+  }
+  if(s.status==='READ'){
+    if(!equivalent(s.json.name,'services','getathleteleaderboard'))transport.status='SCOPE_MISMATCH';
+    else{
+      transport.status='PRESENT';
+      transport.applicationAuthTransport=s.json.invokerIamDisabled===true;
+      transport.state=/^[A-Z_]{3,45}$/.test(s.json.terminalCondition?.state||'')?s.json.terminalCondition.state:null;
+    }
+  }
+  return {result:'READ_ONLY_RUN_615_DIAGNOSTIC',project,operation,endpoint,transport,
+    reconcileBeforeRetry:operation.status!=='FAILED'||endpoint.status!=='ABSENT'||transport.status!=='ABSENT'};
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  try{console.log(JSON.stringify(await inspect(process.env)));}
+  catch(e){console.error('STOP_NO_RETRY: '+e.message);process.exitCode=1;}
+}
