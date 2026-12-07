@@ -1,0 +1,32 @@
+{
+  "candidate": "6364e734dc4121d439a0f6404dc0fa5d0962ded7",
+  "stagingRun": "47751658756",
+  "stagingJob": "146405656412",
+  "release": "sites/sandman-main/releases/1796608247155000",
+  "version": "sites/sandman-main/versions/9ed7e27a2b3d5882",
+  "fileCount": 3116,
+  "inventorySha256": "13eee845bb7ab4c59a811146c12714ea0804f1d5d73ae53b7f9706d13a37fdd8",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "paths": {
+    "/assets/js/athlete-honor-card-context.js": "95656bb1f94d7dc07acb26563fb29dd97fc6594c",
+    "/assets/js/challenge-block-client.js": "94bf571cfb21f6a7504f525696e5a2fdee71fa69",
+    "/athletes/arsenal/arsenal.app.js": "979c061e8c09d3f2b5a500013f9293bacb977142",
+    "/athletes/arsenal/arsenal.css": "723b47f15911d33dd9887f0bfe6b4c882e29120d",
+    "/athletes/arsenal/arsenal.html": "1c71392bfd7032598a01049d66f480e9ab40da49",
+    "/athletes/hub/full-hub.html": "8d870e2204695ac65a29d5c9bd6c730fae7bf181",
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": "28f9c8ac403ff3f32d7cf93d1518ca278a6eb190",
+    "/athletes/lanes/f4-conditioning/index.html": "79ee051f1f71f15ffceba3eca004156f109804ff",
+    "/athletes/leaderboard/teen/index.html": "9898626e71b1d46d82e56b16cc28f99412bbf7fb"
+  },
+  "priorHashes": {
+    "/assets/js/athlete-honor-card-context.js": "4ccd08096877e3e5b93cee6fc46827226f25e85f4a0e4fad763312b1d3cc87b7",
+    "/assets/js/challenge-block-client.js": "ce0b86cd23893eaec849ac44eaed9e2ee0097922c7eff4d0dad0b1b663660eba",
+    "/athletes/arsenal/arsenal.app.js": "b37d3818f604864f8b7cbdc46dd144cbb8933bd4aa3132d903a53ba53eb2e3f5",
+    "/athletes/arsenal/arsenal.css": "797462498ec889006e36a2bdef409e4486974b06d5f74d289c918a2df9eaafc7",
+    "/athletes/arsenal/arsenal.html": "3999fbea4fadec766dc0d4e22dfe0a0549f30e0bee279f61f99ea2c8aa005d5d",
+    "/athletes/hub/full-hub.html": "f7e4f50dbc5409ac84f3cfa788919683837b986dccb9e1c7c8d0bdf797fbff41",
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": "7f93f2aec1b63d4d7b4d2c517678e0770629a7a75768674e857efe5243a335c7",
+    "/athletes/lanes/f4-conditioning/index.html": "991edf367c7d46074dc525edcc8f5366fe9a786722126c284bcb4ca9f34b55a5",
+    "/athletes/leaderboard/teen/index.html": "fab41ddb244133afd0d9b2f890c92cfe755f737e70fb981dda079447773f6036"
+  }
+}
