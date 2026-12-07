@@ -77,12 +77,15 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
   classes.remove=classes.delete.bind(classes);
   const card={id:'strength-card',classList:classes,
     removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>({'p':description,'.lane-subtitle':subtitle,'.pillar-action':action,'.pillar-progress':progress})[sel]||null};
-  const honorAttrs={}, honorDescription={}, honorSubtitle={};
+  const honorAttrs={}, honorDescription={}, honorSubtitle={}, honorAction={};
+  const fightProgress={};
+  const combatCard={id:"combat-card",classList:new Set(),setAttribute(){},removeAttribute(){},querySelector:sel=>sel===".pillar-progress"?fightProgress:null};
+  combatCard.classList.remove=combatCard.classList.delete.bind(combatCard.classList);
   const honorClasses=new Set();
   honorClasses.remove=honorClasses.delete.bind(honorClasses);
   const honorCard={id:'honor-card',classList:honorClasses,
     removeAttribute:k=>delete honorAttrs[k],setAttribute:(k,v)=>{honorAttrs[k]=v;},
-    querySelector:sel=>({'p':honorDescription,'.lane-subtitle':honorSubtitle})[sel]||null};
+    querySelector:sel=>({'p':honorDescription,'.lane-subtitle':honorSubtitle,'.pillar-action':honorAction})[sel]||null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(_message,e){throw e;} },
     ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
@@ -99,18 +102,19 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     }}),
     athleteArsenalPage:()=>'/athletes/arsenal/arsenal.html',
     canonicalAthleteHref:()=>{throw Error('Fixture should stay on Full Arsenal');},
-    document:{getElementById:key=>key==='strength-card'?card:key==='honor-card'?honorCard:null},
+    document:{getElementById:key=>key==='strength-card'?card:key==='honor-card'?honorCard:key==='combat-card'?combatCard:null},
     window:{location:{search:'?id='+id+'&discipline='+discipline}}, URLSearchParams,
     localStorage:{getItem:()=>null,setItem(){}},
   });
   await new Promise(resolve=>setImmediate(resolve));
-  return {...attrs, description:description.textContent, title:subtitle.textContent, action:action.textContent, progress:progress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent}};
+  return {...attrs, description:description.textContent, title:subtitle.textContent, action:action.textContent, progress:progress.textContent, fightProgress:fightProgress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent, action:honorAction.textContent}};
 }
 test('Full Arsenal uses the selected discipline’s stripes or an existing shared Strength unlock',async()=>{
   const wrestling = await fullStrength('wrestling');
   assert.equal(wrestling.href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
-  assert.equal(wrestling.action,'Continue Spartan ›');
+  assert.equal(wrestling.action,'Continue Session 3 ›');
   assert.equal(wrestling.progress,'5% of this level complete');
+  assert.equal(wrestling.fightProgress,'78% of Warrior rank');
   assert.equal((await fullStrength('boxing'))['aria-disabled'],'true');
   assert.match((await fullStrength('boxing')).description,/Earn Stripe 1 in Boxing/);
   assert.equal((await fullStrength('boxing')).reads,0);
@@ -133,6 +137,7 @@ test('Full Arsenal opens the current Character session only after release', asyn
   const ready = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'active'});
   assert.equal(ready.honor.href, '/athletes/lanes/honor/');
   assert.equal(ready.honor.title, 'Character 1');
+  assert.equal(ready.honor.action, 'Continue Session 3 ›');
   assert.match(ready.honor.description, /Session 3/);
   const waiting = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'waiting',nextReleaseAt:new Date()});
   assert.equal(waiting.honor.href, undefined);
@@ -148,7 +153,7 @@ test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero 
   assert.equal(result.title,'Spartan 1');
   assert.equal(result.progress,'0% of this level complete');
   assert.equal(result.description,'Session 1 · Discipline Under Fatigue');
-  assert.equal(result.action,'Open Session 1 ›');
+  assert.equal(result.action,'Continue Session 1 ›');
   assert.equal(result.href,'/athletes/lanes/f4-conditioning/?spartan=preview&discipline=wrestling');
   assert.equal((await fullStrength('boxing',false,unstarted)).href,undefined);
   assert.equal((await fullStrength('wrestling',false,{...unstarted,nextSessionN:2})).href,undefined);

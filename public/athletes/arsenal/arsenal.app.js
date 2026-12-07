@@ -681,8 +681,11 @@ async function loadUnlocks() {
     if (directWork) {
       const rank = combatDashboardModel(athlete, activeDiscipline);
       const progress = rankProgressCopy(rank.xp, rank.cap).status;
+      const percent = /^(\d+%) to next rank$/.exec(progress)?.[1];
+      const rankProgress = rank.rank === "Current rank" ? progress :
+        percent ? `${percent} of ${rank.rank} rank` : [rank.rank, progress].filter(Boolean).join(" · ");
       pillarDetail(combatCard, {
-        progress: rank.rank !== "Current rank" ? [rank.rank, progress].filter(Boolean).join(" · ") : progress,
+        progress: rankProgress,
         action: "Open Combat",
       });
     }
@@ -699,14 +702,14 @@ async function loadUnlocks() {
           subtitle.textContent = "Spartan 1";
           setOpen(strengthCard, "Strength", `Session 1 · ${workout.title}`,
             `/athletes/lanes/f4-conditioning/?spartan=preview&discipline=${encodedDiscipline}`);
-          pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Open Session 1" });
+          pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Continue Session 1" });
         } else if (label !== "Spartan" && state?.session?.track === "f4") {
           subtitle.textContent = `Spartan ${state.level}`;
           const progress = `${Math.floor((state.nextSessionN - 1 - (state.level - 1) * 40) * 100 / 40)}% of this level complete`;
           const mission = `Session ${state.nextSessionN} · Conditioning`;
           if (["assigned", "needs_revision"].includes(state.session.status)) {
             setOpen(strengthCard, "Strength", mission, "/athletes/lanes/f4-conditioning/?spartan=assigned");
-            pillarDetail(strengthCard, { progress, action: "Continue Spartan" });
+            pillarDetail(strengthCard, { progress, action: `Continue Session ${state.nextSessionN}` });
           } else {
             keepPillarStatus(strengthCard, "Strength", state.session.status === "submitted" ? `${mission} · Awaiting coach review` : `${mission} · No session ready`, { progress });
           }
@@ -746,7 +749,7 @@ async function loadUnlocks() {
         const releaseTime = context?.nextReleaseAt ? formatLaneReleaseAt(context.nextReleaseAt) : "";
         if (context?.missionN && ["active", "incomplete", "revision"].includes(context.status)) {
           setOpen(honorCard, "Honor", mission, "/athletes/lanes/honor/");
-          pillarDetail(honorCard, { progress, action: "Continue Character" });
+          pillarDetail(honorCard, { progress, action: `Continue Session ${context.missionN}` });
         } else {
           const summary = context?.status === "pending" ? "Awaiting coach review." :
             (context?.status === "waiting" && releaseTime) ? `Next release: ${releaseTime}` :
