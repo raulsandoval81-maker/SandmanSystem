@@ -20,8 +20,16 @@ function statusBlocks(row) {
 function explicitValues(row, fields) {
   return fields.map(k => row[k]).filter(v => v !== null && v !== undefined && norm(v) !== "");
 }
-function journeyFor(row) {
-  const values = explicitValues(row, trackValues);
+function journeyFor(row, sport) {
+  let values = explicitValues(row, trackValues);
+  // Older Wrestling records also carry a discipline-qualified trackCode.
+  // Treat it as corroborating metadata only when the plain journey agrees.
+  if (sport === "wrestling" && norm(row.trackCode) === "path2legend-wrestling") {
+    const plain = explicitValues(row, trackValues.filter(key => key !== "trackCode"));
+    if (plain.length && plain.every(value => journeyAliases.get(journeyCode(value)) === "path2legend")) {
+      values = plain;
+    }
+  }
   const found = new Set(values.map(v => journeyAliases.get(journeyCode(v))));
   return found.size === 1 ? [...found][0] || null : null;
 }
@@ -52,7 +60,7 @@ export function resolveAthleteShadowRoute({ athlete, athleteId } = {}, requested
   // A secondary sport never reads the root tier or another sport's progression.
   const tier = tierFor(sport === primary ? athlete : record);
   const journey = object(record) && explicitValues(record, trackValues).length
-    ? journeyFor(record) : journeyFor(athlete);
+    ? journeyFor(record, sport) : journeyFor(athlete, sport);
   if (!tier || !journey) return null;
   return Object.freeze({ discipline: sport, journey, tier });
 }
