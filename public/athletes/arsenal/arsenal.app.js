@@ -1,3 +1,4 @@
+import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
 import { formatLaneReleaseAt } from "/assets/js/lane-release-schedule.js";
@@ -668,10 +669,12 @@ async function loadUnlocks() {
         activeDiscipline
       );
 
+    const trainer = resolveAthleteShadowRoute(resolved, activeDiscipline);
     setOpen(
       combatCard,
       disciplineName,
-      `Current lane · Stripe ${Math.max(1, stripe + 1)}`,
+      `Stripe ${Math.max(1, stripe + 1)} · Current lane`,
+      (trainer?.journey === "path2legend" && athleteShadowHref(trainer)) ||
       `/athletes/arsenal/combat/` +
       `?id=${encodedId}` +
       `&discipline=${encodedDiscipline}`
@@ -745,7 +748,7 @@ async function loadUnlocks() {
         const label = characterCardLabel(context);
         subtitle.textContent = label.split(" · ")[0];
         const progress = Number.isInteger(context?.completionPercent) ? `${context.completionPercent}% of this segment complete` : "";
-        const mission = label.split(" · ").slice(1).join(" · ");
+        const mission = label.split(" · ").slice(1).reverse().join(" · ");
         const releaseTime = context?.nextReleaseAt ? formatLaneReleaseAt(context.nextReleaseAt) : "";
         if (context?.missionN && ["active", "incomplete", "revision"].includes(context.status)) {
           setOpen(honorCard, "Honor", mission, "/athletes/lanes/honor/");

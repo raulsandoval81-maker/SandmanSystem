@@ -1,3 +1,4 @@
+import { athleteSkillTreePage } from "/assets/js/athlete-shadow-route.js";
 import { auth } from "/assets/js/firebase-init.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteExperience, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId, clearUnverifiedAthleteId } from "/assets/js/athlete-journey-routes.js";
@@ -46,7 +47,7 @@ function active(path){
 
 const spanish = {
   "Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
-  "Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios",
+  "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
   "Athlete":"Atleta","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
   "Sign Out":"Cerrar sesión","Edit Avatar":"Editar avatar",
@@ -163,6 +164,10 @@ async function hydrateNavigation(){
       return;
     }
     items=experience==="mini"?youthItems:fullItems;
+    const sport = params.get("discipline") || resolved.athlete.activeDiscipline ||
+      localStorage.getItem(`sandman_active_discipline_${id}`) || "";
+    const tree = athleteSkillTreePage(resolved, sport, experience);
+    if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
     const links=drawer.querySelector("[data-athlete-links]");
     links.innerHTML=items.map(([label,path,kind])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path)}" ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}>${t(label)}</a>`).join("");
     const profileLink=drawer.querySelector("[data-athlete-profile-link]");

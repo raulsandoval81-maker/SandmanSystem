@@ -151,3 +151,24 @@
 }
 .simplified-tree .skilltree-header .skilltree-kicker,
 .simplified-tree .skilltree-header .skilltree-sub { color: #d0d6dd; }
+
+.simplified-tree .rank-tree > h2 {
+  position: relative;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding-inline-start: 78px;
+}
+.rank-belt { position: absolute; inset-inline-start: 0; width: 68px; height: 46px; object-fit: contain; }
+.simplified-tree .rank-title { color: inherit; font-size: inherit; }
+.simplified-tree .current-rank { border: 2px solid #efca58; }
+.simplified-tree .locked-rank { background: #0e1525; }
+.simplified-tree .locked-rank > h2 { color: #adb7c6; }
+.simplified-tree .locked-rank .rank-belt { opacity: .55; }
+.simplified-tree .family-progress {
+  width: fit-content;
+  padding: 2px 8px;
+  border: 1px solid #65789d;
+  border-radius: 12px;
+  background: #182942;
+}

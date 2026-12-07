@@ -15,7 +15,8 @@ test("Strength and both legacy athlete routes display Spartan Training", () => {
     assert.match(read(path), /Spartan Training/, path);
   }
   const menu = read("public/athletes/arsenal/strength/strength.app.js");
-  assert.match(menu, /Spartan Training/);
+  assert.match(menu, /Start with Spartan\./);
+  assert.match(menu, /"Continue Spartan" : "Start Spartan"/);
   assert.match(menu, /\/athletes\/lanes\/f4-conditioning\//);
 });
 

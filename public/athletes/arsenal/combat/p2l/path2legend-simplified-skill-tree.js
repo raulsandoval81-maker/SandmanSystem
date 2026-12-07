@@ -1,5 +1,5 @@
 import { db, doc, functions, getDoc, httpsCallable, ensureSignedIn } from "/assets/js/firebase-init.js";
-import { escapeSkillTreeText as esc, familyLabel, familyProgressById, groupFiveTierPlacements, normalizeFiveTier, progressPresentation } from "/assets/js/simplified-skill-tree-presentation.js";
+import { escapeSkillTreeText as esc, familyLabel, familyProgressById, groupFiveTierPlacements, normalizeFiveTier, rankHeading, progressPresentation } from "/assets/js/simplified-skill-tree-presentation.js";
 
 const root = document.getElementById("path2LegendSkillTree");
 const message = document.getElementById("skillTreeMessage");
@@ -23,11 +23,13 @@ function renderSkill(entry, progress) {
 
 function renderRank(group, currentTier, progress) {
   const accessible = Number(group.tier.slice(1)) <= Number(currentTier.slice(1));
-  if (!accessible) return `<section class="rank-tree locked-rank" data-tier="${group.tier}"><h2>${esc(group.rankName)} <span>${group.skills.length} skills</span></h2><p>Continue progressing to view this rank's skill titles.</p></section>`;
+  const current = group.tier === currentTier;
+  const heading = rankHeading(group.rankName, group.skills.length, group.tier, current, false, discipline);
+  if (!accessible) return `<section class="rank-tree locked-rank" data-tier="${group.tier}">${heading}<p>Continue progressing to view this rank's skill titles.</p></section>`;
   const grouped = new Map();
   group.skills.forEach((entry) => { const key = entry.familyId || "skills"; if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(entry); });
   const sections = [...grouped.entries()].map(([familyId, skills]) => `<div class="skill-family">${familyId === "skills" ? "" : `<h3>${esc(familyLabel(familyId))}</h3>`}<ul>${skills.map((entry) => renderSkill(entry, progress)).join("")}</ul></div>`).join("");
-  return `<section class="rank-tree" data-tier="${group.tier}"><h2>${esc(group.rankName)} <span>${group.skills.length} skills</span></h2>${sections}</section>`;
+  return `<section class="rank-tree${current ? " current-rank" : ""}" data-tier="${group.tier}">${heading}${sections}</section>`;
 }
 
 async function loadTree() {
