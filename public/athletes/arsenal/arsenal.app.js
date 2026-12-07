@@ -30,6 +30,7 @@ function pillarDetail(card, { progress = "", action = "" } = {}) {
 }
 
 function keepPillarStatus(card, title, description, details) {
+  if (!card) return;
   setLocked(card, title, description);
   card.classList.add("pillar-status-only");
   pillarDetail(card, details);

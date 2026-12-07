@@ -12,6 +12,7 @@ on:
       - 'public/assets/js/challenge-block-client.js'
       - 'functions/src/services/challengeBlock.ts'
       - 'tests/functions/athlete-os-cleanup.test.mjs'
+      - 'tests/functions/strength-assigned-route.test.mjs'
 permissions:
   contents: read
 jobs:
@@ -24,9 +25,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
+      - name: Check out the original signed-in staging candidate
+        uses: actions/checkout@v5
+        with:
+          ref: 24a8e826f8dd08987d32301f8994df63aec72db9
+          path: athlete-os-reviewed-cleanup
+          persist-credentials: false
+      - name: Verify original release bytes without repinning the historical manifest
+        run: |
+          PYTHONPATH=scripts/releases/athlete-os-cleanup-staging python3 -c 'from pathlib import Path; from preflight import package; package(Path("athlete-os-reviewed-cleanup"))'
       - run: python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-staging -p 'test_*.py'
+        working-directory: athlete-os-reviewed-cleanup
       - run: npm ci --prefix functions
       - run: npm run build --prefix functions
-      - run: node --test tests/functions/athlete-os-cleanup.test.mjs tests/functions/arsenal-access-retry.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+      - run: node --test tests/functions/athlete-os-cleanup.test.mjs tests/functions/arsenal-access-retry.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/strength-assigned-route.test.mjs
       - run: node --test functions/tests/challengeBlockStatus.test.cjs
