@@ -1,0 +1,14 @@
+{
+  "release": "sites/sandman-main/releases/1796619638018000",
+  "version": "sites/sandman-main/versions/85a85402e709d190",
+  "fileCount": 3116,
+  "inventorySha256": "b8e50877cf3100b899cfa08fdd02fcf35ee3508dac2ef32d4062dea64871c624",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "priorHashes": {
+    "/assets/js/spartan-first-session.js": null,
+    "/athletes/arsenal/arsenal.app.js": "c160d3f19ed5c82bb3758175add0468522d8ffb71e12397a529e6fbb1106f0e3",
+    "/athletes/arsenal/arsenal.html": "dea921dde095e6698b7f67d6ee7d37d2ff01ecab80c4daded11135ae9f157372",
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": "b981c1695ee8712a1a5f7bc688f36acb772005414c0b41a974305ac9316d26be",
+    "/athletes/lanes/f4-conditioning/index.html": "c1430732430c1749a80cfa28e5fc58cbac4db7db8b8f69f2555176f3c841d298"
+  }
+}
