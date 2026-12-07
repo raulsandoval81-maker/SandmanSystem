@@ -1,0 +1,21 @@
+# Athlete Leaderboard #1092: production review draft
+
+**No deploy mode in this PR.** Only offline tests and a protected, read-only production permission and rollback check are included. No IAM changes, uploads, releases, or athlete record access. The staging publication is complete and must not be repeated to get a green badge.
+
+## Evidence already verified
+
+- Exact application candidate [#1092](https://github.com/raulsandoval81-maker/SandmanSystem/pull/1092) head `87e4d01b680881200dc096ad3cf9035ec58531da` remains unmerged. The staging packaging manifest pins the two callable modules and the three Hosting files.
+- Signed-in Youth and Teen, denied signed-out, and temporary-account cleanup passed in [staging #623](https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47923437061).
+- [Staging #625](https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/47929218303) created version `1aac47ca52b8fed9`. The job stopped on the final receipt readback. A subsequent authenticated Firebase GET confirmed live release `1796680896053000` points to that exact version, and independent HTTPS readback matched all three served SHA-256 hashes. The exact release-name discrepancy at job time was not recorded.
+- Authenticated production GET returned NOT_FOUND for `sandmandashboard/us-central1/getAthleteLeaderboard`. Live Hosting release `1796658314496000` points to rollback version `0dae5cb115c5facc`. Recheck before any write. Public production files are not the reviewed overlay.
+
+## Next gate: production readiness
+
+Confirm the existing production runtime and builder accounts. Do not choose an account based on staging or grant permissions to make this pass. With separate approval to merge and dispatch, run **Leaderboard production readiness (read-only)** once on the exact reviewed main SHA; it uses the existing protected production deployer. The script verifies target and expected absence, pins the rollback version and its exact Hosting inventory/config, and tests project permissions and the ability to attach the two selected identities. The only POSTs are IAM permission tests. No deploy permissions are added. The receipt is a static gate, not evidence that a cloud build or a signed-in production call has passed. Before approving any write, review the deployer, builder access to the exact source/artifact resources, and the runtime's read permissions; stop on a missing permission instead of granting it.
+
+## A separately approved release, in this order
+
+1. Produce a one-function Gen 2 Node 22 package for production, starting from the pinned reviewed application rather than current main. Keep the isolation that passed staging, with a reviewed production-only project check and no staging fixture exception. Pin the resulting archive and file hashes. Use the checked identities and the production reviewer gate. Create only if the authenticated production GET still confirms absence; no update or substitute identity. Preserve all Firestore rules and existing endpoints. 
+2. Verify the new function is active with the intended source/runtime. Verify that an ordinary Firebase client can reach the application-level auth, that signed-out calls yield no data, and that signed-in Youth and Teen using explicitly approved existing accounts can only see their own permitted standings. Never create production fixtures or include names, IDs, tokens, or records in the receipt. If coverage is not authorized or unavailable, stop before changing Hosting.
+3. On the same reviewed release, overlay only `/athletes/leaderboard/leaderboard.app.js`, `/athletes/leaderboard/teen/index.html`, and `/athletes/leaderboard/youth/index.html`. Preserve every other Hosting file and config. Require the readiness receipt's rollback and inventory immediately before publication. Use the same live-channel API path to write and read the release, verify the exact version and release IDs, and verify the three served hashes. If a response is unclear, read back before considering a retry.
+4. If the Hosting overlay must be reversed, request separate approval to restore the captured version. If backend creation succeeds but its validation fails, do not publish pages or delete/patch the endpoint without approval.
