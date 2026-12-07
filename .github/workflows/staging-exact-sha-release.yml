@@ -8559,6 +8559,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Guard staging source
         run: |
           set -euo pipefail
@@ -8568,10 +8571,7 @@ jobs:
           if [ "$ATHLETE_OS_ACTION" = athlete-os-cleanup-readonly ]; then
             python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
           fi
-          python3 -m unittest discover -s scripts/releases/athlete-os-cleanup-staging -p 'test_*.py'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+          bash scripts/staging/athlete-os-readonly-tests.sh
       - id: staging_identity
         uses: google-github-actions/auth@v3
         with:
