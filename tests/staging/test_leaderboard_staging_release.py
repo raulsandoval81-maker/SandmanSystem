@@ -98,6 +98,20 @@ class ReleaseContract(unittest.TestCase):
                 lb.create('host','practice',Path('.'))
             req.assert_not_called()
 
+    def test_browser_only_mode_never_publishes_or_patches_function_source(self):
+        before={'buildConfig':{'build':'pinned'},'serviceConfig':{'service':'pinned'}}
+        with patch.object(lb,'check_package'),patch.object(lb,'hosting_snapshot',return_value={}), \
+             patch.object(Path,'read_text',return_value='{}'),patch.object(lb,'active',return_value=before), \
+             patch.object(lb,'source_identity',return_value={'generation':'42'}), \
+             patch.object(lb,'compare_621',return_value={'sourceBytesMatchReviewed':True,'firebaseBrowserTransportReady':False}), \
+             patch.object(lb,'configure_transport') as configured,patch.object(lb,'log'),patch.object(fake,'request',create=True) as req, \
+             patch.dict('os.environ',{'ATHLETE_OS_RELEASE_APPROVAL':lb.APPROVAL_BROWSER}):
+            lb.create('host','practice',Path('.'))
+            configured.assert_called_once_with('host',before)
+            with self.assertRaisesRegex(RuntimeError,'does not authorize Hosting'):
+                lb.publish('host',Path('.'))
+            req.assert_not_called()
+
     def test_runtime_resume_cannot_publish_hosting(self):
         with patch.object(fake,'request',create=True) as req, \
              patch.dict('os.environ',{'ATHLETE_OS_RELEASE_APPROVAL':lb.APPROVAL_RUNTIME}):
