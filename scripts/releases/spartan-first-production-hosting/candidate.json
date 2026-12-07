@@ -1,0 +1,12 @@
+{
+  "candidate": "dadcaee372b52a947f7f04d32b2d8cb004f74f58",
+  "stagingRun": "47756323165",
+  "stagingJob": "146420423384",
+  "paths": {
+    "/assets/js/spartan-first-session.js": "d53884924de53cb39d1353edfe99a97cc0917d9e",
+    "/athletes/arsenal/arsenal.app.js": "3ac70cbdca5d305480fa097d04a922cc584bc28b",
+    "/athletes/arsenal/arsenal.html": "39003ab68c75a91009a782422d3665b60dfb5d56",
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": "337e40eaea6db1643b4498b2e00ad4c58a1c4cde",
+    "/athletes/lanes/f4-conditioning/index.html": "ee3e545e60f71cd25c6fd628ca7beb3afd4cdfdf"
+  }
+}
