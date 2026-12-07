@@ -11,6 +11,7 @@ on:
         options:
           - hybrid-pr99-5ed90c5c
           - leaderboard-1092
+          - leaderboard-ready
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
           - hybrid-handoff-pr117-4a8402b9
@@ -145,6 +146,7 @@ on:
           - athlete-os-cleanup-readonly
           - athlete-os-compare-readonly
           - athlete-os-cleanup-hosting-resume
+          - leaderboard-staging-deploy
           - shadow-pilot-temp-fixture
           - home-arsenal-signed-in
           - spartan-first-signed-in
@@ -8534,7 +8536,7 @@ jobs:
           if-no-files-found: ignore
 
   athlete-os-cleanup-readonly:
-    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 10
@@ -8562,7 +8564,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Guard staging source
+      - name: Scope
         run: |
           set -euo pipefail
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
@@ -8587,7 +8589,7 @@ jobs:
         uses: ./.github/actions/athlete-os-deployer-comparison
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
-      - name: Read rollback evidence
+      - name: Receipt
         if: inputs.action == 'athlete-os-cleanup-readonly'
         env:
           ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_identity.outputs.access_token }}
@@ -8601,7 +8603,7 @@ jobs:
           retention-days: 7
 
   athlete-os-cleanup-hosting-resume:
-    if: inputs.action == 'athlete-os-cleanup-hosting-resume' && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 28
@@ -8625,19 +8627,18 @@ jobs:
       SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
       SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
     steps:
-      - name: Confirm protected staging context before credentials
-        run: |
-          set -euo pipefail
-          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
-          test "$CONFIRM_PROJECT" = sandman-combat-staging
-          test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
-          test "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_ATHLETE_OS_STAGING_HOSTING_ONLY_19_ASSETS
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: ./.github/actions/athlete-os-release-package
+      - if: inputs.action != 'leaderboard-staging-deploy'
+        uses: ./.github/actions/athlete-os-release-package
         with:
           token: ${{ github.token }}
+      - if: inputs.action == 'leaderboard-staging-deploy'
+        uses: ./.github/actions/leaderboard-staging-release
+        with:
+          fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
 
   shadow-pilot-temp-fixture:
     if: inputs.action == 'shadow-pilot-temp-fixture' && inputs.release_id == 'shadow-pilot-1057' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_ONE_TEMP_STAGING_ATHLETE'

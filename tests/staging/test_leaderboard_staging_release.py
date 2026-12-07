@@ -1,0 +1,72 @@
+import importlib.util
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import hashlib
+
+here = Path(__file__).resolve().parent
+suite = here if (here / 'leaderboard-1092-release.py').exists() else here.parents[1] / 'scripts/staging'
+fake = SimpleNamespace(RUNTIME='example-runtime', BUILDER='example-builder',
+    sha=lambda b: hashlib.sha256(b).hexdigest(),
+    require=lambda ok, msg: None if ok else _fail(msg))
+def _fail(msg):
+    raise RuntimeError(msg)
+
+with patch.dict(sys.modules, {'command-center-862-release': fake}):
+    spec=importlib.util.spec_from_file_location('lb_release', suite/'leaderboard-1092-release.py')
+    lb=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lb)
+
+class ReleaseContract(unittest.TestCase):
+    def setUp(self):
+        self.env={'GITHUB_REPOSITORY':'raulsandoval81-maker/SandmanSystem','GITHUB_REF':'refs/heads/main',
+            'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_RUN_ATTEMPT':'1',
+            'GITHUB_WORKFLOW_REF':'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main',
+            'CONFIRM_PROJECT':lb.P,'ATHLETE_OS_RELEASE_ID':'leaderboard-1092','ATHLETE_OS_ACTION':'leaderboard-staging-deploy',
+            'ATHLETE_OS_RELEASE_APPROVAL':'APPROVE_LEADERBOARD_STAGING_APPLICATION_AUTH_TWO_TEST_ATHLETES',
+            'GITHUB_SHA':'a'*40,'ATHLETE_OS_SOURCE':'a'*40}
+
+    def test_exact_staging_guard(self):
+        lb.guard(self.env)
+        for key,value in [('CONFIRM_PROJECT','sandmandashboard'),('GITHUB_REF','refs/heads/other'),
+            ('ATHLETE_OS_SOURCE','b'*40),('ATHLETE_OS_ACTION','athlete-os-compare-readonly'),
+            ('GITHUB_RUN_ATTEMPT','2'),('ATHLETE_OS_RELEASE_APPROVAL','')]:
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                lb.guard({**self.env,key:value})
+
+    def test_missing_permissions_stop_preflight(self):
+        with patch.object(fake,'permission_probe',return_value={'run.services.update'},create=True):
+            with self.assertRaisesRegex(RuntimeError,'required permission'):
+                lb.need_permissions('fake',lb.PROJECT_IAM,{'run.services.update','run.services.setIamPolicy'})
+
+    def test_tampered_asset_stops_before_release(self):
+        with TemporaryDirectory() as tmp:
+            d=Path(tmp)
+            (d/'receipt.json').write_text(json.dumps(lb.PLAN['package']))
+            with self.assertRaisesRegex(RuntimeError,'hashes differ'):
+                lb.check_package(d)
+
+    def test_upload_cannot_be_sent_to_unexpected_destination(self):
+        with TemporaryDirectory() as tmp:
+            before=Path(tmp)/'before.json'
+            before.write_text('{}')
+            with patch.object(lb,'BEFORE',before),patch.object(lb,'check_package'),patch.object(lb,'absent_function'), \
+                 patch.object(lb,'hosting_snapshot',return_value={}), \
+                 patch.object(fake,'request',return_value={'uploadUrl':'https://storage.googleapis.com/wrong/file',
+                      'storageSource':{'bucket':'wrong','object':'file'}},create=True):
+                with self.assertRaisesRegex(RuntimeError,'Unexpected staging source upload destination'):
+                    lb.create('host','practice',Path(tmp))
+
+    def test_hosting_cannot_publish_without_cleaned_acceptance(self):
+        without_cleanup={'project':lb.P,'run':'12345','source':'a'*40,'signedOutDenied':True,'youth':True,'teen':True,'cleanupVerified':False}
+        with patch.object(lb,'check_package'),patch.object(Path,'read_text',return_value=json.dumps(without_cleanup)), \
+             patch.dict('os.environ',{'GITHUB_RUN_ID':'12345','GITHUB_SHA':'a'*40}):
+            with self.assertRaisesRegex(RuntimeError,'cleanup are required'):
+                lb.publish('host',Path('.'))
+
+if __name__=='__main__':
+    unittest.main()

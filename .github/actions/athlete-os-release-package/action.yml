@@ -7,6 +7,14 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Confirm protected staging context before credentials
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+        test "$CONFIRM_PROJECT" = sandman-combat-staging
+        test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
+        test "$ATHLETE_OS_RELEASE_APPROVAL" = APPROVE_ATHLETE_OS_STAGING_HOSTING_ONLY_19_ASSETS
     - uses: actions/checkout@v5
       with:
         ref: 0e6ca0e16261f118a31b4845d1aa806d02569919
