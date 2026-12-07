@@ -8,7 +8,7 @@ const overlay = {
   "/athletes/shadow-trainer/pilot-combat-lock-v1.js": "1ce13c968b889a0d0b2834457ef48116c79295e8",
   "/athletes/shadow-trainer/pilot-timer-v1.css": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
   "/athletes/shadow-trainer/pilot-timer-v1.js": "78672b32a6c957fe74d82c5676f284d58d94884e",
-  "/assets/js/athlete-shadow-route.js": "9e749db1db987c4a040ceb403af8f59dc9bb4e04",
+  "/assets/js/athlete-shadow-route.js": "d1e218e12e704409a0be97eeeb7598d338fdcd7c",
   "/athletes/arsenal/combat/index.html": "c561ec9cdea3e2601a462f109c22923050217a71",
   "/athletes/arsenal/combat/p2l/boxing/index.html": "49fe56926302cec8279360f5349b12dd22ddc4dc",
   "/athletes/arsenal/combat/p2l/kickboxing/index.html": "3a2995b3ef91b630223784358f5ef69e262511b2",

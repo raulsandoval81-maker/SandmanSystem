@@ -53,12 +53,12 @@ try{
     name,fullName:name,active:true,status:'active',rosterStatus:'active',profileType:older?'teen':'youth',
     locationId:'santa-ynez-valley',academyId:'staging-academy',
     ...(older ? {
-      journey:'P2L',programTrack:'Path2Legend',trackCode:'F4',primaryDiscipline:'boxing',
-      discipline:'boxing',disciplineIds:['boxing','muay-thai','wrestling'],
-      tier:1,rank:'Warrior',rankName:'Warrior',xp:0,xpCap:1600,stripeCount:0,
+      journey:'path2legend',programTrack:'path2legend',track:'path2legend',trackCode:'path2legend-wrestling',primaryDiscipline:'wrestling',
+      discipline:'wrestling',disciplineIds:['boxing','muay-thai','wrestling'],
+      tier:'T2',rank:'Hero',rankName:'Hero',xp:0,xpCap:2400,stripeCount:0,
       disciplines:{boxing:{state:'active',trackCode:'F4',tier:1,rankName:'Warrior',xp:0,xpCap:1600,stripeCount:0},
         'muay-thai':{state:'active',trackCode:'F4',tier:0,rankName:'Apprentice',xp:0,xpCap:1000,stripeCount:0},
-        wrestling:{state:'active',trackCode:'F4',tier:2,rankName:'Hero',xp:0,xpCap:2400,stripeCount:0}}
+        wrestling:{state:'active',trackCode:'path2legend-wrestling',journey:'path2legend',programTrack:'path2legend',track:'path2legend',tier:'T2',rankName:'Hero',xp:0,xpCap:2400,stripeCount:0}}
     } : {
       journey:'Z2H',programTrack:'Road2Champion',trackCode:'F8',primaryDiscipline:'wrestling',
       discipline:'wrestling',disciplineIds:['wrestling'],tier:1,curriculumTier:'T1',rank:'Prospect',
