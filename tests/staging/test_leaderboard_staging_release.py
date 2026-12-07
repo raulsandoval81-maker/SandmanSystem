@@ -105,6 +105,14 @@ class ReleaseContract(unittest.TestCase):
                 lb.publish('host',Path('.'))
             req.assert_not_called()
 
+    def test_readonly_comparison_has_its_own_guard_and_never_enters_release_modes(self):
+        readonly={**self.env,"ATHLETE_OS_RELEASE_ID":"leaderboard-ready","ATHLETE_OS_ACTION":"athlete-os-compare-readonly"}
+        lb.guard_comparison(readonly)
+        with self.assertRaisesRegex(RuntimeError,'read-only comparison scope'):
+            lb.guard_comparison(self.env)
+        with self.assertRaisesRegex(RuntimeError,'read-only comparison scope'):
+            lb.guard_comparison({**readonly,'CONFIRM_PROJECT':'sandmandashboard'})
+
     def test_hosting_cannot_publish_without_cleaned_acceptance(self):
         without_cleanup={'project':lb.P,'run':'12345','source':'a'*40,'signedOutDenied':True,'youth':True,'teen':True,'cleanupVerified':False}
         with patch.object(lb,'check_package'),patch.object(Path,'read_text',return_value=json.dumps(without_cleanup)), \

@@ -62,3 +62,10 @@ runs:
         LB615_HOST_TOKEN: ${{ inputs.staging-token }}
         LB615_PRACTICE_TOKEN: ${{ steps.practice.outputs.access_token }}
       run: node scripts/staging/leaderboard-615-operation.mjs
+    - name: Compare the exact run 621 deployed archive without writes
+      if: env.ATHLETE_OS_RELEASE_ID == 'leaderboard-ready'
+      shell: bash
+      env:
+        LB_COMPARE_HOST_TOKEN: ${{ inputs.staging-token }}
+        LB_COMPARE_PRACTICE_TOKEN: ${{ steps.practice.outputs.access_token }}
+      run: python3 scripts/staging/leaderboard-1092-release.py --compare-621-readonly
