@@ -17,6 +17,10 @@ The command checks every input against its pinned Git blob hash, compiles the ca
 
 No deploy manifest, Firestore rules, athlete records, or other public pages are included. The receipt is **not** a staging deployment or acceptance receipt.
 
+## Read-only baseline (separate approval required to merge and dispatch)
+
+Use the **Controlled exact-SHA staging release** workflow on `main` after the draft is separately approved and merged. Select release ID `leaderboard-1092`, action `athlete-os-compare-readonly`, and confirm project `sandman-combat-staging`. Enter the exact workflow merge SHA in the exact staging SHA field and leave deployment approval empty. The existing `staging` reviewer gate applies. The run log will emit one JSON staging baseline with the active Hosting release, the finalized version to retain for rollback, and whether the callable already exists. It will not write to Firebase, run the old deployer comparison, or test an athlete account. Do not treat this evidence as approval to deploy.
+
 ## Before a staging write
 
 1. Verify the candidate and package hashes using trusted tooling. Using the existing controlled staging path with the `staging` environment reviewer gate, capture the current Hosting release, rollback version, file inventory and configuration; verify the staging project and Hosting site are both `sandman-combat-staging`. Stop on baseline drift, permissions failure, or an unexpected callable baseline.

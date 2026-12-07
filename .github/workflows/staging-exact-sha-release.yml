@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - hybrid-pr99-5ed90c5c
+          - leaderboard-1092
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
           - hybrid-handoff-pr117-4a8402b9
@@ -8533,7 +8534,7 @@ jobs:
           if-no-files-found: ignore
 
   athlete-os-cleanup-readonly:
-    if: (inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 10
@@ -8558,7 +8559,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Verify exact staging scope and approved source before credentials
+      - name: Guard staging source
         run: |
           set -euo pipefail
           test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
@@ -8586,7 +8587,7 @@ jobs:
         uses: ./.github/actions/athlete-os-deployer-comparison
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
-      - name: Read Hosting and callable rollback evidence without changing staging
+      - name: Read rollback evidence
         if: inputs.action == 'athlete-os-cleanup-readonly'
         env:
           ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_identity.outputs.access_token }}
