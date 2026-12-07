@@ -12,7 +12,11 @@ function fake({missing=false, denied=false, runProject=project}={}) {
     if(req.method==='POST'){
       assert.match(url,/^https:\/\/(iam|cloudresourcemanager)\.googleapis\.com\/v1\/projects\/sandman-combat-staging(?:\/serviceAccounts\/sandman-[a-z-]+@sandman-combat-staging\.iam\.gserviceaccount\.com)?:testIamPermissions$/);
       const {permissions}=JSON.parse(req.body);
-      const practice=!permissions.includes('firebasehosting.releases.create');
+      if(permissions.some(p=>p.startsWith('firebasehosting.'))) {
+        assert.deepEqual(permissions,['firebasehosting.sites.get','firebasehosting.sites.update']);
+      }
+      const practice=!(permissions.includes('firebasehosting.sites.get')||
+        (permissions.length===1&&permissions[0]==='run.services.setIamPolicy'));
       assert.equal(req.headers.Authorization,practice?'Bearer practice-fake':'Bearer host-fake');
       if(denied&&permissions.includes('iam.serviceAccounts.actAs')) return Response.json({}, {status:403});
       return Response.json({permissions:missing&&practice?[]:permissions});
@@ -32,6 +36,7 @@ test('all calls are exact staging reads and no credentials are emitted',async()=
   const r=await probe(env,fake());
   assert.equal(r.result,'PROBES_PASSED_REVIEW_STILL_REQUIRED');
   assert.equal(r.qualified,false); assert.equal(r.precedent.invokerCheckDisabled,true);
+  assert.equal(r.hostingIdentityProjectTransportPermission.status,'GRANTED');
   assert.doesNotMatch(JSON.stringify(r),/host-fake|practice-fake/);
 });
 test('scope mismatches fail before the first request', async()=>{
@@ -42,6 +47,7 @@ test('scope mismatches fail before the first request', async()=>{
 test('missing permission is not readiness',async()=>{
   const r=await probe(env,fake({missing:true}));
   assert.equal(r.result,'REVIEW_BLOCKED_OR_INCOMPLETE'); assert.equal(r.practiceBuilderActAs.status,'MISSING');
+  assert.equal(r.hostingIdentityProjectTransportPermission.status,'GRANTED');
 });
 test('denial is reported, not silently treated as a positive',async()=>{
   const r=await probe(env,fake({denied:true}));

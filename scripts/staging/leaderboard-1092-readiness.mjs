@@ -7,7 +7,7 @@ const workflow=repo+'/.github/workflows/staging-exact-sha-release.yml@refs/heads
 const reference='projects/'+project+'/locations/'+region+'/functions/getAthleteSkillsSummary';
 const expectedRuntime='sandman-billing-runtime@'+project+'.iam.gserviceaccount.com';
 const expectedBuilder='sandman-practice-build@'+project+'.iam.gserviceaccount.com';
-const hostingPerms=['firebasehosting.releases.create','firebasehosting.versions.create','firebasehosting.versions.update'];
+const hostingPerms=['firebasehosting.sites.get','firebasehosting.sites.update'];
 const functionPerms=['cloudfunctions.functions.create','cloudfunctions.functions.sourceCodeSet','run.services.update','run.services.setIamPolicy'];
 const pm='https://cloudresourcemanager.googleapis.com/v1/projects/'+project+':testIamPermissions';
 const iam=email=>'https://iam.googleapis.com/v1/projects/'+project+'/serviceAccounts/'+email+':testIamPermissions';
@@ -41,9 +41,10 @@ export async function probe(env, request=fetch) {
     perms(pm,st,hostingPerms), perms(pm,pt,functionPerms),
     perms(iam(expectedRuntime),pt,['iam.serviceAccounts.actAs']),
     perms(iam(expectedBuilder),pt,['iam.serviceAccounts.actAs']),
-    call('https://cloudfunctions.googleapis.com/v2/'+reference+'?fields=name,environment,state,buildConfig(serviceAccount),serviceConfig(service,serviceAccountEmail)',st)
+    call('https://cloudfunctions.googleapis.com/v2/'+reference+'?fields=name,environment,state,buildConfig(serviceAccount),serviceConfig(service,serviceAccountEmail)',st),
+    perms(pm,st,['run.services.setIamPolicy'])
   ]);
-  const [hosting,create,runAs,buildAs,ref]=results;
+  const [hosting,create,runAs,buildAs,ref,hostingTransport]=results;
   const f=ref.data;
   const allowedServices=[project,'991554514268'].map(id=>'projects/'+id+'/locations/'+region+'/services/getathleteskillssummary');
   const observedService=f?.serviceConfig?.service;
@@ -60,6 +61,7 @@ export async function probe(env, request=fetch) {
   return {result:probes.every(x=>x.status==='GRANTED')&&precedent.status==='OBSERVED_REFERENCE_ONLY'&&runtimeMatches&&builderMatches?
     'PROBES_PASSED_REVIEW_STILL_REQUIRED':'REVIEW_BLOCKED_OR_INCOMPLETE',
     project,source:env.GITHUB_SHA,hostingProjectPermissions:hosting,functionProjectPermissions:create,
+    hostingIdentityProjectTransportPermission:hostingTransport,
     practiceRuntimeActAs:runAs,practiceBuilderActAs:buildAs,precedent,
     qualified:false,unverified:['new callable transport','new callable runtime data access','signed-in Youth and Teen checks']};
 }
