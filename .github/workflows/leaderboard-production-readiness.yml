@@ -1,0 +1,58 @@
+name: Leaderboard production readiness (read-only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/leaderboard-production-readiness.yml'
+      - 'scripts/production/leaderboard_1092_readiness.py'
+      - 'tests/production/test_leaderboard_1092_readiness.py'
+      - 'docs/releases/leaderboard-1092-production.md'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      runtime:
+        description: Approved production runtime service account
+        required: true
+        type: string
+      builder:
+        description: Approved production builder service account
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 tests/production/test_leaderboard_1092_readiness.py
+
+  production-read-only:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      LB_RUNTIME: ${{ inputs.runtime }}
+      LB_BUILDER: ${{ inputs.builder }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/leaderboard_1092_readiness.py --runtime "$LB_RUNTIME" --builder "$LB_BUILDER"
