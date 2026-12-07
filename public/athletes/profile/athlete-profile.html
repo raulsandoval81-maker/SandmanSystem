@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <title>Athlete · Profile</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <link rel="stylesheet" href="/athletes/profile/profile.css?v=development-panels-1"/>
+  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-pillars-2"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
   <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css?v=settings-only-1"/>
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
@@ -13,33 +13,6 @@
   <link rel="icon" href="data:,">
 
 <style>
-  .profile-accordion{
-    width:100%;
-  }
-
-  .profile-accordion summary{
-    cursor:pointer;
-    list-style:none;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:14px;
-    padding:4px 0;
-  }
-
-  .profile-accordion summary::-webkit-details-marker{
-    display:none;
-  }
-
-  .profile-accordion summary::after{
-    content:"＋";
-    font-weight:900;
-    font-size:1.1rem;
-  }
-
-  .profile-accordion[open] summary::after{
-    content:"−";
-  }
 
   .profile-accordion-body{
     margin-top:14px;
@@ -389,15 +362,10 @@
   </section>
 
   <!-- ===================== STRENGTH ===================== -->
-  <section id="strengthLane" class="card drop" data-block="strength">
-<button class="drop-head" type="button" aria-expanded="false" aria-controls="strengthBody">
-<span class="drop-title gold center">🏋  Strength Development Track</span>
-<span class="unlock-hint" data-unlock="1">Unlocks at 1 Stripes</span>
-<span class="lock-icon" aria-hidden="true">🔒</span>
-<span class="chev" aria-hidden="true">▾</span>
-</button>
+  <section id="strengthLane" class="card progress-pillar" aria-labelledby="strengthTitle">
+    <h2 id="strengthTitle" class="progress-pillar__title drop-title gold">Strength Development Track</h2>
 
-    <div id="strengthBody" class="drop-body collapsed development-pillar-body">
+    <div id="strengthBody" class="development-pillar-body">
       <div class="development-pillar-art">
         <img
           src="/assets/img/pillars/strength-hero-en-v1.png"
@@ -421,15 +389,10 @@
 
 
   <!-- ===================== HONOR ===================== -->
-  <section id="honorLane" class="card drop" data-block="honor">
-<button class="drop-head" type="button" aria-expanded="false" aria-controls="honorBody">
-<span class="drop-title gold">🔱  Honor Development Track</span>
-<span class="unlock-hint" data-unlock="2">Unlocks at 2 Stripes</span>
-<span class="lock-icon" aria-hidden="true">🔒</span>
-<span class="chev" aria-hidden="true">▾</span>
-</button>
+  <section id="honorLane" class="card progress-pillar" aria-labelledby="honorTitle">
+    <h2 id="honorTitle" class="progress-pillar__title drop-title gold">Honor Development Track</h2>
 
-    <div id="honorBody" class="drop-body collapsed development-pillar-body">
+    <div id="honorBody" class="development-pillar-body">
       <div class="development-pillar-art">
         <img
           src="/assets/img/pillars/honor-hero-en-v1.png"
@@ -555,18 +518,6 @@
    Strength / Honor lead.
    Skills / Competition support. */
 
-#strengthLane .drop-title,
-#honorLane .drop-title{
-  font-size:1.18rem;
-  font-weight:900;
-  letter-spacing:.02em;
-}
-
-#strengthLane .drop-head,
-#honorLane .drop-head{
-  padding-top:16px;
-  padding-bottom:16px;
-}
 
 #skillsLane .profile-accordion summary,
 #statsLane .profile-accordion summary{
