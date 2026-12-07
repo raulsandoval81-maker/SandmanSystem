@@ -754,7 +754,11 @@
       opacity:1;
     }
 
-  </style>
+  .athlete-journey-card[href]:focus-visible{
+      outline: 2px solid #d7b26d;
+      outline-offset: 3px;
+    }
+</style>
   <link rel="stylesheet" href="/assets/css/f4-athlete.css" />
 
   <!-- Sandman Home Screen / PWA — managed -->
@@ -808,10 +812,6 @@
               style="width:min(360px, 78vw); height:auto;"
             >
           </div>
-          <p id="heroText">Welcome back. Stay disciplined — your journey continues.</p>
-          <a id="rankPortraitLink" hidden href="/athletes/profile/">View my rank portrait</a>
-
-
 <section class="athlete-room-standard" aria-label="Sandman athlete room standard">
   <img
     src="/assets/images/athletes/poster8.png"
@@ -824,12 +824,8 @@
     </section>
 
     <section class="athlete-home-welcome" aria-label="Welcome to your Home Base">
-      <p class="athlete-home-welcome__eyebrow">YOUR HOME BASE</p>
-      <h2 id="homeWelcomeTitle">Welcome back.</h2>
-      <p>
-        Check here for new progress, training, messages,
-        and movement in your journey.
-      </p>
+      <h2 id="homeWelcomeTitle">Welcome to your Home Base.</h2>
+      <p id="homeWelcomeStatus" role="status" hidden></p>
     </section>
 
     <section class="f4-homebase-divider" aria-label="My Home Base">
@@ -839,79 +835,53 @@
       <div class="f4-homebase-line"></div>
     </section>
 
-    <section id="athleteStatusGrid" class="athlete-status-grid" aria-label="Current progression status" hidden></section>
     <section class="athlete-journey-grid" aria-label="Your Athlete journey">
-      <div class="athlete-journey-card athlete-status-card" id="journeyProgress">
+      <a class="athlete-journey-card athlete-status-card" id="journeyProgress" aria-disabled="true">
         <span>Your Journey</span>
         <strong>My Progress</strong>
         <p>See what has changed in your progression.</p>
-        <div class="hub-status" id="progressStatus" aria-live="polite">No new updates</div>
-      </div>
-      <div class="athlete-journey-card athlete-status-card" id="journeyArsenal">
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyArsenal" aria-disabled="true">
         <span>Train</span>
         <strong>Arsenal</strong>
-        <p>Training items waiting for your attention.</p>
-        <div class="hub-status" id="arsenalStatus" aria-live="polite">Nothing waiting</div>
-      </div>
-      <div class="athlete-journey-card athlete-status-card" id="journeyComms">
+        <p>Open Combat, Strength, and Honor.</p>
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyComms" aria-disabled="true">
         <span>From Your Coach</span>
         <strong>Communications</strong>
         <p>Messages and announcements waiting for you.</p>
         <div class="hub-status" id="communicationsStatus" aria-live="polite">No unread messages</div>
-      </div>
-      <div class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
+      </a>
+      <a class="athlete-journey-card athlete-status-card" id="journeyLeaderboard" aria-disabled="true">
         <span>Measure</span>
         <strong>Leaderboard</strong>
         <p>Watch for movement in your standing.</p>
         <div class="hub-status" id="leaderboardStatus" aria-live="polite">No new movement</div>
-      </div>
+      </a>
     </section>
-          <section class="cta-box">
-      <p id="ctaMessage">Progress here is measured in months and years, not days.</p>
-    </section>
-
   </main>
 
   <script type="module">
-    import {
-      loadAthleteDashboard,
-      renderAthleteDashboard,
-      resolveSignedInSelfAthlete,
-    } from "/assets/js/athlete-dashboard-data.js";
+    import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-    import {
-      normalizeDisciplineId,
-      resolveAthleteDisciplineContext,
-    } from "/assets/js/discipline-policy.js";
-
     const $ = (id) => document.getElementById(id);
     const LAST_UID_KEY = "sandman_lastAthleteUid";
 
-    function norm(x){ return (x || "").toString().trim().toUpperCase(); }
-
-function getProfileUrl(id, athlete = {}) {
-  const path = athleteProfilePage(athlete, id);
-  return canonicalAthleteHref(path, id, new URL(location.href).searchParams.get("discipline") || "");
-}
-
-function setProfileLink(id, athlete = {}) {
-  const profileLink = $("profileLink");
-  if (!profileLink || !id) return;
-
-  profileLink.href = getProfileUrl(id, athlete);
-  profileLink.classList.remove("btn-disabled");
-  profileLink.removeAttribute("aria-disabled");
-}
-
-
-    function setArsenalLink(id){
-      const arsenalLink = $("arsenalLink");
-      if (!arsenalLink || !id) return;
-
-      const arsenalUrl = `/athletes/arsenal/?id=${encodeURIComponent(id)}`;
-      arsenalLink.href = arsenalUrl;
-      arsenalLink.classList.remove("btn-disabled");
-      arsenalLink.removeAttribute("aria-disabled");
+    function setHomeLinks(id, athlete, discipline) {
+      const profilePath = athleteProfilePage(athlete, id);
+      const set = (key, path) => {
+        const link = $(key);
+        if (!link || !path) return;
+        link.href = canonicalAthleteHref(path, id, discipline);
+        link.classList.remove("btn-disabled");
+        link.removeAttribute("aria-disabled");
+      };
+      ["profileLink", "journeyProgress"].forEach(key => set(key, profilePath));
+      ["arsenalLink", "journeyArsenal"].forEach(key => set(key, "/athletes/arsenal/"));
+      ["leaderboardLink", "journeyLeaderboard"].forEach(key => set(key, "/athletes/leaderboard/"));
+      const messages = $("journeyComms");
+      messages.href = "/athletes/bulletin/index.html";
+      messages.removeAttribute("aria-disabled");
     }
 
     function showSignIn(show){
@@ -921,24 +891,9 @@ function setProfileLink(id, athlete = {}) {
     }
 
     function setFallbackText(){
-      const heroTitle = $("heroTitle");
-      const heroText  = $("heroText");
-      const ctaMsg    = $("ctaMessage");
-
-      if (heroTitle) heroTitle.textContent = "Athlete Home Base";
-      if (heroText) heroText.textContent =
-        "No athlete loaded. If you saved this to Home Screen, tap Sign in (Reconnect), or open your onboarding link again.";
-      if (ctaMsg) ctaMsg.textContent = "No athlete loaded yet.";
-    }
-
-    function setLeaderboardLink(id){
-      const leaderboardLink = document.getElementById("leaderboardLink");
-      if (!leaderboardLink || !id) return;
-
-      const url = `/athletes/leaderboard/?id=${encodeURIComponent(id)}`;
-      leaderboardLink.href = url;
-      leaderboardLink.classList.remove("btn-disabled");
-      leaderboardLink.removeAttribute("aria-disabled");
+      const notice = $("homeWelcomeStatus");
+      notice.textContent = "No athlete loaded. Tap Sign in to reconnect, or open your onboarding link again.";
+      notice.hidden = false;
     }
 
     async function loadAthlete(){
@@ -964,64 +919,6 @@ function setProfileLink(id, athlete = {}) {
         return;
       }
 
-      showSignIn(false);
-      setArsenalLink(id);
-      setLeaderboardLink(id);
-
-
-      const disciplineIds = Array.from(new Set([
-        ...(Array.isArray(A.disciplineIds) ? A.disciplineIds : []),
-        ...Object.keys(A.disciplines || {}),
-        A.activeDiscipline,
-        A.primaryDiscipline,
-        A.discipline,
-        A.art,
-        A.sport
-      ]
-        .filter(Boolean)
-        .map(normalizeDisciplineId)));
-
-      const activeDiscipline =
-        normalizeDisciplineId(
-          new URLSearchParams(location.search).get("discipline") ||
-          A.activeDiscipline ||
-          A.primaryDiscipline ||
-          disciplineIds[0] ||
-          "wrestling"
-        );
-
-      const disciplineContext = resolveAthleteDisciplineContext(A, activeDiscipline);
-      const combat = disciplineContext.usesTopLevelXp
-        ? { ...disciplineContext.progression, xp: A.xp ?? disciplineContext.progression?.xp }
-        : disciplineContext.progression;
-
-      const tierRaw = String(
-        combat.tier ??
-        combat.tierCode ??
-        combat.tierNum ??
-        combat.rankNum ??
-        "T0"
-      );
-
-      const tierNum =
-        Number(tierRaw.replace(/[^0-9]/g, "")) || 0;
-
-      const F4_RANKS = [
-        "Apprentice",
-        "Warrior",
-        "Champion",
-        "Veteran",
-        "Legend"
-      ];
-
-      const rankName =
-        combat.rankName ||
-        combat.tierName ||
-        F4_RANKS[tierNum] ||
-        "Apprentice";
-
-      setProfileLink(id, A);
-
       if (A.active === false || A.rosterStatus === "suspended" || A?.discipline?.state === "suspended") {
         localStorage.removeItem(LAST_UID_KEY);
         document.body.innerHTML = `
@@ -1037,42 +934,11 @@ function setProfileLink(id, athlete = {}) {
         return;
       }
 
-      const portraitLink = $("rankPortraitLink");
-      portraitLink.href = getProfileUrl(id, A) + "#rank-portrait";
-      portraitLink.hidden = false;
-
+      showSignIn(false);
+      setHomeLinks(id, A, params.get("discipline") || "");
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
-
       $("heroTitle").textContent = `${displayName}'s Home Base`;
-
-      const homeWelcomeTitle = $("homeWelcomeTitle");
-      if (homeWelcomeTitle) {
-        homeWelcomeTitle.textContent = `Welcome back, ${displayName}.`;
-      }
-
-      const tierText =
-        combat.rankName ||
-        combat.tierName ||
-        F4_RANKS[tierNum] ||
-        "Apprentice";
-
-      const journeyText = "Path2Legend";
-
-      const lastName =
-        displayName.trim().split(/\s+/).filter(Boolean).pop() || displayName;
-
-      $("heroText").textContent =
-        `Welcome back, ${lastName}. ${journeyText} · ${tierText}. Your journey continues.`;
-
-      $("ctaMessage").textContent =
-        `${displayName}, your profile is ready. Keep building.`;
-
-      try {
-        const dashboard = await loadAthleteDashboard({ athleteId: id, athlete: A, discipline: activeDiscipline });
-        renderAthleteDashboard($("athleteStatusGrid"), dashboard, id);
-      } catch (error) {
-        console.error("Athlete dashboard status failed:", error);
-      }
+      $("homeWelcomeTitle").textContent = `Welcome back, ${displayName}.`;
     }
 
     $("btnSignIn")?.addEventListener("click", () => {
