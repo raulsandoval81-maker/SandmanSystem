@@ -1,0 +1,92 @@
+name: Leaderboard production single endpoint
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/leaderboard-production-function.yml'
+      - 'scripts/production/leaderboard_1092_create.py'
+      - 'scripts/production/leaderboard_production_runtime.cjs'
+      - 'tests/production/test_leaderboard_1092_create.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1092_PRODUCTION_SINGLE_FUNCTION (no Hosting)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-leaderboard-production' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 87e4d01b680881200dc096ad3cf9035ec58531da
+          path: leaderboard-reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tests/production/test_leaderboard_1092_create.py
+      - shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix leaderboard-reviewed/functions --ignore-scripts --no-audit --no-fund
+          p="$(node scripts/staging/leaderboard-1092-package.mjs leaderboard-reviewed sandman-combat-staging repair-615 | tail -n1)"
+          cp scripts/production/leaderboard_production_runtime.cjs "$p/functions/entry.cjs"
+          node --check "$p/functions/entry.cjs"
+          python3 scripts/production/leaderboard_1092_create.py verify "$p"
+          mkdir release-input
+          cp -a "$p/functions" "$p/hosting-overlay" release-input/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leaderboard-production-reviewed-package
+          path: release-input
+          if-no-files-found: error
+          retention-days: 7
+  single-function:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1092_PRODUCTION_SINGLE_FUNCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      LB_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: leaderboard-production-reviewed-package
+          path: approved-package
+      - run: python3 scripts/production/leaderboard_1092_create.py verify approved-package
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/leaderboard_1092_create.py create approved-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leaderboard-production-function-journal
+          path: leaderboard-production-function.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
