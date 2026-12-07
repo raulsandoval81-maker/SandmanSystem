@@ -113,13 +113,13 @@ test("authoritative XP uses accepted delta for one componentized Lifetime mutati
 });
 
 test("Lifetime leaderboard never falls back to active-rank XP", () => {
-  const source = readFileSync("public/athletes/leaderboard/leaderboard.app.js", "utf8");
-  const scoring = readFileSync("public/athletes/leaderboard/leaderboard-scoring.js", "utf8");
-  const lifetimeBlocks = [...source.matchAll(/athlete\.data\.lifetimeXp \?\?[\s\S]{0,180}?\)/g)]
+  const source = readFileSync("functions/src/services/athleteLeaderboard.ts", "utf8");
+  const scoring = source;
+  const lifetimeBlocks = [...source.matchAll(/lifetimeXp: normalizeXp\(data\.lifetimeXp \?\?[\s\S]{0,180}?\)/g)]
     .map((match) => match[0]);
-  assert.equal(lifetimeBlocks.length, 2);
+  assert.equal(lifetimeBlocks.length, 1);
   for (const block of lifetimeBlocks) {
-    assert.doesNotMatch(block, /athlete\.data\.xp\s*\?\?|combat\.xp\s*\?\?/);
+    assert.doesNotMatch(block, /\bdata\.xp\s*\?\?|combat\.xp\s*\?\?/);
     assert.match(block, /totalLifetimeXp \?\?\s*0/);
   }
   assert.match(scoring, /lifetimeCombatByDiscipline\?\.\[mode\]/);

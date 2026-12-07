@@ -136,7 +136,7 @@ test("recognized prior experience uses componentized Combat semantics", () => {
 });
 
 test("leaderboard reads overall and component Lifetime authority without active-XP fallback", () => {
-  const source = readFileSync("public/athletes/leaderboard/leaderboard.app.js", "utf8");
+  const source = readFileSync("functions/src/services/athleteLeaderboard.ts", "utf8");
   assert.match(source, /lifetimeXp/);
   assert.match(source, /lifetimeCombatByDiscipline/);
   const athlete = {
