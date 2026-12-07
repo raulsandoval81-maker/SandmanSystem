@@ -114,16 +114,47 @@ try {
   }
   console.log('PASS: four Home Base shortcuts');
 
-  step = 'drawer resolves an assigned older Skill Tree and preserves locks';
+  step = 'Skill Tree: open athlete drawer';
   await page.goto(home);
   await page.locator('.athlete-menu-button').click();
+  console.log('CHECKPOINT: athlete drawer opened');
+
+  step = 'Skill Tree: locate assigned link in drawer';
   const tree = page.locator('#athleteDrawer a').filter({ hasText: /^(Skill Tree|Árbol de habilidades)$/ });
   await tree.waitFor();
+  console.log('CHECKPOINT: assigned Skill Tree link visible');
+
+  step = 'Skill Tree: validate and open assigned route';
   const treeUrl = new URL(await tree.getAttribute('href'), origin);
   assert.ok(treeUrl.origin === origin &&
     /^\/athletes\/arsenal\/combat\/p2l\/(wrestling|boxing|kickboxing)\/study\/skilltree\.html$/.test(treeUrl.pathname));
   await Promise.all([page.waitForURL(u => u.pathname === treeUrl.pathname), tree.click()]);
-  await page.locator('.rank-tree.current-rank').waitFor();
+  console.log('CHECKPOINT: assigned Skill Tree route opened');
+
+  step = 'Skill Tree: render current rank';
+  try {
+    await page.locator('.rank-tree.current-rank').waitFor();
+  } catch (error) {
+    // Report fixed labels only; never include page text, identifiers, or URLs.
+    const state = await page.evaluate(() => {
+      const root = document.getElementById('path2LegendSkillTree');
+      const message = document.getElementById('skillTreeMessage');
+      if (!root || !message) return 'page elements missing';
+      if (!root.hidden) return 'tree visible without a current-rank marker';
+      const status = message.textContent?.trim() ?? '';
+      if (/^Loading skill tree/.test(status)) return 'still loading';
+      if (/missing or insufficient permissions|permission.denied/i.test(status)) return 'permission error';
+      if (/^Athlete not found/.test(status)) return 'athlete unavailable';
+      if (/^Missing athlete id/.test(status)) return 'athlete ID absent from route';
+      if (/^Skill tree curriculum/.test(status)) return 'curriculum load error';
+      return 'tree did not render';
+    }).catch(() => 'page state unavailable');
+    console.error('DIAGNOSTIC: Skill Tree render state: ' + state);
+    throw error;
+  }
+  console.log('CHECKPOINT: current rank rendered');
+
+  step = 'Skill Tree: verify future ranks remain locked';
   const currentTier = Number((await page.locator('.rank-tree.current-rank').getAttribute('data-tier')).slice(1));
   const locked = page.locator('.rank-tree.locked-rank');
   assert.ok(await locked.count() > 0);
