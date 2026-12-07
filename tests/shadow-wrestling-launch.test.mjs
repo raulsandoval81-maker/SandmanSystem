@@ -43,3 +43,19 @@ test("Wrestling pages keep original Train links and start the opt-in launcher hi
     for (let i=0;i<=highest;i++) assert.ok(page.includes("/train/t" + i + ".html"));
   }
 });
+
+test("Discipline-qualified legacy Wrestling code agrees with plain Path2Legend fields", () => {
+  const assigned = {programTrack:"path2legend", journey:"path2legend", track:"path2legend",
+    trackCode:"path2legend-wrestling", tier:"T1"};
+  const fields = {...assigned, disciplineIds:["wrestling","boxing"]};
+  const expected = {discipline:"wrestling",journey:"path2legend",tier:"t1"};
+  assert.deepEqual(route(fields), expected);
+  assert.deepEqual(route({...fields, disciplines:{wrestling:assigned}}), expected);
+  assert.equal(route({...fields, disciplines:{wrestling:{...assigned, track:"f8"}}}), null);
+  assert.equal(route({...fields, track:"f8"}), null);
+  assert.equal(route({...fields, trackCode:"path2legend-boxing"}), null);
+  assert.equal(route({programTrack:null, trackCode:"path2legend-wrestling"}), null);
+  assert.equal(route({...fields, primaryDiscipline:"boxing"}, "boxing"), null);
+  assert.equal(route({...fields, status:"frozen"}), null);
+  assert.equal(route({...fields, disciplineIds:["boxing"]}), null);
+});
