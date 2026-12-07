@@ -114,9 +114,34 @@ try {
   }
   console.log('PASS: four Home Base shortcuts');
 
-  step = 'Skill Tree: open athlete drawer';
+  step = 'Skill Tree: await signed-in Home Base';
   await page.goto(home);
-  await page.locator('.athlete-menu-button').click();
+  await page.waitForURL(url => url.origin === origin &&
+    url.pathname === '/athletes/hub/full-hub.html' && url.searchParams.get('id') === own);
+  await page.locator('#journeyLeaderboard[href]').waitFor();
+  console.log('CHECKPOINT: signed-in Home Base ready');
+
+  step = 'Skill Tree: open athlete drawer';
+  const menu = page.locator('.athlete-menu-button');
+  try {
+    await menu.click();
+    await page.locator('#athleteDrawer[aria-hidden="false"]').waitFor();
+  } catch (error) {
+    const state = await page.evaluate(() => {
+      const buttons = document.querySelectorAll('.athlete-menu-button');
+      if (!buttons.length) return 'Menu button missing';
+      if (buttons.length !== 1) return 'multiple Menu buttons';
+      const button = buttons[0];
+      if (button.disabled || button.getAttribute('aria-disabled') === 'true') return 'Menu button disabled';
+      const rect = button.getBoundingClientRect();
+      if (!rect.width || !rect.height || getComputedStyle(button).visibility !== 'visible') return 'Menu button hidden';
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      if (hit && !button.contains(hit)) return 'Menu button covered by another element';
+      return 'Menu button present but drawer did not open';
+    }).catch(() => 'Menu state unavailable');
+    console.error('DIAGNOSTIC: ' + state);
+    throw error;
+  }
   console.log('CHECKPOINT: athlete drawer opened');
 
   step = 'Skill Tree: locate assigned link in drawer';
