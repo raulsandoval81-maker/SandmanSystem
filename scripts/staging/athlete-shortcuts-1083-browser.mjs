@@ -121,6 +121,24 @@ try {
   await page.locator('#journeyLeaderboard[href]').waitFor();
   console.log('CHECKPOINT: signed-in Home Base ready');
 
+  // The staging-only informational banner can wrap over Menu. Keep it visible
+  // while making it non-interactive in this browser test only.
+  step = 'Skill Tree: verify visible staging banner in test browser';
+  const stagingBanner = page.getByRole('status').filter({
+    hasText: /^STAGING — synthetic data only — sandman-combat-staging$/,
+  });
+  await stagingBanner.waitFor();
+  const bannerInterceptedMenu = await stagingBanner.evaluate(banner => {
+    if (document.documentElement.dataset.sandmanEnvironment !== 'staging') throw new Error('Staging marker missing');
+    const button = document.querySelector('.athlete-menu-button');
+    const rect = button?.getBoundingClientRect();
+    const hit = rect ? document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) : null;
+    banner.style.pointerEvents = 'none';
+    return Boolean(hit && banner.contains(hit));
+  });
+  assert.ok(await stagingBanner.isVisible());
+  console.log('CHECKPOINT: visible staging banner no longer intercepts taps; prior Menu overlap: ' + bannerInterceptedMenu);
+
   step = 'Skill Tree: open athlete drawer';
   const menu = page.locator('.athlete-menu-button');
   try {
