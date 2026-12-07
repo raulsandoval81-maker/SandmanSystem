@@ -8,6 +8,39 @@ const operationId='operation-1796675294099-6621110ae78f4-ae896b1c-5605dba3';
 const parent='projects/'+project+'/locations/'+region;
 const origin='https://cloudfunctions.googleapis.com/v2/';
 const op=parent+'/operations/'+operationId;
+const repairId='operation-1796677543232-6621196bd8289-76aa5c3b-1d00b72e';
+const repairResource=parent+'/operations/'+repairId;
+const runtimeIdentity='sandman-billing-runtime@'+project+'.iam.gserviceaccount.com';
+const buildIdentity='projects/'+project+'/serviceAccounts/sandman-practice-build@'+project+'.iam.gserviceaccount.com';
+const safeEnum=(v,choices)=>choices.includes(v)?v:v==null?'MISSING':'OTHER';
+
+export function compareReleaseChecks(row) {
+  const build=row.buildConfig??{}, svc=row.serviceConfig??{};
+  const check=(field,v,expected,observed)=>({field,match:v===expected,observed:v===expected?expected:observed});
+  const validName=equivalent(row.name,'functions',target);
+  const identityType=email=>{
+    if(email==='889326401061-compute@developer.gserviceaccount.com')return 'PRODUCTION_IDENTITY';
+    if(email==='991554514268-compute@developer.gserviceaccount.com')return 'STAGING_DEFAULT_COMPUTE';
+    if(typeof email==='string'&&email.endsWith('@'+project+'.iam.gserviceaccount.com'))return 'OTHER_STAGING_ACCOUNT';
+    return email?'OTHER_ACCOUNT':'MISSING';
+  };
+  return {
+    checks:[
+      check('resource_name_exact',row.name,func,validName?'STAGING_PROJECT_NUMBER_ALIAS':row.name?'OTHER':'MISSING'),
+      check('state_active',row.state,'ACTIVE',safeEnum(row.state,['DEPLOYING','FAILED','UNKNOWN','DELETING'])),
+      check('generation',row.environment,'GEN_2',safeEnum(row.environment,['GEN_1','ENVIRONMENT_UNSPECIFIED'])),
+      check('entry_point',build.entryPoint,target,build.entryPoint?'OTHER':'MISSING'),
+      check('node_runtime',build.runtime,'nodejs22',safeEnum(build.runtime,['nodejs18','nodejs20','nodejs24'])),
+      check('runtime_account',svc.serviceAccountEmail,runtimeIdentity,identityType(svc.serviceAccountEmail)),
+      {field:'no_runtime_secrets',match:!svc.secretEnvironmentVariables||svc.secretEnvironmentVariables.length===0,
+        observed:svc.secretEnvironmentVariables?.length?'CONFIGURED':'NONE'},
+    ],
+    buildAccountMatches:build.serviceAccount===buildIdentity,
+    releaseLabelMatches:row.labels?.['sandman-release']==='leaderboard-1092',
+    cloudRunResourceMatches:equivalent(svc.service,'services','getathleteleaderboard'),
+    sourceGenerationPresent:/^[0-9]+$/.test(String(build.sourceProvenance?.resolvedStorageSource?.generation||'')),
+  };
+}
 const func=parent+'/functions/'+target;
 const run=parent+'/services/getathleteleaderboard';
 const equivalent=(name,type,leaf)=>[project,'991554514268'].some(p=>name==='projects/'+p+'/locations/'+region+'/'+type+'/'+leaf);
@@ -60,10 +93,11 @@ export async function inspect(env,fetcher=fetch) {
       return json&&typeof json==='object'?{status:'READ',json}:{status:'UNVERIFIED_RESPONSE'};
     }catch{return {status:'UNVERIFIED_REQUEST'};}
   };
-  const [o,f,s]=await Promise.all([
+  const [o,f,s,repair]=await Promise.all([
     get(origin+op,env.LB615_PRACTICE_TOKEN),
-    get(origin+func+'?fields=name,state,environment,buildConfig(runtime,entryPoint,serviceAccount,build),serviceConfig(service,revision,serviceAccountEmail),labels',env.LB615_HOST_TOKEN),
-    get('https://run.googleapis.com/v2/'+run+'?fields=name,invokerIamDisabled,ingress,latestReadyRevision,terminalCondition(state)',env.LB615_HOST_TOKEN)
+    get(origin+func+'?fields=name,state,environment,buildConfig(runtime,entryPoint,serviceAccount,build,sourceProvenance(resolvedStorageSource(generation))),serviceConfig(service,revision,serviceAccountEmail,secretEnvironmentVariables(key)),labels',env.LB615_HOST_TOKEN),
+    get('https://run.googleapis.com/v2/'+run+'?fields=name,invokerIamDisabled,ingress,latestReadyRevision,terminalCondition(state)',env.LB615_HOST_TOKEN),
+    get(origin+repairResource,env.LB615_PRACTICE_TOKEN)
   ]);
   const operation={status:o.status};
   const endpoint={status:f.status};
@@ -115,6 +149,18 @@ export async function inspect(env,fetcher=fetch) {
       transport.state=/^[A-Z_]{3,45}$/.test(s.json.terminalCondition?.state||'')?s.json.terminalCondition.state:null;
     }
   }
+  const postRepair={operation:repair.status,endpoint: f.status==='READ'&&equivalent(f.json.name,'functions',target)?compareReleaseChecks(f.json):null};
+  if(repair.status==='READ'){
+    const r=repair.json;
+    if(!equivalent(r.name,'operations',repairId))postRepair.operation='SCOPE_MISMATCH';
+    else if(r.done!==true)postRepair.operation='IN_PROGRESS';
+    else if(r.error)postRepair.operation='FAILED';
+    else if(!equivalent(r.response?.name,'functions',target))postRepair.operation='COMPLETED_UNVERIFIED_TARGET';
+    else{
+      postRepair.operation='COMPLETED';
+      postRepair.operationResponse=compareReleaseChecks(r.response);
+    }
+  }
   let startup={status:'UNVERIFIED_REQUEST'};
   // entries:list uses POST to transmit the read filter; it cannot write log entries.
   try{
@@ -132,7 +178,7 @@ export async function inspect(env,fetcher=fetch) {
         causes:[...new Set(entries.map(classifyStartup).filter(Boolean))]};
     }
   }catch{}
-  return {result:'READ_ONLY_RUN_615_DIAGNOSTIC',project,operation,endpoint,transport,startup,
+  return {result:'READ_ONLY_RUN_615_DIAGNOSTIC',project,operation,endpoint,transport,startup,postRepair,
     reconcileBeforeRetry:operation.status!=='FAILED'||endpoint.status!=='ABSENT'||transport.status!=='ABSENT'};
 }
 
