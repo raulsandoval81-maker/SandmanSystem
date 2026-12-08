@@ -13,6 +13,7 @@ on:
           - leaderboard-1092
           - leaderboard-ready
           - athlete-lessons-1116
+          - spartan-clock-1122
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
           - hybrid-handoff-pr117-4a8402b9
@@ -8537,7 +8538,7 @@ jobs:
           if-no-files-found: ignore
 
   athlete-os-cleanup-readonly:
-    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready","athlete-lessons-1116"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready","athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 10
@@ -8578,11 +8579,11 @@ jobs:
           token_format: access_token
           access_token_lifetime: 900s
       - run: node scripts/staging/verify-staging-boundary.mjs
-      - if: inputs.action == 'athlete-os-compare-readonly' && inputs.release_id != 'athlete-lessons-1116'
+      - if: inputs.action == 'athlete-os-compare-readonly' && !contains(fromJSON('["athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id)
         uses: ./.github/actions/athlete-os-deployer-comparison
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
-      - if: inputs.release_id == 'athlete-lessons-1116'
+      - if: contains(fromJSON('["athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id)
         uses: ./.github/actions/athlete-1116-hosting-preflight
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
@@ -8592,7 +8593,7 @@ jobs:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
 
   athlete-os-cleanup-hosting-resume:
-    if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && contains(fromJSON('["athlete-os-cleanup-1039","athlete-lessons-1116"]'), inputs.release_id) || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && contains(fromJSON('["athlete-os-cleanup-1039","athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id) || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 28
@@ -8628,7 +8629,7 @@ jobs:
         with:
           fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
-      - if: inputs.release_id == 'athlete-lessons-1116'
+      - if: contains(fromJSON('["athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id)
         uses: ./.github/actions/athlete-1116-hosting-publish
         with:
           baseline: ${{ inputs.protected_2c_expected_hosting_version }}

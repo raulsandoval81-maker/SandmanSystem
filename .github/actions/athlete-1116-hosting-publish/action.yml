@@ -21,7 +21,7 @@ runs:
         PY
     - uses: actions/checkout@v5
       with:
-        ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+        ref: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'ef5cf98e7193168e25ebd6ed1c7f1c215739ad77' || '43b212ba11202367dff39856bb8562c8b33e7a80' }}
         path: athlete-1116-reviewed
         persist-credentials: false
     - run: python3 scripts/staging/athlete_1116_hosting.py verify athlete-1116-reviewed
@@ -53,6 +53,6 @@ runs:
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: athlete-1116-staging-hosting-journal
-        path: athlete-1116-staging-receipt.jsonl
+        name: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'spartan-1122-staging-hosting-journal' || 'athlete-1116-staging-hosting-journal' }}
+        path: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'spartan-1122-staging-receipt.jsonl' || 'athlete-1116-staging-receipt.jsonl' }}
         if-no-files-found: ignore

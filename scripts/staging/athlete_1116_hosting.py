@@ -109,6 +109,23 @@ DEPENDENCIES = {
 }
 
 
+RELEASE_ID = "athlete-lessons-1116"
+RELEASE_NUMBER = "1116"
+if os.environ.get("ATHLETE_OS_RELEASE_ID") == "spartan-clock-1122":
+    RELEASE_ID = "spartan-clock-1122"
+    RELEASE_NUMBER = "1122"
+    SOURCE = "ef5cf98e7193168e25ebd6ed1c7f1c215739ad77"
+    APPROVAL = "APPROVE_1122_STAGING_ONE_HOSTING_FILE"
+    PLAN = json.loads(Path(__file__).with_name("spartan_clock_1122_hosting.json").read_text())
+    RECEIPT = Path("spartan-1122-staging-receipt.jsonl")
+    PATHS = {"/athletes/lanes/f4-conditioning/f4-conditioning.js"}
+    DEPENDENCIES = DEPENDENCIES | PATHS | {
+        "/athletes/lanes/f4-conditioning/index.html",
+        "/assets/js/spartan-first-session.js",
+        "/assets/js/spartan-curriculum.js",
+    }
+
+
 def require(ok, message):
     if not ok:
         raise RuntimeError(message)
@@ -130,7 +147,7 @@ def log(status, **fields):
 
 
 def package(root):
-    require(PLAN["source"] == SOURCE and set(PLAN["files"]) == PATHS and len(PATHS) == 24, "Exact 24 paths are required")
+    require(PLAN["source"] == SOURCE and set(PLAN["files"]) == PATHS and len(PATHS) == (1 if RELEASE_NUMBER == "1122" else 24), "Exact reviewed paths are required")
     actual = {}
     for path, hashes in sorted(PLAN["files"].items()):
         f = root / "public" / path.lstrip("/")
@@ -145,8 +162,8 @@ def package(root):
 def guard(mode, env):
     controlled_action = "athlete-os-cleanup-hosting-resume" if mode == "publish" else "athlete-os-compare-readonly"
     require(env.get("ATHLETE_OS_ACTION") == controlled_action
-            and env.get("ATHLETE_OS_RELEASE_ID") == "athlete-lessons-1116",
-            "Exact #1116 staging action and release selection required")
+            and env.get("ATHLETE_OS_RELEASE_ID") == RELEASE_ID,
+            "Exact staging action and release selection required")
     expected = {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
                 "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/{WORKFLOW}@refs/heads/main",
@@ -294,7 +311,7 @@ def publish(token, old, assets):
         try:
             if all(served(path, raw, version) for path, raw in assets.items()):
                 require(latest(token) == (name, version), "Staging moved during CDN verification")
-                log("PASS_1116_STAGING_HOSTING", release=name, version=version, rollbackVersion=rollback, files=len(assets),
+                log(f"PASS_{RELEASE_NUMBER}_STAGING_HOSTING", release=name, version=version, rollbackVersion=rollback, files=len(assets),
                     signedInAcceptance="pending")
                 return
         except HTTPError:
@@ -311,7 +328,7 @@ def main(mode, root):
     assets = package(root)
     if mode == "verify":
         overlay({"/unrelated": "unchanged"}, assets)
-        print("PASS_1116_OFFLINE_PACKAGE")
+        print(f"PASS_{RELEASE_NUMBER}_OFFLINE_PACKAGE")
         return
     guard(mode, os.environ)
     token = os.environ["STAGING_HOSTING_TOKEN"]
@@ -319,7 +336,7 @@ def main(mode, root):
     old = snapshot(token)
     if mode == "preflight":
         value = receipt(old)
-        log("PASS_READ_ONLY_1116_STAGING", **value, baselineSha256=digest(value))
+        log(f"PASS_READ_ONLY_{RELEASE_NUMBER}_STAGING", **value, baselineSha256=digest(value))
     else:
         publish(token, old, assets)
 
