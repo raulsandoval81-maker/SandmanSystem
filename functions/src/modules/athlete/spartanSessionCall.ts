@@ -1,3 +1,4 @@
+import { runHonorSubmission } from "../../services/honorSubmission";
 import { normalizeSpartanScheduleOverride, resolveScheduledSpartanDelivery } from "../../services/spartanDeliverySchedule";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -24,6 +25,9 @@ export const spartanSessionCall = onCall(async request => {
   }
 
   const db = getFirestore();
+  if (data.action === "honor-open" || data.action === "honor-submit") {
+    return runHonorSubmission(db, uid, athleteId, data);
+  }
   if (data.action === "coach-schedule") {
     // This is a separate document: the XP transaction continues to own the
     // progress document and cannot overwrite a coach's delivery preference.

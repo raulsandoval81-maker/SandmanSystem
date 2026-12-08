@@ -35,6 +35,24 @@ for (const [name, path] of [["root", "firestore.rules"], ["staging", "scripts/st
 
     await assertFails(setDoc(ref("athlete"), { conditioning_assignment: { status: "assigned" } }));
     await assertFails(setDoc(ref("athlete"), { spartan_assignment: { status: "assigned" } }));
+    if (name === "root") {
+      const honor = { lane: "honor", status: "pending", body: "Synthetic evidence" };
+      await assertFails(setDoc(ref("athlete"), { "HON-001": honor }));
+      await assertFails(setDoc(ref("athlete"), { honor_segment1_session1: honor }));
+      await assertFails(setDoc(ref("athlete"), { unexpectedHonorAlias: honor }));
+      await assertSucceeds(setDoc(ref("coach"), { "HON-001": { ...honor, status: "needs_revision" } }));
+      await assertFails(updateDoc(ref("athlete"), { "HON-001.status": "approved" }));
+      await assertFails(updateDoc(ref("athlete"), { "HON-001.body": "Overwrite" }));
+      await assertFails(updateDoc(ref("athlete"), { "HON-001": deleteField() }));
+      await assertSucceeds(updateDoc(ref("coach"), { "HON-001.status": "closed" }));
+      await assertSucceeds(updateDoc(ref("athlete"), {
+        "STR-001": { lane: "strength", status: "pending" },
+        conditioning_f4_segment1_session1: { lane: "conditioning", status: "pending" },
+        strength_iron_logs: { synthetic: { bestReps: 5 } },
+      }));
+      assert.equal((await assertSucceeds(getDoc(ref("athlete")))).data()["HON-001"].status, "closed");
+    }
+
     await assertFails(setDoc(ref("other-coach"), { spartan_assignment: { status: "assigned" } }));
     await assertSucceeds(setDoc(ref("coach"), { conditioning_assignment: { status: "assigned", assignedBy: "coach" },
       spartan_assignment: { status: "assigned" }, historical: { status: "closed" } }));
@@ -77,6 +95,22 @@ for (const [name, path] of [["root", "firestore.rules"], ["staging", "scripts/st
       await assertFails(getDoc(challengeCompletion));
       await assertFails(setDoc(challengeCompletion, { verifiedAt: serverTimestamp() }));
     }
+    const history = (uid, key) => doc(db(uid), "laneHistory", `owned__${key}`);
+    const archive = {
+      athleteId: "owned",
+      sourceAthleteId: "owned",
+      sourceCollection: "laneSubmissions",
+      sourceKey: "HON-001",
+      historyType: "submission",
+      lane: "honor",
+      status: "closed",
+    };
+    await assertFails(setDoc(history("athlete", "HON-001"), archive));
+    await assertFails(setDoc(history("athlete", "HON-001"), { ...archive, lane: "strength" }));
+    await assertFails(setDoc(history("other-coach", "HON-001"), archive));
+    await assertSucceeds(setDoc(history("coach", "HON-001"), archive));
+    await assertSucceeds(getDoc(history("athlete", "HON-001")));
+    await assertFails(updateDoc(history("athlete", "HON-001"), { status: "approved" }));
     assert.equal((await assertSucceeds(getDocs(collection(db("admin"), "laneSubmissions")))).size, 4);
   });
 }

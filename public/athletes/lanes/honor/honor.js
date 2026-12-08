@@ -5,8 +5,6 @@ import {
   db,
   doc,
   getDoc,
-  setDoc,
-  serverTimestamp,
 } from "/assets/js/firebase-init.js";
 
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -144,13 +142,36 @@ const subSnap = await getDoc(doc(db, "laneSubmissions", athleteId));
 const submissions = subSnap.exists() ? subSnap.data() || {} : {};
 
 const calendar = await spartanAction("delivery-calendar", {athleteId});
-const release = resolveLaneRelease({
+let release = resolveLaneRelease({
   lane: ACTIVE_LANE,
   segmentId,
   sessions: allSessions,
   submissions, calendar,
 });
 
+const candidate = allSessions.find(session => getSessionNumber(session) === release.expectedSessionN);
+let openedKey = null;
+let submissionRevision = 0;
+if (candidate) {
+  const key = candidate.id || `${ACTIVE_LANE}_${segmentId}_session${getSessionNumber(candidate)}`;
+  const opened = await spartanAction("honor-open", { athleteId, key });
+  if (opened.state === "existing") {
+    const activeSession = allSessions.find(session =>
+      session.id === opened.key ||
+      `${ACTIVE_LANE}_${segmentId}_session${getSessionNumber(session)}` === opened.key);
+    if (!activeSession) throw new Error("An open Honor session requires its original Vault segment.");
+    openedKey = opened.key;
+    submissionRevision = opened.revision;
+    release = { ...release, state: "active", activeSession, activeSessionN: getSessionNumber(activeSession) };
+  } else if (opened.state === "scheduled") {
+    release = { ...release, state: "waiting", nextReleaseAt: opened.opensAt };
+  } else if (opened.state === "paused") {
+    release = { ...release, state: "paused" };
+  } else {
+    container.textContent = "No Honor session is ready. Check with Coach if you expected a workout.";
+    return;
+  }
+}
 if (release.state === "paused") {
   container.textContent = "Future Honor sessions are paused by Coach.";
   return;
@@ -184,7 +205,7 @@ if (release.state === "content-missing") {
 
     const session = release.activeSession;
     const sessionN = release.activeSessionN;
-    const SESSION_KEY = session.id || `${ACTIVE_LANE}_${segmentId}_session${sessionN}`;
+    const SESSION_KEY = openedKey || session.id || `${ACTIVE_LANE}_${segmentId}_session${sessionN}`;
 
     const contextualTitle = honorContextTitle(meta.category, sessionN);
     const pageHeading = document.querySelector(".athlete-lane-page .hero h1");
@@ -488,22 +509,9 @@ container.innerHTML = `
       status.textContent = "Submitting...";
 
       try {
-        await setDoc(
-          doc(db, "laneSubmissions", athleteId),
-          {
-            [SESSION_KEY]: {
-              body,
-              submittedAt: serverTimestamp(),
-              status: "pending",
-              lane: ACTIVE_LANE,
-              segmentId,
-              sessionN,
-              athleteUid: athleteId,
-              athleteName: athlete.fullName || athlete.athleteName || "",
-            },
-          },
-          { merge: true }
-        );
+        await spartanAction("honor-submit", {
+          athleteId, key: SESSION_KEY, body, revision: submissionRevision,
+        });
 
         if (answerEls.length) {
           answerEls.forEach((el) => {
