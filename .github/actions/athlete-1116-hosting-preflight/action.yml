@@ -1,5 +1,5 @@
 name: Athlete lessons 1116 read-only Hosting preflight
-description: Verify the reviewed 13 files and capture the staging baseline; never publish.
+description: Verify the reviewed 24 files and capture the staging baseline; never publish.
 inputs:
   staging-token:
     description: Token from the existing protected staging job

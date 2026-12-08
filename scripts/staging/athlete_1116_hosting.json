@@ -9,6 +9,30 @@
       "blob": "22b6ec95ba2632a5aca940c67ccfae0541591832",
       "sha256": "3504797c0eb567f5f4bbb861390244e296e6ac219166c45e1a21ca87edbb0401"
     },
+    "/assets/js/athlete-honor-card-context.js": {
+      "blob": "95656bb1f94d7dc07acb26563fb29dd97fc6594c",
+      "sha256": "ebd35c08d899d7ad925b3561a7d0d192e3b2a43573e4eb84bcdb1bb536cb18ef"
+    },
+    "/assets/js/athlete-shadow-route.js": {
+      "blob": "fb0c4408d6dc74be502a478624a8b1e0b91d3273",
+      "sha256": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb"
+    },
+    "/assets/js/spartan-first-session.js": {
+      "blob": "d53884924de53cb39d1353edfe99a97cc0917d9e",
+      "sha256": "4338760bee0dd4d704c8638cde9b9a37616fcabe7ed0f70150c1fc7befd505ed"
+    },
+    "/athletes/arsenal/arsenal.app.js": {
+      "blob": "ac34eeabad92192d9b6cd13b4f8018f1ccce2f12",
+      "sha256": "88092077f9778412c22ca9f555962b5bcbbb3c4c9feb038de76e5afd4c15ada8"
+    },
+    "/athletes/arsenal/arsenal.css": {
+      "blob": "723b47f15911d33dd9887f0bfe6b4c882e29120d",
+      "sha256": "a2f0882c6408d27b8eee52264d7b867ed78065a07ed3370095937f7c581cb0e4"
+    },
+    "/athletes/arsenal/arsenal.html": {
+      "blob": "e32b575e7b4e2295cffcdd95dcf6c6c179ac7163",
+      "sha256": "0dd5498695d6f5e1292a1f853ec1c9d26c4c6ff1bf31dae37c01d79080ed0c56"
+    },
     "/athletes/lanes/f4-conditioning/f4-conditioning.js": {
       "blob": "05897dfe63456112812db3396cd3389d7fa73fc1",
       "sha256": "5478c082b01dfcb9f1811094c511d036dcdcc2e93b05861e83a744cc98478460"
@@ -41,9 +65,21 @@
       "blob": "9a8209900f4e476e39c9166dfe713f46b6323d4b",
       "sha256": "53f5aea8b14bc98f3fdb5bf6425b80a4ed2a068120d0e5b0dce26279b2120b49"
     },
+    "/athletes/profile/profile.css": {
+      "blob": "00cc7c00f8edfdb8b121479bd39c0a431e9de325",
+      "sha256": "f01bae82c842e2a1179330ba703f816e343c5bea9bc354c18f50d76228dcdabc"
+    },
     "/athletes/profile/profile.js": {
       "blob": "b0958ae02ba4be4cc9e0011bda44680b5b1b83ce",
       "sha256": "e16c80d14993381b01efc0a4ed3479921384fc449a4a4d9891c1f40cc8cc7f2b"
+    },
+    "/athletes/shadow-trainer/auth-context.js": {
+      "blob": "577ddc0c4103f0e7ef7a5da681b6903c62778b23",
+      "sha256": "5180c14d02cb52ecf873e95d5bb0fc5d969c72068218013213f66f3c3d0576ab"
+    },
+    "/athletes/shadow-trainer/bootstrap.js": {
+      "blob": "a8ddb7c89635d5bb4a2767b44482aa962dc90681",
+      "sha256": "d80206e4dbabd6ffbadc9b0d6c02d5a84ca77cccec07d43a95879fd548354212"
     },
     "/athletes/shadow-trainer/index.html": {
       "blob": "76d410fbb407ea75db7b7ab6c4ee70bdcd33997c",
@@ -52,6 +88,14 @@
     "/athletes/shadow-trainer/lesson-theme.js": {
       "blob": "53ccc4f408a682b00a8d1ff8fdd350c8610ccfb3",
       "sha256": "521cb9a0ef78f7e6f9df1ab846e3df69eafadd3eb9f3497a45f1383d3e20bd34"
+    },
+    "/athletes/shadow-trainer/pilot-timer-v1.css": {
+      "blob": "b11d5dabbaa206c9e20f945d7e9ce7bffd3a570b",
+      "sha256": "72bdb25bfe4c03f71fb0056c8f625372e1176225b3ff7e913dc32a61f3bca1c4"
+    },
+    "/athletes/shadow-trainer/pilot-timer-v1.js": {
+      "blob": "78672b32a6c957fe74d82c5676f284d58d94884e",
+      "sha256": "d6eec1b0c9697837cc2818f0ea64226adf5b8d521c8c5053662b670cfcdab7e9"
     }
   }
 }

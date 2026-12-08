@@ -44,13 +44,31 @@ class Athlete1116Preflight(unittest.TestCase):
         ):
             with self.subTest(changes=changes), self.assertRaises(RuntimeError):
                 M["guard"]("preflight", {**self.env, **changes})
-        with self.assertRaisesRegex(RuntimeError, "read-only"):
+        with self.assertRaisesRegex(RuntimeError, "Exact #1116 staging action"):
             M["guard"]("publish", {**self.env, "STAGING_OPERATION": "publish"})
+
+    def test_publish_requires_exact_baseline_approval_and_action(self):
+        publish = {**self.env, "ATHLETE_OS_ACTION": "athlete-os-cleanup-hosting-resume",
+                   "STAGING_OPERATION": "publish", "STAGING_APPROVAL": M["APPROVAL"],
+                   "BASELINE_SHA256": "b" * 64}
+        M["guard"]("publish", publish)
+        for bad in ({"BASELINE_SHA256": ""}, {"STAGING_APPROVAL": "APPROVE_OLD"},
+                    {"GITHUB_WORKFLOW_REF": self.env["GITHUB_WORKFLOW_REF"].replace(
+                        "staging-exact-sha-release", "athlete-lessons-1116-staging")}):
+            with self.subTest(bad=bad), self.assertRaises(RuntimeError):
+                M["guard"]("publish", {**publish, **bad})
+        old = ("baseline-release", "baseline-version", {}, {"unrelated": "hash"})
+        assets = M["package"](ROOT)
+        with mock.patch.dict(os.environ, publish, clear=True), \
+                mock.patch.dict(M, {"request": mock.Mock(side_effect=AssertionError("unexpected write"))}), \
+                self.assertRaisesRegex(RuntimeError, "no longer matches"):
+            M["publish"]("test-only", old, assets)
 
     def test_pinned_package_and_preflight_only_gets(self):
         assets = M["package"](ROOT)
         self.assertEqual(set(assets), M["PATHS"])
-        self.assertEqual(len(assets), 13)
+        self.assertEqual(len(assets), 24)
+        self.assertNotIn("/assets/js/runtime-environment.js", assets)
         version = M["SITE"] + "/versions/staging-baseline"
         release = M["CHANNEL"] + "/releases/123"
         latest_url = M["HOST"] + M["CHANNEL"] + "/releases?pageSize=1"

@@ -8586,21 +8586,13 @@ jobs:
         uses: ./.github/actions/athlete-1116-hosting-preflight
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
-      - name: Receipt
-        if: inputs.action == 'athlete-os-cleanup-readonly'
-        env:
-          ATHLETE_OS_STAGING_TOKEN: ${{ steps.staging_identity.outputs.access_token }}
-        run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py
-      - uses: actions/upload-artifact@v4
-        if: inputs.action == 'athlete-os-cleanup-readonly'
+      - if: inputs.action == 'athlete-os-cleanup-readonly'
+        uses: ./.github/actions/athlete-os-original-receipt
         with:
-          name: athlete-os-cleanup-staging-receipt
-          path: athlete-os-cleanup-staging-receipt.json
-          if-no-files-found: error
-          retention-days: 7
+          staging-token: ${{ steps.staging_identity.outputs.access_token }}
 
   athlete-os-cleanup-hosting-resume:
-    if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && contains(fromJSON('["athlete-os-cleanup-1039","athlete-lessons-1116"]'), inputs.release_id) || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 28
@@ -8627,7 +8619,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - if: inputs.action != 'leaderboard-staging-deploy'
+      - if: inputs.release_id == 'athlete-os-cleanup-1039'
         uses: ./.github/actions/athlete-os-release-package
         with:
           token: ${{ github.token }}
@@ -8636,6 +8628,10 @@ jobs:
         with:
           fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+      - if: inputs.release_id == 'athlete-lessons-1116'
+        uses: ./.github/actions/athlete-1116-hosting-publish
+        with:
+          baseline: ${{ inputs.protected_2c_expected_hosting_version }}
 
   shadow-pilot-temp-fixture:
     if: inputs.action == 'shadow-pilot-temp-fixture' && inputs.release_id == 'shadow-pilot-1057' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_ONE_TEMP_STAGING_ATHLETE'

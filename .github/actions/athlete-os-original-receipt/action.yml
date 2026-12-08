@@ -1,0 +1,20 @@
+name: Original Athlete OS staging preflight receipt
+description: Preserve the read-only receipt for the original #1039 release.
+inputs:
+  staging-token:
+    description: Token from the existing protected staging job
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Receipt
+      shell: bash
+      env:
+        ATHLETE_OS_STAGING_TOKEN: ${{ inputs.staging-token }}
+      run: python3 scripts/releases/athlete-os-cleanup-staging/preflight.py
+    - uses: actions/upload-artifact@v4
+      with:
+        name: athlete-os-cleanup-staging-receipt
+        path: athlete-os-cleanup-staging-receipt.json
+        if-no-files-found: error
+        retention-days: 7
