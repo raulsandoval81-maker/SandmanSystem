@@ -1,0 +1,46 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { resolveScheduledSpartanDelivery: delivery } = require("../lib/services/spartanDeliverySchedule.js");
+const at = Date.parse;
+const monday = at("2026-12-07T16:00:00Z");
+const wednesday = at("2026-12-09T16:00:00Z");
+const friday = at("2026-12-11T16:00:00Z");
+const baseline = { now: monday, track: "f4", eligible: true, supervisedDelivery: false,
+  sessionCount: 120, nextWorkoutN: 1,
+  policy: { enabledAt: monday - 1, calendars: { f4: ["Mon","Wed","Fri"], f8: ["Mon","Thu"] } } };
+
+test("a coach selection respects the drop and cannot skip its sequential session", () => {
+  const input = {...baseline, coachSelectedSessionN: 1};
+  assert.deepEqual(delivery({...input, now: monday - 1}), {state:"scheduled", sessionN:1, opensAt:monday});
+  assert.equal(delivery(input).state, "ready");
+  assert.equal(delivery({...input, coachSelectedSessionN:2}).state, "hold");
+});
+test("a missed drop keeps the unfinished workout; first submission anchors the following drop", () => {
+  const prior = { sessionN: 1, track: "f4", status: "assigned" };
+  const current = {...baseline, now: wednesday + 1, current: prior};
+  assert.equal(delivery(current).state, "existing");
+  const next = {...baseline, now: wednesday + 1, nextWorkoutN: 2, previous: prior};
+  assert.equal(delivery(next).state, "hold");
+  const submitted = {...prior, status: "submitted", firstSubmittedAt: wednesday + 1};
+  assert.deepEqual(delivery({...next, previous: submitted}), {state:"scheduled", sessionN:2, opensAt:friday});
+  assert.equal(delivery({...next, now: friday, previous: submitted}).state, "ready");
+});
+test("review timing does not change the drop after the original submission", () => {
+  for (const status of ["submitted","needs_revision","approved"]) {
+    assert.deepEqual(delivery({...baseline, nextWorkoutN: 2, now: wednesday, previous: {
+      sessionN: 1, track: "f4", status, firstSubmittedAt: monday,
+    }}), {state:"ready", sessionN:2, opensAt:wednesday});
+  }
+});
+test("preserves cohort and supervision; missing policy never substitutes a different calendar", () => {
+  assert.equal(delivery({...baseline, eligible:false}).state,"locked");
+  assert.equal(delivery({...baseline, track:"f8"}).state,"locked");
+  assert.equal(delivery({...baseline, policy:undefined}).state,"unconfigured");
+  assert.deepEqual(delivery({...baseline, now:wednesday, track:"f8", supervisedDelivery:true,
+    nextWorkoutN:2, previous:{track:"f8", sessionN:1, status:"submitted", firstSubmittedAt:monday}}),
+    {state:"scheduled", sessionN:2, opensAt:at("2026-12-10T16:00:00Z")});
+});
+test("legacy assignments remain available even when automatic delivery is disabled", () => {
+  assert.equal(delivery({...baseline, policy:undefined, current:{track:"f4",status:"assigned",sessionN:1}}).state,"existing");
+  assert.equal(delivery({...baseline, current:{track:"f8",status:"assigned",sessionN:1}}).state,"hold");
+});
