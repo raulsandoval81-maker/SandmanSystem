@@ -199,6 +199,8 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   assert.deepEqual(controls,[
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
     '<button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>',
+    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="false">Sound off</button>',
+    '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
   assert.equal((lane.innerHTML.match(/<button\b/gi) || []).length,controls.length);
   assert.match(back.href,/arsenal/);
