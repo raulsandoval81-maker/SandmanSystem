@@ -84,9 +84,17 @@ def package(root):
 
 
 def guard(mode, env):
+    if env.get("GITHUB_WORKFLOW_REF") == f"{REPO}/.github/workflows/staging-exact-sha-release.yml@refs/heads/main":
+        require(mode == "preflight", "The controlled workflow route is read-only")
+        require(env.get("ATHLETE_OS_ACTION") == "athlete-os-compare-readonly"
+                and env.get("ATHLETE_OS_RELEASE_ID") == "athlete-lessons-1116",
+                "Exact #1116 preflight selection required")
+        workflow = "staging-exact-sha-release.yml"
+    else:
+        workflow = WORKFLOW
     expected = {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
-                "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/{WORKFLOW}@refs/heads/main",
+                "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/{workflow}@refs/heads/main",
                 "CONFIRM_PROJECT": PROJECT, "STAGING_OPERATION": mode}
     require(all(env.get(k) == v for k, v in expected.items()), "Protected staging invocation required")
     head = env.get("GITHUB_SHA", "")

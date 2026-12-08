@@ -12,6 +12,7 @@ on:
           - hybrid-pr99-5ed90c5c
           - leaderboard-1092
           - leaderboard-ready
+          - athlete-lessons-1116
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
           - hybrid-handoff-pr117-4a8402b9
@@ -8536,7 +8537,7 @@ jobs:
           if-no-files-found: ignore
 
   athlete-os-cleanup-readonly:
-    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready","athlete-lessons-1116"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 10
@@ -8565,15 +8566,7 @@ jobs:
         with:
           node-version: '22'
       - name: Scope
-        run: |
-          set -euo pipefail
-          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
-          test "$CONFIRM_PROJECT" = sandman-combat-staging
-          test "$ATHLETE_OS_SOURCE" = "$GITHUB_SHA"
-          if [ "$ATHLETE_OS_ACTION" = athlete-os-cleanup-readonly ]; then
-            python3 scripts/releases/athlete-os-cleanup-staging/preflight.py verify
-          fi
-          bash scripts/staging/athlete-os-readonly-tests.sh
+        run: bash scripts/staging/controlled-athlete-os-readonly-scope.sh
       - id: staging_identity
         uses: google-github-actions/auth@v3
         with:
@@ -8585,8 +8578,12 @@ jobs:
           token_format: access_token
           access_token_lifetime: 900s
       - run: node scripts/staging/verify-staging-boundary.mjs
-      - if: inputs.action == 'athlete-os-compare-readonly'
+      - if: inputs.action == 'athlete-os-compare-readonly' && inputs.release_id != 'athlete-lessons-1116'
         uses: ./.github/actions/athlete-os-deployer-comparison
+        with:
+          staging-token: ${{ steps.staging_identity.outputs.access_token }}
+      - if: inputs.release_id == 'athlete-lessons-1116'
+        uses: ./.github/actions/athlete-1116-hosting-preflight
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
       - name: Receipt
