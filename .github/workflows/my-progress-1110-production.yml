@@ -1,0 +1,72 @@
+name: My Progress 1110 production Hosting
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/my-progress-1110-production.yml'
+      - 'scripts/production/profile_1110_hosting.*'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1110_MY_PROGRESS_THREE_HOSTING_FILES
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: acef5e396307ea7fb6138727ce8397c1ba2ae340
+          path: profile-reviewed
+          persist-credentials: false
+      - run: python3 scripts/production/profile_1110_hosting.py verify profile-reviewed
+      - run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+  hosting-only:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1110_MY_PROGRESS_THREE_HOSTING_FILES'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      PROFILE_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: acef5e396307ea7fb6138727ce8397c1ba2ae340
+          path: profile-reviewed
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/production/profile_1110_hosting.py publish profile-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: my-progress-1110-hosting-journal
+          path: my-progress-1110-hosting.jsonl
+          if-no-files-found: ignore
+          retention-days: 14

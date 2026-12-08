@@ -73,3 +73,15 @@ test("the shared chevron points down closed and up open, with a visible focus ri
   assert.match(css,/\.profile-accordion\[open\] > summary::after\{[^}]+rotate\(225deg\)/);
   assert.match(css,/\.profile-accordion > summary:focus-visible\{[^}]+outline:/);
 });
+
+test("Strength and Honor use distinct names and art around the unchanged XP readout",()=>{
+  for (const page of ["athlete-profile.html","adult-profile.html"]) {
+    const html=read(files+page);
+    assert.match(html,/id="strengthDecal"[\s\S]{0,110}Rings of Fire<span class="development-progress__unit">Current unit/);
+    assert.match(html,/id="honorDecal"[\s\S]{0,110}Rings of Knowledge<span class="development-progress__unit">Current unit/);
+  }
+  const css=read(files+"profile.css");
+  assert.match(css,/#strengthDecal \.development-progress__fill\{[^}]+drop-shadow/);
+  assert.match(css,/#strengthDecal \.development-progress__fill\[stroke-dasharray="100 100"\]\{[^}]+stroke:#cbd8e6/);
+  assert.match(css,/#honorDecal\{[^}]+radial-gradient/);
+});
