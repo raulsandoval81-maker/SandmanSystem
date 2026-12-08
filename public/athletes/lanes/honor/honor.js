@@ -1,3 +1,4 @@
+import { spartanAction } from "/assets/js/spartan-session-client.js";
 // /public/athletes/lanes/honor/honor.js
 
 import {
@@ -142,12 +143,18 @@ if (!allSessions.length) {
 const subSnap = await getDoc(doc(db, "laneSubmissions", athleteId));
 const submissions = subSnap.exists() ? subSnap.data() || {} : {};
 
+const calendar = await spartanAction("delivery-calendar", {athleteId});
 const release = resolveLaneRelease({
   lane: ACTIVE_LANE,
   segmentId,
   sessions: allSessions,
-  submissions,
+  submissions, calendar,
 });
+
+if (release.state === "paused") {
+  container.textContent = "Future Honor sessions are paused by Coach.";
+  return;
+}
 
 if (release.state === "waiting") {
   container.innerHTML = `
