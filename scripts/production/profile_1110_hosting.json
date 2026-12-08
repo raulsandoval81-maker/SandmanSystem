@@ -1,5 +1,5 @@
 {
-  "candidate": "296d2a4be158a9a50c2588a6c0098a69571e777e",
+  "candidate": "acef5e396307ea7fb6138727ce8397c1ba2ae340",
   "prior": "1796686592771000",
   "priorVersion": "sites/sandman-main/versions/dd640bc0cb86c42a",
   "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
@@ -7,15 +7,15 @@
   "paths": {
     "/athletes/profile/athlete-profile.html": {
       "priorBlob": "acf7cdf30157962a20ca51bc69e65feba5feb1e9",
-      "candidateBlob": "314c5393534b34dd33ac26f46f945bff8b947503"
+      "candidateBlob": "d7a399bc4558853de5c17c50d2cc66bfc87a3629"
     },
     "/athletes/profile/adult-profile.html": {
       "priorBlob": "8ba0aca894728032029480f2c116d68f5dd4ca95",
-      "candidateBlob": "ac6fd4016e45574971415b426c17973f72aa092a"
+      "candidateBlob": "7e82064513743f9be1ef4005e0cc21c58d382cfc"
     },
     "/athletes/profile/profile.css": {
       "priorBlob": "c545de55137e1805f714cb12a8b342591c42c4c1",
-      "candidateBlob": "a0a2451711bafd96a540019e5bfa9547785b1488"
+      "candidateBlob": "bbf59dac2e61533061b7246df025651dc345ee62"
     }
   }
 }

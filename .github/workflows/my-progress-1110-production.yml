@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
-          ref: 296d2a4be158a9a50c2588a6c0098a69571e777e
+          ref: acef5e396307ea7fb6138727ce8397c1ba2ae340
           path: profile-reviewed
           persist-credentials: false
       - run: python3 scripts/production/profile_1110_hosting.py verify profile-reviewed
@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
-          ref: 296d2a4be158a9a50c2588a6c0098a69571e777e
+          ref: acef5e396307ea7fb6138727ce8397c1ba2ae340
           path: profile-reviewed
           persist-credentials: false
       - run: python3 -m pip install google-auth requests
