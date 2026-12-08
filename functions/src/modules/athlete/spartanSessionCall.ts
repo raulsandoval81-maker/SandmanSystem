@@ -1,3 +1,4 @@
+import { normalizeSpartanScheduleOverride } from "../../services/spartanDeliverySchedule";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { classifyAthlete, verifySpartanStrengthXp } from "../../services/authoritativeXpService";
@@ -23,6 +24,37 @@ export const spartanSessionCall = onCall(async request => {
   }
 
   const db = getFirestore();
+  if (data.action === "coach-schedule") {
+    // This is a separate document: the XP transaction continues to own the
+    // progress document and cannot overwrite a coach's delivery preference.
+    const scheduleRef = spartanRefs(db, athleteId, 1).progress.parent.doc("scheduleOverride");
+    return db.runTransaction(async tx => {
+      const athlete = (await tx.get(db.doc(`athletes/${athleteId}`))).data();
+      if (!athlete || (athlete.authUid ?? athleteId) === uid) {
+        throw new HttpsError("permission-denied", "Coach authority is required.");
+      }
+      await requireSpartanCoach(tx, db, uid, athlete);
+      if (data.schedule === undefined) {
+        const current = (await tx.get(scheduleRef)).data();
+        return { schedule: current ? {
+          kind: current.kind, days: current.days ?? null, paused: current.paused ?? false,
+          effectiveAt: current.effectiveAt,
+        } : null };
+      }
+      const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
+      const effectiveAt = Date.now();
+      let setting: ReturnType<typeof normalizeSpartanScheduleOverride>;
+      try {
+        setting = normalizeSpartanScheduleOverride(data.schedule, track, effectiveAt);
+      } catch (error) {
+        throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "Invalid schedule.");
+      }
+      const record = setting ?? { kind: "default" as const, effectiveAt };
+      tx.set(scheduleRef, { ...record, track, updatedBy: uid, updatedAt: FieldValue.serverTimestamp() });
+      return { schedule: record };
+    });
+  }
+
   if (data.action === "load") {
     await requireAthleteProfileRead(request.auth, athleteId);
     const { progress } = spartanRefs(db, athleteId, 1);
