@@ -14,19 +14,25 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 PROJECT = "sandman-combat-staging"
 REPO = "raulsandoval81-maker/SandmanSystem"
-WORKFLOW = "athlete-lessons-1116-staging.yml"
+WORKFLOW = "staging-exact-sha-release.yml"
 SOURCE = "43b212ba11202367dff39856bb8562c8b33e7a80"
 SITE = f"sites/{PROJECT}"
 CHANNEL = SITE + "/channels/live"
 HOST = "https://firebasehosting.googleapis.com/v1beta1/"
 UPLOAD = "https://upload-firebasehosting.googleapis.com/upload/"
 ORIGIN = f"https://{PROJECT}.web.app"
-APPROVAL = "APPROVE_1116_STAGING_THIRTEEN_HOSTING_FILES"
+APPROVAL = "APPROVE_1116_STAGING_TWENTY_FOUR_HOSTING_FILES"
 PLAN = json.loads(Path(__file__).with_suffix(".json").read_text())
 RECEIPT = Path("athlete-1116-staging-receipt.jsonl")
 PATHS = {
     "/assets/css/athlete-lanes.css",
     "/assets/css/athlete-rank-portrait.css",
+    "/assets/js/athlete-honor-card-context.js",
+    "/assets/js/athlete-shadow-route.js",
+    "/assets/js/spartan-first-session.js",
+    "/athletes/arsenal/arsenal.app.js",
+    "/athletes/arsenal/arsenal.css",
+    "/athletes/arsenal/arsenal.html",
     "/athletes/lanes/f4-conditioning/f4-conditioning.js",
     "/athletes/lanes/f4-conditioning/index.html",
     "/athletes/lanes/honor/honor.js",
@@ -35,18 +41,71 @@ PATHS = {
     "/athletes/profile/adult-profile.js",
     "/athletes/profile/athlete-profile.html",
     "/athletes/profile/development-progress.js",
+    "/athletes/profile/profile.css",
     "/athletes/profile/profile.js",
+    "/athletes/shadow-trainer/auth-context.js",
+    "/athletes/shadow-trainer/bootstrap.js",
     "/athletes/shadow-trainer/index.html",
     "/athletes/shadow-trainer/lesson-theme.js",
+    "/athletes/shadow-trainer/pilot-timer-v1.css",
+    "/athletes/shadow-trainer/pilot-timer-v1.js",
 }
 DEPENDENCIES = {
-    "/assets/js/runtime-environment.js",
-    "/assets/js/spartan-session-client.js",
     "/assets/css/athlete-ui.css",
+    "/assets/css/belts.css",
+    "/assets/css/f4-athlete.css",
+    "/assets/css/site.css",
     "/assets/img/pillars/combat-hero-en-v1.png",
-    "/athletes/shadow-trainer/pilot-timer-v1.css",
-    "/athletes/shadow-trainer/bootstrap.js",
+    "/assets/img/pillars/honor-hero-en-v1.png",
+    "/assets/img/pillars/strength-hero-en-v1.png",
+    "/assets/js/athlete-cleanup-copy.js",
+    "/assets/js/athlete-dashboard-data.js",
+    "/assets/js/athlete-journey-routes.js",
+    "/assets/js/athlete-lane-context.js",
+    "/assets/js/athlete-nav.js",
+    "/assets/js/athlete-pillar-card-labels.js",
+    "/assets/js/athlete-portrait-editor.js",
+    "/assets/js/athlete-portrait-style.js",
+    "/assets/js/athlete-profile-read.js",
+    "/assets/js/athlete-rank-portrait.js",
+    "/assets/js/athlete-self-context.js",
+    "/assets/js/authoritative-xp-client.js",
+    "/assets/js/challenge-block-client.js",
+    "/assets/js/coach-endpoints.js",
+    "/assets/js/coach-guard.js",
+    "/assets/js/coach-lane-submissions.js",
+    "/assets/js/digital-belt.js",
+    "/assets/js/discipline-policy.js",
+    "/assets/js/f8-strength-honor-access.js",
+    "/assets/js/firebase-init.js",
+    "/assets/js/immutable-lane-archive.js",
+    "/assets/js/include.js",
+    "/assets/js/ladder.service.js",
+    "/assets/js/lane-dashboard-state.js",
+    "/assets/js/lane-release-schedule.js",
+    "/assets/js/road2champion-progression.js",
+    "/assets/js/runtime-environment.js",
+    "/assets/js/spartan-curriculum.js",
+    "/assets/js/spartan-session-client.js",
+    "/assets/js/staff-context.js",
+    "/athletes/arsenal/arsenal-access-retry.js",
+    "/athletes/profile/path2legend-skills.js",
+    "/athletes/profile/profile-core.js",
+    "/coaches/_ui/coach-shell.css",
+    "/coaches/_ui/coach-shell.js",
+    "/coaches/lanes/conditioning/index.html",
     "/coaches/lanes/conditioning/review.js",
+    "/communications/shared/comms.css",
+    "/lab/timer-engine/data/combat-discipline-library.js",
+    "/lab/timer-engine/data/combat-training-policy.js",
+    "/lab/timer-engine/engine/combat-training-preset-resolver.js",
+    "/lab/timer-engine/engine/shadow-sequence-builder.js",
+    "/lab/timer-engine/engine/shadow-training-engine.js",
+    "/vault/conditioning/f4/segment1/sessions.json",
+    "/vault/honor/segment1/segment.meta.json",
+    "/vault/honor/segment1/sessions.json",
+    "/vault/system-status.json",
+    "/vault/vault.js",
 }
 
 
@@ -71,7 +130,7 @@ def log(status, **fields):
 
 
 def package(root):
-    require(PLAN["source"] == SOURCE and set(PLAN["files"]) == PATHS and len(PATHS) == 13, "Exact 13 paths are required")
+    require(PLAN["source"] == SOURCE and set(PLAN["files"]) == PATHS and len(PATHS) == 24, "Exact 24 paths are required")
     actual = {}
     for path, hashes in sorted(PLAN["files"].items()):
         f = root / "public" / path.lstrip("/")
@@ -84,17 +143,13 @@ def package(root):
 
 
 def guard(mode, env):
-    if env.get("GITHUB_WORKFLOW_REF") == f"{REPO}/.github/workflows/staging-exact-sha-release.yml@refs/heads/main":
-        require(mode == "preflight", "The controlled workflow route is read-only")
-        require(env.get("ATHLETE_OS_ACTION") == "athlete-os-compare-readonly"
-                and env.get("ATHLETE_OS_RELEASE_ID") == "athlete-lessons-1116",
-                "Exact #1116 preflight selection required")
-        workflow = "staging-exact-sha-release.yml"
-    else:
-        workflow = WORKFLOW
+    controlled_action = "athlete-os-cleanup-hosting-resume" if mode == "publish" else "athlete-os-compare-readonly"
+    require(env.get("ATHLETE_OS_ACTION") == controlled_action
+            and env.get("ATHLETE_OS_RELEASE_ID") == "athlete-lessons-1116",
+            "Exact #1116 staging action and release selection required")
     expected = {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
-                "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/{workflow}@refs/heads/main",
+                "GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/{WORKFLOW}@refs/heads/main",
                 "CONFIRM_PROJECT": PROJECT, "STAGING_OPERATION": mode}
     require(all(env.get(k) == v for k, v in expected.items()), "Protected staging invocation required")
     head = env.get("GITHUB_SHA", "")
@@ -188,6 +243,8 @@ def served(path, data, version):
     allowed = {path}
     if path.endswith("/index.html"):
         allowed.add(path.removesuffix("index.html"))
+    elif path.endswith(".html"):
+        allowed.add(path.removesuffix(".html"))
     dest = ORIGIN + path + "?release=" + version.rsplit("/", 1)[-1]
     for _ in range(2):
         check = urlsplit(dest)
