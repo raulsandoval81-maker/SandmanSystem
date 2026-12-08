@@ -1,0 +1,92 @@
+{
+  "sourcePr": 1129,
+  "baseSha": "e888f3993dbb92fcc9e2a13bda810df08251a2ed",
+  "applicationSha": "f0443bfa8a585b3ca8e1389f61501ea7902c1c06",
+  "functions": [
+    "spartanSessionCall",
+    "xpHttp",
+    "incrementXp"
+  ],
+  "hosting": {
+    "public/assets/css/spartan-workout-clock.css": "b2c7009d7d2ab3ef1e9fab843c9772a38f9abedf82d1d529f71d80cf15ba5a0a",
+    "public/assets/js/athlete-honor-card-context.js": "1909bbcadaa2a361b5b099b67f358c238ba3af2a9d8388ce549a8f42ed10ecac",
+    "public/assets/js/lane-dashboard-state.js": "eba82417c037f972e096b6e12da641cefcc33efd3388c32d31bb0690f8655577",
+    "public/assets/js/lane-release-schedule.js": "820ea31ddcce0c7c3382467e15a2ab6af46813134c692059e00daf942146f470",
+    "public/assets/js/spartan-session-client.js": "c4c75f8f161b19864b28aab9a21df1c498161d80bc4e8f6b7e0b471f47edcc6e",
+    "public/assets/js/spartan-workout-clock.js": "55c7fab2d97caff71737229b3db3732b0e3fd012894ab70518ce44542a217709",
+    "public/assets/js/spartan-workout-results.js": "96aaf5f53136af62f638e84cc4d17eaf676ef2538ed036b8af8173bf401ea43b",
+    "public/athletes/arsenal/arsenal.app.js": "9194e38961b39042045ee1b076f522503122010370fa17901b69c5579b00bbe0",
+    "public/athletes/arsenal/strength/strength.app.js": "796c092e9f252c2603efbcb4ad29b9add11aabc27c1719880442018a43ae42d3",
+    "public/athletes/lanes/f4-conditioning/f4-conditioning.js": "ad0709402ab4fd253cc74994e16675d801016745a0ec6dec6863fa777d397657",
+    "public/athletes/lanes/f4-conditioning/index.html": "a2c387e77bce460d06f9577bb6ddffe81e4829afbb58f2408468fab409b2c6a7",
+    "public/athletes/lanes/f8-conditioning/f8-conditioning.js": "5f861a6884273b43c5c76a8b7a7e76c220f284778f92b8713f1d3637136883e3",
+    "public/athletes/lanes/f8-conditioning/index.html": "dbfb7d5f41d2774b1b2863284cc6232b1f47ee073cdf871fa1c5b7bdae4f5245",
+    "public/athletes/lanes/honor/honor.js": "98a42dbe66a62c4e078822eefaa55b9478f0239268b2a4287db3677c8db1698c",
+    "public/athletes/lanes/honor/index.html": "63bd23cc35a118bea004281cf8a2506e4fe0d31d0a095a92b8d5384e8fe0458b",
+    "public/coaches/lanes/conditioning/index.html": "4a2f08aa23175bb3739a6465024ef802d25effbc4ef5a4b06567077d8277ed7f",
+    "public/coaches/lanes/conditioning/review.js": "3251e84c1912f48291b5fe625f6f1ea9b519e5f7e067762e0d2f375fd880d344",
+    "public/coaches/lanes/honor/dashboard.js": "7bdd1cb6cf61e6414be4bdd1825963a0852acee567725e26930e1a776bc83800",
+    "public/coaches/lanes/honor/index.html": "e50ba9c97f3fcaba40f5f9ff26a074f159b9310a49414be0368cc66178d395cc",
+    "public/coaches/lanes/honor/review.js": "aadf596f9e0b01b00074125e0c36fbd9d9354ed81fe2d8d4f4fc60fb0fef7f89"
+  },
+  "rules": {
+    "path": "firestore.rules",
+    "baselineSha256": "7464c9c5b206063870f3f1925edfbdbe1f8448cedc2a09e0152616b48aafaff7",
+    "candidateSha256": "16ca085f689b4448e7a21ba8dbd4b5254b1c7f30d40196e65c2e6dbe9e052c37",
+    "affectedMatches": [
+      "/laneSubmissions/{athleteId}",
+      "/laneHistory/{docId}"
+    ]
+  },
+  "allowedChangedFiles": [
+    "drafts/spartan-scheduled-delivery/README.md",
+    "drafts/spartan-scheduled-delivery/delivery.mjs",
+    "drafts/spartan-scheduled-delivery/delivery.test.mjs",
+    "firestore.rules",
+    "functions/src/modules/athlete/spartanSessionCall.ts",
+    "functions/src/services/authoritativeXpService.ts",
+    "functions/src/services/honorSessionIdentity.ts",
+    "functions/src/services/honorSubmission.ts",
+    "functions/src/services/spartanDeliverySchedule.ts",
+    "functions/tests/honorScheduledDelivery.test.mjs",
+    "functions/tests/honorSubmission.integration.cjs",
+    "functions/tests/spartanDeliverySchedule.test.cjs",
+    "public/assets/css/spartan-workout-clock.css",
+    "public/assets/js/athlete-honor-card-context.js",
+    "public/assets/js/lane-dashboard-state.js",
+    "public/assets/js/lane-release-schedule.js",
+    "public/assets/js/spartan-session-client.js",
+    "public/assets/js/spartan-workout-clock.js",
+    "public/assets/js/spartan-workout-results.js",
+    "public/athletes/arsenal/arsenal.app.js",
+    "public/athletes/arsenal/strength/strength.app.js",
+    "public/athletes/lanes/f4-conditioning/f4-conditioning.js",
+    "public/athletes/lanes/f4-conditioning/index.html",
+    "public/athletes/lanes/f8-conditioning/f8-conditioning.js",
+    "public/athletes/lanes/f8-conditioning/index.html",
+    "public/athletes/lanes/honor/honor.js",
+    "public/athletes/lanes/honor/index.html",
+    "public/coaches/lanes/conditioning/index.html",
+    "public/coaches/lanes/conditioning/review.js",
+    "public/coaches/lanes/honor/dashboard.js",
+    "public/coaches/lanes/honor/index.html",
+    "public/coaches/lanes/honor/review.js",
+    "tests/emulator/athlete-lane-flow.test.mjs",
+    "tests/firestore/coach-lane-submission-scope.rules.test.mjs",
+    "tests/functions/athlete-os-cleanup.test.mjs",
+    "tests/functions/athlete-pillar-card-labels.test.mjs",
+    "tests/functions/strength-assigned-route.test.mjs"
+  ],
+  "staging": {
+    "project": "sandman-combat-staging",
+    "site": "sandman-combat-staging"
+  },
+  "production": {
+    "project": "sandmandashboard",
+    "site": "sandman-main"
+  },
+  "activation": {
+    "document": "spartanDeliverySettings/system",
+    "requiresSeparateApproval": true
+  }
+}

@@ -1,0 +1,49 @@
+name: Honor 1129 protected release qualification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/honor-1129-release-qualification.yml'
+      - 'scripts/releases/honor-1129/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f0443bfa8a585b3ca8e1389f61501ea7902c1c06
+          fetch-depth: 0
+          path: application
+          persist-credentials: false
+      - name: Qualify the registered source and exact Rules diff
+        run: python3 scripts/releases/honor-1129/qualify.py application "$RUNNER_TEMP/honor-qualification"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run Honor Rules and lane acceptance against synthetic emulator fixtures
+        working-directory: application
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore,auth \
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs functions/tests/honorSubmission.integration.cjs tests/emulator/athlete-lane-flow.test.mjs'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-source-qualification-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-qualification/
+          if-no-files-found: error
