@@ -27,11 +27,16 @@ export function bestReps(moves, rows) {
   return [...best].map(([name, n]) => `${safeMove(name)}: ${n}`);
 }
 
+export function bestRound(moves, rows) {
+  const complete = rows.map((row,i)=>({i, total:row.reduce((a,n)=>a+(valid(n)?n:0),0), valid:moves.every((_,j)=>valid(row[j]))})).filter(row=>row.valid);
+  return complete.sort((a,b)=>b.total-a.total||a.i-b.i)[0] ?? null;
+}
+
 export function workoutEvidence(moves, rows) {
   const best = bestReps(moves, rows);
-  if (!best.length) return "";
+  // Preserve blank intervals; uncounted is not equivalent to zero.
   return [
-    MARKER, "Best per move: " + best.join(" · "),
+    MARKER, "Best per move: " + (best.join(" · ") || "None recorded") + (bestRound(moves, rows) ? ` · Best round: ${bestRound(moves, rows).i+1} (${bestRound(moves, rows).total} reps)` : ""),
     "Move order: " + moves.map(safeMove).join(" · "),
     ...rows.map((row,i) => `Round ${i + 1}: ${moves.map((_,j) => valid(row[j]) ? row[j] : "—").join(", ")}`),
   ].join("\n");
@@ -67,9 +72,18 @@ export function mountWorkoutResults(root, moves, rounds, results) {
   const best = document.createElement("p");
   function refresh() {
     const top = bestReps(moves, rows);
-    best.textContent = top.length ? "Best per move: " + top.join(" · ") : "Best sets appear as you log reps.";
+    const round=bestRound(moves,rows);
+    best.textContent = (round ? `Best round: ${round.i+1} · ${round.total} reps.` : "Best round: no fully recorded round.") + (top.length ? " Best per move: " + top.join(" · ") : " No reps recorded.");
+    values.forEach((v,i)=>{const r=Math.floor(i/moves.length),m=i%moves.length; v.textContent=rows[r][m]??"—"; const max=Math.max(-1,...rows.map(row=>valid(row[m])?row[m]:-1)); v.style.fontWeight=valid(rows[r][m])&&rows[r][m]===max?"800":"normal";});
   }
-  root.append(heading, hint, best);
+  root.append(heading, hint);
+  const edit = document.createElement("button");
+  edit.type = "button"; edit.className="lesson-action"; edit.textContent="Edit Results";
+  const values=[];
+  let editing=false;
+  const updateEdit=()=>{fields.forEach(input=>input.hidden=!editing); values.forEach(value=>value.hidden=editing); edit.textContent=editing?"Done Editing":"Edit Results";};
+  edit.addEventListener("click",()=>{if(editing && fields.some(input=>!input.validity.valid)) return; editing=!editing; updateEdit();});
+  if(editable) root.append(edit);
   const list = document.createElement("div");
   list.className = "spartan-results-grid";
   for (let r = 0; r < rounds; r++) {
@@ -94,7 +108,8 @@ export function mountWorkoutResults(root, moves, rounds, results) {
           rows[r][m] = /^\d{1,3}$/.test(input.value) ? Number(input.value) : null;
           refresh();
         });
-        label.append(input);
+        const value=document.createElement("span"); values[r*moves.length+m]=value;
+        label.append(value,input);
         fields[r*moves.length+m] = input;
       } else {
         const value = document.createElement("span");
@@ -105,7 +120,8 @@ export function mountWorkoutResults(root, moves, rounds, results) {
     });
     list.append(group);
   }
-  root.append(list);
+  root.append(list,best);
+  if(editable) updateEdit();
   refresh();
   return {
     log(index, value) {
@@ -117,6 +133,7 @@ export function mountWorkoutResults(root, moves, rounds, results) {
       return true;
     },
     evidence: () => workoutEvidence(moves,rows),
+    lock() {editing=false; fields.forEach(input=>input.disabled=true); edit.disabled=true; if(editable) updateEdit();},
     hasInvalid: () => fields.some(input => !input.validity.valid),
     focus() { heading.tabIndex = -1; heading.focus(); },
   };
