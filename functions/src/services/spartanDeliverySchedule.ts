@@ -22,7 +22,7 @@ type DeliveryContext = {
 };
 export type SpartanScheduleOverride = {
   kind: "custom"; days: Day[]; paused: boolean; effectiveAt: number;
-} | { kind: "paused"; effectiveAt: number };
+} | { kind: "paused"; effectiveAt: number } | { kind: "default"; effectiveAt: number };
 
 export function normalizeSpartanScheduleOverride(
   input: unknown, track: Track, effectiveAt: number,
