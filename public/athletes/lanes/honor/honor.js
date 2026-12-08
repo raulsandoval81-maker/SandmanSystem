@@ -182,6 +182,9 @@ if (release.state === "content-missing") {
     const contextualTitle = honorContextTitle(meta.category, sessionN);
     const pageHeading = document.querySelector(".athlete-lane-page .hero h1");
     if (pageHeading) pageHeading.textContent = contextualTitle;
+    const characterLevel = /^segment([1-6])$/.exec(segmentId)?.[1];
+    const eyebrow = document.querySelector(".athlete-lane-page .hero .lane-eyebrow");
+    if (eyebrow && characterLevel) eyebrow.textContent = `Honor Pillar · Character ${characterLevel}`;
     document.title = `${contextualTitle} | Sandman System`;
 
     const existing = submissions?.[SESSION_KEY] || null;

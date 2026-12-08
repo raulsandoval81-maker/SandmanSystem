@@ -15,10 +15,13 @@ test('unknown or inconsistent records never claim a session',()=>{
   assert.equal(characterCardLabel({segmentId:'segment2'}), 'Character 2 · Teammates');
   assert.equal(characterCardLabel({segmentId:'segment9',missionN:1}), 'Character');
 });
-test('Full Arsenal keeps both pillar titles and reads progress only from an open card',()=>{
+test('Full Arsenal keeps the pillar headings without redundant track subtitles',()=>{
   const html=open("public/athletes/arsenal/arsenal.html"), app=open("public/athletes/arsenal/arsenal.app.js");
+  assert.match(html,/<h2>Combat<\/h2>/);
   assert.match(html,/<h2>Strength /);
   assert.match(html,/<h2>Honor /);
-  assert.match(app,/if \(strengthUnlocked\) \{[\s\S]*?fillOpenPillarSubtitle\(strengthCard[\s\S]*?spartanAction\("load", \{ athleteId \}\)\)\);\s*\} else/);
-  assert.match(app,/if \(honorUnlocked\) \{[\s\S]*?fillOpenPillarSubtitle\(honorCard[\s\S]*?loadHonorCardContext\(\{ athleteId, athlete \}\)\)\);\s*\} else/);
+  assert.doesNotMatch(html,/\blane-subtitle\b|\bcombat-discipline\b/);
+  assert.doesNotMatch(app,/\bfillOpenPillarSubtitle\b/);
+  assert.match(app,/if \(strengthUnlocked && directWork\) \{[\s\S]*?spartanAction\("load", \{ athleteId \}\)/);
+  assert.match(app,/if \(honorUnlocked && directWork\) \{[\s\S]*?loadHonorCardContext\(\{ athleteId, athlete, includeProgress: true \}\)/);
 });

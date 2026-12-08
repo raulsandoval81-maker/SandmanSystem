@@ -72,13 +72,13 @@ const assignedSpartan = { level: 1, nextSessionN: 3, session: { level: 1, sessio
 
 async function fullStrength(discipline, unlocked=false, state=assignedSpartan, honorState=null) {
   const id='F4_FIXTURE', attrs={};
-  const description={}, subtitle={}, action={}, progress={};
+  const description={}, action={}, progress={};
   let reads = 0;
   const classes=new Set();
   classes.remove=classes.delete.bind(classes);
   const card={id:'strength-card',classList:classes,
-    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>({'p':description,'.lane-subtitle':subtitle,'.pillar-action':action,'.pillar-progress':progress})[sel]||null};
-  const honorAttrs={}, honorDescription={}, honorSubtitle={}, honorAction={};
+    removeAttribute:k=>delete attrs[k],setAttribute:(k,v)=>{attrs[k]=v;},querySelector:sel=>({'p':description,'.pillar-action':action,'.pillar-progress':progress})[sel]||null};
+  const honorAttrs={}, honorDescription={}, honorAction={}, honorProgress={};
   const fightProgress={}, combatAttrs={};
   const combatCard={id:"combat-card",classList:new Set(),setAttribute:(key,value)=>{combatAttrs[key]=value;},removeAttribute:key=>delete combatAttrs[key],querySelector:sel=>sel===".pillar-progress"?fightProgress:null};
   combatCard.classList.remove=combatCard.classList.delete.bind(combatCard.classList);
@@ -86,7 +86,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
   honorClasses.remove=honorClasses.delete.bind(honorClasses);
   const honorCard={id:'honor-card',classList:honorClasses,
     removeAttribute:k=>delete honorAttrs[k],setAttribute:(k,v)=>{honorAttrs[k]=v;},
-    querySelector:sel=>({'p':honorDescription,'.lane-subtitle':honorSubtitle,'.pillar-action':honorAction})[sel]||null};
+    querySelector:sel=>({'p':honorDescription,'.pillar-action':honorAction,'.pillar-progress':honorProgress})[sel]||null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(_message,e){throw e;} },
     athleteShadowHref, resolveAthleteShadowRoute, ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
@@ -108,7 +108,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     localStorage:{getItem:()=>null,setItem(){}},
   });
   await new Promise(resolve=>setImmediate(resolve));
-  return {...attrs, combatHref:combatAttrs.href, description:description.textContent, title:subtitle.textContent, action:action.textContent, progress:progress.textContent, fightProgress:fightProgress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, title:honorSubtitle.textContent, action:honorAction.textContent}};
+  return {...attrs, combatHref:combatAttrs.href, description:description.textContent, action:action.textContent, progress:progress.textContent, fightProgress:fightProgress.textContent, reads, honor:{...honorAttrs, description:honorDescription.textContent, progress:honorProgress.textContent, action:honorAction.textContent}};
 }
 test('Full Arsenal links verified primary training and falls back for an unverified secondary assignment', async () => {
   assert.equal((await fullStrength('wrestling')).combatHref, '/athletes/shadow-trainer/?discipline=wrestling');
@@ -142,7 +142,7 @@ test('Full Arsenal opens the current Character session only after release', asyn
   const context = { segmentId:"segment1", missionN:3, completionPercent:5 };
   const ready = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'active'});
   assert.equal(ready.honor.href, '/athletes/lanes/honor/');
-  assert.equal(ready.honor.title, 'Character 1');
+  assert.equal(ready.honor.progress, '5% of this segment complete');
   assert.equal(ready.honor.action, 'Continue Session 3 ›');
   assert.equal(ready.honor.description, 'Session 3 · Self');
   const waiting = await fullStrength('wrestling', false, assignedSpartan, {...context,status:'waiting',nextReleaseAt:new Date()});
@@ -156,7 +156,6 @@ const unstarted = { level:1, nextSessionN:1, complete:false, session:null };
 
 test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero progress', async()=>{
   const result = await fullStrength('wrestling', false, unstarted);
-  assert.equal(result.title,'Spartan 1');
   assert.equal(result.progress,'0% of this level complete');
   assert.equal(result.description,'Session 1 · Discipline Under Fatigue');
   assert.equal(result.action,'Continue Session 1 ›');
@@ -170,23 +169,28 @@ const conditioning = readFileSync(new URL('../../public/athletes/lanes/f4-condit
   .replace('if (previewSpartan) renderFirstSpartanPreview();','if (previewSpartan) await renderFirstSpartanPreview();');
 const older = {tier:'T1',profileType:'teen',primaryDiscipline:'wrestling',disciplines:{wrestling:{stripeCount:2},boxing:{stripeCount:0}}};
 async function preview({athlete=older,id='F4_FIXTURE',discipline='wrestling',state=unstarted}={}) {
-  const reads=[], redirects=[], lane={}, back={};
+  const reads=[], redirects=[], lane={}, back={}, heading={}, subheading={};
   const source='(async()=>{'+conditioning+'})()';
   await runInNewContext(source,{
     URLSearchParams, window:{location:{search:'?spartan=preview&discipline='+discipline+'&id=other',replace:p=>redirects.push(p)}},
-    document:{getElementById:key=>key==='lane-root'?lane:key==='backBtn'?back:null},
+    document:{
+      getElementById:key=>key==='lane-root'?lane:key==='backBtn'?back:null,
+      querySelector:selector=>({'.athlete-lane-page .hero h1':heading,'.athlete-lane-page .hero .sub':subheading})[selector]??null,
+    },
     ensureSignedIn:async()=>{}, resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete}),
     athleteArsenalPage:()=>'/athletes/arsenal/arsenal.html',
     canPreviewFirstSpartan,isUnstartedSpartan,loadFirstSpartanWorkout:async()=>({title:'Lesson <One>',rounds:4,interval:{workSec:45,restSec:15},sequence:['Push-ups'],original:{objective:'Slow down.'}}),
     spartanAction:async(action,{athleteId})=>{reads.push([action,athleteId]);return state;},
     setDoc:()=>{throw Error('Preview must not write');},
   });
-  return {reads,redirects,lane,back};
+  return {reads,redirects,lane,back,heading,subheading};
 }
 
 test('Session 1 preview only reads the signed-in record and never renders a submission form', async()=>{
-  const {lane,reads,back}=await preview();
+  const {lane,reads,back,heading,subheading}=await preview();
   assert.deepEqual(reads,[['load','F4_FIXTURE']]);
+  assert.equal(heading.textContent,'Spartan 1');
+  assert.equal(subheading.textContent,'Session 1 · Lesson <One>');
   assert.match(lane.innerHTML,/Lesson &lt;One&gt;/);
   assert.match(lane.innerHTML,/Spartan 1 · Session 1 · 0% complete/);
   assert.doesNotMatch(lane.innerHTML,/<button|<form|<textarea/);

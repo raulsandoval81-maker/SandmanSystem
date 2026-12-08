@@ -217,6 +217,8 @@ backBtn?.addEventListener("click", () => {
       sessionKey = `conditioning_${ACTIVE_TRACK}_${ACTIVE_SEGMENT_ID}_session${sessionN}`;
     }
 
+    if (spartan) showSpartanLessonHeader(spartan.state.level, sessionN, session.title);
+
     const existing = spartan
       ? (spartan.state.session.status === "assigned" ? null : {
           ...spartan.state.session, body: spartan.state.session.evidence,
@@ -471,6 +473,14 @@ backBtn?.addEventListener("click", () => {
   }
 }
 
+function showSpartanLessonHeader(level, sessionN, title) {
+  if (!Number.isInteger(level) || !Number.isInteger(sessionN)) return;
+  const heading = document.querySelector(".athlete-lane-page .hero h1");
+  const subtitle = document.querySelector(".athlete-lane-page .hero .sub");
+  if (heading) heading.textContent = `Spartan ${level}`;
+  if (subtitle) subtitle.textContent = title ? `Session ${sessionN} · ${title}` : `Session ${sessionN}`;
+}
+
 async function renderFirstSpartanPreview() {
   if (!container) return;
   const discipline = params.get("discipline") || "";
@@ -496,6 +506,7 @@ async function renderFirstSpartanPreview() {
       return;
     }
     const workout = await loadFirstSpartanWorkout();
+    showSpartanLessonHeader(1, 1, workout.title);
     // A preview has no form, no assignment mutation and no XP submission handler.
     container.innerHTML = `
       <section class="lane-card">

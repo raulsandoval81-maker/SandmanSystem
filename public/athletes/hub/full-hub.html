@@ -595,6 +595,33 @@
       flex-direction:column;
     }
 
+    body.f4-athlete .athlete-status-card .hub-quick-action{
+      align-self:flex-start;
+      margin-top:auto;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      min-height:32px;
+      padding:4px 10px;
+      border:1px solid #686e77;
+      border-radius:8px;
+      background:#262a30;
+      color:#f5f6f8;
+      font-weight:750;
+      font-size:.84rem;
+      opacity:1;
+    }
+
+    html[data-athlete-theme="day"] body.f4-athlete .athlete-status-card .hub-quick-action{
+      background:#efede8;
+      border-color:#867f74;
+      color:#292722;
+    }
+
+    body.f4-athlete .athlete-status-card .hub-quick-action > span{color:inherit}
+
+    .athlete-status-card:not([href]) .hub-quick-action{display:none}
+
     .athlete-status-card .hub-status{
       margin-top:auto;
       padding-top:14px;
@@ -803,21 +830,25 @@
         <span>Your Journey</span>
         <strong>My Progress</strong>
         <p>See your progress and recent awards.</p>
+        <span class="hub-quick-action">View Progress <span aria-hidden="true">›</span></span>
       </a>
       <a class="athlete-journey-card athlete-status-card" id="journeyArsenal">
         <span>Train</span>
         <strong>Arsenal</strong>
         <p>Combat, Strength, and Honor training.</p>
+        <span class="hub-quick-action">Open Arsenal <span aria-hidden="true">›</span></span>
       </a>
       <a class="athlete-journey-card athlete-status-card" id="journeyComms">
         <span>From Your Coach</span>
         <strong>Communications</strong>
         <p>Messages and announcements waiting for you.</p>
+        <span class="hub-quick-action">View Messages <span aria-hidden="true">›</span></span>
       </a>
       <a class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
         <span>Measure</span>
         <strong>Leaderboard</strong>
         <p>Watch for movement in your standing.</p>
+        <span class="hub-quick-action">View Leaderboard <span aria-hidden="true">›</span></span>
       </a>
     </section>
     <div class="hero">
