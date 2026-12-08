@@ -12,7 +12,7 @@ function setup(work = 45, rest = 15) {
   const sounds = [];
   const create = () => ({
     textContent: "", attrs: {}, dataset: {}, isConnected: true,
-    style: { setProperty() {} }, before() {}, after() {}, append() {}, remove() {},
+    style: { setProperty(k,v) { this[k]=v; } }, before() {}, after() {}, append() {}, remove() {},
     setAttribute(k,v){this.attrs[k]=v;}, removeAttribute(k){delete this.attrs[k];},
     showModal(){this.open=true;}, close(){this.open=false;},
     focus(){}, addEventListener(k,v){this[k]=v;},
@@ -51,8 +51,15 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
   c.select("start").click();
   assert.equal(c.board.open,true);
   assert.equal(c.phase(),"work");
-  c.advance(45000);
+  assert.equal(c.host.style["--spartan-progress"],"0%");
+  c.advance(10000);
+  const first = parseFloat(c.host.style["--spartan-progress"]);
+  c.advance(15000);
+  assert.ok(parseFloat(c.host.style["--spartan-progress"]) > first);
+  assert.equal(c.time(),"0:20");
+  c.advance(20000);
   assert.equal(c.phase(),"rest");
+  assert.equal(c.host.style["--spartan-progress"],"0%");
   assert.equal(c.time(),"0:15");
   assert.equal(c.select("next").textContent,"Next: Air Squats");
   assert.deepEqual(c.sounds,[]);

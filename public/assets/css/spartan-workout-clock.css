@@ -20,7 +20,7 @@
 .spartan-clock-board::backdrop { background: #090d13; }
 [data-spartan-clock] {
   --spartan-accent: #ffcd5a;
-  --spartan-progress: 100%;
+  --spartan-progress: 0%;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -69,7 +69,7 @@
   min-width: min(8rem, 60vw);
   border: 0;
   background: radial-gradient(circle, #0b1119 0 60%, transparent 61%),
-    conic-gradient(var(--spartan-accent) var(--spartan-progress), #384355 0);
+    conic-gradient(from 0deg, var(--spartan-accent) var(--spartan-progress), #384355 0);
 }
 [data-spartan-clock] [data-clock-time] {
   font-weight: 900;
@@ -159,3 +159,16 @@
   border: 1px solid var(--athlete-line, #637187);
   border-radius: .4rem;
 }
+
+
+/* Assigned workouts show mic opt-in before entering the clock board. */
+.spartan-voice-setup {
+  width: min(100%, 25rem);
+  margin: .8rem auto;
+  padding: .75rem;
+  border: 1px solid var(--athlete-line, #637187);
+  border-radius: .65rem;
+}
+.spartan-voice-setup[hidden] { display: none; }
+.spartan-voice-setup p { margin: 0 0 .5rem; }
+.spartan-voice-setup .lesson-action { min-height: 44px; }
