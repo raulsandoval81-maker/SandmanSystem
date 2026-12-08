@@ -1,0 +1,129 @@
+.spartan-clock-active { overflow: hidden; }
+.spartan-clock-board {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: #090d13;
+  color: #f7f5ed;
+  overflow: auto;
+  z-index: 1000;
+}
+.spartan-clock-board[open] { display: grid; place-items: center; }
+.spartan-clock-board::backdrop { background: #090d13; }
+[data-spartan-clock] {
+  --spartan-accent: #ffcd5a;
+  --spartan-progress: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[data-spartan-clock][data-phase="work"] { --spartan-accent: #59e39e; }
+[data-spartan-clock][data-phase="rest"] { --spartan-accent: #ff807b; }
+[data-spartan-clock][data-phase="paused"] { --spartan-accent: #e7cf80; }
+[data-spartan-clock][data-phase="complete"] { --spartan-accent: #9bf1c1; }
+.spartan-clock-board [data-spartan-clock] {
+  width: min(100%, 35rem);
+  padding: clamp(14px, 4vw, 32px);
+  box-sizing: border-box;
+  border: 1px solid #344051;
+  border-radius: 24px;
+  background: #111924;
+  color: #f7f5ed;
+  font: 500 1rem/1.25 system-ui, sans-serif;
+}
+.spartan-clock-board [data-spartan-clock] h3 {
+  margin: 0 0 .7rem;
+  color: #cfd7e4;
+  font: 750 .78rem/1.2 system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.spartan-clock-phase { font-weight: 850; }
+.spartan-clock-board .spartan-clock-phase {
+  margin: 0 0 .35rem;
+  color: var(--spartan-accent);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.spartan-clock-round { margin: 0; }
+.spartan-clock-board .spartan-clock-round,
+.spartan-clock-board .spartan-clock-next { color: #cfd7e4; }
+.spartan-clock-rim {
+  display: grid;
+  place-items: center;
+  width: min(9rem, 100%);
+  aspect-ratio: 1;
+  margin: .8rem auto;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.spartan-clock-board .spartan-clock-rim {
+  width: min(64vw, 28vh, 18rem);
+  min-width: min(8rem, 60vw);
+  border: 0;
+  background: radial-gradient(circle, #0b1119 0 65%, transparent 66%),
+    conic-gradient(var(--spartan-accent) var(--spartan-progress), #384355 0);
+}
+[data-spartan-clock] [data-clock-time] {
+  font-weight: 900;
+  font-size: 2.25rem;
+  color: inherit;
+  margin: 0;
+}
+.spartan-clock-board [data-clock-time] { font-size: clamp(2rem, 12vw, 5rem); }
+.spartan-clock-move { margin: .55rem 0 .28rem; font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 870; overflow-wrap: anywhere; }
+.spartan-clock-next { margin: .2rem 0; min-height: 1.25em; overflow-wrap: anywhere; }
+.spartan-clock-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.spartan-clock-board .spartan-clock-controls .lesson-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: .55rem .8rem;
+  border: 1px solid #637187;
+  border-radius: 10px;
+  background: #1b2636;
+  color: #f7f5ed;
+  font: 700 .9rem/1.15 system-ui, sans-serif;
+}
+.spartan-clock-board .lesson-action:focus-visible { outline: 3px solid var(--spartan-accent); outline-offset: 2px; }
+.spartan-clock-controls [hidden] { display: none !important; }
+.spartan-clock-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.spartan-clock-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 25rem);
+  margin-inline: auto;
+}
+.spartan-clock-controls .lesson-action { justify-content: center; }
+.spartan-clock-controls [data-clock-start] { grid-column: 1 / -1; }
+.spartan-clock-board .spartan-clock-controls [data-clock-start] {
+  min-height: 54px;
+  background: var(--spartan-accent);
+  border-color: var(--spartan-accent);
+  color: #0b1119;
+  font-size: 1.04rem;
+}
+.spartan-clock-settings {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .45rem;
+  padding: .65rem;
+  border: 1px solid #637187;
+  border-radius: 10px;
+}

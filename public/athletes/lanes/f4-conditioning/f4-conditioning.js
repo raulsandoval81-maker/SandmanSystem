@@ -92,10 +92,23 @@ function buildCombinedBody(questions = []) {
 const SPARTAN_CLOCK = `
   <section class="lesson-inset" data-spartan-clock hidden aria-label="Workout clock">
     <h3>Workout Clock</h3>
-    <p data-clock-phase role="status"></p>
-    <p data-clock-time role="timer" style="font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;margin:.25em 0"></p>
+    <p class="spartan-clock-phase" data-clock-state-label>Ready</p>
+    <p class="spartan-clock-round" data-clock-round></p>
+    <p class="spartan-clock-sr" data-clock-phase role="status"></p>
+    <div class="spartan-clock-rim">
+    <p data-clock-time role="timer" aria-label="Time remaining"></p>
+    </div>
+    <p class="spartan-clock-move" data-clock-move></p>
+    <p class="spartan-clock-next" data-clock-next></p>
+    <div class="spartan-clock-controls">
     <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
-    <button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>
+    <button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>
+    <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>
+    <div class="spartan-clock-settings" id="spartan-clock-options" data-clock-options hidden>
+    <button type="button" class="lesson-action" data-clock-sound aria-pressed="false">Sound off</button>
+    <button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>
+    </div>
+    </div>
   </section>`;
 
 function mountSpartanClock(root, workout) {
@@ -120,8 +133,118 @@ function mountSpartanClock(root, workout) {
   let elapsed = 0;
   let job;
   let complete = false;
+  let soundEnabled = false;
+  let audio;
+  let lastCue = "";
+  const stateLabel = host.querySelector("[data-clock-state-label]");
+  const roundLabel = host.querySelector("[data-clock-round]");
+  const moveLabel = host.querySelector("[data-clock-move]");
+  const nextLabel = host.querySelector("[data-clock-next]");
+  const sound = host.querySelector("[data-clock-sound]");
+  const exit = host.querySelector("[data-clock-exit]");
+  const settings = host.querySelector("[data-clock-settings]");
+  const options = host.querySelector("[data-clock-options]");
+  const anchor = document.createComment("Spartan workout clock");
+  host.before(anchor);
+  const board = document.createElement("dialog");
+  board.className = "spartan-clock-board";
+  board.setAttribute("aria-label", "Spartan workout");
+  let presented = false;
+  let cueNode;
 
-  function display(text, remaining) {
+  function stopVoice() {
+    if (!soundEnabled && !audio) return;
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+  }
+
+  function stopTone() {
+    try { cueNode?.stop(); } catch (_) {}
+    cueNode = null;
+  }
+
+  function signal(key, phase) {
+    if (lastCue === key) return;
+    lastCue = key;
+    if (!soundEnabled) return;
+    const spoken = phase === "complete" ? "Workout complete" :
+      phase === "rest" ? "Rest. " + nextLabel.textContent : "Work. " + moveLabel.textContent;
+    try {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        stopVoice();
+        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+      }
+    } catch (_) { /* The visual cues always remain available. */ }
+    if (!audio || audio.state !== "running") return;
+    stopTone();
+    try {
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      const now = audio.currentTime;
+      tone.frequency.value = phase === "rest" ? 440 : phase === "complete" ? 880 : 660;
+      gain.gain.setValueAtTime(.12, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .19);
+      tone.connect(gain).connect(audio.destination);
+      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+      tone.start(now);
+      tone.stop(now + .2);
+      cueNode = tone;
+    } catch (_) { /* Timing is independent of sound. */ }
+  }
+
+  function presentBoard() {
+    if (presented) return;
+    document.body.append(board);
+    board.append(host);
+    try { board.showModal(); }
+    catch (_) { board.setAttribute("open", ""); }
+    document.body.classList.add("spartan-clock-active");
+    presented = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
+    exit.hidden = false;
+    start.focus();
+  }
+
+  function pause() {
+    if (startedAt === null) return;
+    elapsed += performance.now() - startedAt;
+    startedAt = null;
+    clearInterval(job);
+    start.textContent = "Resume Workout";
+    stopTone();
+    stopVoice();
+    tick();
+    if (!complete) {
+      host.dataset.phase = "paused";
+      stateLabel.textContent = "Paused";
+      label.textContent = "Paused · " + label.textContent;
+    }
+  }
+
+  function returnToLesson() {
+    if (!presented) return;
+    pause();
+    anchor.after(host);
+    if (board.open && typeof board.close === "function") board.close();
+    board.removeAttribute("open");
+    board.remove();
+    document.body.classList.remove("spartan-clock-active");
+    presented = false;
+    exit.hidden = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
+    start.focus();
+  }
+
+  function display(text, remaining, phase, round, move, next, phaseDuration) {
+    host.dataset.phase = phase;
+    host.style.setProperty("--spartan-progress", (phaseDuration ? 100 * remaining / phaseDuration : 0) + "%");
+    const phaseText = {ready:"Get ready", work:"Work", rest:"Rest", complete:"Complete"}[phase];
+    if (stateLabel.textContent !== phaseText) stateLabel.textContent = phaseText;
+    const roundText = round ? "Round " + round + " of " + rounds : "";
+    if (roundLabel.textContent !== roundText) roundLabel.textContent = roundText;
+    if (moveLabel.textContent !== move) moveLabel.textContent = move;
+    if (nextLabel.textContent !== next) nextLabel.textContent = next;
     if (label.textContent !== text) label.textContent = text;
     const value = String(Math.floor(remaining / 60)) + ":" + String(remaining % 60).padStart(2, "0");
     if (clock.textContent !== value) clock.textContent = value;
@@ -135,7 +258,8 @@ function mountSpartanClock(root, workout) {
       startedAt = null;
       clearInterval(job);
       start.textContent = "Start Again";
-      display("Workout complete", 0);
+      display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 0);
+      signal("complete", "complete");
       return;
     }
     const index = Math.floor(ms / (cycle * 1000));
@@ -145,7 +269,11 @@ function mountSpartanClock(root, workout) {
     const move = moves[current % moves.length];
     const round = 1 + Math.floor(current / moves.length);
     const text = (working ? "Work: " : "Rest · Next: ") + move + " · Round " + round + " of " + rounds;
-    display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000));
+    const phase = working ? "work" : "rest";
+    const following = working && index + 1 < totalMoves ? "Next: " + moves[(index + 1) % moves.length] : "";
+    display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000),
+      phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move, working ? work : rest);
+    if (startedAt !== null) signal(phase + ":" + index, phase);
   }
 
   function idle() {
@@ -153,28 +281,61 @@ function mountSpartanClock(root, workout) {
     startedAt = null;
     elapsed = 0;
     complete = false;
+    lastCue = "";
+    stopTone();
+    stopVoice();
     start.textContent = "Start Workout";
     reset.disabled = true;
-    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work);
+    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work, "ready", 1, moves[0], "", work);
   }
 
   start.addEventListener("click", () => {
-    if (startedAt !== null) {
-      elapsed += performance.now() - startedAt;
-      startedAt = null;
-      clearInterval(job);
-      start.textContent = "Resume Workout";
-      tick();
-      return;
-    }
+    if (startedAt !== null) { pause(); return; }
     if (complete) idle();
+    presentBoard();
+    if (soundEnabled) audio?.resume().catch(() => {});
     startedAt = performance.now();
     reset.disabled = false;
     start.textContent = "Pause Workout";
     tick();
     if (!complete) job = setInterval(tick, 100);
   });
-  reset.addEventListener("click", idle);
+  reset.addEventListener("click", () => {
+    idle();
+    returnToLesson();
+  });
+  settings.addEventListener("click", () => {
+    options.hidden = !options.hidden;
+    settings.setAttribute("aria-expanded", String(!options.hidden));
+  });
+  exit.addEventListener("click", returnToLesson);
+  board.addEventListener("cancel", event => {
+    event.preventDefault();
+    returnToLesson();
+  });
+  sound.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    sound.setAttribute("aria-pressed", String(soundEnabled));
+    sound.textContent = soundEnabled ? "Sound on" : "Sound off";
+    if (!soundEnabled) { stopTone(); stopVoice(); return; }
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error("Audio unavailable");
+      audio ||= new Audio();
+      audio.resume().catch(() => {});
+    } catch (_) {
+      soundEnabled = false;
+      sound.setAttribute("aria-pressed", "false");
+      sound.textContent = "Sound unavailable";
+      sound.disabled = true;
+    }
+  });
+  window.addEventListener("pagehide", event => {
+    pause();
+    stopTone();
+    stopVoice();
+    if (!event.persisted && audio) audio.close().catch(() => {});
+  });
   idle();
   host.hidden = false;
 }

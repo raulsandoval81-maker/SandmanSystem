@@ -1,0 +1,19 @@
+{
+  "prior": "1796741368146000",
+  "priorVersion": "sites/sandman-main/versions/c3c1a77f6e185f92",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "fileCount": 3118,
+  "priorClockSha256": "191f7b403de60e174c7b411c2191ad84ea0a659ee391132842cbbc2d9321ed9f",
+  "paths": {
+    "/assets/css/skilltree.css": "5df0d5d9799bbc9cd9df8c08b02341b6f92a1f0a9746641eb71609f55a09c5e9",
+    "/assets/css/spartan-workout-clock.css": "4d440962f7929063bc795c63b0654a6dff9332a5375ff2ea1e588b0cbb2ad7ec",
+    "/athletes/arsenal/combat/p2l/boxing/study/skilltree.html": "929a23b7d3f8f08d26bc2bfb4b676841c38b2a4aac44711bb1b94e9e4c0063c4",
+    "/athletes/arsenal/combat/p2l/kickboxing/study/skilltree.html": "1bfe660c0e47b841533b14fc9972a47dbfa4e7983ee60f6f3a25c3b15d271169",
+    "/athletes/arsenal/combat/p2l/wrestling/study/skilltree.html": "f44ff4f9e411d4352d76f656d19265b8d6ba35bb169dc69d0abcc3b4315283c0",
+    "/athletes/arsenal/combat/z2h/boxing/study/skilltree.html": "4690c95b13c760153f4b20799998b57b239fff048d56e106d26fa3d3067072fb",
+    "/athletes/arsenal/combat/z2h/kickboxing/study/skilltree.html": "d3bcf489ef1ba6907394859e0565a331b389a4dab3d91504ffa41d9296045afe",
+    "/athletes/arsenal/combat/z2h/wrestling/study/skilltree.html": "72eb9e66c5e90a6b6f7123542e42c97ec22228118f127e9cd59279508b9fab3c",
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": "2bedea50e969d0cb71e279f5ef147de3d23ae08c3a8440a21f904fe4d25522ab",
+    "/athletes/lanes/f4-conditioning/index.html": "3daabc9d4faf4d5b55a4d71a3b15ebdd4db10687acebd8e3e39818f5f0b21a32"
+  }
+}

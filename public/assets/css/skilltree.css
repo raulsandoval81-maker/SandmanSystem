@@ -172,3 +172,26 @@
   border-radius: 12px;
   background: #182942;
 }
+
+
+/* The shared athlete header is enabled on the six simplified skill-tree routes. */
+.athlete-skilltree-page { margin: 0; }
+.athlete-skilltree-page .tree-message { color: var(--athlete-ink, #243a52); }
+.athlete-skilltree-page .skilltree-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 12px;
+  color: var(--athlete-ink, #243a52);
+  font: 700 .9rem system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.athlete-skilltree-page .rank-tree > h2 {
+  padding-inline-start: clamp(106px, 34vw, 144px);
+  min-height: 58px;
+}
+.athlete-skilltree-page .rank-belt {
+  width: clamp(96px, 31vw, 132px);
+  height: 56px;
+}
