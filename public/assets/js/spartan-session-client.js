@@ -5,8 +5,12 @@ export async function spartanAction(action, fields) {
   return (await httpsCallable(functions, "spartanSessionCall")({ action, ...fields })).data;
 }
 
+export async function loadSpartanDelivery(athleteId, { open = false } = {}) {
+  return spartanAction("delivery", { athleteId, open });
+}
+
 export async function loadAssignedSpartanWorkout(athleteId, track) {
-  const state = await spartanAction("load", { athleteId });
+  const state = await loadSpartanDelivery(athleteId, { open: true });
   if (state.complete || !state.session) return { state, workout: null };
   const source = resolveSpartanCurriculum({ track, level: state.level });
   if (!source?.available || state.session.track !== track || state.session.sessionN !== state.nextSessionN) {
