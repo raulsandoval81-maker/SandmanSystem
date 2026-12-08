@@ -68,7 +68,7 @@
   width: min(64vw, 28vh, 18rem);
   min-width: min(8rem, 60vw);
   border: 0;
-  background: radial-gradient(circle, #0b1119 0 65%, transparent 66%),
+  background: radial-gradient(circle, #0b1119 0 60%, transparent 61%),
     conic-gradient(var(--spartan-accent) var(--spartan-progress), #384355 0);
 }
 [data-spartan-clock] [data-clock-time] {
@@ -126,4 +126,36 @@
   padding: .65rem;
   border: 1px solid #637187;
   border-radius: 10px;
+}
+
+.spartan-mic-status { margin: .75rem 0 0; font-size: .9rem; min-height: 1.2em; }
+.spartan-clock-controls [data-clock-settings] { grid-column: 2; grid-row: 2; }
+.spartan-clock-controls [data-clock-reset] { grid-column: 1; grid-row: 2; }
+.spartan-clock-controls > button:not([data-clock-start]):not([data-clock-reset]):not([data-clock-settings]) { grid-column: 1 / -1; }
+.spartan-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .8rem;
+}
+.spartan-results-grid fieldset {
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--athlete-line, #637187);
+  border-radius: .65rem;
+}
+.spartan-results-grid label {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  align-items: center;
+  padding-block: .22rem;
+  overflow-wrap: anywhere;
+}
+.spartan-results-grid input {
+  width: 4.5rem;
+  min-height: 44px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--athlete-line, #637187);
+  border-radius: .4rem;
 }

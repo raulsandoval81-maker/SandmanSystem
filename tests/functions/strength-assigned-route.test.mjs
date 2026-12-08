@@ -1,3 +1,4 @@
+import { SPARTAN_CLOCK } from "../../public/assets/js/spartan-workout-clock.js";
 import { athleteShadowHref, resolveAthleteShadowRoute } from "../../public/assets/js/athlete-shadow-route.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "../../public/assets/js/spartan-first-session.js";
 import { spartanCardLabel, characterCardLabel } from "../../public/assets/js/athlete-pillar-card-labels.js";
@@ -158,7 +159,7 @@ test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero 
   const result = await fullStrength('wrestling', false, unstarted);
   assert.equal(result.progress,'0% of this level complete');
   assert.equal(result.description,'Session 1 · Discipline Under Fatigue');
-  assert.equal(result.action,'Continue Session 1 ›');
+  assert.equal(result.action,'Preview Session 1 ›');
   assert.equal(result.href,'/athletes/lanes/f4-conditioning/?spartan=preview&discipline=wrestling');
   assert.equal((await fullStrength('boxing',false,unstarted)).href,undefined);
   assert.equal((await fullStrength('wrestling',false,{...unstarted,nextSessionN:2})).href,undefined);
@@ -172,6 +173,7 @@ async function preview({athlete=older,id='F4_FIXTURE',discipline='wrestling',sta
   const reads=[], redirects=[], lane={}, back={}, heading={}, subheading={};
   const source='(async()=>{'+conditioning+'})()';
   await runInNewContext(source,{
+    SPARTAN_CLOCK, mountSpartanClock:()=>{},
     URLSearchParams, window:{location:{search:'?spartan=preview&discipline='+discipline+'&id=other',replace:p=>redirects.push(p)}},
     document:{
       getElementById:key=>key==='lane-root'?lane:key==='backBtn'?back:null,
@@ -200,7 +202,7 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
     '<button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>',
     '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>',
-    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="false">Sound off</button>',
+    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Sound on</button>',
     '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
   assert.equal((lane.innerHTML.match(/<button\b/gi) || []).length,controls.length);

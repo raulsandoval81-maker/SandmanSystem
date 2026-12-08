@@ -1,0 +1,421 @@
+import { mountWorkoutResults, repCount } from "./spartan-workout-results.js";
+
+export const SPARTAN_CLOCK = `
+  <section class="lesson-inset" data-spartan-clock hidden aria-label="Workout clock">
+    <h3>Workout Clock</h3>
+    <p class="spartan-clock-phase" data-clock-state-label>Ready</p>
+    <p class="spartan-clock-round" data-clock-round></p>
+    <p class="spartan-clock-sr" data-clock-phase role="status"></p>
+    <div class="spartan-clock-rim">
+    <p data-clock-time role="timer" aria-label="Time remaining"></p>
+    </div>
+    <p class="spartan-clock-move" data-clock-move></p>
+    <p class="spartan-clock-next" data-clock-next></p>
+    <div class="spartan-clock-controls">
+    <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
+    <button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>
+    <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>
+    <div class="spartan-clock-settings" id="spartan-clock-options" data-clock-options hidden>
+    <button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Sound on</button>
+    <button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>
+    </div>
+    </div>
+  </section>`;
+
+export function mountSpartanClock(root, workout, resultOptions = null) {
+  const host = root.querySelector("[data-spartan-clock]");
+  const rounds = Number(workout.rounds);
+  const work = Number(workout.interval?.workSec);
+  const rest = Number(workout.interval?.restSec ?? NaN);
+  const moves = Array.isArray(workout.sequence) ? workout.sequence.map(String) : [];
+  if (!host || !Number.isInteger(rounds) || rounds < 1 || rounds > 100 ||
+      !Number.isInteger(work) || work < 1 || work > 3600 ||
+      !Number.isInteger(rest) || rest < 0 || rest > 3600 ||
+      !moves.length || moves.length > 100 || moves.some(move => !move.trim())) return;
+
+  const totalMoves = rounds * moves.length;
+  const cycle = work + rest;
+  const duration = (totalMoves * cycle - rest) * 1000;
+  const label = host.querySelector("[data-clock-phase]");
+  const clock = host.querySelector("[data-clock-time]");
+  const start = host.querySelector("[data-clock-start]");
+  const reset = host.querySelector("[data-clock-reset]");
+  let startedAt = null;
+  let elapsed = 0;
+  let job;
+  let complete = false;
+  let soundEnabled = true;
+  let audio;
+  let lastCue = "";
+  const stateLabel = host.querySelector("[data-clock-state-label]");
+  const roundLabel = host.querySelector("[data-clock-round]");
+  const moveLabel = host.querySelector("[data-clock-move]");
+  const nextLabel = host.querySelector("[data-clock-next]");
+  const sound = host.querySelector("[data-clock-sound]");
+  const exit = host.querySelector("[data-clock-exit]");
+  const settings = host.querySelector("[data-clock-settings]");
+  const options = host.querySelector("[data-clock-options]");
+  const anchor = document.createComment("Spartan workout clock");
+  host.before(anchor);
+  const board = document.createElement("dialog");
+  board.className = "spartan-clock-board";
+  board.setAttribute("aria-label", "Spartan workout");
+  let presented = false;
+  let cueNode;
+  const results = resultOptions && totalMoves <= 120
+    ? mountWorkoutResults(root.querySelector("[data-spartan-results]"), moves, rounds, resultOptions)
+    : null;
+  let voiceEnabled = false;
+  let recognition = null;
+  let voiceEpoch = 0;
+  let voiceTimer;
+  let voiceFor = "";
+  let voiceButton;
+  let micStatus;
+  const Speech = window.SpeechRecognition;
+  const lang = "en-US";
+  let review;
+  if (results) {
+    review = document.createElement("button");
+    review.type = "button";
+    review.className = "lesson-action";
+    review.textContent = "Review workout";
+    review.hidden = true;
+    review.addEventListener("click", () => {
+      returnToLesson();
+      results.focus();
+    });
+    reset.after(review);
+  }
+  if (results && resultOptions.editable) {
+    voiceButton = document.createElement("button");
+    voiceButton.type = "button";
+    voiceButton.className = "lesson-action";
+    voiceButton.textContent = "Enable voice reps";
+    voiceButton.setAttribute("aria-pressed", "false");
+    micStatus = document.createElement("p");
+    micStatus.setAttribute("role", "status");
+    micStatus.textContent = "Optional. Listens for one rep count during rest and after the final set. No audio is saved or sent.";
+    options.append(voiceButton);
+    host.querySelector(".spartan-clock-controls").before(micStatus);
+    micStatus.className = "spartan-mic-status";
+    micStatus.hidden = true;
+    voiceButton.addEventListener("click", async () => {
+      micStatus.hidden = false;
+      if (voiceEnabled) { setVoice(false); micStatus.textContent = "Microphone off."; return; }
+      if (!Speech || !("processLocally" in Speech.prototype) || typeof Speech.available !== "function") {
+        micStatus.textContent = "On-device voice isn’t available. Add your reps in the summary.";
+        return;
+      }
+      voiceButton.disabled = true;
+      try {
+        const request = { langs: [lang], processLocally: true };
+        let state = await Speech.available(request);
+        if (state === "downloadable" && typeof Speech.install === "function" && await Speech.install(request)) {
+          state = await Speech.available(request);
+        }
+        if (state !== "available" || !host.isConnected || document.visibilityState === "hidden") throw new Error("not ready");
+        setVoice(true);
+        micStatus.textContent = "Voice reps on. Say one number after the rest prompt.";
+      } catch (_) {
+        micStatus.textContent = "On-device voice isn’t ready. Add your reps in the summary.";
+      } finally { voiceButton.disabled = false; }
+    });
+  }
+
+  function setVoice(value) {
+    voiceEnabled = value;
+    voiceButton?.setAttribute("aria-pressed", String(value));
+    if (voiceButton) voiceButton.textContent = value ? "Turn voice reps off" : "Enable voice reps";
+    if (!value) stopListening();
+  }
+
+  function stopListening() {
+    ++voiceEpoch;
+    clearTimeout(voiceTimer);
+    const active = recognition;
+    recognition = null;
+    try { active?.abort(); } catch (_) {}
+  }
+
+  function listenForReps(key, index, restLeft, final = false) {
+    if (!voiceEnabled || voiceFor === key || restLeft < 4 || document.visibilityState === "hidden") return;
+    voiceFor = key;
+    stopListening();
+    const epoch = voiceEpoch;
+    const deadline = performance.now() + Math.min(8500, restLeft * 1000 - 800);
+    const valid = () => epoch === voiceEpoch && presented &&
+      (final ? complete && host.dataset.phase === "complete" : startedAt !== null && host.dataset.phase === "rest") &&
+      lastCue === key && performance.now() < deadline &&
+      document.visibilityState !== "hidden";
+    micStatus.textContent = "How many reps? Say one number.";
+    const listen = () => {
+      if (!valid()) return;
+      try {
+        const input = new Speech();
+        input.processLocally = true;
+        if (input.processLocally !== true) throw new Error("Local-only recognition unavailable");
+        input.lang = lang;
+        input.continuous = false;
+        input.interimResults = false;
+        recognition = input;
+        input.onresult = event => {
+          if (!valid() || recognition !== input) return;
+          const count = repCount(event.results?.[event.resultIndex || 0]?.[0]?.transcript);
+          const saved = count !== null && results.log(index, count);
+          micStatus.textContent = saved ? count + " reps logged." : "No count added. Review your reps after the workout.";
+          stopListening();
+          if (saved && soundEnabled && window.SpeechSynthesisUtterance) {
+            try { window.speechSynthesis?.speak(new window.SpeechSynthesisUtterance(count + " logged")); } catch (_) {}
+          }
+        };
+        input.onerror = event => {
+          if (recognition !== input) return;
+          if (["not-allowed","service-not-allowed","language-not-supported","audio-capture"].includes(event.error)) {
+            setVoice(false);
+            micStatus.textContent = "Microphone unavailable. Add your reps in the summary.";
+          } else {
+            micStatus.textContent = "No count heard. Add it in the summary.";
+            stopListening();
+          }
+        };
+        input.onend = () => {
+          if (recognition !== input) return;
+          micStatus.textContent = "No count heard. Add it in the summary.";
+          stopListening();
+        };
+        voiceTimer = setTimeout(() => {
+          if (!valid()) return;
+          stopListening();
+          micStatus.textContent = "Add any missing reps in the summary.";
+        }, Math.max(0, deadline - performance.now() - 50));
+        input.start();
+      } catch (_) {
+        setVoice(false);
+        micStatus.textContent = "On-device voice couldn’t start. Add your reps in the summary.";
+      }
+    };
+    if (soundEnabled && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      try {
+        const prompt = new window.SpeechSynthesisUtterance(final ? "Workout complete. How many reps in the last set?" : "Rest. How many reps?");
+        prompt.onend = listen;
+        prompt.onerror = listen;
+        window.speechSynthesis.speak(prompt);
+        return;
+      } catch (_) {}
+    }
+    // Sound off: a distinct visual prompt still brackets the local microphone window.
+    listen();
+  }
+
+  function wakeAudio() {
+    if (!soundEnabled) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (Audio) { audio ||= new Audio(); audio.resume().catch(() => {}); }
+    } catch (_) {}
+  }
+
+  function stopVoice() {
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+  }
+
+  function stopTone() {
+    try { cueNode?.stop(); } catch (_) {}
+    cueNode = null;
+  }
+
+  function signal(key, phase, index, restLeft) {
+    if (lastCue === key) return;
+    stopListening();
+    lastCue = key;
+    const prompt = voiceEnabled && (phase === "complete" || phase === "rest" && restLeft >= 4);
+    if (micStatus) micStatus.hidden = !prompt;
+    if (prompt) { stopTone(); stopVoice(); listenForReps(key, index, restLeft, phase === "complete"); }
+    if (!soundEnabled || prompt) return;
+    const spoken = phase === "complete" ? "Workout complete" :
+      phase === "rest" ? "Rest. " + nextLabel.textContent : "Work. " + moveLabel.textContent;
+    try {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        stopVoice();
+        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+      }
+    } catch (_) { /* The visual cues always remain available. */ }
+    if (!audio || audio.state !== "running") return;
+    stopTone();
+    try {
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      const now = audio.currentTime;
+      tone.frequency.value = phase === "rest" ? 440 : phase === "complete" ? 880 : 660;
+      gain.gain.setValueAtTime(.12, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .19);
+      tone.connect(gain).connect(audio.destination);
+      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+      tone.start(now);
+      tone.stop(now + .2);
+      cueNode = tone;
+    } catch (_) { /* Timing is independent of sound. */ }
+  }
+
+  function presentBoard() {
+    if (presented) return;
+    document.body.append(board);
+    board.append(host);
+    try { board.showModal(); }
+    catch (_) { board.setAttribute("open", ""); }
+    document.body.classList.add("spartan-clock-active");
+    presented = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
+    exit.hidden = false;
+    start.focus();
+  }
+
+  function pause() {
+    if (startedAt === null) return;
+    elapsed += performance.now() - startedAt;
+    startedAt = null;
+    clearInterval(job);
+    start.textContent = "Resume Workout";
+    stopTone();
+    stopVoice();
+    stopListening();
+    tick();
+    if (!complete) {
+      host.dataset.phase = "paused";
+      stateLabel.textContent = "Paused";
+      label.textContent = "Paused · " + label.textContent;
+    }
+  }
+
+  function returnToLesson() {
+    if (!presented) return;
+    pause();
+    stopListening();
+    stopVoice();
+    anchor.after(host);
+    if (board.open && typeof board.close === "function") board.close();
+    board.removeAttribute("open");
+    board.remove();
+    document.body.classList.remove("spartan-clock-active");
+    presented = false;
+    if (micStatus) micStatus.hidden = true;
+    exit.hidden = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
+    start.focus();
+  }
+
+  function display(text, remaining, phase, round, move, next, phaseDuration) {
+    host.dataset.phase = phase;
+    host.style.setProperty("--spartan-progress", (phaseDuration ? 100 * remaining / phaseDuration : 0) + "%");
+    const phaseText = {ready:"Get ready", work:"Work", rest:"Rest", complete:"Complete"}[phase];
+    if (stateLabel.textContent !== phaseText) stateLabel.textContent = phaseText;
+    const roundText = round ? "Round " + round + " of " + rounds : "";
+    if (roundLabel.textContent !== roundText) roundLabel.textContent = roundText;
+    if (moveLabel.textContent !== move) moveLabel.textContent = move;
+    if (nextLabel.textContent !== next) nextLabel.textContent = next;
+    if (label.textContent !== text) label.textContent = text;
+    const value = String(Math.floor(remaining / 60)) + ":" + String(remaining % 60).padStart(2, "0");
+    if (clock.textContent !== value) clock.textContent = value;
+  }
+
+  function tick() {
+    if (!host.isConnected) { clearInterval(job); return; }
+    const ms = elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
+    if (ms >= duration) {
+      complete = true;
+      startedAt = null;
+      clearInterval(job);
+      start.textContent = "Start Again";
+      if (review) review.hidden = false;
+      display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 0);
+      signal("complete", "complete", totalMoves - 1, 9);
+      return;
+    }
+    const index = Math.floor(ms / (cycle * 1000));
+    const offset = ms - index * cycle * 1000;
+    const working = offset < work * 1000;
+    const current = working ? index : index + 1;
+    const move = moves[current % moves.length];
+    const round = 1 + Math.floor(current / moves.length);
+    const text = (working ? "Work: " : "Rest · Next: ") + move + " · Round " + round + " of " + rounds;
+    const phase = working ? "work" : "rest";
+    const following = working && index + 1 < totalMoves ? "Next: " + moves[(index + 1) % moves.length] : "";
+    display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000),
+      phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move, working ? work : rest);
+    if (startedAt !== null) signal(phase + ":" + index, phase, index, Math.ceil((cycle * 1000 - offset) / 1000));
+  }
+
+  function idle() {
+    clearInterval(job);
+    startedAt = null;
+    elapsed = 0;
+    complete = false;
+    lastCue = "";
+    voiceFor = "";
+    stopListening();
+    if (review) review.hidden = true;
+    stopTone();
+    stopVoice();
+    start.textContent = "Start Workout";
+    reset.disabled = true;
+    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work, "ready", 1, moves[0], "", work);
+  }
+
+  start.addEventListener("click", () => {
+    if (startedAt !== null) { pause(); return; }
+    if (complete) idle();
+    presentBoard();
+    wakeAudio();
+    startedAt = performance.now();
+    reset.disabled = false;
+    start.textContent = "Pause Workout";
+    tick();
+    if (!complete) job = setInterval(tick, 100);
+  });
+  reset.addEventListener("click", () => {
+    idle();
+    returnToLesson();
+    results?.focus();
+  });
+  settings.addEventListener("click", () => {
+    options.hidden = !options.hidden;
+    settings.setAttribute("aria-expanded", String(!options.hidden));
+  });
+  exit.addEventListener("click", returnToLesson);
+  board.addEventListener("cancel", event => {
+    event.preventDefault();
+    returnToLesson();
+  });
+  sound.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    sound.setAttribute("aria-pressed", String(soundEnabled));
+    sound.textContent = soundEnabled ? "Sound on" : "Sound off";
+    if (!soundEnabled) { stopTone(); stopVoice(); return; }
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error("Audio unavailable");
+      audio ||= new Audio();
+      audio.resume().catch(() => {});
+    } catch (_) {
+      soundEnabled = false;
+      sound.setAttribute("aria-pressed", "false");
+      sound.textContent = "Sound unavailable";
+      sound.disabled = true;
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopListening(); });
+  window.addEventListener("pagehide", event => {
+    stopListening();
+    pause();
+    stopTone();
+    stopVoice();
+    if (!event.persisted && audio) audio.close().catch(() => {});
+  });
+  idle();
+  host.hidden = false;
+  return results;
+}
+

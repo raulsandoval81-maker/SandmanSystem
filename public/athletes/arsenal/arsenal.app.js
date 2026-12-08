@@ -682,7 +682,7 @@ async function loadUnlocks() {
           const workout = await loadFirstSpartanWorkout();
           setOpen(strengthCard, "Strength", `Session 1 · ${workout.title}`,
             `/athletes/lanes/f4-conditioning/?spartan=preview&discipline=${encodedDiscipline}`);
-          pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Continue Session 1" });
+          pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Preview Session 1" });
         } else if (label !== "Spartan" && state?.session?.track === "f4") {
           const progress = `${Math.floor((state.nextSessionN - 1 - (state.level - 1) * 40) * 100 / 40)}% of this level complete`;
           const mission = `Session ${state.nextSessionN} · Conditioning`;

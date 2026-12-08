@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const lane = "public/athletes/lanes/f4-conditioning";
-const script = readFileSync(lane + "/f4-conditioning.js", "utf8");
-const mount = script.slice(script.indexOf("function mountSpartanClock"), script.indexOf("function normalizeAssignedSession"));
+const script = readFileSync("public/assets/js/spartan-workout-clock.js", "utf8");
+const mount = script.slice(script.indexOf("function mountSpartanClock"), script.length);
 function setup(work = 45, rest = 15) {
   const nodes = new Map();
   const event = new Map();
@@ -33,11 +33,11 @@ function setup(work = 45, rest = 15) {
   }
   runInNewContext(mount + '\nmountSpartanClock(root, workout);', {
     root:{querySelector:()=>host}, workout:{rounds:2,interval:{workSec:work,restSec:rest},sequence:["Push-ups","Air Squats"]},
-    document:{body,createComment:create,createElement:()=>board},
+    document:{body,createComment:create,createElement:()=>board,addEventListener(){}},
     window:{addEventListener:(k,v)=>event.set(k,v),AudioContext:Audio,
       SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},
       speechSynthesis:{cancel(){},speak:u=>sounds.push(u.text)}},
-    performance:{now:()=>now},setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=undefined;},
+    performance:{now:()=>now},setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=undefined;},clearTimeout(){},
   });
   return { host,board,sounds,select,phase:()=>host.dataset.phase,time:()=>select("time").textContent,
     advance(ms){now+=ms;tick?.();} };
@@ -47,6 +47,7 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
   assert.equal(c.phase(),"ready");
   c.advance(2000);
   assert.equal(c.time(),"0:45");
+  c.select("sound").click();
   c.select("start").click();
   assert.equal(c.board.open,true);
   assert.equal(c.phase(),"work");
@@ -73,7 +74,6 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
 });
 test("sound is optional, cues announce moves, and zero-rest has no false break",()=>{
   const c=setup(45,0);
-  c.select("sound").click();
   c.select("start").click();
   c.advance(45000);
   assert.equal(c.phase(),"work");
