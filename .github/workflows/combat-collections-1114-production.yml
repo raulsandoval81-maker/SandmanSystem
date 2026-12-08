@@ -1,0 +1,76 @@
+name: My Progress Combat collections 1114 production Hosting
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/combat-collections-1114-production.yml'
+      - 'scripts/production/combat_collections_1114_hosting.*'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1114_COMBAT_COLLECTIONS_SIX_HOSTING_FILES
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 792a4a0e2e2c1f727c3f41cb15aa530a5a8882c6
+          path: collections-reviewed
+          persist-credentials: false
+      - run: python3 scripts/production/combat_collections_1114_hosting.py verify collections-reviewed
+      - run: python3 scripts/production/combat_collections_1114_hosting.py verify-art collections-reviewed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+  hosting-only:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1114_COMBAT_COLLECTIONS_SIX_HOSTING_FILES'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      COLLECTION_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 792a4a0e2e2c1f727c3f41cb15aa530a5a8882c6
+          path: collections-reviewed
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/production/combat_collections_1114_hosting.py publish collections-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-collections-1114-hosting-journal
+          path: combat-collections-1114-hosting.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
