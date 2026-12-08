@@ -10,6 +10,7 @@ type Policy = { enabledAt: number; calendars: Partial<Record<Track, readonly Day
 type DeliveryContext = {
   now: number;
   policy?: Policy;
+  override?: SpartanScheduleOverride | null;
   track: Track;
   eligible: boolean;
   supervisedDelivery: boolean;
@@ -19,7 +20,29 @@ type DeliveryContext = {
   current?: Session;
   previous?: Session;
 };
-type Result = { state: "locked" | "complete" | "existing" | "unconfigured" | "hold" | "scheduled" | "ready";
+export type SpartanScheduleOverride = {
+  kind: "custom"; days: Day[]; paused: boolean; effectiveAt: number;
+} | { kind: "paused"; effectiveAt: number };
+
+export function normalizeSpartanScheduleOverride(
+  input: unknown, track: Track, effectiveAt: number,
+): SpartanScheduleOverride | null {
+  if (!epoch(effectiveAt) || !input || typeof input !== "object") throw new RangeError("Invalid schedule change.");
+  const row = input as Record<string, unknown>;
+  if (row.kind === "default") return null;
+  if (row.kind === "paused") return { kind: "paused", effectiveAt };
+  if (row.kind !== "custom" || !Array.isArray(row.days) ||
+      row.days.some(day => typeof day !== "string" || !days.includes(day)) ||
+      new Set(row.days).size !== row.days.length ||
+      row.days.length < 1 || row.days.length > (track === "f8" ? 3 : 4) ||
+      (row.paused !== undefined && typeof row.paused !== "boolean")) {
+    throw new RangeError("Choose up to three Youth or four Teen/Adult calendar days.");
+  }
+  return { kind: "custom", days: days.filter(day => row.days instanceof Array && row.days.includes(day)) as Day[],
+    paused: row.paused === true, effectiveAt };
+}
+
+type Result = { state: "locked" | "complete" | "existing" | "unconfigured" | "paused" | "hold" | "scheduled" | "ready";
   sessionN: number; opensAt?: number };
 
 const hourMs = 3600000;
@@ -53,9 +76,12 @@ export function resolveScheduledSpartanDelivery(input: DeliveryContext): Result 
   if (current) return answer(current.sessionN === n && current.track === track ? "existing" : "hold");
   if (input.coachSelectedSessionN !== undefined && input.coachSelectedSessionN !== n) return answer("hold");
 
-  const calendar = policy?.calendars[track];
+  const override = input.override;
+  if (override && (!epoch(override.effectiveAt) || override.effectiveAt > now)) return answer("hold");
+  if (override?.kind === "paused" || (override?.kind === "custom" && override.paused)) return answer("paused");
+  const calendar = override?.kind === "custom" ? override.days : policy?.calendars[track];
   if (!policy || !epoch(policy.enabledAt) || !calendar?.length) return answer("unconfigured");
-  let after = policy.enabledAt;
+  let after = Math.max(policy.enabledAt, override?.effectiveAt ?? 0);
   if (n > 1) {
     const submittedAt = previous?.firstSubmittedAt;
     if (previous?.sessionN !== n - 1 || previous.track !== track ||
