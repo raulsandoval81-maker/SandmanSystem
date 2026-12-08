@@ -309,9 +309,14 @@ async function loadConditioningSession() {
         })
       : submissions?.[sessionKey] || null;
     const resultsEvidence = spartan ? splitSpartanEvidence(existing?.body) : null;
-    const existingBody = resultsEvidence
+    let existingBody = resultsEvidence
       ? [resultsEvidence.response, resultsEvidence.manual ? "Best Set: " + resultsEvidence.manual : ""].filter(Boolean).join("\n\n")
       : String(existing?.body || "").trim();
+    const noteMatch = spartan ? /(?:^|\n\n)Additional notes:\n([\s\S]*)$/.exec(resultsEvidence.response) : null;
+    const workoutNote = noteMatch?.[1] ?? (spartan && !session.questions?.length ? resultsEvidence.response : "");
+    if (noteMatch) {
+      existingBody = resultsEvidence.response.slice(0, noteMatch.index);
+    }
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
     const isRevision = statusValue === "needs_revision";
@@ -541,7 +546,7 @@ ${esc(coachReminder)}
 
       <div class="lane-card" style="margin-top:14px;">
         ${spartan ? SPARTAN_CLOCK : ""}
-        <div style="font-weight:900;margin-bottom:.4rem;">Respond</div>
+        <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? '<section class="lesson-inset" data-spartan-results></section>' : ""}
 
         ${
@@ -558,7 +563,7 @@ ${esc(coachReminder)}
                 ></textarea>
               </div>
             `).join("")
-            : `
+            : spartan ? "" : `
               <textarea
                 id="conditioning-response"
                 placeholder="Write your response here..."
@@ -567,6 +572,14 @@ ${esc(coachReminder)}
               >${esc(existingBody)}</textarea>
             `
         }
+
+        ${spartan ? `
+          <div class="lesson-inset">
+            <label for="spartan-workout-notes">Additional notes (optional)</label>
+            <textarea id="spartan-workout-notes" class="cond-answer" maxlength="800" rows="3"
+              placeholder="Anything your coach should know? For example, a move you skipped or modified."
+              ${!isEditable ? "disabled" : ""}>${esc(workoutNote)}</textarea>
+          </div>` : ""}
 
         ${
           isRevision && existing?.coachNote
@@ -686,6 +699,8 @@ isApproved && (closingTitle || closingBody)
         if (statusEl) statusEl.textContent = "Use whole-number rep counts from 0 to 999, or leave the field blank.";
         return;
       }
+      const note = spartan ? document.getElementById("spartan-workout-notes")?.value.trim() : "";
+      if (note) body = [body, "Additional notes:\n" + note].filter(Boolean).join("\n\n");
       const workoutSummary = results?.evidence();
       if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
       if (spartan && body.length > 4000) {
