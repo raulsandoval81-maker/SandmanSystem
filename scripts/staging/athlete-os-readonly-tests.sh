@@ -2,6 +2,9 @@
 set -euo pipefail
 
 case "${ATHLETE_OS_RELEASE_ID:-}:${ATHLETE_OS_ACTION:-}" in
+  athlete-lessons-1116:athlete-os-compare-readonly)
+    exec python3 tests/staging/test_athlete_1116_readonly.py
+    ;;
   leaderboard-1092:athlete-os-compare-readonly)
     exec node --test tests/staging/leaderboard-1092-baseline.test.mjs
     ;;
