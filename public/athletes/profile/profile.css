@@ -1122,3 +1122,46 @@ html body.f4-athlete .development-pillar-body .lane-meta{
   outline-offset:4px;
   border-radius:4px;
 }
+
+/* Two visual skins over the same XP meter, with no animation or scoring changes. */
+.development-progress__unit{
+  display:block;
+  margin-top:3px;
+  font-size:.72rem;
+  font-weight:600;
+}
+
+#strengthDecal{
+  border-radius:50%;
+  background:radial-gradient(circle, #272639 0%, #2e2025 53%, #422724 66%, transparent 68%);
+}
+
+#strengthDecal .development-progress__track{stroke:#654539;}
+#strengthDecal .development-progress__fill{
+  stroke:#ff9b55;
+  filter:drop-shadow(0 0 1px #ff5b2e) drop-shadow(0 0 4px rgba(255,95,48,.62));
+}
+
+/* The renderer uses exactly this dash array when the current segment is full. */
+#strengthDecal .development-progress__fill[stroke-dasharray="100 100"]{
+  stroke:#cbd8e6;
+  filter:drop-shadow(0 0 2px rgba(196,224,255,.58));
+}
+
+#honorDecal{
+  border-radius:50%;
+  background:radial-gradient(circle,
+    #463226 0 27%, #866344 28% 30%,
+    #4c3528 31% 39%, #906b45 40% 41%,
+    #573c2d 42% 49%, #9b7450 50% 52%,
+    #604532 53% 61%, #ae875d 62% 64%,
+    #423125 65% 69%, transparent 70%);
+}
+
+#honorDecal .development-progress__track{stroke:#8a6a4d;}
+#honorDecal .development-progress__fill{stroke:#f2ce8f;}
+#strengthDecal .development-progress__percent,
+#honorDecal .development-progress__percent{
+  color:#fff7ee;
+  text-shadow:0 1px 3px #141017;
+}
