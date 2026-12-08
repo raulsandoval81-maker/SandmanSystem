@@ -1,5 +1,6 @@
 import { resolveLaneSubmissionIdentity } from "./athlete-lane-context.js";
 import { db, doc, getDoc } from "./firebase-init.js";
+import { spartanAction } from "./spartan-session-client.js";
 import { laneDashboardModel } from "./lane-dashboard-state.js";
 
 async function fetchJson(path) {
@@ -11,9 +12,10 @@ async function fetchJson(path) {
 // Read the same Honor progress used by Home Base, without loading unrelated
 // Strength resources or the athlete’s entire lane history.
 export async function loadHonorCardContext({ athleteId, athlete, includeProgress = false }) {
-  const [snapshot, status] = await Promise.all([
+  const [snapshot, status, calendar] = await Promise.all([
     getDoc(doc(db, "laneSubmissions", athleteId)),
     fetchJson("/vault/system-status.json"),
+    spartanAction("delivery-calendar", {athleteId}),
   ]);
   const segmentId = status?.honor?.activeSegment;
   if (typeof segmentId !== "string" || !/^segment[1-6]$/.test(segmentId)) return null;
@@ -26,7 +28,7 @@ export async function loadHonorCardContext({ athleteId, athlete, includeProgress
   const submissions = snapshot.exists() ? snapshot.data() || {} : {};
   const model = laneDashboardModel({
     lane: "honor", segmentId, sessions, athlete, category: meta.category,
-    submissions,
+    submissions, calendar,
   });
   const basic = { segmentId, missionN: sessions.some(row => row?.n === model.missionN) ? model.missionN : null };
   if (!includeProgress) return basic;
