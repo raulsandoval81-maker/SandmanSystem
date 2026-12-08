@@ -671,9 +671,21 @@ if (spartanForm) {
   const evidence = document.getElementById("spartan-evidence");
   const decision = document.getElementById("spartan-coach-decision");
   const assign = spartanForm.querySelector('[value="assign"]');
+  const editor = document.getElementById("spartan-schedule-editor");
+  const days = document.getElementById("spartan-schedule-days");
+  const scheduleStatus = document.getElementById("spartan-schedule-status");
+  const scheduleMode = spartanForm.elements.scheduleMode;
+  scheduleMode.addEventListener("change", () => { days.hidden = scheduleMode.value !== "custom"; });
+  function renderSchedule(value) {
+    scheduleMode.value = value?.kind || "default";
+    days.hidden = scheduleMode.value !== "custom";
+    for (const input of days.querySelectorAll("input")) input.checked = value?.days?.includes(input.value) ?? false;
+  }
   let loaded;
   spartanForm.elements.athleteId.addEventListener("input", () => {
     loaded = undefined;
+    editor.hidden = true;
+    scheduleStatus.textContent = "";
     decision.hidden = true;
     assign.hidden = true;
     evidence.textContent = "";
@@ -686,6 +698,17 @@ if (spartanForm) {
     const controls = [...spartanForm.elements];
     controls.forEach(control => { control.disabled = true; });
     try {
+      if (action === "coach-schedule") {
+        if (!loaded || loaded.athleteId !== athleteId || editor.hidden) {
+          throw new Error("Load the athlete before making a schedule change.");
+        }
+        const selected = [...days.querySelectorAll("input:checked")].map(input => input.value);
+        const schedule = { kind: scheduleMode.value, ...(scheduleMode.value === "custom" ? {days:selected} : {}) };
+        const saved = await spartanAction("coach-schedule", { athleteId, schedule });
+        renderSchedule(saved.schedule);
+        scheduleStatus.textContent = "Drop schedule saved.";
+        return;
+      }
       let confirmation = "";
       if (action !== "load" && loaded?.athleteId === athleteId) {
         const result = await spartanAction(action, {
@@ -698,12 +721,29 @@ if (spartanForm) {
       }
       const state = await spartanAction("load", { athleteId });
       loaded = { athleteId, state };
+      if (action === "load") {
+        editor.hidden = true;
+        scheduleStatus.textContent = "";
+        try {
+          const result = await spartanAction("coach-schedule", { athleteId });
+          renderSchedule(result.schedule);
+          editor.hidden = false;
+        } catch {
+          // A failed schedule read must not hide existing workout/XP review.
+          editor.hidden = true;
+        }
+      }
       status.textContent = confirmation + (state.complete ? "All Spartan sessions verified."
         : `Level ${state.level}, session ${state.nextSessionN}: ${state.session?.status?.replaceAll("_", " ") || "unassigned"}.`);
       evidence.textContent = state.session?.evidence || "";
       assign.hidden = state.complete || Boolean(state.session);
       decision.hidden = state.complete || state.session?.status !== "submitted";
     } catch (error) {
+      if (action === "coach-schedule") {
+        scheduleStatus.textContent = error.message || "Unable to save the drop schedule.";
+        return;
+      }
+      editor.hidden = true;
       status.textContent = error.message || "Unable to process the Spartan session.";
       decision.hidden = true;
       assign.hidden = true;
