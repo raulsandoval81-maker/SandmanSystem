@@ -55,6 +55,28 @@ export const spartanSessionCall = onCall(async request => {
     });
   }
 
+  // Shared personal release calendar; authenticated owner only, no writes.
+  if (data.action === "delivery-calendar") {
+    return db.runTransaction(async tx => {
+      const athlete = (await tx.get(db.doc(`athletes/${athleteId}`))).data();
+      if (!athlete || (athlete.authUid ?? athleteId) !== uid) {
+        throw new HttpsError("permission-denied", "Athletes may read only their own calendar.");
+      }
+      const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
+      const [settingSnap, policySnap] = await Promise.all([
+        tx.get(spartanRefs(db, athleteId, 1).progress.parent.doc("scheduleOverride")),
+        tx.get(db.doc("spartanDeliverySettings/system")),
+      ]);
+      const setting = settingSnap.data();
+      const policy = policySnap.data();
+      if (policy?.enabled !== true || !Number.isSafeInteger(policy.enabledAt)) return { enabled: false };
+      return { enabled: true, enabledAt: policy.enabledAt,
+        days: track === "f8" ? ["Mon","Thu"] : ["Mon","Tue","Thu","Fri"],
+        override: setting ? { kind: setting.kind, days: setting.days ?? null,
+          paused: setting.paused ?? false, effectiveAt: setting.effectiveAt } : null };
+    });
+  }
+
   // Owner-only delivery is intentionally distinct from coach/parent review.
   if (data.action === "delivery") {
     return db.runTransaction(async tx => {
