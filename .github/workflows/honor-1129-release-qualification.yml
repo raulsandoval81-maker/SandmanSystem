@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   qualify:
@@ -42,6 +43,24 @@ jobs:
           npm run build --prefix functions
           npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore,auth \
             'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs functions/tests/honorSubmission.integration.cjs tests/emulator/athlete-lane-flow.test.mjs'
+      - name: Verify the pinned staging Rules capture and emulator reconciliation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          capture="$RUNNER_TEMP/honor-staging-capture.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16228335505/zip" > "$capture"
+          echo "064960bf04bd9bc780dffa7319c6398389af4e38ef848f8ccc2546b5c14fb025  $capture" | sha256sum -c
+          baseline="$RUNNER_TEMP/honor-staging-baseline.rules"
+          unzip -p "$capture" guardian-deployed-staging.rules > "$baseline"
+          output="$RUNNER_TEMP/honor-staging-reconciled"
+          python3 scripts/releases/honor-1129/reconcile-staging.py application "$baseline" "$output"
+          cmp "$baseline" "$output/rollback.firestore.rules"
+          cp "$output/staging-rules-reconciliation.json" "$RUNNER_TEMP/honor-qualification/"
+          cp "$output/candidate.firestore.rules" application/firestore.rules
+          cd application
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore \
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs'
       - uses: actions/upload-artifact@v4
         with:
           name: honor-1129-source-qualification-${{ github.run_id }}
