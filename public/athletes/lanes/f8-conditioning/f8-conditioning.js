@@ -116,7 +116,7 @@ function getCompletedConditioningSubmissions(submissionsObj = {}) {
 }
 
 function buildCombinedBody(questions = []) {
-  const answerEls = Array.from(document.querySelectorAll(".cond-answer"));
+  const answerEls = Array.from(document.querySelectorAll(".cond-answer[data-q]"));
   if (!answerEls.length) return "";
 
   return answerEls
@@ -324,7 +324,8 @@ async function loadConditioningSession() {
     const isApproved = statusValue === "approved" || statusValue === "closed";
     const isEditable = !existing || isRevision;
 
-    const questions = Array.isArray(session?.questions) ? session.questions : [];
+    const allQuestions = Array.isArray(session?.questions) ? session.questions : [];
+    const questions = spartan && (!existing || existingBody.startsWith(`Q1: ${allQuestions.at(-1)}\nA:`)) ? allQuestions.slice(-1) : allQuestions;
     const sequence = Array.isArray(session?.sequence) ? session.sequence : [];
 
 
@@ -544,8 +545,8 @@ ${esc(coachReminder)}
         </div>
       </div>
 
-      <div class="lane-card" style="margin-top:14px;">
-        ${spartan ? SPARTAN_CLOCK : ""}
+      ${spartan ? `<div class="lane-card">${SPARTAN_CLOCK}</div>` : ""}
+      <div class="lane-card" style="margin-top:14px;" ${spartan ? `data-spartan-post ${existing ? "" : "hidden"}` : ""}>
         <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? '<section class="lesson-inset" data-spartan-results></section>' : ""}
 
@@ -664,12 +665,11 @@ isApproved && (closingTitle || closingBody)
         .map((x) => x.trim())
         .filter(Boolean);
 
-      const answerEls = document.querySelectorAll(".cond-answer");
+      const answerEls = document.querySelectorAll(".cond-answer[data-q]");
       answerEls.forEach((el, idx) => {
         const raw = chunks[idx] || "";
         const cleaned = raw
-          .replace(/^Q\d+:\s*/i, "")
-          .replace(/^A:\s*/i, "")
+          .replace(/^Q\d+:[^\n]*\nA:\s*/i, "")
           .trim();
         el.value = cleaned;
       });
@@ -680,13 +680,14 @@ isApproved && (closingTitle || closingBody)
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
-    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows }) : null;
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
     const statusEl = document.getElementById("conditioning-status");
 
     submitBtn?.addEventListener("click", async () => {
+      if (spartan && container.querySelector("[data-spartan-post]")?.hidden) return;
       let body = "";
 
       if (questions.length) {
@@ -703,6 +704,7 @@ isApproved && (closingTitle || closingBody)
       if (note) body = [body, "Additional notes:\n" + note].filter(Boolean).join("\n\n");
       const workoutSummary = results?.evidence();
       if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
+      if (spartan && resultsEvidence?.manual) body = [body, `Best Set: ${resultsEvidence.manual}`].filter(Boolean).join("\n\n");
       if (spartan && body.length > 4000) {
         if (statusEl) statusEl.textContent = "Keep your response and workout summary to 4,000 characters or fewer.";
         return;
@@ -756,6 +758,7 @@ isApproved && (closingTitle || closingBody)
           { merge: true }
         );
 
+        results?.lock();
         const answerEls = document.querySelectorAll(".cond-answer");
         if (answerEls.length) {
           answerEls.forEach((el) => {
