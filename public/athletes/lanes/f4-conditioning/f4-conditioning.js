@@ -226,13 +226,18 @@ backBtn?.addEventListener("click", () => {
           status: spartan.state.session.status === "submitted" ? "pending" : spartan.state.session.status,
         })
       : submissions?.[sessionKey] || null;
-    const existingBody = String(existing?.body || "").trim();
+    const storedBody = String(existing?.body || "").trim();
+    // The existing callable stores a plain text evidence field that coach review renders verbatim.
+    const savedBestSet = spartan ? /(?:^|\n\n)Best Set: ([^\r\n]{1,160})$/.exec(storedBody) : null;
+    const existingBody = savedBestSet ? storedBody.slice(0, savedBestSet.index).trim() : storedBody;
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
     const isRevision = statusValue === "needs_revision";
     const isPending = statusValue === "pending";
     const isApproved = statusValue === "approved" || statusValue === "closed";
     const isEditable = !existing || isRevision;
+    const submitLabel = isPending ? "Submitted" : isApproved ? "Approved"
+      : (isRevision ? "Resubmit" : "Submit") + (spartan ? " to Coach" : "");
 
     const questions = Array.isArray(session?.questions) ? session.questions : [];
     const sequence = Array.isArray(session?.sequence) ? session.sequence : [];
@@ -251,8 +256,8 @@ backBtn?.addEventListener("click", () => {
         ${
           session?.assigned
             ? `
-              <div style="margin-top:.6rem;padding:.7rem .85rem;border:1px solid #27304a;border-radius:10px;background:#0b1017;">
-                <div style="font-weight:900;color:#ffd633;">Remote Workout Assigned</div>
+              <div class="lesson-inset">
+                <div class="lesson-accent">Remote Workout Assigned</div>
                 <div style="margin-top:.25rem;opacity:.82;font-size:.92rem;">
                   This is optional support only. Your iron day still needs to be made up.
                 </div>
@@ -261,7 +266,7 @@ backBtn?.addEventListener("click", () => {
             : ""
         }
 
-        <div style="margin-top:.7rem;padding:.9rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
+        <div class="session-block">
           <div style="font-weight:900;margin-bottom:.35rem;">Session Plan</div>
 
           <div style="opacity:.8;margin-bottom:.6rem;">
@@ -302,6 +307,14 @@ backBtn?.addEventListener("click", () => {
 
       <div class="lane-card" style="margin-top:14px;">
         <div style="font-weight:900;margin-bottom:.4rem;">Respond</div>
+        ${spartan ? `
+          <div class="lesson-inset lesson-best-set">
+            <label for="spartan-best-set">Best Set (optional)</label>
+            <input id="spartan-best-set" type="text" maxlength="160" value="${esc(savedBestSet?.[1] || "")}"
+              placeholder="e.g. Push-ups: 18 reps" aria-describedby="spartan-best-set-help"
+              ${!isEditable ? "disabled" : ""} />
+            <p id="spartan-best-set-help">Log your best single set. Your coach reviews it before awarding XP.</p>
+          </div>` : ""}
 
         ${
           questions.length
@@ -330,7 +343,7 @@ backBtn?.addEventListener("click", () => {
         ${
           isRevision && existing?.coachNote
             ? `
-            <div style="margin-top:.5rem;color:#ffcc00;">
+            <div class="lesson-feedback">
               Coach: ${esc(existing.coachNote)}
             </div>
             `
@@ -339,13 +352,13 @@ backBtn?.addEventListener("click", () => {
 
         <button
           id="conditioning-submit"
-          style="margin-top:.75rem;padding:.6rem 1rem;background:#ffd633;color:#000;font-weight:800;border:none;border-radius:8px;cursor:pointer;"
+          class="lesson-action"
           ${!isEditable ? "disabled" : ""}
         >
-          ${isRevision ? "Resubmit" : isPending ? "Submitted" : isApproved ? "Approved" : "Submit"}
+          ${submitLabel}
         </button>
 
-        <div id="conditioning-status" style="margin-top:.5rem;font-size:.9rem;opacity:.7;">
+        <div id="conditioning-status" role="status" style="margin-top:.5rem;font-size:.9rem;opacity:.7;">
           ${
             isRevision
               ? "Revision requested. Update and resubmit."
@@ -367,7 +380,7 @@ backBtn?.addEventListener("click", () => {
         const iron = document.createElement("a");
         iron.href = `/athletes/lanes/strength/?id=${encodeURIComponent(athleteId)}`;
         iron.textContent = `Optional Iron Work · ${season.label}`;
-        iron.style.cssText = "display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:#ffd633;";
+        iron.className = "lesson-iron";
         workoutCard.append(iron);
       }).catch(() => {});
     }
@@ -399,6 +412,8 @@ backBtn?.addEventListener("click", () => {
     const submitBtn = document.getElementById("conditioning-submit");
     const statusEl = document.getElementById("conditioning-status");
 
+    const bestSetEl = document.getElementById("spartan-best-set");
+
     submitBtn?.addEventListener("click", async () => {
       let body = "";
 
@@ -408,6 +423,12 @@ backBtn?.addEventListener("click", () => {
         body = (document.getElementById("conditioning-response")?.value || "").trim();
       }
 
+      const bestSet = bestSetEl?.value.trim();
+      if (spartan && bestSet) body = [body, `Best Set: ${bestSet}`].filter(Boolean).join("\n\n");
+      if (spartan && body.length > 4000) {
+        if (statusEl) statusEl.textContent = "Keep your response and Best Set to 4,000 characters or fewer.";
+        return;
+      }
       if (!body) {
         if (statusEl) statusEl.textContent = "Response required.";
         return;
@@ -459,6 +480,7 @@ backBtn?.addEventListener("click", () => {
           if (ta) ta.disabled = true;
         }
 
+        if (bestSetEl) bestSetEl.disabled = true;
         submitBtn.textContent = "Submitted";
         if (statusEl) statusEl.textContent = "Submitted. Awaiting coach review.";
       } catch (err) {
@@ -514,9 +536,11 @@ async function renderFirstSpartanPreview() {
         <h2>${esc(workout.title)}</h2>
         <p>Workout preview. Your coach assigns the session before you can submit it.</p>
         <p>${esc(workout.original.objective || "")}</p>
-        <h3>Session Plan</h3>
-        <p>${workout.rounds} rounds · ${workout.interval.workSec}s work / ${workout.interval.restSec}s rest</p>
-        <ul>${workout.sequence.map(move => `<li>${esc(move)}</li>`).join("")}</ul>
+        <div class="session-block">
+          <h3>Session Plan</h3>
+          <p>${workout.rounds} rounds · ${workout.interval.workSec}s work / ${workout.interval.restSec}s rest</p>
+          <ul>${workout.sequence.map(move => `<li>${esc(move)}</li>`).join("")}</ul>
+        </div>
       </section>`;
   } catch {
     container.textContent = "Couldn’t load Spartan Session 1. Reload to try again.";

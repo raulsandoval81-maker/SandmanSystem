@@ -66,9 +66,11 @@ export function renderCombatCollection(doc, athlete) {
 
   const list = doc.getElementById("collectedBeltsList");
   const status = doc.getElementById("collectedBeltsStatus");
+  const count = doc.getElementById("collectedBeltsCount");
   if (!list || !status) return;
   list.replaceChildren();
   list.hidden = true;
+  if (count) count.textContent = "0 earned";
   status.textContent = "No verified belt award is available to display.";
   const award = athlete?.testing?.lastPromotion;
   const tier = String(athlete?.tier || "").toUpperCase();
@@ -84,5 +86,6 @@ export function renderCombatCollection(doc, athlete) {
   item.textContent = rank + " belt";
   list.append(item);
   list.hidden = false;
+  if (count) count.textContent = "1 earned";
   status.textContent = "Latest verified promotion";
 }

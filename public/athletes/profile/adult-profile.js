@@ -1,6 +1,6 @@
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-import { renderDevelopmentProgress, formatCombatXp, renderCombatCollection } from "/athletes/profile/development-progress.js?v=progress-combat-1";
+import { renderDevelopmentProgress, formatCombatXp, renderCombatCollection } from "/athletes/profile/development-progress.js?v=collection-shelves-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
