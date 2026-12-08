@@ -6,6 +6,11 @@ on:
       - '.github/workflows/honor-1129-release-qualification.yml'
       - 'scripts/releases/honor-1129/**'
   workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard for the read-only XP rollback inventory
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -26,6 +31,8 @@ jobs:
           fetch-depth: 0
           path: application
           persist-credentials: false
+      - name: Verify XP rollback inventory guards offline
+        run: python3 -m unittest discover -s scripts/releases/honor-1129 -p test_xp_rollback.py
       - name: Qualify the registered source and exact Rules diff
         run: python3 scripts/releases/honor-1129/qualify.py application "$RUNNER_TEMP/honor-qualification"
       - uses: actions/setup-node@v4
@@ -83,4 +90,27 @@ jobs:
         with:
           name: honor-1129-source-qualification-${{ github.run_id }}
           path: ${{ runner.temp }}/honor-qualification/
+          if-no-files-found: error
+
+
+  xp-rollback-inventory:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read the two live Functions and verify their immutable source archives
+        run: python3 scripts/releases/honor-1129/capture-xp-rollback.py "$RUNNER_TEMP/xp-rollback.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-xp-rollback-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp-rollback.json
           if-no-files-found: error
