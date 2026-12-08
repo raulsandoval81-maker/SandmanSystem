@@ -78,7 +78,7 @@ function getCompletedConditioningSubmissions(submissionsObj = {}) {
 }
 
 function buildCombinedBody(questions = []) {
-  const answerEls = Array.from(document.querySelectorAll(".cond-answer"));
+  const answerEls = Array.from(document.querySelectorAll(".cond-answer[data-q]"));
   if (!answerEls.length) return "";
 
   return answerEls
@@ -244,7 +244,8 @@ backBtn?.addEventListener("click", () => {
     const submitLabel = isPending ? "Submitted" : isApproved ? "Approved"
       : (isRevision ? "Resubmit" : "Submit") + (spartan ? " to Coach" : "");
 
-    const questions = Array.isArray(session?.questions) ? session.questions : [];
+    const allQuestions = Array.isArray(session?.questions) ? session.questions : [];
+    const questions = spartan && (!existing || existingBody.startsWith(`Q1: ${allQuestions.at(-1)}\nA:`)) ? allQuestions.slice(-1) : allQuestions;
     const sequence = Array.isArray(session?.sequence) ? session.sequence : [];
 
     container.innerHTML = `
@@ -312,17 +313,11 @@ backBtn?.addEventListener("click", () => {
         </div>
       </div>
 
-      <div class="lane-card" style="margin-top:14px;">
+      <div class="lane-card" style="margin-top:14px;" ${spartan ? `data-spartan-post ${existing ? "" : "hidden"}` : ""}>
         <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? `
           <section class="lesson-inset" data-spartan-results></section>
-          <div class="lesson-inset lesson-best-set">
-            <label for="spartan-best-set">Best Set (optional)</label>
-            <input id="spartan-best-set" type="text" maxlength="160" value="${esc(resultsEvidence?.manual || "")}"
-              placeholder="e.g. Push-ups: 18 reps" aria-describedby="spartan-best-set-help"
-              ${!isEditable ? "disabled" : ""} />
-            <p id="spartan-best-set-help">Log your best single set. Your coach reviews it before awarding XP.</p>
-          </div>` : ""}
+          ${resultsEvidence?.manual ? `<p>Previously recorded Best Set: ${esc(resultsEvidence.manual)}</p>` : ""}` : ""}
 
         ${
           questions.length
@@ -408,12 +403,11 @@ backBtn?.addEventListener("click", () => {
         .map((x) => x.trim())
         .filter(Boolean);
 
-      const answerEls = document.querySelectorAll(".cond-answer");
+      const answerEls = document.querySelectorAll(".cond-answer[data-q]");
       answerEls.forEach((el, idx) => {
         const raw = chunks[idx] || "";
         const cleaned = raw
-          .replace(/^Q\d+:\s*/i, "")
-          .replace(/^A:\s*/i, "")
+          .replace(/^Q\d+:[^\n]*\nA:\s*/i, "")
           .trim();
         el.value = cleaned;
       });
@@ -424,15 +418,16 @@ backBtn?.addEventListener("click", () => {
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
-    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows }) : null;
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
     const statusEl = document.getElementById("conditioning-status");
 
-    const bestSetEl = document.getElementById("spartan-best-set");
+
 
     submitBtn?.addEventListener("click", async () => {
+      if (spartan && container.querySelector("[data-spartan-post]")?.hidden) return;
       let body = "";
 
       if (questions.length) {
@@ -449,7 +444,7 @@ backBtn?.addEventListener("click", () => {
       if (note) body = [body, "Additional notes:\n" + note].filter(Boolean).join("\n\n");
       const workoutSummary = results?.evidence();
       if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
-      const bestSet = bestSetEl?.value.trim();
+      const bestSet = resultsEvidence?.manual;
       if (spartan && bestSet) body = [body, `Best Set: ${bestSet}`].filter(Boolean).join("\n\n");
       if (spartan && body.length > 4000) {
         if (statusEl) statusEl.textContent = "Keep your response and Best Set to 4,000 characters or fewer.";
@@ -496,6 +491,7 @@ backBtn?.addEventListener("click", () => {
           { merge: true }
         );
 
+        results?.lock();
         const answerEls = document.querySelectorAll(".cond-answer");
         if (answerEls.length) {
           answerEls.forEach((el) => {
@@ -506,7 +502,7 @@ backBtn?.addEventListener("click", () => {
           if (ta) ta.disabled = true;
         }
 
-        if (bestSetEl) bestSetEl.disabled = true;
+
         submitBtn.textContent = "Submitted";
         if (statusEl) statusEl.textContent = "Submitted. Awaiting coach review.";
       } catch (err) {
