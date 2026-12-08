@@ -1,3 +1,5 @@
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=1";
+import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
@@ -306,7 +308,10 @@ async function loadConditioningSession() {
           status: spartan.state.session.status === "submitted" ? "pending" : spartan.state.session.status,
         })
       : submissions?.[sessionKey] || null;
-    const existingBody = String(existing?.body || "").trim();
+    const resultsEvidence = spartan ? splitSpartanEvidence(existing?.body) : null;
+    const existingBody = resultsEvidence
+      ? [resultsEvidence.response, resultsEvidence.manual ? "Best Set: " + resultsEvidence.manual : ""].filter(Boolean).join("\n\n")
+      : String(existing?.body || "").trim();
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
     const isRevision = statusValue === "needs_revision";
@@ -535,7 +540,9 @@ ${esc(coachReminder)}
       </div>
 
       <div class="lane-card" style="margin-top:14px;">
+        ${spartan ? SPARTAN_CLOCK : ""}
         <div style="font-weight:900;margin-bottom:.4rem;">Respond</div>
+        ${spartan ? '<section class="lesson-inset" data-spartan-results></section>' : ""}
 
         ${
           questions.length
@@ -576,7 +583,7 @@ ${esc(coachReminder)}
           style="margin-top:.75rem;padding:.6rem 1rem;background:#ffd633;color:#000;font-weight:800;border:none;border-radius:8px;cursor:pointer;"
           ${!isEditable ? "disabled" : ""}
         >
-          ${isRevision ? "Resubmit" : isPending ? "Submitted" : isApproved ? "Approved" : "Submit"}
+          ${isPending ? "Submitted" : isApproved ? "Approved" : (isRevision ? "Resubmit" : "Submit") + (spartan ? " to Coach" : "")}
         </button>
 
         <div id="conditioning-status" style="margin-top:.5rem;font-size:.9rem;opacity:.7;">
@@ -660,6 +667,7 @@ isApproved && (closingTitle || closingBody)
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
@@ -674,6 +682,16 @@ isApproved && (closingTitle || closingBody)
         body = (document.getElementById("conditioning-response")?.value || "").trim();
       }
 
+      if (spartan && results?.hasInvalid()) {
+        if (statusEl) statusEl.textContent = "Use whole-number rep counts from 0 to 999, or leave the field blank.";
+        return;
+      }
+      const workoutSummary = results?.evidence();
+      if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
+      if (spartan && body.length > 4000) {
+        if (statusEl) statusEl.textContent = "Keep your response and workout summary to 4,000 characters or fewer.";
+        return;
+      }
       if (!body) {
         if (statusEl) statusEl.textContent = "Response required.";
         return;
