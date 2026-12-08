@@ -9,7 +9,7 @@ runs:
   steps:
     - uses: actions/checkout@v5
       with:
-        ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+        ref: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'ef5cf98e7193168e25ebd6ed1c7f1c215739ad77' || '43b212ba11202367dff39856bb8562c8b33e7a80' }}
         path: athlete-1116-reviewed
         persist-credentials: false
     - name: Verify package and capture the staging Hosting baseline
@@ -23,7 +23,7 @@ runs:
       run: python3 scripts/staging/athlete_1116_hosting.py preflight athlete-1116-reviewed
     - uses: actions/upload-artifact@v4
       with:
-        name: athlete-1116-staging-hosting-baseline
-        path: athlete-1116-staging-receipt.jsonl
+        name: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'spartan-1122-staging-hosting-baseline' || 'athlete-1116-staging-hosting-baseline' }}
+        path: ${{ env.ATHLETE_OS_RELEASE_ID == 'spartan-clock-1122' && 'spartan-1122-staging-receipt.jsonl' || 'athlete-1116-staging-receipt.jsonl' }}
         if-no-files-found: error
         retention-days: 7
