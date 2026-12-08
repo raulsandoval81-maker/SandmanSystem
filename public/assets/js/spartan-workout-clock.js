@@ -217,7 +217,6 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   }
 
   function stopVoice() {
-    if (!soundEnabled && !audio) return;
     try { window.speechSynthesis?.cancel(); } catch (_) {}
   }
 
@@ -231,6 +230,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     stopListening();
     lastCue = key;
     const prompt = voiceEnabled && (phase === "complete" || phase === "rest" && restLeft >= 4);
+    if (micStatus) micStatus.hidden = !prompt;
     if (prompt) { stopTone(); stopVoice(); listenForReps(key, index, restLeft, phase === "complete"); }
     if (!soundEnabled || prompt) return;
     const spoken = phase === "complete" ? "Workout complete" :
@@ -300,6 +300,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     board.remove();
     document.body.classList.remove("spartan-clock-active");
     presented = false;
+    if (micStatus) micStatus.hidden = true;
     exit.hidden = true;
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
