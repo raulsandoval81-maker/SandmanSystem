@@ -1,0 +1,19 @@
+{
+  "candidate": "ef5cf98e7193168e25ebd6ed1c7f1c215739ad77",
+  "prior": "1796706566748000",
+  "priorVersion": "sites/sandman-main/versions/5513dd56cc1b809b",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "fileCount": 3118,
+  "paths": {
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": {
+      "priorSha256": "5478c082b01dfcb9f1811094c511d036dcdcc2e93b05861e83a744cc98478460",
+      "candidateBlob": "4fc6663b7cacd534fa4b629ee3931ffd36ccc2cc",
+      "candidateSha256": "191f7b403de60e174c7b411c2191ad84ea0a659ee391132842cbbc2d9321ed9f"
+    }
+  },
+  "staging": {
+    "run": 48030443217,
+    "version": "e22b6bb221eaaca5",
+    "signedInAcceptance": "not run; Coach will test after a separately approved production deploy"
+  }
+}
