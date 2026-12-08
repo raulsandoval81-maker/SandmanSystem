@@ -24,7 +24,7 @@ async function render(athleteId, athlete, youthEligible=false) {
     resolveF8RemoteAccess: ()=>({strength:youthEligible}),
     document:{getElementById:id=>els[id.replace('strength-','')],querySelector:()=>seasonNote},
     readCoachedStrengthPhase:async()=>{ reads++; return {phase:'inseason',source:'operational'}; },
-    spartanAction:async()=>({session:null}), spartanCardLabel:()=>"Spartan",
+    loadSpartanDelivery:async()=>({session:null}), spartanCardLabel:()=>"Spartan",
     ironWorkPhase,
   });
   return {els,reads,seasonNote};
@@ -95,7 +95,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     loadFirstSpartanWorkout:()=>loadFirstSpartanWorkout(async path=>({ok:true,
       json:async()=>JSON.parse(readFileSync(new URL("../../public"+path,import.meta.url),"utf8"))})) ,
     combatDashboardModel:()=>({rank:"Warrior",xp:1245,cap:1600}),
-    spartanAction:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
+    loadSpartanDelivery:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
     loadHonorCardContext:async()=>honorState,
     formatLaneReleaseAt:()=>'Friday morning',
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
@@ -155,6 +155,17 @@ test('Full Arsenal opens the current Character session only after release', asyn
 
 const unstarted = { level:1, nextSessionN:1, complete:false, session:null };
 
+test('Full Arsenal routes an eligible scheduled drop to the assigned workout', async () => {
+  const state = { ...unstarted, delivery: { state: 'ready', sessionN: 1 } };
+  const ready = await fullStrength('wrestling', false, state);
+  assert.equal(ready.href, '/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(ready.action, 'Start Session 1 ›');
+  assert.equal((await fullStrength('boxing', false, state)).reads, 0);
+  const paused = await fullStrength('wrestling', false, { ...state, delivery: { state: 'paused' } });
+  assert.equal(paused.href, undefined);
+  assert.equal(paused['aria-disabled'], 'true');
+});
+
 test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero progress', async()=>{
   const result = await fullStrength('wrestling', false, unstarted);
   assert.equal(result.progress,'0% of this level complete');
@@ -200,9 +211,9 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   const controls = [...lane.innerHTML.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/gi)].map(([button])=>button.trim());
   assert.deepEqual(controls,[
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
-    '<button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>',
+    '<button type="button" class="lesson-action" data-clock-reset hidden disabled>Stop</button>',
     '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>',
-    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Sound on</button>',
+    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Audio cues on</button>',
     '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
   assert.equal((lane.innerHTML.match(/<button\b/gi) || []).length,controls.length);

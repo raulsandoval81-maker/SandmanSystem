@@ -22,6 +22,6 @@ test('Full Arsenal keeps the pillar headings without redundant track subtitles',
   assert.match(html,/<h2>Honor /);
   assert.doesNotMatch(html,/\blane-subtitle\b|\bcombat-discipline\b/);
   assert.doesNotMatch(app,/\bfillOpenPillarSubtitle\b/);
-  assert.match(app,/if \(strengthUnlocked && directWork\) \{[\s\S]*?spartanAction\("load", \{ athleteId \}\)/);
+  assert.match(app,/if \(strengthUnlocked && directWork\) \{[\s\S]*?loadSpartanDelivery\(athleteId\)/);
   assert.match(app,/if \(honorUnlocked && directWork\) \{[\s\S]*?loadHonorCardContext\(\{ athleteId, athlete, includeProgress: true \}\)/);
 });
