@@ -218,9 +218,9 @@ container.innerHTML = `
 
                ${
                  String(sessionN) === "1"
-                   ? `<div style="margin-top:.9rem;padding:.85rem;border:1px solid #1f2937;border-radius:10px;background:#0b1017;">
+                   ? `<div class="lesson-inset">
                         <div style="font-weight:800;margin-bottom:.55rem;">Rate Yourself (1–10)</div>
-                        <div style="display:grid;grid-template-columns:repeat(2,minmax(140px,1fr));gap:.75rem;">
+                        <div class="lesson-rating-grid">
                           <label style="display:flex;flex-direction:column;gap:.35rem;font-weight:700;">
                             <span>Focus</span>
                             <input
@@ -334,7 +334,7 @@ container.innerHTML = `
               <div style="font-weight:800;margin-bottom:.5rem;">Respond</div>
               <div style="display:grid;gap:.85rem;">
                 ${session.questions.map((q, i) => `
-                  <div style="padding:.75rem;border:1px solid #1f2937;border-radius:10px;background:#0b1017;">
+                  <div class="lesson-inset">
                     <div style="font-weight:700;margin-bottom:.4rem;">${i + 1}. ${esc(q)}</div>
                     <textarea
                       class="honor-answer"
@@ -349,7 +349,7 @@ container.innerHTML = `
 
               ${
                 isRevision && existing?.coachNote
-                  ? `<div style="margin-top:.75rem;color:#ffcc00;font-size:.9rem;">
+                  ? `<div class="lesson-feedback">
                        <b>Coach Feedback:</b><br/>
                        ${esc(existing.coachNote)}
                      </div>`
@@ -358,7 +358,7 @@ container.innerHTML = `
 
               <button
                 id="honor-submit"
-                style="margin-top:.75rem;padding:.6rem 1rem;background:#ffd633;color:#000;font-weight:800;border:none;border-radius:8px;cursor:pointer;"
+                class="lesson-action"
                 ${!isEditable ? "disabled" : ""}
               >
                 ${
@@ -396,7 +396,7 @@ container.innerHTML = `
 
               ${
                 isRevision && existing?.coachNote
-                  ? `<div style="margin-top:.75rem;color:#ffcc00;font-size:.9rem;">
+                  ? `<div class="lesson-feedback">
                        <b>Coach Feedback:</b><br/>
                        ${esc(existing.coachNote)}
                      </div>`
@@ -405,7 +405,7 @@ container.innerHTML = `
 
               <button
                 id="honor-submit"
-                style="margin-top:.75rem;padding:.6rem 1rem;background:#ffd633;color:#000;font-weight:800;border:none;border-radius:8px;cursor:pointer;"
+                class="lesson-action"
                 ${!isEditable ? "disabled" : ""}
               >
                 ${
