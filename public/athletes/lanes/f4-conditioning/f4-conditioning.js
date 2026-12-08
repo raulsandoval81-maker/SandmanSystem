@@ -89,6 +89,96 @@ function buildCombinedBody(questions = []) {
     .join("\n\n");
 }
 
+const SPARTAN_CLOCK = `
+  <section class="lesson-inset" data-spartan-clock hidden aria-label="Workout clock">
+    <h3>Workout Clock</h3>
+    <p data-clock-phase role="status"></p>
+    <p data-clock-time role="timer" style="font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;margin:.25em 0"></p>
+    <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
+    <button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>
+  </section>`;
+
+function mountSpartanClock(root, workout) {
+  const host = root.querySelector("[data-spartan-clock]");
+  const rounds = Number(workout.rounds);
+  const work = Number(workout.interval?.workSec);
+  const rest = Number(workout.interval?.restSec ?? NaN);
+  const moves = Array.isArray(workout.sequence) ? workout.sequence.map(String) : [];
+  if (!host || !Number.isInteger(rounds) || rounds < 1 || rounds > 100 ||
+      !Number.isInteger(work) || work < 1 || work > 3600 ||
+      !Number.isInteger(rest) || rest < 0 || rest > 3600 ||
+      !moves.length || moves.length > 100 || moves.some(move => !move.trim())) return;
+
+  const totalMoves = rounds * moves.length;
+  const cycle = work + rest;
+  const duration = (totalMoves * cycle - rest) * 1000;
+  const label = host.querySelector("[data-clock-phase]");
+  const clock = host.querySelector("[data-clock-time]");
+  const start = host.querySelector("[data-clock-start]");
+  const reset = host.querySelector("[data-clock-reset]");
+  let startedAt = null;
+  let elapsed = 0;
+  let job;
+  let complete = false;
+
+  function display(text, remaining) {
+    if (label.textContent !== text) label.textContent = text;
+    const value = String(Math.floor(remaining / 60)) + ":" + String(remaining % 60).padStart(2, "0");
+    if (clock.textContent !== value) clock.textContent = value;
+  }
+
+  function tick() {
+    if (!host.isConnected) { clearInterval(job); return; }
+    const ms = elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
+    if (ms >= duration) {
+      complete = true;
+      startedAt = null;
+      clearInterval(job);
+      start.textContent = "Start Again";
+      display("Workout complete", 0);
+      return;
+    }
+    const index = Math.floor(ms / (cycle * 1000));
+    const offset = ms - index * cycle * 1000;
+    const working = offset < work * 1000;
+    const current = working ? index : index + 1;
+    const move = moves[current % moves.length];
+    const round = 1 + Math.floor(current / moves.length);
+    const text = (working ? "Work: " : "Rest · Next: ") + move + " · Round " + round + " of " + rounds;
+    display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000));
+  }
+
+  function idle() {
+    clearInterval(job);
+    startedAt = null;
+    elapsed = 0;
+    complete = false;
+    start.textContent = "Start Workout";
+    reset.disabled = true;
+    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work);
+  }
+
+  start.addEventListener("click", () => {
+    if (startedAt !== null) {
+      elapsed += performance.now() - startedAt;
+      startedAt = null;
+      clearInterval(job);
+      start.textContent = "Resume Workout";
+      tick();
+      return;
+    }
+    if (complete) idle();
+    startedAt = performance.now();
+    reset.disabled = false;
+    start.textContent = "Pause Workout";
+    tick();
+    if (!complete) job = setInterval(tick, 100);
+  });
+  reset.addEventListener("click", idle);
+  idle();
+  host.hidden = false;
+}
+
 function normalizeAssignedSession({ assignment, preset }) {
   if (!assignment || !preset) return null;
 
@@ -108,7 +198,7 @@ function normalizeAssignedSession({ assignment, preset }) {
     level: String(preset.levelId || "").trim().toUpperCase(),
     interval: {
       workSec: Number(defaults.workSec || 40),
-      restSec: Number(defaults.restSec || 20),
+      restSec: Number(defaults.restSec ?? 20),
     },
     rounds: Number(preset.rounds || defaults.rounds || 3),
     movesPerCycle: Number(
@@ -272,12 +362,14 @@ backBtn?.addEventListener("click", () => {
           <div style="opacity:.8;margin-bottom:.6rem;">
             <b>Level:</b> ${esc(session.level || "")}
             &nbsp;•&nbsp;
-            <b>Interval:</b> ${esc(String(session?.interval?.workSec || "?"))}/${esc(String(session?.interval?.restSec || "?"))}
+            <b>Interval:</b> ${esc(String(session?.interval?.workSec || "?"))}/${esc(String(session?.interval?.restSec ?? "?"))}
             &nbsp;•&nbsp;
             <b>Rounds:</b> ${esc(String(session.rounds || ""))}
             &nbsp;•&nbsp;
             <b>Moves:</b> ${esc(String(session.movesPerCycle || sequence.length || ""))}
           </div>
+
+          ${spartan ? SPARTAN_CLOCK : ""}
 
           ${
             sequence.length
@@ -371,6 +463,8 @@ backBtn?.addEventListener("click", () => {
         </div>
       </div>
     `;
+
+    if (spartan) mountSpartanClock(container, session);
 
     if (spartan?.workout && container.isConnected) {
       const workoutCard = container.querySelector(".lane-card");
@@ -534,14 +628,17 @@ async function renderFirstSpartanPreview() {
       <section class="lane-card">
         <p>Spartan 1 · Session 1 · 0% complete</p>
         <h2>${esc(workout.title)}</h2>
-        <p>Workout preview. Your coach assigns the session before you can submit it.</p>
+        <p><strong>Workout preview · No submission</strong></p>
+        <p>You can run the workout clock here. Your coach needs to assign the session before you can send a Best Set.</p>
         <p>${esc(workout.original.objective || "")}</p>
         <div class="session-block">
           <h3>Session Plan</h3>
           <p>${workout.rounds} rounds · ${workout.interval.workSec}s work / ${workout.interval.restSec}s rest</p>
+          ${SPARTAN_CLOCK}
           <ul>${workout.sequence.map(move => `<li>${esc(move)}</li>`).join("")}</ul>
         </div>
       </section>`;
+    mountSpartanClock(container, workout);
   } catch {
     container.textContent = "Couldn’t load Spartan Session 1. Reload to try again.";
   }
