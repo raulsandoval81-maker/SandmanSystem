@@ -57,3 +57,32 @@ export function formatCombatXp(value, maximum) {
   if (!cap) return `${xp} XP`;
   return `${xp} / ${cap} XP · ${Math.min(100,Math.floor(xp / cap * 100))}%`;
 }
+
+/** Reuse existing badges. Show only the latest promotion the signed-in profile can verify. */
+export function renderCombatCollection(doc, athlete) {
+  const badgeHost = doc.getElementById("combatCollectedBadges");
+  const badgeShelf = doc.querySelector("[data-collected-badges]");
+  if (badgeHost && badgeShelf && badgeShelf.parentElement !== badgeHost) badgeHost.replaceChildren(badgeShelf);
+
+  const list = doc.getElementById("collectedBeltsList");
+  const status = doc.getElementById("collectedBeltsStatus");
+  if (!list || !status) return;
+  list.replaceChildren();
+  list.hidden = true;
+  status.textContent = "No verified belt award is available to display.";
+  const award = athlete?.testing?.lastPromotion;
+  const tier = String(athlete?.tier || "").toUpperCase();
+  const rank = String(athlete?.rankName || "").trim();
+  const fromTier = String(award?.fromTier || "").toUpperCase();
+  const promotedTo = String(award?.toTier || "").toUpperCase();
+  const from = /^T([0-3])$/.exec(fromTier);
+  const to = /^T([1-4])$/.exec(promotedTo);
+  if (!from || !to || Number(to[1]) !== Number(from[1]) + 1 || promotedTo !== tier ||
+      !award.promotedAt || !award.fromCycleId || !award.toCycleId ||
+      award.fromCycleId === award.toCycleId || !rank) return;
+  const item = doc.createElement("li");
+  item.textContent = rank + " belt";
+  list.append(item);
+  list.hidden = false;
+  status.textContent = "Latest verified promotion";
+}

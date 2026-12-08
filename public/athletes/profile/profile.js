@@ -1,8 +1,8 @@
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
-  renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
-} from "/athletes/profile/development-progress.js?v=discipline-display-1";
+  renderDevelopmentProgress, formatCombatXp, renderCombatCollection, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
+} from "/athletes/profile/development-progress.js?v=progress-combat-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -971,9 +971,11 @@ if (portraitDisciplineVisible && $("disciplineSelectorWrap")) $("disciplineSelec
 addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const xpEl = document.getElementById("xpText");
-if (xpEl) {
-  xpEl.textContent = formatCombatXp(xpNow, xpCap);
-}
+  const xpPercentEl = document.getElementById("xpPercent");
+  const [xpLabel, xpPercent = ""] = formatCombatXp(xpNow, xpCap).split(" · ");
+  if (xpEl) xpEl.textContent = xpLabel;
+  if (xpPercentEl) xpPercentEl.textContent = xpPercent;
+  renderCombatCollection(document, a);
   // LANE LOCKS
 // Keep existing Strength/Honor entitlement inputs while correcting Combat display.
 const strengthHonorLegacyTier = getStoredTierNum(a);
