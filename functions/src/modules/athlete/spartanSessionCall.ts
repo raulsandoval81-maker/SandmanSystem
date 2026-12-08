@@ -1,4 +1,4 @@
-import { normalizeSpartanScheduleOverride } from "../../services/spartanDeliverySchedule";
+import { normalizeSpartanScheduleOverride, resolveScheduledSpartanDelivery } from "../../services/spartanDeliverySchedule";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { classifyAthlete, verifySpartanStrengthXp } from "../../services/authoritativeXpService";
@@ -55,6 +55,62 @@ export const spartanSessionCall = onCall(async request => {
     });
   }
 
+  // Owner-only delivery is intentionally distinct from coach/parent review.
+  if (data.action === "delivery") {
+    return db.runTransaction(async tx => {
+      const athlete = (await tx.get(db.doc(`athletes/${athleteId}`))).data();
+      if (!athlete || (athlete.authUid ?? athleteId) !== uid) {
+        throw new HttpsError("permission-denied", "Athletes may open only their own workout.");
+      }
+      const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
+      const base = spartanRefs(db, athleteId, 1);
+      const records = base.progress.parent;
+      const [progressSnap, cursorSnap, settingSnap, policySnap] = await Promise.all([
+        tx.get(base.progress), tx.get(records.doc("deliveryProgress")), tx.get(records.doc("scheduleOverride")),
+        tx.get(db.doc("spartanDeliverySettings/system")),
+      ]);
+      const nextReviewN = progressSnap.data()?.nextSessionN ?? 1;
+      const n = Math.max(nextReviewN, cursorSnap.data()?.nextWorkoutN ?? 1);
+      if (!Number.isSafeInteger(n) || n < 1 || n > 121) throw new HttpsError("failed-precondition", "Invalid Spartan progression.");
+      if (n === 121) return {nextSessionN:n, level:3, complete:true, session:null};
+      const ref = spartanRefs(db, athleteId, n).session;
+      const [currentSnap, previousSnap] = await Promise.all([
+        tx.get(ref), n > 1 ? tx.get(spartanRefs(db, athleteId, n-1).session) : Promise.resolve(null),
+      ]);
+      const current = currentSnap.data();
+      const previous = previousSnap?.data();
+      const policy = policySnap.data();
+      // Explicit release activation, no implicit enrollment or retroactive assignment.
+      const active = athlete.active !== false && String(athlete.rosterStatus ?? "").toLowerCase() !== "suspended";
+      let eligible = active && track === "f8";
+      if (eligible) {
+        try { requireSpartanYouthEligibility(athlete); } catch { eligible = false; }
+      }
+      if (active && track === "f4" && /^F4_/i.test(athleteId)) {
+        const primary = String(athlete.primaryDiscipline ?? athlete.discipline ?? athlete.art ?? athlete.sport ?? athlete.activeDiscipline ?? "").trim().toLowerCase();
+        const nested = athlete.disciplines?.[primary];
+        const progression = nested ?? athlete;
+        const stripes = Number(progression.stripeCount ?? progression.stripesEarned ?? progression.stripes ?? 0);
+        eligible = !!primary && String(progression.state ?? progression.status ?? "").toLowerCase() !== "suspended" &&
+          (athlete.unlocks?.strength === true || stripes >= (athlete.legacyAthlete === true || athlete.legacy === true ? 2 : 1));
+      }
+      const firstSubmittedAt = previous?.firstSubmittedAt?.toMillis?.() ?? previous?.submittedAt?.toMillis?.();
+      const decision = resolveScheduledSpartanDelivery({
+        now:Date.now(), track, eligible, supervisedDelivery:true,
+        sessionCount:120, nextWorkoutN:n,
+        policy:policy?.enabled === true ? { enabledAt:policy.enabledAt, calendars:{f8:["Mon","Thu"],f4:["Mon","Tue","Thu","Fri"]} } : undefined,
+        override:settingSnap.data() as any,
+        current:current as any, previous:previous ? {...previous,firstSubmittedAt} as any : undefined,
+      });
+      const state = {nextSessionN:n,level:spartanLevel(n),complete:false,session:sessionView(current),delivery:decision};
+      if (decision.state !== "ready" || data.open !== true) return state;
+      const row = {status:"assigned",track,sessionN:n,level:spartanLevel(n),
+        delivery:"coach-supervised",assignedAt:FieldValue.serverTimestamp(),assignedBy:"scheduled-delivery"};
+      tx.create(ref,row);
+      return {...state,session:sessionView(row)};
+    });
+  }
+
   if (data.action === "load") {
     await requireAthleteProfileRead(request.auth, athleteId);
     const { progress } = spartanRefs(db, athleteId, 1);
@@ -81,8 +137,9 @@ export const spartanSessionCall = onCall(async request => {
 
   const refs = spartanRefs(db, athleteId, sessionN);
   return db.runTransaction(async tx => {
-    const [athleteSnap, sessionSnap, progress] = await Promise.all([
-      tx.get(db.doc(`athletes/${athleteId}`)), tx.get(refs.session), tx.get(refs.progress),
+    const cursorRef = refs.progress.parent.doc("deliveryProgress");
+    const [athleteSnap, sessionSnap, progress, cursor, policy] = await Promise.all([
+      tx.get(db.doc(`athletes/${athleteId}`)), tx.get(refs.session), tx.get(refs.progress), tx.get(cursorRef), tx.get(db.doc("spartanDeliverySettings/system")),
     ]);
     const athlete = athleteSnap.data();
     if (!athlete) throw new HttpsError("permission-denied", "Athlete access could not be verified.");
@@ -95,7 +152,10 @@ export const spartanSessionCall = onCall(async request => {
     }
     const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
     if (track === "f8") requireSpartanYouthEligibility(athlete);
-    if ((progress.data()?.nextSessionN ?? 1) !== sessionN) {
+    const reviewN = progress.data()?.nextSessionN ?? 1;
+    const workoutN = Math.max(reviewN,cursor.data()?.nextWorkoutN ?? 1);
+    const permitted = data.action === "submit" ? (sessionN === workoutN || (sessionN >= reviewN && sessionN < workoutN && ["submitted","needs_revision"].includes(sessionSnap.data()?.status))) : sessionN === reviewN;
+    if (!permitted) {
       throw new HttpsError("failed-precondition", "This is not the next Spartan session.");
     }
     const session = sessionSnap.data();
@@ -135,7 +195,9 @@ export const spartanSessionCall = onCall(async request => {
       throw new HttpsError("failed-precondition", "This session is already submitted or verified.");
     }
     const revision = (session.revision ?? 0) + 1;
-    tx.update(refs.session, { status: "submitted", revision, evidence, submittedAt: now, submittedBy: uid });
+    tx.update(refs.session, { status: "submitted", revision, evidence, submittedAt: now, submittedBy: uid,
+      ...(session.status === "assigned" ? {firstSubmittedAt:now} : {}) });
+    if (session.status === "assigned" && sessionN === workoutN && (policy.data()?.enabled === true || cursor.exists)) tx.set(cursorRef,{nextWorkoutN:sessionN+1,updatedAt:now});
     return { status: "submitted", revision };
   });
 });
