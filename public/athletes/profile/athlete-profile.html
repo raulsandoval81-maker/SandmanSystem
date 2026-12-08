@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <title>Athlete · Profile</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-rings-4"/>
+  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-combat-1"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
   <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css?v=settings-only-1"/>
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
@@ -347,18 +347,17 @@
     <div class="value" id="out-rank">—</div>
 
 <section id="rank-portrait" class="rank-portrait" aria-label="Athlete rank portrait" hidden></section>
-<div id="profile-xp-summary" class="card" hidden>
-  <strong>XP record</strong>
-  <p data-lifetime-xp></p>
-  <p data-last-award></p>
-</div>
 <div id="rankBar" class="mini-belt-slot"></div>
     <div class="rank-stats">
-      <span id="stripeText"></span>
       <span id="xpText"></span>
+      <span id="xpPercent"></span>
     </div>
   </div>
 </div>
+  </section>
+
+  <section id="combat-collections" class="card progress-pillar" aria-labelledby="combatCollectionsTitle">
+    <h2 id="combatCollectionsTitle" class="progress-pillar__title drop-title gold">Combat</h2>
     <div class="development-pillar-body">
       <div class="development-pillar-art">
         <img
@@ -368,6 +367,17 @@
         >
       </div>
     </div>
+    <div id="profile-xp-summary" class="card" hidden>
+      <strong>XP record</strong>
+      <p data-lifetime-xp></p>
+      <p data-last-award></p>
+    </div>
+    <details class="profile-accordion" id="collectedBelts">
+      <summary>Collected Belts</summary>
+      <p id="collectedBeltsStatus">No verified belt award is available to display.</p>
+      <ul id="collectedBeltsList" hidden></ul>
+    </details>
+    <div id="combatCollectedBadges"></div>
   </section>
 
   <!-- ===================== STRENGTH ===================== -->
@@ -517,7 +527,7 @@
 
 </main>
 
-<script type="module" src="/athletes/profile/profile.js?v=presentation-1"></script>
+<script type="module" src="/athletes/profile/profile.js?v=progress-combat-1"></script>
 <script type="module" src="/athletes/profile/path2legend-skills.js"></script>
 </body>
 </html>

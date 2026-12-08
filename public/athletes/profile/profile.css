@@ -1167,3 +1167,8 @@ html body.f4-athlete .development-pillar-body .lane-meta{
   color:#fff7ee;
   text-shadow:0 1px 3px #141017;
 }
+/* Separate the XP count from its percent under the current rank. */
+#combatLane .rank-stats{gap:1rem;align-items:baseline}
+#combatLane #xpPercent{margin-inline-start:auto;text-align:end}
+#combat-collections > .profile-accordion{margin-top:12px}
+#combat-collections > #profile-xp-summary{margin-bottom:12px}
