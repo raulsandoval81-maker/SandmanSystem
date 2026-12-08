@@ -1,0 +1,99 @@
+{
+  "candidate": "43b212ba11202367dff39856bb8562c8b33e7a80",
+  "prior": "1796692566077000",
+  "priorVersion": "sites/sandman-main/versions/73bff36ee8c8b00d",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "fileCount": 3117,
+  "paths": {
+    "/assets/css/athlete-lanes.css": {
+      "priorSha256": "28e2152605ff0cdc535c1b54c6b701f6d36d48c3f9998b496964276a7b58a203",
+      "candidateBlob": "e5b090266747be0e2a17aad12af4aff9232bfee2",
+      "candidateSha256": "58dbe59c0a0c1ffb892158da98c1a2179984ba08452d9cd01f801a76f3ffbb88"
+    },
+    "/assets/css/athlete-rank-portrait.css": {
+      "priorSha256": "d6b751232e12b4032526f4681020f0eb290f78075663aadd303f181c8fe47f9b",
+      "candidateBlob": "22b6ec95ba2632a5aca940c67ccfae0541591832",
+      "candidateSha256": "3504797c0eb567f5f4bbb861390244e296e6ac219166c45e1a21ca87edbb0401"
+    },
+    "/athletes/lanes/f4-conditioning/f4-conditioning.js": {
+      "priorSha256": "b7680fa522ac4b001976088bfab6f87274e5aec9bbb4530afc94a03e3303c332",
+      "candidateBlob": "05897dfe63456112812db3396cd3389d7fa73fc1",
+      "candidateSha256": "5478c082b01dfcb9f1811094c511d036dcdcc2e93b05861e83a744cc98478460"
+    },
+    "/athletes/lanes/f4-conditioning/index.html": {
+      "priorSha256": "9c60ffbb901dd86d4f706c6da09b1c1c07f0add6efae91f1aa55c84d43132488",
+      "candidateBlob": "637a415a5bdeb50e4deaf59601113935b556ba78",
+      "candidateSha256": "5b183a40a3ff96c8e3b66a892b3fc44863bca76bb0e35a77470df31882b5f47e"
+    },
+    "/athletes/lanes/honor/honor.js": {
+      "priorSha256": "a6959bea131d90ec1aa2f7dc1687947e874a31aca867c8d5686edb8f176f8a62",
+      "candidateBlob": "3ba1a2ea89f9ff724c251ebab2342c7a4028661e",
+      "candidateSha256": "89fe16b6cb9bbe86049f31921be0cd1d446a0eea488ff6f8d42569e916163c00"
+    },
+    "/athletes/lanes/honor/index.html": {
+      "priorSha256": "d5387bde90ee07224bfc9b374099a99fd877dbf8728b18d45686d87dfafaffdc",
+      "candidateBlob": "d6f9ee22cf054828e387f38f757dd2caa84cbec1",
+      "candidateSha256": "481e8fe71b1e90178099302c1dc0eef688fd259b5fc39096f6eea0ae05524aca"
+    },
+    "/athletes/profile/adult-profile.html": {
+      "priorSha256": "4283823aabe3182f53f7029202d23364155789c4b8acd420b811b2151d6d2c34",
+      "candidateBlob": "095da9e308801fae7f888f3291c1effaaa9ae317",
+      "candidateSha256": "809afa8243af076cb9b4510fc4867ad3742e4362d8f51e5fb661ffe3a900f695"
+    },
+    "/athletes/profile/adult-profile.js": {
+      "priorSha256": "81eafd13a5aeb0d4f27a25ac472bbf3ab59102af1a0588fa50b889d2ed88921e",
+      "candidateBlob": "4961d747b7c25373aba608c278168c6f3a5dfcc4",
+      "candidateSha256": "841e122994bd2e4ad50c0b998201f021b90a27036bb2c0d9edbf76bb8e27863e"
+    },
+    "/athletes/profile/athlete-profile.html": {
+      "priorSha256": "3913cbbef4e884c260fb3ee96b659e4915ddd05720563cb6eb616ddc4218b461",
+      "candidateBlob": "c92b6e9455d3ca86b469c92337e1ec958d6d3eac",
+      "candidateSha256": "0f0898ac183212808284dec28264fc7dc8eb5794634c85e78f217d9a473cd531"
+    },
+    "/athletes/profile/development-progress.js": {
+      "priorSha256": "b257d0b8a39cc13cf6b24e114ff7b2f52ed5ed0eba9d050f7065f9c5b232c55e",
+      "candidateBlob": "9a8209900f4e476e39c9166dfe713f46b6323d4b",
+      "candidateSha256": "53f5aea8b14bc98f3fdb5bf6425b80a4ed2a068120d0e5b0dce26279b2120b49"
+    },
+    "/athletes/profile/profile.js": {
+      "priorSha256": "a55b2fbb0eea19bdf619451d1f621af3c075da53fc0faa94a997cb649a61b626",
+      "candidateBlob": "b0958ae02ba4be4cc9e0011bda44680b5b1b83ce",
+      "candidateSha256": "e16c80d14993381b01efc0a4ed3479921384fc449a4a4d9891c1f40cc8cc7f2b"
+    },
+    "/athletes/shadow-trainer/index.html": {
+      "priorSha256": "17090bae2583ce4918b54212fe1a915f45cf6fe767841d5819e8fe6fd91465c0",
+      "candidateBlob": "76d410fbb407ea75db7b7ab6c4ee70bdcd33997c",
+      "candidateSha256": "42e970c69cee2423b942a260bedd3bd8142a84430117b152b56cae947bca6e60"
+    },
+    "/athletes/shadow-trainer/lesson-theme.js": {
+      "priorSha256": null,
+      "candidateBlob": "53ccc4f408a682b00a8d1ff8fdd350c8610ccfb3",
+      "candidateSha256": "521cb9a0ef78f7e6f9df1ab846e3df69eafadd3eb9f3497a45f1383d3e20bd34"
+    }
+  },
+  "dependencies": {
+    "/assets/js/athlete-honor-card-context.js": "ebd35c08d899d7ad925b3561a7d0d192e3b2a43573e4eb84bcdb1bb536cb18ef",
+    "/assets/js/athlete-shadow-route.js": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb",
+    "/assets/js/spartan-first-session.js": "4338760bee0dd4d704c8638cde9b9a37616fcabe7ed0f70150c1fc7befd505ed",
+    "/athletes/arsenal/arsenal.app.js": "88092077f9778412c22ca9f555962b5bcbbb3c4c9feb038de76e5afd4c15ada8",
+    "/athletes/arsenal/arsenal.css": "a2f0882c6408d27b8eee52264d7b867ed78065a07ed3370095937f7c581cb0e4",
+    "/athletes/arsenal/arsenal.html": "0dd5498695d6f5e1292a1f853ec1c9d26c4c6ff1bf31dae37c01d79080ed0c56",
+    "/athletes/profile/profile.css": "f01bae82c842e2a1179330ba703f816e343c5bea9bc354c18f50d76228dcdabc",
+    "/athletes/shadow-trainer/auth-context.js": "5180c14d02cb52ecf873e95d5bb0fc5d969c72068218013213f66f3c3d0576ab",
+    "/athletes/shadow-trainer/bootstrap.js": "d80206e4dbabd6ffbadc9b0d6c02d5a84ca77cccec07d43a95879fd548354212",
+    "/athletes/shadow-trainer/pilot-timer-v1.css": "72bdb25bfe4c03f71fb0056c8f625372e1176225b3ff7e913dc32a61f3bca1c4",
+    "/athletes/shadow-trainer/pilot-timer-v1.js": "d6eec1b0c9697837cc2818f0ea64226adf5b8d521c8c5053662b670cfcdab7e9"
+  },
+  "combatArt": {
+    "path": "/assets/img/pillars/combat-hero-en-v1.png",
+    "blob": "e40d504f7d447bf9ced3dbffe5d99692b7204426",
+    "size": 2251830
+  },
+  "staging": {
+    "run": 47987148892,
+    "release": "sites/sandman-combat-staging/channels/live/releases/1796704397587000",
+    "version": "sites/sandman-combat-staging/versions/60cbbaf534cefaa4",
+    "verifiedHostingAssets": 24,
+    "signedInAcceptance": "not-run; authorized production preparation without it"
+  }
+}
