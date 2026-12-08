@@ -55,6 +55,8 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
   assert.equal(c.time(),"0:15");
   assert.equal(c.select("next").textContent,"Next: Air Squats");
   assert.deepEqual(c.sounds,[]);
+  c.select("settings").click();
+  assert.equal(c.select("settings").attrs["aria-expanded"],"true");
   c.select("exit").click();
   c.advance(15000);
   assert.equal(c.board.open,false);
@@ -67,6 +69,7 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
   assert.equal(c.phase(),"complete");
   c.select("reset").click();
   assert.equal(c.phase(),"ready");
+  assert.equal(c.board.open,false);
 });
 test("sound is optional, cues announce moves, and zero-rest has no false break",()=>{
   const c=setup(45,0);

@@ -102,9 +102,12 @@ const SPARTAN_CLOCK = `
     <p class="spartan-clock-next" data-clock-next></p>
     <div class="spartan-clock-controls">
     <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
-    <button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>
+    <button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>
+    <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>
+    <div class="spartan-clock-settings" id="spartan-clock-options" data-clock-options hidden>
     <button type="button" class="lesson-action" data-clock-sound aria-pressed="false">Sound off</button>
     <button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>
+    </div>
     </div>
   </section>`;
 
@@ -139,6 +142,8 @@ function mountSpartanClock(root, workout) {
   const nextLabel = host.querySelector("[data-clock-next]");
   const sound = host.querySelector("[data-clock-sound]");
   const exit = host.querySelector("[data-clock-exit]");
+  const settings = host.querySelector("[data-clock-settings]");
+  const options = host.querySelector("[data-clock-options]");
   const anchor = document.createComment("Spartan workout clock");
   host.before(anchor);
   const board = document.createElement("dialog");
@@ -194,6 +199,8 @@ function mountSpartanClock(root, workout) {
     catch (_) { board.setAttribute("open", ""); }
     document.body.classList.add("spartan-clock-active");
     presented = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
     exit.hidden = false;
     start.focus();
   }
@@ -224,6 +231,8 @@ function mountSpartanClock(root, workout) {
     document.body.classList.remove("spartan-clock-active");
     presented = false;
     exit.hidden = true;
+    options.hidden = true;
+    settings.setAttribute("aria-expanded", "false");
     start.focus();
   }
 
@@ -291,7 +300,14 @@ function mountSpartanClock(root, workout) {
     tick();
     if (!complete) job = setInterval(tick, 100);
   });
-  reset.addEventListener("click", idle);
+  reset.addEventListener("click", () => {
+    idle();
+    returnToLesson();
+  });
+  settings.addEventListener("click", () => {
+    options.hidden = !options.hidden;
+    settings.setAttribute("aria-expanded", String(!options.hidden));
+  });
   exit.addEventListener("click", returnToLesson);
   board.addEventListener("cancel", event => {
     event.preventDefault();

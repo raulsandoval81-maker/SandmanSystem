@@ -103,3 +103,27 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.spartan-clock-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 25rem);
+  margin-inline: auto;
+}
+.spartan-clock-controls .lesson-action { justify-content: center; }
+.spartan-clock-controls [data-clock-start] { grid-column: 1 / -1; }
+.spartan-clock-board .spartan-clock-controls [data-clock-start] {
+  min-height: 54px;
+  background: var(--spartan-accent);
+  border-color: var(--spartan-accent);
+  color: #0b1119;
+  font-size: 1.04rem;
+}
+.spartan-clock-settings {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: .45rem;
+  padding: .65rem;
+  border: 1px solid #637187;
+  border-radius: 10px;
+}

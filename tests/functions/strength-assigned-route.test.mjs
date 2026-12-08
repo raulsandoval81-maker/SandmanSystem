@@ -198,7 +198,8 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   const controls = [...lane.innerHTML.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/gi)].map(([button])=>button.trim());
   assert.deepEqual(controls,[
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
-    '<button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>',
+    '<button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>',
+    '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>',
     '<button type="button" class="lesson-action" data-clock-sound aria-pressed="false">Sound off</button>',
     '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
