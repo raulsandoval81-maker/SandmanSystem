@@ -1,0 +1,44 @@
+{
+  "candidate": "792a4a0e2e2c1f727c3f41cb15aa530a5a8882c6",
+  "prior": "1796690821789000",
+  "priorVersion": "sites/sandman-main/versions/e782214dd140eb7f",
+  "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "fileCount": 3117,
+  "paths": {
+    "/athletes/profile/athlete-profile.html": {
+      "priorBlob": "4ec26a0399bd37c26c23d426e9a548b6d11de7a6",
+      "candidateBlob": "ff0fd07f0e4c754520b9964f6adce44b83f63bf5",
+      "candidateSha256": "3913cbbef4e884c260fb3ee96b659e4915ddd05720563cb6eb616ddc4218b461"
+    },
+    "/athletes/profile/adult-profile.html": {
+      "priorBlob": "7393253dbb80d87c09279a0474cbc8bf3d82787a",
+      "candidateBlob": "2ef86d8d3dba59d0146768331e4950d6859de974",
+      "candidateSha256": "4283823aabe3182f53f7029202d23364155789c4b8acd420b811b2151d6d2c34"
+    },
+    "/athletes/profile/profile.js": {
+      "priorBlob": "7543ba425f2331aab623e3c18f049c336920d80a",
+      "candidateBlob": "84df44d8c9d57991500b331b46346b781403be3c",
+      "candidateSha256": "a55b2fbb0eea19bdf619451d1f621af3c075da53fc0faa94a997cb649a61b626"
+    },
+    "/athletes/profile/adult-profile.js": {
+      "priorBlob": "3375fbdc18b2bff4041feeb253e8f876e6e6d4c4",
+      "candidateBlob": "2610db828cce89f2bd37655351a9586e5db05949",
+      "candidateSha256": "81eafd13a5aeb0d4f27a25ac472bbf3ab59102af1a0588fa50b889d2ed88921e"
+    },
+    "/athletes/profile/development-progress.js": {
+      "priorBlob": "2f6a188297b0a427bae3ec83d1952d018352af64",
+      "candidateBlob": "cc841345d1823e1573e2a5776e9f011507ee8fb1",
+      "candidateSha256": "b257d0b8a39cc13cf6b24e114ff7b2f52ed5ed0eba9d050f7065f9c5b232c55e"
+    },
+    "/athletes/profile/profile.css": {
+      "priorBlob": "64c58a6dfb0eac9d37a223f937bf7442b2e8de70",
+      "candidateBlob": "00cc7c00f8edfdb8b121479bd39c0a431e9de325",
+      "candidateSha256": "f01bae82c842e2a1179330ba703f816e343c5bea9bc354c18f50d76228dcdabc"
+    }
+  },
+  "combatArt": {
+    "path": "/assets/img/pillars/combat-hero-en-v1.png",
+    "blob": "e40d504f7d447bf9ced3dbffe5d99692b7204426",
+    "size": 2251830
+  }
+}
