@@ -87,6 +87,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     review.hidden = true;
     review.addEventListener("click", () => {
       returnToLesson();
+      root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");
       results.focus();
     });
     reset.after(review);
@@ -353,10 +354,12 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       complete = true;
       startedAt = null;
       clearInterval(job);
-      start.textContent = "Start Again";
+      start.textContent = "Workout Complete";
+      start.disabled = !!results;
       if (review) review.hidden = false;
       display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 1);
       signal("complete", "complete", totalMoves - 1, 9);
+      if (results) setTimeout(()=>{if(complete && presented && host.isConnected){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, voiceEnabled ? 10000 : 500);
       return;
     }
     const index = Math.floor(ms / (cycle * 1000));
@@ -386,6 +389,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     stopTone();
     stopVoice();
     start.textContent = "Start Workout";
+    start.disabled = false;
     reset.disabled = true;
     reset.hidden = true;
     heading.textContent = "Workout Setup";
@@ -395,7 +399,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
 
   start.addEventListener("click", () => {
     if (startedAt !== null) { pause(); return; }
-    if (complete) idle();
+    if (complete) { if (!results) idle(); else return; }
     presentBoard();
     heading.textContent = "Workout Clock";
     host.dataset.view = "workout";
@@ -452,7 +456,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (!event.persisted && audio) audio.close().catch(() => {});
   });
   idle();
-  host.hidden = false;
+  host.hidden = !!resultOptions?.historical;
   return results;
 }
 
