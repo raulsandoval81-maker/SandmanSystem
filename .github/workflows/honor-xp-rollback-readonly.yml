@@ -1,0 +1,60 @@
+name: Honor XP rollback source audit (read-only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/honor-xp-rollback-readonly.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard for the read-only XP rollback inventory
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: honor-xp-rollback-readonly-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e01610bd843f411fdfed5f6e6d6622f81a40742
+          persist-credentials: false
+      - name: Verify the pinned collector and its guards without cloud credentials
+        run: |
+          test "$(git hash-object scripts/releases/honor-1129/capture-xp-rollback.py)" = 64be368a1a258f13522e4c80c4a440e6372a7602
+          python3 -m unittest discover -s scripts/releases/honor-1129 -p test_xp_rollback.py
+
+  inventory:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e01610bd843f411fdfed5f6e6d6622f81a40742
+          persist-credentials: false
+      - name: Check the immutable collector before authentication
+        run: test "$(git hash-object scripts/releases/honor-1129/capture-xp-rollback.py)" = 64be368a1a258f13522e4c80c4a440e6372a7602
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Capture rollback source evidence for xpHttp and incrementXp
+        run: python3 scripts/releases/honor-1129/capture-xp-rollback.py "$RUNNER_TEMP/xp-rollback.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-xp-rollback-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp-rollback.json
+          if-no-files-found: error
