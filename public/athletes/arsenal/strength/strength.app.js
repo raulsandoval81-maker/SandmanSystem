@@ -1,6 +1,6 @@
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
-import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js";
 import { spartanCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 
@@ -31,11 +31,19 @@ async function load() {
     library.hidden = false;
   }
   await Promise.allSettled([
-    spartanAction("load", { athleteId }).then(state => {
+    loadSpartanDelivery(athleteId).then(state => {
       const label = spartanCardLabel(state);
       if (state.complete === true) {
         assigned.querySelector(".chapter-title").textContent = "View Spartan Progress";
         detail.textContent = label;
+      } else if (state?.delivery?.state === "ready") {
+        assigned.querySelector(".chapter-title").textContent = `Start Spartan · Session ${state.nextSessionN}`;
+        detail.textContent = "Your scheduled workout is ready.";
+      } else if (["scheduled", "paused", "hold", "locked"].includes(state?.delivery?.state)) {
+        assigned.hidden = true;
+        note.textContent = state.delivery.state === "scheduled"
+          ? `Next workout opens ${new Date(state.delivery.opensAt).toLocaleString("en-US",{timeZone:"America/Los_Angeles",weekday:"short",hour:"numeric",minute:"2-digit"})} Pacific.`
+          : state.delivery.state === "paused" ? "Future workouts paused by Coach." : "No workout ready.";
       } else if (label !== "Spartan" && state.session.track === track) {
         assigned.querySelector(".chapter-title").textContent = state.nextSessionN > 1 ? "Continue Spartan" : "Start Spartan";
         detail.textContent = label;
