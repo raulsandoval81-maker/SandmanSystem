@@ -1,0 +1,75 @@
+name: Athlete polish 1112 production Hosting
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/athlete-polish-1112-production.yml'
+      - 'scripts/production/athlete_polish_1112_hosting.*'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1112_ATHLETE_POLISH_ELEVEN_HOSTING_FILES
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 721ca681e72225bfa841a98e34db48c3dad4f696
+          path: polish-reviewed
+          persist-credentials: false
+      - run: python3 scripts/production/athlete_polish_1112_hosting.py verify polish-reviewed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-pillar-card-labels.test.mjs tests/functions/strength-assigned-route.test.mjs
+  hosting-only:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1112_ATHLETE_POLISH_ELEVEN_HOSTING_FILES'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      POLISH_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 721ca681e72225bfa841a98e34db48c3dad4f696
+          path: polish-reviewed
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/production/athlete_polish_1112_hosting.py publish polish-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-polish-1112-hosting-journal
+          path: athlete-polish-1112-hosting.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
