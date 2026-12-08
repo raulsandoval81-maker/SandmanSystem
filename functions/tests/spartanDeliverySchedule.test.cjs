@@ -44,3 +44,29 @@ test("legacy assignments remain available even when automatic delivery is disabl
   assert.equal(delivery({...baseline, policy:undefined, current:{track:"f4",status:"assigned",sessionN:1}}).state,"existing");
   assert.equal(delivery({...baseline, current:{track:"f8",status:"assigned",sessionN:1}}).state,"hold");
 });
+
+const { normalizeSpartanScheduleOverride: override } = require("../lib/services/spartanDeliverySchedule.js");
+
+test("Coach can switch Youth to Tuesday, Thursday, Saturday", () => {
+  const change = override({kind:"custom", days:["Sat","Thu","Tue"]}, "f8", monday);
+  assert.deepEqual(change.days, ["Tue","Thu","Sat"]);
+  const tuesday = at("2026-12-08T16:00:00Z");
+  const input = {...baseline, track:"f8", supervisedDelivery:true, override:change, now:tuesday};
+  assert.deepEqual(delivery(input), {state:"ready", sessionN:1, opensAt:tuesday});
+});
+
+test("Coach can pause future drops but cannot revoke an already-open workout", () => {
+  const change = override({kind:"paused"}, "f4", monday);
+  assert.equal(delivery({...baseline, override:change}).state,"paused");
+  assert.equal(delivery({...baseline, override:change, current:{
+    track:"f4", sessionN:1, status:"assigned",
+  }}).state,"existing");
+});
+
+test("a new calendar never applies retroactively; Wednesday is selectable", () => {
+  const change = override({kind:"custom", days:["Wed"]}, "f4", wednesday + 1);
+  assert.deepEqual(delivery({...baseline, override: change, now: wednesday + 1}),
+    {state:"scheduled",sessionN:1,opensAt:at("2026-12-16T16:00:00Z")});
+  assert.throws(() => override({kind:"custom",days:["Mon","Tue","Wed","Thu"]},"f8",monday));
+  assert.throws(() => override({kind:"custom",days:["Wed","Wed"]},"f4",monday));
+});
