@@ -1136,6 +1136,8 @@ html body.f4-athlete .development-pillar-body .lane-meta{
   background:radial-gradient(circle, #272639 0%, #2e2025 53%, #422724 66%, transparent 68%);
 }
 
+#strengthDecal .development-progress__track,
+#strengthDecal .development-progress__fill{r:37px;stroke-width:18;}
 #strengthDecal .development-progress__track{stroke:#654539;}
 #strengthDecal .development-progress__fill{
   stroke:#ff9b55;

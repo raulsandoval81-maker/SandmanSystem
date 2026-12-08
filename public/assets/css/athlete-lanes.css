@@ -90,18 +90,14 @@ body.athlete-lane-page{
   background:color-mix(in srgb,var(--athlete-panel) 91%,var(--athlete-gold))!important;
 }
 
-.athlete-lane-page[data-athlete-lane="strength"] .hero,
-.athlete-lane-page[data-athlete-lane="conditioning"] .hero{
+.athlete-lane-page[data-athlete-lane="strength"] .hero{
   border-top:5px solid var(--athlete-blue);
 }
 
-.athlete-lane-page[data-athlete-lane="conditioning"] .lane-eyebrow{
-  color:#14847f;
-}
-
+.athlete-lane-page[data-athlete-lane="conditioning"] .hero,
 .athlete-lane-page[data-athlete-lane="honor"] .hero{
-  border-top:5px solid var(--athlete-gold);
-  background:linear-gradient(145deg,#fffaf0,var(--athlete-panel));
+  border-top:5px solid #ad7d25;
+  background:linear-gradient(145deg,#fffaf0,#f1e8d9);
 }
 
 .athlete-lane-page .btn-row{
@@ -151,12 +147,39 @@ html[data-athlete-theme="night"] .athlete-lane-page .hero{
   background:linear-gradient(145deg,#102442,#153765);
 }
 
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="conditioning"] .hero,
 html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="honor"] .hero{
   background:linear-gradient(145deg,#252317,#102442);
 }
 
-html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="conditioning"] .lane-eyebrow{
-  color:#50d8d1;
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="conditioning"] .lane-eyebrow,
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="honor"] .lane-eyebrow{
+  color:#725315;
+}
+
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="conditioning"] .hero h1,
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="honor"] .hero h1{
+  color:#253a53;
+}
+
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="conditioning"] .hero .sub,
+html[data-athlete-theme="day"] .athlete-lane-page[data-athlete-lane="honor"] .hero .sub{
+  color:#50463b;
+}
+
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="conditioning"] .lane-eyebrow,
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="honor"] .lane-eyebrow{
+  color:#f0cf67;
+}
+
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="conditioning"] .hero h1,
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="honor"] .hero h1{
+  color:#e1edff;
+}
+
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="conditioning"] .hero .sub,
+html[data-athlete-theme="night"] .athlete-lane-page[data-athlete-lane="honor"] .hero .sub{
+  color:#d0d8e6;
 }
 
 @media (max-width:640px){

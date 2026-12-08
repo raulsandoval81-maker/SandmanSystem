@@ -15,15 +15,6 @@ import {
 import { spartanAction } from "/assets/js/spartan-session-client.js";
 import { spartanCardLabel, characterCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 
-function fillOpenPillarSubtitle(card, loadLabel) {
-  const subtitle = card?.querySelector(".lane-subtitle");
-  if (!subtitle) return;
-  // This is optional presentation and does not control any unlock or link.
-  Promise.resolve().then(loadLabel).then(label => {
-    if (label && card.getAttribute("aria-disabled") !== "true") subtitle.textContent = label;
-  }).catch(() => {});
-}
-
 function pillarDetail(card, { progress = "", action = "" } = {}) {
   const stat = card?.querySelector(".pillar-progress");
   const cta = card?.querySelector(".pillar-action");
@@ -51,13 +42,7 @@ function setLocked(card, title, desc) {
 
   const h2 = card.querySelector("h2");
   const p = card.querySelector("p");
-  const discipline =
-    card.querySelector("#combat-discipline");
-
-  if (card.id === "combat-card" && discipline) {
-    discipline.textContent =
-      title === "Combat" ? "Combat" : title;
-  } else if (h2) {
+  if (h2) {
     h2.childNodes[0].textContent =
       title.replace(" 🔒", "");
   }
@@ -76,13 +61,7 @@ function setOpen(card, title, desc, href) {
 
   const h2 = card.querySelector("h2");
   const p = card.querySelector("p");
-  const discipline =
-    card.querySelector("#combat-discipline");
-
-  if (card.id === "combat-card" && discipline) {
-    discipline.textContent =
-      title === "Combat" ? "Combat" : title;
-  } else if (h2) {
+  if (h2) {
     h2.childNodes[0].textContent =
       title.replace(" 🔒", "");
   }
@@ -672,7 +651,7 @@ async function loadUnlocks() {
     const trainer = resolveAthleteShadowRoute(resolved, activeDiscipline);
     setOpen(
       combatCard,
-      disciplineName,
+      "Combat",
       `Stripe ${Math.max(1, stripe + 1)} · Current lane`,
       (trainer?.journey === "path2legend" && athleteShadowHref(trainer)) ||
       `/athletes/arsenal/combat/` +
@@ -697,17 +676,14 @@ async function loadUnlocks() {
       keepPillarStatus(strengthCard, "Strength", "Checking your Spartan session…");
       spartanAction("load", { athleteId }).then(async state => {
         const label = spartanCardLabel(state);
-        const subtitle = strengthCard.querySelector(".lane-subtitle");
         if (state?.complete) {
           keepPillarStatus(strengthCard, "Strength", "Spartan Levels 1–3 complete.", { progress: "100% complete" });
         } else if (isUnstartedSpartan(state) && canPreviewFirstSpartan(athleteId, athlete, activeDiscipline)) {
           const workout = await loadFirstSpartanWorkout();
-          subtitle.textContent = "Spartan 1";
           setOpen(strengthCard, "Strength", `Session 1 · ${workout.title}`,
             `/athletes/lanes/f4-conditioning/?spartan=preview&discipline=${encodedDiscipline}`);
           pillarDetail(strengthCard, { progress: "0% of this level complete", action: "Continue Session 1" });
         } else if (label !== "Spartan" && state?.session?.track === "f4") {
-          subtitle.textContent = `Spartan ${state.level}`;
           const progress = `${Math.floor((state.nextSessionN - 1 - (state.level - 1) * 40) * 100 / 40)}% of this level complete`;
           const mission = `Session ${state.nextSessionN} · Conditioning`;
           if (["assigned", "needs_revision"].includes(state.session.status)) {
@@ -728,7 +704,6 @@ async function loadUnlocks() {
         `/athletes/arsenal/strength/` +
         `?id=${encodedId}`
       );
-      fillOpenPillarSubtitle(strengthCard, async () => spartanCardLabel(await spartanAction("load", { athleteId })));
     } else {
       setLocked(
         strengthCard,
@@ -744,9 +719,7 @@ async function loadUnlocks() {
     if (honorUnlocked && directWork) {
       keepPillarStatus(honorCard, "Honor", "Checking your Character session…");
       loadHonorCardContext({ athleteId, athlete, includeProgress: true }).then(context => {
-        const subtitle = honorCard.querySelector(".lane-subtitle");
         const label = characterCardLabel(context);
-        subtitle.textContent = label.split(" · ")[0];
         const progress = Number.isInteger(context?.completionPercent) ? `${context.completionPercent}% of this segment complete` : "";
         const mission = label.split(" · ").slice(1).reverse().join(" · ");
         const releaseTime = context?.nextReleaseAt ? formatLaneReleaseAt(context.nextReleaseAt) : "";
@@ -768,7 +741,6 @@ async function loadUnlocks() {
         `/athletes/arsenal/honor/` +
         `?id=${encodedId}`
       );
-      fillOpenPillarSubtitle(honorCard, async () => characterCardLabel(await loadHonorCardContext({ athleteId, athlete })));
     } else {
       setLocked(
         honorCard,
