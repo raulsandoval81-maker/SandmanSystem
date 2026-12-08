@@ -1,0 +1,121 @@
+name: Athlete lessons 1116 staging Hosting
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/athlete-lessons-1116-staging.yml'
+      - 'scripts/staging/athlete_1116_hosting.*'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Read-only preflight first, then publish against its baseline
+        type: choice
+        options: [preflight, publish]
+        default: preflight
+        required: true
+      confirm_project:
+        description: Type sandman-combat-staging
+        required: true
+        type: string
+      confirm_head:
+        description: Exact main SHA containing the reviewed workflow
+        required: true
+        type: string
+      baseline_sha256:
+        description: Publish only; fingerprint from the read-only preflight
+        required: false
+        type: string
+      approval:
+        description: Publish only; type APPROVE_1116_STAGING_THIRTEEN_HOSTING_FILES
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+          path: athlete-1116-reviewed
+          persist-credentials: false
+      - run: python3 scripts/staging/athlete_1116_hosting.py verify athlete-1116-reviewed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: athlete-1116-reviewed
+        run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+  staging-hosting:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandman-combat-staging' && inputs.confirm_head == github.sha &&
+      ((inputs.operation == 'preflight' && inputs.baseline_sha256 == '' && inputs.approval == '') ||
+       (inputs.operation == 'publish' && inputs.baseline_sha256 != '' &&
+        inputs.approval == 'APPROVE_1116_STAGING_THIRTEEN_HOSTING_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    concurrency:
+      group: sandman-staging-athlete-profile-hosting
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      STAGING_OPERATION: ${{ inputs.operation }}
+      STAGING_APPROVAL: ${{ inputs.approval }}
+      BASELINE_SHA256: ${{ inputs.baseline_sha256 }}
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+          path: athlete-1116-reviewed
+          persist-credentials: false
+      - name: Validate inputs before obtaining credentials
+        run: |
+          python3 - <<'PY'
+          import os, runpy
+          runpy.run_path("scripts/staging/athlete_1116_hosting.py")["guard"](os.environ["STAGING_OPERATION"], os.environ)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1200s
+          create_credentials_file: true
+          export_environment_variables: true
+      - name: Verify staging identity and run the approved operation
+        env:
+          STAGING_HOSTING_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          node scripts/staging/verify-staging-boundary.mjs
+          python3 scripts/staging/athlete_1116_hosting.py "$STAGING_OPERATION" athlete-1116-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-1116-staging-hosting-journal
+          path: athlete-1116-staging-receipt.jsonl
+          if-no-files-found: ignore
