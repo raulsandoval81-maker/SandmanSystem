@@ -193,7 +193,14 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   assert.equal(subheading.textContent,'Session 1 · Lesson <One>');
   assert.match(lane.innerHTML,/Lesson &lt;One&gt;/);
   assert.match(lane.innerHTML,/Spartan 1 · Session 1 · 0% complete/);
-  assert.doesNotMatch(lane.innerHTML,/<button|<form|<textarea/);
+  assert.match(lane.innerHTML,/Workout preview · No submission/);
+  assert.doesNotMatch(lane.innerHTML, /<(?:form|textarea|input|select)\b|conditioning-submit|spartan-best-set/i);
+  const controls = [...lane.innerHTML.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/gi)].map(([button])=>button.trim());
+  assert.deepEqual(controls,[
+    '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
+    '<button type="button" class="lesson-action" data-clock-reset disabled>Reset</button>',
+  ]);
+  assert.equal((lane.innerHTML.match(/<button\b/gi) || []).length,controls.length);
   assert.match(back.href,/arsenal/);
   assert.deepEqual((await preview({id:null,athlete:null})).reads,[]);
   assert.deepEqual((await preview({id:'F8_FIXTURE'})).reads,[]);
