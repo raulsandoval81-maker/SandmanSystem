@@ -1,0 +1,76 @@
+name: Athlete lessons 1116 protected production Hosting
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/athlete-lessons-1116-production.yml'
+      - 'scripts/production/athlete_lessons_1116_hosting.*'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1116_PRODUCTION_THIRTEEN_HOSTING_FILES
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+          path: lessons-reviewed
+          persist-credentials: false
+      - run: python3 scripts/production/athlete_lessons_1116_hosting.py verify lessons-reviewed
+      - run: python3 scripts/production/athlete_lessons_1116_hosting.py verify-production-cdn lessons-reviewed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+  hosting-only:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1116_PRODUCTION_THIRTEEN_HOSTING_FILES'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      ATHLETE_1116_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 43b212ba11202367dff39856bb8562c8b33e7a80
+          path: lessons-reviewed
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - run: python3 scripts/production/athlete_lessons_1116_hosting.py publish lessons-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-lessons-1116-hosting-journal
+          path: athlete-1116-production-hosting.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
