@@ -1,4 +1,4 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=1";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=2";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";

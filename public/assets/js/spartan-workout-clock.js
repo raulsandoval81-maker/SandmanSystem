@@ -71,6 +71,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let voiceTimer;
   let voiceFor = "";
   let voiceButton;
+  let voiceSetup;
   let micStatus;
   const Speech = window.SpeechRecognition;
   const lang = "en-US";
@@ -96,8 +97,12 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     micStatus = document.createElement("p");
     micStatus.setAttribute("role", "status");
     micStatus.textContent = "Optional. Listens for one rep count during rest and after the final set. No audio is saved or sent.";
-    options.append(voiceButton);
-    host.querySelector(".spartan-clock-controls").before(micStatus);
+    voiceSetup = document.createElement("div");
+    voiceSetup.className = "spartan-voice-setup";
+    const setupHint = document.createElement("p");
+    setupHint.textContent = "Want to say your rep count instead of typing it? Turn on voice reps before you start.";
+    voiceSetup.append(setupHint, voiceButton);
+    host.querySelector(".spartan-clock-controls").before(voiceSetup, micStatus);
     micStatus.className = "spartan-mic-status";
     micStatus.hidden = true;
     voiceButton.addEventListener("click", async () => {
@@ -269,6 +274,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
     exit.hidden = false;
+    if (voiceSetup) {
+      options.append(voiceButton);
+      voiceSetup.hidden = true;
+    }
     start.focus();
   }
 
@@ -302,14 +311,18 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     presented = false;
     if (micStatus) micStatus.hidden = true;
     exit.hidden = true;
+    if (voiceSetup) {
+      voiceSetup.append(voiceButton);
+      voiceSetup.hidden = false;
+    }
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
     start.focus();
   }
 
-  function display(text, remaining, phase, round, move, next, phaseDuration) {
+  function display(text, remaining, phase, round, move, next, progress) {
     host.dataset.phase = phase;
-    host.style.setProperty("--spartan-progress", (phaseDuration ? 100 * remaining / phaseDuration : 0) + "%");
+    host.style.setProperty("--spartan-progress", (Math.max(0, Math.min(1, progress)) * 100) + "%");
     const phaseText = {ready:"Get ready", work:"Work", rest:"Rest", complete:"Complete"}[phase];
     if (stateLabel.textContent !== phaseText) stateLabel.textContent = phaseText;
     const roundText = round ? "Round " + round + " of " + rounds : "";
@@ -330,7 +343,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       clearInterval(job);
       start.textContent = "Start Again";
       if (review) review.hidden = false;
-      display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 0);
+      display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 1);
       signal("complete", "complete", totalMoves - 1, 9);
       return;
     }
@@ -344,7 +357,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     const phase = working ? "work" : "rest";
     const following = working && index + 1 < totalMoves ? "Next: " + moves[(index + 1) % moves.length] : "";
     display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000),
-      phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move, working ? work : rest);
+      phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move,
+      working ? offset / (work * 1000) : (offset - work * 1000) / (rest * 1000));
     if (startedAt !== null) signal(phase + ":" + index, phase, index, Math.ceil((cycle * 1000 - offset) / 1000));
   }
 
@@ -361,7 +375,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     stopVoice();
     start.textContent = "Start Workout";
     reset.disabled = true;
-    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work, "ready", 1, moves[0], "", work);
+    display("Ready: " + moves[0] + " · Round 1 of " + rounds, work, "ready", 1, moves[0], "", 0);
   }
 
   start.addEventListener("click", () => {
