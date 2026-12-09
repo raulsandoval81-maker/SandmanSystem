@@ -110,7 +110,7 @@ for (const [track, journey] of [["f8", "ROAD2CHAMPION"], ["f4", "PATH2LEGEND"]])
     const profile = db.doc(`athletes/${athleteId}`);
     const records = db.doc(`laneSubmissions/${athleteId}`).collection("spartanSessions");
     const policy = db.doc("spartanDeliverySettings/system");
-    await profile.set({ authUid: athlete, locationId: "north", journey, tier: "T2",
+    await profile.set({ authUid: athlete, locationId: "north", journey, tier: "T2", progressionTier: "T2",
       primaryDiscipline: "wrestling", stripeCount: 2, activeRankXp: 50, xp: 50, xpStrength: 0 });
     await db.doc(`staff/${coach}`).set({ role: "coach", status: "active", locationIds: ["north"] });
     await policy.set({ enabled: true, enabledAt: Date.now() - 14 * 86400000 });
