@@ -14,13 +14,14 @@ on:
           - honor-bootstrap-validate
           - honor-bootstrap-retry
           - honor-full-staging-preflight
+          - honor-full-staging-install
       confirm_project:
         description: Type sandman-combat-staging
         required: true
         type: string
 
       bootstrap_approval:
-        description: Honor retry confirmation or STAGING_PREFLIGHT_1129_READ_ONLY for full staging preflight
+        description: Honor retry, full staging preflight, or exact staging install confirmation
         required: false
         type: string
 
@@ -312,3 +313,62 @@ jobs:
           name: honor-1129-staging-preflight-${{ github.run_id }}
           path: ${{ runner.temp }}/honor-staging-preflight.json
           if-no-files-found: error
+  honor-full-staging-install:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-install' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_DEPLOY_1129_AUTHENTICATED_ACCEPTANCE'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require the exact unmerged application head and verified staging preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/1129" --jq '[.head.sha,.state,.merged]|join(" ")')" = "2004d7abecd6de229a8b9f00300659130d41acaa open false"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48354675166" | jq -e '.head_sha == "849a6828bb5b8a30bfc18bbfb9796500c36dc584" and .head_branch == "main" and .run_attempt == 1 and .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16309967481/zip" > "$RUNNER_TEMP/payload.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16309093995/zip" > "$RUNNER_TEMP/preflight.zip"
+          echo "fbbb08ce248c760e417b40a3db433a3b9f90c2830b5cc61153e5bf4d2358103f  $RUNNER_TEMP/payload.zip" | sha256sum -c
+          echo "db8a441bc83bcf37f5c3e6be56f7bf4197e5f24bae9029e3e6096c03ce7b39f1  $RUNNER_TEMP/preflight.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/payload.zip" -d "$RUNNER_TEMP/honor-payload"
+          unzip -p "$RUNNER_TEMP/preflight.zip" honor-staging-preflight.json > "$RUNNER_TEMP/honor-staging-preflight.json"
+      - name: Run the isolated staging installer checks
+        run: python3 -m unittest discover -s scripts/releases/honor-1129 -p test_staging_install.py
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Install the exact staging scope and verify safe authentication and live bytes
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: python3 scripts/releases/honor-1129/release-staging-install.py "$RUNNER_TEMP/honor-payload" "$RUNNER_TEMP/honor-staging-preflight.json" "$RUNNER_TEMP/honor-install.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-staging-install-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-install.jsonl
+          if-no-files-found: warn
