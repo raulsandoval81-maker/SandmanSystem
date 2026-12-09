@@ -7,6 +7,7 @@ on:
       - '.github/workflows/staging-xp-http-bootstrap.yml'
       - 'scripts/releases/honor-1129/release-*'
       - 'scripts/releases/honor-1129/test_full_release.py'
+      - 'scripts/releases/honor-1129/test_staging_install.py'
   workflow_call:
 
 permissions:
@@ -31,7 +32,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python3 -m unittest discover -s scripts/releases/honor-1129 -p test_full_release.py
+      - run: |
+          python3 -m unittest discover -s scripts/releases/honor-1129 -p test_full_release.py
+          python3 -m unittest discover -s scripts/releases/honor-1129 -p test_staging_install.py
       - name: Qualify the pinned commit and compile without cloud credentials
         working-directory: application
         run: |
