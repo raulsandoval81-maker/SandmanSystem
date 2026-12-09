@@ -1,5 +1,6 @@
 // Staging synthetic acceptance only. Never changes the system schedule document.
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import {randomBytes} from "node:crypto";
 import {writeFile} from "node:fs/promises";
 import {initializeApp,deleteApp} from "firebase-admin/app";
@@ -36,19 +37,42 @@ async function jsonPost(url,payload,bearer) {
   let body={};try{body=await r.json();}catch{}
   return {code:r.status,body};
 }
+const boundaryReader = `
+import sys
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+base = "https://sandman-combat-staging.web.app"
+path = sys.argv[1]
+if path not in {"/staging-environment.json", "/assets/js/runtime-environment.js"}:
+    raise RuntimeError("Unexpected public staging boundary path")
+with build_opener(NoRedirect()).open(Request(base+path, headers={"Cache-Control":"no-cache"}), timeout=20) as r:
+    if r.status != 200 or r.url != base+path:
+        raise RuntimeError("Staging boundary did not return the exact requested URL")
+    sys.stdout.buffer.write(r.read(16384))
+`;
 async function browserSetup() {
-  const mr=await read(origin+"/staging-environment.json");
-  assert.equal(mr.status,200);
-  const marker=await mr.json();
-  assert.equal(marker.projectId,project);
-  assert.equal(marker.syntheticDataOnly,true);
-  const rr=await read(origin+"/assets/js/runtime-environment.js");
-  assert.equal(rr.status,200);
-  const text=await rr.text();
-  assert.match(text,/runtimeEnvironment\s*=\s*"staging"/);
-  const config=JSON.parse(text.match(/runtimeFirebaseConfig\s*=\s*Object\.freeze\((\{[\s\S]*?\})\)/)[1]);
-  assert.equal(config.projectId,project);
-  return config.apiKey;
+  try {
+    stage="read staging safety marker";
+    const marker=JSON.parse(execFileSync("python3",["-c",boundaryReader,"/staging-environment.json"],
+      {encoding:"utf-8",timeout:22000,maxBuffer:32768}));
+    assert.equal(marker.projectId,project);
+    assert.equal(marker.environment,"staging");
+    assert.equal(marker.syntheticDataOnly,true);
+
+    stage="read staging Firebase config";
+    const text=execFileSync("python3",["-c",boundaryReader,"/assets/js/runtime-environment.js"],
+      {encoding:"utf-8",timeout:22000,maxBuffer:32768});
+    assert.match(text,/runtimeEnvironment\s*=\s*"staging"/);
+    const config=JSON.parse(text.match(/runtimeFirebaseConfig\s*=\s*Object\.freeze\((\{[\s\S]*?\})\)/)?.[1]||"null");
+    assert.equal(config?.projectId,project);
+    assert.match(config.apiKey,/^[A-Za-z0-9_-]{25,150}$/);
+    return config.apiKey;
+  } catch(error) {
+    if(error.code==="ERR_ASSERTION") throw error;
+    throw new Error("Unable to verify public staging safety marker or Firebase config", {cause:error});
+  }
 }
 async function signIn(key,email,password,uid) {
   const endpoint="https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(key);
@@ -164,6 +188,10 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
   checked.push(role);
 }
 
+if(process.argv[2]==="--verify-hosting"){
+  await browserSetup();
+  console.log("PASS: public marker and exact staging Firebase project");
+} else {
 try {
   hardGuard();
   stage="verify synthetic hosting";
@@ -191,6 +219,8 @@ try {
   ok=true;
 } catch(e) {
   console.error("Staging acceptance stopped at",stage);
+  const code = (e.code ?? e.cause?.code ?? e.name ?? "UNKNOWN").toString();
+  console.error("Failure code:", /^[A-Za-z0-9_-]{1,48}$/.test(code) ? code : "UNKNOWN");
   if(e.code==="ERR_ASSERTION")console.error(e.message.split("\n")[0]);
   process.exitCode=1;
 } finally {
@@ -199,4 +229,5 @@ try {
   if(receipt)await writeFile(receipt,JSON.stringify({status:ok&&cleanup?(scheduleLive?"PASS_AUTHENTICATED_STAGING":"PASS_STAGING_SCHEDULER_INACTIVE_ONLY"):"STOP_NO_RETRY",
     project,source:candidate,run,stage,checked,cleanup,scheduleLive,activationChanged:false},null,2)+"\n");
   if(!cleanup)process.exitCode=1;
+}
 }
