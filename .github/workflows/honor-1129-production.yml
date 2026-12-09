@@ -1,0 +1,84 @@
+name: Honor and Spartan production rollback preflight
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/honor-1129-production.yml'
+      - 'scripts/releases/honor-1129/release-production-*'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Exact production project
+        type: string
+        required: true
+      confirm_application:
+        description: Exact #1129 application merge SHA
+        type: string
+        required: true
+      confirm_phase:
+        description: Read-only rollback and permissions (scheduling stays off)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact signed-in staging result and previous rollback evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1129" | jq -e '.merged and .base.ref == "main" and .merge_commit_sha == "604ff4fcb6986dce3fa42ca3c334d574f86c20a7"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48411444984" | jq -e '.head_sha == "e68ee51d323ea1ad23df2e2fe79273d93100771d" and .head_branch == "main" and .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16338945874/zip" > "$RUNNER_TEMP/staging.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
+          python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
+  preflight:
+    needs: verify
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && inputs.confirm_phase == 'HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the validated release receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16338945874/zip" > "$RUNNER_TEMP/staging.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
+          python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read production rollback targets without deployment or scheduler writes
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_PHASE: ${{ inputs.confirm_phase }}
+        run: python3 scripts/releases/honor-1129/release-production-preflight.py preflight "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/honor-production-preflight.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-production-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-production-preflight.json
+          if-no-files-found: warn
