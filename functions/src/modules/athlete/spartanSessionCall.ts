@@ -98,12 +98,13 @@ export const spartanSessionCall = onCall(async request => {
       const nextReviewN = progressSnap.data()?.nextSessionN ?? 1;
       const n = Math.max(nextReviewN, cursorSnap.data()?.nextWorkoutN ?? 1);
       if (!Number.isSafeInteger(n) || n < 1 || n > 121) throw new HttpsError("failed-precondition", "Invalid Spartan progression.");
-      if (n === 121) return {nextSessionN:n, level:3, complete:true, session:null};
-      const ref = spartanRefs(db, athleteId, n).session;
-      const [currentSnap, previousSnap] = await Promise.all([
-        tx.get(ref), n > 1 ? tx.get(spartanRefs(db, athleteId, n-1).session) : Promise.resolve(null),
+      const ref = n <= 120 ? spartanRefs(db, athleteId, n).session : null;
+      const [currentSnap, previousSnap, reviewSnap] = await Promise.all([
+        ref ? tx.get(ref) : Promise.resolve(null),
+        n > 1 ? tx.get(spartanRefs(db, athleteId, n - 1).session) : Promise.resolve(null),
+        nextReviewN < n ? tx.get(spartanRefs(db, athleteId, nextReviewN).session) : Promise.resolve(null),
       ]);
-      const current = currentSnap.data();
+      const current = currentSnap?.data();
       const previous = previousSnap?.data();
       const policy = policySnap.data();
       // Explicit release activation, no implicit enrollment or retroactive assignment.
@@ -128,8 +129,13 @@ export const spartanSessionCall = onCall(async request => {
         override:settingSnap.data() as any,
         current:current as any, previous:previous ? {...previous,firstSubmittedAt} as any : undefined,
       });
-      const state = {nextSessionN:n,level:spartanLevel(n),complete:false,session:sessionView(current),delivery:decision};
-      if (decision.state !== "ready" || data.open !== true) return state;
+      const review = reviewSnap?.data() ?? (nextReviewN === n ? current : undefined);
+      const revisionSession = eligible && review?.status === "needs_revision" &&
+        review.track === track && review.sessionN === nextReviewN ? sessionView(review) : null;
+      const state = {nextSessionN:n,level:spartanLevel(Math.min(n, 120)),complete:n === 121,
+        session:sessionView(current),revisionSession,delivery:decision};
+      // Reopening prior evidence is read-only and must not open the following workout.
+      if (!ref || revisionSession || decision.state !== "ready" || data.open !== true) return state;
       const row = {status:"assigned",track,sessionN:n,level:spartanLevel(n),
         delivery:"coach-supervised",assignedAt:FieldValue.serverTimestamp(),assignedBy:"scheduled-delivery"};
       tx.create(ref,row);
@@ -220,9 +226,17 @@ export const spartanSessionCall = onCall(async request => {
     if (!["assigned", "needs_revision"].includes(session.status)) {
       throw new HttpsError("failed-precondition", "This session is already submitted or verified.");
     }
+    if (session.status === "needs_revision") {
+      if (data.revision !== session.revision || !Number.isSafeInteger(session.revision) || session.revision < 1) {
+        throw new HttpsError("failed-precondition", "Reload the coach-requested revision before resubmitting.");
+      }
+      tx.create(refs.session.collection("revisions").doc(String(session.revision)), session);
+    }
     const revision = (session.revision ?? 0) + 1;
     tx.update(refs.session, { status: "submitted", revision, evidence, submittedAt: now, submittedBy: uid,
-      ...(session.status === "assigned" ? {firstSubmittedAt:now} : {}) });
+      ...(session.status === "assigned"
+        ? { firstSubmittedAt: now }
+        : !session.firstSubmittedAt && session.submittedAt ? { firstSubmittedAt: session.submittedAt } : {}) });
     if (session.status === "assigned" && sessionN === workoutN && (policy.data()?.enabled === true || cursor.exists)) tx.set(cursorRef,{nextWorkoutN:sessionN+1,updatedAt:now});
     return { status: "submitted", revision };
   });

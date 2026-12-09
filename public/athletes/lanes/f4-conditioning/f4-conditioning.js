@@ -2,7 +2,7 @@ import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clo
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
@@ -460,7 +460,10 @@ backBtn?.addEventListener("click", () => {
 
       try {
         if (spartan) {
-          await spartanAction("submit", { athleteId, sessionN, evidence: body });
+          await spartanAction("submit", {
+            athleteId, sessionN, evidence: body,
+            ...(isRevision ? { revision: spartan.state.session.revision } : {}),
+          });
         } else await setDoc(
           doc(db, "laneSubmissions", athleteId),
           {

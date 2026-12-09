@@ -12,7 +12,7 @@ import {
   resolveF8ShadowActs
 } from "/assets/js/f8-strength-honor-access.js";
 
-import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { spartanCardLabel, characterCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 
 function pillarDetail(card, { progress = "", action = "" } = {}) {
@@ -676,7 +676,11 @@ async function loadUnlocks() {
       keepPillarStatus(strengthCard, "Strength", "Checking your Spartan session…");
       loadSpartanDelivery(athleteId).then(async state => {
         const label = spartanCardLabel(state);
-        if (state?.complete) {
+        if (state?.revisionSession?.track === "f4") {
+          const { sessionN } = state.revisionSession;
+          setOpen(strengthCard, "Strength", `Session ${sessionN} · Coach requested a revision`, "/athletes/lanes/f4-conditioning/?spartan=assigned");
+          pillarDetail(strengthCard, { action: `Revise Session ${sessionN}` });
+        } else if (state?.complete) {
           keepPillarStatus(strengthCard, "Strength", "Spartan Levels 1–3 complete.", { progress: "100% complete" });
         } else if (state?.delivery?.state === "ready") {
           setOpen(strengthCard, "Strength", `Session ${state.nextSessionN} · Conditioning`, "/athletes/lanes/f4-conditioning/?spartan=assigned");

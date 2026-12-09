@@ -1,6 +1,6 @@
 import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=3";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
-import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
   db,
@@ -719,7 +719,10 @@ isApproved && (closingTitle || closingBody)
 
       try {
         if (spartan) {
-          await spartanAction("submit", { athleteId, sessionN, evidence: body });
+          await spartanAction("submit", {
+            athleteId, sessionN, evidence: body,
+            ...(isRevision ? { revision: spartan.state.session.revision } : {}),
+          });
         } else await setDoc(
           doc(db, "laneSubmissions", athleteId),
           {

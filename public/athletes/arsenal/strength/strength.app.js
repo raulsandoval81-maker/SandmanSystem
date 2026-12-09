@@ -1,6 +1,6 @@
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
-import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { spartanCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 
@@ -33,7 +33,10 @@ async function load() {
   await Promise.allSettled([
     loadSpartanDelivery(athleteId).then(state => {
       const label = spartanCardLabel(state);
-      if (state.complete === true) {
+      if (state?.revisionSession?.track === track) {
+        assigned.querySelector(".chapter-title").textContent = `Revise Spartan · Session ${state.revisionSession.sessionN}`;
+        detail.textContent = "Coach requested a revision.";
+      } else if (state.complete === true) {
         assigned.querySelector(".chapter-title").textContent = "View Spartan Progress";
         detail.textContent = label;
       } else if (state?.delivery?.state === "ready") {

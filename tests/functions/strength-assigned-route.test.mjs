@@ -229,3 +229,35 @@ test('Session 1 preview never guesses later work and yields to a real assignment
   assert.equal((await preview({state:{...unstarted,nextSessionN:2}})).lane.innerHTML,undefined);
   assert.deepEqual((await preview({state:assignedSpartan})).redirects,['/athletes/lanes/f4-conditioning/?spartan=assigned']);
 });
+
+test('the shared assigned loader opens the revision without replacing the delivery cursor', async () => {
+  const client = readFileSync(new URL('../../public/assets/js/spartan-session-client.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\n/gm, '')
+    .replace(/^export /gm, '');
+  const load = new Function('functions', 'httpsCallable', 'resolveSpartanCurriculum', 'normalizeSpartanSession', 'fetch',
+    client + '\nreturn loadAssignedSpartanWorkout;');
+  for (const track of ['f8', 'f4']) {
+    const revisionSession = { track, sessionN: 40, level: 1, status: 'needs_revision', revision: 1 };
+    const delivery = { state: 'scheduled', sessionN: 41 };
+    const state = { nextSessionN: 41, level: 2, session: null, revisionSession, delivery };
+    const open = load({}, () => async (request) => {
+      assert.deepEqual(request, { action: 'delivery', athleteId: 'fixture', open: true });
+      return { data: state };
+    }, ({ level }) => {
+      assert.equal(level, 1);
+      return { available: true, sourcePath: '/fixture' };
+    }, row => row, async () => ({ ok: true, json: async () => ({ sessions: [{ n: 40 }] }) }));
+    const result = await open('fixture', track);
+    assert.equal(result.workout.n, 40);
+    assert.equal(result.state.session, revisionSession);
+    assert.equal(result.state.nextSessionN, 41);
+    assert.equal(result.state.delivery, delivery);
+    assert.equal(state.session, null);
+  }
+  const result = await fullStrength('wrestling', false, {
+    ...unstarted, nextSessionN: 2, delivery: { state: 'paused' },
+    revisionSession: { track: 'f4', sessionN: 1, level: 1, status: 'needs_revision' },
+  });
+  assert.equal(result.href, '/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(result.action, 'Revise Session 1 ›');
+});
