@@ -17,7 +17,7 @@ P = ready.P
 HOSTING = "https://firebasehosting.googleapis.com/v1beta1/"
 SITE = f"sites/{P}"
 REPO = "raulsandoval81-maker/SandmanSystem"
-WORKFLOW = f"{REPO}/.github/workflows/honor-1129-protected-release.yml@refs/heads/main"
+WORKFLOW = f"{REPO}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"
 EXPECTED = {
     "spartanSessionCall":"spartansessioncall-00003-xur",
     "xpHttp":"xphttp-00003-vig",
