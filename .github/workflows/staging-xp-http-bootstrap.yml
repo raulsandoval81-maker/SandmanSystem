@@ -11,9 +11,16 @@ on:
           - validate
           - deploy
           - honor-create-permissions
+          - honor-bootstrap-validate
+          - honor-bootstrap-create
       confirm_project:
         description: Type sandman-combat-staging
         required: true
+        type: string
+
+      bootstrap_approval:
+        description: For Honor create only, type CREATE_INCREMENTXP_STAGING_ONLY_ROLLBACK_READY
+        required: false
         type: string
 
 permissions:
@@ -154,3 +161,83 @@ jobs:
           name: honor-1129-create-permissions-${{ github.run_id }}
           path: ${{ runner.temp }}/honor-create-permissions.json
           if-no-files-found: error
+
+  honor-bootstrap-package:
+    if: ${{ (inputs.action == 'honor-bootstrap-validate' || inputs.action == 'honor-bootstrap-create') && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CANDIDATE: 2004d7abecd6de229a8b9f00300659130d41acaa
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+    steps:
+      - name: Verify exact target and first attempt
+        run: test "$CONFIRM_PROJECT" = sandman-combat-staging && test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the isolated callable archive without cloud credentials
+        env:
+          GCLOUD_PROJECT: sandman-combat-staging
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/releases/honor-1129 -p test_increment_xp_create.py
+          test "$(git -C candidate rev-parse HEAD)" = "$CANDIDATE"
+          npm ci --prefix candidate/functions --no-audit --no-fund
+          rm -rf candidate/functions/lib
+          npm run build --prefix candidate/functions
+          python3 scripts/releases/honor-1129/increment-xp-package.py candidate/functions "$RUNNER_TEMP/honor-package"
+          cd "$RUNNER_TEMP/honor-package"
+          echo "3b9aef27518f9dcd57af45b5ab147305756549dff8f6e0878b1ae358644e2b9c  incrementXp.zip" | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-bootstrap-package
+          path: ${{ runner.temp }}/honor-package
+          if-no-files-found: error
+
+  honor-bootstrap-create:
+    if: inputs.action == 'honor-bootstrap-create' && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main'
+    needs: honor-bootstrap-package
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      BOOTSTRAP_APPROVAL: ${{ inputs.bootstrap_approval }}
+    steps:
+      - name: Require named rollback readiness
+        run: test "$BOOTSTRAP_APPROVAL" = CREATE_INCREMENTXP_STAGING_ONLY_ROLLBACK_READY
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: honor-1129-bootstrap-package
+          path: ${{ runner.temp }}/honor-package
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Create only incrementXp after live safeguards
+        run: python3 scripts/releases/honor-1129/increment-xp-create.py "$RUNNER_TEMP/honor-package/incrementXp.zip" "$RUNNER_TEMP/honor-bootstrap-receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-bootstrap-receipt-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-bootstrap-receipt.json
+          if-no-files-found: warn
