@@ -416,8 +416,6 @@ jobs:
           project_id: sandman-combat-staging
           workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 1200s
       - uses: google-github-actions/setup-gcloud@v3
       - name: Verify the three staging revisions have not drifted
         run: |
@@ -431,7 +429,6 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
           CONFIRM_APPLICATION_SHA: 2004d7abecd6de229a8b9f00300659130d41acaa
-          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
         run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-acceptance.json"

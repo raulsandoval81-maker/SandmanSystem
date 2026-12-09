@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {randomBytes} from "node:crypto";
-import {writeFile} from "node:fs/promises";
-import {initializeApp,deleteApp} from "firebase-admin/app";
+import {readFile,writeFile} from "node:fs/promises";
+import {applicationDefault,initializeApp,deleteApp} from "firebase-admin/app";
 import {getAuth} from "firebase-admin/auth";
 import {getFirestore} from "firebase-admin/firestore";
 
@@ -12,7 +12,6 @@ const repo="raulsandoval81-maker/SandmanSystem";
 const candidate="2004d7abecd6de229a8b9f00300659130d41acaa";
 const run=process.env.GITHUB_RUN_ID;
 const caller=`https://us-central1-${project}.cloudfunctions.net/spartanSessionCall`;
-const secret=process.env.HONOR_STAGING_PUBLISHER_TOKEN;
 const receipt=process.argv[2];
 const checked=[], provisioned=[];
 const day=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Los_Angeles"});
@@ -29,7 +28,7 @@ function hardGuard(){
   assert.equal(process.env.CONFIRM_PHASE,"STAGING_SYNTHETIC_1129_SIGNED_IN_ONLY");
   assert.equal(process.env.CONFIRM_APPLICATION_SHA,candidate);
   assert.match(run,/^[0-9]{6,20}$/);
-  assert.ok(secret && receipt);
+  assert.ok(receipt);
 }
 async function jsonPost(url,payload,bearer) {
   const r=await read(url,{method:"POST",headers:{"Content-Type":"application/json",
@@ -52,6 +51,26 @@ with build_opener(NoRedirect()).open(Request(base+path, headers={"Cache-Control"
         raise RuntimeError("Staging boundary did not return the exact requested URL")
     sys.stdout.buffer.write(r.read(16384))
 `;
+async function clients(verifyCredentialBinding) {
+  if(verifyCredentialBinding){
+    const path=process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    assert.ok(path && path===process.env.GOOGLE_GHA_CREDS_PATH &&
+              path===process.env.CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE,
+              "Protected staging credential paths differ");
+    const binding=JSON.parse(await readFile(path,"utf8"));
+    assert.equal(binding.type,"external_account","Unexpected staging credential type");
+    assert.equal(binding.audience,
+      "//iam.googleapis.com/projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging",
+      "Unexpected staging identity provider");
+    assert.equal(binding.token_url,"https://sts.googleapis.com/v1/token","Unexpected token service");
+    assert.equal(binding.service_account_impersonation_url,
+      "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com:generateAccessToken",
+      "Unexpected staging service account");
+  }
+  app=initializeApp({projectId:project,credential:applicationDefault()});
+  db=getFirestore(app);
+  auth=getAuth(app);
+}
 async function browserSetup() {
   try {
     stage="read staging safety marker";
@@ -190,14 +209,16 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
 
 if(process.argv[2]==="--verify-hosting"){
   await browserSetup();
-  console.log("PASS: public marker and exact staging Firebase project");
+  await clients(false);
+  await deleteApp(app);
+  console.log("PASS: exact staging Firebase project and standard SDK credential initialization");
 } else {
 try {
   hardGuard();
   stage="verify synthetic hosting";
   const key=await browserSetup();
-  app=initializeApp({projectId:project,credential:{getAccessToken:async()=>({access_token:secret,expires_in:900})}});
-  db=getFirestore(app);auth=getAuth(app);
+  stage="initialize the protected staging Firebase clients";
+  await clients(true);
   stage="read-only schedule and staging configuration";
   const policy=(await db.doc(policyPath).get()).data();
   scheduleLive=policy?.enabled===true && Number.isSafeInteger(policy.enabledAt)
@@ -220,7 +241,7 @@ try {
 } catch(e) {
   console.error("Staging acceptance stopped at",stage);
   const code = (e.code ?? e.cause?.code ?? e.name ?? "UNKNOWN").toString();
-  console.error("Failure code:", /^[A-Za-z0-9_-]{1,48}$/.test(code) ? code : "UNKNOWN");
+  console.error("Failure code:", /^[A-Za-z0-9_/-]{1,64}$/.test(code) ? code : "UNKNOWN");
   if(e.code==="ERR_ASSERTION")console.error(e.message.split("\n")[0]);
   process.exitCode=1;
 } finally {
