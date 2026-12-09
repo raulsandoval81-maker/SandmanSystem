@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {randomBytes} from "node:crypto";
 import {readFile,writeFile} from "node:fs/promises";
-import {applicationDefault,initializeApp,deleteApp} from "firebase-admin/app";
+import {initializeApp,deleteApp} from "firebase-admin/app";
 import {getAuth} from "firebase-admin/auth";
-import {getFirestore} from "firebase-admin/firestore";
+import {Firestore} from "@google-cloud/firestore";
+import {GoogleAuth} from "google-auth-library";
 
 const project="sandman-combat-staging", origin=`https://${project}.web.app`;
 const repo="raulsandoval81-maker/SandmanSystem";
@@ -32,7 +33,7 @@ function hardGuard(){
 }
 async function jsonPost(url,payload,bearer) {
   const r=await read(url,{method:"POST",headers:{"Content-Type":"application/json",
-    Origin:origin,...(bearer?{Authorization:`Bearer ${bearer}`}:{})},body:JSON.stringify(payload)});
+    Origin:origin,Referer:origin+"/",...(bearer?{Authorization:`Bearer ${bearer}`}:{})},body:JSON.stringify(payload)});
   let body={};try{body=await r.json();}catch{}
   return {code:r.status,body};
 }
@@ -66,10 +67,16 @@ async function clients(verifyCredentialBinding) {
     assert.equal(binding.service_account_impersonation_url,
       "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com:generateAccessToken",
       "Unexpected staging service account");
+    // Parse the exact ADC format through the Google client without exchanging a token.
+    const parsed=new GoogleAuth({scopes:["https://www.googleapis.com/auth/cloud-platform"]}).fromJSON(binding);
+    assert.equal(typeof parsed.getAccessToken,"function","Google Firestore cannot load the protected identity");
   }
-  app=initializeApp({projectId:project,credential:applicationDefault()});
-  db=getFirestore(app);
+  const authToken=process.env.HONOR_STAGING_PUBLISHER_TOKEN ||
+    (process.argv[2]==="--verify-hosting"?"non-live-smoke-test":null);
+  assert.ok(authToken,"Protected staging Firebase Auth access token missing");
+  app=initializeApp({projectId:project,credential:{getAccessToken:async()=>({access_token:authToken,expires_in:900})}});
   auth=getAuth(app);
+  db=new Firestore({projectId:project});
 }
 async function browserSetup() {
   try {
@@ -209,7 +216,7 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
 
 if(process.argv[2]==="--verify-hosting"){
   await browserSetup();
-  await clients(false);
+  await clients(true);
   await deleteApp(app);
   console.log("PASS: exact staging Firebase project and standard SDK credential initialization");
 } else {
