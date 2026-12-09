@@ -1,0 +1,119 @@
+name: Honor 1129 protected release qualification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/honor-1129-release-qualification.yml'
+      - 'scripts/releases/honor-1129/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard for the read-only XP rollback inventory
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qualify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2004d7abecd6de229a8b9f00300659130d41acaa
+          fetch-depth: 0
+          path: application
+          persist-credentials: false
+      - name: Verify XP rollback inventory guards offline
+        run: python3 -m unittest discover -s scripts/releases/honor-1129 -p test_xp_rollback.py
+      - name: Qualify the registered source and exact Rules diff
+        run: python3 scripts/releases/honor-1129/qualify.py application "$RUNNER_TEMP/honor-qualification"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify the shared Spartan revision loader
+        working-directory: application
+        run: node --test tests/functions/strength-assigned-route.test.mjs
+      - name: Run Honor Rules and lane acceptance against synthetic emulator fixtures
+        working-directory: application
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore,auth \
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs functions/tests/honorSubmission.integration.cjs functions/tests/spartanSession.integration.cjs tests/emulator/athlete-lane-flow.test.mjs'
+      - name: Verify the pinned staging Rules capture and emulator reconciliation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          capture="$RUNNER_TEMP/honor-staging-capture.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16228335505/zip" > "$capture"
+          echo "064960bf04bd9bc780dffa7319c6398389af4e38ef848f8ccc2546b5c14fb025  $capture" | sha256sum -c
+          baseline="$RUNNER_TEMP/honor-staging-baseline.rules"
+          unzip -p "$capture" guardian-deployed-staging.rules > "$baseline"
+          output="$RUNNER_TEMP/honor-staging-reconciled"
+          python3 scripts/releases/honor-1129/reconcile-staging.py application "$baseline" "$output"
+          cmp "$baseline" "$output/rollback.firestore.rules"
+          cp "$output/staging-rules-reconciliation.json" "$RUNNER_TEMP/honor-qualification/"
+          cp "$output/candidate.firestore.rules" application/firestore.rules
+          cd application
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore \
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs'
+      - name: Verify the pinned production Rules capture and emulator reconciliation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          capture="$RUNNER_TEMP/honor-production-capture.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$capture"
+          echo "3434492233b736f10d288c094ff5d6609f30dcdce01c20de62aeb1fae5fd525e  $capture" | sha256sum -c
+          baseline="$RUNNER_TEMP/honor-production-baseline.rules"
+          unzip -p "$capture" rollback.firestore.rules > "$baseline"
+          output="$RUNNER_TEMP/honor-production-reconciled"
+          python3 scripts/releases/honor-1129/reconcile-staging.py application "$baseline" "$output" --environment production
+          cmp "$baseline" "$output/rollback.firestore.rules"
+          cp "$output/production-rules-reconciliation.json" "$RUNNER_TEMP/honor-qualification/"
+          cp "$output/candidate.firestore.rules" application/firestore.rules
+          cd application
+          npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore \
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-source-qualification-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-qualification/
+          if-no-files-found: error
+
+
+  xp-rollback-inventory:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Read the two live Functions and verify their immutable source archives
+        run: python3 scripts/releases/honor-1129/capture-xp-rollback.py "$RUNNER_TEMP/xp-rollback.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-xp-rollback-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp-rollback.json
+          if-no-files-found: error
