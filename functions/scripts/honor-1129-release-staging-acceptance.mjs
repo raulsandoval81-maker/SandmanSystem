@@ -1,0 +1,202 @@
+// Staging synthetic acceptance only. Never changes the system schedule document.
+import assert from "node:assert/strict";
+import {randomBytes} from "node:crypto";
+import {writeFile} from "node:fs/promises";
+import {initializeApp,deleteApp} from "firebase-admin/app";
+import {getAuth} from "firebase-admin/auth";
+import {getFirestore} from "firebase-admin/firestore";
+
+const project="sandman-combat-staging", origin=`https://${project}.web.app`;
+const repo="raulsandoval81-maker/SandmanSystem";
+const candidate="2004d7abecd6de229a8b9f00300659130d41acaa";
+const run=process.env.GITHUB_RUN_ID;
+const caller=`https://us-central1-${project}.cloudfunctions.net/spartanSessionCall`;
+const secret=process.env.HONOR_STAGING_PUBLISHER_TOKEN;
+const receipt=process.argv[2];
+const checked=[], provisioned=[];
+const day=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Los_Angeles"});
+const policyPath="spartanDeliverySettings/system";
+let stage="scope", app, db, auth, ok=false, scheduleLive=false;
+const read=(url, options={})=>fetch(url,{...options,redirect:"error",signal:AbortSignal.timeout(25000)});
+function hardGuard(){
+  assert.equal(process.env.GITHUB_REPOSITORY,repo);
+  assert.equal(process.env.GITHUB_EVENT_NAME,"workflow_dispatch");
+  assert.equal(process.env.GITHUB_REF,"refs/heads/main");
+  assert.equal(process.env.GITHUB_WORKFLOW_REF,`${repo}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`);
+  assert.equal(process.env.GITHUB_RUN_ATTEMPT,"1");
+  assert.equal(process.env.CONFIRM_PROJECT,project);
+  assert.equal(process.env.CONFIRM_PHASE,"STAGING_SYNTHETIC_1129_SIGNED_IN_ONLY");
+  assert.equal(process.env.CONFIRM_APPLICATION_SHA,candidate);
+  assert.match(run,/^[0-9]{6,20}$/);
+  assert.ok(secret && receipt);
+}
+async function jsonPost(url,payload,bearer) {
+  const r=await read(url,{method:"POST",headers:{"Content-Type":"application/json",
+    Origin:origin,...(bearer?{Authorization:`Bearer ${bearer}`}:{})},body:JSON.stringify(payload)});
+  let body={};try{body=await r.json();}catch{}
+  return {code:r.status,body};
+}
+async function browserSetup() {
+  const mr=await read(origin+"/staging-environment.json");
+  assert.equal(mr.status,200);
+  const marker=await mr.json();
+  assert.equal(marker.projectId,project);
+  assert.equal(marker.syntheticDataOnly,true);
+  const rr=await read(origin+"/assets/js/runtime-environment.js");
+  assert.equal(rr.status,200);
+  const text=await rr.text();
+  assert.match(text,/runtimeEnvironment\s*=\s*"staging"/);
+  const config=JSON.parse(text.match(/runtimeFirebaseConfig\s*=\s*Object\.freeze\((\{[\s\S]*?\})\)/)[1]);
+  assert.equal(config.projectId,project);
+  return config.apiKey;
+}
+async function signIn(key,email,password,uid) {
+  const endpoint="https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(key);
+  const {code,body}=await jsonPost(endpoint,{email,password,returnSecureToken:true});
+  assert.equal(code,200,"Synthetic sign-in failed");
+  const data=JSON.parse(Buffer.from(body.idToken.split(".")[1],"base64url"));
+  assert.equal(body.localId,uid);
+  assert.equal(data.sub,uid);
+  assert.equal(data.aud,project);
+  assert.equal(data.synthetic,true);
+  assert.equal(data.environment,"staging");
+  return body.idToken;
+}
+async function invoke(athleteId, token, action, extra={}, expect=200) {
+  const x=await jsonPost(caller,{data:{athleteId,action,...extra}},token);
+  assert.equal(x.code,expect,"Unexpected callable status: "+action);
+  if(expect===200) return x.body.result;
+  assert.equal(x.body.error?.status,({401:"UNAUTHENTICATED",403:"PERMISSION_DENIED",400:"INVALID_ARGUMENT",412:"FAILED_PRECONDITION"})[expect]);
+}
+async function lookup(id) {
+  try {return await auth.getUser(id);}catch(e){if(e.code==="auth/user-not-found")return null;throw e;}
+}
+async function seat(key, role, track, coach) {
+  const id=`${track.toUpperCase()}_STAGING_HONOR1129_${role}_${run}`;
+  const email=id.toLowerCase()+"@example.invalid";
+  const pw=randomBytes(25).toString("base64url")+"!8";
+  const athlete=db.doc("athletes/"+id), lane=db.doc("laneSubmissions/"+id);
+  assert.ok(!(await athlete.get()).exists && !(await lane.get()).exists && !(await lookup(id)));
+  await auth.createUser({uid:id,email,password:pw,emailVerified:true});
+  provisioned.push({id,email,athlete,lane});
+  await auth.setCustomUserClaims(id,{synthetic:true,environment:"staging",honor1129Run:run});
+  await athlete.create({uid:id,authUid:id,coachUid:coach,active:true,synthetic:true,syntheticDataOnly:true,honor1129Run:run,
+    journey:role==="youth"?"ROAD2CHAMPION":role==="adult"?"QUEST2MASTERY":"PATH2LEGEND",profileType:role,
+    primaryDiscipline:"wrestling",tier:"T2",progressionTier:"T2",stripeCount:2,xp:50,activeRankXp:50,xpStrength:0});
+  return {id,athlete,lane,t:await signIn(key,email,pw,id)};
+}
+async function clean(f) {
+  const a=await f.athlete.get(), user=await lookup(f.id);
+  if(a.exists) assert.equal(a.get("honor1129Run"),run);
+  if(user) assert.equal(user.email,f.email);
+  if(a.exists) {
+    // Source writes may exist only beneath these scratch documents.
+    await db.recursiveDelete(f.lane);
+    await f.athlete.delete();
+  }
+  if(user) await auth.deleteUser(f.id);
+  assert.ok(!(await f.lane.get()).exists && !(await f.athlete.get()).exists && !(await lookup(f.id)));
+}
+async function coachRevision(id, key, coach, coachUid, expect=200) {
+  const url=`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/laneSubmissions/${id}`;
+  const mask=new URLSearchParams();
+  for(const field of ["status","coachNote","reviewedAt","reviewedBy"])mask.append("updateMask.fieldPaths","\`"+key+"\`."+field);
+  mask.set("currentDocument.exists","true");
+  const r=await read(url+"?"+mask,{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+coach},
+    body:JSON.stringify({fields:{[key]:{mapValue:{fields:{status:{stringValue:"needs_revision"},
+    coachNote:{stringValue:"Add synthetic context"},reviewedAt:{timestampValue:new Date().toISOString()},reviewedBy:{stringValue:coachUid}}}}}})});
+  assert.equal(r.status,expect,"Honor review write has incorrect live Rules decision");
+}
+async function checkTrack(f, role, track, coach, outsider, coachUid) {
+  const {id,athlete,lane,t}=f, records=lane.collection("spartanSessions");
+  await invoke(id,null,"delivery",{},401);
+  await invoke(id,outsider,"delivery",{},403);
+  await invoke(id,t,"assign",{sessionN:1},403);
+  const preview=await invoke(id,t,"delivery",{});
+  assert.equal(preview.session,null);
+  if(!scheduleLive) await invoke(id,coach,"assign",{sessionN:1});
+  const opened=await invoke(id,t,"delivery",{open:true});
+  assert.equal(opened.session?.track,track);
+  assert.equal(opened.session?.sessionN,1);
+  await invoke(id,coach,"approve",{sessionN:1,revision:1,verifiedMinutes:30},412);
+  const prior={sessionN:1,evidence:"Original synthetic workout"};
+  await invoke(id,t,"submit",prior);
+  assert.equal((await invoke(id,t,"submit",prior)).idempotent,true);
+  await invoke(id,coach,"coach-schedule",{schedule:{kind:"custom",days:[day.format(Date.now()+86400000)]}});
+  const scheduled=await invoke(id,t,"delivery");
+  assert.equal(scheduled.nextSessionN,scheduleLive?2:1);
+  if(scheduleLive) assert.equal(scheduled.delivery.state,"scheduled");
+  await invoke(id,coach,"revision",{sessionN:1,revision:1,feedback:"Add synthetic round evidence"});
+  const reopen=await invoke(id,t,"delivery",{open:true});
+  assert.equal(reopen.revisionSession.evidence,prior.evidence);
+  if(scheduleLive) assert.deepEqual(reopen.delivery,scheduled.delivery);
+  await invoke(id,t,"submit",{sessionN:2,evidence:"Too early"},412);
+  const corrected={...prior,revision:1,evidence:"Updated synthetic workout"};
+  const one=await invoke(id,t,"submit",corrected);
+  const two=await invoke(id,t,"submit",corrected);
+  assert.equal(one.revision,2);
+  assert.equal(two.idempotent,true);
+  assert.equal((await records.doc("1").collection("revisions").get()).size,1);
+  assert.equal((await records.doc("2").get()).exists,false);
+  await invoke(id,t,"approve",{sessionN:1,revision:2,verifiedMinutes:30},403);
+  await invoke(id,t,"coach-schedule",{schedule:{kind:"default"}},403);
+  const policy=(await db.doc(policyPath).get()).data();
+  const seg=String(policy?.honorSegment??"segment1").replace("segment","");
+  assert.match(seg,/^[1-6]$/);
+  const key=`HON${seg==="1"?"":seg}-001`;
+  // A paused workout override must not prevent submitting already-open Honor.
+  await records.doc("scheduleOverride").delete();
+  await invoke(id,outsider,"honor-open",{key},403);
+  await invoke(id,t,"honor-submit",{key,body:"Cannot submit unopened",revision:0},412);
+  assert.equal((await invoke(id,t,"honor-open",{key})).key,key);
+  await invoke(id,coach,"coach-schedule",{schedule:{kind:"paused"}});
+  assert.equal((await invoke(id,t,"honor-open",{key})).key,key);
+  const reflection={key,body:"Original synthetic Honor",revision:0};
+  assert.equal((await invoke(id,t,"honor-submit",reflection)).duplicate,false);
+  assert.equal((await invoke(id,t,"honor-submit",reflection)).duplicate,true);
+  await coachRevision(id,key,t,id,403);
+  await coachRevision(id,key,coach,coachUid);
+  await invoke(id,t,"honor-submit",{...reflection,revision:1,body:"Revised synthetic Honor"});
+  assert.equal((await lane.collection("honorRevisions").doc(key+"-1").get()).get("body"),reflection.body);
+  assert.equal((await lane.get()).data()?.[key]?.status,"pending");
+  assert.equal((await athlete.get()).get("xp"),50);
+  assert.equal((await athlete.get()).get("xpStrength"),0);
+  checked.push(role);
+}
+
+try {
+  hardGuard();
+  stage="verify synthetic hosting";
+  const key=await browserSetup();
+  app=initializeApp({projectId:project,credential:{getAccessToken:async()=>({access_token:secret,expires_in:900})}});
+  db=getFirestore(app);auth=getAuth(app);
+  stage="read-only schedule and staging configuration";
+  const policy=(await db.doc(policyPath).get()).data();
+  scheduleLive=policy?.enabled===true && Number.isSafeInteger(policy.enabledAt)
+    && policy.enabledAt < Date.now()-8*86400000;
+  if(policy?.enabled===true) assert.ok(scheduleLive,"Existing staging scheduler state is not usable.");
+  const f=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}");
+  const co=f.roles?.coach;
+  assert.match(co?.uid||"",/^staging-[a-z0-9-]+$/);
+  assert.match(co?.email||"",/@example\.(?:invalid|net|com|org)$/);
+  const staff=await db.doc("staff/"+co.uid).get();
+  assert.equal(staff.get("synthetic"),true);
+  assert.equal(staff.get("role"),"coach");
+  const coach=await signIn(key,co.email,process.env.P0_STAGING_PASSWORD,co.uid);
+  const outsider=await signIn(key,"coach.outsider@example.invalid",process.env.P0_STAGING_PASSWORD,"staging-outsider-coach");
+  for(const [role,track] of [["youth","f8"],["teen","f4"],["adult","f4"]]){
+    stage="signed-in synthetic acceptance "+role;
+    await checkTrack(await seat(key,role,track,co.uid),role,track,coach,outsider,co.uid);
+  }
+  ok=true;
+} catch(e) {
+  console.error("Staging acceptance stopped at",stage);
+  if(e.code==="ERR_ASSERTION")console.error(e.message.split("\n")[0]);
+  process.exitCode=1;
+} finally {
+  const cleanup=(await Promise.allSettled(provisioned.map(clean))).every(x=>x.status==="fulfilled");
+  if(app)await deleteApp(app);
+  if(receipt)await writeFile(receipt,JSON.stringify({status:ok&&cleanup?(scheduleLive?"PASS_AUTHENTICATED_STAGING":"PASS_STAGING_SCHEDULER_INACTIVE_ONLY"):"STOP_NO_RETRY",
+    project,source:candidate,run,stage,checked,cleanup,scheduleLive,activationChanged:false},null,2)+"\n");
+  if(!cleanup)process.exitCode=1;
+}

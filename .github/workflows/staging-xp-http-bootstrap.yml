@@ -15,13 +15,14 @@ on:
           - honor-bootstrap-retry
           - honor-full-staging-preflight
           - honor-full-staging-install
+          - honor-full-staging-acceptance
       confirm_project:
         description: Type sandman-combat-staging
         required: true
         type: string
 
       bootstrap_approval:
-        description: Honor retry, full staging preflight, or exact staging install confirmation
+        description: Honor retry, full staging preflight, install, or acceptance confirmation
         required: false
         type: string
 
@@ -371,4 +372,72 @@ jobs:
         with:
           name: honor-1129-staging-install-${{ github.run_id }}
           path: ${{ runner.temp }}/honor-install.jsonl
+          if-no-files-found: warn
+
+  honor-full-staging-acceptance:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_SIGNED_IN_ONLY'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require the verified staging deployment receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48359997791" | jq -e '.head_sha == "75c251e33554decf367cde91ee763cfedb861855" and .head_branch == "main" and .run_attempt == 1 and .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16312510988/zip" > "$RUNNER_TEMP/staging-install.zip"
+          echo "0b715d6b58ab72328536e848b873cf4dc640d57b412540235902386b77857524  $RUNNER_TEMP/staging-install.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/staging-install.zip" honor-install.jsonl | tail -1 | jq -e '.stage == "PASS_STAGING_INSTALL_ONLY" and .project == "sandman-combat-staging" and .applicationSha == "2004d7abecd6de229a8b9f00300659130d41acaa" and .functionRevisions == {"incrementXp":"incrementxp-00001-niq","spartanSessionCall":"spartansessioncall-00004-meb","xpHttp":"xphttp-00004-cej"}' >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: 2004d7abecd6de229a8b9f00300659130d41acaa
+          path: application
+          persist-credentials: false
+          sparse-checkout: functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install exact acceptance dependencies before cloud authentication
+        run: |
+          npm ci --prefix application/functions --ignore-scripts --no-audit --no-fund
+          cp functions/scripts/honor-1129-release-staging-acceptance.mjs application/functions/honor-1129-release-staging-acceptance.mjs
+          node --check application/functions/honor-1129-release-staging-acceptance.mjs
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1200s
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Verify the three staging revisions have not drifted
+        run: |
+          set -euo pipefail
+          for item in incrementXp:incrementxp-00001-niq spartanSessionCall:spartansessioncall-00004-meb xpHttp:xphttp-00004-cej; do
+            actual="$(gcloud functions describe "${item%%:*}" --v2 --project=sandman-combat-staging --region=us-central1 --format='value(serviceConfig.revision)')"
+            test "$actual" = "${item#*:}"
+          done
+      - name: Verify signed-in Spartan and Honor with disposable staging fixtures only
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          CONFIRM_APPLICATION_SHA: 2004d7abecd6de229a8b9f00300659130d41acaa
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-acceptance.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-staging-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-staging-acceptance.json
           if-no-files-found: warn
