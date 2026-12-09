@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: f0443bfa8a585b3ca8e1389f61501ea7902c1c06
+          ref: c286ff863fe4cd09cf536ee445fa20b137aeddfd
           fetch-depth: 0
           path: application
           persist-credentials: false
@@ -42,6 +42,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify the shared Spartan revision loader
+        working-directory: application
+        run: node --test tests/functions/strength-assigned-route.test.mjs
       - name: Run Honor Rules and lane acceptance against synthetic emulator fixtures
         working-directory: application
         run: |
@@ -49,7 +52,7 @@ jobs:
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm run build --prefix functions
           npx --yes firebase-tools@15.11.0 emulators:exec --project demo-sandman-honor-1129 --config firebase.preview.json --only firestore,auth \
-            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs functions/tests/honorSubmission.integration.cjs tests/emulator/athlete-lane-flow.test.mjs'
+            'node --test --test-concurrency=1 tests/firestore/coach-lane-submission-scope.rules.test.mjs functions/tests/honorSubmission.integration.cjs functions/tests/spartanSession.integration.cjs tests/emulator/athlete-lane-flow.test.mjs'
       - name: Verify the pinned staging Rules capture and emulator reconciliation
         env:
           GH_TOKEN: ${{ github.token }}
