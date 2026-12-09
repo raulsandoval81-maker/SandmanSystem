@@ -5,6 +5,7 @@ import {randomBytes} from "node:crypto";
 import {readFile,writeFile} from "node:fs/promises";
 import {initializeApp,deleteApp} from "firebase-admin/app";
 import {getAuth} from "firebase-admin/auth";
+import {HttpsError} from "firebase-functions/v2/https";
 import {Firestore} from "@google-cloud/firestore";
 import {GoogleAuth} from "google-auth-library";
 
@@ -112,11 +113,21 @@ async function signIn(key,email,password,uid) {
   assert.equal(data.environment,"staging");
   return body.idToken;
 }
-async function invoke(athleteId, token, action, extra={}, expect=200) {
-  const x=await jsonPost(caller,{data:{athleteId,action,...extra}},token);
-  assert.equal(x.code,expect,"Unexpected callable status: "+action);
-  if(expect===200) return x.body.result;
-  assert.equal(x.body.error?.status,({401:"UNAUTHENTICATED",403:"PERMISSION_DENIED",400:"INVALID_ARGUMENT",412:"FAILED_PRECONDITION"})[expect]);
+const callableErrors=Object.fromEntries(["failed-precondition","permission-denied","unauthenticated","invalid-argument"].map(code=>{
+  const err=new HttpsError(code,"Test response");
+  return [code,{code:err.httpErrorCode.status,status:err.toJSON().status}];
+}));
+async function invoke(athleteId, token, action, extra={}, expect="ok") {
+  const response=await jsonPost(caller,{data:{athleteId,action,...extra}},token);
+  const target=expect==="ok"?{code:200,status:"OK"}:callableErrors[expect];
+  assert.ok(target,"Unsupported callable test expectation");
+  const raw=response.body.error?.status;
+  const status=typeof raw==="string"&&/^[A-Z_]{1,40}$/.test(raw)?raw:
+    (Object.hasOwn(response.body,"result")?"OK":"NO_CALLABLE_RESULT");
+  assert.equal(response.code,target.code,
+    action+" expected HTTP "+target.code+"/"+target.status+", received "+response.code+"/"+status);
+  assert.equal(status,target.status,action+" expected "+target.status+", received "+status);
+  return response.body.result;
 }
 async function lookup(id) {
   try {return await auth.getUser(id);}catch(e){if(e.code==="auth/user-not-found")return null;throw e;}
@@ -159,16 +170,16 @@ async function coachRevision(id, key, coach, coachUid, expect=200) {
 }
 async function checkTrack(f, role, track, coach, outsider, coachUid) {
   const {id,athlete,lane,t}=f, records=lane.collection("spartanSessions");
-  await invoke(id,null,"delivery",{},401);
-  await invoke(id,outsider,"delivery",{},403);
-  await invoke(id,t,"assign",{sessionN:1},403);
+  await invoke(id,null,"delivery",{},"unauthenticated");
+  await invoke(id,outsider,"delivery",{},"permission-denied");
+  await invoke(id,t,"assign",{sessionN:1},"permission-denied");
   const preview=await invoke(id,t,"delivery",{});
   assert.equal(preview.session,null);
   if(!scheduleLive) await invoke(id,coach,"assign",{sessionN:1});
   const opened=await invoke(id,t,"delivery",{open:true});
   assert.equal(opened.session?.track,track);
   assert.equal(opened.session?.sessionN,1);
-  await invoke(id,coach,"approve",{sessionN:1,revision:1,verifiedMinutes:30},412);
+  await invoke(id,coach,"approve",{sessionN:1,revision:1,verifiedMinutes:30},"failed-precondition");
   const prior={sessionN:1,evidence:"Original synthetic workout"};
   await invoke(id,t,"submit",prior);
   assert.equal((await invoke(id,t,"submit",prior)).idempotent,true);
@@ -180,7 +191,7 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
   const reopen=await invoke(id,t,"delivery",{open:true});
   assert.equal(reopen.revisionSession.evidence,prior.evidence);
   if(scheduleLive) assert.deepEqual(reopen.delivery,scheduled.delivery);
-  await invoke(id,t,"submit",{sessionN:2,evidence:"Too early"},412);
+  await invoke(id,t,"submit",{sessionN:2,evidence:"Too early"},"failed-precondition");
   const corrected={...prior,revision:1,evidence:"Updated synthetic workout"};
   const one=await invoke(id,t,"submit",corrected);
   const two=await invoke(id,t,"submit",corrected);
@@ -188,16 +199,16 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
   assert.equal(two.idempotent,true);
   assert.equal((await records.doc("1").collection("revisions").get()).size,1);
   assert.equal((await records.doc("2").get()).exists,false);
-  await invoke(id,t,"approve",{sessionN:1,revision:2,verifiedMinutes:30},403);
-  await invoke(id,t,"coach-schedule",{schedule:{kind:"default"}},403);
+  await invoke(id,t,"approve",{sessionN:1,revision:2,verifiedMinutes:30},"permission-denied");
+  await invoke(id,t,"coach-schedule",{schedule:{kind:"default"}},"permission-denied");
   const policy=(await db.doc(policyPath).get()).data();
   const seg=String(policy?.honorSegment??"segment1").replace("segment","");
   assert.match(seg,/^[1-6]$/);
   const key=`HON${seg==="1"?"":seg}-001`;
   // A paused workout override must not prevent submitting already-open Honor.
   await records.doc("scheduleOverride").delete();
-  await invoke(id,outsider,"honor-open",{key},403);
-  await invoke(id,t,"honor-submit",{key,body:"Cannot submit unopened",revision:0},412);
+  await invoke(id,outsider,"honor-open",{key},"permission-denied");
+  await invoke(id,t,"honor-submit",{key,body:"Cannot submit unopened",revision:0},"failed-precondition");
   assert.equal((await invoke(id,t,"honor-open",{key})).key,key);
   await invoke(id,coach,"coach-schedule",{schedule:{kind:"paused"}});
   assert.equal((await invoke(id,t,"honor-open",{key})).key,key);
@@ -217,6 +228,8 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
 if(process.argv[2]==="--verify-hosting"){
   await browserSetup();
   await clients(true);
+  assert.deepEqual(callableErrors["failed-precondition"],{code:400,status:"FAILED_PRECONDITION"});
+  assert.deepEqual(callableErrors["permission-denied"],{code:403,status:"PERMISSION_DENIED"});
   await deleteApp(app);
   console.log("PASS: exact staging Firebase project and standard SDK credential initialization");
 } else {
