@@ -144,14 +144,17 @@ def get_archive(api,name,source):
   require(bool(names) and len(names)==len(set(names)) and z.testzip() is None,"Invalid rollback ZIP")
  return raw
 
-def capture(api,baseline,record):
+def capture(api,baseline,record,*, split_github=False):
  def phase(s):
   record["lastPhase"]=s
   print(s,flush=True)
- phase("Production project and shared schedule")
+ phase("Production project; scheduler verified separately by operator" if split_github else "Production project and shared schedule")
  project=api.get("https://firebase.googleapis.com/v1beta1/projects/"+PROJECT,"Verify production Firebase project")
  require(project["projectId"]==PROJECT and str(project["projectNumber"])==NUMBER,"Wrong production Firebase project")
- record["schedulerVersion"]=inactive(api)
+ if not split_github:
+  record["schedulerVersion"]=inactive(api)
+ else:
+  record["operatorChecksPending"]=["scheduler-off","rules-publish-and-rollback-permissions"]
  phase("Live Hosting rollback version and inventory")
  old=baseline["hosting"]
  release,version=base.latest(api.get)
@@ -186,10 +189,11 @@ def capture(api,baseline,record):
   record["functions"][name]={"revision":revision,"source":source,"sourceSha256":sha(raw),"sourceSize":len(raw),
      "configurationSha256":canonical(row),"transport":{"ingress":service.get("ingress"),"invokerIamDisabled":service.get("invokerIamDisabled",False)}}
  phase("Effective production update and rollback permissions")
- api.permits(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}",
-   {"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeSet","cloudfunctions.operations.get",
-    "firebasehosting.sites.update","firebaserules.rulesets.create","firebaserules.releases.update"},
-   "Production permissions")
+ required={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeSet","cloudfunctions.operations.get",
+           "firebasehosting.sites.update"}
+ if not split_github:
+  required|={"firebaserules.rulesets.create","firebaserules.releases.update"}
+ api.permits(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}",required,"Production permissions")
  for name,row in records.items():
   identities={row["buildConfig"].get("serviceAccount","").split("/")[-1],row["serviceConfig"]["serviceAccountEmail"]}
   for identity in identities:
@@ -197,7 +201,7 @@ def capture(api,baseline,record):
            "Unsupported existing runtime/build identity: "+name)
    api.permits("https://iam.googleapis.com/v1/projects/-/serviceAccounts/"+identity,{"iam.serviceAccounts.actAs"},"Existing identity permissions: "+name)
  phase("Final read-only drift check")
- require(inactive(api)==record["schedulerVersion"] and base.latest(api.get)==(release,version)
+ require((split_github or inactive(api)==record["schedulerVersion"]) and base.latest(api.get)==(release,version)
          and api.get(ptr_url,"Final Rules pointer")["rulesetName"]==ptr
          and all(function(api,n)==row for n,row in records.items()),"Production drift during preflight")
 
@@ -207,13 +211,14 @@ if __name__=="__main__":
  if phase=="offline":
   print("PASS: verified exact staging and rollback evidence")
  else:
-  require(phase=="preflight","Unsupported execution mode")
-  guard(os.environ,"HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF")
+  require(phase in ("preflight","split-github-preflight"),"Unsupported execution mode")
+  split_github=phase=="split-github-preflight"
+  guard(os.environ,"HONOR_1129_SPLIT_GITHUB_READ_ONLY" if split_github else "HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF")
   record={"project":PROJECT,"applicationSha":APP,"status":"STOP_NO_RETRY","readOnly":True,
           "functions":{},"productionTouched":False}
   try:
-   capture(auth(),baseline,record)
-   record["status"]="PASS_PRODUCTION_ROLLBACK_AND_PERMISSIONS"
+   capture(auth(),baseline,record,split_github=split_github)
+   record["status"]=("PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING" if split_github else "PASS_PRODUCTION_ROLLBACK_AND_PERMISSIONS")
    print(record["status"],flush=True)
   finally:
    Path(output).write_text(json.dumps(record,indent=2,sort_keys=True)+"\n")
