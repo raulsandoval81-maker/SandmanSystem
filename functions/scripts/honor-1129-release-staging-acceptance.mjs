@@ -12,7 +12,9 @@ import {GoogleAuth} from "google-auth-library";
 
 const project="sandman-combat-staging", origin=`https://${project}.web.app`;
 const repo="raulsandoval81-maker/SandmanSystem";
-const candidate="2004d7abecd6de229a8b9f00300659130d41acaa";
+const phase=process.env.CONFIRM_PHASE;
+const updated=phase==="STAGING_1129_ADULT_DELTA_SCHEDULE_OFF";
+const candidate=updated?"604ff4fcb6986dce3fa42ca3c334d574f86c20a7":"2004d7abecd6de229a8b9f00300659130d41acaa";
 const run=process.env.GITHUB_RUN_ID;
 const caller=`https://us-central1-${project}.cloudfunctions.net/spartanSessionCall`;
 const receipt=process.argv[2];
@@ -31,7 +33,7 @@ function hardGuard(){
   assert.equal(process.env.GITHUB_WORKFLOW_REF,`${repo}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`);
   assert.equal(process.env.GITHUB_RUN_ATTEMPT,"1");
   assert.equal(process.env.CONFIRM_PROJECT,project);
-  assert.equal(process.env.CONFIRM_PHASE,"STAGING_SYNTHETIC_1129_NO_SCHEDULE_WRITES");
+  assert.ok(updated || phase==="STAGING_SYNTHETIC_1129_NO_SCHEDULE_WRITES");
   assert.equal(process.env.CONFIRM_APPLICATION_SHA,candidate);
   assert.match(run,/^[0-9]{6,20}$/);
   assert.ok(receipt);
@@ -122,6 +124,7 @@ const callableErrors=Object.fromEntries(["failed-precondition","permission-denie
   return [code,{code:err.httpErrorCode.status,status:err.toJSON().status}];
 }));
 async function invoke(athleteId, token, action, extra={}, expect="ok") {
+  stage = stage.split(" | ")[0]+" | "+action+(action==="delivery"&&extra.open?" (open)":"");
   const response=await jsonPost(caller,{data:{athleteId,action,...extra}},token);
   const target=expect==="ok"?{code:200,status:"OK"}:callableErrors[expect];
   assert.ok(target,"Unsupported callable test expectation");
@@ -137,7 +140,8 @@ async function lookup(id) {
   try {return await auth.getUser(id);}catch(e){if(e.code==="auth/user-not-found")return null;throw e;}
 }
 async function seat(key, role, track, coach) {
-  const id=`${track.toUpperCase()}_STAGING_HONOR1129_${role}_${run}`;
+  const prefix=updated&&role==="adult"?"Q2M":track.toUpperCase();
+  const id=`${prefix}_STAGING_HONOR1129_${role}_${run}`;
   const email=id.toLowerCase()+"@example.invalid";
   const pw=randomBytes(25).toString("base64url")+"!8";
   const athlete=db.doc("athletes/"+id), lane=db.doc("laneSubmissions/"+id);

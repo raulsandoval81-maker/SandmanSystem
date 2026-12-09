@@ -16,6 +16,7 @@ on:
           - honor-full-staging-preflight
           - honor-full-staging-install
           - honor-full-staging-acceptance
+          - honor-adult-stage-delta
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -482,3 +483,113 @@ jobs:
           printf '%s\n' '{"emulators":{"firestore":{"host":"127.0.0.1","port":8081},"ui":{"enabled":false}},"firestore":{"rules":"firestore.rules"}}' > .honor-emulator.json
           npx --yes firebase-tools@14.27.0 emulators:exec --project demo-spartan --config .honor-emulator.json --only firestore \
             'GCLOUD_PROJECT=demo-spartan node --test functions/tests/spartanSession.integration.cjs functions/tests/honorSubmission.integration.cjs functions/tests/spartanDeliverySchedule.test.cjs functions/tests/honorScheduledDelivery.test.mjs'
+
+  honor-adult-stage-delta:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-adult-stage-delta' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_1129_ADULT_DELTA_SCHEDULE_OFF'
+    runs-on: ubuntu-24.04
+    environment: staging
+    concurrency:
+      group: honor-adult-stage-delta
+      cancel-in-progress: false
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require the approved merged commit and immutable staging baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1129" | jq -e '.merged == true and .base.ref == "main" and .merge_commit_sha == "604ff4fcb6986dce3fa42ca3c334d574f86c20a7"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48359997791" | jq -e '.head_sha == "75c251e33554decf367cde91ee763cfedb861855" and .head_branch == "main" and .run_attempt == 1 and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16312510988/zip" > "$RUNNER_TEMP/staging-install.zip"
+          echo "0b715d6b58ab72328536e848b873cf4dc640d57b412540235902386b77857524  $RUNNER_TEMP/staging-install.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/staging-install.zip" honor-install.jsonl > "$RUNNER_TEMP/staging-install.jsonl"
+      - uses: actions/checkout@v4
+        with:
+          ref: 604ff4fcb6986dce3fa42ca3c334d574f86c20a7
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and package the merged staging delta without cloud credentials
+        run: |
+          set -euo pipefail
+          npm ci --prefix application/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix application/functions
+          (cd application && node --test tests/functions/strength-assigned-route.test.mjs tests/functions/athlete-os-cleanup.test.mjs functions/tests/spartanDeliverySchedule.test.cjs functions/tests/honorScheduledDelivery.test.mjs)
+          python3 scripts/releases/honor-1129/stage-adult-spartan.py package application "$RUNNER_TEMP/honor-adult-delta"
+          cp functions/scripts/honor-1129-release-staging-acceptance.mjs application/functions/honor-1129-release-staging-acceptance.mjs
+          node --check application/functions/honor-1129-release-staging-acceptance.mjs
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Refresh only Spartan and the two Strength assets in staging
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: python3 scripts/releases/honor-1129/stage-adult-spartan.py install "$RUNNER_TEMP/honor-adult-delta" "$RUNNER_TEMP/staging-install.jsonl" "$RUNNER_TEMP/honor-adult-deploy.jsonl"
+      - id: acceptance_identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1200s
+      - name: Confirm installed revision and test disposable youth, teen and adult accounts
+        timeout-minutes: 6
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          CONFIRM_APPLICATION_SHA: 604ff4fcb6986dce3fa42ca3c334d574f86c20a7
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.acceptance_identity.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          expected="$(tail -1 "$RUNNER_TEMP/honor-adult-deploy.jsonl" | jq -er 'select(.stage == "PASS_STAGING_ADULT_DELTA" and .schedulerInactive and .project == "sandman-combat-staging") | .revision')"
+          actual="$(gcloud functions describe spartanSessionCall --v2 --project=sandman-combat-staging --region=us-central1 --format='value(serviceConfig.revision)')"
+          test "$expected" = "$actual"
+          node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-adult-acceptance.json"
+      - name: Read back the inactive shared staging scheduler
+        if: ${{ always() && steps.acceptance_identity.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          CONFIRM_APPLICATION_SHA: 604ff4fcb6986dce3fa42ca3c334d574f86c20a7
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.acceptance_identity.outputs.access_token }}
+        run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-adult-schedule.json" --verify-inactive-schedule
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-adult-staging-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/honor-adult-deploy.jsonl
+            ${{ runner.temp }}/honor-adult-acceptance.json
+            ${{ runner.temp }}/honor-adult-schedule.json
+          if-no-files-found: warn
