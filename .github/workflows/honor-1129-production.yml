@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/honor-1129-production.yml'
       - 'scripts/releases/honor-1129/release-production-*'
+      - 'scripts/releases/honor-1129/operator-check.py'
+      - 'scripts/releases/honor-1129/test-split-preflight.py'
   workflow_dispatch:
     inputs:
       confirm_project:
@@ -16,7 +18,7 @@ on:
         type: string
         required: true
       confirm_phase:
-        description: Read-only rollback and permissions (scheduling stays off)
+        description: Read-only mode (combined or split GitHub checks)
         type: string
         required: true
 
@@ -37,6 +39,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Rehearse split preflight and operator guards offline
+        run: python3 scripts/releases/honor-1129/test-split-preflight.py
       - name: Verify the exact signed-in staging result and previous rollback evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,7 +53,7 @@ jobs:
           python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
   preflight:
     needs: verify
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && inputs.confirm_phase == 'HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && (inputs.confirm_phase == 'HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF' || inputs.confirm_phase == 'HONOR_1129_SPLIT_GITHUB_READ_ONLY')
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -75,7 +79,14 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_APP: ${{ inputs.confirm_application }}
           CONFIRM_PHASE: ${{ inputs.confirm_phase }}
-        run: python3 scripts/releases/honor-1129/release-production-preflight.py preflight "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/honor-production-preflight.json"
+        run: |
+          set -euo pipefail
+          case "$CONFIRM_PHASE" in
+            HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF) mode=preflight ;;
+            HONOR_1129_SPLIT_GITHUB_READ_ONLY) mode=split-github-preflight ;;
+            *) exit 1 ;;
+          esac
+          python3 scripts/releases/honor-1129/release-production-preflight.py "$mode" "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/honor-production-preflight.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
