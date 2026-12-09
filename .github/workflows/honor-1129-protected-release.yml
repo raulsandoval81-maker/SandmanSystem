@@ -4,18 +4,10 @@ on:
   pull_request:
     paths:
       - '.github/workflows/honor-1129-protected-release.yml'
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
       - 'scripts/releases/honor-1129/release-*'
       - 'scripts/releases/honor-1129/test_full_release.py'
-  workflow_dispatch:
-    inputs:
-      confirm_project:
-        description: Type sandman-combat-staging
-        required: true
-        type: string
-      confirm_phase:
-        description: Type STAGING_PREFLIGHT_1129_READ_ONLY
-        required: true
-        type: string
+  workflow_call:
 
 permissions:
   contents: read
@@ -23,7 +15,7 @@ permissions:
 
 jobs:
   package:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.confirm_phase == 'STAGING_PREFLIGHT_1129_READ_ONLY')
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -69,52 +61,4 @@ jobs:
         with:
           name: honor-1129-exact-release-payload
           path: ${{ runner.temp }}/honor-payload/
-          if-no-files-found: error
-
-  staging-preflight:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.confirm_phase == 'STAGING_PREFLIGHT_1129_READ_ONLY'
-    needs: package
-    runs-on: ubuntu-24.04
-    environment: staging
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: honor-1129-exact-release-payload
-          path: ${{ runner.temp }}/honor-payload
-      - uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
-      - uses: google-github-actions/setup-gcloud@v3
-      - id: publisher
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 1800s
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Verify exact staging rollback and effective permissions without writes
-        env:
-          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-          CONFIRM_PHASE: ${{ inputs.confirm_phase }}
-          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
-          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
-          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
-        run: python3 scripts/releases/honor-1129/release-staging-preflight.py "$RUNNER_TEMP/honor-payload" "$RUNNER_TEMP/honor-staging-preflight.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: honor-1129-staging-preflight-${{ github.run_id }}
-          path: ${{ runner.temp }}/honor-staging-preflight.json
           if-no-files-found: error
