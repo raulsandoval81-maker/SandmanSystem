@@ -103,9 +103,11 @@ test("youth stripe gate and session 40 to 41 transition use server state", async
   assert.equal((await profile.get()).data().tier, "T1");
 });
 
-for (const [track, journey] of [["f8", "ROAD2CHAMPION"], ["f4", "PATH2LEGEND"]]) {
-  test(`${track}: a revision reopens the prior workout without consuming the scheduled drop`, async () => {
-    const athleteId = `${track.toUpperCase()}_REVISION_FIXTURE`;
+for (const [track, journey, prefix] of [
+  ["f8", "ROAD2CHAMPION", "F8"], ["f4", "PATH2LEGEND", "F4"], ["f4", "QUEST2MASTERY", "Q2M"],
+]) {
+  test(`${journey}: a revision reopens the prior workout without consuming the scheduled drop`, async () => {
+    const athleteId = `${prefix}_REVISION_FIXTURE`;
     const athlete = `${athleteId}-auth`;
     const profile = db.doc(`athletes/${athleteId}`);
     const records = db.doc(`laneSubmissions/${athleteId}`).collection("spartanSessions");
@@ -115,6 +117,21 @@ for (const [track, journey] of [["f8", "ROAD2CHAMPION"], ["f4", "PATH2LEGEND"]])
     await db.doc(`staff/${coach}`).set({ role: "coach", status: "active", locationIds: ["north"] });
     await policy.set({ enabled: true, enabledAt: Date.now() - 14 * 86400000 });
     try {
+      if (journey === "QUEST2MASTERY") {
+        const incompatible = "F4_CONFLICTING_ADULT_FIXTURE";
+        await db.doc(`athletes/${incompatible}`).set({ authUid: athlete, journey });
+        await assert.rejects(call(athlete, incompatible, "delivery"), {
+          code: "failed-precondition", message: "AMBIGUOUS_ATHLETE_PROGRAM",
+        });
+        await assert.rejects(call("not-the-owner", athleteId, "delivery"), { code: "permission-denied" });
+        assert.deepEqual((await call(athlete, athleteId, "delivery-calendar")).days, ["Mon", "Tue", "Thu", "Fri"]);
+        await profile.update({ stripeCount: 0 });
+        assert.equal((await call(athlete, athleteId, "delivery", { open: true })).delivery.state, "locked");
+        assert.equal((await records.doc("1").get()).exists, false);
+        await profile.update({ stripeCount: 2, rosterStatus: "suspended" });
+        assert.equal((await call(athlete, athleteId, "delivery", { open: true })).delivery.state, "locked");
+        await profile.update({ rosterStatus: "active" });
+      }
       const first = await call(athlete, athleteId, "delivery", { open: true });
       assert.equal(first.session.sessionN, 1);
       const original = { sessionN: 1, evidence: "Original round results" };

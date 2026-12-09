@@ -88,7 +88,8 @@ export const spartanSessionCall = onCall(async request => {
       if (!athlete || (athlete.authUid ?? athleteId) !== uid) {
         throw new HttpsError("permission-denied", "Athletes may open only their own workout.");
       }
-      const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
+      const program = classifyAthlete(athlete, athleteId);
+      const track = program === "F8" ? "f8" : "f4";
       const base = spartanRefs(db, athleteId, 1);
       const records = base.progress.parent;
       const [progressSnap, cursorSnap, settingSnap, policySnap] = await Promise.all([
@@ -113,7 +114,7 @@ export const spartanSessionCall = onCall(async request => {
       if (eligible) {
         try { requireSpartanYouthEligibility(athlete); } catch { eligible = false; }
       }
-      if (active && track === "f4" && /^F4_/i.test(athleteId)) {
+      if (active && track === "f4" && (/^F4_/i.test(athleteId) || program === "ADULT")) {
         const primary = String(athlete.primaryDiscipline ?? athlete.discipline ?? athlete.art ?? athlete.sport ?? athlete.activeDiscipline ?? "").trim().toLowerCase();
         const nested = athlete.disciplines?.[primary];
         const progression = nested ?? athlete;

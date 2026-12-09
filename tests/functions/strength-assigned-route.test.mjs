@@ -8,10 +8,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
+import { athleteJourney } from "../../public/assets/js/athlete-journey-routes.js";
+
 const source = readFileSync(new URL('../../public/athletes/arsenal/strength/strength.app.js',import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'');
 
-async function render(athleteId, athlete, youthEligible=false) {
+async function render(athleteId, athlete, youthEligible=false, state={ session:null }) {
   const els = Object.fromEntries(['iron-work','spartan-assigned','spartan-session','conditioning'].map(name=>{
     const e = {hidden:true, label:{}};
     e.querySelector = ()=>e.label;
@@ -24,7 +26,7 @@ async function render(athleteId, athlete, youthEligible=false) {
     resolveF8RemoteAccess: ()=>({strength:youthEligible}),
     document:{getElementById:id=>els[id.replace('strength-','')],querySelector:()=>seasonNote},
     readCoachedStrengthPhase:async()=>{ reads++; return {phase:'inseason',source:'operational'}; },
-    loadSpartanDelivery:async()=>({session:null}), spartanCardLabel:()=>"Spartan",
+    loadSpartanDelivery:async()=>state, spartanCardLabel:()=>"Spartan", athleteJourney,
     ironWorkPhase,
   });
   return {els,reads,seasonNote};
@@ -38,6 +40,19 @@ test('a verified older athlete with a former youth journey gets the F4 assigned 
   assert.equal(els['iron-work'].href,'/athletes/lanes/strength/?id=F4_FIXTURE');
   assert.equal(els['iron-work'].label.textContent,'Iron Work · In-Season');
   assert.match(seasonNote.textContent,/Iron Work is optional/);
+});
+test('a verified adult opens the older Spartan route without a teen ID or legacy conditioning link',async()=>{
+  const adult = { profileType:'adult', journey:'Quest2Mastery' };
+  const ready = await render('Q2M_FIXTURE',adult,false,{ nextSessionN:1, delivery:{ state:'ready' } });
+  assert.equal(ready.els['spartan-assigned'].href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(ready.els['spartan-assigned'].label.textContent,'Start Spartan · Session 1');
+  assert.equal(ready.els.conditioning.hidden,true);
+  assert.equal(ready.els['iron-work'].href,'/athletes/lanes/strength/?id=Q2M_FIXTURE');
+  const revision=await render('Q2M_FIXTURE',adult,false,{ revisionSession:{ track:'f4',sessionN:1 },delivery:{ state:'paused' } });
+  assert.equal(revision.els['spartan-assigned'].label.textContent,'Revise Spartan · Session 1');
+  const locked=await render('Q2M_FIXTURE',adult,false,{ delivery:{ state:'locked' } });
+  assert.equal(locked.els['spartan-assigned'].hidden,true);
+  assert.equal((await render('OTHER_FIXTURE',{profileType:'adult'})).els['spartan-assigned'].hidden,true);
 });
 test('a verified eligible youth athlete gets the F8 assigned workout',async()=>{
   const {els} = await render('F8_FIXTURE',{profileType:'youth',journey:'Road2Champion'},true);

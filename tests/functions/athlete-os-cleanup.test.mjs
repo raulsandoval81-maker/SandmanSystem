@@ -43,7 +43,7 @@ test("Strength lands on Spartan before optional Iron Work and does not invent a 
       document:{querySelector:()=>elements.status,getElementById:id=>elements[id]},
       resolveSignedInSelfAthlete:async()=>({athleteId,athlete:{}}),
       readCoachedStrengthPhase:async()=>({phase,source}), ironWorkPhase,
-      resolveF8RemoteAccess:()=>({strength:youthUnlocked}),
+      resolveF8RemoteAccess:()=>({strength:youthUnlocked}), athleteJourney:()=>"",
       loadSpartanDelivery:async()=>({nextSessionN:4,session:{track:athleteId.startsWith("F4")?"f4":"f8"}}),
       spartanCardLabel:()=>"Spartan · Level 1 · Session 4",
     });
