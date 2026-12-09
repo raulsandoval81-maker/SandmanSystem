@@ -12,14 +12,14 @@ on:
           - deploy
           - honor-create-permissions
           - honor-bootstrap-validate
-          - honor-bootstrap-create
+          - honor-bootstrap-retry
       confirm_project:
         description: Type sandman-combat-staging
         required: true
         type: string
 
       bootstrap_approval:
-        description: For Honor create only, type CREATE_INCREMENTXP_STAGING_ONLY_ROLLBACK_READY
+        description: For Honor retry only, type RETRY_INCREMENTXP_STAGING_ONLY_FIREBASE_AUTH
         required: false
         type: string
 
@@ -163,7 +163,7 @@ jobs:
           if-no-files-found: error
 
   honor-bootstrap-package:
-    if: ${{ (inputs.action == 'honor-bootstrap-validate' || inputs.action == 'honor-bootstrap-create') && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' }}
+    if: ${{ (inputs.action == 'honor-bootstrap-validate' || inputs.action == 'honor-bootstrap-retry') && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -205,8 +205,8 @@ jobs:
           path: ${{ runner.temp }}/honor-package
           if-no-files-found: error
 
-  honor-bootstrap-create:
-    if: inputs.action == 'honor-bootstrap-create' && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main'
+  honor-bootstrap-retry:
+    if: inputs.action == 'honor-bootstrap-retry' && github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main'
     needs: honor-bootstrap-package
     runs-on: ubuntu-24.04
     environment: staging
@@ -219,7 +219,7 @@ jobs:
       BOOTSTRAP_APPROVAL: ${{ inputs.bootstrap_approval }}
     steps:
       - name: Require named rollback readiness
-        run: test "$BOOTSTRAP_APPROVAL" = CREATE_INCREMENTXP_STAGING_ONLY_ROLLBACK_READY
+        run: test "$BOOTSTRAP_APPROVAL" = RETRY_INCREMENTXP_STAGING_ONLY_FIREBASE_AUTH
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -233,7 +233,22 @@ jobs:
           workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
           service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v3
-      - name: Create only incrementXp after live safeguards
+      - name: Authenticate the existing staging publisher for Cloud Run transport
+        uses: google-github-actions/auth@v3
+        id: honor-publisher
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Create only incrementXp and verify Firebase application access
+        env:
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.honor-publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
         run: python3 scripts/releases/honor-1129/increment-xp-create.py "$RUNNER_TEMP/honor-package/incrementXp.zip" "$RUNNER_TEMP/honor-bootstrap-receipt.json"
       - uses: actions/upload-artifact@v4
         if: always()
