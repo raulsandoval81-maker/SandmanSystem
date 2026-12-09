@@ -375,7 +375,7 @@ jobs:
           if-no-files-found: warn
 
   honor-full-staging-acceptance:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_TEMP_SCHEDULE'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_NO_SCHEDULE_WRITES'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 20
@@ -426,7 +426,7 @@ jobs:
             actual="$(gcloud functions describe "${item%%:*}" --v2 --project=sandman-combat-staging --region=us-central1 --format='value(serviceConfig.revision)')"
             test "$actual" = "${item#*:}"
           done
-      - name: Verify signed-in Spartan and Honor with a temporary staging schedule
+      - name: Verify signed-in Spartan and Honor with shared scheduling off
         timeout-minutes: 6
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
@@ -436,7 +436,7 @@ jobs:
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
         run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-acceptance.json"
-      - name: Verify or restore the original staging-only schedule
+      - name: Confirm the shared staging schedule is inactive without writing
         if: ${{ always() && steps.publisher.outcome == 'success' }}
         timeout-minutes: 3
         env:
@@ -444,12 +444,41 @@ jobs:
           CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
           CONFIRM_APPLICATION_SHA: 2004d7abecd6de229a8b9f00300659130d41acaa
           HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
-        run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-restore.json" --restore-schedule
+        run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-schedule-inactive.json" --verify-inactive-schedule
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: honor-1129-staging-acceptance-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/honor-staging-acceptance.json
-            ${{ runner.temp }}/honor-staging-restore.json
+            ${{ runner.temp }}/honor-staging-schedule-inactive.json
           if-no-files-found: warn
+
+
+  honor-isolated-schedule:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_NO_SCHEDULE_WRITES'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2004d7abecd6de229a8b9f00300659130d41acaa
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify scheduled delivery in a loopback emulator without cloud credentials
+        run: |
+          set -euo pipefail
+          unset GOOGLE_APPLICATION_CREDENTIALS GOOGLE_GHA_CREDS_PATH CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix functions
+          printf '%s\n' '{"emulators":{"firestore":{"host":"127.0.0.1","port":8081},"ui":{"enabled":false}},"firestore":{"rules":"firestore.rules"}}' > .honor-emulator.json
+          npx --yes firebase-tools@14.27.0 emulators:exec --project demo-spartan --config .honor-emulator.json --only firestore \
+            'GCLOUD_PROJECT=demo-spartan node --test functions/tests/spartanSession.integration.cjs functions/tests/honorSubmission.integration.cjs functions/tests/spartanDeliverySchedule.test.cjs functions/tests/honorScheduledDelivery.test.mjs'
