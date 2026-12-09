@@ -47,7 +47,11 @@ jobs:
       - name: Verify the public staging boundary with no credentials
         run: |
           cp functions/scripts/honor-1129-release-staging-acceptance.mjs application/functions/honor-1129-release-staging-acceptance.mjs
-          node application/functions/honor-1129-release-staging-acceptance.mjs --verify-hosting
+          fixture="$RUNNER_TEMP/honor-offline-federation-format.json"
+          cat > "$fixture" <<'EOF'
+          {"type":"external_account","audience":"//iam.googleapis.com/projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging","subject_token_type":"urn:ietf:params:oauth:token-type:jwt","token_url":"https://sts.googleapis.com/v1/token","credential_source":{"file":"/nonexistent-offline-subject-token"},"service_account_impersonation_url":"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com:generateAccessToken"}
+          EOF
+          GOOGLE_APPLICATION_CREDENTIALS="$fixture" GOOGLE_GHA_CREDS_PATH="$fixture" CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$fixture" node application/functions/honor-1129-release-staging-acceptance.mjs --verify-hosting
       - name: Build only three Functions, 22 Hosting assets, and the verified Rules overlays
         env:
           GH_TOKEN: ${{ github.token }}
