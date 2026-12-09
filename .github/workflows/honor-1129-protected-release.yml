@@ -8,6 +8,7 @@ on:
       - 'scripts/releases/honor-1129/release-*'
       - 'scripts/releases/honor-1129/test_full_release.py'
       - 'scripts/releases/honor-1129/test_staging_install.py'
+      - 'functions/scripts/honor-1129-release-staging-acceptance.mjs'
   workflow_call:
 
 permissions:
@@ -43,6 +44,10 @@ jobs:
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           rm -rf functions/lib
           npm run build --prefix functions
+      - name: Verify the public staging boundary with no credentials
+        run: |
+          cp functions/scripts/honor-1129-release-staging-acceptance.mjs application/functions/honor-1129-release-staging-acceptance.mjs
+          node application/functions/honor-1129-release-staging-acceptance.mjs --verify-hosting
       - name: Build only three Functions, 22 Hosting assets, and the verified Rules overlays
         env:
           GH_TOKEN: ${{ github.token }}
