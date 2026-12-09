@@ -375,7 +375,7 @@ jobs:
           if-no-files-found: warn
 
   honor-full-staging-acceptance:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_SIGNED_IN_ONLY'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'honor-full-staging-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGING_SYNTHETIC_1129_TEMP_SCHEDULE'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 20
@@ -426,7 +426,8 @@ jobs:
             actual="$(gcloud functions describe "${item%%:*}" --v2 --project=sandman-combat-staging --region=us-central1 --format='value(serviceConfig.revision)')"
             test "$actual" = "${item#*:}"
           done
-      - name: Verify signed-in Spartan and Honor with disposable staging fixtures only
+      - name: Verify signed-in Spartan and Honor with a temporary staging schedule
+        timeout-minutes: 6
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
@@ -435,9 +436,20 @@ jobs:
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
         run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-acceptance.json"
+      - name: Verify or restore the original staging-only schedule
+        if: ${{ always() && steps.publisher.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          CONFIRM_APPLICATION_SHA: 2004d7abecd6de229a8b9f00300659130d41acaa
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+        run: node application/functions/honor-1129-release-staging-acceptance.mjs "$RUNNER_TEMP/honor-staging-restore.json" --restore-schedule
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: honor-1129-staging-acceptance-${{ github.run_id }}
-          path: ${{ runner.temp }}/honor-staging-acceptance.json
+          path: |
+            ${{ runner.temp }}/honor-staging-acceptance.json
+            ${{ runner.temp }}/honor-staging-restore.json
           if-no-files-found: warn
