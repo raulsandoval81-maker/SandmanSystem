@@ -1,14 +1,13 @@
-"""One-time, create-only bootstrap. No IAM changes, updates, or deletes."""
+"""Guarded staging-only create followed by verified Firebase browser transport."""
 import importlib
 import json
 import os
 from pathlib import Path
 import sys
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 preflight = importlib.import_module("create-permissions")
+transport = importlib.import_module("increment-xp-transport")
 api = preflight.readiness.api
 PROJECT = preflight.PROJECT
 PARENT = f"projects/{PROJECT}/locations/us-central1"
@@ -18,7 +17,7 @@ RUNTIME = f"sandman-billing-runtime@{PROJECT}.iam.gserviceaccount.com"
 BUILDER = f"sandman-practice-build@{PROJECT}.iam.gserviceaccount.com"
 EXPECTED = {"spartanSessionCall": "spartansessioncall-00003-xur", "xpHttp": "xphttp-00003-vig"}
 ARCHIVE_SHA = "3b9aef27518f9dcd57af45b5ab147305756549dff8f6e0878b1ae358644e2b9c"
-APPROVAL = "CREATE_INCREMENTXP_STAGING_ONLY_ROLLBACK_READY"
+APPROVAL = "RETRY_INCREMENTXP_STAGING_ONLY_FIREBASE_AUTH"
 
 def bootstrap(archive, receipt):
     def save(**fields):
@@ -48,6 +47,12 @@ def bootstrap(archive, receipt):
         preflight.readiness.require_permissions(token,
              f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{identity}:testIamPermissions",
              {"iam.serviceAccounts.actAs"})
+
+    publisher = os.environ.get("HONOR_STAGING_PUBLISHER_TOKEN")
+    api.require(bool(publisher), "Protected staging publisher token is missing")
+    preflight.readiness.require_permissions(publisher, preflight.readiness.PROJECT_IAM,
+                                           transport.PERMISSIONS)
+    session = transport.sessions(publisher)
 
     def neighbors():
         snapshot = {}
@@ -88,16 +93,13 @@ def bootstrap(archive, receipt):
                 and build["serviceAccount"] == f"projects/{PROJECT}/serviceAccounts/{BUILDER}"
                 and service["serviceAccountEmail"] == RUNTIME, "Live configuration mismatch")
     api.require(neighbors() == before, "Existing function configuration changed")
-    req = Request(f"https://us-central1-{PROJECT}.cloudfunctions.net/incrementXp",
-                  data=b'{"data":{}}', headers={"Content-Type":"application/json"}, method="POST")
-    try:
-        with urlopen(req, timeout=30):
-            raise RuntimeError("Signed-out probe unexpectedly succeeded")
-    except HTTPError as error:
-        api.require(error.code == 401, f"Callable did not return Firebase Auth rejection: HTTP {error.code}")
-        api.require(json.load(error).get("error", {}).get("status") == "UNAUTHENTICATED",
-                    "Signed-out probe did not reach Firebase callable auth")
-    save(phase="bootstrap-smoke", status="PASS_BOOTSTRAP_ONLY", signedOutStatus=401)
+    save(phase="configure-firebase-transport")
+    transport.configure(publisher, row, api.request, preflight.readiness.require_permissions)
+    save(phase="verify-firebase-auth")
+    results = transport.verify(session)
+    api.require(neighbors() == before, "Existing function configuration changed")
+    api.require(api.request(token, CF + TARGET) == row, "Function configuration drift after transport change")
+    save(phase="bootstrap-smoke", status="PASS_BOOTSTRAP_ONLY", firebaseChecks=results)
 
 if __name__ == "__main__":
     bootstrap(*map(Path, sys.argv[1:]))
