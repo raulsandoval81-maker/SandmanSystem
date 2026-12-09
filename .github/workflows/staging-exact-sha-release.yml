@@ -159,6 +159,7 @@ on:
           - sprint4-guardian-readonly
           - sprint4-guardian-release-preflight
           - sprint4-guardian-callable-readiness
+          - honor-1129-create-permissions
           - sprint4-guardian-staging-release
           - sprint4-staging-deploy
           - sprint4-parent-hosting-only
@@ -8827,3 +8828,42 @@ jobs:
             *) node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
                node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion ;;
           esac
+
+
+  honor-1129-create-permissions:
+    if: inputs.action == 'honor-1129-create-permissions' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Enforce staging-only read-only approval before credentials
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          CANDIDATE: ${{ inputs.protected_2c_exact_merge_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+          test "$CONFIRM_PROJECT" = sandman-combat-staging
+          test "$APPROVAL" = VERIFY_HONOR_1129_STAGING_CREATE_PERMISSIONS
+          test "$CANDIDATE" = 2004d7abecd6de229a8b9f00300659130d41acaa
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Test the deployer's effective create and source permissions
+        run: python3 scripts/releases/honor-1129/create-permissions.py "$RUNNER_TEMP/honor-1129-create-permissions.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-create-permissions-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-1129-create-permissions.json
+          if-no-files-found: error
