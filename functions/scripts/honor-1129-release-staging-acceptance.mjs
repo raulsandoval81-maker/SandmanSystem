@@ -1,6 +1,7 @@
-// Staging synthetic acceptance only. Never changes the system schedule document.
+// Staging-only synthetic acceptance with a scoped, recoverable temporary schedule.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
+import {isDeepStrictEqual} from "node:util";
 import {randomBytes} from "node:crypto";
 import {readFile,writeFile} from "node:fs/promises";
 import {initializeApp,deleteApp} from "firebase-admin/app";
@@ -18,7 +19,9 @@ const receipt=process.argv[2];
 const checked=[], provisioned=[];
 const day=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Los_Angeles"});
 const policyPath="spartanDeliverySettings/system";
-let stage="scope", app, db, auth, ok=false, scheduleLive=false;
+const rollbackPath="spartanDeliverySettings/honor1129StageTestBackup";
+const restoreOnly=process.argv[3]==="--restore-schedule";
+let stage="scope", app, db, auth, ok=false, scheduleLive=false, scheduleRestored=false;
 const read=(url, options={})=>fetch(url,{...options,redirect:"error",signal:AbortSignal.timeout(25000)});
 function hardGuard(){
   assert.equal(process.env.GITHUB_REPOSITORY,repo);
@@ -27,7 +30,7 @@ function hardGuard(){
   assert.equal(process.env.GITHUB_WORKFLOW_REF,`${repo}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`);
   assert.equal(process.env.GITHUB_RUN_ATTEMPT,"1");
   assert.equal(process.env.CONFIRM_PROJECT,project);
-  assert.equal(process.env.CONFIRM_PHASE,"STAGING_SYNTHETIC_1129_SIGNED_IN_ONLY");
+  assert.equal(process.env.CONFIRM_PHASE,"STAGING_SYNTHETIC_1129_TEMP_SCHEDULE");
   assert.equal(process.env.CONFIRM_APPLICATION_SHA,candidate);
   assert.match(run,/^[0-9]{6,20}$/);
   assert.ok(receipt);
@@ -225,50 +228,126 @@ async function checkTrack(f, role, track, coach, outsider, coachUid) {
   checked.push(role);
 }
 
+function temporaryPolicy(original, now, owner) {
+  assert.ok(original?.enabled!==true && !original?.honor1129TestRun,
+    "The shared staging scheduler is not verifiably inactive");
+  return {...(original??{}),enabled:true,enabledAt:now-14*86400000,
+    honorSegment:"segment1",honor1129TestRun:owner};
+}
+async function enableStagingSchedule() {
+  const docs=await db.collection("athletes").select("synthetic","syntheticDataOnly").limit(1001).get();
+  assert.ok(docs.size>0 && docs.size<=1000 && docs.docs.every(d=>
+    d.get("synthetic")===true || d.get("syntheticDataOnly")===true),
+    "Could not prove every staging athlete is a synthetic record; scheduler left alone");
+  const p=db.doc(policyPath), b=db.doc(rollbackPath), now=Date.now();
+  await db.runTransaction(async tx=>{
+    const [current,backup]=await tx.getAll(p,b);
+    assert.ok(!backup.exists,"Existing staging test backup requires reconciliation; do not overwrite");
+    const original=current.exists?current.data():null;
+    const temporary=temporaryPolicy(original,now,run);
+    tx.create(b,{original,temporary,run,project});
+    tx.set(p,temporary);
+  });
+  assert.equal((await p.get()).get("honor1129TestRun"),run);
+}
+async function restoreStagingSchedule() {
+  const p=db.doc(policyPath), b=db.doc(rollbackPath);
+  const original=await db.runTransaction(async tx=>{
+    const [current,backup]=await tx.getAll(p,b);
+    if(!backup.exists){
+      assert.ok(current.get("enabled")!==true && !current.get("honor1129TestRun"),
+        "Scheduler is still active without this test's rollback record");
+      return current.exists?current.data():null;
+    }
+    const saved=backup.data();
+    assert.equal(saved.project,project,"Backup is not for staging");
+    assert.equal(saved.run,run,"Refusing to restore another test's setting");
+    assert.ok(saved.original?.enabled!==true && saved.original!==undefined,
+      "Backup does not describe the original inactive setting");
+    assert.ok(isDeepStrictEqual(current.data(),saved.temporary) &&
+              current.get("honor1129TestRun")===run,
+      "Shared setting changed during testing; refusing to overwrite concurrent edits");
+    if(saved.original===null) tx.delete(p); else tx.set(p,saved.original);
+    tx.delete(b);
+    return saved.original;
+  });
+  const [after,backup]=await Promise.all([p.get(),b.get()]);
+  assert.ok(!backup.exists && isDeepStrictEqual(after.exists?after.data():null, original) &&
+            after.get("enabled")!==true,"Staging schedule rollback was not verified");
+}
+function safeCode(e){
+  const code=(e.code ?? e.cause?.code ?? e.name ?? "UNKNOWN").toString();
+  return /^[A-Za-z0-9_/-]{1,64}$/.test(code)?code:"UNKNOWN";
+}
+
 if(process.argv[2]==="--verify-hosting"){
   await browserSetup();
   await clients(true);
   assert.deepEqual(callableErrors["failed-precondition"],{code:400,status:"FAILED_PRECONDITION"});
   assert.deepEqual(callableErrors["permission-denied"],{code:403,status:"PERMISSION_DENIED"});
+  assert.throws(()=>temporaryPolicy({enabled:true},2000000000,"8"));
+  assert.deepEqual(temporaryPolicy({enabled:false,tag:"preserve"},2000000000,"8"),
+    {enabled:true,tag:"preserve",enabledAt:790400000,honorSegment:"segment1",honor1129TestRun:"8"});
   await deleteApp(app);
-  console.log("PASS: exact staging Firebase project and standard SDK credential initialization");
+  console.log("PASS: verified staging identity, client credentials, protocol and schedule guard");
 } else {
-try {
-  hardGuard();
-  stage="verify synthetic hosting";
-  const key=await browserSetup();
-  stage="initialize the protected staging Firebase clients";
-  await clients(true);
-  stage="read-only schedule and staging configuration";
-  const policy=(await db.doc(policyPath).get()).data();
-  scheduleLive=policy?.enabled===true && Number.isSafeInteger(policy.enabledAt)
-    && policy.enabledAt < Date.now()-8*86400000;
-  if(policy?.enabled===true) assert.ok(scheduleLive,"Existing staging scheduler state is not usable.");
-  const f=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}");
-  const co=f.roles?.coach;
-  assert.match(co?.uid||"",/^staging-[a-z0-9-]+$/);
-  assert.match(co?.email||"",/@example\.(?:invalid|net|com|org)$/);
-  const staff=await db.doc("staff/"+co.uid).get();
-  assert.equal(staff.get("synthetic"),true);
-  assert.equal(staff.get("role"),"coach");
-  const coach=await signIn(key,co.email,process.env.P0_STAGING_PASSWORD,co.uid);
-  const outsider=await signIn(key,"coach.outsider@example.invalid",process.env.P0_STAGING_PASSWORD,"staging-outsider-coach");
-  for(const [role,track] of [["youth","f8"],["teen","f4"],["adult","f4"]]){
-    stage="signed-in synthetic acceptance "+role;
-    await checkTrack(await seat(key,role,track,co.uid),role,track,coach,outsider,co.uid);
+  try {
+    hardGuard();
+    if(restoreOnly) {
+      stage="verify hosting before fallback cleanup";
+      await browserSetup();
+      stage="verify or recover inactive staging scheduler";
+      await clients(true);
+      await restoreStagingSchedule();
+      scheduleRestored=true;
+      ok=true;
+    } else {
+      stage="verify synthetic hosting";
+      const key=await browserSetup();
+      stage="initialize the protected staging Firebase clients";
+      await clients(true);
+      stage="verify inactive staging schedule and test users";
+      const oldPolicy=(await db.doc(policyPath).get()).data();
+      temporaryPolicy(oldPolicy,Date.now(),run);
+      const f=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}");
+      const co=f.roles?.coach;
+      assert.match(co?.uid||"",/^staging-[a-z0-9-]+$/);
+      assert.match(co?.email||"",/@example\.(?:invalid|net|com|org)$/);
+      const staff=await db.doc("staff/"+co.uid).get();
+      assert.equal(staff.get("synthetic"),true);
+      assert.equal(staff.get("role"),"coach");
+      const coach=await signIn(key,co.email,process.env.P0_STAGING_PASSWORD,co.uid);
+      const outsider=await signIn(key,"coach.outsider@example.invalid",process.env.P0_STAGING_PASSWORD,"staging-outsider-coach");
+      const tracks=[];
+      for(const [role,track] of [["youth","f8"],["teen","f4"],["adult","f4"]]){
+        stage="prepare disposable staging account "+role;
+        tracks.push({role,track,seat:await seat(key,role,track,co.uid)});
+      }
+      stage="enable temporary staging-only schedule with atomic backup";
+      await enableStagingSchedule();
+      scheduleLive=true;
+      for(const row of tracks){
+        stage="signed-in scheduled staging acceptance "+row.role;
+        await checkTrack(row.seat,row.role,row.track,coach,outsider,co.uid);
+      }
+      ok=true;
+    }
+  } catch(e) {
+    console.error("Staging acceptance stopped at",stage);
+    console.error("Failure code:",safeCode(e));
+    if(e.code==="ERR_ASSERTION")console.error(e.message.split("\n")[0]);
+    process.exitCode=1;
+  } finally {
+    if(db && !restoreOnly){
+      try { await restoreStagingSchedule();scheduleRestored=true; }
+      catch(e){console.error("Staging scheduler rollback not verified:",safeCode(e));process.exitCode=1;}
+    }
+    const cleanup=(await Promise.allSettled(provisioned.map(clean))).every(x=>x.status==="fulfilled");
+    if(app)await deleteApp(app);
+    const passed=ok&&cleanup&&scheduleRestored;
+    if(receipt)await writeFile(receipt,JSON.stringify({status:passed?(restoreOnly?"PASS_STAGING_SCHEDULE_RESTORED":"PASS_AUTHENTICATED_STAGING"):"STOP_NO_RETRY",
+      project,source:candidate,run,stage,checked,cleanup,scheduleLive,scheduleRestored,
+      temporaryStagingActivation:scheduleLive,productionTouched:false},null,2)+"\n");
+    if(!passed)process.exitCode=1;
   }
-  ok=true;
-} catch(e) {
-  console.error("Staging acceptance stopped at",stage);
-  const code = (e.code ?? e.cause?.code ?? e.name ?? "UNKNOWN").toString();
-  console.error("Failure code:", /^[A-Za-z0-9_/-]{1,64}$/.test(code) ? code : "UNKNOWN");
-  if(e.code==="ERR_ASSERTION")console.error(e.message.split("\n")[0]);
-  process.exitCode=1;
-} finally {
-  const cleanup=(await Promise.allSettled(provisioned.map(clean))).every(x=>x.status==="fulfilled");
-  if(app)await deleteApp(app);
-  if(receipt)await writeFile(receipt,JSON.stringify({status:ok&&cleanup?(scheduleLive?"PASS_AUTHENTICATED_STAGING":"PASS_STAGING_SCHEDULER_INACTIVE_ONLY"):"STOP_NO_RETRY",
-    project,source:candidate,run,stage,checked,cleanup,scheduleLive,activationChanged:false},null,2)+"\n");
-  if(!cleanup)process.exitCode=1;
-}
 }
