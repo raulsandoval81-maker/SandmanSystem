@@ -2,7 +2,7 @@ import { mountWorkoutResults, repCount } from "./spartan-workout-results.js";
 
 export const SPARTAN_CLOCK = `
   <section class="lesson-inset" data-spartan-clock hidden aria-label="Workout clock">
-    <h3>Workout Clock</h3>
+    <h3 data-clock-heading>Workout Setup</h3>
     <p class="spartan-clock-phase" data-clock-state-label>Ready</p>
     <p class="spartan-clock-round" data-clock-round></p>
     <p class="spartan-clock-sr" data-clock-phase role="status"></p>
@@ -13,10 +13,11 @@ export const SPARTAN_CLOCK = `
     <p class="spartan-clock-next" data-clock-next></p>
     <div class="spartan-clock-controls">
     <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
-    <button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>
+    <button type="button" class="lesson-action" data-clock-reset hidden disabled>Stop</button>
     <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>
     <div class="spartan-clock-settings" id="spartan-clock-options" data-clock-options hidden>
-    <button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Sound on</button>
+    <button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Audio cues on</button>
+    <!-- Future music control belongs here, after its playback design is approved. -->
     <button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>
     </div>
     </div>
@@ -38,6 +39,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   const duration = (totalMoves * cycle - rest) * 1000;
   const label = host.querySelector("[data-clock-phase]");
   const clock = host.querySelector("[data-clock-time]");
+  const heading = host.querySelector("[data-clock-heading]");
   const start = host.querySelector("[data-clock-start]");
   const reset = host.querySelector("[data-clock-reset]");
   let startedAt = null;
@@ -72,6 +74,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let voiceFor = "";
   let voiceButton;
   let voiceSetup;
+  let loggingPreference;
   let micStatus;
   const Speech = window.SpeechRecognition;
   const lang = "en-US";
@@ -84,6 +87,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     review.hidden = true;
     review.addEventListener("click", () => {
       returnToLesson();
+      root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");
       results.focus();
     });
     reset.after(review);
@@ -102,6 +106,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     const setupHint = document.createElement("p");
     setupHint.textContent = "Want to say your rep count instead of typing it? Turn on voice reps before you start.";
     voiceSetup.append(setupHint, voiceButton);
+    loggingPreference = document.createElement("p");
+    loggingPreference.className = "spartan-logging-preference";
+    loggingPreference.textContent = "Rep logging: Manual";
+    options.prepend(loggingPreference);
     host.querySelector(".spartan-clock-controls").before(voiceSetup, micStatus);
     micStatus.className = "spartan-mic-status";
     micStatus.hidden = true;
@@ -132,6 +140,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     voiceEnabled = value;
     voiceButton?.setAttribute("aria-pressed", String(value));
     if (voiceButton) voiceButton.textContent = value ? "Turn voice reps off" : "Enable voice reps";
+    if (loggingPreference) loggingPreference.textContent = value ? "Rep logging: Voice auto-log" : "Rep logging: Manual";
     if (!value) stopListening();
   }
 
@@ -271,6 +280,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     catch (_) { board.setAttribute("open", ""); }
     document.body.classList.add("spartan-clock-active");
     presented = true;
+    heading.textContent = "Workout Clock";
+    host.dataset.view = "workout";
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
     exit.hidden = false;
@@ -309,6 +320,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     board.remove();
     document.body.classList.remove("spartan-clock-active");
     presented = false;
+    heading.textContent = elapsed || complete ? "Workout Clock" : "Workout Setup";
+    host.dataset.view = elapsed || complete ? "workout" : "setup";
     if (micStatus) micStatus.hidden = true;
     exit.hidden = true;
     if (voiceSetup) {
@@ -341,10 +354,12 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       complete = true;
       startedAt = null;
       clearInterval(job);
-      start.textContent = "Start Again";
+      start.textContent = "Workout Complete";
+      start.disabled = !!results;
       if (review) review.hidden = false;
       display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 1);
       signal("complete", "complete", totalMoves - 1, 9);
+      if (results) setTimeout(()=>{if(complete && presented && host.isConnected){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, voiceEnabled ? 10000 : 500);
       return;
     }
     const index = Math.floor(ms / (cycle * 1000));
@@ -374,17 +389,24 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     stopTone();
     stopVoice();
     start.textContent = "Start Workout";
+    start.disabled = false;
     reset.disabled = true;
+    reset.hidden = true;
+    heading.textContent = "Workout Setup";
+    host.dataset.view = "setup";
     display("Ready: " + moves[0] + " · Round 1 of " + rounds, work, "ready", 1, moves[0], "", 0);
   }
 
   start.addEventListener("click", () => {
     if (startedAt !== null) { pause(); return; }
-    if (complete) idle();
+    if (complete) { if (!results) idle(); else return; }
     presentBoard();
+    heading.textContent = "Workout Clock";
+    host.dataset.view = "workout";
     wakeAudio();
     startedAt = performance.now();
     reset.disabled = false;
+    reset.hidden = false;
     start.textContent = "Pause Workout";
     tick();
     if (!complete) job = setInterval(tick, 100);
@@ -397,6 +419,11 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   settings.addEventListener("click", () => {
     options.hidden = !options.hidden;
     settings.setAttribute("aria-expanded", String(!options.hidden));
+    if (voiceSetup && !presented) {
+      if (options.hidden) voiceSetup.append(voiceButton);
+      else options.append(voiceButton);
+      voiceSetup.hidden = !options.hidden;
+    }
   });
   exit.addEventListener("click", returnToLesson);
   board.addEventListener("cancel", event => {
@@ -406,7 +433,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   sound.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     sound.setAttribute("aria-pressed", String(soundEnabled));
-    sound.textContent = soundEnabled ? "Sound on" : "Sound off";
+    sound.textContent = soundEnabled ? "Audio cues on" : "Audio cues off";
     if (!soundEnabled) { stopTone(); stopVoice(); return; }
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
@@ -416,7 +443,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     } catch (_) {
       soundEnabled = false;
       sound.setAttribute("aria-pressed", "false");
-      sound.textContent = "Sound unavailable";
+      sound.textContent = "Audio cues unavailable";
       sound.disabled = true;
     }
   });
@@ -429,7 +456,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (!event.persisted && audio) audio.close().catch(() => {});
   });
   idle();
-  host.hidden = false;
+  host.hidden = !!resultOptions?.historical;
   return results;
 }
 

@@ -8,10 +8,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
+import { athleteJourney } from "../../public/assets/js/athlete-journey-routes.js";
+
 const source = readFileSync(new URL('../../public/athletes/arsenal/strength/strength.app.js',import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'');
 
-async function render(athleteId, athlete, youthEligible=false) {
+async function render(athleteId, athlete, youthEligible=false, state={ session:null }) {
   const els = Object.fromEntries(['iron-work','spartan-assigned','spartan-session','conditioning'].map(name=>{
     const e = {hidden:true, label:{}};
     e.querySelector = ()=>e.label;
@@ -24,7 +26,7 @@ async function render(athleteId, athlete, youthEligible=false) {
     resolveF8RemoteAccess: ()=>({strength:youthEligible}),
     document:{getElementById:id=>els[id.replace('strength-','')],querySelector:()=>seasonNote},
     readCoachedStrengthPhase:async()=>{ reads++; return {phase:'inseason',source:'operational'}; },
-    spartanAction:async()=>({session:null}), spartanCardLabel:()=>"Spartan",
+    loadSpartanDelivery:async()=>state, spartanCardLabel:()=>"Spartan", athleteJourney,
     ironWorkPhase,
   });
   return {els,reads,seasonNote};
@@ -38,6 +40,19 @@ test('a verified older athlete with a former youth journey gets the F4 assigned 
   assert.equal(els['iron-work'].href,'/athletes/lanes/strength/?id=F4_FIXTURE');
   assert.equal(els['iron-work'].label.textContent,'Iron Work · In-Season');
   assert.match(seasonNote.textContent,/Iron Work is optional/);
+});
+test('a verified adult opens the older Spartan route without a teen ID or legacy conditioning link',async()=>{
+  const adult = { profileType:'adult', journey:'Quest2Mastery' };
+  const ready = await render('Q2M_FIXTURE',adult,false,{ nextSessionN:1, delivery:{ state:'ready' } });
+  assert.equal(ready.els['spartan-assigned'].href,'/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(ready.els['spartan-assigned'].label.textContent,'Start Spartan · Session 1');
+  assert.equal(ready.els.conditioning.hidden,true);
+  assert.equal(ready.els['iron-work'].href,'/athletes/lanes/strength/?id=Q2M_FIXTURE');
+  const revision=await render('Q2M_FIXTURE',adult,false,{ revisionSession:{ track:'f4',sessionN:1 },delivery:{ state:'paused' } });
+  assert.equal(revision.els['spartan-assigned'].label.textContent,'Revise Spartan · Session 1');
+  const locked=await render('Q2M_FIXTURE',adult,false,{ delivery:{ state:'locked' } });
+  assert.equal(locked.els['spartan-assigned'].hidden,true);
+  assert.equal((await render('OTHER_FIXTURE',{profileType:'adult'})).els['spartan-assigned'].hidden,true);
 });
 test('a verified eligible youth athlete gets the F8 assigned workout',async()=>{
   const {els} = await render('F8_FIXTURE',{profileType:'youth',journey:'Road2Champion'},true);
@@ -95,7 +110,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     loadFirstSpartanWorkout:()=>loadFirstSpartanWorkout(async path=>({ok:true,
       json:async()=>JSON.parse(readFileSync(new URL("../../public"+path,import.meta.url),"utf8"))})) ,
     combatDashboardModel:()=>({rank:"Warrior",xp:1245,cap:1600}),
-    spartanAction:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
+    loadSpartanDelivery:async()=>{ reads++; if (state instanceof Error) throw state; return state; },
     loadHonorCardContext:async()=>honorState,
     formatLaneReleaseAt:()=>'Friday morning',
     resolveSignedInSelfAthlete:async()=>({athleteId:id,athlete:{
@@ -155,6 +170,17 @@ test('Full Arsenal opens the current Character session only after release', asyn
 
 const unstarted = { level:1, nextSessionN:1, complete:false, session:null };
 
+test('Full Arsenal routes an eligible scheduled drop to the assigned workout', async () => {
+  const state = { ...unstarted, delivery: { state: 'ready', sessionN: 1 } };
+  const ready = await fullStrength('wrestling', false, state);
+  assert.equal(ready.href, '/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(ready.action, 'Start Session 1 ›');
+  assert.equal((await fullStrength('boxing', false, state)).reads, 0);
+  const paused = await fullStrength('wrestling', false, { ...state, delivery: { state: 'paused' } });
+  assert.equal(paused.href, undefined);
+  assert.equal(paused['aria-disabled'], 'true');
+});
+
 test('unstarted eligible F4 Strength shows the actual Session 1 lesson and zero progress', async()=>{
   const result = await fullStrength('wrestling', false, unstarted);
   assert.equal(result.progress,'0% of this level complete');
@@ -200,9 +226,9 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   const controls = [...lane.innerHTML.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/gi)].map(([button])=>button.trim());
   assert.deepEqual(controls,[
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
-    '<button type="button" class="lesson-action" data-clock-reset disabled>Stop</button>',
+    '<button type="button" class="lesson-action" data-clock-reset hidden disabled>Stop</button>',
     '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>',
-    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Sound on</button>',
+    '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Audio cues on</button>',
     '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
   assert.equal((lane.innerHTML.match(/<button\b/gi) || []).length,controls.length);
@@ -217,4 +243,36 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
 test('Session 1 preview never guesses later work and yields to a real assignment', async()=>{
   assert.equal((await preview({state:{...unstarted,nextSessionN:2}})).lane.innerHTML,undefined);
   assert.deepEqual((await preview({state:assignedSpartan})).redirects,['/athletes/lanes/f4-conditioning/?spartan=assigned']);
+});
+
+test('the shared assigned loader opens the revision without replacing the delivery cursor', async () => {
+  const client = readFileSync(new URL('../../public/assets/js/spartan-session-client.js', import.meta.url), 'utf8')
+    .replace(/^import .*;\n/gm, '')
+    .replace(/^export /gm, '');
+  const load = new Function('functions', 'httpsCallable', 'resolveSpartanCurriculum', 'normalizeSpartanSession', 'fetch',
+    client + '\nreturn loadAssignedSpartanWorkout;');
+  for (const track of ['f8', 'f4']) {
+    const revisionSession = { track, sessionN: 40, level: 1, status: 'needs_revision', revision: 1 };
+    const delivery = { state: 'scheduled', sessionN: 41 };
+    const state = { nextSessionN: 41, level: 2, session: null, revisionSession, delivery };
+    const open = load({}, () => async (request) => {
+      assert.deepEqual(request, { action: 'delivery', athleteId: 'fixture', open: true });
+      return { data: state };
+    }, ({ level }) => {
+      assert.equal(level, 1);
+      return { available: true, sourcePath: '/fixture' };
+    }, row => row, async () => ({ ok: true, json: async () => ({ sessions: [{ n: 40 }] }) }));
+    const result = await open('fixture', track);
+    assert.equal(result.workout.n, 40);
+    assert.equal(result.state.session, revisionSession);
+    assert.equal(result.state.nextSessionN, 41);
+    assert.equal(result.state.delivery, delivery);
+    assert.equal(state.session, null);
+  }
+  const result = await fullStrength('wrestling', false, {
+    ...unstarted, nextSessionN: 2, delivery: { state: 'paused' },
+    revisionSession: { track: 'f4', sessionN: 1, level: 1, status: 'needs_revision' },
+  });
+  assert.equal(result.href, '/athletes/lanes/f4-conditioning/?spartan=assigned');
+  assert.equal(result.action, 'Revise Session 1 ›');
 });

@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
-const { test, after } = require("node:test");
+const { test, before, after } = require("node:test");
 const { initializeApp, deleteApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
+const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 const { spartanSessionCall } = require("../lib/modules/athlete/spartanSessionCall");
 const { awardXpAuthoritatively } = require("../lib/services/authoritativeXpService");
 
@@ -16,6 +16,7 @@ const call = (uid, athleteId, action, fields = {}) => spartanSessionCall.run({
 });
 const coach = "spartan-coach";
 const old = {conditioning_f8_segment1_session38: {status: "closed"}};
+before(() => db.doc("spartanDeliverySettings/system").delete());
 after(() => deleteApp(app));
 
 for (const [athleteId, journey, track, minutes, award] of [
@@ -54,7 +55,7 @@ for (const [athleteId, journey, track, minutes, award] of [
     assert.equal((await call(athlete, athleteId, "submit", submitted)).idempotent, true);
     await call(coach, athleteId, "revision", {...review, feedback: "Describe the final round."});
     assert.equal((await call(athlete, athleteId, "load")).session.feedback, "Describe the final round.");
-    await call(athlete, athleteId, "submit", {...submitted, evidence: submitted.evidence + " Finished all rounds."});
+    await call(athlete, athleteId, "submit", {...submitted, revision: 1, evidence: submitted.evidence + " Finished all rounds."});
     await assert.rejects(call(coach, athleteId, "approve", {...review, verifiedMinutes: minutes}), {code: "failed-precondition"});
     const currentReview = {...review, revision: 2};
     await assert.rejects(call(athlete, athleteId, "approve", {...currentReview, verifiedMinutes: minutes}), {code: "permission-denied"});
@@ -101,3 +102,86 @@ test("youth stripe gate and session 40 to 41 transition use server state", async
   assert.equal(state.level, 2);
   assert.equal((await profile.get()).data().tier, "T1");
 });
+
+for (const [track, journey, prefix] of [
+  ["f8", "ROAD2CHAMPION", "F8"], ["f4", "PATH2LEGEND", "F4"], ["f4", "QUEST2MASTERY", "Q2M"],
+]) {
+  test(`${journey}: a revision reopens the prior workout without consuming the scheduled drop`, async () => {
+    const athleteId = `${prefix}_REVISION_FIXTURE`;
+    const athlete = `${athleteId}-auth`;
+    const profile = db.doc(`athletes/${athleteId}`);
+    const records = db.doc(`laneSubmissions/${athleteId}`).collection("spartanSessions");
+    const policy = db.doc("spartanDeliverySettings/system");
+    await profile.set({ authUid: athlete, locationId: "north", journey, tier: "T2", progressionTier: "T2",
+      primaryDiscipline: "wrestling", stripeCount: 2, activeRankXp: 50, xp: 50, xpStrength: 0 });
+    await db.doc(`staff/${coach}`).set({ role: "coach", status: "active", locationIds: ["north"] });
+    await policy.set({ enabled: true, enabledAt: Date.now() - 14 * 86400000 });
+    try {
+      if (journey === "QUEST2MASTERY") {
+        const incompatible = "F4_CONFLICTING_ADULT_FIXTURE";
+        await db.doc(`athletes/${incompatible}`).set({ authUid: athlete, journey });
+        await assert.rejects(call(athlete, incompatible, "delivery"), {
+          code: "failed-precondition", message: "AMBIGUOUS_ATHLETE_PROGRAM",
+        });
+        await assert.rejects(call("not-the-owner", athleteId, "delivery"), { code: "permission-denied" });
+        assert.deepEqual((await call(athlete, athleteId, "delivery-calendar")).days, ["Mon", "Tue", "Thu", "Fri"]);
+        await profile.update({ stripeCount: 0 });
+        assert.equal((await call(athlete, athleteId, "delivery", { open: true })).delivery.state, "locked");
+        assert.equal((await records.doc("1").get()).exists, false);
+        await profile.update({ stripeCount: 2, rosterStatus: "suspended" });
+        assert.equal((await call(athlete, athleteId, "delivery", { open: true })).delivery.state, "locked");
+        await profile.update({ rosterStatus: "active" });
+      }
+      const first = await call(athlete, athleteId, "delivery", { open: true });
+      assert.equal(first.session.sessionN, 1);
+      const original = { sessionN: 1, evidence: "Original round results" };
+      await call(athlete, athleteId, "submit", original);
+      const tomorrow = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Los_Angeles" })
+        .format(new Date(Date.now() + 86400000));
+      const schedule = await call(coach, athleteId, "coach-schedule", { schedule: { kind: "custom", days: [tomorrow] } });
+      const scheduled = await call(athlete, athleteId, "delivery");
+      assert.equal(scheduled.nextSessionN, 2);
+      assert.equal(scheduled.delivery.state, "scheduled");
+      const cursor = (await records.doc("deliveryProgress").get()).data();
+      const assignment = (await records.doc("1").get()).data();
+      if (track === "f8") {
+        await records.doc("1").update({ firstSubmittedAt: FieldValue.delete() });
+      }
+
+      await call(coach, athleteId, "revision", { sessionN: 1, revision: 1, feedback: "Explain round one." });
+      const reopen = await call(athlete, athleteId, "delivery", { open: true });
+      assert.equal(reopen.revisionSession.sessionN, 1);
+      assert.equal(reopen.revisionSession.track, track);
+      assert.equal(reopen.revisionSession.evidence, original.evidence);
+      assert.equal(reopen.revisionSession.feedback, "Explain round one.");
+      assert.deepEqual(reopen.delivery, scheduled.delivery);
+      assert.equal((await records.doc("2").get()).exists, false);
+      await assert.rejects(call(athlete, athleteId, "submit", original), { code: "failed-precondition" });
+      await assert.rejects(call(athlete, athleteId, "submit", { sessionN: 2, evidence: "Too early" }), { code: "failed-precondition" });
+      const corrected = { ...original, revision: 1, evidence: "Corrected round results" };
+      const attempts = await Promise.all([call(athlete, athleteId, "submit", corrected), call(athlete, athleteId, "submit", corrected)]);
+      assert.ok(attempts.every(result => result.revision === 2));
+      assert.equal(attempts.filter(result => result.idempotent).length, 1);
+
+      const archived = await records.doc("1").collection("revisions").get();
+      assert.equal(archived.size, 1);
+      assert.equal(archived.docs[0].get("evidence"), original.evidence);
+      assert.equal(archived.docs[0].get("feedback"), "Explain round one.");
+      assert.equal(archived.docs[0].get("reviewedBy"), coach);
+      const saved = (await records.doc("1").get()).data();
+      assert.equal(saved.evidence, corrected.evidence);
+      assert.deepEqual(saved.firstSubmittedAt, assignment.firstSubmittedAt);
+      assert.deepEqual((await records.doc("deliveryProgress").get()).data(), cursor);
+      assert.deepEqual((await call(coach, athleteId, "coach-schedule")).schedule, schedule.schedule);
+      const resumed = await call(athlete, athleteId, "delivery", { open: true });
+      assert.deepEqual(resumed.delivery, scheduled.delivery);
+      assert.equal(resumed.revisionSession, null);
+      assert.equal((await records.doc("2").get()).exists, false);
+      assert.equal((await profile.get()).get("xpStrength"), 0);
+      await assert.rejects(call(athlete, athleteId, "approve", { sessionN: 1, revision: 2, verifiedMinutes: 25 }),
+        { code: "permission-denied" });
+    } finally {
+      await policy.delete();
+    }
+  });
+}

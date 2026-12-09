@@ -1,3 +1,4 @@
+import { honorSessionIdentity } from "./honorSessionIdentity";
 import { athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
 import { staffHasLocation, normalizeStaffRole, normalizeStaffList } from "./staffAuthorization";
 import { SPARTAN_SOURCE, requireSpartanCoach, requireSpartanYouthEligibility, spartanAward, spartanRefs, spartanSessionNumber } from "./spartanSessions";
@@ -1055,7 +1056,7 @@ async function awardWithEvidence(
         request.amount = deriveTrustedStrengthAmount(entry);
         request.meta.authoritativeAmount = request.amount;
         request.meta.submissionLane = String(entry.lane ?? "");
-      } else if (String(entry.lane ?? "").toLowerCase() !== "honor") {
+      } else if (String(entry.lane ?? "").toLowerCase() !== "honor" || !honorSessionIdentity(key)) {
         throw new HttpsError("failed-precondition", "TRUSTED_HONOR_SUBMISSION_REQUIRED");
       }
     }

@@ -447,6 +447,115 @@ service cloud.firestore {
        Lane Submissions
     ---------------------------------------*/
     match /laneSubmissions/{athleteId} {
+      // Athlete writes may touch only evidenced Strength and Conditioning keys.
+      // The server owns Honor, including legacy keys and any future aliases.
+      function allowsAthleteLaneChanges(keys) {
+        return keys.hasOnly([
+          "conditioning_assignment", "conditioning_request", "conditioning_assignment.status",
+          "conditioning_assignment.completedAt", "strength_remote_hiit", "strength_iron_latest",
+          "strength_iron_lastNote", "strength_iron_logs", "STR-001", "STR-002", "STR-003", "STR-004",
+          "STR-005", "STR-006", "STR-007", "STR-008", "STR-009", "STR-010", "STR-011", "STR-012",
+          "STR-013", "STR-014", "STR-015", "STR-016", "STR-017", "STR-018", "STR-019", "STR-020",
+          "STR-021", "STR-022", "STR-023", "STR-024", "STR-025", "STR-026", "STR-027", "STR-028",
+          "STR-029", "STR-030", "STR-031", "STR-032", "STR-033", "STR-034", "STR-035", "STR-036",
+          "STR-037", "STR-038", "STR-039", "STR-040", "STR-CAP-001", "STR-CAP-002", "STR-CAP-003",
+          "STR-CAP-004", "STR-CAP-005", "STR-CAP-006", "STR-CAP-007", "STR-CAP-008", "STR-CAP-009",
+          "STR-CAP-010", "STR-CAP-011", "STR-CAP-012", "STR-CAP-013", "STR-CAP-014", "STR-CAP-015",
+          "STR-CAP-016", "STR-CAP-017", "STR-CAP-018", "STR-CAP-019", "STR-CAP-020", "STR-CAP-021",
+          "STR-CAP-022", "STR-CAP-023", "STR-CAP-024", "STR-CAP-025", "STR-CAP-026", "STR-CAP-027",
+          "STR-CAP-028", "STR-CAP-029", "STR-CAP-030", "STR-CAP-031", "STR-CAP-032", "STR-CAP-033",
+          "STR-CAP-034", "STR-CAP-035", "STR-CAP-036", "STR-CAP-037", "STR-CAP-038", "STR-CAP-039",
+          "STR-CAP-040", "STR-PERF-001", "STR-PERF-002", "STR-PERF-003", "STR-PERF-004", "STR-PERF-005",
+          "STR-PERF-006", "STR-PERF-007", "STR-PERF-008", "STR-PERF-009", "STR-PERF-010",
+          "STR-PERF-011", "STR-PERF-012", "STR-PERF-013", "STR-PERF-014", "STR-PERF-015",
+          "STR-PERF-016", "STR-PERF-017", "STR-PERF-018", "STR-PERF-019", "STR-PERF-020",
+          "STR-PERF-021", "STR-PERF-022", "STR-PERF-023", "STR-PERF-024", "STR-PERF-025",
+          "STR-PERF-026", "STR-PERF-027", "STR-PERF-028", "STR-PERF-029", "STR-PERF-030",
+          "STR-PERF-031", "STR-PERF-032", "STR-PERF-033", "STR-PERF-034", "STR-PERF-035",
+          "STR-PERF-036", "STR-PERF-037", "STR-PERF-038", "STR-PERF-039", "STR-PERF-040",
+          "strength_segment1_session1", "strength_segment1_session10", "strength_segment1_session11",
+          "strength_segment1_session12", "strength_segment1_session13", "strength_segment1_session14",
+          "strength_segment1_session15", "strength_segment1_session16", "strength_segment1_session17",
+          "strength_segment1_session18", "strength_segment1_session19", "strength_segment1_session2",
+          "strength_segment1_session20", "strength_segment1_session21", "strength_segment1_session22",
+          "strength_segment1_session23", "strength_segment1_session24", "strength_segment1_session25",
+          "strength_segment1_session26", "strength_segment1_session27", "strength_segment1_session28",
+          "strength_segment1_session29", "strength_segment1_session3", "strength_segment1_session30",
+          "strength_segment1_session31", "strength_segment1_session32", "strength_segment1_session33",
+          "strength_segment1_session34", "strength_segment1_session35", "strength_segment1_session36",
+          "strength_segment1_session37", "strength_segment1_session38", "strength_segment1_session39",
+          "strength_segment1_session4", "strength_segment1_session40", "strength_segment1_session5",
+          "strength_segment1_session6", "strength_segment1_session7", "strength_segment1_session8",
+          "strength_segment1_session9", "strength_segment2_session1", "strength_segment2_session10",
+          "strength_segment2_session11", "strength_segment2_session12", "strength_segment2_session13",
+          "strength_segment2_session14", "strength_segment2_session15", "strength_segment2_session16",
+          "strength_segment2_session17", "strength_segment2_session18", "strength_segment2_session19",
+          "strength_segment2_session2", "strength_segment2_session20", "strength_segment2_session21",
+          "strength_segment2_session22", "strength_segment2_session23", "strength_segment2_session24",
+          "strength_segment2_session25", "strength_segment2_session26", "strength_segment2_session27",
+          "strength_segment2_session28", "strength_segment2_session29", "strength_segment2_session3",
+          "strength_segment2_session30", "strength_segment2_session31", "strength_segment2_session32",
+          "strength_segment2_session33", "strength_segment2_session34", "strength_segment2_session35",
+          "strength_segment2_session36", "strength_segment2_session37", "strength_segment2_session38",
+          "strength_segment2_session39", "strength_segment2_session4", "strength_segment2_session40",
+          "strength_segment2_session5", "strength_segment2_session6", "strength_segment2_session7",
+          "strength_segment2_session8", "strength_segment2_session9", "strength_segment3_session1",
+          "strength_segment3_session10", "strength_segment3_session11", "strength_segment3_session12",
+          "strength_segment3_session13", "strength_segment3_session14", "strength_segment3_session15",
+          "strength_segment3_session16", "strength_segment3_session17", "strength_segment3_session18",
+          "strength_segment3_session19", "strength_segment3_session2", "strength_segment3_session20",
+          "strength_segment3_session21", "strength_segment3_session22", "strength_segment3_session23",
+          "strength_segment3_session24", "strength_segment3_session25", "strength_segment3_session26",
+          "strength_segment3_session27", "strength_segment3_session28", "strength_segment3_session29",
+          "strength_segment3_session3", "strength_segment3_session30", "strength_segment3_session31",
+          "strength_segment3_session32", "strength_segment3_session33", "strength_segment3_session34",
+          "strength_segment3_session35", "strength_segment3_session36", "strength_segment3_session37",
+          "strength_segment3_session38", "strength_segment3_session39", "strength_segment3_session4",
+          "strength_segment3_session40", "strength_segment3_session5", "strength_segment3_session6",
+          "strength_segment3_session7", "strength_segment3_session8", "strength_segment3_session9",
+          "conditioning_f4_segment1_session1", "conditioning_f4_segment1_session2",
+          "conditioning_f4_segment1_session3", "conditioning_f4_segment1_session4",
+          "conditioning_f4_segment1_session5", "conditioning_f4_segment1_session6",
+          "conditioning_f4_segment1_session7", "conditioning_f4_segment1_session8",
+          "conditioning_f4_segment1_session9", "conditioning_f4_segment1_session10",
+          "conditioning_f4_segment1_session11", "conditioning_f4_segment1_session12",
+          "conditioning_f4_segment1_session13", "conditioning_f4_segment1_session14",
+          "conditioning_f4_segment1_session15", "conditioning_f4_segment1_session16",
+          "conditioning_f4_segment1_session17", "conditioning_f4_segment1_session18",
+          "conditioning_f4_segment1_session19", "conditioning_f4_segment1_session20",
+          "conditioning_f4_segment1_session21", "conditioning_f4_segment1_session22",
+          "conditioning_f4_segment1_session23", "conditioning_f4_segment1_session24",
+          "conditioning_f4_segment1_session25", "conditioning_f4_segment1_session26",
+          "conditioning_f4_segment1_session27", "conditioning_f4_segment1_session28",
+          "conditioning_f4_segment1_session29", "conditioning_f4_segment1_session30",
+          "conditioning_f4_segment1_session31", "conditioning_f4_segment1_session32",
+          "conditioning_f4_segment1_session33", "conditioning_f4_segment1_session34",
+          "conditioning_f4_segment1_session35", "conditioning_f4_segment1_session36",
+          "conditioning_f4_segment1_session37", "conditioning_f4_segment1_session38",
+          "conditioning_f4_segment1_session39", "conditioning_f4_segment1_session40",
+          "conditioning_f8_segment1_session1", "conditioning_f8_segment1_session2",
+          "conditioning_f8_segment1_session3", "conditioning_f8_segment1_session4",
+          "conditioning_f8_segment1_session5", "conditioning_f8_segment1_session6",
+          "conditioning_f8_segment1_session7", "conditioning_f8_segment1_session8",
+          "conditioning_f8_segment1_session9", "conditioning_f8_segment1_session10",
+          "conditioning_f8_segment1_session11", "conditioning_f8_segment1_session12",
+          "conditioning_f8_segment1_session13", "conditioning_f8_segment1_session14",
+          "conditioning_f8_segment1_session15", "conditioning_f8_segment1_session16",
+          "conditioning_f8_segment1_session17", "conditioning_f8_segment1_session18",
+          "conditioning_f8_segment1_session19", "conditioning_f8_segment1_session20",
+          "conditioning_f8_segment1_session21", "conditioning_f8_segment1_session22",
+          "conditioning_f8_segment1_session23", "conditioning_f8_segment1_session24",
+          "conditioning_f8_segment1_session25", "conditioning_f8_segment1_session26",
+          "conditioning_f8_segment1_session27", "conditioning_f8_segment1_session28",
+          "conditioning_f8_segment1_session29", "conditioning_f8_segment1_session30",
+          "conditioning_f8_segment1_session31", "conditioning_f8_segment1_session32",
+          "conditioning_f8_segment1_session33", "conditioning_f8_segment1_session34",
+          "conditioning_f8_segment1_session35", "conditioning_f8_segment1_session36",
+          "conditioning_f8_segment1_session37", "conditioning_f8_segment1_session38",
+          "conditioning_f8_segment1_session39", "conditioning_f8_segment1_session40"
+        ]);
+      }
+
       allow get: if isLaneSubmissionOwner(athleteId)
         || isCoachAssignedToAthlete(athleteId);
 
@@ -457,6 +566,7 @@ service cloud.firestore {
         )
         && (
           (isLaneSubmissionOwner(athleteId)
+            && allowsAthleteLaneChanges(request.resource.data.keys())
             // Athletes may submit evidence, not create Coach assignments.
             && !("conditioning_assignment" in request.resource.data)
             && !("spartan_assignment" in request.resource.data))
@@ -469,6 +579,7 @@ service cloud.firestore {
         && (
           (
             isLaneSubmissionOwner(athleteId)
+            && allowsAthleteLaneChanges(request.resource.data.diff(resource.data).affectedKeys())
             && preservesCoachOwnedConditioningAssignment()
             // Preserve the existing conditioning status-completion exception,
             // but keep Spartan assignments wholly Coach-owned.
@@ -490,8 +601,27 @@ service cloud.firestore {
        Lane History
     ---------------------------------------*/
     match /laneHistory/{docId} {
+      function isHonorHistory() {
+        let lane = request.resource.data.get("lane", "");
+        return (lane is string && lane.matches("(?i)^[ ]*honor[ ]*$"))
+          || docId.matches("(?i)^.*__(hon[0-9]*-[0-9]+|honor_segment[0-9]+_session[0-9]+)$");
+      }
+
+      function canArchiveHonor() {
+        let athleteId = request.resource.data.get("athleteId", "");
+        let key = request.resource.data.get("sourceKey", "");
+        return athleteId is string && athleteId.size() > 0
+          && key is string && key.size() > 0
+          && docId == athleteId + "__" + key
+          && request.resource.data.get("sourceAthleteId", "") == athleteId
+          && request.resource.data.get("sourceCollection", "") == "laneSubmissions"
+          && request.resource.data.get("historyType", "") == "submission"
+          && request.resource.data.get("status", "") == "closed"
+          && isCoachAssignedToAthlete(athleteId);
+      }
+
       allow read: if request.auth != null;
-      allow create: if request.auth != null;
+      allow create: if request.auth != null && (!isHonorHistory() || canArchiveHonor());
       allow update, delete: if false;
     }
 

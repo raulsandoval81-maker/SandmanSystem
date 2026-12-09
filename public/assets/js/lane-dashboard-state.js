@@ -40,8 +40,9 @@ export function laneDashboardModel({
   phase = null,
   category = null,
   now = new Date(),
+  calendar = null,
 } = {}) {
-  const release = resolveLaneRelease({ lane, segmentId, sessions, submissions, now });
+  const release = resolveLaneRelease({ lane, segmentId, sessions, submissions, now, calendar });
   const sessionN = release.activeSessionN || release.expectedSessionN;
   const current = matchingEntry(submissions, lane, segmentId, sessionN);
   const completedNumbers = Object.entries(submissions || {}).map(([key, entry]) => {
@@ -102,6 +103,7 @@ export function dashboardStatusLabel(status) {
     revision: "Revision requested",
     approved: "Approved",
     waiting: "Waiting for release",
+    paused: "Future sessions paused",
     "content-missing": "Content unavailable",
     "completion-time-missing": "Review time unavailable",
   })[status] || "Status unavailable";

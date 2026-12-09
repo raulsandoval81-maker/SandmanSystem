@@ -1,8 +1,9 @@
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
-import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { spartanCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
+import { athleteJourney } from "/assets/js/athlete-journey-routes.js";
 
 const note = document.querySelector(".lane-desc");
 const assigned = document.getElementById("strength-spartan-assigned");
@@ -16,7 +17,9 @@ async function load() {
     note.textContent = "Sign in as an athlete to see your training.";
     return;
   }
-  const track = athleteId.startsWith("F4") ? "f4" : athleteId.startsWith("F8") ? "f8" : "";
+  const legacyTeenRoute = athleteId.startsWith("F4");
+  const track = legacyTeenRoute ? "f4" : athleteId.startsWith("F8") ? "f8"
+    : ["quest2mastery", "q2m"].includes(athleteJourney(athlete)) ? "f4" : "";
   if (!track) { note.textContent = "Training is not available for this track."; return; }
   if (track === "f8" && !resolveF8RemoteAccess(athlete).strength) {
     note.textContent = "Remote Strength opens at Prospect Stripe 1.";
@@ -26,16 +29,27 @@ async function load() {
   note.textContent = "Start with Spartan. Iron Work is optional when you have a weight room.";
   assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
   assigned.hidden = false;
-  if (track === "f4") {
+  if (legacyTeenRoute) {
     library.href = `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`;
     library.hidden = false;
   }
   await Promise.allSettled([
-    spartanAction("load", { athleteId }).then(state => {
+    loadSpartanDelivery(athleteId).then(state => {
       const label = spartanCardLabel(state);
-      if (state.complete === true) {
+      if (state?.revisionSession?.track === track) {
+        assigned.querySelector(".chapter-title").textContent = `Revise Spartan · Session ${state.revisionSession.sessionN}`;
+        detail.textContent = "Coach requested a revision.";
+      } else if (state.complete === true) {
         assigned.querySelector(".chapter-title").textContent = "View Spartan Progress";
         detail.textContent = label;
+      } else if (state?.delivery?.state === "ready") {
+        assigned.querySelector(".chapter-title").textContent = `Start Spartan · Session ${state.nextSessionN}`;
+        detail.textContent = "Your scheduled workout is ready.";
+      } else if (["scheduled", "paused", "hold", "locked"].includes(state?.delivery?.state)) {
+        assigned.hidden = true;
+        note.textContent = state.delivery.state === "scheduled"
+          ? `Next workout opens ${new Date(state.delivery.opensAt).toLocaleString("en-US",{timeZone:"America/Los_Angeles",weekday:"short",hour:"numeric",minute:"2-digit"})} Pacific.`
+          : state.delivery.state === "paused" ? "Future workouts paused by Coach." : "No workout ready.";
       } else if (label !== "Spartan" && state.session.track === track) {
         assigned.querySelector(".chapter-title").textContent = state.nextSessionN > 1 ? "Continue Spartan" : "Start Spartan";
         detail.textContent = label;

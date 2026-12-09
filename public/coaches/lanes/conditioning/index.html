@@ -60,6 +60,28 @@
       <button type="submit" name="action" value="load">Load Athlete</button>
       <p id="spartan-review-status" role="status"></p>
       <p id="spartan-evidence"></p>
+      <details id="spartan-schedule-editor" hidden>
+        <summary>Spartan drop schedule</summary>
+        <p>Schedule changes apply to future drops. An already-open workout stays available.</p>
+        <label for="spartan-schedule-mode">Schedule</label>
+        <select id="spartan-schedule-mode" name="scheduleMode">
+          <option value="default">Use program default</option>
+          <option value="custom">Choose weekdays</option>
+          <option value="paused">Pause future drops</option>
+        </select>
+        <fieldset id="spartan-schedule-days" hidden>
+          <legend>Drop days</legend>
+          <label><input type="checkbox" name="scheduleDay" value="Mon"> Mon</label>
+          <label><input type="checkbox" name="scheduleDay" value="Tue"> Tue</label>
+          <label><input type="checkbox" name="scheduleDay" value="Wed"> Wed</label>
+          <label><input type="checkbox" name="scheduleDay" value="Thu"> Thu</label>
+          <label><input type="checkbox" name="scheduleDay" value="Fri"> Fri</label>
+          <label><input type="checkbox" name="scheduleDay" value="Sat"> Sat</label>
+          <label><input type="checkbox" name="scheduleDay" value="Sun"> Sun</label>
+        </fieldset>
+        <button type="submit" name="action" value="coach-schedule">Save drop schedule</button>
+        <p id="spartan-schedule-status" role="status"></p>
+      </details>
       <button type="submit" name="action" value="assign" hidden>Assign next session</button>
       <div id="spartan-coach-decision" hidden>
         <label for="spartan-verified-minutes">Minutes verified by Coach</label>
@@ -75,6 +97,6 @@
 
   </main>
   <script src="/coaches/_ui/coach-shell.js?v=5"></script>
-  <script type="module" src="/coaches/lanes/conditioning/review.js?v=coach-shell-2"></script>
+  <script type="module" src="/coaches/lanes/conditioning/review.js?v=spartan-schedule-review-1"></script>
 </body>
 </html>

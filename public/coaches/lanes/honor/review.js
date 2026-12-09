@@ -346,7 +346,7 @@ async function loadSubmissions() {
         const entry = data[k];
         if (!entry || typeof entry !== "object") return;
         if (String(entry.lane || "").toLowerCase() !== "honor") return;
-        const identity = resolveLaneSubmissionIdentity({ lane: "honor", entry, key: k });
+        const identity = resolveLaneSubmissionIdentity({ lane: "honor", key: k });
         if (!identity.segmentId || !identity.sessionN) return;
         if (!(entry?.body || "").trim()) return;
         if (entry.status === "closed") return;

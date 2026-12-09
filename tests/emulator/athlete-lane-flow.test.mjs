@@ -29,6 +29,7 @@ import {
   signInAnonymously,
 } from "firebase/auth";
 
+import { spartanSessionCall } from "../../functions/lib/modules/athlete/spartanSessionCall.js";
 import {
   awardXpAuthoritatively,
 } from "../../functions/lib/services/authoritativeXpService.js";
@@ -295,6 +296,18 @@ function nextSession(data, lane, sessions, track = "") {
   return sessions.find((session) => Number(session.n) === target) || null;
 }
 
+async function submitHonor(athleteId, key, entry, revision = 0) {
+  const call = (action, fields = {}) => spartanSessionCall.run({
+    auth: { uid: `ATHLETE_${athleteId}`, token: { firebase: { sign_in_provider: "password" } } },
+    data: { action, athleteId, key, ...fields },
+  });
+  if (revision === 0) {
+    await adminDb.doc("spartanDeliverySettings/system").set({ honorSegment: entry.segmentId });
+    assert.equal((await call("honor-open")).key, key);
+  }
+  assert.equal((await call("honor-submit", { body: entry.body, revision })).state, "pending");
+}
+
 async function exerciseLane({
   fixture,
   lane,
@@ -347,7 +360,12 @@ async function exerciseLane({
     await setDoc(coachRef, { conditioning_assignment: assignment }, { merge: true });
   }
 
-  await setDoc(submissionRef, { [key]: initialEntry }, { merge: true });
+  if (lane === "honor") {
+    await assertFails(setDoc(submissionRef, { [key]: initialEntry }, { merge: true }));
+    await submitHonor(fixture.id, key, initialEntry);
+  } else {
+    await setDoc(submissionRef, { [key]: initialEntry }, { merge: true });
+  }
   if (assignment) {
     await updateDoc(submissionRef, {
       "conditioning_assignment.status": "completed",
@@ -376,10 +394,16 @@ async function exerciseLane({
   snap = await getDoc(submissionRef);
   assert.equal(snap.data()[key].status, "needs_revision");
 
-  await updateDoc(submissionRef, {
+  const revisedFields = {
     [`${key}.body`]: "Synthetic revised athlete response",
     [`${key}.status`]: "pending",
-  });
+  };
+  if (lane === "honor") {
+    await assertFails(updateDoc(submissionRef, revisedFields));
+    await submitHonor(fixture.id, key, { body: "Synthetic revised athlete response" }, 1);
+  } else {
+    await updateDoc(submissionRef, revisedFields);
+  }
   snap = await getDoc(submissionRef);
   assert.equal(snap.data()[key].body, "Synthetic revised athlete response");
   assert.equal(snap.data()[key].segmentId, segmentId);
@@ -646,7 +670,8 @@ test("Interrupted Honor and Conditioning review replays XP receipt once and arch
       segmentId: "segment1", sessionN: 1,
       athleteUid: athleteId, athleteName: "Synthetic retry athlete",
     };
-    await setDoc(submissionRef, { [scenario.key]: entry });
+    if (scenario.lane === "honor") await submitHonor(athleteId, scenario.key, entry);
+    else await setDoc(submissionRef, { [scenario.key]: entry });
     const before = (await adminDb.doc(`athletes/${athleteId}`).get()).data();
     const input = {
       uid: athleteId, kind: scenario.kind, amount: scenario.amount,
@@ -728,10 +753,7 @@ test("Honor retry with different button amount fails closed on authoritative dup
   const coachDb = authenticatedDb(COACH_UID);
   const key = "HON-001";
   const submissionRef = doc(ownerDb, "laneSubmissions", fixture.id);
-  await setDoc(submissionRef, { [key]: {
-    lane: "honor", body: "Synthetic Honor submission", status: "pending",
-    segmentId: "segment1", sessionN: 1, athleteUid: fixture.id,
-  } });
+  await submitHonor(fixture.id, key, { body: "Synthetic Honor submission", segmentId: "segment1" });
   const before = (await adminDb.doc(`athletes/${fixture.id}`).get()).data();
   const base = {
     uid: fixture.id, kind: "HONOR", note: "Synthetic mismatch retry",

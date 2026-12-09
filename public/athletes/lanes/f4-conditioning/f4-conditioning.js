@@ -1,8 +1,8 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=2";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=3";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
 import { readCoachedStrengthPhase, resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
@@ -78,7 +78,7 @@ function getCompletedConditioningSubmissions(submissionsObj = {}) {
 }
 
 function buildCombinedBody(questions = []) {
-  const answerEls = Array.from(document.querySelectorAll(".cond-answer"));
+  const answerEls = Array.from(document.querySelectorAll(".cond-answer[data-q]"));
   if (!answerEls.length) return "";
 
   return answerEls
@@ -229,7 +229,12 @@ backBtn?.addEventListener("click", () => {
         })
       : submissions?.[sessionKey] || null;
     const resultsEvidence = spartan ? splitSpartanEvidence(existing?.body) : null;
-    const existingBody = resultsEvidence?.response ?? String(existing?.body || "").trim();
+    let existingBody = resultsEvidence?.response ?? String(existing?.body || "").trim();
+    const noteMatch = spartan ? /(?:^|\n\n)Additional notes:\n([\s\S]*)$/.exec(resultsEvidence.response) : null;
+    const workoutNote = noteMatch?.[1] ?? (spartan && !session.questions?.length ? resultsEvidence.response : "");
+    if (noteMatch) {
+      existingBody = resultsEvidence.response.slice(0, noteMatch.index);
+    }
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
     const isRevision = statusValue === "needs_revision";
@@ -239,7 +244,8 @@ backBtn?.addEventListener("click", () => {
     const submitLabel = isPending ? "Submitted" : isApproved ? "Approved"
       : (isRevision ? "Resubmit" : "Submit") + (spartan ? " to Coach" : "");
 
-    const questions = Array.isArray(session?.questions) ? session.questions : [];
+    const allQuestions = Array.isArray(session?.questions) ? session.questions : [];
+    const questions = spartan && (!existing || existingBody.startsWith(`Q1: ${allQuestions.at(-1)}\nA:`)) ? allQuestions.slice(-1) : allQuestions;
     const sequence = Array.isArray(session?.sequence) ? session.sequence : [];
 
     container.innerHTML = `
@@ -307,17 +313,11 @@ backBtn?.addEventListener("click", () => {
         </div>
       </div>
 
-      <div class="lane-card" style="margin-top:14px;">
-        <div style="font-weight:900;margin-bottom:.4rem;">Respond</div>
+      <div class="lane-card" style="margin-top:14px;" ${spartan ? `data-spartan-post ${existing ? "" : "hidden"}` : ""}>
+        <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? `
           <section class="lesson-inset" data-spartan-results></section>
-          <div class="lesson-inset lesson-best-set">
-            <label for="spartan-best-set">Best Set (optional)</label>
-            <input id="spartan-best-set" type="text" maxlength="160" value="${esc(resultsEvidence?.manual || "")}"
-              placeholder="e.g. Push-ups: 18 reps" aria-describedby="spartan-best-set-help"
-              ${!isEditable ? "disabled" : ""} />
-            <p id="spartan-best-set-help">Log your best single set. Your coach reviews it before awarding XP.</p>
-          </div>` : ""}
+          ${resultsEvidence?.manual ? `<p>Previously recorded Best Set: ${esc(resultsEvidence.manual)}</p>` : ""}` : ""}
 
         ${
           questions.length
@@ -333,7 +333,7 @@ backBtn?.addEventListener("click", () => {
                 ></textarea>
               </div>
             `).join("")
-            : `
+            : spartan ? "" : `
               <textarea
                 id="conditioning-response"
                 placeholder="Write your response here..."
@@ -342,6 +342,14 @@ backBtn?.addEventListener("click", () => {
               >${esc(existingBody)}</textarea>
             `
         }
+
+        ${spartan ? `
+          <div class="lesson-inset">
+            <label for="spartan-workout-notes">Additional notes (optional)</label>
+            <textarea id="spartan-workout-notes" class="cond-answer" maxlength="800" rows="3"
+              placeholder="Anything your coach should know? For example, a move you skipped or modified."
+              ${!isEditable ? "disabled" : ""}>${esc(workoutNote)}</textarea>
+          </div>` : ""}
 
         ${
           isRevision && existing?.coachNote
@@ -395,12 +403,11 @@ backBtn?.addEventListener("click", () => {
         .map((x) => x.trim())
         .filter(Boolean);
 
-      const answerEls = document.querySelectorAll(".cond-answer");
+      const answerEls = document.querySelectorAll(".cond-answer[data-q]");
       answerEls.forEach((el, idx) => {
         const raw = chunks[idx] || "";
         const cleaned = raw
-          .replace(/^Q\d+:\s*/i, "")
-          .replace(/^A:\s*/i, "")
+          .replace(/^Q\d+:[^\n]*\nA:\s*/i, "")
           .trim();
         el.value = cleaned;
       });
@@ -411,15 +418,16 @@ backBtn?.addEventListener("click", () => {
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
-    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows }) : null;
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
     const statusEl = document.getElementById("conditioning-status");
 
-    const bestSetEl = document.getElementById("spartan-best-set");
+
 
     submitBtn?.addEventListener("click", async () => {
+      if (spartan && container.querySelector("[data-spartan-post]")?.hidden) return;
       let body = "";
 
       if (questions.length) {
@@ -432,9 +440,11 @@ backBtn?.addEventListener("click", () => {
         if (statusEl) statusEl.textContent = "Use whole-number rep counts from 0 to 999, or leave the field blank.";
         return;
       }
+      const note = spartan ? document.getElementById("spartan-workout-notes")?.value.trim() : "";
+      if (note) body = [body, "Additional notes:\n" + note].filter(Boolean).join("\n\n");
       const workoutSummary = results?.evidence();
       if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
-      const bestSet = bestSetEl?.value.trim();
+      const bestSet = resultsEvidence?.manual;
       if (spartan && bestSet) body = [body, `Best Set: ${bestSet}`].filter(Boolean).join("\n\n");
       if (spartan && body.length > 4000) {
         if (statusEl) statusEl.textContent = "Keep your response and Best Set to 4,000 characters or fewer.";
@@ -450,7 +460,10 @@ backBtn?.addEventListener("click", () => {
 
       try {
         if (spartan) {
-          await spartanAction("submit", { athleteId, sessionN, evidence: body });
+          await spartanAction("submit", {
+            athleteId, sessionN, evidence: body,
+            ...(isRevision ? { revision: spartan.state.session.revision } : {}),
+          });
         } else await setDoc(
           doc(db, "laneSubmissions", athleteId),
           {
@@ -481,6 +494,7 @@ backBtn?.addEventListener("click", () => {
           { merge: true }
         );
 
+        results?.lock();
         const answerEls = document.querySelectorAll(".cond-answer");
         if (answerEls.length) {
           answerEls.forEach((el) => {
@@ -491,7 +505,7 @@ backBtn?.addEventListener("click", () => {
           if (ta) ta.disabled = true;
         }
 
-        if (bestSetEl) bestSetEl.disabled = true;
+
         submitBtn.textContent = "Submitted";
         if (statusEl) statusEl.textContent = "Submitted. Awaiting coach review.";
       } catch (err) {

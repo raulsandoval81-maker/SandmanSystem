@@ -1,6 +1,6 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=2";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=3";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
-import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
   db,
@@ -116,7 +116,7 @@ function getCompletedConditioningSubmissions(submissionsObj = {}) {
 }
 
 function buildCombinedBody(questions = []) {
-  const answerEls = Array.from(document.querySelectorAll(".cond-answer"));
+  const answerEls = Array.from(document.querySelectorAll(".cond-answer[data-q]"));
   if (!answerEls.length) return "";
 
   return answerEls
@@ -309,9 +309,14 @@ async function loadConditioningSession() {
         })
       : submissions?.[sessionKey] || null;
     const resultsEvidence = spartan ? splitSpartanEvidence(existing?.body) : null;
-    const existingBody = resultsEvidence
+    let existingBody = resultsEvidence
       ? [resultsEvidence.response, resultsEvidence.manual ? "Best Set: " + resultsEvidence.manual : ""].filter(Boolean).join("\n\n")
       : String(existing?.body || "").trim();
+    const noteMatch = spartan ? /(?:^|\n\n)Additional notes:\n([\s\S]*)$/.exec(resultsEvidence.response) : null;
+    const workoutNote = noteMatch?.[1] ?? (spartan && !session.questions?.length ? resultsEvidence.response : "");
+    if (noteMatch) {
+      existingBody = resultsEvidence.response.slice(0, noteMatch.index);
+    }
     const statusValue = String(existing?.status || "").trim().toLowerCase();
 
     const isRevision = statusValue === "needs_revision";
@@ -319,7 +324,8 @@ async function loadConditioningSession() {
     const isApproved = statusValue === "approved" || statusValue === "closed";
     const isEditable = !existing || isRevision;
 
-    const questions = Array.isArray(session?.questions) ? session.questions : [];
+    const allQuestions = Array.isArray(session?.questions) ? session.questions : [];
+    const questions = spartan && (!existing || existingBody.startsWith(`Q1: ${allQuestions.at(-1)}\nA:`)) ? allQuestions.slice(-1) : allQuestions;
     const sequence = Array.isArray(session?.sequence) ? session.sequence : [];
 
 
@@ -539,9 +545,9 @@ ${esc(coachReminder)}
         </div>
       </div>
 
-      <div class="lane-card" style="margin-top:14px;">
-        ${spartan ? SPARTAN_CLOCK : ""}
-        <div style="font-weight:900;margin-bottom:.4rem;">Respond</div>
+      ${spartan ? `<div class="lane-card">${SPARTAN_CLOCK}</div>` : ""}
+      <div class="lane-card" style="margin-top:14px;" ${spartan ? `data-spartan-post ${existing ? "" : "hidden"}` : ""}>
+        <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? '<section class="lesson-inset" data-spartan-results></section>' : ""}
 
         ${
@@ -558,7 +564,7 @@ ${esc(coachReminder)}
                 ></textarea>
               </div>
             `).join("")
-            : `
+            : spartan ? "" : `
               <textarea
                 id="conditioning-response"
                 placeholder="Write your response here..."
@@ -567,6 +573,14 @@ ${esc(coachReminder)}
               >${esc(existingBody)}</textarea>
             `
         }
+
+        ${spartan ? `
+          <div class="lesson-inset">
+            <label for="spartan-workout-notes">Additional notes (optional)</label>
+            <textarea id="spartan-workout-notes" class="cond-answer" maxlength="800" rows="3"
+              placeholder="Anything your coach should know? For example, a move you skipped or modified."
+              ${!isEditable ? "disabled" : ""}>${esc(workoutNote)}</textarea>
+          </div>` : ""}
 
         ${
           isRevision && existing?.coachNote
@@ -651,12 +665,11 @@ isApproved && (closingTitle || closingBody)
         .map((x) => x.trim())
         .filter(Boolean);
 
-      const answerEls = document.querySelectorAll(".cond-answer");
+      const answerEls = document.querySelectorAll(".cond-answer[data-q]");
       answerEls.forEach((el, idx) => {
         const raw = chunks[idx] || "";
         const cleaned = raw
-          .replace(/^Q\d+:\s*/i, "")
-          .replace(/^A:\s*/i, "")
+          .replace(/^Q\d+:[^\n]*\nA:\s*/i, "")
           .trim();
         el.value = cleaned;
       });
@@ -667,13 +680,14 @@ isApproved && (closingTitle || closingBody)
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
-    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows }) : null;
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");
     const statusEl = document.getElementById("conditioning-status");
 
     submitBtn?.addEventListener("click", async () => {
+      if (spartan && container.querySelector("[data-spartan-post]")?.hidden) return;
       let body = "";
 
       if (questions.length) {
@@ -686,8 +700,11 @@ isApproved && (closingTitle || closingBody)
         if (statusEl) statusEl.textContent = "Use whole-number rep counts from 0 to 999, or leave the field blank.";
         return;
       }
+      const note = spartan ? document.getElementById("spartan-workout-notes")?.value.trim() : "";
+      if (note) body = [body, "Additional notes:\n" + note].filter(Boolean).join("\n\n");
       const workoutSummary = results?.evidence();
       if (workoutSummary) body = [body, workoutSummary].filter(Boolean).join("\n\n");
+      if (spartan && resultsEvidence?.manual) body = [body, `Best Set: ${resultsEvidence.manual}`].filter(Boolean).join("\n\n");
       if (spartan && body.length > 4000) {
         if (statusEl) statusEl.textContent = "Keep your response and workout summary to 4,000 characters or fewer.";
         return;
@@ -702,7 +719,10 @@ isApproved && (closingTitle || closingBody)
 
       try {
         if (spartan) {
-          await spartanAction("submit", { athleteId, sessionN, evidence: body });
+          await spartanAction("submit", {
+            athleteId, sessionN, evidence: body,
+            ...(isRevision ? { revision: spartan.state.session.revision } : {}),
+          });
         } else await setDoc(
           doc(db, "laneSubmissions", athleteId),
           {
@@ -741,6 +761,7 @@ isApproved && (closingTitle || closingBody)
           { merge: true }
         );
 
+        results?.lock();
         const answerEls = document.querySelectorAll(".cond-answer");
         if (answerEls.length) {
           answerEls.forEach((el) => {

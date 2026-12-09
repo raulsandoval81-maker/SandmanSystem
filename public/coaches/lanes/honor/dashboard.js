@@ -55,7 +55,7 @@ function latestHonorSession(data) {
     const entry = data[k];
     if (!entry || typeof entry !== "object") return false;
 
-    const identity = resolveLaneSubmissionIdentity({ lane: "honor", entry, key: k });
+    const identity = resolveLaneSubmissionIdentity({ lane: "honor", key: k });
     if (!identity.segmentId || !identity.sessionN) return false;
 
     if (entry.lane && String(entry.lane).toLowerCase() !== "honor") return false;

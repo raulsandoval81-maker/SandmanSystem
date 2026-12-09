@@ -12,7 +12,7 @@ import {
   resolveF8ShadowActs
 } from "/assets/js/f8-strength-honor-access.js";
 
-import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { spartanCardLabel, characterCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 
 function pillarDetail(card, { progress = "", action = "" } = {}) {
@@ -674,10 +674,20 @@ async function loadUnlocks() {
 
     if (strengthUnlocked && directWork) {
       keepPillarStatus(strengthCard, "Strength", "Checking your Spartan session…");
-      spartanAction("load", { athleteId }).then(async state => {
+      loadSpartanDelivery(athleteId).then(async state => {
         const label = spartanCardLabel(state);
-        if (state?.complete) {
+        if (state?.revisionSession?.track === "f4") {
+          const { sessionN } = state.revisionSession;
+          setOpen(strengthCard, "Strength", `Session ${sessionN} · Coach requested a revision`, "/athletes/lanes/f4-conditioning/?spartan=assigned");
+          pillarDetail(strengthCard, { action: `Revise Session ${sessionN}` });
+        } else if (state?.complete) {
           keepPillarStatus(strengthCard, "Strength", "Spartan Levels 1–3 complete.", { progress: "100% complete" });
+        } else if (state?.delivery?.state === "ready") {
+          setOpen(strengthCard, "Strength", `Session ${state.nextSessionN} · Conditioning`, "/athletes/lanes/f4-conditioning/?spartan=assigned");
+          pillarDetail(strengthCard, { action: `Start Session ${state.nextSessionN}` });
+        } else if (["scheduled", "paused", "hold", "locked"].includes(state?.delivery?.state)) {
+          const status = state.delivery.state === "scheduled" ? `Next workout opens ${new Date(state.delivery.opensAt).toLocaleString("en-US", {timeZone:"America/Los_Angeles",weekday:"short",hour:"numeric",minute:"2-digit"})} Pacific` : state.delivery.state === "paused" ? "Future workouts paused by Coach." : "No workout ready.";
+          keepPillarStatus(strengthCard, "Strength", status);
         } else if (isUnstartedSpartan(state) && canPreviewFirstSpartan(athleteId, athlete, activeDiscipline)) {
           const workout = await loadFirstSpartanWorkout();
           setOpen(strengthCard, "Strength", `Session 1 · ${workout.title}`,

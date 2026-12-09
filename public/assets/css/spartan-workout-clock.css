@@ -172,3 +172,13 @@
 .spartan-voice-setup[hidden] { display: none; }
 .spartan-voice-setup p { margin: 0 0 .5rem; }
 .spartan-voice-setup .lesson-action { min-height: 44px; }
+
+/* Keep the lesson briefing compact. The full clock appears when Start is used. */
+[data-spartan-clock][data-view="setup"] :is(.spartan-clock-rim,.spartan-clock-phase,
+  .spartan-clock-round,.spartan-clock-move,.spartan-clock-next) { display: none; }
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-settings] {
+  grid-row: 1;
+}
+[data-spartan-clock] .spartan-logging-preference {
+  margin: 0; font-weight: 600;
+}
