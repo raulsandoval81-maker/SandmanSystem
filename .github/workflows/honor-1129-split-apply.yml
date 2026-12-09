@@ -1,0 +1,54 @@
+name: Honor and Spartan split release qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/honor-1129-split-apply.yml'
+      - 'scripts/releases/honor-1129/release-split-functions-hosting.py'
+      - 'scripts/releases/honor-1129/test-split-installer.py'
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rehearse verified rollout and interruption/rollback handling offline
+        run: python3 scripts/releases/honor-1129/test-split-installer.py
+      - name: Require the exact reviewed #1129, staging pass and production preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1129" | jq -e '.merged and .merge_commit_sha == "604ff4fcb6986dce3fa42ca3c334d574f86c20a7"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48431596430" | jq -e '.head_sha == "6bad64146837897b7247c048afa25d41be6d1dbf" and .head_branch == "main" and .run_attempt == 1 and .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16348846466/zip" > "$RUNNER_TEMP/production-preflight.zip"
+          echo "686397679460bd51726374b35dde06cc1b4a41e3eef527b80574aa1e3fa48da9  $RUNNER_TEMP/production-preflight.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/production-preflight.zip" honor-production-preflight.json > "$RUNNER_TEMP/production-preflight.json"
+          jq -e '.status == "PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING" and .readOnly and .applicationSha == "604ff4fcb6986dce3fa42ca3c334d574f86c20a7" and .project == "sandmandashboard" and (.functions | length == 3)' "$RUNNER_TEMP/production-preflight.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16338945874/zip" > "$RUNNER_TEMP/staging.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
+          python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
+          git worktree add --detach application 604ff4fcb6986dce3fa42ca3c334d574f86c20a7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify only the signed-in-staging-approved package
+        run: |
+          set -euo pipefail
+          npm ci --prefix application/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix application/functions
+          python3 scripts/releases/honor-1129/release-split-functions-hosting.py package application "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/production-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-1129-production-package
+          path: ${{ runner.temp }}/production-package
+          if-no-files-found: error
