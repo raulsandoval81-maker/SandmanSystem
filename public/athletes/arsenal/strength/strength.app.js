@@ -3,6 +3,7 @@ import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
 import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { spartanCardLabel } from "/assets/js/athlete-pillar-card-labels.js";
 import { ironWorkPhase } from "/assets/js/athlete-cleanup-copy.js";
+import { athleteJourney } from "/assets/js/athlete-journey-routes.js";
 
 const note = document.querySelector(".lane-desc");
 const assigned = document.getElementById("strength-spartan-assigned");
@@ -16,7 +17,9 @@ async function load() {
     note.textContent = "Sign in as an athlete to see your training.";
     return;
   }
-  const track = athleteId.startsWith("F4") ? "f4" : athleteId.startsWith("F8") ? "f8" : "";
+  const legacyTeenRoute = athleteId.startsWith("F4");
+  const track = legacyTeenRoute ? "f4" : athleteId.startsWith("F8") ? "f8"
+    : ["quest2mastery", "q2m"].includes(athleteJourney(athlete)) ? "f4" : "";
   if (!track) { note.textContent = "Training is not available for this track."; return; }
   if (track === "f8" && !resolveF8RemoteAccess(athlete).strength) {
     note.textContent = "Remote Strength opens at Prospect Stripe 1.";
@@ -26,7 +29,7 @@ async function load() {
   note.textContent = "Start with Spartan. Iron Work is optional when you have a weight room.";
   assigned.href = `/athletes/lanes/${track}-conditioning/?spartan=assigned`;
   assigned.hidden = false;
-  if (track === "f4") {
+  if (legacyTeenRoute) {
     library.href = `/athletes/lanes/f4-conditioning/?id=${encodeURIComponent(athleteId)}`;
     library.hidden = false;
   }
