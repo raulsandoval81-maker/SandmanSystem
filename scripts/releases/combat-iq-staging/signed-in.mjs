@@ -56,12 +56,12 @@ async function adultFixture(registerCleanup) {
   const password = randomBytes(27).toString("base64url") + "!9";
   const { initializeApp, deleteApp } = await import("firebase-admin/app");
   const { getAuth } = await import("firebase-admin/auth");
-  const { getFirestore } = await import("firebase-admin/firestore");
+  const { Firestore } = await import("@google-cloud/firestore");
   need(typeof process.env.IQ_STAGING_ADMIN_TOKEN === "string" && Boolean(process.env.IQ_STAGING_ADMIN_TOKEN.trim()));
   const app = initializeApp({ projectId: project, credential: {
     getAccessToken: async () => ({ access_token: process.env.IQ_STAGING_ADMIN_TOKEN, expires_in: 800 }),
   } });
-  const auth = getAuth(app), db = getFirestore(app);
+  const auth = getAuth(app), db = new Firestore({ projectId: project });
   const athlete = db.doc("athletes/" + owner);
   async function findUser() {
     try { return await auth.getUser(owner); }
@@ -81,7 +81,7 @@ async function adultFixture(registerCleanup) {
       }
       need(!(await athlete.get()).exists && !(await findUser()));
       console.log("PASS: the temporary staging Athlete login and document were removed");
-    } finally { await deleteApp(app); }
+    } finally { await db.terminate(); await deleteApp(app); }
   });
   await auth.createUser({ uid: owner, email, password, emailVerified: true });
   await auth.setCustomUserClaims(owner, { synthetic: true, environment: "staging", combatIqRun: requestId });
