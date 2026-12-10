@@ -253,6 +253,52 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
         functions={n:{"revision":row["serviceConfig"]["revision"],"sourceSha256":PACKAGE_SHA[n]}
                    for n,row in deployed.items()})
 
+def recover_functions_and_hosting(sealed, operator, rollout, events):
+    """Restore only a fully verified first-stage release after prior Rules are live."""
+    guard={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
+           "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":p.REPO+"/.github/workflows/honor-1129-split-apply.yml@refs/heads/main",
+           "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":APP,"CONFIRM_PHASE":"HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING"}
+    require(all(os.environ.get(k)==v for k,v in guard.items()),"Wrong protected rollback context")
+    require(operator.get("status")=="PASS_OPERATOR_READ_ONLY" and operator.get("project")==p.PROJECT
+            and operator.get("applicationSha")==APP and operator.get("schedulerEnabled") is False
+            and operator.get("rollbackRuleset")==sealed["rules"]["pointer"]
+            and operator.get("rollbackRulesSha256")==sealed["rules"]["sha256"],"Rules rollback not verified")
+    age=(datetime.now(timezone.utc)-datetime.fromisoformat(operator["checkedAt"].replace("Z","+00:00"))).total_seconds()
+    require(0<=age<=1200,"Stale operator read")
+    require(rollout.get("stage")=="PASS_FUNCTIONS_HOSTING_RULES_PENDING"
+            and rollout.get("applicationSha")==APP and rollout.get("project")==p.PROJECT
+            and rollout.get("rules")==sealed["rules"]["pointer"] and set(rollout["functions"])==set(PACKAGE_SHA),
+            "Wrong first-stage rollback receipt")
+    api=p.auth(); write=Writes(api); prior=sealed["hosting"]; applied=rollout["hosting"]
+    require(rules_live(api)==rollout["rules"] and p.base.latest(api.get)==(applied["release"],applied["version"]),
+            "Live Hosting or Rules changed")
+    old=api.get(p.base.HOSTING+prior["version"],"Read older Hosting")
+    require(old["status"]=="FINALIZED" and p.canonical(old["config"])==prior["configSha256"]
+            and p.canonical(p.base.inventory(api.get,prior["version"]))==prior["inventorySha256"],"Hosting rollback drift")
+    pending={}
+    for n,digest in PACKAGE_SHA.items():
+        row=p.function(api,n)
+        restored=sealed["functions"][n]
+        active=p.get_archive(api,n,row["buildConfig"]["sourceProvenance"]["resolvedStorageSource"])
+        archive=p.get_archive(api,n,restored["source"])
+        require(rollout["functions"][n]=={"revision":row["serviceConfig"]["revision"],"sourceSha256":digest}
+                and p.sha(active)==digest and p.sha(archive)==restored["sourceSha256"],"Function source drift")
+        pending[n]=(row,archive,run_invariants(api,n,row))
+    require(rules_live(api)==rollout["rules"],"Rules pointer changed during rollback preflight")
+    events("reconcile-if-interrupted",resource="hosting",direction="rollback")
+    restored_host=publish_hosting(api,write,applied["release"],prior["version"])
+    for n,(row,archive,runtime) in reversed(list(pending.items())):
+        require(rules_live(api)==rollout["rules"],"Rules changed during rollback")
+        events("reconcile-if-interrupted",resource=n,direction="rollback")
+        restored=patch(api,write,n,row,archive,events)
+        raw=p.get_archive(api,n,restored["buildConfig"]["sourceProvenance"]["resolvedStorageSource"])
+        require(p.sha(raw)==sealed["functions"][n]["sourceSha256"] and config_invariants(restored)==config_invariants(row)
+                and run_invariants(api,n,restored)==runtime,"Function rollback not verified")
+        events("restored-function",name=n,revision=restored["serviceConfig"]["revision"])
+    require(p.base.latest(api.get)==(restored_host,prior["version"]) and rules_live(api)==rollout["rules"],
+            "Final rollback pointer differs")
+    events("PASS_FUNCTIONS_HOSTING_ROLLBACK",hostingRelease=restored_host)
+
 if __name__ == "__main__":
  mode=sys.argv[1]
  if mode=="package" and len(sys.argv)==5:
@@ -265,5 +311,13 @@ if __name__ == "__main__":
    print(name,flush=True)
   operator=json.loads(os.environ["OPERATOR_RECEIPT"])
   install_functions_and_hosting(bundle,p.offline(stage,baseline),json.loads(preflight.read_bytes()),operator,events)
+ elif mode=="restore" and len(sys.argv)==5:
+  baseline, rollout, journal=map(Path,sys.argv[2:])
+  def events(name, **fields):
+   with journal.open("a") as f:
+    f.write(json.dumps({"stage":name,"project":p.PROJECT,"applicationSha":APP,**fields},sort_keys=True)+"\n")
+   print(name,flush=True)
+  recover_functions_and_hosting(json.loads(baseline.read_bytes()),json.loads(os.environ["OPERATOR_RECEIPT"]),
+                               json.loads(rollout.read_bytes()),events)
  else:
   raise SystemExit("Unsupported arguments")
