@@ -15,7 +15,7 @@ on:
         required: true
         type: string
       confirm_pilot:
-        description: Confirm adult-only COMBAT_IQ Hosting release
+        description: Exact COMBAT_IQ Hosting action
         required: true
         type: string
 permissions:
@@ -40,7 +40,7 @@ jobs:
           python3 scripts/releases/combat-iq-production/release.py verify reviewed-iq
           python3 scripts/releases/combat-iq-production/test_release.py
   production:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '65d207044e6449feb499c196eff2285648a04826' && inputs.confirm_pilot == 'COMBAT_IQ_1159_ADULT_PILOT'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '65d207044e6449feb499c196eff2285648a04826' && (inputs.confirm_pilot == 'COMBAT_IQ_1159_ADULT_PILOT' || inputs.confirm_pilot == 'COMBAT_IQ_ACADEMY_DRAWER_ONLY')
     needs: verify
     runs-on: ubuntu-24.04
     environment: production
@@ -76,12 +76,18 @@ jobs:
         with:
           project_id: sandmandashboard
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
-      - name: Publish the adult pilot to production Hosting only
+      - name: Publish the approved COMBAT_IQ Hosting change only
         env:
           IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           IQ_CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
           IQ_APPROVAL: ${{ inputs.confirm_pilot }}
-        run: python3 -u scripts/releases/combat-iq-production/release.py publish reviewed-iq "$RUNNER_TEMP/combat-iq-prod.jsonl"
+        run: |
+          set -euo pipefail
+          mode=publish
+          if [[ "$IQ_APPROVAL" == COMBAT_IQ_ACADEMY_DRAWER_ONLY ]]; then
+            mode=publish-drawer
+          fi
+          python3 -u scripts/releases/combat-iq-production/release.py "$mode" reviewed-iq "$RUNNER_TEMP/combat-iq-prod.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
