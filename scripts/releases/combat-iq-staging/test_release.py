@@ -51,6 +51,23 @@ class TestRelease(unittest.TestCase):
         self.assertEqual(result["/unrelated.html"], "prior")
         self.assertEqual(len(blobs), 8)
 
+    def test_patch_keeps_unrelated_drawer_logic(self):
+        prior = (b'/* Keep this and every other line unchanged. */\nconst youthItems = [\n'
+                 b'  ["Arsenal", "/athletes/arsenal/"]\n];\n\nconst fullItems = [\n'
+                 b'  ["Arsenal", "/athletes/arsenal/"],\n  ["Schedule", "/schedule/"]\n];')
+        expected = (b'/* Keep this and every other line unchanged. */\nconst youthItems = [\n'
+                    b'  ["Arsenal", "/athletes/arsenal/"],\n  ["COMBAT_IQ", "/athletes/combat-iq/"]\n];\n'
+                    b'\nconst fullItems = [\n  ["Arsenal", "/athletes/arsenal/"],\n'
+                    b'  ["COMBAT_IQ", "/athletes/combat-iq/"],\n  ["Schedule", "/schedule/"]\n];')
+        plan = {"assets": {release.DRAWER: "main"}, "stagedDrawerSha256": release.sha(prior),
+                "stagedDrawerWithIqSha256": release.sha(expected)}
+        self.assertEqual(release.drawer_with_iq(plan, prior), expected)
+        self.assertEqual(release.drawer_with_iq(plan, expected), expected)
+        with self.assertRaisesRegex(ValueError, "changed since review"):
+            release.drawer_with_iq(plan, prior + b'\n/* drift */')
+        with self.assertRaisesRegex(ValueError, "bytes differ"):
+            release.drawer_with_iq(dict(plan, stagedDrawerWithIqSha256="other"), prior)
+
     def test_failed_preflight_never_attempts_a_write(self):
         with patch.dict(os.environ, {"AVATAR_MODE": "deploy"}), \
                 patch.object(release, "baseline", side_effect=ValueError("Drawer differs")), \
@@ -66,7 +83,7 @@ class TestRelease(unittest.TestCase):
         payload = {release.DRAWER: b"bytes"}
         manifest, _ = release.overlay({}, payload)
         with patch.dict(os.environ), \
-                patch.object(release, "baseline", return_value=(before, {}, {}, {})), \
+                patch.object(release, "baseline", return_value=(before, {}, {}, {}, b"bytes")), \
                 patch.object(release, "files", return_value=manifest), \
                 patch.object(release, "active", return_value=("drift", "drift")), \
                 patch.object(release, "api", side_effect=[
