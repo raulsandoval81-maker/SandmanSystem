@@ -34,6 +34,13 @@ FUNCTIONS={
  "xpHttp":("xphttp-00155-ziv","1796340935184309"),
  "incrementXp":("incrementxp-00146-piv","1790959874082770"),
 }
+RECOVERY_FUNCTIONS={
+ "spartanSessionCall":("spartansessioncall-00003-jic","1796861518341019","00e259b4c28ca8c54c4e23c35782d6c9810d070b46c930b7378bebaa1b5f2ad4"),
+ "xpHttp":("xphttp-00156-can","1796861567396578","dfe9d578bbe0a8e99feef77718f9161b4b9d61ecb806955d5762f8f2b44bd095"),
+ "incrementXp":("incrementxp-00148-mot","1796861669720057","daa5cd1a0d148e37fb8b4aace5e572f4472d1c28f1fa425251aa7e0e26a0c2c4"),
+}
+RECOVERY_IMAGE="us-central1-docker.pkg.dev/sandmandashboard/gcf-artifacts/sandmandashboard__us--central1__increment_xp@sha256:37bffa348a074cbe0aa494173900953d42a0d90fe7ca4c0ad6cf83026d6da630"
+RECOVERY_BASE="us-central1-docker.pkg.dev/serverless-runtimes/google-22-full/runtimes/nodejs22"
 require, sha, canonical=base.require, base.sha, base.canonical
 
 def guard(env, phase):
@@ -144,7 +151,7 @@ def get_archive(api,name,source):
   require(bool(names) and len(names)==len(set(names)) and z.testzip() is None,"Invalid rollback ZIP")
  return raw
 
-def capture(api,baseline,record,*, split_github=False):
+def capture(api,baseline,record,*, split_github=False, recovery=False):
  def phase(s):
   record["lastPhase"]=s
   print(s,flush=True)
@@ -174,16 +181,30 @@ def capture(api,baseline,record,*, split_github=False):
          "Production Rules rollback fingerprint drifted")
  record["rules"]={"pointer":ptr,"sha256":RULE_SHA}
  records={}
- for name,(revision,generation) in FUNCTIONS.items():
+ targets={n:v[:2] for n,v in RECOVERY_FUNCTIONS.items()} if recovery else FUNCTIONS
+ for name,(revision,generation) in targets.items():
   phase("Read exact function rollback archive: "+name)
   row=function(api,name)
   source=row["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
   require(row["serviceConfig"]["revision"]==revision and str(source["generation"])==generation,"Production revision drift: "+name)
-  if name=="spartanSessionCall":
+  if name=="spartanSessionCall" and not recovery:
    require(canonical(row)==baseline["functions"]["targets"][name]["configurationSha256"],"Spartan configuration drift")
   raw=get_archive(api,name,source)
   service=api.get(RUN+PARENT+"/services/"+name.lower(),"Read existing transport for "+name)
   require(service["name"]==PARENT+"/services/"+name.lower(),"Wrong Cloud Run service")
+  if recovery:
+   traffic=service.get("trafficStatuses",[])
+   require(not service.get("reconciling") and service["terminalCondition"]["state"]=="CONDITION_SUCCEEDED"
+           and len(traffic)==1 and traffic[0].get("percent")==100
+           and traffic[0].get("revision","").split("/")[-1]==revision
+           and sha(raw)==RECOVERY_FUNCTIONS[name][2],"Live recovery revision or source drift: "+name)
+   if name=="incrementXp":
+    v1=api.get(f"https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/{PROJECT}/revisions/{revision}","Verify pinned XP image")
+    require(v1["status"]["imageDigest"]==RECOVERY_IMAGE,"XP fallback image drift")
+    rr=api.get(RUN+PARENT+"/services/incrementxp/revisions/"+revision,"Verify XP fallback runtime")
+    c=rr["containers"][0]
+    require(c.get("baseImageUri")==RECOVERY_BASE and c.get("buildInfo",{}).get("functionTarget")=="incrementXp",
+            "XP fallback runtime drift")
   require(function(api,name)==row,"Function changed while verifying rollback")
   records[name]=row
   record["functions"][name]={"revision":revision,"source":source,"sourceSha256":sha(raw),"sourceSize":len(raw),
@@ -195,6 +216,7 @@ def capture(api,baseline,record,*, split_github=False):
   required|={"firebaserules.rulesets.create","firebaserules.releases.update"}
  api.permits(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}",required,"Production permissions")
  for name,row in records.items():
+  if recovery and name!='incrementXp': continue
   identities={row["buildConfig"].get("serviceAccount","").split("/")[-1],row["serviceConfig"]["serviceAccountEmail"]}
   for identity in identities:
    require(re.fullmatch(rf"(?:[a-z][a-z0-9-]+@{PROJECT}\.iam\.gserviceaccount\.com|{NUMBER}-compute@developer\.gserviceaccount\.com)",identity),
