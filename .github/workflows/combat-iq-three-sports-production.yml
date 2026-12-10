@@ -65,12 +65,13 @@ jobs:
           STAGING_RUN: ${{ inputs.staging_run }}
         run: |
           set -euo pipefail
-          [[ "$STAGING_RUN" == "48658954875" ]]
+          [[ "$STAGING_RUN" == "48660638508" ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN" | jq -e '
-            .head_branch == "main" and .head_sha == "09960f9b1aaf941559a6b3f1cbf8b1c74ee6c4eb" and .event == "workflow_dispatch" and
+            .head_branch == "main" and .head_sha == "9a974b4c262b576ef856a7cc99e1f16c9d47dae5" and .event == "workflow_dispatch" and
             .run_attempt == 1 and .conclusion == "success" and .path == ".github/workflows/staging-xp-http-bootstrap.yml"' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN/jobs" | jq -e '
             any(.jobs[]; .name == "combat-iq-palette-stage" and .conclusion == "success" and
+              any(.steps[]; .name == "Read back the exact installed palette release without publishing" and .conclusion == "success") and
               any(.steps[]; .name == "Test the installed palette and boxing scope with synthetic athletes" and .conclusion == "success"))' >/dev/null
           python3 -m pip install google-auth requests
       - uses: google-github-actions/auth@v2
