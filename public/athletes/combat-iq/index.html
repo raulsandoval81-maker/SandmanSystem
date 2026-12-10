@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-athlete-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COMBAT_IQ · Sandman Athlete</title>
+  <link rel="stylesheet" href="/assets/css/athlete-ui.css">
+  <link rel="stylesheet" href="/athletes/combat-iq/combat-iq.css">
+</head>
+<body>
+  <main class="combat-iq-shell">
+    <section class="combat-iq-hero" aria-labelledby="combatIqTitle">
+      <p class="combat-iq-eyebrow">Powered by Sandman™</p>
+      <h1 id="combatIqTitle">COMBAT_IQ</h1>
+      <p class="combat-iq-tagline">Know Your Sport.</p>
+      <p>Build rules knowledge with a source-backed Senior Freestyle wrestling pilot. IQ XP is session-only and never changes your Sandman rank or athlete XP.</p>
+    </section>
+
+    <section id="modePicker" class="combat-iq-modes" aria-labelledby="chooseMode">
+      <h2 id="chooseMode">Choose a mode</h2>
+      <div class="combat-iq-mode-grid">
+        <button type="button" data-mode="learn"><strong>Learn</strong><span>Untimed practice with an explanation after every answer.</span></button>
+        <button type="button" data-mode="corner-challenge"><strong>Corner Challenge</strong><span>Answer for 60 seconds, then review the round.</span></button>
+      </div>
+    </section>
+
+    <section id="game" class="combat-iq-game" hidden aria-labelledby="modeTitle">
+      <div class="combat-iq-status">
+        <div><span>Mode</span><strong id="modeTitle">Learn</strong></div>
+        <div><span>Session IQ XP</span><strong id="xpTotal">0</strong></div>
+        <div id="timerGroup" hidden><span>Time remaining</span><strong id="timer">60 seconds</strong></div>
+      </div>
+      <div id="questionPanel" class="combat-iq-question">
+        <p id="questionMeta" class="combat-iq-meta"></p>
+        <h2 id="questionText"></h2>
+        <div id="answerOptions" class="combat-iq-answers" role="group" aria-label="Answer choices"></div>
+        <div id="feedback" class="combat-iq-feedback" aria-live="polite" hidden></div>
+        <button id="nextQuestion" class="combat-iq-primary" type="button" hidden>Next question</button>
+      </div>
+      <div id="roundSummary" class="combat-iq-summary" hidden aria-live="polite"></div>
+    </section>
+
+    <aside class="combat-iq-roadmap">
+      <strong>V1 pilot</strong>
+      <p>Classic, Survival, Ranked, Head-to-Head, more sports, and expanded Coach IQ and Parent IQ pathways remain on the roadmap.</p>
+    </aside>
+    <p id="loadError" class="combat-iq-error" role="alert" hidden></p>
+  </main>
+  <script type="module" src="/assets/js/athlete-nav.js"></script>
+  <script type="module" src="/athletes/combat-iq/combat-iq.js"></script>
+</body>
+</html>

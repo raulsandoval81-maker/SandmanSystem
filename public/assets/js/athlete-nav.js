@@ -20,13 +20,15 @@ function route(path){
 const youthItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
-  ["Arsenal", "/athletes/arsenal/"]
+  ["Arsenal", "/athletes/arsenal/"],
+  ["COMBAT_IQ", "/athletes/combat-iq/"]
 ];
 
 const fullItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
   ["Arsenal", "/athletes/arsenal/"],
+  ["COMBAT_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
   ["Communications", "/communications/athlete/"],
   ["Announcements", "/athletes/bulletin/announcements.html", "child"],
@@ -39,6 +41,7 @@ function active(path){
   const here=location.pathname;
   if(path==="/athletes/hub/") return here.startsWith("/athletes/hub/");
   if(path==="/athletes/arsenal/" && here.startsWith("/athletes/lanes/")) return true;
+  if(path==="/athletes/combat-iq/") return here.startsWith("/athletes/combat-iq/");
   if(path==="/communications/athlete/") return here==="/communications/athlete/" || here.endsWith("/communications/athlete/index.html");
   if(path.includes("announcements")) return here.includes("announcements");
   if(path.includes("schedule")) return here.includes("schedule");

@@ -1,0 +1,28 @@
+.combat-iq-shell{padding:clamp(20px,4vw,52px) 0 20px}
+.combat-iq-hero,.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{border:1px solid var(--athlete-line);border-radius:22px;background:var(--athlete-panel);box-shadow:var(--athlete-shadow)}
+.combat-iq-hero{position:relative;overflow:hidden;padding:clamp(28px,6vw,68px);background:linear-gradient(135deg,var(--athlete-navy),#164f9b);color:#fff}
+.combat-iq-hero::after{content:"IQ";position:absolute;right:-.05em;bottom:-.34em;color:rgba(255,255,255,.07);font-size:clamp(9rem,25vw,22rem);font-weight:950;line-height:1;pointer-events:none}
+.combat-iq-eyebrow,.combat-iq-meta{margin:0;color:var(--athlete-gold);font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.combat-iq-hero h1{position:relative;margin:.2rem 0 0;color:#fff;font-size:clamp(2.8rem,9vw,6.8rem);letter-spacing:-.055em;line-height:.92}
+.combat-iq-tagline{position:relative;margin:.65rem 0;font-size:clamp(1.2rem,3vw,2rem);font-weight:900}
+.combat-iq-hero>p:last-child{position:relative;max-width:720px;margin:1.2rem 0 0;color:#e2ecfa;line-height:1.65}
+.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{margin-top:20px;padding:clamp(20px,4vw,38px)}
+.combat-iq-modes h2,.combat-iq-question h2{margin-top:0;color:var(--athlete-ink)}
+.combat-iq-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.combat-iq-mode-grid button{min-height:150px;padding:24px;border:2px solid var(--athlete-line);border-radius:18px;background:var(--athlete-bg);color:var(--athlete-ink);font:inherit;text-align:left;cursor:pointer}
+.combat-iq-mode-grid button:hover{border-color:var(--athlete-gold);transform:translateY(-2px)}
+.combat-iq-mode-grid strong,.combat-iq-mode-grid span{display:block}.combat-iq-mode-grid strong{color:var(--athlete-blue);font-size:1.45rem}.combat-iq-mode-grid span{margin-top:9px;color:var(--athlete-muted);line-height:1.5}
+.combat-iq-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.combat-iq-status>div{padding:14px;border:1px solid var(--athlete-line);border-radius:14px;background:var(--athlete-bg)}
+.combat-iq-status span,.combat-iq-status strong{display:block}.combat-iq-status span{color:var(--athlete-muted);font-size:.75rem;font-weight:800;text-transform:uppercase}.combat-iq-status strong{margin-top:4px;color:var(--athlete-ink);font-size:1.2rem}
+.combat-iq-meta{font-size:.72rem}.combat-iq-question h2{margin:10px 0 20px;font-size:clamp(1.35rem,3vw,2rem);line-height:1.3}
+.combat-iq-answers{display:grid;gap:10px}.combat-iq-answers button,.combat-iq-primary{min-height:50px;padding:13px 16px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.combat-iq-answers button{border:2px solid var(--athlete-line);background:var(--athlete-bg);color:var(--athlete-ink);text-align:left}.combat-iq-answers button:hover:not(:disabled){border-color:var(--athlete-blue)}.combat-iq-answers button:disabled{cursor:default;opacity:.72}
+.combat-iq-feedback{margin-top:18px;padding:16px;border-left:5px solid var(--athlete-gold);border-radius:10px;background:var(--athlete-bg);color:var(--athlete-ink);line-height:1.55}.combat-iq-feedback strong{display:block;margin-bottom:5px}
+.combat-iq-primary{margin-top:16px;border:0;background:var(--athlete-blue);color:#fff}.combat-iq-primary:hover{filter:brightness(1.1)}
+.combat-iq-summary h2{margin-top:0}.combat-iq-summary ul{padding-left:1.25rem;color:var(--athlete-muted);line-height:1.6}.combat-iq-summary strong{color:var(--athlete-ink)}
+.combat-iq-roadmap{color:var(--athlete-muted);line-height:1.55}.combat-iq-roadmap strong{color:var(--athlete-blue)}.combat-iq-roadmap p{margin:.35rem 0 0}
+.combat-iq-error{padding:18px;border:2px solid #a52525;border-radius:12px;background:var(--athlete-panel);color:var(--athlete-ink)}
+[hidden]{display:none!important}
+@media(max-width:700px){.combat-iq-mode-grid{grid-template-columns:1fr}.combat-iq-status{grid-template-columns:1fr 1fr}.combat-iq-status>div:last-child{grid-column:1/-1}.combat-iq-hero{padding:32px 22px}.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{padding:20px 16px;border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.combat-iq-mode-grid button{transform:none!important}}
