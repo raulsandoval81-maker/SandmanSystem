@@ -299,24 +299,25 @@ def recover_functions_and_hosting(sealed, operator, rollout, events):
             "Final rollback pointer differs")
     events("PASS_FUNCTIONS_HOSTING_ROLLBACK",hostingRelease=restored_host)
 
+def make_journal(path):
+ def record(stage_name, **fields):
+  with path.open("a") as f:
+   f.write(json.dumps({"stage":stage_name,"project":p.PROJECT,"applicationSha":APP,**fields},sort_keys=True)+"\n")
+  print(stage_name,flush=True)
+ return record
+
 if __name__ == "__main__":
  mode=sys.argv[1]
  if mode=="package" and len(sys.argv)==5:
   package(*(Path(x) for x in sys.argv[2:]))
  elif mode=="apply" and len(sys.argv)==7:
   stage,baseline,preflight,bundle,journal=map(Path,sys.argv[2:])
-  def events(name, **fields):
-   with journal.open("a") as f:
-    f.write(json.dumps({"stage":name,"project":p.PROJECT,"applicationSha":APP,**fields},sort_keys=True)+"\n")
-   print(name,flush=True)
+  events=make_journal(journal)
   operator=json.loads(os.environ["OPERATOR_RECEIPT"])
   install_functions_and_hosting(bundle,p.offline(stage,baseline),json.loads(preflight.read_bytes()),operator,events)
  elif mode=="restore" and len(sys.argv)==5:
   baseline, rollout, journal=map(Path,sys.argv[2:])
-  def events(name, **fields):
-   with journal.open("a") as f:
-    f.write(json.dumps({"stage":name,"project":p.PROJECT,"applicationSha":APP,**fields},sort_keys=True)+"\n")
-   print(name,flush=True)
+  events=make_journal(journal)
   recover_functions_and_hosting(json.loads(baseline.read_bytes()),json.loads(os.environ["OPERATOR_RECEIPT"]),
                                json.loads(rollout.read_bytes()),events)
  else:
