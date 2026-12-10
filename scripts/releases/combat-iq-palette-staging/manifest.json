@@ -1,0 +1,58 @@
+{
+  "applicationSha": "af1a077e11d8295f14873212089cb42b3e1d9467",
+  "assets": {
+    "/assets/js/athlete-nav.js": "ffb1daee4ecb0cb640d8d4014c10ca40807f6fa6bc11bbe36f14873d2b45dd2f",
+    "/assets/js/combat-iq/access-policy.js": "80a79dc7933ded893fc485895c217f5792e0adcfd23e36d5e1b57d3ce710e4b0",
+    "/assets/js/combat-iq/engine.js": "566e30d2765f0b55001ad7d8427a9150d79b385b4df810539de52e56fcf22f44",
+    "/assets/js/combat-iq/question-bank.js": "73904228db0973f9a74ccf1be8ca8eab5822640c2d98b20e8996f48d6d84f112",
+    "/athletes/combat-iq/index.html": "8829b952bb3d6d9435a0e4f15c5dad30e2dc77c6a5e9bb8eea94befaa78ecb9e",
+    "/athletes/combat-iq/combat-iq.css": "72409e21e887c465e395fff417982b6c4ce4a2ac7d8e7ce89c950ed8900d2f56",
+    "/athletes/combat-iq/combat-iq.js": "fa6343226e128d9dba86feeb2fa5eda48334954b1ce6f394cfb855862e5719d9",
+    "/data/combat-iq/v1/wrestling-pilot.json": "81f658a3189fdba42d5e0bce49b49c0aa5cc098913587f0311e6a1c2901537d8",
+    "/assets/js/combat-iq/progress.js": "ab103bac7f45bb1fe6abaa0fc12bd26d2bf34e842f44e08bc06b816d0f518ff3",
+    "/data/combat-iq/v2/catalog.json": "c18b461b39ad7e348e3e9df42f94d8a9176a0c35755cd6627e5daa0c9d143d02",
+    "/data/combat-iq/v2/ifma-youth-core-2026.json": "4e62c9825421c253e7701fc907a53b5eb012748e6d8221cf9c40e8b221990081",
+    "/data/combat-iq/v2/usa-boxing-core-2026.json": "0258be4da3c53b63785766dc776a9ba6a2e431f2b57dddbf584a53129ac6cdf8",
+    "/data/combat-iq/v2/usaw-kids-folkstyle-2027.json": "4859d681d45b9d89120f5abe383cf8153c917bf6ef4533333ffad9e20c7efeb7",
+    "/athletes/arsenal/combat/p2l/wrestling/study/skilltree.html": "97e67467accd3bf3f4c40d322550d02aa042ee8522f5f0cc6983b7578c7de163",
+    "/athletes/arsenal/combat/p2l/boxing/study/skilltree.html": "440b1585733292e888098424dad5027817d9522f050ef96a4e247e40329b261b",
+    "/athletes/arsenal/combat/p2l/kickboxing/study/skilltree.html": "62271f4d0205d340276a5dee7735212963da99095f680bae8d998d26bf902eec",
+    "/assets/css/skilltree.css": "809462f6cbbce83829fb5c3e84ee22b9401db278b639f51a1974892986fe67a1"
+  },
+  "dependencies": {
+    "/assets/css/athlete-ui.css": "a1abbf179344a8976ac3a944bcacdafb78a7a83d443e8fb62fcf06bc439df44d",
+    "/assets/js/athlete-dashboard-data.js": "f3ba25b5d24e2205d370c70a588cd84633e4812bc91d0eeca2c799aece6c77e0",
+    "/assets/js/athlete-journey-routes.js": "eb8c7b61abc10ab733bf0d81e0e935c8b083ade57cabc138de04219bf01d0086",
+    "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a",
+    "/assets/js/athlete-shadow-route.js": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb",
+    "/assets/js/discipline-policy.js": "2fc1ce6bbd6cb10b915f95e2b67b743138ab06828fa1e8f05ccad1f928b5b238",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "/assets/css/f4-athlete.css": "d10fe5d2a50b9878bff0e96f6d92aaaa5832a773e573e0369a469d2ccc8f54f1"
+  },
+  "priorAssets": {
+    "/assets/js/athlete-nav.js": "4f254d42c57b6076233c5e66405b9ef7af55e68b4aee5d349292bc66c164f7b6",
+    "/assets/js/combat-iq/access-policy.js": "9241d1818f9951c86fcbfce7843d4f6c4d71d95c5bd572abe34968a567bd4c6a",
+    "/assets/js/combat-iq/engine.js": "566e30d2765f0b55001ad7d8427a9150d79b385b4df810539de52e56fcf22f44",
+    "/assets/js/combat-iq/question-bank.js": "73904228db0973f9a74ccf1be8ca8eab5822640c2d98b20e8996f48d6d84f112",
+    "/athletes/combat-iq/index.html": "6caa62bf524b4e30f889ad79f8baed2e1900d5e46c54a918723930ceafdb7d49",
+    "/athletes/combat-iq/combat-iq.css": "5797d6ef62bd840c1ecdcc51b82dd62af5c64c6b00438238a0024cca0252f553",
+    "/athletes/combat-iq/combat-iq.js": "464ba89a1519503cb55fc1de25ac375c9e3b556bb54ed1437a83110e77507e64",
+    "/data/combat-iq/v1/wrestling-pilot.json": "81f658a3189fdba42d5e0bce49b49c0aa5cc098913587f0311e6a1c2901537d8",
+    "/assets/js/combat-iq/progress.js": "ab103bac7f45bb1fe6abaa0fc12bd26d2bf34e842f44e08bc06b816d0f518ff3",
+    "/data/combat-iq/v2/catalog.json": "b98182726f05b3ed8bb2433729530f49527a1eadccbf9ea0479cd7c5c37a174f",
+    "/data/combat-iq/v2/ifma-youth-core-2026.json": "4e62c9825421c253e7701fc907a53b5eb012748e6d8221cf9c40e8b221990081",
+    "/data/combat-iq/v2/usa-boxing-core-2026.json": "d4dda6a184f600407715af8e33ac2334446507fe9b79e10623c83868f76ce83c",
+    "/data/combat-iq/v2/usaw-kids-folkstyle-2027.json": "4859d681d45b9d89120f5abe383cf8153c917bf6ef4533333ffad9e20c7efeb7",
+    "/assets/css/skilltree.css": "0bae22760d9083f31c6494b0bb025f83cb73d4c6f2ad2a310c3cc00b63780f2e",
+    "/athletes/arsenal/combat/p2l/wrestling/study/skilltree.html": "b962d43c3231b146554d3a4303da743ffb038dff1b954e870c0b45faacbe2fa8",
+    "/athletes/arsenal/combat/p2l/boxing/study/skilltree.html": "771859d78b191131cc6b0453e88f97554ebf5f5145b8bfba20a856e85703b51d",
+    "/athletes/arsenal/combat/p2l/kickboxing/study/skilltree.html": "6eec2cb7f5991a5b178f0da3a0c0e39b055bce8351a19819841c17a59a381d03"
+  },
+  "targetDrawer": "4f254d42c57b6076233c5e66405b9ef7af55e68b4aee5d349292bc66c164f7b6",
+  "targetTreeAssets": {
+    "/athletes/arsenal/combat/p2l/kickboxing/study/skilltree.html": "4bef619e83dd2b8f74f89a7dc880adf025cf4198ef26c962495b7d792fe8017a",
+    "/assets/css/skilltree.css": "05b0735fd02df34ed213385bb4632a685a3ea0fb0b99aedb0ca9191787cada01",
+    "/athletes/arsenal/combat/p2l/wrestling/study/skilltree.html": "bc392588507349afba1ffe43caac6fe2f5dbe8e51a3d280c935c5a9878a62484",
+    "/athletes/arsenal/combat/p2l/boxing/study/skilltree.html": "0791aea71bf9a586d040ff7a129943cbdd87b45f683bc44de64a18475b5bc577"
+  }
+}
