@@ -1,0 +1,106 @@
+name: Coach cadence #1151 protected production
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/coach-cadence-1151-production.yml'
+      - 'scripts/releases/honor-1129/coach-cadence-1151-production.py'
+      - 'scripts/releases/honor-1129/test-coach-cadence-1151-production.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Exact production project
+        required: true
+        type: string
+      confirm_application:
+        description: Exact #1151 merge SHA
+        required: true
+        type: string
+      confirm_phase:
+        description: Only Coach cadence Functions and Hosting; scheduler stays off
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify installer guards with simulated cloud I/O
+        run: |
+          python3 scripts/releases/honor-1129/test-coach-cadence-1151-install.py
+          python3 scripts/releases/honor-1129/test-coach-cadence-1151-production.py
+  install:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == 'd61628a3a9faf62edca413fffb288421d0553bc3' && inputs.confirm_phase == 'COACH_CADENCE_1151_PRODUCTION'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the exact #1151 merge and the passing staging evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          head=513c7a4e89a14a14b55cab700639346b49b69b7d
+          merge=d61628a3a9faf62edca413fffb288421d0553bc3
+          git merge-base --is-ancestor "$merge" HEAD
+          git diff --quiet "$head" "$merge" -- functions public
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1151" | jq -e --arg head "$head" --arg merge "$merge" '
+            .merged == true and .base.ref == "main" and .head.sha == $head and .merge_commit_sha == $merge
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48584720964" | jq -e '
+            .head_sha == "4abebea865100a57bcc6f41ce53e7710f74d194c" and .head_branch == "main" and
+            .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48584720964/artifacts" > "$RUNNER_TEMP/stage-artifacts.json"
+          stage_artifact() {
+            local id="$1" name="$2" digest="$3" dest="$4"
+            jq -e --argjson id "$id" --arg name "$name" --arg digest "sha256:$digest" '
+              .artifacts | any(.id == $id and .name == $name and .expired == false and .digest == $digest)
+            ' "$RUNNER_TEMP/stage-artifacts.json" >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dest"
+            printf '%s  %s\n' "$digest" "$dest" | sha256sum -c
+          }
+          stage_artifact 16423697061 coach-cadence-1151-install-48584720964 c01337983c5e7cbf6ca8a226aaa69fe616784ccb01a31821f6f5bdfed6de4e56 "$RUNNER_TEMP/cadence-stage-install.zip"
+          stage_artifact 16421819310 coach-cadence-1151-package-48584720964 0179e1e1dbd3c5e29458daaf2020f3f7cc46f1f0fb7d8a9e8905eb7fa5859a40 "$RUNNER_TEMP/cadence-stage-package.zip"
+          test "$(unzip -Z1 "$RUNNER_TEMP/cadence-stage-install.zip")" = cadence-install.jsonl
+          unzip -p "$RUNNER_TEMP/cadence-stage-install.zip" cadence-install.jsonl | tail -n1 > "$RUNNER_TEMP/cadence-stage-install.json"
+          mkdir "$RUNNER_TEMP/cadence-package"
+          for file in spartanSessionCall.zip public/assets/js/pacific-calendar-date.js public/coaches/lanes/conditioning/index.html public/coaches/lanes/conditioning/review.js; do
+            mkdir -p "$RUNNER_TEMP/cadence-package/$(dirname "$file")"
+            unzip -p "$RUNNER_TEMP/cadence-stage-package.zip" "$file" > "$RUNNER_TEMP/cadence-package/$file"
+          done
+          python3 scripts/releases/honor-1129/coach-cadence-1151-production.py verify-artifacts "$RUNNER_TEMP/cadence-package" "$RUNNER_TEMP/cadence-stage-install.json"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read back rollback baseline before applying the exact Coach delta
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
+          CONFIRM_PHASE: ${{ inputs.confirm_phase }}
+        run: python3 scripts/releases/honor-1129/coach-cadence-1151-production.py install "$RUNNER_TEMP/cadence-package" "$RUNNER_TEMP/cadence-stage-install.json" "$RUNNER_TEMP/coach-cadence-production.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-cadence-1151-production-${{ github.run_id }}
+          path: ${{ runner.temp }}/coach-cadence-production.jsonl
+          if-no-files-found: warn
