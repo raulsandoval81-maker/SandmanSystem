@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/honor-1129-split-apply.yml'
       - 'scripts/releases/honor-1129/release-split-functions-hosting.py'
+      - 'scripts/releases/honor-1129/release-production-preflight.py'
+      - 'scripts/releases/honor-1129/test-split-preflight.py'
       - 'scripts/releases/honor-1129/test-split-installer.py'
       - 'scripts/releases/honor-1129/operator-finalize.py'
       - 'scripts/releases/honor-1129/release-handoff-guard.py'
@@ -40,6 +42,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   package:
+    if: github.event_name == 'pull_request' || inputs.confirm_phase != 'HONOR_1129_RECOVERY_READ_ONLY'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -49,6 +52,7 @@ jobs:
           persist-credentials: false
       - name: Rehearse installer and rollback against simulated I/O
         run: |
+          python3 scripts/releases/honor-1129/test-split-preflight.py
           python3 scripts/releases/honor-1129/test-split-installer.py
           python3 scripts/releases/honor-1129/test-operator-finalize.py
       - name: Require the exact reviewed #1129, staging pass and production preflight
@@ -79,6 +83,42 @@ jobs:
         with:
           name: honor-1129-production-package
           path: ${{ runner.temp }}/production-package
+          if-no-files-found: error
+  recovery-read-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && inputs.confirm_phase == 'HONOR_1129_RECOVERY_READ_ONLY'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve immutable staging and rollback evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16338945874/zip" > "$RUNNER_TEMP/staging.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
+          python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Verify the pinned recovery state without writes
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_PHASE: ${{ inputs.confirm_phase }}
+        run: |
+          set -euo pipefail
+          python3 scripts/releases/honor-1129/release-production-preflight.py recovery-read-only "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/honor-recovery-read-only.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-recovery-read-only-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-recovery-read-only.json
           if-no-files-found: error
   production:
     needs: package
