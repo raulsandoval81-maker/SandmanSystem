@@ -33,6 +33,7 @@ UPLOAD_BUCKET="gcf-v2-uploads-889326401061.us-central1.cloudfunctions.appspot.co
 CDNS=("https://sandman-main.web.app","https://sandmancombat.com")
 PTR=p.RULES+f"projects/{p.PROJECT}/releases/cloud.firestore"
 PHASE="HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING"
+RECOVERY_PHASE="HONOR_1129_RESUME_XP_AND_HOSTING"
 RULES_CANDIDATE_SHA="cc0afae7af6cb9b15b330c4ece7bd3c60c6dde9d756dece0aaaa6372dd1d4f0a"
 
 def manifest():
@@ -77,8 +78,9 @@ def package(app,baseline_zip,out):
  verify_bundle(out)
 
 class Writes:
- def __init__(self,api):
+ def __init__(self,api,*,xp_only=False):
   self.api=api
+  self.functions=('incrementXp',) if xp_only else PACKAGE_SHA
  def __call__(self,url,label,*,method="POST",body=None,data=None,signed=False,mime=None):
   address=urlsplit(url)
   require(address.scheme=="https" and not address.fragment,"Invalid production write endpoint")
@@ -86,7 +88,7 @@ class Writes:
   path=address.path
   allowed=(
    host=="cloudfunctions.googleapis.com" and (path=="/v2/"+p.PARENT+"/functions:generateUploadUrl"
-         or path in {f"/v2/{p.PARENT}/functions/{n}" for n in PACKAGE_SHA}) or
+         or path in {f"/v2/{p.PARENT}/functions/{n}" for n in self.functions}) or
    host=="firebasehosting.googleapis.com" and path.startswith("/v1beta1/"+p.SITE+"/") or
    host=="upload-firebasehosting.googleapis.com" and path.startswith("/upload/"+p.SITE+"/versions/") or
    signed and host=="storage.googleapis.com" and path.startswith("/"+UPLOAD_BUCKET+"/"))
@@ -146,6 +148,14 @@ def patch(api,write,name,before,payload,save):
   time.sleep(5)
  raise RuntimeError("Function update outcome uncertain: "+name)
 
+def require_xp_serving(api,row):
+ service=api.get(p.RUN+p.PARENT+"/services/incrementxp","Verify live XP traffic")
+ traffic=service.get("trafficStatuses",[])
+ revision=row["serviceConfig"]["revision"]
+ require(not service.get("reconciling") and service["terminalCondition"]["state"]=="CONDITION_SUCCEEDED"
+         and len(traffic)==1 and traffic[0].get("percent")==100
+         and traffic[0].get("revision","").split("/")[-1]==revision,"XP traffic did not converge to "+revision)
+
 def rules_live(api):
  return api.get(PTR,"Live production Firestore Rules pointer")["rulesetName"]
 
@@ -170,7 +180,7 @@ def signed_out(api):
   with api.session.post(url,json={"data":{}} if name!="xpHttp" else {},allow_redirects=False,timeout=(10,30)) as r:
    require(r.status_code in (401,403),"Signed-out request did not get the expected denial: "+name)
 
-def install_functions_and_hosting(root, baseline, sealed, operator, events):
+def install_functions_and_hosting(root, baseline, sealed, operator, events, *, recovery=False):
  """Draft: call only from reviewed production workflow after operator and CI gates."""
  age=(datetime.now(timezone.utc)-datetime.fromisoformat(operator["checkedAt"].replace("Z","+00:00"))).total_seconds()
  require(0<=age<=1200,"Stale operator read")
@@ -180,16 +190,22 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
          and operator.get("rollbackRulesSha256")==sealed["rules"]["sha256"],"Operator check not confirmed")
  guards={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
          "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":p.REPO+"/.github/workflows/honor-1129-split-apply.yml@refs/heads/main",
-         "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":APP,"CONFIRM_PHASE":PHASE}
+         "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":APP,"CONFIRM_PHASE":RECOVERY_PHASE if recovery else PHASE}
  require(all(os.environ.get(k)==v for k,v in guards.items()),"Wrong protected workflow")
  require(sealed.get("status")=="PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING"
          and sealed.get("project")==p.PROJECT and sealed.get("applicationSha")==APP
          and sealed.get("readOnly") is True and sealed.get("productionTouched") is False,"Wrong GitHub check")
  assets,meta=verify_bundle(root)
- api=p.auth(); write=Writes(api); fresh={"functions":{}}
- p.capture(api,baseline,fresh,split_github=True)
- require(all(fresh[k]==sealed[k] for k in ("hosting","rules","functions")),
-         "Production changed since preflight")
+ api=p.auth(); write=Writes(api,xp_only=recovery); fresh={"functions":{}}
+ if recovery:
+  p.capture(api,baseline,fresh,split_github=True,recovery=True)
+  require(all(fresh[k]==sealed[k] for k in ("hosting","rules"))
+          and all(fresh["functions"][n]["transport"]==sealed["functions"][n]["transport"] for n in PACKAGE_SHA),
+          "Live Hosting, Rules or Function access differs from the approved baseline")
+ else:
+  p.capture(api,baseline,fresh,split_github=True)
+  require(all(fresh[k]==sealed[k] for k in ("hosting","rules","functions")),"Production changed since preflight")
+ targets=("incrementXp",) if recovery else PACKAGE_SHA
  prior=fresh["hosting"]; rules=fresh["rules"]["pointer"]
  require(meta["rollbackRuleset"]==rules,"Package points to different rollback Rules")
  before={n:p.function(api,n) for n in PACKAGE_SHA}
@@ -207,9 +223,10 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
          "Live pointer changed before Function rollout")
  deployed={}
  live=None
+ def functions_expected(): return {n:deployed.get(n,row) for n,row in before.items()}
  uncertain=None
  try:
-  for n in PACKAGE_SHA:
+  for n in targets:
    uncertain=n
    events("reconcile-if-interrupted",resource=n)
    row=patch(api,write,n,before[n],(root/f"{n}.zip").read_bytes(),events)
@@ -219,8 +236,9 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
            "Function configuration changed outside scope")
    source=p.get_archive(api,n,row["buildConfig"]["sourceProvenance"]["resolvedStorageSource"])
    require(p.sha(source)==PACKAGE_SHA[n],"Published source differs")
+   if recovery: require_xp_serving(api,row)
    events("verified-function",name=n,revision=row["serviceConfig"]["revision"],sourceSha256=PACKAGE_SHA[n])
-  require(rules_live(api)==rules and all(p.function(api,n)==row for n,row in deployed.items()),
+  require(rules_live(api)==rules and all(p.function(api,n)==row for n,row in functions_expected().items()),
           "Live anchors drifted before Hosting")
   signed_out(api)
   uncertain="hosting"
@@ -228,8 +246,9 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
   live=publish_hosting(api,write,prior["release"],version)
   uncertain=None
   verify_hosting(api,assets)
+  if recovery: require_xp_serving(api,deployed["incrementXp"])
   require(rules_live(api)==rules and p.base.latest(api.get)==(live,version)
-          and all(p.function(api,n)==row for n,row in deployed.items()),"Final first-stage readback differs")
+          and all(p.function(api,n)==row for n,row in functions_expected().items()),"Final first-stage readback differs")
  except Exception:
   if uncertain or rules_live(api)!=rules:
    events("STOP_NO_RETRY_RECONCILE_LIVE",resource=uncertain)
@@ -244,14 +263,17 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
    require(p.sha(actual)==fresh["functions"][n]["sourceSha256"] and
            config_invariants(restored)==config_invariants(before[n]) and run_invariants(api,n,restored)==runtime[n],
            "Function rollback not verified")
+   if recovery: require_xp_serving(api,restored)
    events("restored-function",name=n,revision=restored["serviceConfig"]["revision"])
   events("STOP_NO_RETRY_AFTER_VERIFIED_ROLLBACK")
   raise
  published=api.get(p.base.HOSTING+live,"Read verified Hosting release timestamp")["releaseTime"]
  events("PASS_FUNCTIONS_HOSTING_RULES_PENDING",hosting={"release":live,"version":version,"publishedAt":published},
         rules=rules,verifiedAt=datetime.now(timezone.utc).isoformat(),schedulerChanged=False,
+        recoveryScope="incrementXp-and-Hosting" if recovery else None,
+        xpFallbackSource=fresh["functions"]["incrementXp"]["source"] if recovery else None,
         functions={n:{"revision":row["serviceConfig"]["revision"],"sourceSha256":PACKAGE_SHA[n]}
-                   for n,row in deployed.items()})
+                   for n,row in functions_expected().items()})
 
 def recover_functions_and_hosting(sealed, operator, rollout, events):
     """Restore only a fully verified first-stage release after prior Rules are live."""
@@ -269,7 +291,8 @@ def recover_functions_and_hosting(sealed, operator, rollout, events):
             and rollout.get("applicationSha")==APP and rollout.get("project")==p.PROJECT
             and rollout.get("rules")==sealed["rules"]["pointer"] and set(rollout["functions"])==set(PACKAGE_SHA),
             "Wrong first-stage rollback receipt")
-    api=p.auth(); write=Writes(api); prior=sealed["hosting"]; applied=rollout["hosting"]
+    recovery=rollout.get("recoveryScope")=="incrementXp-and-Hosting"
+    api=p.auth(); write=Writes(api,xp_only=recovery); prior=sealed["hosting"]; applied=rollout["hosting"]
     require(rules_live(api)==rollout["rules"] and p.base.latest(api.get)==(applied["release"],applied["version"]),
             "Live Hosting or Rules changed")
     old=api.get(p.base.HOSTING+prior["version"],"Read older Hosting")
@@ -280,9 +303,19 @@ def recover_functions_and_hosting(sealed, operator, rollout, events):
         row=p.function(api,n)
         restored=sealed["functions"][n]
         active=p.get_archive(api,n,row["buildConfig"]["sourceProvenance"]["resolvedStorageSource"])
-        archive=p.get_archive(api,n,restored["source"])
         require(rollout["functions"][n]=={"revision":row["serviceConfig"]["revision"],"sourceSha256":digest}
-                and p.sha(active)==digest and p.sha(archive)==restored["sourceSha256"],"Function source drift")
+                and p.sha(active)==digest,"Function source drift")
+        if recovery and n!="incrementXp":
+            require(row["serviceConfig"]["revision"]==p.RECOVERY_FUNCTIONS[n][0],"Unchanged Function drift: "+n)
+            continue
+        if recovery:
+            source=rollout["xpFallbackSource"]
+            require(str(source["generation"])==p.RECOVERY_FUNCTIONS[n][1],"XP fallback generation drift")
+            wanted=p.RECOVERY_FUNCTIONS[n][2]
+        else:
+            source=restored["source"]; wanted=restored["sourceSha256"]
+        archive=p.get_archive(api,n,source)
+        require(p.sha(archive)==wanted,"Function rollback source drift")
         pending[n]=(row,archive,run_invariants(api,n,row))
     require(rules_live(api)==rollout["rules"],"Rules pointer changed during rollback preflight")
     events("reconcile-if-interrupted",resource="hosting",direction="rollback")
@@ -292,8 +325,9 @@ def recover_functions_and_hosting(sealed, operator, rollout, events):
         events("reconcile-if-interrupted",resource=n,direction="rollback")
         restored=patch(api,write,n,row,archive,events)
         raw=p.get_archive(api,n,restored["buildConfig"]["sourceProvenance"]["resolvedStorageSource"])
-        require(p.sha(raw)==sealed["functions"][n]["sourceSha256"] and config_invariants(restored)==config_invariants(row)
+        require(p.sha(raw)==(p.RECOVERY_FUNCTIONS[n][2] if recovery else sealed["functions"][n]["sourceSha256"]) and config_invariants(restored)==config_invariants(row)
                 and run_invariants(api,n,restored)==runtime,"Function rollback not verified")
+        if recovery: require_xp_serving(api,restored)
         events("restored-function",name=n,revision=restored["serviceConfig"]["revision"])
     require(p.base.latest(api.get)==(restored_host,prior["version"]) and rules_live(api)==rollout["rules"],
             "Final rollback pointer differs")
@@ -314,7 +348,7 @@ if __name__ == "__main__":
   stage,baseline,preflight,bundle,journal=map(Path,sys.argv[2:])
   events=make_journal(journal)
   operator=json.loads(os.environ["OPERATOR_RECEIPT"])
-  install_functions_and_hosting(bundle,p.offline(stage,baseline),json.loads(preflight.read_bytes()),operator,events)
+  install_functions_and_hosting(bundle,p.offline(stage,baseline),json.loads(preflight.read_bytes()),operator,events,recovery=os.environ.get("CONFIRM_PHASE")==RECOVERY_PHASE)
  elif mode=="restore" and len(sys.argv)==5:
   baseline, rollout, journal=map(Path,sys.argv[2:])
   events=make_journal(journal)
