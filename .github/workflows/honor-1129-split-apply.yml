@@ -1,10 +1,28 @@
-name: Honor and Spartan split release qualification
+name: Honor and Spartan protected Functions and Hosting
 on:
   pull_request:
     paths:
       - '.github/workflows/honor-1129-split-apply.yml'
       - 'scripts/releases/honor-1129/release-split-functions-hosting.py'
       - 'scripts/releases/honor-1129/test-split-installer.py'
+  workflow_dispatch:
+    inputs:
+      operator_receipt:
+        description: Fresh Cloud Shell read-only evidence; no credentials
+        type: string
+        required: true
+      confirm_project:
+        description: Exact production project
+        required: true
+        type: string
+      confirm_application:
+        description: "Exact #1129 application merge SHA"
+        required: true
+        type: string
+      confirm_phase:
+        description: Publish the verified scope with shared scheduling off
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -21,7 +39,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Rehearse verified rollout and interruption/rollback handling offline
+      - name: Rehearse installer and rollback against simulated I/O
         run: python3 scripts/releases/honor-1129/test-split-installer.py
       - name: Require the exact reviewed #1129, staging pass and production preflight
         env:
@@ -52,3 +70,46 @@ jobs:
           name: honor-1129-production-package
           path: ${{ runner.temp }}/production-package
           if-no-files-found: error
+  production:
+    needs: package
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && inputs.confirm_phase == 'HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: honor-1129-production-package
+          path: ${{ runner.temp }}/production-package
+      - name: Retrieve immutable staging and exact production preflight evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16348846466/zip" > "$RUNNER_TEMP/production-preflight.zip"
+          echo "686397679460bd51726374b35dde06cc1b4a41e3eef527b80574aa1e3fa48da9  $RUNNER_TEMP/production-preflight.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/production-preflight.zip" honor-production-preflight.json > "$RUNNER_TEMP/production-preflight.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16338945874/zip" > "$RUNNER_TEMP/staging.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
+          python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Recheck exact rollback, publish scoped delta and verify signed-out denial
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_PHASE: ${{ inputs.confirm_phase }}
+          OPERATOR_RECEIPT: ${{ inputs.operator_receipt }}
+        run: python3 scripts/releases/honor-1129/release-split-functions-hosting.py apply "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/production-preflight.json" "$RUNNER_TEMP/production-package" "$RUNNER_TEMP/honor-production-release.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honor-1129-production-release-${{ github.run_id }}
+          path: ${{ runner.temp }}/honor-production-release.jsonl
+          if-no-files-found: warn
