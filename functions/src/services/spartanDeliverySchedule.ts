@@ -21,8 +21,27 @@ type DeliveryContext = {
   previous?: Session;
 };
 export type SpartanScheduleOverride = {
-  kind: "custom"; days: Day[]; paused: boolean; effectiveAt: number;
-} | { kind: "paused"; effectiveAt: number } | { kind: "default"; effectiveAt: number };
+  kind: "custom"; days: Day[]; paused: boolean; effectiveAt: number; endsAt?: number;
+} | { kind: "paused"; effectiveAt: number; endsAt?: number }
+  | { kind: "default"; effectiveAt: number; endsAt?: undefined };
+
+export function spartanProgramCadence(track: Track, configured?: unknown): Day[] {
+  const fallback: Day[] = track === "f8" ? ["Mon", "Thu"] : ["Mon", "Tue", "Thu", "Fri"];
+  if (!Array.isArray(configured) || configured.length < 1 || configured.length > (track === "f8" ? 3 : 4) ||
+      configured.some(day => typeof day !== "string" || !days.includes(day)) ||
+      new Set(configured).size !== configured.length) return fallback;
+  return days.filter(day => configured.includes(day)) as Day[];
+}
+
+export function spartanScheduleFromRecord(input: unknown): SpartanScheduleOverride | null {
+  if (!input || typeof input !== "object") return null;
+  const row = input as Record<string, any>;
+  // V2 separates new Spartan exceptions from the legacy shared Honor hook.
+  // A stored default marker is intentional and must not fall back to legacy.
+  const value = row.schemaVersion === 2 ? row.spartan : row;
+  if (!value || typeof value !== "object" || value.kind === "default") return null;
+  return value as SpartanScheduleOverride;
+}
 
 export function normalizeSpartanScheduleOverride(
   input: unknown, track: Track, effectiveAt: number,
@@ -30,16 +49,26 @@ export function normalizeSpartanScheduleOverride(
   if (!epoch(effectiveAt) || !input || typeof input !== "object") throw new RangeError("Invalid schedule change.");
   const row = input as Record<string, unknown>;
   if (row.kind === "default") return null;
-  if (row.kind === "paused") return { kind: "paused", effectiveAt };
+  const endsAt = row.endsAt;
+  if (endsAt !== undefined && (!epoch(endsAt) || endsAt <= effectiveAt || endsAt > effectiveAt + 366 * 24 * hourMs)) {
+    throw new RangeError("The exception end date must be within the next 366 days.");
+  }
+  if (row.kind === "paused") {
+    if (endsAt === undefined) throw new RangeError("A pause must have an end date.");
+    return { kind: "paused", effectiveAt, endsAt };
+  }
+  const limit = track === "f8" ? 3 : 4;
   if (row.kind !== "custom" || !Array.isArray(row.days) ||
       row.days.some(day => typeof day !== "string" || !days.includes(day)) ||
       new Set(row.days).size !== row.days.length ||
-      row.days.length < 1 || row.days.length > (track === "f8" ? 3 : 4) ||
+      row.days.length < 1 || row.days.length > limit ||
       (row.paused !== undefined && typeof row.paused !== "boolean")) {
-    throw new RangeError("Choose up to three Youth or four Teen/Adult calendar days.");
+    throw new RangeError(track === "f8"
+      ? "Youth Spartan allows 1–3 sessions per week."
+      : "Teen/Adult Spartan allows 1–4 sessions per week.");
   }
   return { kind: "custom", days: days.filter(day => row.days instanceof Array && row.days.includes(day)) as Day[],
-    paused: row.paused === true, effectiveAt };
+    paused: row.paused === true, effectiveAt, ...(endsAt === undefined ? {} : { endsAt }) };
 }
 
 type Result = { state: "locked" | "complete" | "existing" | "unconfigured" | "paused" | "hold" | "scheduled" | "ready";
@@ -78,10 +107,11 @@ export function resolveScheduledSpartanDelivery(input: DeliveryContext): Result 
 
   const override = input.override;
   if (override && (!epoch(override.effectiveAt) || override.effectiveAt > now)) return answer("hold");
-  if (override?.kind === "paused" || (override?.kind === "custom" && override.paused)) return answer("paused");
-  const calendar = override?.kind === "custom" ? override.days : policy?.calendars[track];
+  const activeOverride = override?.endsAt !== undefined && now >= override.endsAt ? null : override;
+  if (activeOverride?.kind === "paused" || (activeOverride?.kind === "custom" && activeOverride.paused)) return answer("paused");
+  const calendar = activeOverride?.kind === "custom" ? activeOverride.days : policy?.calendars[track];
   if (!policy || !epoch(policy.enabledAt) || !calendar?.length) return answer("unconfigured");
-  let after = Math.max(policy.enabledAt, override?.effectiveAt ?? 0);
+  let after = Math.max(policy.enabledAt, activeOverride?.effectiveAt ?? 0);
   if (n > 1) {
     const submittedAt = previous?.firstSubmittedAt;
     if (previous?.sessionN !== n - 1 || previous.track !== track ||

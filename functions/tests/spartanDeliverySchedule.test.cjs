@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { resolveScheduledSpartanDelivery: delivery } = require("../lib/services/spartanDeliverySchedule.js");
+const { resolveScheduledSpartanDelivery: delivery, spartanScheduleFromRecord,
+  spartanProgramCadence } = require("../lib/services/spartanDeliverySchedule.js");
 const at = Date.parse;
 const monday = at("2026-12-07T16:00:00Z");
 const wednesday = at("2026-12-09T16:00:00Z");
@@ -56,7 +57,7 @@ test("Coach can switch Youth to Tuesday, Thursday, Saturday", () => {
 });
 
 test("Coach can pause future drops but cannot revoke an already-open workout", () => {
-  const change = override({kind:"paused"}, "f4", monday);
+  const change = override({kind:"paused",endsAt:friday}, "f4", monday);
   assert.equal(delivery({...baseline, override:change}).state,"paused");
   assert.equal(delivery({...baseline, override:change, current:{
     track:"f4", sessionN:1, status:"assigned",
@@ -69,4 +70,27 @@ test("a new calendar never applies retroactively; Wednesday is selectable", () =
     {state:"scheduled",sessionN:1,opensAt:at("2026-12-16T16:00:00Z")});
   assert.throws(() => override({kind:"custom",days:["Mon","Tue","Wed","Thu"]},"f8",monday));
   assert.throws(() => override({kind:"custom",days:["Wed","Wed"]},"f4",monday));
+});
+
+test("temporary cadence and pause revert to the program default at their end", () => {
+  const temporary = override({kind:"custom", days:["Mon","Wed","Fri"], endsAt:friday}, "f8", monday);
+  assert.deepEqual(delivery({...baseline, track:"f8", supervisedDelivery:true, override:temporary,
+    policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:wednesday}),
+    {state:"ready",sessionN:1,opensAt:wednesday});
+  assert.deepEqual(delivery({...baseline, track:"f8", supervisedDelivery:true, override:temporary,
+    policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:friday}),
+    {state:"ready",sessionN:1,opensAt:monday});
+  const pause = override({kind:"paused",endsAt:friday},"f8",monday);
+  assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:wednesday}).state,"paused");
+  assert.throws(() => override({kind:"paused"},"f8",monday), /end date/);
+});
+
+test("v2 Spartan cadence is independent from the legacy Honor hook", () => {
+  assert.equal(spartanScheduleFromRecord({schemaVersion:2,kind:"paused",spartan:{kind:"default",effectiveAt:monday}}),null);
+  assert.deepEqual(spartanScheduleFromRecord({schemaVersion:2,kind:"paused",spartan:{
+    kind:"custom",days:["Mon","Wed","Fri"],paused:false,effectiveAt:monday,
+  }}).days,["Mon","Wed","Fri"]);
+  assert.equal(spartanScheduleFromRecord({kind:"paused",effectiveAt:monday}).kind,"paused");
+  assert.deepEqual(spartanProgramCadence("f8"),["Mon","Thu"]);
+  assert.deepEqual(spartanProgramCadence("f8",["Tue","Thu"]),["Tue","Thu"]);
 });

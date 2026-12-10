@@ -62,7 +62,9 @@
       <p id="spartan-evidence"></p>
       <details id="spartan-schedule-editor" hidden>
         <summary>Spartan drop schedule</summary>
-        <p>Schedule changes apply to future drops. An already-open workout stays available.</p>
+        <p>Per-athlete exceptions apply only to future Spartan drops. Open workouts, revisions, Honor, and optional Iron Work are unchanged.</p>
+        <p id="spartan-current-cadence"></p>
+        <p id="spartan-last-change"></p>
         <label for="spartan-schedule-mode">Schedule</label>
         <select id="spartan-schedule-mode" name="scheduleMode">
           <option value="default">Use program default</option>
@@ -79,7 +81,13 @@
           <label><input type="checkbox" name="scheduleDay" value="Sat"> Sat</label>
           <label><input type="checkbox" name="scheduleDay" value="Sun"> Sun</label>
         </fieldset>
+        <label for="spartan-schedule-end">End date (optional for weekday changes; required for a pause)</label>
+        <input id="spartan-schedule-end" name="scheduleEnd" type="date">
+        <label for="spartan-schedule-reason">Reason for exception</label>
+        <textarea id="spartan-schedule-reason" name="scheduleReason" minlength="5" maxlength="500"></textarea>
+        <p id="spartan-proposed-cadence"></p>
         <button type="submit" name="action" value="coach-schedule">Save drop schedule</button>
+        <button type="submit" name="action" value="coach-schedule-default">Return to program default</button>
         <p id="spartan-schedule-status" role="status"></p>
       </details>
       <button type="submit" name="action" value="assign" hidden>Assign next session</button>
@@ -97,6 +105,6 @@
 
   </main>
   <script src="/coaches/_ui/coach-shell.js?v=5"></script>
-  <script type="module" src="/coaches/lanes/conditioning/review.js?v=spartan-schedule-review-1"></script>
+  <script type="module" src="/coaches/lanes/conditioning/review.js?v=coach-cadence-v1"></script>
 </body>
 </html>

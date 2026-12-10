@@ -19,6 +19,56 @@ const old = {conditioning_f8_segment1_session38: {status: "closed"}};
 before(() => db.doc("spartanDeliverySettings/system").delete());
 after(() => deleteApp(app));
 
+test("coach cadence exceptions are audited, isolated, reversible, and preserve active work", async () => {
+  const athleteId = "F8_CADENCE_FIXTURE";
+  const secondId = "F8_CADENCE_UNAFFECTED";
+  const profile = db.doc(`athletes/${athleteId}`);
+  const second = db.doc(`athletes/${secondId}`);
+  const records = db.doc(`laneSubmissions/${athleteId}`).collection("spartanSessions");
+  const secondRecords = db.doc(`laneSubmissions/${secondId}`).collection("spartanSessions");
+  const schedule = records.doc("scheduleOverride");
+  const open = {status:"assigned",track:"f8",sessionN:1,assignedBy:"scheduled-delivery"};
+  const pendingRevision = {status:"needs_revision",track:"f8",sessionN:1,feedback:"Keep the original revision open."};
+  await profile.set({authUid:`${athleteId}-auth`,locationId:"north",journey:"ROAD2CHAMPION",
+    tier:"T2",progressionTier:"T2",primaryDiscipline:"wrestling",stripeCount:2});
+  await second.set({authUid:`${secondId}-auth`,locationId:"north",journey:"ROAD2CHAMPION",
+    tier:"T2",progressionTier:"T2",primaryDiscipline:"wrestling",stripeCount:2});
+  await db.doc(`staff/${coach}`).set({role:"coach",status:"active",locationIds:["north"]});
+  await db.doc("staff/unassigned-spartan-coach").set({role:"coach",status:"active",locationIds:["south"]});
+  await db.doc("spartanDeliverySettings/system").set({enabled:true,enabledAt:Date.now()-86400000,
+    calendars:{f8:["Tue","Thu"],f4:["Mon","Tue","Thu","Fri"]}});
+  await records.doc("1").set(open);
+  await secondRecords.doc("1").set(pendingRevision);
+  await db.doc(`laneSubmissions/${athleteId}`).set({HON001:{lane:"honor",status:"pending",body:"Keep Honor independent."}});
+
+  assert.deepEqual((await call(coach,athleteId,"coach-schedule")).programDefault,["Tue","Thu"]);
+  await assert.rejects(call("unassigned-spartan-coach",athleteId,"coach-schedule",{
+    schedule:{kind:"custom",days:["Mon","Wed","Fri"]},reason:"Family transportation exception",
+  }),{code:"permission-denied"});
+  const three = await call(coach,athleteId,"coach-schedule",{
+    schedule:{kind:"custom",days:["Mon","Wed","Fri"]},reason:"Family transportation exception",
+  });
+  assert.deepEqual(three.schedule.days,["Mon","Wed","Fri"]);
+  const sameFrequency = await call(coach,athleteId,"coach-schedule",{
+    schedule:{kind:"custom",days:["Tue","Thu","Sat"]},reason:"Move the same three weekly sessions",
+  });
+  assert.deepEqual(sameFrequency.schedule.days,["Tue","Thu","Sat"]);
+  const restored = await call(coach,athleteId,"coach-schedule",{
+    schedule:{kind:"default"},reason:"Athlete can resume the program cadence",
+  });
+  assert.equal(restored.schedule,null);
+  assert.equal((await schedule.get()).get("spartan.kind"),"default");
+  assert.equal((await schedule.collection("changes").get()).size,3);
+  assert.deepEqual((await records.doc("1").get()).data(),open);
+  assert.deepEqual((await secondRecords.doc("1").get()).data(),pendingRevision);
+  assert.equal((await secondRecords.doc("scheduleOverride").get()).exists,false);
+  assert.equal((await db.doc(`laneSubmissions/${athleteId}`).get()).get("HON001.body"),"Keep Honor independent.");
+  await assert.rejects(call(coach,athleteId,"coach-schedule",{
+    schedule:{kind:"custom",days:["Mon","Tue","Wed","Thu"]},reason:"Too many youth sessions",
+  }),{code:"invalid-argument",message:"Youth Spartan allows 1–3 sessions per week."});
+  await db.doc("spartanDeliverySettings/system").delete();
+});
+
 for (const [athleteId, journey, track, minutes, award] of [
   ["F8_SYNTHETIC", "ROAD2CHAMPION", "f8", 30, 5],
   ["F4_SYNTHETIC", "PATH2LEGEND", "f4", 45, 10],
@@ -138,7 +188,9 @@ for (const [track, journey, prefix] of [
       await call(athlete, athleteId, "submit", original);
       const tomorrow = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "America/Los_Angeles" })
         .format(new Date(Date.now() + 86400000));
-      const schedule = await call(coach, athleteId, "coach-schedule", { schedule: { kind: "custom", days: [tomorrow] } });
+      const schedule = await call(coach, athleteId, "coach-schedule", {
+        schedule: { kind: "custom", days: [tomorrow] }, reason: "Synthetic revision timing check",
+      });
       const scheduled = await call(athlete, athleteId, "delivery");
       assert.equal(scheduled.nextSessionN, 2);
       assert.equal(scheduled.delivery.state, "scheduled");

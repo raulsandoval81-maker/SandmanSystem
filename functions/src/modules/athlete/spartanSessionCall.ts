@@ -1,5 +1,5 @@
 import { runHonorSubmission } from "../../services/honorSubmission";
-import { normalizeSpartanScheduleOverride, resolveScheduledSpartanDelivery } from "../../services/spartanDeliverySchedule";
+import { normalizeSpartanScheduleOverride, resolveScheduledSpartanDelivery, spartanProgramCadence, spartanScheduleFromRecord } from "../../services/spartanDeliverySchedule";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { classifyAthlete, verifySpartanStrengthXp } from "../../services/authoritativeXpService";
@@ -32,20 +32,36 @@ export const spartanSessionCall = onCall(async request => {
     // This is a separate document: the XP transaction continues to own the
     // progress document and cannot overwrite a coach's delivery preference.
     const scheduleRef = spartanRefs(db, athleteId, 1).progress.parent.doc("scheduleOverride");
+    const auditRef = scheduleRef.collection("changes").doc();
     return db.runTransaction(async tx => {
       const athlete = (await tx.get(db.doc(`athletes/${athleteId}`))).data();
       if (!athlete || (athlete.authUid ?? athleteId) === uid) {
         throw new HttpsError("permission-denied", "Coach authority is required.");
       }
       await requireSpartanCoach(tx, db, uid, athlete);
-      if (data.schedule === undefined) {
-        const current = (await tx.get(scheduleRef)).data();
-        return { schedule: current ? {
-          kind: current.kind, days: current.days ?? null, paused: current.paused ?? false,
-          effectiveAt: current.effectiveAt,
-        } : null };
-      }
       const track = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
+      const [currentSnap, policySnap] = await Promise.all([
+        tx.get(scheduleRef), tx.get(db.doc("spartanDeliverySettings/system")),
+      ]);
+      const currentDoc = currentSnap.data();
+      const policy = policySnap.data();
+      const programDefault = spartanProgramCadence(track, policy?.calendars?.[track]);
+      const stored = spartanScheduleFromRecord(currentDoc);
+      const current = stored?.endsAt !== undefined && stored.endsAt <= Date.now() ? null : stored;
+      const priorChange = currentDoc?.schemaVersion === 2 ? {
+        updatedBy: currentDoc.updatedBy ?? "", reason: currentDoc.reason ?? "",
+      } : null;
+      const response = (schedule: typeof current, lastChange = priorChange) => ({
+        schedule,
+        programDefault,
+        limits: { minSessionsPerWeek: 1, maxSessionsPerWeek: track === "f8" ? 3 : 4 },
+        lastChange,
+      });
+      if (data.schedule === undefined) return response(current);
+      const reason = typeof data.reason === "string" ? data.reason.trim() : "";
+      if (reason.length < 5 || reason.length > 500) {
+        throw new HttpsError("invalid-argument", "Explain the cadence exception in 5–500 characters.");
+      }
       const effectiveAt = Date.now();
       let setting: ReturnType<typeof normalizeSpartanScheduleOverride>;
       try {
@@ -54,8 +70,12 @@ export const spartanSessionCall = onCall(async request => {
         throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "Invalid schedule.");
       }
       const record = setting ?? { kind: "default" as const, effectiveAt };
-      tx.set(scheduleRef, { ...record, track, updatedBy: uid, updatedAt: FieldValue.serverTimestamp() });
-      return { schedule: record };
+      const changedAt = FieldValue.serverTimestamp();
+      tx.set(scheduleRef, { schemaVersion: 2, spartan: record, track, reason,
+        updatedBy: uid, updatedAt: changedAt }, { merge: true });
+      tx.create(auditRef, { athleteId, lane: "spartan", track, reason, changedBy: uid,
+        changedAt, previous: current ?? { kind: "default" }, next: record });
+      return response(setting, { updatedBy: uid, reason });
     });
   }
 
@@ -74,10 +94,11 @@ export const spartanSessionCall = onCall(async request => {
       const setting = settingSnap.data();
       const policy = policySnap.data();
       if (policy?.enabled !== true || !Number.isSafeInteger(policy.enabledAt)) return { enabled: false };
+      const programDefault = spartanProgramCadence(track, policy?.calendars?.[track]);
       return { enabled: true, enabledAt: policy.enabledAt,
-        days: track === "f8" ? ["Mon","Thu"] : ["Mon","Tue","Thu","Fri"],
-        override: setting ? { kind: setting.kind, days: setting.days ?? null,
-          paused: setting.paused ?? false, effectiveAt: setting.effectiveAt } : null };
+        days: programDefault,
+        override: spartanScheduleFromRecord(setting),
+        programDefault };
     });
   }
 
@@ -126,8 +147,10 @@ export const spartanSessionCall = onCall(async request => {
       const decision = resolveScheduledSpartanDelivery({
         now:Date.now(), track, eligible, supervisedDelivery:true,
         sessionCount:120, nextWorkoutN:n,
-        policy:policy?.enabled === true ? { enabledAt:policy.enabledAt, calendars:{f8:["Mon","Thu"],f4:["Mon","Tue","Thu","Fri"]} } : undefined,
-        override:settingSnap.data() as any,
+        policy:policy?.enabled === true ? { enabledAt:policy.enabledAt,
+          calendars:{f8:spartanProgramCadence("f8",policy?.calendars?.f8),
+            f4:spartanProgramCadence("f4",policy?.calendars?.f4)} } : undefined,
+        override:spartanScheduleFromRecord(settingSnap.data()),
         current:current as any, previous:previous ? {...previous,firstSubmittedAt} as any : undefined,
       });
       const review = reviewSnap?.data() ?? (nextReviewN === n ? current : undefined);
