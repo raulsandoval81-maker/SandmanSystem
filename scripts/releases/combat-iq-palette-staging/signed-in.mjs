@@ -185,7 +185,9 @@ async function walkthrough(browser, key, pack, test) {
       need(!await page.locator("#modePicker").isVisible());
       console.log("PASS: Youth Boxing excluded at age 13"); return;
     }
-    step="eligible pack and exact intro";
+    step="signed-in pack readiness";
+    await page.locator("#iqPack").waitFor({state:"visible"});
+    step="signed-in Athlete palette";
     const palette=await page.locator("body").evaluate((body)=>({
       foundry4:body.classList.contains("f4-athlete"),
       ink:getComputedStyle(body).getPropertyValue("--athlete-ink").trim(),
@@ -193,7 +195,7 @@ async function walkthrough(browser, key, pack, test) {
     }));
     need(palette.foundry4===(test.prefix==="F4") && Boolean(palette.family)===(test.prefix==="F4"));
 
-    await page.locator("#iqPack").waitFor({state:"visible"});
+    step="eligible pack and exact intro";
     const ids=await page.locator("#iqPack option").evaluateAll((opts)=>opts.map((o)=>o.value));
     need(JSON.stringify(ids)===JSON.stringify([test.pack]));
     need((await page.locator(".combat-iq-coach-quote").innerText()).includes("be the best at using them."));
