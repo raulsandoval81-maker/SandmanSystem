@@ -1,9 +1,10 @@
-name: Coach cadence #1151 protected production
+name: "Coach cadence #1151 protected production"
 on:
   pull_request:
     paths:
       - '.github/workflows/coach-cadence-1151-production.yml'
       - 'scripts/releases/honor-1129/coach-cadence-1151-production.py'
+      - 'scripts/releases/honor-1129/coach-cadence-1151-operator.py'
       - 'scripts/releases/honor-1129/test-coach-cadence-1151-production.py'
   workflow_dispatch:
     inputs:
@@ -17,6 +18,10 @@ on:
         type: string
       confirm_phase:
         description: Only Coach cadence Functions and Hosting; scheduler stays off
+        required: true
+        type: string
+      operator_receipt:
+        description: Fresh read-only Cloud Shell receipt (20 minutes maximum; confirm before approving production)
         required: true
         type: string
 permissions:
@@ -97,6 +102,7 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
           CONFIRM_PHASE: ${{ inputs.confirm_phase }}
+          OPERATOR_RECEIPT: ${{ inputs.operator_receipt }}
         run: python3 scripts/releases/honor-1129/coach-cadence-1151-production.py install "$RUNNER_TEMP/cadence-package" "$RUNNER_TEMP/cadence-stage-install.json" "$RUNNER_TEMP/coach-cadence-production.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()

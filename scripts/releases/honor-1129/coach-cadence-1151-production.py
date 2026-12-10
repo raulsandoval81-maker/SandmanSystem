@@ -1,4 +1,5 @@
 """Promote only the exact, staging-verified Coach cadence package."""
+from datetime import datetime, timedelta, timezone
 import importlib
 import json
 import os
@@ -13,6 +14,8 @@ NAME, HEAD = sealed.NAME, sealed.APP
 APP = "d61628a3a9faf62edca413fffb288421d0553bc3"
 WORKFLOW = ".github/workflows/coach-cadence-1151-production.yml"
 PHASE = "COACH_CADENCE_1151_PRODUCTION"
+OPERATOR_STATUS = "PASS_COACH_CADENCE_OPERATOR_READ_ONLY"
+MAX_OPERATOR_AGE = timedelta(minutes=20)
 OLD_SOURCE = release.PACKAGE_SHA[NAME]
 RULES = f"projects/{p.PROJECT}/rulesets/78f7b79e-a87e-4e7e-9cbe-e0b98d755b7f"
 
@@ -25,6 +28,33 @@ def guard(env):
         "CONFIRM_PROJECT": p.PROJECT, "CONFIRM_APPLICATION": APP, "CONFIRM_PHASE": PHASE,
     }.items():
         require(env.get(key) == value, "Unexpected " + key)
+
+
+def verify_operator(raw, now=None):
+    require(0 < len(raw) <= 2048, "Missing or oversized Cloud Shell receipt")
+    receipt = json.loads(raw)
+    expected = {"status": OPERATOR_STATUS, "project": p.PROJECT,
+                "applicationSha": APP, "phase": PHASE, "ruleset": RULES,
+                "rulesSha256": release.RULES_CANDIDATE_SHA}
+    require(isinstance(receipt, dict)
+            and set(receipt) == set(expected) | {"checkedAt", "schedulerEnabled", "schedulerVersion"}
+            and all(receipt[k] == v for k, v in expected.items())
+            and receipt["schedulerEnabled"] is False,
+            "Cloud Shell receipt does not match the exact release or scheduler state")
+    timestamp = receipt["checkedAt"]
+    require(isinstance(timestamp, str)
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", timestamp),
+            "Invalid Cloud Shell receipt timestamp")
+    checked = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    version = receipt["schedulerVersion"]
+    if version is not None:
+        require(isinstance(version, str)
+                and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", version)
+                and datetime.fromisoformat(version.replace("Z", "+00:00")) <= checked + timedelta(seconds=1),
+                "Invalid scheduler document version")
+    require(timedelta(0) <= (now or datetime.now(timezone.utc)) - checked <= MAX_OPERATOR_AGE,
+            "Cloud Shell receipt expired or dated in the future")
+    return receipt
 
 
 def verify_staging(root, receipt):
@@ -59,7 +89,7 @@ def anchors(api):
     # Read other function resources only. Never open their archives or touch their configuration.
     others = {n: api.get(p.CF + p.PARENT + "/functions/" + n, "Read unchanged function anchor")
               for n in ("xpHttp", "incrementXp")}
-    return {"rules": release.rules_live(api), "scheduler": p.inactive(api), "otherFunctions": others}
+    return {"rules": release.rules_live(api), "otherFunctions": others}
 
 
 def baseline(api, payload):
@@ -118,6 +148,8 @@ def verify_callable(api, row, previous, runtime, digest):
 def install(root, receipt, journal):
     guard(os.environ)
     verify_staging(root, receipt)
+    raw_operator = os.environ.get("OPERATOR_RECEIPT", "")
+    operator = verify_operator(raw_operator)
     require(not journal.exists(), "Existing production journal; reconcile before retrying")
     api = p.auth()
     payload = (root / sealed.ZIP).read_bytes()
@@ -129,7 +161,9 @@ def install(root, receipt, journal):
                                     sort_keys=True) + "\n")
         print(stage, flush=True)
 
-    log("PASS_COACH_PRODUCTION_READ_ONLY", schedulerEnabled=False, ruleset=keep["rules"],
+    verify_operator(raw_operator)
+    log("PASS_COACH_PRODUCTION_READ_ONLY", schedulerOperatorReceiptAt=operator["checkedAt"],
+        schedulerVersion=operator["schedulerVersion"], ruleset=keep["rules"],
         rollbackRevision=old["serviceConfig"]["revision"], rollbackSourceSha256=p.sha(rollback),
         rollbackHostingRelease=prior[0], rollbackHostingVersion=prior[1],
         rollbackHostingInventorySha256=p.canonical(inv))
@@ -143,12 +177,14 @@ def install(root, receipt, journal):
         version = release.old_apply.prepare_hosting(api.get, write, cfg, overlay, blobs)
         require(anchors(api) == keep and p.base.latest(api.get) == prior and p.function(api, NAME) == old,
                 "Production drift before Spartan update")
+        verify_operator(raw_operator)
         log("reconcile-if-interrupted", resource=NAME, rollbackRevision=old["serviceConfig"]["revision"])
         uncertain = NAME
         updated = release.patch(api, write, NAME, old, payload, log)
         uncertain = None
         verify_callable(api, updated, old, runtime, sealed.CANDIDATE[sealed.ZIP])
         require(anchors(api) == keep and p.function(api, NAME) == updated, "Production drift before Hosting switch")
+        verify_operator(raw_operator)
         log("reconcile-if-interrupted", resource="hosting", candidateHostingVersion=version)
         uncertain = "hosting"
         live = release.publish_hosting(api, write, prior[0], version)
@@ -179,7 +215,8 @@ def install(root, receipt, journal):
         raise
     log("PASS_COACH_CADENCE_PRODUCTION", revision=updated["serviceConfig"]["revision"],
         sourceSha256=sealed.CANDIDATE[sealed.ZIP], hostingRelease=live, hostingVersion=version,
-        ruleset=keep["rules"], schedulerEnabled=False, schedulerChanged=False)
+        ruleset=keep["rules"], schedulerOperatorReceiptAt=operator["checkedAt"],
+        schedulerVersion=operator["schedulerVersion"], schedulerChanged=False, schedulerReadbackRequired=True)
 
 
 if __name__ == "__main__":
