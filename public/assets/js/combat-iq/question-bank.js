@@ -58,3 +58,9 @@ export async function loadCombatIqBank(url = "/data/combat-iq/v1/wrestling-pilot
   const bank = await response.json();
   return { bank, ...selectPlayableQuestions(bank, filters) };
 }
+
+export async function loadCombatIqCatalog(url = "/data/combat-iq/v2/catalog.json") {
+  const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
+  if (!response.ok) throw new Error(`Question catalog unavailable (${response.status})`);
+  return response.json();
+}

@@ -8,6 +8,8 @@
 .combat-iq-hero>p:last-child{position:relative;max-width:720px;margin:1.2rem 0 0;color:#e2ecfa;line-height:1.65}
 .combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{margin-top:20px;padding:clamp(20px,4vw,38px)}
 .combat-iq-modes h2,.combat-iq-question h2{margin-top:0;color:var(--athlete-ink)}
+.combat-iq-modes label{display:block;margin-top:14px;color:var(--athlete-muted);font-weight:850}.combat-iq-modes select{width:100%;min-height:48px;margin-top:6px;padding:10px;border:2px solid var(--athlete-line);border-radius:12px;background:var(--athlete-bg);color:var(--athlete-ink);font:inherit}
+.combat-iq-ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.combat-iq-ladder>div{padding:14px;border:1px solid var(--athlete-line);border-radius:12px;background:var(--athlete-bg);color:var(--athlete-muted)}.combat-iq-ladder strong{display:block;color:var(--athlete-ink)}
 .combat-iq-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .combat-iq-mode-grid button{min-height:150px;padding:24px;border:2px solid var(--athlete-line);border-radius:18px;background:var(--athlete-bg);color:var(--athlete-ink);font:inherit;text-align:left;cursor:pointer}
 .combat-iq-mode-grid button:hover{border-color:var(--athlete-gold);transform:translateY(-2px)}
@@ -24,7 +26,7 @@
 .combat-iq-roadmap{color:var(--athlete-muted);line-height:1.55}.combat-iq-roadmap strong{color:var(--athlete-blue)}.combat-iq-roadmap p{margin:.35rem 0 0}
 .combat-iq-error{padding:18px;border:2px solid #a52525;border-radius:12px;background:var(--athlete-panel);color:var(--athlete-ink)}
 [hidden]{display:none!important}
-@media(max-width:700px){.combat-iq-mode-grid{grid-template-columns:1fr}.combat-iq-status{grid-template-columns:1fr 1fr}.combat-iq-status>div:last-child{grid-column:1/-1}.combat-iq-hero{padding:32px 22px}.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{padding:20px 16px;border-radius:17px}}
+@media(max-width:700px){.combat-iq-mode-grid,.combat-iq-ladder{grid-template-columns:1fr}.combat-iq-status{grid-template-columns:1fr 1fr}.combat-iq-status>div:last-child{grid-column:1/-1}.combat-iq-hero{padding:32px 22px}.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{padding:20px 16px;border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.combat-iq-mode-grid button{transform:none!important}}
 
 .combat-iq-mode-grid button:disabled{cursor:default;opacity:.72;transform:none;border-color:var(--athlete-line)}
