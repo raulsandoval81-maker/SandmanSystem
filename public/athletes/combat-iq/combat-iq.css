@@ -31,3 +31,7 @@
 
 .combat-iq-mode-grid button:disabled{cursor:default;opacity:.72;transform:none;border-color:var(--athlete-line)}
 #iqLevel{margin-inline-start:.5rem;min-height:44px;max-width:100%;font:inherit;color:var(--athlete-ink);background:var(--athlete-bg);border:1px solid var(--athlete-line);border-radius:8px;padding:4px 8px}
+
+/* Foundry 4 follows Profile and Schedule; Youth keeps its original palette. */
+body.f4-athlete .combat-iq-hero{background:linear-gradient(135deg,#080808,#242424);border-color:var(--f4-line)}
+html[data-athlete-theme="night"] body.f4-athlete .combat-iq-primary{color:var(--f4-black)}

@@ -139,9 +139,11 @@ try {
   const self = await resolveSignedInSelfAthlete();
   if (!self.athlete || !self.athleteId) throw new Error("Sign in with your Athlete account to play.");
   athleteId = self.athleteId; athleteAge = combatIqAthleteAge(self.athlete);
+  const experience = athleteExperience(self.athlete, athleteId);
+  document.body.classList.toggle("f4-athlete", experience === "full");
   if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
   packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge,
-    experience: athleteExperience(self.athlete, self.athleteId) })];
+    experience })];
   if (!packs.length) throw new Error("No reviewed rules pack is eligible for this athlete’s selected sport and age.");
   elements.pack.replaceChildren(...packs.map((pack) => {
     const option = document.createElement("option"); option.value = pack.id; option.textContent = `${pack.label} · ${pack.division}`; return option;

@@ -195,3 +195,14 @@
   width: clamp(96px, 31vw, 132px);
   height: 56px;
 }
+
+/* Path2Legend uses the same palette as the older Athlete Profile. */
+body.f4-athlete .simplified-tree .skilltree-header,
+body.f4-athlete .simplified-tree .rank-tree{background:var(--f4-charcoal);border-color:var(--f4-line);color:var(--f4-white)}
+body.f4-athlete .simplified-tree .rank-tree.current-rank{border-color:var(--f4-gold-bright)}
+body.f4-athlete .simplified-tree .rank-tree.locked-rank{background:var(--f4-black)}
+body.f4-athlete .simplified-tree .rank-tree.locked-rank>h2{color:var(--f4-cream-muted)}
+body.f4-athlete .simplified-tree .skilltree-header h1,
+body.f4-athlete .simplified-tree .rank-tree:not(.locked-rank)>h2{color:var(--f4-gold-bright)}
+body.f4-athlete .simplified-tree .simple-skill,
+body.f4-athlete .simplified-tree .family-progress{background:var(--f4-charcoal-2);border-color:var(--f4-line)}

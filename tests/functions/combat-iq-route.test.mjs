@@ -37,3 +37,20 @@ test("Combat IQ progress is isolated and contains no athlete XP ledger or Fireba
   assert.match(html, /<figcaption>Coach<\/figcaption>/);
   assert.doesNotMatch(html, /separate from Sandman ranks and athlete XP/);
 });
+
+test("Combat IQ follows verified Foundry 4 appearance and both Skill Tree themes stay scoped", async () => {
+ const [controller,html,css,tree]=await Promise.all([
+  read("public/athletes/combat-iq/combat-iq.js"),read("public/athletes/combat-iq/index.html"),
+  read("public/athletes/combat-iq/combat-iq.css"),read("public/assets/css/skilltree.css")]);
+ assert.match(html,/f4-athlete\.css/);
+ assert.match(controller,/athleteExperience\(self\.athlete, athleteId\)/);
+ assert.match(controller,/classList\.toggle\("f4-athlete", experience === "full"\)/);
+ assert.match(css,/body\.f4-athlete \.combat-iq-hero/);
+ assert.match(tree,/body\.f4-athlete \.simplified-tree/);
+ for (const sport of ["wrestling","boxing","kickboxing"]) {
+   const page=await read("public/athletes/arsenal/combat/p2l/"+sport+"/study/skilltree.html");
+   assert.match(page,/f4-athlete\.css/); assert.match(page,/athlete-skilltree-page f4-athlete/);
+ }
+ const youth=await read("public/athletes/arsenal/combat/z2h/wrestling/study/skilltree.html");
+ assert.doesNotMatch(youth,/f4-athlete/);
+});
