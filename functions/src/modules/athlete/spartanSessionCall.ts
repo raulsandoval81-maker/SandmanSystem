@@ -71,8 +71,11 @@ export const spartanSessionCall = onCall(async request => {
       }
       const record = setting ?? { kind: "default" as const, effectiveAt };
       const changedAt = FieldValue.serverTimestamp();
+      // Replace the Spartan map so a cleared expiry cannot survive the next save.
+      // Keep legacy top-level schedule fields for the separate Honor reader.
       tx.set(scheduleRef, { schemaVersion: 2, spartan: record, track, reason,
-        updatedBy: uid, updatedAt: changedAt }, { merge: true });
+        updatedBy: uid, updatedAt: changedAt },
+        { mergeFields: ["schemaVersion", "spartan", "track", "reason", "updatedBy", "updatedAt"] });
       tx.create(auditRef, { athleteId, lane: "spartan", track, reason, changedBy: uid,
         changedAt, previous: current ?? { kind: "default" }, next: record });
       return response(setting, { updatedBy: uid, reason });

@@ -38,6 +38,8 @@ test("coach cadence exceptions are audited, isolated, reversible, and preserve a
   await db.doc("spartanDeliverySettings/system").set({enabled:true,enabledAt:Date.now()-86400000,
     calendars:{f8:["Tue","Thu"],f4:["Mon","Tue","Thu","Fri"]}});
   await records.doc("1").set(open);
+  const legacySchedule = {kind:"custom",days:["Tue","Thu"],paused:false,effectiveAt:Date.now()-86400000};
+  await schedule.set(legacySchedule);
   await secondRecords.doc("1").set(pendingRevision);
   await db.doc(`laneSubmissions/${athleteId}`).set({HON001:{lane:"honor",status:"pending",body:"Keep Honor independent."}});
 
@@ -45,14 +47,23 @@ test("coach cadence exceptions are audited, isolated, reversible, and preserve a
   await assert.rejects(call("unassigned-spartan-coach",athleteId,"coach-schedule",{
     schedule:{kind:"custom",days:["Mon","Wed","Fri"]},reason:"Family transportation exception",
   }),{code:"permission-denied"});
+  const endsAt = Date.now()+86400000;
   const three = await call(coach,athleteId,"coach-schedule",{
-    schedule:{kind:"custom",days:["Mon","Wed","Fri"]},reason:"Family transportation exception",
+    schedule:{kind:"custom",days:["Mon","Wed","Fri"],endsAt},reason:"Family transportation exception",
   });
   assert.deepEqual(three.schedule.days,["Mon","Wed","Fri"]);
   const sameFrequency = await call(coach,athleteId,"coach-schedule",{
     schedule:{kind:"custom",days:["Tue","Thu","Sat"]},reason:"Move the same three weekly sessions",
   });
   assert.deepEqual(sameFrequency.schedule.days,["Tue","Thu","Sat"]);
+  const reloaded = (await call(coach,athleteId,"coach-schedule")).schedule;
+  assert.deepEqual(reloaded.days, sameFrequency.schedule.days);
+  assert.equal(reloaded.endsAt, undefined, "Replacing a temporary cadence with a permanent one clears its stored end date");
+  const persisted = await schedule.get();
+  for (const [key,value] of Object.entries(legacySchedule)) assert.deepEqual(persisted.get(key),value);
+  const audit = (await schedule.collection("changes").get()).docs.map(doc=>doc.data());
+  assert.equal(audit.find(change=>change.reason==="Family transportation exception").next.endsAt,endsAt);
+  assert.equal(audit.find(change=>change.reason==="Move the same three weekly sessions").previous.endsAt,endsAt);
   const restored = await call(coach,athleteId,"coach-schedule",{
     schedule:{kind:"default"},reason:"Athlete can resume the program cadence",
   });
