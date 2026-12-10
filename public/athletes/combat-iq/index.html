@@ -13,14 +13,18 @@
       <p class="combat-iq-eyebrow">Powered by Sandman™</p>
       <h1 id="combatIqTitle">COMBAT_IQ</h1>
       <p class="combat-iq-tagline">Know Your Sport.</p>
-      <p>Build rules knowledge with a source-backed Senior Freestyle wrestling pilot. IQ XP is session-only and never changes your Sandman rank or athlete XP.</p>
+      <p>Learn wrestling rules at your own pace. IQ XP is session-only and never changes your Sandman rank or athlete XP.</p>
     </section>
 
-    <section id="modePicker" class="combat-iq-modes" aria-labelledby="chooseMode">
-      <h2 id="chooseMode">Choose a mode</h2>
+    <section id="modePicker" hidden class="combat-iq-modes" aria-labelledby="chooseMode">
+      <h2 id="chooseMode">Choose a level and play</h2>
+      <label for="iqLevel">Learn level</label>
+      <select id="iqLevel"></select>
+      <p id="iqLevelStatus" aria-live="polite"></p>
+      <p id="iqModeNotice" role="status" hidden></p>
       <div class="combat-iq-mode-grid">
-        <button type="button" data-mode="learn"><strong>Learn</strong><span>Untimed practice with an explanation after every answer.</span></button>
-        <button type="button" data-mode="corner-challenge"><strong>Corner Challenge</strong><span>Answer for 60 seconds, then review the round.</span></button>
+        <button type="button" data-mode="learn" disabled><strong>Learn</strong><span>Untimed practice with an explanation after every answer.</span></button>
+        <button type="button" data-mode="corner-challenge" disabled><strong>Test Your Might</strong><span id="iqTimedStatus">Corner Challenge · 60 seconds · Earn Wrestling Stripe 3 to unlock.</span></button>
       </div>
     </section>
 

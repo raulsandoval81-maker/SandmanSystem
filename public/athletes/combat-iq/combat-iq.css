@@ -26,3 +26,6 @@
 [hidden]{display:none!important}
 @media(max-width:700px){.combat-iq-mode-grid{grid-template-columns:1fr}.combat-iq-status{grid-template-columns:1fr 1fr}.combat-iq-status>div:last-child{grid-column:1/-1}.combat-iq-hero{padding:32px 22px}.combat-iq-modes,.combat-iq-game,.combat-iq-roadmap{padding:20px 16px;border-radius:17px}}
 @media(prefers-reduced-motion:reduce){.combat-iq-mode-grid button{transform:none!important}}
+
+.combat-iq-mode-grid button:disabled{cursor:default;opacity:.72;transform:none;border-color:var(--athlete-line)}
+#iqLevel{margin-inline-start:.5rem;min-height:44px;max-width:100%;font:inherit;color:var(--athlete-ink);background:var(--athlete-bg);border:1px solid var(--athlete-line);border-radius:8px;padding:4px 8px}
