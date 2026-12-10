@@ -154,11 +154,26 @@ def publish(plan, payload, token):
                       "project": PROJECT, "applicationSha": APP, "rollbackVersion": prior[1]}, sort_keys=True), flush=True)
 
 
+def verify_installed(plan, payload, token):
+    expected = ("sites/sandman-combat-staging/releases/1796940590657000",
+                "sites/sandman-combat-staging/versions/20241042a35872ee")
+    require(active(token) == expected, "Staging no longer serves the verified run 37 release")
+    manifest = files(token, expected[1])
+    require((ASSETS | DEPENDENCIES | {MARKER, RUNTIME}) <= manifest.keys(), "Installed dependency missing")
+    marker, runtime = public(MARKER, expected[1]), public(RUNTIME, expected[1])
+    check_boundary(json.loads(marker), runtime.decode())
+    checks = {**plan["dependencies"], **{path: sha(data) for path, data in payload.items()
+              if path not in TREE_PAGES | {TREE_CSS, DRAWER}}, DRAWER: plan["targetDrawer"]}
+    diffs = verify_public(checks, expected[1])
+    require(not diffs and active(token) == expected, "Version or asset readback changed")
+    print("PASS_COMBAT_IQ_1173_PALETTE_STAGING_READBACK", flush=True)
+
+
 if __name__ == "__main__":
     try:
         mode, checkout = sys.argv[1:]
-        require(mode in {"verify", "publish"}, "Invalid release mode")
-        if mode == "publish":
+        require(mode in {"verify", "publish", "verify-installed"}, "Invalid release mode")
+        if mode != "verify":
             guard(os.environ)
         plan, payload = package(Path(checkout))
         if mode == "verify":
@@ -166,6 +181,9 @@ if __name__ == "__main__":
         else:
             token = os.environ.get("IQ_STAGING_ACCESS_TOKEN", "").strip()
             require(token and not any(ch.isspace() for ch in token), "Missing staging access token")
-            publish(plan, payload, token)
+            if mode == "verify-installed":
+                verify_installed(plan, payload, token)
+            else:
+                publish(plan, payload, token)
     except (HTTPError, URLError, OSError, ValueError, KeyError) as error:
         raise SystemExit(f"STOP_NO_RETRY: {error}. Check staging before any retry.")
