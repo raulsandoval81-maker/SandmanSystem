@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "bankId": "ifma-youth-core-2026",
+  "bankVersion": "2.0.0",
+  "questions": [
+    {
+      "id": "ifma-y-001",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "medical safety",
+      "difficulty": 1,
+      "format": "true-false",
+      "prompt": "An athlete must be passed fit by the appointed doctor before the competition weigh-in each day.",
+      "answerOptions": [
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 5
+        },
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 0
+        }
+      ],
+      "explanation": "The daily medical check comes before weigh-in so an athlete's fitness is evaluated before competition continues.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rule 11.2 — Medical examination"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-002",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "officiating",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Who controls the contest inside the ring?",
+      "answerOptions": [
+        {
+          "id": "referee",
+          "label": "The approved referee",
+          "xp": 5
+        },
+        {
+          "id": "coach",
+          "label": "Either athlete's coach",
+          "xp": 0
+        },
+        {
+          "id": "timekeeper",
+          "label": "The timekeeper",
+          "xp": 0
+        }
+      ],
+      "explanation": "The referee controls the contest in the ring; judges score from outside the ring.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 21.5 and 26.3 — Referee authority"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-003",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "scoring",
+      "difficulty": 2,
+      "format": "true-false",
+      "prompt": "The referee also marks a scoring paper for the same contest.",
+      "answerOptions": [
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 5
+        },
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 0
+        }
+      ],
+      "explanation": "IFMA separates control and scoring: the referee officiates in the ring and does not score that contest.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rule 21.5 — Separate referee and scoring roles"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-004",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "scoring",
+      "difficulty": 2,
+      "format": "multiple-choice",
+      "prompt": "How many judges may mark an IFMA contest?",
+      "answerOptions": [
+        {
+          "id": "three-five",
+          "label": "Three or five",
+          "xp": 5
+        },
+        {
+          "id": "one",
+          "label": "One",
+          "xp": 0
+        },
+        {
+          "id": "seven",
+          "label": "Always seven",
+          "xp": 0
+        }
+      ],
+      "explanation": "IFMA permits a panel of three or five judges seated adjacent to the ring.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 21.6–21.6.1 — Judges"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-005",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "referee commands",
+      "difficulty": 2,
+      "format": "situational-judgment",
+      "prompt": "The referee commands YOOT (Stop). What is the correct response?",
+      "answerOptions": [
+        {
+          "id": "stop",
+          "label": "Stop immediately and wait for direction",
+          "xp": 5
+        },
+        {
+          "id": "finish",
+          "label": "Finish the combination first",
+          "xp": 0
+        }
+      ],
+      "explanation": "Continuing after YOOT is a foul. Immediate compliance protects both athletes.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 26.3 and 31.2.21 — Stop command"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-006",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "referee commands",
+      "difficulty": 3,
+      "format": "multiple-choice",
+      "prompt": "After YAEK (Break), when may an athlete resume?",
+      "answerOptions": [
+        {
+          "id": "chock",
+          "label": "After stepping back and the referee orders CHOCK",
+          "xp": 5
+        },
+        {
+          "id": "immediate",
+          "label": "Immediately after separating",
+          "xp": 0
+        },
+        {
+          "id": "coach",
+          "label": "When the coach signals",
+          "xp": 0
+        }
+      ],
+      "explanation": "Athletes break, step back, and wait for CHOCK before resuming action.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 26.3 and 31.2.21–31.2.22 — Break and resume"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-007",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "safety",
+      "difficulty": 3,
+      "format": "true-false",
+      "prompt": "Striking after the round has ended is a foul.",
+      "answerOptions": [
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 5
+        },
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 0
+        }
+      ],
+      "explanation": "The end signal stops scoring action; striking afterward is prohibited.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rule 31.2.20 — End of round"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-008",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "safety",
+      "difficulty": 4,
+      "format": "rules-interpretation",
+      "prompt": "If the referee decides an athlete is in danger, what must happen?",
+      "answerOptions": [
+        {
+          "id": "stop",
+          "label": "Stop the contest for safety",
+          "xp": 5
+        },
+        {
+          "id": "wait",
+          "label": "Wait until the round ends",
+          "xp": 0
+        }
+      ],
+      "explanation": "When the referee determines the athlete is in danger, the contest must stop for safety.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 26.2, 26.4 and 30.2.1 — Safety stoppage"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-009",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "tradition",
+      "difficulty": 4,
+      "format": "multiple-choice",
+      "prompt": "When do athletes perform the Wai Kru in an IFMA bout?",
+      "answerOptions": [
+        {
+          "id": "before-first",
+          "label": "Before the first round",
+          "xp": 5
+        },
+        {
+          "id": "between",
+          "label": "Between every round",
+          "xp": 0
+        },
+        {
+          "id": "after-result",
+          "label": "Only after the result",
+          "xp": 0
+        }
+      ],
+      "explanation": "The referee signals for the traditional Wai Kru after the equipment check and before the first round.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 19.2 and 20.1 — Wai Kru before the first round"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "ifma-y-010",
+      "sport": "muay-thai",
+      "ruleset": "IFMA Rules & Regulations",
+      "rulesEdition": "IFMA v3.0, May 11, 2026",
+      "division": "IFMA youth core; check local event rules separately",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 8,
+        "maximum": 17
+      },
+      "category": "division awareness",
+      "difficulty": 5,
+      "format": "true-false",
+      "prompt": "Can you assume every youth division and local event follows the same contact rules?",
+      "answerOptions": [
+        {
+          "id": "false",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "true",
+          "label": "Yes",
+          "xp": 0
+        }
+      ],
+      "explanation": "IFMA lists restrictions by division. Check the adopted rules and division for the actual event before relying on a contact rule.",
+      "source": {
+        "organization": "IFMA",
+        "title": "IFMA Rules & Regulations for International Competition",
+        "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+        "locator": "Rules 5.3 and 31.3 — Divisions and restrictions"
+      },
+      "contentVersion": "2.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ test("IQ 0 is open without stripes while the reserved ladder stays unavailable",
 test("synthetic athletes receive only source-verified packs for their sport and age", () => {
   const packs = (athlete) => eligiblePacks(catalog, athlete).map(({ id }) => id);
   assert.deepEqual(packs({ age: 10, sport: "wrestling", stripeCount: 0 }), ["usaw-kids-folkstyle-2027"]);
-  assert.deepEqual(packs({ age: 15, track: "muaythai" }), ["ifma-youth-core-2023"]);
+  assert.deepEqual(packs({ age: 15, track: "muaythai" }), ["ifma-youth-core-2026"]);
   assert.deepEqual(packs({ age: 16, primaryDiscipline: "boxing" }), ["usa-boxing-core-2026"]);
   assert.deepEqual(packs({ age: 30, activeDiscipline: "boxing" }), ["usa-boxing-core-2026"]);
   assert.deepEqual(packs({ age: 25, sport: "wrestling" }), ["uww-senior-freestyle-2026"]);

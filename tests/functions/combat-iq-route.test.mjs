@@ -32,5 +32,8 @@ test("Combat IQ progress is isolated and contains no athlete XP ledger or Fireba
     read("public/athletes/combat-iq/combat-iq.js"), read("public/assets/js/combat-iq/engine.js"), read("public/assets/js/combat-iq/question-bank.js"),
   ])).join("\n");
   assert.doesNotMatch(sources, /firebase|firestore|httpsCallable|setDoc|updateDoc|addDoc|xpAward|xpLedger|activeRank|lifetimeRank/i);
-  assert.match(await read("public/athletes/combat-iq/index.html"), /separate from Sandman ranks and athlete XP/);
+  const html = await read("public/athletes/combat-iq/index.html");
+  assert.match(html, /Once you know the rules, be the best at using them\./);
+  assert.match(html, /<figcaption>Coach<\/figcaption>/);
+  assert.doesNotMatch(html, /separate from Sandman ranks and athlete XP/);
 });

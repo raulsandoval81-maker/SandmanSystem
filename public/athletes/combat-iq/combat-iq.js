@@ -1,5 +1,5 @@
 import { createClassicRound, createCombatIqRun, CombatIqRunError } from "/assets/js/combat-iq/engine.js";
-import { combatIqAthleteAge, combatIqModeAccess, eligiblePacks, IQ_TIERS } from "/assets/js/combat-iq/access-policy.js";
+import { combatIqAthleteAge, combatIqModeAccess, combatIqPackSupportsMode, eligiblePacks, IQ_TIERS } from "/assets/js/combat-iq/access-policy.js";
 import { loadCombatIqBank, loadCombatIqCatalog } from "/assets/js/combat-iq/question-bank.js";
 import { loadCombatIqProgress, recordCombatIqRound } from "/assets/js/combat-iq/progress.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -52,10 +52,14 @@ async function loadPack() {
   if (!selectedPack) throw new Error("No reviewed rules pack is eligible for this athlete profile.");
   const loaded = await loadCombatIqBank(selectedPack.url, { sport: selectedPack.sport, audience: "Athlete IQ", age: athleteAge });
   questions = [...loaded.questions];
-  const enough = questions.length >= 10;
-  document.querySelectorAll('[data-mode="learn"], [data-mode="classic"], [data-mode="qualifying"]').forEach((button) => { button.disabled = !enough; });
-  elements.notice.hidden = enough;
-  elements.notice.textContent = enough ? "" : "This pack is not available yet: it needs ten eligible, source-verified questions.";
+  document.querySelectorAll('[data-mode="learn"], [data-mode="classic"], [data-mode="qualifying"]').forEach((button) => {
+    button.disabled = !combatIqPackSupportsMode(button.dataset.mode, questions.length);
+  });
+  const fullRounds = combatIqPackSupportsMode("classic", questions.length);
+  elements.notice.hidden = fullRounds;
+  elements.notice.textContent = fullRounds ? "" : questions.length
+    ? "Learn is available. Classic and Qualifying Round need ten eligible questions."
+    : "There are no eligible questions for this pack yet.";
 }
 function roundFor(mode) {
   const difficulty = elements.difficulty.value;
@@ -67,6 +71,7 @@ function start(mode) {
   if (!combatIqModeAccess(mode).available && mode !== "qualifying") {
     elements.notice.textContent = `${modeName(mode)} is reserved and not available yet.`; elements.notice.hidden = false; return;
   }
+  if (!combatIqPackSupportsMode(mode, questions.length)) return;
   stopTimer();
   roundQuestions = roundFor(mode);
   run = createCombatIqRun({ mode, questions: roundQuestions });

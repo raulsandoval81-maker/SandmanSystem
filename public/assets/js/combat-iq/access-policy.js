@@ -6,6 +6,13 @@ export const IQ_TIERS = Object.freeze([
   Object.freeze({ tier: 4, modes: Object.freeze(["ranked"]), available: false }),
 ]);
 
+export function combatIqPackSupportsMode(mode, questionCount) {
+  if (!Number.isInteger(questionCount) || questionCount < 1) return false;
+  if (mode === "learn") return true;
+  if (mode === "classic" || mode === "qualifying") return questionCount >= 10;
+  return false;
+}
+
 export function modeTier(mode) { return IQ_TIERS.find((entry) => entry.modes.includes(mode)) || null; }
 export function combatIqModeAccess(mode) {
   const tier = modeTier(mode);
