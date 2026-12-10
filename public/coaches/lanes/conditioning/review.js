@@ -1,4 +1,5 @@
 import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { pacificCalendarDate, pacificEndOfDay } from "/assets/js/pacific-calendar-date.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 import {
   db,
@@ -674,12 +675,36 @@ if (spartanForm) {
   const editor = document.getElementById("spartan-schedule-editor");
   const days = document.getElementById("spartan-schedule-days");
   const scheduleStatus = document.getElementById("spartan-schedule-status");
+  const currentCadence = document.getElementById("spartan-current-cadence");
+  const lastChange = document.getElementById("spartan-last-change");
+  const proposedCadence = document.getElementById("spartan-proposed-cadence");
   const scheduleMode = spartanForm.elements.scheduleMode;
-  scheduleMode.addEventListener("change", () => { days.hidden = scheduleMode.value !== "custom"; });
-  function renderSchedule(value) {
+  const scheduleEnd = spartanForm.elements.scheduleEnd;
+  const scheduleReason = spartanForm.elements.scheduleReason;
+  let programDefault = [];
+  const cadenceText = value => value?.kind === "paused" ? "Paused"
+    : `${(value?.kind === "custom" ? value.days : programDefault).join(" / ")} (${(value?.kind === "custom" ? value.days : programDefault).length} per week)`;
+  function renderPreview() {
+    days.hidden = scheduleMode.value !== "custom";
+    const selected = [...days.querySelectorAll("input:checked")].map(input => input.value);
+    const proposal = scheduleMode.value === "custom" ? {kind:"custom", days:selected}
+      : scheduleMode.value === "paused" ? {kind:"paused"} : null;
+    proposedCadence.textContent = `New cadence: ${cadenceText(proposal)}${scheduleEnd.value ? ` through ${scheduleEnd.value}` : ""}.`;
+  }
+  scheduleMode.addEventListener("change", renderPreview);
+  scheduleEnd.addEventListener("input", renderPreview);
+  days.addEventListener("change", renderPreview);
+  function renderSchedule(result) {
+    const value = result?.schedule;
+    programDefault = result?.programDefault || programDefault;
     scheduleMode.value = value?.kind || "default";
     days.hidden = scheduleMode.value !== "custom";
     for (const input of days.querySelectorAll("input")) input.checked = value?.days?.includes(input.value) ?? false;
+    scheduleEnd.value = value?.endsAt ? pacificCalendarDate(value.endsAt) : "";
+    currentCadence.textContent = `Current cadence: ${cadenceText(value)}.`;
+    lastChange.textContent = result?.lastChange?.reason
+      ? `Last changed by ${result.lastChange.updatedBy}: ${result.lastChange.reason}` : "";
+    renderPreview();
   }
   let loaded;
   spartanForm.elements.athleteId.addEventListener("input", () => {
@@ -698,15 +723,20 @@ if (spartanForm) {
     const controls = [...spartanForm.elements];
     controls.forEach(control => { control.disabled = true; });
     try {
-      if (action === "coach-schedule") {
+      if (action === "coach-schedule" || action === "coach-schedule-default") {
         if (!loaded || loaded.athleteId !== athleteId || editor.hidden) {
           throw new Error("Load the athlete before making a schedule change.");
         }
         const selected = [...days.querySelectorAll("input:checked")].map(input => input.value);
-        const schedule = { kind: scheduleMode.value, ...(scheduleMode.value === "custom" ? {days:selected} : {}) };
-        const saved = await spartanAction("coach-schedule", { athleteId, schedule });
-        renderSchedule(saved.schedule);
-        scheduleStatus.textContent = "Drop schedule saved.";
+        const kind = action === "coach-schedule-default" ? "default" : scheduleMode.value;
+        const endsAt = scheduleEnd.value ? pacificEndOfDay(scheduleEnd.value) : undefined;
+        const schedule = { kind, ...(kind === "custom" ? {days:selected} : {}), ...(endsAt ? {endsAt} : {}) };
+        const saved = await spartanAction("coach-schedule", {
+          athleteId, schedule, reason: scheduleReason.value,
+        });
+        renderSchedule(saved);
+        scheduleReason.value = "";
+        scheduleStatus.textContent = kind === "default" ? "Returned to the program default." : "Spartan cadence exception saved.";
         return;
       }
       let confirmation = "";
@@ -726,7 +756,7 @@ if (spartanForm) {
         scheduleStatus.textContent = "";
         try {
           const result = await spartanAction("coach-schedule", { athleteId });
-          renderSchedule(result.schedule);
+          renderSchedule(result);
           editor.hidden = false;
         } catch {
           // A failed schedule read must not hide existing workout/XP review.
@@ -739,7 +769,7 @@ if (spartanForm) {
       assign.hidden = state.complete || Boolean(state.session);
       decision.hidden = state.complete || state.session?.status !== "submitted";
     } catch (error) {
-      if (action === "coach-schedule") {
+      if (action === "coach-schedule" || action === "coach-schedule-default") {
         scheduleStatus.textContent = error.message || "Unable to save the drop schedule.";
         return;
       }
