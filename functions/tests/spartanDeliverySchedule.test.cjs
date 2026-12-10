@@ -73,15 +73,20 @@ test("a new calendar never applies retroactively; Wednesday is selectable", () =
 });
 
 test("temporary cadence and pause revert to the program default at their end", () => {
-  const temporary = override({kind:"custom", days:["Mon","Wed","Fri"], endsAt:friday}, "f8", monday);
+  const pacificFridayEnd = at("2026-12-12T07:59:59.999Z");
+  const temporary = override({kind:"custom", days:["Mon","Wed","Fri"], endsAt:pacificFridayEnd}, "f8", monday);
   assert.deepEqual(delivery({...baseline, track:"f8", supervisedDelivery:true, override:temporary,
     policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:wednesday}),
     {state:"ready",sessionN:1,opensAt:wednesday});
   assert.deepEqual(delivery({...baseline, track:"f8", supervisedDelivery:true, override:temporary,
-    policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:friday}),
+    policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:pacificFridayEnd - 1}),
+    {state:"ready",sessionN:1,opensAt:wednesday});
+  assert.deepEqual(delivery({...baseline, track:"f8", supervisedDelivery:true, override:temporary,
+    policy:{...baseline.policy,calendars:{f8:spartanProgramCadence("f8")}},now:pacificFridayEnd}),
     {state:"ready",sessionN:1,opensAt:monday});
-  const pause = override({kind:"paused",endsAt:friday},"f8",monday);
-  assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:wednesday}).state,"paused");
+  const pause = override({kind:"paused",endsAt:pacificFridayEnd},"f8",monday);
+  assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:pacificFridayEnd - 1}).state,"paused");
+  assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:pacificFridayEnd}).state,"ready");
   assert.throws(() => override({kind:"paused"},"f8",monday), /end date/);
 });
 

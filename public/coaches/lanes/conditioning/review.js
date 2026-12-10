@@ -1,4 +1,5 @@
 import { spartanAction } from "/assets/js/spartan-session-client.js";
+import { pacificCalendarDate, pacificEndOfDay } from "/assets/js/pacific-calendar-date.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 import {
   db,
@@ -699,7 +700,7 @@ if (spartanForm) {
     scheduleMode.value = value?.kind || "default";
     days.hidden = scheduleMode.value !== "custom";
     for (const input of days.querySelectorAll("input")) input.checked = value?.days?.includes(input.value) ?? false;
-    scheduleEnd.value = value?.endsAt ? new Date(value.endsAt).toISOString().slice(0, 10) : "";
+    scheduleEnd.value = value?.endsAt ? pacificCalendarDate(value.endsAt) : "";
     currentCadence.textContent = `Current cadence: ${cadenceText(value)}.`;
     lastChange.textContent = result?.lastChange?.reason
       ? `Last changed by ${result.lastChange.updatedBy}: ${result.lastChange.reason}` : "";
@@ -728,7 +729,7 @@ if (spartanForm) {
         }
         const selected = [...days.querySelectorAll("input:checked")].map(input => input.value);
         const kind = action === "coach-schedule-default" ? "default" : scheduleMode.value;
-        const endsAt = scheduleEnd.value ? new Date(`${scheduleEnd.value}T23:59:59.999`).getTime() : undefined;
+        const endsAt = scheduleEnd.value ? pacificEndOfDay(scheduleEnd.value) : undefined;
         const schedule = { kind, ...(kind === "custom" ? {days:selected} : {}), ...(endsAt ? {endsAt} : {}) };
         const saved = await spartanAction("coach-schedule", {
           athleteId, schedule, reason: scheduleReason.value,
