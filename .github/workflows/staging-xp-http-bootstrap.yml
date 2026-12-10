@@ -18,6 +18,7 @@ on:
           - honor-full-staging-acceptance
           - honor-adult-stage-delta
           - coach-cadence-1151-read-only
+          - coach-cadence-1151-install
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -647,3 +648,117 @@ jobs:
           name: coach-cadence-1151-read-only-${{ github.run_id }}
           path: ${{ runner.temp }}/coach-cadence-1151-read-only.json
           if-no-files-found: error
+
+  coach-cadence-1151-package:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'coach-cadence-1151-install' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COACH_CADENCE_1151_STAGE_INSTALL'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm #1151 is open and unchanged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1151" | jq -e '
+            .state == "open" and .merged == false and .base.ref == "main" and
+            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .head.sha == "513c7a4e89a14a14b55cab700639346b49b69b7d"
+          ' >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: 513c7a4e89a14a14b55cab700639346b49b69b7d
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test installer safeguards without cloud credentials
+        run: python3 scripts/releases/honor-1129/test-coach-cadence-1151-install.py
+      - name: Build and verify exactly one callable and three assets
+        run: |
+          set -euo pipefail
+          npm ci --prefix application/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix application/functions
+          (cd application && TZ=America/Los_Angeles node --test functions/tests/spartanDeliverySchedule.test.cjs tests/functions/coach-spartan-cadence-editor.test.mjs)
+          python3 scripts/releases/honor-1129/coach-cadence-1151-install.py package application "$RUNNER_TEMP/cadence-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coach-cadence-1151-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/cadence-package
+          if-no-files-found: error
+
+  coach-cadence-1151-install:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'coach-cadence-1151-install' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COACH_CADENCE_1151_STAGE_INSTALL'
+    needs: coach-cadence-1151-package
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: coach-cadence-1151-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/cadence-package
+      - name: Pin the open PR and the exact verified run #25 rollback receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1151" | jq -e '
+            .state == "open" and .merged == false and .base.ref == "main" and
+            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .head.sha == "513c7a4e89a14a14b55cab700639346b49b69b7d"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48581993875" | jq -e '
+            .head_sha == "19966dd362dafb938779f950bc88e594b5f82d90" and .head_branch == "main" and
+            .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48581993875/artifacts" | jq -e '
+            .artifacts | any(.id == 16421922397 and .name == "coach-cadence-1151-read-only-48581993875" and
+              .expired == false and .digest == "sha256:5b0fbcb7ec12239f558ebb1e5d6d9cf6721804af2159e52a5aa70b14b0102538")
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16421922397/zip" > "$RUNNER_TEMP/cadence-receipt.zip"
+          echo "5b0fbcb7ec12239f558ebb1e5d6d9cf6721804af2159e52a5aa70b14b0102538  $RUNNER_TEMP/cadence-receipt.zip" | sha256sum -c
+          test "$(unzip -Z1 "$RUNNER_TEMP/cadence-receipt.zip")" = coach-cadence-1151-read-only.json
+          unzip -p "$RUNNER_TEMP/cadence-receipt.zip" coach-cadence-1151-read-only.json > "$RUNNER_TEMP/cadence-receipt.json"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Install and verify only the pinned Coach cadence delta
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+        run: python3 scripts/releases/honor-1129/coach-cadence-1151-install.py install "$RUNNER_TEMP/cadence-package" "$RUNNER_TEMP/cadence-receipt.json" "$RUNNER_TEMP/cadence-install.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-cadence-1151-install-${{ github.run_id }}
+          path: ${{ runner.temp }}/cadence-install.jsonl
+          if-no-files-found: warn
