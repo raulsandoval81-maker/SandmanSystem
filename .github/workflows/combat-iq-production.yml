@@ -1,0 +1,90 @@
+name: COMBAT_IQ protected adult production pilot
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/combat-iq-production.yml'
+      - 'scripts/releases/combat-iq-production/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Exact production project
+        required: true
+        type: string
+      confirm_application:
+        description: Exact reviewed COMBAT_IQ application SHA
+        required: true
+        type: string
+      confirm_pilot:
+        description: Confirm adult-only COMBAT_IQ Hosting release
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('combat-iq-production-verify-{0}', github.ref) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 65d207044e6449feb499c196eff2285648a04826
+          path: reviewed-iq
+          persist-credentials: false
+      - name: Verify package and Hosting-only scope
+        run: |
+          python3 scripts/releases/combat-iq-production/release.py verify reviewed-iq
+          python3 scripts/releases/combat-iq-production/test_release.py
+  production:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '65d207044e6449feb499c196eff2285648a04826' && inputs.confirm_pilot == 'COMBAT_IQ_1159_ADULT_PILOT'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 65d207044e6449feb499c196eff2285648a04826
+          path: reviewed-iq
+          persist-credentials: false
+      - name: Require passing signed-in staging acceptance before credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          good() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" | jq -e --arg head "$2" '
+              .head_branch == "main" and .head_sha == $head and .event == "workflow_dispatch" and
+              .run_attempt == 1 and .conclusion == "success" and .path == ".github/workflows/staging-xp-http-bootstrap.yml"' >/dev/null
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1/jobs" | jq -e --arg name "$3" '
+              any(.jobs[]; .name == $name and .conclusion == "success")' >/dev/null
+          }
+          good 48624962645 e451fbb6f4b69b1e1356d0f842c9c6f676417afa combat-iq-acceptance
+          good 48626454950 021f3f9375a11b3bcb0e4524dd5c687a03c8f2c4 combat-iq-adult-acceptance
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish the adult pilot to production Hosting only
+        env:
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
+          IQ_APPROVAL: ${{ inputs.confirm_pilot }}
+        run: python3 -u scripts/releases/combat-iq-production/release.py publish reviewed-iq "$RUNNER_TEMP/combat-iq-prod.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-iq-production-${{ github.run_id }}
+          path: ${{ runner.temp }}/combat-iq-prod.jsonl
+          if-no-files-found: warn
