@@ -5,8 +5,16 @@ on:
       - '.github/workflows/honor-1129-split-apply.yml'
       - 'scripts/releases/honor-1129/release-split-functions-hosting.py'
       - 'scripts/releases/honor-1129/test-split-installer.py'
+      - 'scripts/releases/honor-1129/operator-finalize.py'
+      - 'scripts/releases/honor-1129/release-handoff-guard.py'
+      - 'scripts/releases/honor-1129/rules-transition.py'
+      - 'scripts/releases/honor-1129/test-operator-finalize.py'
   workflow_dispatch:
     inputs:
+      rollout_run:
+        description: Verified first-stage workflow run ID for rollback only
+        required: false
+        type: string
       operator_receipt:
         description: Fresh Cloud Shell read-only evidence; no credentials
         type: string
@@ -40,7 +48,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Rehearse installer and rollback against simulated I/O
-        run: python3 scripts/releases/honor-1129/test-split-installer.py
+        run: |
+          python3 scripts/releases/honor-1129/test-split-installer.py
+          python3 scripts/releases/honor-1129/test-operator-finalize.py
       - name: Require the exact reviewed #1129, staging pass and production preflight
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,7 +82,7 @@ jobs:
           if-no-files-found: error
   production:
     needs: package
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && inputs.confirm_phase == 'HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && (inputs.confirm_phase == 'HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING' || inputs.confirm_phase == 'HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING')
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 65
@@ -96,6 +106,22 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16229401622/zip" > "$RUNNER_TEMP/baseline.zip"
           python3 scripts/releases/honor-1129/release-production-preflight.py offline "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/unused"
           python3 -m pip install google-auth requests
+      - name: Retrieve verified first-stage receipt for recovery
+        if: inputs.confirm_phase == 'HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLOUT_RUN: ${{ inputs.rollout_run }}
+        run: |
+          set -euo pipefail
+          [[ "$ROLLOUT_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ROLLOUT_RUN" | jq -e '.path == ".github/workflows/honor-1129-split-apply.yml" and .event=="workflow_dispatch" and .head_branch=="main" and .run_attempt==1 and .conclusion=="success"' >/dev/null
+          name="honor-1129-production-release-$ROLLOUT_RUN"
+          read -r artifact digest < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ROLLOUT_RUN/artifacts?name=$name" | jq -er --arg name "$name" '.artifacts | map(select(.name==$name and (.expired|not))) | if length==1 then .[0] | [.id,.digest] | @tsv else error("Expected one verified release artifact") end')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/rollout.zip"
+          printf '%s  %s\n' "${digest#sha256:}" "$RUNNER_TEMP/rollout.zip" | sha256sum -c
+          unzip -p "$RUNNER_TEMP/rollout.zip" honor-production-release.jsonl | tail -n1 > "$RUNNER_TEMP/rollout.json"
+          jq -e '.stage=="PASS_FUNCTIONS_HOSTING_RULES_PENDING"' "$RUNNER_TEMP/rollout.json" >/dev/null
       - uses: google-github-actions/auth@v2
         with:
           project_id: sandmandashboard
@@ -106,7 +132,13 @@ jobs:
           CONFIRM_APP: ${{ inputs.confirm_application }}
           CONFIRM_PHASE: ${{ inputs.confirm_phase }}
           OPERATOR_RECEIPT: ${{ inputs.operator_receipt }}
-        run: python3 scripts/releases/honor-1129/release-split-functions-hosting.py apply "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/production-preflight.json" "$RUNNER_TEMP/production-package" "$RUNNER_TEMP/honor-production-release.jsonl"
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRM_PHASE" == HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING ]]; then
+            python3 scripts/releases/honor-1129/release-split-functions-hosting.py restore "$RUNNER_TEMP/production-preflight.json" "$RUNNER_TEMP/rollout.json" "$RUNNER_TEMP/honor-production-release.jsonl"
+          else
+            python3 scripts/releases/honor-1129/release-split-functions-hosting.py apply "$RUNNER_TEMP/staging.zip" "$RUNNER_TEMP/baseline.zip" "$RUNNER_TEMP/production-preflight.json" "$RUNNER_TEMP/production-package" "$RUNNER_TEMP/honor-production-release.jsonl"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
