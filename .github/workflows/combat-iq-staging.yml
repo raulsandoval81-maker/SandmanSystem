@@ -4,21 +4,9 @@ on:
     paths:
       - '.github/workflows/combat-iq-staging.yml'
       - 'scripts/releases/combat-iq-staging/**'
-  workflow_dispatch:
-    inputs:
-      confirm_project:
-        description: Type sandman-combat-staging
-        required: true
-        type: string
-      confirm_application:
-        description: Exact reviewed COMBAT_IQ application merge SHA
-        required: true
-        type: string
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
 permissions:
   contents: read
-concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-staging-hosting-only' || format('combat-iq-check-{0}', github.ref) }}
-  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -41,47 +29,3 @@ jobs:
           cd reviewed-iq
           node scripts/content/validate-combat-iq-bank.mjs
           node --test tests/functions/combat-iq-*.test.mjs
-  staging:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.confirm_application == '65d207044e6449feb499c196eff2285648a04826'
-    needs: verify
-    environment: staging
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
-      SANDMAN_STAGING_ACK: sandman-combat-staging
-      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
-      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 65d207044e6449feb499c196eff2285648a04826
-          path: reviewed-iq
-          persist-credentials: false
-      - name: Match the exact package before requesting cloud access
-        run: python3 scripts/releases/combat-iq-staging/release.py verify reviewed-iq
-      - id: auth
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          create_credentials_file: true
-          export_environment_variables: true
-          token_format: access_token
-          access_token_lifetime: 900s
-      - name: Check staging credentials
-        run: node scripts/staging/verify-staging-boundary.mjs
-      - name: Preflight, publish, and verify only the COMBAT_IQ staging files
-        env:
-          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-          IQ_CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
-          IQ_STAGING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: python3 -u scripts/releases/combat-iq-staging/release.py publish reviewed-iq

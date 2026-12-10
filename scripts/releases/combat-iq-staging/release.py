@@ -15,7 +15,9 @@ require, sha, active, files, res, public, read, api, overlay, verify_public = (
 )
 PROJECT = "sandman-combat-staging"
 REPO = "raulsandoval81-maker/SandmanSystem"
-WORKFLOW = ".github/workflows/combat-iq-staging.yml"
+WORKFLOW = ".github/workflows/staging-xp-http-bootstrap.yml"
+ACTION = "combat-iq-hosting-install"
+APPROVAL = "COMBAT_IQ_1159_STAGE_HOSTING"
 APP = "65d207044e6449feb499c196eff2285648a04826"
 DRAWER = "/assets/js/athlete-nav.js"
 RUNTIME = "/assets/js/runtime-environment.js"
@@ -34,7 +36,7 @@ def guard(env):
         "GITHUB_REPOSITORY": REPO, "GITHUB_EVENT_NAME": "workflow_dispatch",
         "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
         "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@refs/heads/main",
-        "IQ_CONFIRM_PROJECT": PROJECT, "IQ_CONFIRM_APPLICATION": APP,
+        "IQ_ACTION": ACTION, "IQ_CONFIRM_PROJECT": PROJECT, "IQ_APPROVAL": APPROVAL,
     }.items():
         require(env.get(key) == expected, "Unexpected " + key)
 

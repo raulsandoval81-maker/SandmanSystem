@@ -14,14 +14,14 @@ class TestRelease(unittest.TestCase):
             "GITHUB_REPOSITORY": release.REPO, "GITHUB_EVENT_NAME": "workflow_dispatch",
             "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
             "GITHUB_WORKFLOW_REF": f"{release.REPO}/{release.WORKFLOW}@refs/heads/main",
-            "IQ_CONFIRM_PROJECT": release.PROJECT, "IQ_CONFIRM_APPLICATION": release.APP,
+            "IQ_ACTION": release.ACTION, "IQ_CONFIRM_PROJECT": release.PROJECT, "IQ_APPROVAL": release.APPROVAL,
         }
         release.guard(env)
         for key, wrong in {
             "GITHUB_REPOSITORY": "other/repo", "GITHUB_EVENT_NAME": "pull_request",
             "GITHUB_REF": "refs/heads/other", "GITHUB_RUN_ATTEMPT": "2",
             "GITHUB_WORKFLOW_REF": "other", "IQ_CONFIRM_PROJECT": "sandmandashboard",
-            "IQ_CONFIRM_APPLICATION": "wrong",
+            "IQ_ACTION": "deploy", "IQ_APPROVAL": "wrong",
         }.items():
             with self.subTest(key=key), self.assertRaises(ValueError):
                 release.guard(dict(env, **{key: wrong}))
