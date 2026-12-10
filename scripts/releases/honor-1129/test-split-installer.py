@@ -1,5 +1,6 @@
 """Exercise the actual installer coordinator with simulated cloud I/O."""
 import importlib
+import json
 import os
 import tempfile
 from datetime import datetime,timezone
@@ -72,6 +73,12 @@ class Release(unittest.TestCase):
    else: self.assertIsNone(fault)
   return actions,events,hosting[0]
 
+ def test_real_journal_preserves_stage_and_resource_name(self):
+  with tempfile.TemporaryDirectory() as td:
+   path=Path(td)/"journal.jsonl"
+   m.make_journal(path)("verified-function", name="incrementXp")
+   row=json.loads(path.read_bytes())
+   self.assertEqual((row["stage"],row["name"]),("verified-function","incrementXp"))
  def test_verified_release_stops_before_rules(self):
   a,e,h=self.run_scenario()
   self.assertEqual(a,[n+"-candidate" for n in m.PACKAGE_SHA]+["new-version"])
