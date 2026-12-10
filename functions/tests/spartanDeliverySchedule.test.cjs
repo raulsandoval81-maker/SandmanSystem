@@ -86,7 +86,19 @@ test("temporary cadence and pause revert to the program default at their end", (
     {state:"ready",sessionN:1,opensAt:monday});
   const pause = override({kind:"paused",endsAt:pacificFridayEnd},"f8",monday);
   assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:pacificFridayEnd - 1}).state,"paused");
-  assert.equal(delivery({...baseline,track:"f8",supervisedDelivery:true,override:pause,now:pacificFridayEnd}).state,"ready");
+  const nextMonday = at("2026-12-14T16:00:00Z");
+  const youth = {...baseline,track:"f8",supervisedDelivery:true,override:pause};
+  for (const now of [pacificFridayEnd, pacificFridayEnd + 1, nextMonday - 1]) {
+    assert.deepEqual(delivery({...youth, now}), {state:"scheduled",sessionN:1,opensAt:nextMonday});
+  }
+  assert.deepEqual(delivery({...youth, now:nextMonday}), {state:"ready",sessionN:1,opensAt:nextMonday});
+  const nextThursday = at("2026-12-17T16:00:00Z");
+  assert.deepEqual(delivery({...youth, now:nextMonday + 1, nextWorkoutN:2,
+    previous:{track:"f8",sessionN:1,status:"submitted",firstSubmittedAt:nextMonday + 1}}),
+    {state:"scheduled",sessionN:2,opensAt:nextThursday});
+  const teenPause = override({kind:"paused",endsAt:pacificFridayEnd},"f4",monday);
+  assert.deepEqual(delivery({...baseline,override:teenPause,now:pacificFridayEnd}),
+    {state:"ready",sessionN:1,opensAt:monday});
   assert.throws(() => override({kind:"paused"},"f8",monday), /end date/);
 });
 
