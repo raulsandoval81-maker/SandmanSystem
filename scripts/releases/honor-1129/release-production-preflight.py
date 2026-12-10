@@ -41,6 +41,8 @@ RECOVERY_FUNCTIONS={
 }
 RECOVERY_IMAGE="us-central1-docker.pkg.dev/sandmandashboard/gcf-artifacts/sandmandashboard__us--central1__increment_xp@sha256:37bffa348a074cbe0aa494173900953d42a0d90fe7ca4c0ad6cf83026d6da630"
 RECOVERY_BASE="us-central1-docker.pkg.dev/serverless-runtimes/google-22-full/runtimes/nodejs22"
+RECOVERY_XP_REVISION=RECOVERY_FUNCTIONS["incrementXp"][0]
+RECOVERY_XP_V1_PATH=f"/apis/serving.knative.dev/v1/namespaces/{PROJECT}/revisions/{RECOVERY_XP_REVISION}"
 require, sha, canonical=base.require, base.sha, base.canonical
 
 def guard(env, phase):
@@ -91,10 +93,12 @@ class API:
  def req(self,url,label,body=None,media=False):
   from urllib.parse import urlsplit
   dest=urlsplit(url)
-  require(dest.scheme=="https" and dest.netloc in {"firebase.googleapis.com","firestore.googleapis.com",
+  standard=dest.netloc in {"firebase.googleapis.com","firestore.googleapis.com",
        "cloudfunctions.googleapis.com","firebaserules.googleapis.com","firebasehosting.googleapis.com",
        "run.googleapis.com","cloudresourcemanager.googleapis.com","iam.googleapis.com","storage.googleapis.com"}
-       and not dest.fragment,"Unexpected read-only endpoint")
+  pinned_xp=(dest.netloc=="us-central1-run.googleapis.com" and dest.path==RECOVERY_XP_V1_PATH
+             and not dest.query)
+  require(dest.scheme=="https" and (standard or pinned_xp) and not dest.fragment,"Unexpected read-only endpoint")
   if body is not None:
    require(dest.path.endswith((":testIamPermissions",":generateDownloadUrl",":batchGet")),"Unexpected production POST")
   method="GET" if body is None else "POST"
@@ -151,6 +155,15 @@ def get_archive(api,name,source):
   require(bool(names) and len(names)==len(set(names)) and z.testzip() is None,"Invalid rollback ZIP")
  return raw
 
+def verify_recovery_xp(api,revision):
+ require(revision==RECOVERY_XP_REVISION,"Unexpected XP fallback revision")
+ v1=api.get("https://us-central1-run.googleapis.com"+RECOVERY_XP_V1_PATH,"Verify pinned XP image")
+ require(v1["status"]["imageDigest"]==RECOVERY_IMAGE,"XP fallback image drift")
+ rr=api.get(RUN+PARENT+"/services/incrementxp/revisions/"+revision,"Verify XP fallback runtime")
+ c=rr["containers"][0]
+ require(c.get("baseImageUri")==RECOVERY_BASE and c.get("buildInfo",{}).get("functionTarget")=="incrementXp",
+         "XP fallback runtime drift")
+
 def capture(api,baseline,record,*, split_github=False, recovery=False):
  def phase(s):
   record["lastPhase"]=s
@@ -199,12 +212,7 @@ def capture(api,baseline,record,*, split_github=False, recovery=False):
            and traffic[0].get("revision","").split("/")[-1]==revision
            and sha(raw)==RECOVERY_FUNCTIONS[name][2],"Live recovery revision or source drift: "+name)
    if name=="incrementXp":
-    v1=api.get(f"https://us-central1-run.googleapis.com/apis/serving.knative.dev/v1/namespaces/{PROJECT}/revisions/{revision}","Verify pinned XP image")
-    require(v1["status"]["imageDigest"]==RECOVERY_IMAGE,"XP fallback image drift")
-    rr=api.get(RUN+PARENT+"/services/incrementxp/revisions/"+revision,"Verify XP fallback runtime")
-    c=rr["containers"][0]
-    require(c.get("baseImageUri")==RECOVERY_BASE and c.get("buildInfo",{}).get("functionTarget")=="incrementXp",
-            "XP fallback runtime drift")
+    verify_recovery_xp(api,revision)
   require(function(api,name)==row,"Function changed while verifying rollback")
   records[name]=row
   record["functions"][name]={"revision":revision,"source":source,"sourceSha256":sha(raw),"sourceSize":len(raw),
@@ -233,14 +241,20 @@ if __name__=="__main__":
  if phase=="offline":
   print("PASS: verified exact staging and rollback evidence")
  else:
-  require(phase in ("preflight","split-github-preflight"),"Unsupported execution mode")
-  split_github=phase=="split-github-preflight"
-  guard(os.environ,"HONOR_1129_SPLIT_GITHUB_READ_ONLY" if split_github else "HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF")
+  require(phase in ("preflight","split-github-preflight","recovery-read-only"),"Unsupported execution mode")
+  recovery=phase=="recovery-read-only"
+  split_github=phase in ("split-github-preflight","recovery-read-only")
+  expected_phase=("HONOR_1129_RECOVERY_READ_ONLY" if recovery else
+                  "HONOR_1129_SPLIT_GITHUB_READ_ONLY" if split_github else
+                  "HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF")
+  guard(os.environ,expected_phase)
   record={"project":PROJECT,"applicationSha":APP,"status":"STOP_NO_RETRY","readOnly":True,
           "functions":{},"productionTouched":False}
   try:
-   capture(auth(),baseline,record,split_github=split_github)
-   record["status"]=("PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING" if split_github else "PASS_PRODUCTION_ROLLBACK_AND_PERMISSIONS")
+   capture(auth(),baseline,record,split_github=split_github,recovery=recovery)
+   record["status"]=("PASS_RECOVERY_READ_ONLY" if recovery else
+                     "PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING" if split_github else
+                     "PASS_PRODUCTION_ROLLBACK_AND_PERMISSIONS")
    print(record["status"],flush=True)
   finally:
    Path(output).write_text(json.dumps(record,indent=2,sort_keys=True)+"\n")

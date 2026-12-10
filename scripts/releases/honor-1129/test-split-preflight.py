@@ -9,6 +9,44 @@ p = importlib.import_module("release-production-preflight")
 operator = importlib.import_module("operator-check")
 
 class SplitPreflight(unittest.TestCase):
+    class Response:
+        status_code = 200
+        def __init__(self, body): self.body = body
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def json(self): return self.body
+
+    class Session:
+        def __init__(self, image=p.RECOVERY_IMAGE):
+            self.image, self.calls = image, []
+        def request(self, method, url, **kwargs):
+            self.calls.append((method, url))
+            if url == "https://us-central1-run.googleapis.com" + p.RECOVERY_XP_V1_PATH:
+                return SplitPreflight.Response({"status":{"imageDigest":self.image}})
+            if url == p.RUN+p.PARENT+"/services/incrementxp/revisions/"+p.RECOVERY_XP_REVISION:
+                return SplitPreflight.Response({"containers":[{"baseImageUri":p.RECOVERY_BASE,
+                    "buildInfo":{"functionTarget":"incrementXp"}}]})
+            raise AssertionError("Unexpected mocked transport: "+url)
+
+    def test_recovery_xp_uses_real_guard_and_pinned_read(self):
+        session=self.Session()
+        api=p.API(session,"test-token")
+        p.verify_recovery_xp(api,p.RECOVERY_XP_REVISION)
+        self.assertEqual([method for method,_ in session.calls],["GET","GET"])
+
+        for url in ("https://example.invalid"+p.RECOVERY_XP_V1_PATH,
+                    "https://us-central1-run.googleapis.com"+p.RECOVERY_XP_V1_PATH+"-wrong"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                api.get(url,"must reject")
+        self.assertEqual(len(session.calls),2)
+
+        bad=self.Session("wrong-image")
+        with self.assertRaisesRegex(ValueError,"image drift"):
+            p.verify_recovery_xp(p.API(bad,"test-token"),p.RECOVERY_XP_REVISION)
+        self.assertEqual(bad.calls,[("GET","https://us-central1-run.googleapis.com"+p.RECOVERY_XP_V1_PATH)])
+        with self.assertRaisesRegex(ValueError,"Unexpected XP fallback revision"):
+            p.verify_recovery_xp(p.API(self.Session(),"test-token"),p.RECOVERY_XP_REVISION+"-wrong")
+
     def test_github_and_legacy_check_boundaries(self):
         class API:
             def __init__(self): self.calls = []
