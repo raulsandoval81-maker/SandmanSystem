@@ -1,0 +1,91 @@
+name: COMBAT_IQ three-sport protected production
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/combat-iq-three-sports-production.yml'
+      - 'scripts/releases/combat-iq-three-sports-production/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Exact production project
+        required: true
+        type: string
+      confirm_application:
+        description: Exact reviewed COMBAT_IQ application SHA
+        required: true
+        type: string
+      confirm_pilot:
+        description: Exact COMBAT_IQ Hosting action
+        required: true
+        type: string
+      staging_run:
+        description: Successful palette staging and signed-in test run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('combat-iq-1173-verify-{0}', github.ref) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: af1a077e11d8295f14873212089cb42b3e1d9467
+          path: reviewed-iq
+          persist-credentials: false
+      - name: Verify the pinned application package
+        run: python3 scripts/releases/combat-iq-three-sports-production/release.py verify reviewed-iq
+  production:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == 'af1a077e11d8295f14873212089cb42b3e1d9467' && inputs.confirm_pilot == 'COMBAT_IQ_1173_PRODUCTION'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: af1a077e11d8295f14873212089cb42b3e1d9467
+          path: reviewed-iq
+          persist-credentials: false
+      - name: Require the exact palette staging release and signed-in result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGING_RUN: ${{ inputs.staging_run }}
+        run: |
+          set -euo pipefail
+          [[ "$STAGING_RUN" == "48658954875" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN" | jq -e '
+            .head_branch == "main" and .head_sha == "09960f9b1aaf941559a6b3f1cbf8b1c74ee6c4eb" and .event == "workflow_dispatch" and
+            .run_attempt == 1 and .conclusion == "success" and .path == ".github/workflows/staging-xp-http-bootstrap.yml"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STAGING_RUN/jobs" | jq -e '
+            any(.jobs[]; .name == "combat-iq-palette-stage" and .conclusion == "success" and
+              any(.steps[]; .name == "Test the installed palette and boxing scope with synthetic athletes" and .conclusion == "success"))' >/dev/null
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish Combat_IQ and the older Skill Tree palette to production Hosting only
+        env:
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_CONFIRM_APPLICATION: ${{ inputs.confirm_application }}
+          IQ_APPROVAL: ${{ inputs.confirm_pilot }}
+        run: python3 -u scripts/releases/combat-iq-three-sports-production/release.py publish reviewed-iq "$RUNNER_TEMP/combat-iq-prod.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combat-iq-production-${{ github.run_id }}
+          path: ${{ runner.temp }}/combat-iq-prod.jsonl
+          if-no-files-found: warn
