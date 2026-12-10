@@ -21,14 +21,14 @@ const youthItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
   ["Arsenal", "/athletes/arsenal/"],
-  ["Combat IQ", "/athletes/combat-iq/"]
+  ["Combat_IQ", "/athletes/combat-iq/"]
 ];
 
 const fullItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
   ["Arsenal", "/athletes/arsenal/"],
-  ["Combat IQ", "/athletes/combat-iq/"],
+  ["Combat_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
   ["Communications", "/communications/athlete/"],
   ["Announcements", "/athletes/bulletin/announcements.html", "child"],
