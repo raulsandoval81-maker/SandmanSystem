@@ -45,6 +45,7 @@ export function eligiblePacks(catalog, athlete = {}) {
   return Object.freeze((catalog?.packs || []).filter((pack) => pack.publicationStatus === "published"
     && pack.reviewStatus === "source-verified"
     && Number.isFinite(age) && age >= pack.ageEligibility.minimum && age <= pack.ageEligibility.maximum
+    && (!pack.athleteExperience || pack.athleteExperience === athlete.experience)
     && sports.includes(pack.sport))
     .map((pack) => Object.freeze({ ...pack, suggested: sports.includes(pack.sport) }))
     .sort((a, b) => Number(b.suggested) - Number(a.suggested) || a.label.localeCompare(b.label)));

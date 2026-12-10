@@ -19,10 +19,12 @@ test("synthetic athletes receive only source-verified packs for their sport and 
   const packs = (athlete) => eligiblePacks(catalog, athlete).map(({ id }) => id);
   assert.deepEqual(packs({ age: 10, sport: "wrestling", stripeCount: 0 }), ["usaw-kids-folkstyle-2027"]);
   assert.deepEqual(packs({ age: 15, track: "muaythai" }), ["ifma-youth-core-2026"]);
-  assert.deepEqual(packs({ age: 16, primaryDiscipline: "boxing" }), ["usa-boxing-core-2026"]);
-  assert.deepEqual(packs({ age: 30, activeDiscipline: "boxing" }), ["usa-boxing-core-2026"]);
+  assert.deepEqual(packs({ age: 16, primaryDiscipline: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
+  assert.deepEqual(packs({ age: 30, activeDiscipline: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
   assert.deepEqual(packs({ age: 25, sport: "wrestling" }), ["uww-senior-freestyle-2026"]);
-  assert.deepEqual(packs({ age: 12, sport: "boxing" }), []);
+  assert.deepEqual(packs({ age: 13, sport: "boxing", experience: "full" }), []);
+  assert.deepEqual(packs({ age: 14, sport: "boxing", experience: "mini" }), []);
+  assert.deepEqual(packs({ age: 14, sport: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
 });
 
 test("athlete age prefers a valid birth date and rejects impossible dates", () => {
