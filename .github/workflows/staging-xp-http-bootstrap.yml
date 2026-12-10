@@ -936,13 +936,13 @@ jobs:
           access_token_lifetime: 900s
       - name: Check staging credentials before any Hosting write
         run: node scripts/staging/verify-staging-boundary.mjs
-      - name: Preflight, publish, and verify only the approved quiz and older Skill Tree files
+      - name: Read back the exact installed palette release without publishing
         env:
           IQ_ACTION: ${{ inputs.action }}
           IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
           IQ_STAGING_ACCESS_TOKEN: ${{ steps.iq-publisher.outputs.access_token }}
-        run: python3 -u scripts/releases/combat-iq-palette-staging/release.py publish reviewed-iq
+        run: python3 -u scripts/releases/combat-iq-palette-staging/release.py verify-installed reviewed-iq
       - name: Test the installed palette and boxing scope with synthetic athletes
         timeout-minutes: 10
         env:
