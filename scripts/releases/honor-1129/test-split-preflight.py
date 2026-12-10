@@ -4,6 +4,9 @@ import unittest
 from unittest.mock import patch
 from contextlib import redirect_stdout
 import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 p = importlib.import_module("release-production-preflight")
 operator = importlib.import_module("operator-check")
@@ -46,6 +49,53 @@ class SplitPreflight(unittest.TestCase):
         self.assertEqual(bad.calls,[("GET","https://us-central1-run.googleapis.com"+p.RECOVERY_XP_V1_PATH)])
         with self.assertRaisesRegex(ValueError,"Unexpected XP fallback revision"):
             p.verify_recovery_xp(p.API(self.Session(),"test-token"),p.RECOVERY_XP_REVISION+"-wrong")
+
+    def test_recovery_entrypoint_requires_exact_split_workflow(self):
+        env = {
+            "GITHUB_REPOSITORY": "raulsandoval81-maker/SandmanSystem",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_WORKFLOW_REF": "raulsandoval81-maker/SandmanSystem/.github/workflows/honor-1129-split-apply.yml@refs/heads/main",
+            "CONFIRM_PROJECT": "sandmandashboard",
+            "CONFIRM_APP": "604ff4fcb6986dce3fa42ca3c334d574f86c20a7",
+            "CONFIRM_PHASE": "HONOR_1129_RECOVERY_READ_ONLY",
+        }
+        baseline = {}
+        session = self.Session()
+        api = p.API(session, "test-token")
+        def read_only_capture(client, evidence, record, *, split_github, recovery):
+            self.assertIs(evidence, baseline)
+            self.assertTrue(split_github and recovery)
+            p.verify_recovery_xp(client, p.RECOVERY_XP_REVISION)
+
+        with TemporaryDirectory() as work, patch.object(p, "offline", return_value=baseline), patch.object(p, "auth", return_value=api) as auth, patch.object(p, "capture", side_effect=read_only_capture), redirect_stdout(io.StringIO()):
+            output = Path(work) / "receipt.json"
+            argv = ["recovery-read-only", "staging.zip", "baseline.zip", str(output)]
+            p.main(argv, env)
+            self.assertEqual(json.loads(output.read_text())["status"], "PASS_RECOVERY_READ_ONLY")
+            self.assertEqual([method for method, _ in session.calls], ["GET", "GET"])
+            auth.assert_called_once()
+            output.unlink()
+            auth.reset_mock()
+
+            for key, value in {
+                "GITHUB_WORKFLOW_REF": "raulsandoval81-maker/SandmanSystem/.github/workflows/honor-1129-production.yml@refs/heads/main",
+                "GITHUB_REF": "refs/heads/other",
+                "GITHUB_RUN_ATTEMPT": "2",
+                "GITHUB_EVENT_NAME": "pull_request",
+                "CONFIRM_PHASE": "HONOR_1129_RESUME_XP_AND_HOSTING",
+            }.items():
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Wrong protected production context"):
+                    p.main(argv, dict(env, **{key: value}))
+            auth.assert_not_called()
+            self.assertFalse(output.exists())
+
+            legacy = "HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF"
+            with self.assertRaisesRegex(ValueError, "Wrong protected production context"):
+                p.guard(dict(env, CONFIRM_PHASE=legacy), legacy)
+            p.guard(dict(env, CONFIRM_PHASE=legacy,
+                         GITHUB_WORKFLOW_REF="raulsandoval81-maker/SandmanSystem/.github/workflows/honor-1129-production.yml@refs/heads/main"), legacy)
 
     def test_github_and_legacy_check_boundaries(self):
         class API:
