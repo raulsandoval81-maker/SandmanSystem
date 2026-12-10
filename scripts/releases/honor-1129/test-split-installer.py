@@ -13,11 +13,14 @@ m=importlib.import_module("release-split-functions-hosting")
 p=m.p
 
 class Release(unittest.TestCase):
- def run_scenario(self, fault=None):
+ def run_scenario(self, fault=None, recovery=False):
   old={n:{"serviceConfig":{"revision":f"{n}-old"},"buildConfig":{"sourceProvenance":{"resolvedStorageSource":n}}}
        for n in m.PACKAGE_SHA}
   baseline_content={n:n.encode() for n in old}
   new={n:n.upper().encode() for n in old}
+  if recovery:
+   for n in old:
+    if n!='incrementXp': new[n]=baseline_content[n]
   expected={n:p.sha(v) for n,v in new.items()}
   rules="old-rules"
   prior={"release":"old-release","version":"old-version"}
@@ -25,12 +28,12 @@ class Release(unittest.TestCase):
           "status":"PASS_GITHUB_SPLIT_PREFLIGHT_OPERATOR_CHECKS_PENDING","readOnly":True,
           "productionTouched":False,"applicationSha":p.APP,
           "functions":{n:{"source":n,"configurationSha256":p.canonical(row),
-                          "sourceSha256":p.sha(baseline_content[n])} for n,row in old.items()}}
+                          "sourceSha256":p.sha(baseline_content[n]),"transport":{"ingress":"all"}} for n,row in old.items()}}
   operator={"status":"PASS_OPERATOR_READ_ONLY","project":p.PROJECT,"applicationSha":p.APP,
             "schedulerEnabled":False,"checkedAt":datetime.now(timezone.utc).isoformat(),"rollbackRuleset":rules,"rollbackRulesSha256":p.RULE_SHA}
   env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
        "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":p.REPO+"/.github/workflows/honor-1129-split-apply.yml@refs/heads/main",
-       "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":p.APP,"CONFIRM_PHASE":m.PHASE}
+       "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":p.APP,"CONFIRM_PHASE":m.RECOVERY_PHASE if recovery else m.PHASE}
   live=dict(old); hosting=[(prior["release"],prior["version"])]; actions=[]; events=[]
   archives=dict(baseline_content)
   def patch_source(api, write, name, before, payload, save):
@@ -64,10 +67,10 @@ class Release(unittest.TestCase):
     (m,"run_invariants",{"return_value":"unchanged"}),(m,"config_invariants",{"return_value":"unchanged"}),
     (m.old_apply,"safe_overlay",{"return_value":({}, {})}),(m.old_apply,"prepare_hosting",{"return_value":"new-version"}),
     (m,"rules_live",{"return_value":rules}),(m,"patch",{"side_effect":patch_source}),
-    (m,"publish_hosting",{"side_effect":publish}),(m,"signed_out",{}),(m,"verify_hosting",{"side_effect":verify})]:
+    (m,"require_xp_serving",{}),(m,"publish_hosting",{"side_effect":publish}),(m,"signed_out",{}),(m,"verify_hosting",{"side_effect":verify})]:
     stack.enter_context(patch.object(obj,name,**kw))
    if fault=="wrong-operator": operator["schedulerEnabled"]=True
-   try: m.install_functions_and_hosting(root,{},sealed,operator,lambda x,**_:events.append(x))
+   try: m.install_functions_and_hosting(root,{},sealed,operator,lambda x,**_:events.append(x),recovery=recovery)
    except (ValueError,TimeoutError):
     if not fault: raise
    else: self.assertIsNone(fault)
@@ -95,5 +98,18 @@ class Release(unittest.TestCase):
  def test_wrong_operator_fails_before_any_write(self):
   a,_,_=self.run_scenario("wrong-operator")
   self.assertEqual(a,[])
+
+ def test_resume_writes_xp_and_hosting_only(self):
+  self.assertEqual(self.run_scenario(recovery=True)[0],["incrementXp-candidate","new-version"])
+ def test_resume_rollback_never_touches_already_live_functions(self):
+  a,e,h=self.run_scenario("hosting-check",recovery=True)
+  self.assertEqual(a,["incrementXp-candidate","new-version","old-version","incrementXp-restore"])
+  self.assertEqual(e[-1],"STOP_NO_RETRY_AFTER_VERIFIED_ROLLBACK")
+  self.assertEqual(h[1],"old-version")
+ def test_resume_uncertain_result_does_not_publish_hosting(self):
+  a,e,h=self.run_scenario("uncertain",recovery=True)
+  self.assertEqual(a,["incrementXp-candidate"])
+  self.assertEqual(h[1],"old-version")
+  self.assertEqual(e[-1],"STOP_NO_RETRY_RECONCILE_LIVE")
 
 if __name__=="__main__": unittest.main()
