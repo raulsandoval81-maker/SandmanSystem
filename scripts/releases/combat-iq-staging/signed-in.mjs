@@ -90,21 +90,48 @@ async function run() {
       if (athleteId !== own || !athlete) return null;
       const { wrestlingIqStripe, combatIqAthleteAge } = await import("/assets/js/combat-iq/access-policy.js");
       const age = combatIqAthleteAge(athlete);
-      return { stripe: wrestlingIqStripe(athlete), eligible: age !== null && age >= 20 && age <= 99 };
+      const { athleteHubPage } = await import("/assets/js/athlete-journey-routes.js");
+      return { stripe: wrestlingIqStripe(athlete), eligible: age !== null && age >= 20 && age <= 99,
+        hub: athleteHubPage(athlete, athleteId) };
     }, { ...account, project });
     need(expectation !== null);
     console.log("PASS: signed in with a protected synthetic Athlete; verified ownership");
 
-    step = "Athlete Drawer to COMBAT_IQ";
-    await page.goto(origin + "/athletes/hub/", { waitUntil: "domcontentloaded" });
-    const drawerButton = page.getByRole("button", { name: "Menu", exact: true });
-    await drawerButton.click();
-    await page.getByRole("link", { name: "COMBAT_IQ", exact: true }).click();
-    await page.waitForURL((u) => u.origin === origin && u.pathname === route);
+    const isIq = (u) => u.origin === origin && u.pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "") === route.slice(0, -1);
+    let drawerPassed = false;
+    try {
+      step = "fixture has an assigned Athlete Hub";
+      need(["/athletes/hub/mini-hub.html", "/athletes/hub/full-hub.html"].includes(expectation.hub));
+      step = "canonical Athlete Hub load";
+      const leaf = new URL(expectation.hub, origin);
+      leaf.searchParams.set("id", account.own);
+      await page.goto(leaf.href, { waitUntil: "domcontentloaded" });
+      await page.waitForURL((u) => u.origin === origin && u.pathname === expectation.hub && u.searchParams.get("id") === account.own);
+      console.log("PASS: canonical Athlete Hub loaded");
+      step = "owned Athlete Drawer menu becomes enabled";
+      const drawerButton = page.locator('button[aria-controls="athleteDrawer"]:enabled');
+      await drawerButton.waitFor({ state: "visible" });
+      await drawerButton.click();
+      step = "opened Drawer contains exactly one owned COMBAT_IQ link";
+      const link = page.locator('#athleteDrawer[aria-hidden="false"] a[data-athlete-label="COMBAT_IQ"]');
+      await link.waitFor({ state: "visible" });
+      need(await link.count() === 1);
+      const href = new URL(await link.getAttribute("href"), origin);
+      need(isIq(href) && href.searchParams.get("id") === account.own);
+      console.log("PASS: the signed-in Drawer presents the correct COMBAT_IQ link");
+      step = "click navigates to COMBAT_IQ";
+      await Promise.all([page.waitForURL(isIq), link.click()]);
+      drawerPassed = true;
+    } catch {
+      console.log("COMBAT_IQ_DRAWER_PATH_NOT_VERIFIED: " + step);
+      // The signed-in quiz gets an independent result even if the Hub path fails.
+      await page.goto(origin + route, { waitUntil: "domcontentloaded" });
+    }
+    step = "signed-in COMBAT_IQ loads its level picker";
     await page.locator("#iqLevel").waitFor();
     const levels = await page.locator("#iqLevel option").evaluateAll((opts) => opts.map((o) => ({ value: o.value, disabled: o.disabled })));
     need(levels.length === 5 && levels.every((o, i) => o.value === String(i) && o.disabled === (i > expectation.stripe)));
-    console.log("PASS: Drawer link opens COMBAT_IQ and reads the Athlete’s earned stripe");
+    console.log("PASS: signed-in COMBAT_IQ reads the Athlete’s earned stripe");
 
     step = "eligible questions and the timed deep link";
     const learn = page.locator('[data-mode="learn"]'), timed = page.locator('[data-mode="corner-challenge"]');
@@ -131,6 +158,8 @@ async function run() {
       need(!await page.locator("#game").isVisible());
       console.log("PASS_COMBAT_IQ_SIGNED_IN_LIMITED_FIXTURE: no eligible adult Stripe 3 coverage");
     }
+    step = "Drawer navigation remains unverified";
+    need(drawerPassed);
   } catch {
     // Don't emit request data, secrets, athlete IDs, or raw browser errors.
     console.error("COMBAT_IQ staging acceptance stopped at: " + step);
