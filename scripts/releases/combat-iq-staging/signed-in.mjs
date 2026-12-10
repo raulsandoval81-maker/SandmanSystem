@@ -111,7 +111,18 @@ async function run() {
       step = "owned Athlete Drawer menu becomes enabled";
       const drawerButton = page.locator('button[aria-controls="athleteDrawer"]:enabled');
       await drawerButton.waitFor({ state: "visible" });
-      await drawerButton.click();
+      step = "activate the visible, enabled Drawer menu";
+      const stagingBannerOverMenu = await drawerButton.evaluate((button) => {
+        const rect = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        return Boolean(hit?.closest('[role="status"]')?.textContent?.startsWith("STAGING — synthetic data only"));
+      });
+      if (stagingBannerOverMenu) {
+        console.log("NOTE: staging-only banner covers the menu on mobile; using keyboard activation");
+        await drawerButton.press("Enter");
+      } else {
+        await drawerButton.click();
+      }
       step = "opened Drawer contains exactly one owned COMBAT_IQ link";
       const link = page.locator('#athleteDrawer[aria-hidden="false"] a[data-athlete-label="COMBAT_IQ"]');
       await link.waitFor({ state: "visible" });
