@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
@@ -9,12 +9,16 @@ const database = `projects/${project}/databases/(default)`;
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const main = "raulsandoval81-maker/SandmanSystem";
 const action = "combat-iq-acceptance";
+const adultAction = "combat-iq-adult-acceptance";
+const adultRun = process.env.IQ_ACTION === adultAction;
 function need(ok) { if (!ok) throw new Error("acceptance assertion failed"); }
 function guard(env) {
+  const wantsAdult = env.IQ_ACTION === adultAction;
   const expected = {
     GITHUB_REPOSITORY: main, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main",
     GITHUB_RUN_ATTEMPT: "1", GITHUB_WORKFLOW_REF: `${main}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`,
-    IQ_ACTION: action, IQ_CONFIRM_PROJECT: project, IQ_APPROVAL: "COMBAT_IQ_1159_STAGE_ACCEPTANCE",
+    IQ_ACTION: wantsAdult ? adultAction : action, IQ_CONFIRM_PROJECT: project,
+    IQ_APPROVAL: wantsAdult ? "COMBAT_IQ_1159_ADULT_SYNTHETIC_TEST" : "COMBAT_IQ_1159_STAGE_ACCEPTANCE",
   };
   for (const [name, value] of Object.entries(expected)) need(env[name] === value);
 }
@@ -39,6 +43,55 @@ function fixture(env) {
     && /^[^@\s]+@example\.(com|net|org|invalid)$/.test(role?.email || "") && Boolean(env.P0_STAGING_PASSWORD));
   return { email: role.email, uid: role.uid, own: f.ownAthlete, password: env.P0_STAGING_PASSWORD };
 }
+async function adultFixture(registerCleanup) {
+  const requestId = process.env.GITHUB_RUN_ID;
+  need(/^\d{6,20}$/.test(requestId || ""));
+  const adc = JSON.parse(await readFile(process.env.GOOGLE_APPLICATION_CREDENTIALS, "utf8"));
+  const publisher = "sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com";
+  need(adc.type === "external_account"
+    && adc.audience === "//iam.googleapis.com/projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging"
+    && adc.service_account_impersonation_url === "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/" + publisher + ":generateAccessToken");
+  const owner = "F4_STAGING_IQ_" + requestId;
+  const email = owner.toLowerCase() + "@example.invalid";
+  const password = randomBytes(27).toString("base64url") + "!9";
+  const { initializeApp, deleteApp } = await import("firebase-admin/app");
+  const { getAuth } = await import("firebase-admin/auth");
+  const { getFirestore } = await import("firebase-admin/firestore");
+  need(typeof process.env.IQ_STAGING_ADMIN_TOKEN === "string" && Boolean(process.env.IQ_STAGING_ADMIN_TOKEN.trim()));
+  const app = initializeApp({ projectId: project, credential: {
+    getAccessToken: async () => ({ access_token: process.env.IQ_STAGING_ADMIN_TOKEN, expires_in: 800 }),
+  } });
+  const auth = getAuth(app), db = getFirestore(app);
+  const athlete = db.doc("athletes/" + owner);
+  async function findUser() {
+    try { return await auth.getUser(owner); }
+    catch (error) { if (error.code === "auth/user-not-found") return null; throw error; }
+  }
+  need(!(await athlete.get()).exists && !(await findUser()));
+  registerCleanup(async () => {
+    try {
+      const user = await findUser(), record = await athlete.get();
+      if (user) {
+        need(user.email === email && (user.customClaims?.combatIqRun === requestId || Object.keys(user.customClaims || {}).length === 0));
+        await auth.deleteUser(owner);
+      }
+      if (record.exists) {
+        need(record.get("synthetic") === true && record.get("combatIqRun") === requestId);
+        await athlete.delete();
+      }
+      need(!(await athlete.get()).exists && !(await findUser()));
+      console.log("PASS: the temporary staging Athlete login and document were removed");
+    } finally { await deleteApp(app); }
+  });
+  await auth.createUser({ uid: owner, email, password, emailVerified: true });
+  await auth.setCustomUserClaims(owner, { synthetic: true, environment: "staging", combatIqRun: requestId });
+  await athlete.create({ uid: owner, authUid: owner, synthetic: true, syntheticDataOnly: true, combatIqRun: requestId,
+    active: true, profileType: "adult", programTrack: "PATH2LEGEND", dateOfBirth: "1998-01-01",
+    primaryDiscipline: "wrestling", disciplineIds: ["wrestling"], stripeCount: 3,
+    disciplines: { wrestling: { stripeCount: 3 } } });
+  return { email, uid: owner, own: owner, password };
+}
+
 async function hosting(path) {
   const response = await fetch(origin + path + "?iq_acceptance=" + process.env.GITHUB_RUN_ID, { redirect: "error", signal: AbortSignal.timeout(15000) });
   need(response.ok && new URL(response.url).origin === origin);
@@ -46,10 +99,9 @@ async function hosting(path) {
 }
 let browser;
 async function run() {
-  let step = "protected run and synthetic fixture";
+  let step = "protected run", cleanup;
   try {
     guard(process.env);
-    const account = fixture(process.env);
     step = "exact staged release and auth project";
     const manifest = JSON.parse(await readFile(new URL("./manifest.json", import.meta.url)));
     const marker = JSON.parse(await hosting("/staging-environment.json"));
@@ -63,6 +115,8 @@ async function run() {
     const paths = { ...manifest.assets, ...manifest.dependencies, "/assets/js/athlete-nav.js": manifest.stagedDrawerWithIqSha256 };
     await Promise.all(Object.entries(paths).map(async ([path, expected]) => need(hash(await hosting(path)) === expected)));
     console.log("PASS: approved staging-only Hosting bytes and runtime");
+    step = "protected staging synthetic fixture";
+    const account = adultRun ? await adultFixture((fn) => { cleanup = fn; }) : fixture(process.env);
     const { chromium } = await import(pathToFileURL(process.env.P0_PLAYWRIGHT).href);
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
@@ -95,6 +149,7 @@ async function run() {
         hub: athleteHubPage(athlete, athleteId) };
     }, { ...account, project });
     need(expectation !== null);
+    if (adultRun) need(expectation.eligible && expectation.stripe === 3);
     console.log("PASS: signed in with a protected synthetic Athlete; verified ownership");
 
     const isIq = (u) => u.origin === origin && u.pathname.replace(/\/index\.html$/, "/").replace(/\/$/, "") === route.slice(0, -1);
@@ -162,7 +217,8 @@ async function run() {
     await page.goto(origin + route + "?mode=corner-challenge", { waitUntil: "domcontentloaded" });
     if (expectation.eligible && expectation.stripe >= 3) {
       await page.locator("#timerGroup").waitFor();
-      await page.locator("#answerOptions button").first().waitFor();
+      await page.locator("#answerOptions button").first().click();
+      await page.locator("#xpTotal").waitFor();
       console.log("PASS_COMBAT_IQ_SIGNED_IN_ADULT_TIMED");
     } else {
       await page.locator("#iqModeNotice").waitFor();
@@ -177,6 +233,10 @@ async function run() {
     process.exitCode = 1;
   } finally {
     if (browser) await browser.close().catch(() => {});
+    if (cleanup) {
+      try { await cleanup(); }
+      catch { console.error("STOP: temporary staging account cleanup could not be verified"); process.exitCode = 1; }
+    }
   }
 }
 
@@ -187,6 +247,7 @@ if (process.argv.includes("--verify")) {
     IQ_ACTION: action, IQ_CONFIRM_PROJECT: project, IQ_APPROVAL: "COMBAT_IQ_1159_STAGE_ACCEPTANCE",
   };
   guard(base);
+  guard({ ...base, IQ_ACTION: adultAction, IQ_APPROVAL: "COMBAT_IQ_1159_ADULT_SYNTHETIC_TEST" });
   for (const field of Object.keys(base)) {
     let rejected = false;
     try { guard({ ...base, [field]: "wrong" }); } catch { rejected = true; }
