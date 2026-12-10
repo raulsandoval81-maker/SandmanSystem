@@ -1,0 +1,163 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const project = "sandman-combat-staging";
+const origin = `https://${project}.web.app`;
+const route = "/athletes/combat-iq/";
+const database = `projects/${project}/databases/(default)`;
+const hash = (data) => createHash("sha256").update(data).digest("hex");
+const main = "raulsandoval81-maker/SandmanSystem";
+const action = "combat-iq-acceptance";
+function need(ok) { if (!ok) throw new Error("acceptance assertion failed"); }
+function guard(env) {
+  const expected = {
+    GITHUB_REPOSITORY: main, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main",
+    GITHUB_RUN_ATTEMPT: "1", GITHUB_WORKFLOW_REF: `${main}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`,
+    IQ_ACTION: action, IQ_CONFIRM_PROJECT: project, IQ_APPROVAL: "COMBAT_IQ_1159_STAGE_ACCEPTANCE",
+  };
+  for (const [name, value] of Object.entries(expected)) need(env[name] === value);
+}
+function allowed(r, key) {
+  const u = new URL(r.url()), method = r.method();
+  if (u.origin === origin || u.origin === "https://www.gstatic.com") return ["GET","HEAD"].includes(method);
+  if (u.origin === "https://identitytoolkit.googleapis.com") return method === "POST" &&
+    u.searchParams.get("key") === key && ["/v1/accounts:signInWithPassword","/v1/accounts:lookup"].includes(u.pathname);
+  if (u.origin === "https://securetoken.googleapis.com") return method === "POST" &&
+    u.searchParams.get("key") === key && u.pathname === "/v1/token";
+  if (u.origin === "https://firestore.googleapis.com") {
+    if (u.pathname === "/google.firestore.v1.Firestore/Listen/channel") {
+      return ["GET","POST"].includes(method) && u.searchParams.get("database") === database;
+    }
+    return ["GET","HEAD"].includes(method) && u.pathname.startsWith(`/v1/${database}/`);
+  }
+  return false;
+}
+function fixture(env) {
+  const f = JSON.parse(env.P0_STAGING_FIXTURES || "{}"), role = f.roles?.athlete;
+  need(/^staging-[a-zA-Z0-9_-]+$/.test(f.ownAthlete || "") && /^staging-[a-zA-Z0-9_-]+$/.test(role?.uid || "")
+    && /^[^@\s]+@example\.(com|net|org|invalid)$/.test(role?.email || "") && Boolean(env.P0_STAGING_PASSWORD));
+  return { email: role.email, uid: role.uid, own: f.ownAthlete, password: env.P0_STAGING_PASSWORD };
+}
+async function hosting(path) {
+  const response = await fetch(origin + path + "?iq_acceptance=" + process.env.GITHUB_RUN_ID, { redirect: "error", signal: AbortSignal.timeout(15000) });
+  need(response.ok && new URL(response.url).origin === origin);
+  return Buffer.from(await response.arrayBuffer());
+}
+let browser;
+async function run() {
+  let step = "protected run and synthetic fixture";
+  try {
+    guard(process.env);
+    const account = fixture(process.env);
+    step = "exact staged release and auth project";
+    const manifest = JSON.parse(await readFile(new URL("./manifest.json", import.meta.url)));
+    const marker = JSON.parse(await hosting("/staging-environment.json"));
+    need(marker.projectId === project && marker.environment === "staging" && marker.syntheticDataOnly === true);
+    const runtime = (await hosting("/assets/js/runtime-environment.js")).toString().trim();
+    const start = 'export const runtimeEnvironment = "staging";\nexport const runtimeFirebaseConfig = Object.freeze(';
+    need(runtime.startsWith(start) && runtime.endsWith(");"));
+    const cfg = JSON.parse(runtime.slice(start.length,-2));
+    need(cfg.projectId === project && cfg.authDomain === project + ".firebaseapp.com" &&
+      cfg.appId.startsWith("1:991554514268:") && typeof cfg.apiKey === "string" && !runtime.includes("sandmandashboard"));
+    const paths = { ...manifest.assets, ...manifest.dependencies, "/assets/js/athlete-nav.js": manifest.stagedDrawerWithIqSha256 };
+    await Promise.all(Object.entries(paths).map(async ([path, expected]) => need(hash(await hosting(path)) === expected)));
+    console.log("PASS: approved staging-only Hosting bytes and runtime");
+    const { chromium } = await import(pathToFileURL(process.env.P0_PLAYWRIGHT).href);
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    await context.route("**/*", (r) => allowed(r.request(), cfg.apiKey) ? r.continue() : r.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    step = "signed-out challenge deep link";
+    await page.goto(origin + route + "?mode=corner-challenge", { waitUntil: "domcontentloaded" });
+    await page.getByText(/Sign in with your Athlete account to play/).waitFor();
+    need(!await page.locator("#game").isVisible());
+    console.log("PASS: signed-out deep link cannot start the game");
+
+    step = "synthetic Athlete sign-in and owned document";
+    await page.goto(origin + "/staging-environment.json", { waitUntil: "domcontentloaded" });
+    need(new URL(page.url()).origin === origin);
+    const expectation = await page.evaluate(async ({ email, password, uid, own, project }) => {
+      const { auth } = await import("/assets/js/firebase-init.js");
+      if (auth.app.options.projectId !== project) return null;
+      const { signInWithEmailAndPassword } = await import("https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js");
+      const { user } = await signInWithEmailAndPassword(auth, email, password);
+      const { claims } = await user.getIdTokenResult();
+      if (user.uid !== uid || claims.aud !== project || claims.synthetic !== true) return null;
+      const { resolveSignedInSelfAthlete } = await import("/assets/js/athlete-dashboard-data.js");
+      const { athleteId, athlete } = await resolveSignedInSelfAthlete();
+      if (athleteId !== own || !athlete) return null;
+      const { wrestlingIqStripe, combatIqAthleteAge } = await import("/assets/js/combat-iq/access-policy.js");
+      const age = combatIqAthleteAge(athlete);
+      return { stripe: wrestlingIqStripe(athlete), eligible: age !== null && age >= 20 && age <= 99 };
+    }, { ...account, project });
+    need(expectation !== null);
+    console.log("PASS: signed in with a protected synthetic Athlete; verified ownership");
+
+    step = "Athlete Drawer to COMBAT_IQ";
+    await page.goto(origin + "/athletes/hub/", { waitUntil: "domcontentloaded" });
+    const drawerButton = page.getByRole("button", { name: "Menu", exact: true });
+    await drawerButton.click();
+    await page.getByRole("link", { name: "COMBAT_IQ", exact: true }).click();
+    await page.waitForURL((u) => u.origin === origin && u.pathname === route);
+    await page.locator("#iqLevel").waitFor();
+    const levels = await page.locator("#iqLevel option").evaluateAll((opts) => opts.map((o) => ({ value: o.value, disabled: o.disabled })));
+    need(levels.length === 5 && levels.every((o, i) => o.value === String(i) && o.disabled === (i > expectation.stripe)));
+    console.log("PASS: Drawer link opens COMBAT_IQ and reads the Athlete’s earned stripe");
+
+    step = "eligible questions and the timed deep link";
+    const learn = page.locator('[data-mode="learn"]'), timed = page.locator('[data-mode="corner-challenge"]');
+    need(await learn.isEnabled() === expectation.eligible);
+    need(await timed.isEnabled() === (expectation.eligible && expectation.stripe >= 3));
+    if (expectation.eligible) {
+      await learn.click();
+      await page.locator("#answerOptions button").first().click();
+      await page.locator("#feedback").waitFor();
+      need(!await page.locator("#timerGroup").isVisible());
+      console.log("PASS: adult Learn presents a question and explanation without a timer");
+    } else {
+      await page.getByText(/no published question pack for your age at this level/i).waitFor();
+      need(!await page.locator("#game").isVisible());
+      console.log("PASS: the ineligible Athlete sees an empty state instead of adult questions");
+    }
+    await page.goto(origin + route + "?mode=corner-challenge", { waitUntil: "domcontentloaded" });
+    if (expectation.eligible && expectation.stripe >= 3) {
+      await page.locator("#timerGroup").waitFor();
+      await page.locator("#answerOptions button").first().waitFor();
+      console.log("PASS_COMBAT_IQ_SIGNED_IN_ADULT_TIMED");
+    } else {
+      await page.locator("#iqModeNotice").waitFor();
+      need(!await page.locator("#game").isVisible());
+      console.log("PASS_COMBAT_IQ_SIGNED_IN_LIMITED_FIXTURE: no eligible adult Stripe 3 coverage");
+    }
+  } catch {
+    // Don't emit request data, secrets, athlete IDs, or raw browser errors.
+    console.error("COMBAT_IQ staging acceptance stopped at: " + step);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+}
+
+if (process.argv.includes("--verify")) {
+  const base = {
+    GITHUB_REPOSITORY: main, GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/main",
+    GITHUB_RUN_ATTEMPT: "1", GITHUB_WORKFLOW_REF: `${main}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main`,
+    IQ_ACTION: action, IQ_CONFIRM_PROJECT: project, IQ_APPROVAL: "COMBAT_IQ_1159_STAGE_ACCEPTANCE",
+  };
+  guard(base);
+  for (const field of Object.keys(base)) {
+    let rejected = false;
+    try { guard({ ...base, [field]: "wrong" }); } catch { rejected = true; }
+    need(rejected);
+  }
+  const fake = (url, method) => ({ url: () => url, method: () => method });
+  need(allowed(fake(origin + route,"GET"),"fixture-key"));
+  need(!allowed(fake("https://sandmancombat.com" + route,"GET"),"fixture-key"));
+  need(!allowed(fake("https://firestore.googleapis.com/v1/" + database + "/documents/athletes/test","PATCH"),"fixture-key"));
+  need(!allowed(fake("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=other","POST"),"fixture-key"));
+  console.log("PASS: staging, auth project and no-write guard tests");
+} else {
+  await run();
+}
