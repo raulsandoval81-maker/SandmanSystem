@@ -20,6 +20,7 @@ on:
           - coach-cadence-1151-read-only
           - coach-cadence-1151-install
           - combat-iq-hosting-install
+          - combat-iq-three-sports-install
           - combat-iq-acceptance
           - combat-iq-adult-acceptance
       confirm_project:
@@ -821,6 +822,62 @@ jobs:
           IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
           IQ_STAGING_ACCESS_TOKEN: ${{ steps.iq-publisher.outputs.access_token }}
         run: python3 -u scripts/releases/combat-iq-staging/release.py publish reviewed-iq
+
+  combat-iq-three-sports-install:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-three-sports-install' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_1169_STAGE_HOSTING'
+    environment: staging
+    concurrency:
+      group: sandman-staging-hosting-only
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e30ef8838ae6318ac496ffe2c0cca246bbb42aa
+          path: reviewed-iq
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify the exact question game and deployment guards offline
+        run: |
+          python3 scripts/releases/combat-iq-three-sports-staging/release.py verify reviewed-iq
+          python3 scripts/releases/combat-iq-three-sports-staging/test_release.py
+          cd reviewed-iq
+          node scripts/content/validate-combat-iq-catalog.mjs
+          node --test tests/functions/combat-iq-*.test.mjs
+      - id: iq-publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Check staging credentials before any Hosting write
+        run: node scripts/staging/verify-staging-boundary.mjs
+      - name: Preflight, publish, and verify only the 13 approved COMBAT_IQ files
+        env:
+          IQ_ACTION: ${{ inputs.action }}
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
+          IQ_STAGING_ACCESS_TOKEN: ${{ steps.iq-publisher.outputs.access_token }}
+        run: python3 -u scripts/releases/combat-iq-three-sports-staging/release.py publish reviewed-iq
 
   combat-iq-acceptance:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_1159_STAGE_ACCEPTANCE'
