@@ -17,6 +17,7 @@ on:
           - honor-full-staging-install
           - honor-full-staging-acceptance
           - honor-adult-stage-delta
+          - coach-cadence-1151-read-only
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -593,3 +594,56 @@ jobs:
             ${{ runner.temp }}/honor-adult-acceptance.json
             ${{ runner.temp }}/honor-adult-schedule.json
           if-no-files-found: warn
+
+  coach-cadence-1151-read-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'coach-cadence-1151-read-only' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COACH_CADENCE_1151_STAGING_READ_ONLY'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact open Coach cadence candidate without running its code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1151" | jq -e '
+            .state == "open" and .merged == false and .base.ref == "main" and
+            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .head.ref == "codex/coach-athlete-cadence-v1" and
+            .head.sha == "513c7a4e89a14a14b55cab700639346b49b69b7d"
+          ' >/dev/null
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Capture staging-only rollback fingerprints and permission evidence
+        env:
+          HONOR_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+        run: python3 scripts/releases/honor-1129/coach-cadence-1151-preflight.py "$RUNNER_TEMP/coach-cadence-1151-read-only.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coach-cadence-1151-read-only-${{ github.run_id }}
+          path: ${{ runner.temp }}/coach-cadence-1151-read-only.json
+          if-no-files-found: error
