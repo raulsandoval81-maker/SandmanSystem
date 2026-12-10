@@ -111,7 +111,11 @@ export function resolveScheduledSpartanDelivery(input: DeliveryContext): Result 
   if (activeOverride?.kind === "paused" || (activeOverride?.kind === "custom" && activeOverride.paused)) return answer("paused");
   const calendar = activeOverride?.kind === "custom" ? activeOverride.days : policy?.calendars[track];
   if (!policy || !epoch(policy.enabledAt) || !calendar?.length) return answer("unconfigured");
-  let after = Math.max(policy.enabledAt, activeOverride?.effectiveAt ?? 0);
+  // Youth resumes on the first regular drop after the pause, not a missed slot.
+  const youthPauseEndedAt = track === "f8" && !activeOverride && epoch(override?.endsAt)
+    && (override?.kind === "paused" || (override?.kind === "custom" && override.paused))
+    ? override.endsAt : 0;
+  let after = Math.max(policy.enabledAt, activeOverride?.effectiveAt ?? 0, youthPauseEndedAt);
   if (n > 1) {
     const submittedAt = previous?.firstSubmittedAt;
     if (previous?.sessionN !== n - 1 || previous.track !== track ||
