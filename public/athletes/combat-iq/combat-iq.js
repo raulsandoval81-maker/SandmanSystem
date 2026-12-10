@@ -1,75 +1,89 @@
-import { createCombatIqRun, CombatIqRunError } from "/assets/js/combat-iq/engine.js";
-import { loadCombatIqBank } from "/assets/js/combat-iq/question-bank.js";
-
+import { createClassicRound, createCombatIqRun, CombatIqRunError } from "/assets/js/combat-iq/engine.js";
+import { combatIqAthleteAge, combatIqModeAccess, combatIqPackSupportsMode, eligiblePacks, IQ_TIERS } from "/assets/js/combat-iq/access-policy.js";
+import { loadCombatIqBank, loadCombatIqCatalog } from "/assets/js/combat-iq/question-bank.js";
+import { loadCombatIqProgress, recordCombatIqRound } from "/assets/js/combat-iq/progress.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
-import { combatIqAthleteAge, IQ_LEVELS, IQ_TIMED_STRIPE, selectIqRun, wrestlingIqStripe } from "/assets/js/combat-iq/access-policy.js";
 
 const elements = {
-  level: document.querySelector("#iqLevel"), levelStatus: document.querySelector("#iqLevelStatus"),
-  notice: document.querySelector("#iqModeNotice"), timedStatus: document.querySelector("#iqTimedStatus"),
-  learn: document.querySelector('[data-mode="learn"]'),
-  timed: document.querySelector('[data-mode="corner-challenge"]'),
-  picker: document.querySelector("#modePicker"), game: document.querySelector("#game"), modeTitle: document.querySelector("#modeTitle"),
-  xp: document.querySelector("#xpTotal"), timerGroup: document.querySelector("#timerGroup"), timer: document.querySelector("#timer"),
-  panel: document.querySelector("#questionPanel"), meta: document.querySelector("#questionMeta"), question: document.querySelector("#questionText"),
-  answers: document.querySelector("#answerOptions"), feedback: document.querySelector("#feedback"), next: document.querySelector("#nextQuestion"),
-  summary: document.querySelector("#roundSummary"), error: document.querySelector("#loadError"),
+  picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
+  difficulty: document.querySelector("#iqDifficulty"), notice: document.querySelector("#iqModeNotice"), ladder: document.querySelector("#iqLadder"),
+  game: document.querySelector("#game"), modeTitle: document.querySelector("#modeTitle"), xp: document.querySelector("#xpTotal"),
+  timerGroup: document.querySelector("#timerGroup"), timer: document.querySelector("#timer"), panel: document.querySelector("#questionPanel"),
+  meta: document.querySelector("#questionMeta"), question: document.querySelector("#questionText"), answers: document.querySelector("#answerOptions"),
+  feedback: document.querySelector("#feedback"), next: document.querySelector("#nextQuestion"), summary: document.querySelector("#roundSummary"),
+  error: document.querySelector("#loadError"),
 };
 
+let athleteId = "";
+let athleteAge = null;
+let packs = [];
+let selectedPack = null;
 let questions = [];
 let run = null;
-let stripe = 0;
-let level = 0;
-let ready = false;
+let roundQuestions = [];
+let progress = null;
 let timerId = null;
 
-function modeName(mode) { return mode === "learn" ? "Learn" : "Corner Challenge"; }
+function modeName(mode) {
+  return mode === "learn" ? "Learn" : mode === "classic" ? "Classic" : mode === "qualifying" ? "Qualifying Round" : "Test Your Might";
+}
 function stopTimer() { if (timerId) window.clearInterval(timerId); timerId = null; }
+function maxBaseXp(items) { return items.reduce((sum, question) => sum + Math.max(...question.answerOptions.map((option) => option.xp)), 0); }
 function setTimer(snapshot) {
   if (snapshot.timeRemainingMs === null) return;
-  const seconds = Math.ceil(snapshot.timeRemainingMs / 1000);
-  elements.timer.textContent = `${seconds} second${seconds === 1 ? "" : "s"}`;
+  elements.timer.textContent = `${Math.ceil(snapshot.timeRemainingMs / 1000)} seconds`;
   if (snapshot.finished) showSummary(snapshot);
 }
-
-function refreshPicker() {
-  const learn = selectIqRun({ mode: "learn", level, stripe, questions });
-  const timed = selectIqRun({ mode: "corner-challenge", level, stripe, questions });
-  elements.learn.disabled = Boolean(learn.reason);
-  elements.timed.disabled = Boolean(timed.reason);
-  elements.levelStatus.textContent = learn.reason
-    ? `Level ${level} is unlocked, but there’s no published question pack for your age at this level yet.`
-    : `Level ${level} · ${learn.questions.length} questions · replay any time.`;
-  elements.timedStatus.textContent = stripe < IQ_TIMED_STRIPE
-    ? "Corner Challenge · 60 seconds · Earn Wrestling Stripe 3 to unlock."
-    : timed.reason ? "Corner Challenge · Unlocked. No published question pack for your age yet."
-      : "Corner Challenge · 60 seconds across your unlocked question packs.";
+function renderLadder() {
+  elements.ladder.replaceChildren(...IQ_TIERS.slice(1).map((entry) => {
+    const card = document.createElement("div");
+    const mode = entry.modes[0];
+    card.innerHTML = `<strong>IQ ${entry.tier} · ${modeName(mode)}</strong><span>Reserved · not available yet</span>`;
+    return card;
+  }));
 }
-
+function refreshPackDetails() {
+  selectedPack = packs.find((pack) => pack.id === elements.pack.value) || packs[0] || null;
+  if (!selectedPack) return;
+  elements.packDetails.textContent = `${selectedPack.style} · ${selectedPack.ruleset} · ${selectedPack.edition} · ${selectedPack.division}`;
+}
+async function loadPack() {
+  refreshPackDetails();
+  if (!selectedPack) throw new Error("No reviewed rules pack is eligible for this athlete profile.");
+  const loaded = await loadCombatIqBank(selectedPack.url, { sport: selectedPack.sport, audience: "Athlete IQ", age: athleteAge });
+  questions = [...loaded.questions];
+  document.querySelectorAll('[data-mode="learn"], [data-mode="classic"], [data-mode="qualifying"]').forEach((button) => {
+    button.disabled = !combatIqPackSupportsMode(button.dataset.mode, questions.length);
+  });
+  const fullRounds = combatIqPackSupportsMode("classic", questions.length);
+  elements.notice.hidden = fullRounds;
+  elements.notice.textContent = fullRounds ? "" : questions.length
+    ? "Learn is available. Classic and Qualifying Round need ten eligible questions."
+    : "There are no eligible questions for this pack yet.";
+}
+function roundFor(mode) {
+  const difficulty = elements.difficulty.value;
+  if (mode === "learn") return [...questions].sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
+  return [...createClassicRound(questions, { difficulty, size: 5, offset: mode === "qualifying" ? 5 : 0 })];
+}
 function start(mode) {
-  if (!ready) return;
-  const selected = selectIqRun({ mode, level, stripe, questions });
-  if (selected.reason) {
-    elements.notice.textContent = selected.reason === "timed-locked"
-      ? "Test Your Might unlocks at Wrestling Stripe 3."
-      : "This mode isn’t available with your current question packs.";
-    elements.notice.hidden = false;
-    return;
+  if (!selectedPack || !questions.length) return;
+  if (!combatIqModeAccess(mode).available && mode !== "qualifying") {
+    elements.notice.textContent = `${modeName(mode)} is reserved and not available yet.`; elements.notice.hidden = false; return;
   }
-  elements.notice.hidden = true;
+  if (!combatIqPackSupportsMode(mode, questions.length)) return;
   stopTimer();
-  run = createCombatIqRun({ mode, questions: selected.questions });
+  roundQuestions = roundFor(mode);
+  run = createCombatIqRun({ mode, questions: roundQuestions });
   elements.picker.hidden = true; elements.game.hidden = false; elements.panel.hidden = false; elements.summary.hidden = true;
-  elements.modeTitle.textContent = modeName(mode); elements.timerGroup.hidden = mode === "learn";
+  elements.modeTitle.textContent = modeName(mode); elements.timerGroup.hidden = mode !== "corner-challenge";
   renderQuestion();
   if (mode === "corner-challenge") timerId = window.setInterval(() => setTimer(run.snapshot()), 200);
   elements.game.scrollIntoView({ behavior: document.documentElement.dataset.athleteMotion === "reduced" ? "auto" : "smooth", block: "start" });
 }
-
 function renderQuestion() {
   const snapshot = run.snapshot();
-  elements.xp.textContent = String(snapshot.totalXp);
-  setTimer(snapshot);
+  elements.xp.textContent = String(snapshot.totalXp); setTimer(snapshot);
   if (snapshot.finished || !snapshot.currentQuestion) { showSummary(snapshot); return; }
   const question = snapshot.currentQuestion;
   elements.meta.textContent = `${question.division} · ${question.category} · Difficulty ${question.difficulty}/5`;
@@ -80,66 +94,56 @@ function renderQuestion() {
     button.addEventListener("click", () => answer(question, option.id)); return button;
   }));
 }
-
 function answer(question, optionId) {
   try {
     const result = run.answer(question.id, optionId);
     elements.answers.querySelectorAll("button").forEach((button) => { button.disabled = true; });
     const label = result.xp === 5 ? "Optimal" : result.xp === 3 ? "Acceptable" : "Incorrect";
-    elements.feedback.innerHTML = `<strong>${label}: +${result.xp} IQ XP${result.bonusXp ? ` · streak bonus +${result.bonusXp}` : ""}</strong><span></span>`;
-    elements.feedback.querySelector("span").textContent = result.explanation;
-    elements.feedback.hidden = false;
+    const source = document.createElement("small");
+    const link = document.createElement("a"); link.href = question.source.url; link.target = "_blank"; link.rel = "noopener";
+    link.textContent = `${question.source.organization} · ${question.rulesEdition} · ${question.source.locator}`;
+    source.append("Source: ", link);
+    const heading = document.createElement("strong"); heading.textContent = `${label}: +${result.xp} IQ XP${result.bonusXp ? ` · streak bonus +${result.bonusXp}` : ""}`;
+    const explanation = document.createElement("span"); explanation.textContent = result.explanation;
+    elements.feedback.replaceChildren(heading, explanation, source); elements.feedback.hidden = false;
     const snapshot = run.snapshot(); elements.xp.textContent = String(snapshot.totalXp);
     if (snapshot.finished) { window.setTimeout(() => showSummary(snapshot), 450); return; }
-    if (snapshot.mode === "learn") elements.next.hidden = false;
-    else window.setTimeout(renderQuestion, 550);
+    if (snapshot.mode === "learn") elements.next.hidden = false; else window.setTimeout(renderQuestion, 550);
   } catch (error) {
     if (error instanceof CombatIqRunError && error.code === "late-answer") showSummary(run.snapshot());
     else { elements.feedback.textContent = error.message; elements.feedback.hidden = false; }
   }
 }
-
 function showSummary(snapshot = run.snapshot()) {
   stopTimer(); elements.panel.hidden = true; elements.summary.hidden = false;
-  const optimal = snapshot.breakdown.filter((item) => item.xp === 5).length;
-  const acceptable = snapshot.breakdown.filter((item) => item.xp === 3).length;
-  const incorrect = snapshot.breakdown.filter((item) => item.xp === 0).length;
-  elements.summary.innerHTML = `<h2>${snapshot.mode === "corner-challenge" ? "Round complete" : "Learning set complete"}</h2><p><strong>${snapshot.totalXp} session IQ XP</strong></p><ul><li>${snapshot.breakdown.length} answered</li><li>${optimal} optimal · ${acceptable} acceptable · ${incorrect} incorrect</li><li>${snapshot.answerXp} answer XP · ${snapshot.bonusXp} streak bonus XP</li></ul><button class="combat-iq-primary" type="button" data-replay>Replay ${modeName(snapshot.mode)}</button> <button class="combat-iq-primary" type="button" data-modes>Choose another mode</button>`;
+  const qualifying = snapshot.mode === "qualifying";
+  progress = recordCombatIqRound(localStorage, athleteId, progress, {
+    packId: selectedPack.id, breakdown: snapshot.breakdown, qualifying, availableBaseXp: qualifying ? maxBaseXp(roundQuestions) : 0,
+  });
+  const saved = progress.packs[selectedPack.id];
+  const qualificationCopy = qualifying
+    ? `<p><strong>${saved.lastQualification.passed ? "Qualified" : "Not yet qualified"} · ${saved.lastQualification.percent}% base IQ XP</strong></p>` : "";
+  elements.summary.innerHTML = `<h2>${modeName(snapshot.mode)} complete</h2><p><strong>${snapshot.totalXp} session IQ XP</strong></p>${qualificationCopy}<ul><li>${snapshot.breakdown.length} answered</li><li>${snapshot.answerXp} base answer XP · ${snapshot.bonusXp} streak bonus XP</li><li>${saved.reviewQueue.length} question${saved.reviewQueue.length === 1 ? "" : "s"} in this ruleset’s review queue</li></ul><button class="combat-iq-primary" type="button" data-replay>Replay ${modeName(snapshot.mode)}</button> <button class="combat-iq-primary" type="button" data-modes>Choose another mode</button>`;
   elements.summary.querySelector("[data-replay]").addEventListener("click", () => start(snapshot.mode));
-  elements.summary.querySelector("[data-modes]").addEventListener("click", () => { elements.game.hidden = true; elements.picker.hidden = false; elements.picker.scrollIntoView({ block: "start" }); });
+  elements.summary.querySelector("[data-modes]").addEventListener("click", () => { elements.game.hidden = true; elements.picker.hidden = false; });
 }
 
 elements.next.addEventListener("click", renderQuestion);
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => start(button.dataset.mode)));
-
-elements.level.addEventListener("change", () => {
-  const selected = Number(elements.level.value);
-  if (!IQ_LEVELS.includes(selected) || selected > stripe) return;
-  level = selected;
-  refreshPicker();
-});
+elements.pack.addEventListener("change", () => loadPack().catch(showError));
+function showError(error) { elements.picker.hidden = true; elements.error.textContent = `COMBAT_IQ could not load: ${error.message}`; elements.error.hidden = false; }
 
 try {
-  const { athlete } = await resolveSignedInSelfAthlete();
-  if (!athlete) throw new Error("Sign in with your Athlete account to play.");
-  stripe = wrestlingIqStripe(athlete);
-  const age = combatIqAthleteAge(athlete);
-  if (age !== null) {
-    const loaded = await loadCombatIqBank(undefined, { sport: "wrestling", audience: "Athlete IQ", age });
-    questions = [...loaded.questions];
-  }
-  elements.level.replaceChildren(...IQ_LEVELS.map((n) => {
-    const option = document.createElement("option");
-    option.value = String(n);
-    option.disabled = n > stripe;
-    option.textContent = n > stripe ? `Level ${n} · Wrestling Stripe ${n} required` : `Level ${n}`;
-    return option;
+  const self = await resolveSignedInSelfAthlete();
+  if (!self.athlete || !self.athleteId) throw new Error("Sign in with your Athlete account to play.");
+  athleteId = self.athleteId; athleteAge = combatIqAthleteAge(self.athlete);
+  if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
+  packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge })];
+  if (!packs.length) throw new Error("No reviewed rules pack is eligible for this athlete’s selected sport and age.");
+  elements.pack.replaceChildren(...packs.map((pack) => {
+    const option = document.createElement("option"); option.value = pack.id; option.textContent = `${pack.label} · ${pack.division}`; return option;
   }));
-  ready = true;
-  refreshPicker();
-  elements.picker.hidden = false;
+  progress = loadCombatIqProgress(localStorage, athleteId); renderLadder(); await loadPack(); elements.picker.hidden = false;
   const requestedMode = new URLSearchParams(location.search).get("mode");
-  if (requestedMode === "corner-challenge" || requestedMode === "learn") start(requestedMode);
-} catch (error) {
-  elements.picker.hidden = true; elements.error.textContent = `COMBAT_IQ could not load: ${error.message}`; elements.error.hidden = false;
-}
+  if (["learn", "classic", "qualifying"].includes(requestedMode)) start(requestedMode);
+} catch (error) { showError(error); }

@@ -5,10 +5,10 @@ export class CombatIqRunError extends Error {
 }
 
 export function createCombatIqRun({ mode, questions, now = () => Date.now(), durationMs = 60_000, milestones = DEFAULT_MILESTONES }) {
-  if (!['learn', 'corner-challenge'].includes(mode)) throw new TypeError("Unsupported COMBAT_IQ mode");
+  if (!['learn', 'classic', 'qualifying', 'corner-challenge'].includes(mode)) throw new TypeError("Unsupported COMBAT_IQ mode");
   if (!Array.isArray(questions) || questions.length === 0) throw new TypeError("A playable question bank is required");
   const startedAt = now();
-  const limit = mode === "learn" ? null : durationMs;
+  const limit = mode === "corner-challenge" ? durationMs : null;
   let index = 0;
   let answerXp = 0;
   let bonusXp = 0;
@@ -63,4 +63,25 @@ export function createCombatIqRun({ mode, questions, now = () => Date.now(), dur
       });
     },
   });
+}
+
+const DIFFICULTY_TARGET = Object.freeze({ beginner: 1, intermediate: 3, advanced: 5 });
+export function createClassicRound(questions, { difficulty = "beginner", size = 5, offset = 0 } = {}) {
+  const target = DIFFICULTY_TARGET[difficulty];
+  if (!target) throw new TypeError("Unknown difficulty");
+  const ordered = [...questions].sort((a, b) => Math.abs(a.difficulty - target) - Math.abs(b.difficulty - target) || a.id.localeCompare(b.id));
+  if (ordered.length < size) throw new RangeError("Not enough reviewed questions for a full round");
+  const start = ((offset % ordered.length) + ordered.length) % ordered.length;
+  return Object.freeze(Array.from({ length: size }, (_, index) => ordered[(start + index) % ordered.length]));
+}
+
+export function evaluateQualification({ earnedBaseXp, availableBaseXp }) {
+  if (!Number.isFinite(earnedBaseXp) || !Number.isFinite(availableBaseXp) || availableBaseXp <= 0) throw new TypeError("Qualification XP must be finite and available XP positive");
+  const ratio = Math.max(0, earnedBaseXp) / availableBaseXp;
+  return Object.freeze({ passed: ratio >= 0.85, percent: Math.floor(ratio * 10000) / 100 });
+}
+
+export function reviewQueueFromBreakdown(breakdown = [], priorIds = []) {
+  const missed = breakdown.filter((answer) => answer.xp < 5).map((answer) => answer.questionId);
+  return Object.freeze([...new Set([...priorIds, ...missed])]);
 }

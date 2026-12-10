@@ -13,19 +13,25 @@
       <p class="combat-iq-eyebrow">Powered by Sandman™</p>
       <h1 id="combatIqTitle">COMBAT_IQ</h1>
       <p class="combat-iq-tagline">Know Your Sport.</p>
-      <p>Learn wrestling rules at your own pace. IQ XP is session-only and never changes your Sandman rank or athlete XP.</p>
+      <figure class="combat-iq-coach-quote">
+        <blockquote>To be the best at any sport, first you have to learn the rules. Once you know the rules, be the best at using them.</blockquote>
+        <figcaption>Coach</figcaption>
+      </figure>
     </section>
 
     <section id="modePicker" hidden class="combat-iq-modes" aria-labelledby="chooseMode">
-      <h2 id="chooseMode">Choose a level and play</h2>
-      <label for="iqLevel">Learn level</label>
-      <select id="iqLevel"></select>
-      <p id="iqLevelStatus" aria-live="polite"></p>
+      <h2 id="chooseMode">IQ 0 · Foundations</h2>
+      <label for="iqPack">Rules pack</label><select id="iqPack"></select>
+      <p id="iqPackDetails" aria-live="polite"></p>
+      <label for="iqDifficulty">Difficulty</label>
+      <select id="iqDifficulty"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
       <p id="iqModeNotice" role="status" hidden></p>
       <div class="combat-iq-mode-grid">
-        <button type="button" data-mode="learn" disabled><strong>Learn</strong><span>Untimed practice with an explanation after every answer.</span></button>
-        <button type="button" data-mode="corner-challenge" disabled><strong>Test Your Might</strong><span id="iqTimedStatus">Corner Challenge · 60 seconds · Earn Wrestling Stripe 3 to unlock.</span></button>
+        <button type="button" data-mode="learn" disabled><strong>Learn</strong><span>Untimed practice with explanations.</span></button>
+        <button type="button" data-mode="classic" disabled><strong>Classic</strong><span>Five-question round.</span></button>
+        <button type="button" data-mode="qualifying" disabled><strong>Qualifying Round</strong><span>Fresh round · 85% base IQ XP required.</span></button>
       </div>
+      <div class="combat-iq-ladder" id="iqLadder"></div>
     </section>
 
     <section id="game" class="combat-iq-game" hidden aria-labelledby="modeTitle">
@@ -46,7 +52,7 @@
 
     <aside class="combat-iq-roadmap">
       <strong>V1 pilot</strong>
-      <p>Classic, Survival, Ranked, Head-to-Head, more sports, and expanded Coach IQ and Parent IQ pathways remain on the roadmap.</p>
+      <p>IQ 1 Head-to-Head · IQ 2 Survival · IQ 3 Test Your Might · IQ 4 Ranked are reserved and unavailable in this staging candidate.</p>
     </aside>
     <p id="loadError" class="combat-iq-error" role="alert" hidden></p>
   </main>

@@ -1,55 +1,51 @@
-import { resolveAthleteDisciplineContext } from "../discipline-policy.js";
+export const IQ_TIERS = Object.freeze([
+  Object.freeze({ tier: 0, modes: Object.freeze(["learn", "classic"]), available: true }),
+  Object.freeze({ tier: 1, modes: Object.freeze(["head-to-head"]), available: false }),
+  Object.freeze({ tier: 2, modes: Object.freeze(["survival"]), available: false }),
+  Object.freeze({ tier: 3, modes: Object.freeze(["corner-challenge"]), available: false }),
+  Object.freeze({ tier: 4, modes: Object.freeze(["ranked"]), available: false }),
+]);
 
-export const IQ_LEVELS = Object.freeze([0, 1, 2, 3, 4]);
-export const IQ_TIMED_STRIPE = 3;
-
-export function wrestlingIqStripe(athlete) {
-  const { progression } = resolveAthleteDisciplineContext(athlete, "wrestling");
-  const raw = progression?.stripeCount ?? progression?.stripesEarned ?? progression?.stripes;
-  const stripe = typeof raw === "number" || (typeof raw === "string" && /^[0-4]$/.test(raw.trim()))
-    ? Number(raw) : NaN;
-  return IQ_LEVELS.includes(stripe) ? stripe : 0;
+export function combatIqPackSupportsMode(mode, questionCount) {
+  if (!Number.isInteger(questionCount) || questionCount < 1) return false;
+  if (mode === "learn") return true;
+  if (mode === "classic" || mode === "qualifying") return questionCount >= 10;
+  return false;
 }
 
-// Unknown ages get no questions. An enrolled minor never receives the adult pilot.
-export function combatIqAthleteAge(athlete, now = new Date()) {
-  const profile = String(athlete?.profileType ?? "").trim().toLowerCase();
-  const ageGroup = String(athlete?.ageGroup ?? "").trim().toLowerCase();
-  const minor = [profile, ageGroup].some((value) => ["youth", "mini", "child", "junior", "teen"].includes(value));
-  const validAge = (age) => Number.isInteger(age) && age >= 0 && age <= (minor ? 19 : 120) ? age : null;
-  const raw = athlete?.dateOfBirth || athlete?.dob || athlete?.birthDate;
-  if (raw) {
-    const birth = typeof raw.toDate === "function" ? raw.toDate()
-      : typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(raw) : null;
-    if (!birth || !Number.isFinite(birth.getTime()) ||
-        (typeof raw === "string" && birth.toISOString().slice(0, 10) !== raw)) return null;
-    const beforeBirthday = now.getUTCMonth() < birth.getUTCMonth() ||
-      (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() < birth.getUTCDate());
-    const age = now.getUTCFullYear() - birth.getUTCFullYear() - Number(beforeBirthday);
-    return validAge(age);
-  }
-  const value = athlete?.age ?? athlete?.athleteAge ?? athlete?.currentAge;
-  const age = typeof value === "number" || (typeof value === "string" && /^\d{1,3}$/.test(value.trim()))
-    ? Number(value) : NaN;
-  return validAge(age);
+export function modeTier(mode) { return IQ_TIERS.find((entry) => entry.modes.includes(mode)) || null; }
+export function combatIqModeAccess(mode) {
+  const tier = modeTier(mode);
+  return Object.freeze({ tier: tier?.tier ?? null, available: tier?.available === true, reason: tier ? (tier.available ? null : "coming-soon") : "unknown-mode" });
 }
-
-export function iqQuestionLevel(question) {
-  return question?.level ?? 0;
+export function combatIqAthleteAge(athlete = {}, now = new Date()) {
+  const profile = String(athlete.profileType || athlete.ageGroup || "").trim().toLowerCase();
+  const maximum = ["youth", "mini", "child", "junior", "teen"].includes(profile) ? 19 : 120;
+  const rawBirth = athlete.dateOfBirth || athlete.dob || athlete.birthDate || "";
+  const dateOfBirth = typeof rawBirth?.toDate === "function" ? rawBirth.toDate().toISOString().slice(0, 10) : String(rawBirth);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
+    const [year, month, day] = dateOfBirth.split("-").map(Number);
+    const birth = new Date(Date.UTC(year, month - 1, day));
+    if (birth.getUTCFullYear() !== year || birth.getUTCMonth() !== month - 1 || birth.getUTCDate() !== day) return null;
+    let age = now.getUTCFullYear() - year;
+    if (now.getUTCMonth() + 1 < month || (now.getUTCMonth() + 1 === month && now.getUTCDate() < day)) age -= 1;
+    return age >= 0 && age <= maximum ? age : null;
+  }
+  const age = Number(athlete.age ?? athlete.athleteAge ?? athlete.currentAge);
+  return Number.isInteger(age) && age >= 0 && age <= maximum ? age : null;
 }
-
-export function selectIqRun({ mode, level, stripe, questions }) {
-  if (!IQ_LEVELS.includes(stripe) || !IQ_LEVELS.includes(level) || level > stripe) {
-    return { reason: "level-locked", questions: [] };
-  }
-  if (mode !== "learn" && mode !== "corner-challenge") return { reason: "unknown-mode", questions: [] };
-  if (mode === "corner-challenge" && stripe < IQ_TIMED_STRIPE) {
-    return { reason: "timed-locked", questions: [] };
-  }
-  const selected = questions.filter((q) => {
-    const questionLevel = iqQuestionLevel(q);
-    return IQ_LEVELS.includes(questionLevel)
-      && (mode === "learn" ? questionLevel === level : questionLevel <= stripe);
-  });
-  return { reason: selected.length ? null : "no-pack", questions: selected };
+export function athleteSportSuggestions(athlete = {}) {
+  const values = [athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.sport, athlete.track, ...Object.keys(athlete.disciplines || {})]
+    .map((value) => String(value || "").trim().toLowerCase()).filter(Boolean);
+  return Object.freeze([...new Set(values.map((value) => value === "muaythai" ? "muay-thai" : value))]);
+}
+export function eligiblePacks(catalog, athlete = {}) {
+  const sports = athleteSportSuggestions(athlete);
+  const age = Number(athlete.age ?? athlete.athleteAge ?? athlete.currentAge);
+  return Object.freeze((catalog?.packs || []).filter((pack) => pack.publicationStatus === "published"
+    && pack.reviewStatus === "source-verified"
+    && Number.isFinite(age) && age >= pack.ageEligibility.minimum && age <= pack.ageEligibility.maximum
+    && sports.includes(pack.sport))
+    .map((pack) => Object.freeze({ ...pack, suggested: sports.includes(pack.sport) }))
+    .sort((a, b) => Number(b.suggested) - Number(a.suggested) || a.label.localeCompare(b.label)));
 }
