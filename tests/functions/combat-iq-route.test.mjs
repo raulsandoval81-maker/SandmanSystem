@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(path, root), "utf8");
 
 test("Athlete Drawer exposes the guarded Combat IQ route for both journeys", async () => {
   const nav = await read("public/assets/js/athlete-nav.js");
-  assert.equal((nav.match(/\["Combat IQ", "\/athletes\/combat-iq\/"\]/g) || []).length, 2);
+  assert.equal((nav.match(/\["Combat_IQ", "\/athletes\/combat-iq\/"\]/g) || []).length, 2);
   assert.match(nav, /resolveSignedInSelfAthlete/);
   assert.match(nav, /here\.startsWith\("\/athletes\/combat-iq\/"\)/);
   const controller = await read("public/athletes/combat-iq/combat-iq.js");
