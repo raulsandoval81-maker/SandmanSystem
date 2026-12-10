@@ -15,6 +15,8 @@ STAGE = ROOT.parent / "combat-iq-staging"
 PROJECT, REPO = "sandmandashboard", "raulsandoval81-maker/SandmanSystem"
 APP = "65d207044e6449feb499c196eff2285648a04826"
 ACTION = "COMBAT_IQ_1159_ADULT_PILOT"
+DRAWER_ACTION = "COMBAT_IQ_ACADEMY_DRAWER_ONLY"
+PILOT_DRAWER = "18db3221ca01d44ccc6af5978d5551f39079ce08b384a4bc22129a78f851f93c"
 WORKFLOW = ".github/workflows/combat-iq-production.yml"
 DRAWER = "/assets/js/athlete-nav.js"
 CSS = "/assets/css/athlete-ui.css"
@@ -38,11 +40,11 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def guard(env):
+def guard(env, action=ACTION):
     values = {"GITHUB_REPOSITORY": REPO, "GITHUB_EVENT_NAME": "workflow_dispatch",
               "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
               "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@refs/heads/main",
-              "IQ_CONFIRM_PROJECT": PROJECT, "IQ_CONFIRM_APPLICATION": APP, "IQ_APPROVAL": ACTION}
+              "IQ_CONFIRM_PROJECT": PROJECT, "IQ_CONFIRM_APPLICATION": APP, "IQ_APPROVAL": action}
     require(all(env.get(k) == v for k,v in values.items()), "Wrong exact production workflow scope")
 
 
@@ -57,6 +59,23 @@ def patch_drawer(original):
       items = [...items.slice(0, 3), ["COMBAT_IQ", "/athletes/combat-iq/"], ...items.slice(3)];
     }''')
             .replace(ACTIVE, ACTIVE + b'\n  if(path==="/athletes/combat-iq/") return here.startsWith("/athletes/combat-iq/");'))
+
+
+def patch_academy_drawer(original):
+    require(sha(original) == PILOT_DRAWER, "Production Drawer drifted; no write")
+    age_block = ITEMS + b'''
+    const iqAge = combatIqAthleteAge(resolved.athlete);
+    if (experience === "full" && iqAge !== null && iqAge >= 20 && iqAge <= 99) {
+      items = [...items.slice(0, 3), ["COMBAT_IQ", "/athletes/combat-iq/"], ...items.slice(3)];
+    }'''
+    open_block = ITEMS + b'''
+    // Menu visibility follows the verified Academy athlete experience, not question eligibility.
+    items = [...items.slice(0, 3), ["COMBAT_IQ", "/athletes/combat-iq/"], ...items.slice(3)];'''
+    require(original.count(JS_IMPORT) == original.count(age_block) == 1,
+            "Unexpected adult-pilot Drawer source")
+    require(original.index(age_block) > original.index(b"if(!experience)"),
+            "Missing authenticated athlete-experience gate")
+    return original.replace(JS_IMPORT, b"", 1).replace(age_block, open_block, 1)
 
 
 def allowed_write(url):
@@ -78,9 +97,12 @@ def candidate(root):
     return {path: digest for path,digest in PLAN["assets"].items() if path != DRAWER}
 
 
-def publish(root, logpath):
-    guard(os.environ)
-    payload = candidate(root)
+def publish(root, logpath, drawer_only=False):
+    guard(os.environ, DRAWER_ACTION if drawer_only else ACTION)
+    quiz_assets = candidate(root)
+    payload = {} if drawer_only else dict(quiz_assets)
+    prior_drawer = PILOT_DRAWER if drawer_only else PINNED_DRAWER
+    patch = patch_academy_drawer if drawer_only else patch_drawer
     sys.path.insert(0, str(ROOT.parent / "honor-1129"))
     r = importlib.import_module("release-split-functions-hosting")
     p = r.p
@@ -114,10 +136,12 @@ def publish(root, logpath):
 
     props = api.get("https://firebase.googleapis.com/v1beta1/projects/" + PROJECT, "Verify production project")
     require(props["projectId"] == PROJECT and str(props["projectNumber"]) == p.NUMBER, "Wrong production project")
-    check((STAGING,), {**payload, DRAWER: PLAN["stagedDrawerWithIqSha256"]})
+    check((STAGING,), {**quiz_assets, DRAWER: PLAN["stagedDrawerWithIqSha256"]})
     production_deps = {**PLAN["dependencies"], CSS: PINNED_CSS}
-    check(CDNS, {**production_deps, DRAWER: PINNED_DRAWER})
-    dock = patch_drawer(raw(CDNS[0], DRAWER))
+    if drawer_only:
+        production_deps.update(quiz_assets)
+    check(CDNS, {**production_deps, DRAWER: prior_drawer})
+    dock = patch(raw(CDNS[0], DRAWER))
     (root / "public" / DRAWER.lstrip("/")).write_bytes(dock)
     payload[DRAWER] = sha(dock)
     before = p.base.latest(api.get)
@@ -126,7 +150,8 @@ def publish(root, logpath):
     require(baseline["name"] == before[1] and baseline["status"] == "FINALIZED" and len(manifest) > 100
             and len(manifest) == int(baseline["fileCount"]), "No complete production rollback manifest")
     require(set(production_deps) | {DRAWER} <= manifest.keys(), "Missing live dependency")
-    require(not ((set(payload) - {DRAWER}) & manifest.keys()), "Production already has quiz files; reconcile first")
+    if not drawer_only:
+        require(not ((set(payload) - {DRAWER}) & manifest.keys()), "Production already has quiz files; reconcile first")
     api.permits("https://cloudresourcemanager.googleapis.com/v1/projects/" + PROJECT,
                 {"firebasehosting.sites.update"}, "Production Hosting publish and rollback")
     require(p.base.latest(api.get) == before, "Live Hosting changed during preflight")
@@ -152,10 +177,10 @@ def publish(root, logpath):
         require(p.base.latest(api.get) == (released, version), "Live Hosting changed; stop to reconcile")
         log("RECONCILE_IF_INTERRUPTED", rollbackVersion=before[1], candidateVersion=version)
         restored = r.publish_hosting(api, write, released, before[1])
-        check(CDNS, {**production_deps, DRAWER: PINNED_DRAWER})
+        check(CDNS, {**production_deps, DRAWER: prior_drawer})
         log("STOP_NO_RETRY_ROLLBACK_VERIFIED", release=restored, rollbackVersion=before[1])
         raise
-    log("PASS_COMBAT_IQ_ADULT_PRODUCTION_HOSTING", release=released, version=version, assets=len(payload))
+    log("PASS_COMBAT_IQ_ACADEMY_DRAWER_HOSTING" if drawer_only else "PASS_COMBAT_IQ_ADULT_PRODUCTION_HOSTING", release=released, version=version, assets=len(payload))
 
 
 if __name__ == "__main__":
@@ -163,7 +188,7 @@ if __name__ == "__main__":
     if mode == "verify" and not args:
         candidate(Path(check_root))
         print("PASS: eight pinned application source assets")
-    elif mode == "publish" and len(args) == 1:
-        publish(Path(check_root), Path(args[0]))
+    elif mode in ("publish", "publish-drawer") and len(args) == 1:
+        publish(Path(check_root), Path(args[0]), drawer_only=mode == "publish-drawer")
     else:
         raise SystemExit("Unknown COMBAT_IQ release mode")

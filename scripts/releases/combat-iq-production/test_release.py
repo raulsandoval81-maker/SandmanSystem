@@ -14,6 +14,21 @@ class Safeguards(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.patch_drawer(before + b"unreviewed")
 
+    def test_academy_patch_removes_only_pilot_age_gate(self):
+        before = b"// unrelated\n    if(!experience){ return; }\n" + r.ITEMS + b"\n" + r.ACTIVE + b"\n"
+        with patch.object(r, "PINNED_DRAWER", r.sha(before)):
+            pilot = r.patch_drawer(before)
+        with patch.object(r, "PILOT_DRAWER", r.sha(pilot)):
+            after = r.patch_academy_drawer(pilot)
+            self.assertIn(b'if(!experience){ return; }', after)
+            self.assertIn(r.ITEMS, after)
+            self.assertIn(b'// unrelated', after)
+            self.assertNotIn(b'iqAge', after)
+            self.assertNotIn(r.JS_IMPORT, after)
+            self.assertEqual(after.count(b'["COMBAT_IQ", "/athletes/combat-iq/"]'), 1)
+            with self.assertRaises(ValueError):
+                r.patch_academy_drawer(pilot + b'changed')
+
     def test_write_scope_is_production_hosting_only(self):
         good = "https://firebasehosting.googleapis.com/v1beta1/sites/sandman-main/"
         self.assertTrue(r.allowed_write(good + "releases?versionName=sites%2Fsandman-main%2Fversions%2F123"))
