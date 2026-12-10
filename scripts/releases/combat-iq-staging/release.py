@@ -67,6 +67,28 @@ def check_boundary(marker, runtime):
             and "sandmandashboard" not in runtime, "Runtime is not isolated from production")
 
 
+def drawer_with_iq(plan, current):
+    digest = sha(current)
+    if digest in {plan["assets"][DRAWER], plan["stagedDrawerWithIqSha256"]}:
+        return current
+    require(digest == plan["stagedDrawerSha256"],
+            "Staging Athlete Drawer changed since review; don't overwrite it")
+    require(b"/athletes/combat-iq/" not in current, "Unexpected existing IQ link")
+    link = b'  ["COMBAT_IQ", "/athletes/combat-iq/"]'
+    arsenal = b'  ["Arsenal", "/athletes/arsenal/"]'
+    # Change exactly the Mini and Full menu entries, without reserializing the Drawer.
+    edits = (
+        (arsenal + b"\n];\n\nconst fullItems = [", arsenal + b",\n" + link + b"\n];\n\nconst fullItems = ["),
+        (arsenal + b',\n  ["Schedule",', arsenal + b",\n" + link + b',\n  ["Schedule",'),
+    )
+    updated = current
+    for original, replacement in edits:
+        require(updated.count(original) == 1, "Expected Drawer insertion point missing or repeated")
+        updated = updated.replace(original, replacement, 1)
+    require(sha(updated) == plan["stagedDrawerWithIqSha256"], "Patched staging Drawer bytes differ")
+    return updated
+
+
 def baseline(plan, token):
     prior = active(token)
     release, version = prior
@@ -83,21 +105,21 @@ def baseline(plan, token):
     shared = {**plan["dependencies"], MARKER: sha(marker), RUNTIME: sha(runtime)}
     diffs = verify_public(shared, version)
     require(not diffs, "Staging dependency bytes changed: " + ", ".join(diffs))
-    drawer = sha(public(DRAWER, version))
-    require(drawer in {plan["priorDrawerSha256"], plan["assets"][DRAWER]},
-            "Staging Athlete Drawer differs from reviewed source; don't overwrite it")
+    drawer = drawer_with_iq(plan, public(DRAWER, version))
     existing_iq = {path: plan["assets"][path] for path in (ASSETS - {DRAWER}) & manifest.keys()}
     diffs = verify_public(existing_iq, version)
     require(not diffs, "Different COMBAT_IQ files already staged: " + ", ".join(diffs))
     require(active(token) == prior, "Staging changed during read-only preflight")
-    return prior, row["config"], manifest, shared
+    return prior, row["config"], manifest, shared, drawer
 
 
 def publish(plan, payload, token):
     os.environ["AVATAR_MODE"] = "verify"  # existing helper refuses writes until preflight passes
-    prior, config, current, shared = baseline(plan, token)
+    prior, config, current, shared, drawer = baseline(plan, token)
+    payload = {**payload, DRAWER: drawer}
+    checks = {path: sha(data) for path, data in payload.items()}
     print(json.dumps({"stage": "COMBAT_IQ_PREFLIGHT_PASS", "project": PROJECT, "applicationSha": APP,
-                      "oldRelease": prior[0], "rollbackVersion": prior[1]}, sort_keys=True), flush=True)
+                      "oldRelease": prior[0], "rollbackVersion": prior[1], "drawerSha256": checks[DRAWER]}, sort_keys=True), flush=True)
     expected, blobs = overlay(current, payload)
     if expected == current:
         print("COMBAT_IQ_STAGING_ALREADY_CURRENT", flush=True)
@@ -126,7 +148,7 @@ def publish(plan, payload, token):
     for delay in (0, 3, 7):
         if delay:
             time.sleep(delay)
-        diffs = verify_public({**plan["assets"], **shared}, version)
+        diffs = verify_public({**checks, **shared}, version)
         if not diffs:
             break
     require(not diffs, "Staged asset readback differs; do not retry: " + ", ".join(diffs))

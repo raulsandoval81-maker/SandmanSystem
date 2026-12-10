@@ -1,6 +1,5 @@
 {
   "applicationSha": "65d207044e6449feb499c196eff2285648a04826",
-  "priorDrawerSha256": "ad65ca9a494fe19eb4af29111864f93b4f553ac5c643c348988392334dae7fce",
   "assets": {
     "/assets/js/athlete-nav.js": "31df77ff405353764318e01114f832fec97b4cf4e40689475bb151ec9beee0be",
     "/assets/js/combat-iq/access-policy.js": "301ffeb9e65801fbeb2bf4aff892d4461bbaa32d28f463e9a5a2fe3f9620ca82",
@@ -19,5 +18,7 @@
     "/assets/js/athlete-shadow-route.js": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb",
     "/assets/js/discipline-policy.js": "2fc1ce6bbd6cb10b915f95e2b67b743138ab06828fa1e8f05ccad1f928b5b238",
     "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831"
-  }
+  },
+  "stagedDrawerSha256": "1427d9cf87d4be48ffd3ccb74798a7d2821cd7e53d9c1e0165b69b4e2aaf676b",
+  "stagedDrawerWithIqSha256": "ebebb3d4243e0003edf243646258b5d467ff1a2c9ac83fff5d08aaf6f607325a"
 }
