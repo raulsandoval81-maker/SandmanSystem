@@ -59,3 +59,17 @@ test("Combat IQ code has no stripe gate or athlete XP ledger write", async () =>
   const joined = sources.join("\n");
   assert.doesNotMatch(joined, /stripe|lifetimeXp|activeRank|combatXp|strengthXp|honorXp|setDoc|updateDoc|addDoc/i);
 });
+
+test("signed-in profiles can use the verified nested birth date without opening adult packs", () => {
+  const now = new Date("2026-12-10T18:00:00Z");
+  const teen = { profileType: "teen", primaryDiscipline: "wrestling", experience: "full", profile: { dob: "2012-12-10" } };
+  const age = combatIqAthleteAge(teen, now);
+  assert.equal(age, 14);
+  assert.deepEqual(eligiblePacks(catalog, { ...teen, age }).map(({ id }) => id), ["usaw-kids-folkstyle-2027"]);
+  assert.equal(combatIqAthleteAge({ profile: { dateOfBirth: "2012-12-11T00:00:00.000Z" } }, now), 13);
+  assert.equal(combatIqAthleteAge({ dateOfBirth: " ", profile: { dob: { toDate: () => new Date("2012-12-10T00:00:00Z") } } }, now), 14);
+  assert.equal(combatIqAthleteAge({ profile: { dob: "invalid" }, age: 21 }, now), null);
+  assert.equal(combatIqAthleteAge({ profile: { dob: "2012-02-31T00:00:00Z" } }, now), null);
+  assert.equal(combatIqAthleteAge({ age: "" }, now), null);
+  assert.equal(combatIqAthleteAge({ profile: { dob: "2012-12-10" }, dob: "2014-12-10" }, now), 12);
+});
