@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "bankId": "combat-iq-wrestling-pilot",
+  "bankVersion": "1.0.0",
+  "publishedAt": "2026-12-09",
+  "questions": [
+    {
+      "id": "wr-uww-senior-fs-bout-length-001",
+      "sport": "wrestling",
+      "ruleset": "United World Wrestling International Wrestling Rules",
+      "rulesEdition": "January 2026",
+      "division": "Senior Freestyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": { "minimum": 20, "maximum": 99 },
+      "category": "match structure",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Under UWW Senior Freestyle rules, how is regulation time structured?",
+      "answerOptions": [
+        { "id": "two-three", "label": "Two 3-minute periods with a 30-second break", "xp": 5 },
+        { "id": "three-two", "label": "Three 2-minute periods with one-minute breaks", "xp": 0 },
+        { "id": "one-six", "label": "One continuous 6-minute period", "xp": 0 }
+      ],
+      "explanation": "A Senior Freestyle bout has two periods of three minutes, separated by a 30-second break.",
+      "source": { "organization": "United World Wrestling", "title": "International Wrestling Rules", "url": "https://cdn.uww.org/2026-01/wrestling_rules.pdf", "locator": "January 2026 edition, Article 22 — Duration of the Bout" },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "wr-uww-senior-fs-fall-001",
+      "sport": "wrestling",
+      "ruleset": "United World Wrestling International Wrestling Rules",
+      "rulesEdition": "January 2026",
+      "division": "Senior Freestyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": { "minimum": 20, "maximum": 99 },
+      "category": "victory conditions",
+      "difficulty": 1,
+      "format": "true-false",
+      "prompt": "A fall ends the bout, even if regulation time remains.",
+      "answerOptions": [
+        { "id": "true", "label": "True", "xp": 5 },
+        { "id": "false", "label": "False", "xp": 0 }
+      ],
+      "explanation": "A fall is a victory condition and ends the bout when confirmed by the officials.",
+      "source": { "organization": "United World Wrestling", "title": "International Wrestling Rules", "url": "https://cdn.uww.org/2026-01/wrestling_rules.pdf", "locator": "January 2026 edition, Article 42 — The Fall" },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "wr-uww-senior-fs-stepout-001",
+      "sport": "wrestling",
+      "ruleset": "United World Wrestling International Wrestling Rules",
+      "rulesEdition": "January 2026",
+      "division": "Senior Freestyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": { "minimum": 20, "maximum": 99 },
+      "category": "scoring",
+      "difficulty": 2,
+      "format": "rules-interpretation",
+      "prompt": "Your opponent steps into the protection area with one entire foot while standing, without you committing an action infringement. What is the standard award?",
+      "answerOptions": [
+        { "id": "one", "label": "1 point to you", "xp": 5 },
+        { "id": "two", "label": "2 points to you", "xp": 0 },
+        { "id": "restart", "label": "Restart with no score", "xp": 0 }
+      ],
+      "explanation": "The opponent whose entire foot reaches the protection area while standing gives one point to the opposing wrestler, subject to the rule's listed exceptions.",
+      "source": { "organization": "United World Wrestling", "title": "International Wrestling Rules", "url": "https://cdn.uww.org/2026-01/wrestling_rules.pdf", "locator": "January 2026 edition, Article 38 — Awarding 1 Point" },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "wr-uww-senior-fs-legs-001",
+      "sport": "wrestling",
+      "ruleset": "United World Wrestling International Wrestling Rules",
+      "rulesEdition": "January 2026",
+      "division": "Senior Freestyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": { "minimum": 20, "maximum": 99 },
+      "category": "style fundamentals",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Which statement correctly distinguishes Freestyle from Greco-Roman wrestling?",
+      "answerOptions": [
+        { "id": "freestyle-legs", "label": "Freestyle permits leg attacks; Greco-Roman forbids holds below the belt", "xp": 5 },
+        { "id": "greco-legs", "label": "Greco-Roman permits leg attacks; Freestyle forbids them", "xp": 0 },
+        { "id": "same", "label": "Both styles use the same rules for leg attacks", "xp": 0 }
+      ],
+      "explanation": "Freestyle allows wrestlers to use their legs and attack an opponent's legs. Greco-Roman forbids holds below the belt and active use of the legs against an opponent.",
+      "source": { "organization": "United World Wrestling", "title": "The Sport", "url": "https://uww.org/about-uww/sport", "locator": "Disciplines — Freestyle and Greco-Roman descriptions" },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "wr-uww-senior-fs-whistle-001",
+      "sport": "wrestling",
+      "ruleset": "United World Wrestling International Wrestling Rules",
+      "rulesEdition": "January 2026",
+      "division": "Senior Freestyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": { "minimum": 20, "maximum": 99 },
+      "category": "safety and sportsmanship",
+      "difficulty": 1,
+      "format": "situational-judgment",
+      "prompt": "The referee whistles to stop action while you are completing a turn. What is the best response?",
+      "answerOptions": [
+        { "id": "stop", "label": "Stop promptly, stay composed, and await the referee's direction", "xp": 5 },
+        { "id": "check", "label": "Pause and look to your coach before deciding", "xp": 3 },
+        { "id": "finish", "label": "Finish the action before releasing", "xp": 0 }
+      ],
+      "explanation": "The whistle controls the bout. Stopping promptly protects both wrestlers and respects the officials; a coach cannot override the referee during action.",
+      "source": { "organization": "United World Wrestling", "title": "International Wrestling Rules", "url": "https://cdn.uww.org/2026-01/wrestling_rules.pdf", "locator": "January 2026 edition, Article 18 — Referee duties and whistle control" },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    }
+  ]
+}
