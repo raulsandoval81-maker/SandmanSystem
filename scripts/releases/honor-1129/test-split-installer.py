@@ -2,6 +2,7 @@
 import importlib
 import os
 import tempfile
+from datetime import datetime,timezone
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
@@ -25,7 +26,7 @@ class Release(unittest.TestCase):
           "functions":{n:{"source":n,"configurationSha256":p.canonical(row),
                           "sourceSha256":p.sha(baseline_content[n])} for n,row in old.items()}}
   operator={"status":"PASS_OPERATOR_READ_ONLY","project":p.PROJECT,"applicationSha":p.APP,
-            "schedulerEnabled":False,"rollbackRuleset":rules,"rollbackRulesSha256":p.RULE_SHA}
+            "schedulerEnabled":False,"checkedAt":datetime.now(timezone.utc).isoformat(),"rollbackRuleset":rules,"rollbackRulesSha256":p.RULE_SHA}
   env={"GITHUB_REPOSITORY":p.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
        "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":p.REPO+"/.github/workflows/honor-1129-split-apply.yml@refs/heads/main",
        "CONFIRM_PROJECT":p.PROJECT,"CONFIRM_APP":p.APP,"CONFIRM_PHASE":m.PHASE}
@@ -49,7 +50,7 @@ class Release(unittest.TestCase):
   def verify(*_):
    if fault=="hosting-check": raise ValueError("Hosting CDN bytes did not match")
   class API:
-   def get(self,*_): return {"config":{}}
+   def get(self,*_): return {"config":{},"releaseTime":datetime.now(timezone.utc).isoformat()}
   with tempfile.TemporaryDirectory() as td, ExitStack() as stack:
    root=Path(td)
    for n,data in new.items(): (root/f"{n}.zip").write_bytes(data)
