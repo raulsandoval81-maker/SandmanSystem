@@ -4,6 +4,8 @@ import { loadCombatIqBank, loadCombatIqCatalog } from "/assets/js/combat-iq/ques
 import { loadCombatIqProgress, recordCombatIqRound } from "/assets/js/combat-iq/progress.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 
+import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
+
 const elements = {
   picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
   difficulty: document.querySelector("#iqDifficulty"), notice: document.querySelector("#iqModeNotice"), ladder: document.querySelector("#iqLadder"),
@@ -137,8 +139,11 @@ try {
   const self = await resolveSignedInSelfAthlete();
   if (!self.athlete || !self.athleteId) throw new Error("Sign in with your Athlete account to play.");
   athleteId = self.athleteId; athleteAge = combatIqAthleteAge(self.athlete);
+  const experience = athleteExperience(self.athlete, athleteId);
+  document.body.classList.toggle("f4-athlete", experience === "full");
   if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
-  packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge })];
+  packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge,
+    experience })];
   if (!packs.length) throw new Error("No reviewed rules pack is eligible for this athlete’s selected sport and age.");
   elements.pack.replaceChildren(...packs.map((pack) => {
     const option = document.createElement("option"); option.value = pack.id; option.textContent = `${pack.label} · ${pack.division}`; return option;
