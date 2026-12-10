@@ -12,6 +12,7 @@ export function validateCombatIqQuestion(question) {
   const errors = [];
   const strings = ["id", "sport", "ruleset", "rulesEdition", "division", "audience", "category", "format", "prompt", "explanation", "contentVersion", "reviewStatus", "publicationStatus"];
   for (const field of strings) if (!nonEmpty(question?.[field])) errors.push(`${field} is required`);
+  if (question?.level !== undefined && (!Number.isInteger(question.level) || question.level < 0 || question.level > 4)) errors.push("level must be an integer from 0 to 4");
   if (!Number.isInteger(question?.difficulty) || question.difficulty < 1 || question.difficulty > 5) errors.push("difficulty must be an integer from 1 to 5");
   if (!Number.isInteger(question?.ageEligibility?.minimum) || !Number.isInteger(question?.ageEligibility?.maximum) || question.ageEligibility.minimum > question.ageEligibility.maximum) errors.push("ageEligibility must contain an ordered integer range");
   if (!COMBAT_IQ_FORMATS.has(question?.format)) errors.push("format is unsupported");
