@@ -183,7 +183,15 @@ async function walkthrough(browser, key, pack, test) {
     const ids=await page.locator("#iqPack option").evaluateAll((opts)=>opts.map((o)=>o.value));
     need(JSON.stringify(ids)===JSON.stringify([test.pack]));
     need((await page.locator(".combat-iq-coach-quote").innerText()).includes("be the best at using them."));
-    const bank=JSON.parse(await hosting(pack.url));
+    const rawBank=JSON.parse(await hosting(pack.url));
+    const questions=rawBank.questions.filter((question) =>
+      test.age>=question.ageEligibility.minimum && test.age<=question.ageEligibility.maximum);
+    need(questions.length === (test.learnOnly ? 5 : 10));
+    if (test.key==="youth-wrestling") {
+      need(questions.some((question)=>question.id==="usaw-kf-006") &&
+        !questions.some((question)=>question.id==="usaw-kf-007"));
+    }
+    const bank={...rawBank,questions};
     step="full Learn round";
     await play(page,bank,"learn",bank.questions.length);
     if (test.learnOnly) {
