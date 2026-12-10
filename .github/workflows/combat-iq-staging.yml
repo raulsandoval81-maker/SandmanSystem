@@ -26,6 +26,8 @@ jobs:
         run: |
           python3 scripts/releases/combat-iq-staging/release.py verify reviewed-iq
           python3 scripts/releases/combat-iq-staging/test_release.py
+          node --check scripts/releases/combat-iq-staging/signed-in.mjs
+          node scripts/releases/combat-iq-staging/signed-in.mjs --verify
           cd reviewed-iq
           node scripts/content/validate-combat-iq-bank.mjs
           node --test tests/functions/combat-iq-*.test.mjs
