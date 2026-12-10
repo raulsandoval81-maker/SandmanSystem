@@ -82,7 +82,7 @@ jobs:
           if-no-files-found: error
   production:
     needs: package
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && (inputs.confirm_phase == 'HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING' || inputs.confirm_phase == 'HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING')
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '604ff4fcb6986dce3fa42ca3c334d574f86c20a7' && (inputs.confirm_phase == 'HONOR_1129_SPLIT_FUNCTIONS_AND_HOSTING' || inputs.confirm_phase == 'HONOR_1129_SPLIT_RESTORE_FUNCTIONS_HOSTING' || inputs.confirm_phase == 'HONOR_1129_RESUME_XP_AND_HOSTING')
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 65
