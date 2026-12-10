@@ -26,6 +26,8 @@ RULES="https://firebaserules.googleapis.com/v1/"
 ACCOUNT="github-action-1258739245@sandmandashboard.iam.gserviceaccount.com"
 APP="604ff4fcb6986dce3fa42ca3c334d574f86c20a7"
 WORKFLOW=".github/workflows/honor-1129-production.yml"
+RECOVERY_WORKFLOW=".github/workflows/honor-1129-split-apply.yml"
+RECOVERY_READ_ONLY_PHASE="HONOR_1129_RECOVERY_READ_ONLY"
 OLD_ZIP="3434492233b736f10d288c094ff5d6609f30dcdce01c20de62aeb1fae5fd525e"
 STAGE_ZIP="e3b1a2801c0af08c05cf1d866ae2d52271eb159cb123ad0fc4c3f836431c027b"
 RULE_SHA="d64698dfc0a9845c25fcb990d4cb262ba6184a7fe23e511e0d436b1d9e1bba22"
@@ -46,8 +48,9 @@ RECOVERY_XP_V1_PATH=f"/apis/serving.knative.dev/v1/namespaces/{PROJECT}/revision
 require, sha, canonical=base.require, base.sha, base.canonical
 
 def guard(env, phase):
+ workflow=RECOVERY_WORKFLOW if phase==RECOVERY_READ_ONLY_PHASE else WORKFLOW
  expected={"GITHUB_REPOSITORY":REPO,"GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
-           "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":f"{REPO}/{WORKFLOW}@refs/heads/main",
+           "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_WORKFLOW_REF":f"{REPO}/{workflow}@refs/heads/main",
            "CONFIRM_PROJECT":PROJECT,"CONFIRM_APP":APP,"CONFIRM_PHASE":phase}
  require(all(env.get(k)==v for k,v in expected.items()),"Wrong protected production context")
 
@@ -235,8 +238,8 @@ def capture(api,baseline,record,*, split_github=False, recovery=False):
          and api.get(ptr_url,"Final Rules pointer")["rulesetName"]==ptr
          and all(function(api,n)==row for n,row in records.items()),"Production drift during preflight")
 
-if __name__=="__main__":
- phase, staging, baseline_path, output=sys.argv[1:]
+def main(argv, env):
+ phase, staging, baseline_path, output=argv
  baseline=offline(Path(staging),Path(baseline_path))
  if phase=="offline":
   print("PASS: verified exact staging and rollback evidence")
@@ -244,10 +247,10 @@ if __name__=="__main__":
   require(phase in ("preflight","split-github-preflight","recovery-read-only"),"Unsupported execution mode")
   recovery=phase=="recovery-read-only"
   split_github=phase in ("split-github-preflight","recovery-read-only")
-  expected_phase=("HONOR_1129_RECOVERY_READ_ONLY" if recovery else
+  expected_phase=(RECOVERY_READ_ONLY_PHASE if recovery else
                   "HONOR_1129_SPLIT_GITHUB_READ_ONLY" if split_github else
                   "HONOR_1129_PRODUCTION_READ_ONLY_SCHEDULE_OFF")
-  guard(os.environ,expected_phase)
+  guard(env,expected_phase)
   record={"project":PROJECT,"applicationSha":APP,"status":"STOP_NO_RETRY","readOnly":True,
           "functions":{},"productionTouched":False}
   try:
@@ -258,3 +261,6 @@ if __name__=="__main__":
    print(record["status"],flush=True)
   finally:
    Path(output).write_text(json.dumps(record,indent=2,sort_keys=True)+"\n")
+
+if __name__=="__main__":
+ main(sys.argv[1:], os.environ)
