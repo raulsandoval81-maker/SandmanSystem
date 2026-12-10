@@ -172,6 +172,8 @@ def signed_out(api):
 
 def install_functions_and_hosting(root, baseline, sealed, operator, events):
  """Draft: call only from reviewed production workflow after operator and CI gates."""
+ age=(datetime.now(timezone.utc)-datetime.fromisoformat(operator["checkedAt"].replace("Z","+00:00"))).total_seconds()
+ require(0<=age<=1200,"Stale operator read")
  require(operator.get("status")=="PASS_OPERATOR_READ_ONLY" and operator.get("project")==p.PROJECT
          and operator.get("applicationSha")==APP and operator.get("schedulerEnabled") is False
          and operator.get("rollbackRuleset")==sealed["rules"]["pointer"]
@@ -245,8 +247,9 @@ def install_functions_and_hosting(root, baseline, sealed, operator, events):
    events("restored-function",name=n,revision=restored["serviceConfig"]["revision"])
   events("STOP_NO_RETRY_AFTER_VERIFIED_ROLLBACK")
   raise
- events("PASS_FUNCTIONS_HOSTING_RULES_PENDING",hostingRelease=live,hostingVersion=version,
-        priorRules=rules,verifiedAt=datetime.now(timezone.utc).isoformat(),schedulerChanged=False,
+ published=api.get(p.base.HOSTING+live,"Read verified Hosting release timestamp")["releaseTime"]
+ events("PASS_FUNCTIONS_HOSTING_RULES_PENDING",hosting={"release":live,"version":version,"publishedAt":published},
+        rules=rules,verifiedAt=datetime.now(timezone.utc).isoformat(),schedulerChanged=False,
         functions={n:{"revision":row["serviceConfig"]["revision"],"sourceSha256":PACKAGE_SHA[n]}
                    for n,row in deployed.items()})
 
