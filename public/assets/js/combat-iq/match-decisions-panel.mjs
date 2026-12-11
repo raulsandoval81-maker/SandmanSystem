@@ -54,8 +54,17 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
       if (!q) {
         const result = run.finish();
         const status = kind === "classic" ? "Practice complete" : result.passed ? "Passed" : "Not yet passed";
+        const review = result.review ? element("details") : null;
+        if (review) {
+          const items = element("ol");
+          for (const card of result.review) {
+            items.append(element("li", card.prompt + " " + card.points + " of 5 points. " + card.feedback));
+          }
+          review.append(element("summary", "Review your answers"), items);
+        }
         show(heading(status), element("p", result.points + " out of " + result.possible + " points"),
           ...(result.unlockDifficulty ? [element("p", title(result.unlockDifficulty) + " unlocked.")] : []),
+          ...(review ? [review] : []),
           button(kind === "classic" ? "Replay Classic" : "Try qualifying again",
             () => kind === "classic" ? play(difficulty,kind) : confirm(difficulty)),
           button("Choose another round", () => menu(result.unlockDifficulty || difficulty)));
@@ -75,7 +84,8 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
         const answer = run.answer(option.id);
         if (!answer) return;
         options.forEach(o => { o.disabled = true; });
-        feedback.textContent = answer.points + " of 5 points. " + answer.feedback;
+        feedback.textContent = kind === "classic"
+          ? answer.points + " of 5 points. " + answer.feedback : "Answer recorded.";
         next.hidden = false;
         next.focus();
       }));
