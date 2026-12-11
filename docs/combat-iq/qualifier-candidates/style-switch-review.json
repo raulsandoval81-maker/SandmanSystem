@@ -72,5 +72,20 @@
         }
       ]
     }
-  ]
+  ],
+  "reviewEvidence": {
+    "sourceChecked": "2026-12-11",
+    "scope": "2027 USA Wrestling national rules; general officiating concepts only. Does not establish event or athlete eligibility.",
+    "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+    "coverage": [
+      "Section 10: technical superiority thresholds are expressly stated for all age categories; a confirmed fall ends the match.",
+      "Sections 9.3–9.4: competition medical staff decide whether an athlete can safely continue.",
+      "Foreword: the styles have different below-the-belt restrictions.",
+      "Section 16: separate Freestyle and Greco-Roman passivity procedures."
+    ],
+    "remaining": [
+      "Set the age and event scope for publication and test eligibility at the intended cutoffs.",
+      "Publish through the reviewed production catalog, not the synthetic preview overlay."
+    ]
+  }
 }
