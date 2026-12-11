@@ -25,6 +25,7 @@ on:
           - combat-iq-profile-age-release
           - combat-iq-welcome-release
           - combat-iq-discipline-release
+          - combat-iq-discipline-recover
           - combat-iq-acceptance
           - combat-iq-adult-acceptance
           - combat-iq-three-sports-acceptance
@@ -1256,6 +1257,35 @@ jobs:
           IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
         run: python3 -u scripts/releases/combat-iq-discipline/release.py production
+
+  combat-iq-discipline-recover:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-discipline-recover' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_DISCIPLINE_RECOVER_43'
+    environment: production
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the two-file package
+        run: |
+          python3 scripts/releases/combat-iq-discipline/release.py verify
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Verify and promote only the finalized run 43 candidate
+        env:
+          IQ_ACTION: ${{ inputs.action }}
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
+        run: python3 -u scripts/releases/combat-iq-discipline/release.py recover
 
   combat-iq-acceptance:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_1159_STAGE_ACCEPTANCE'
