@@ -1,0 +1,70 @@
+import { evaluateQualification } from "./engine.js";
+import { resolveAthleteDisciplineContext } from "../discipline-policy.js";
+
+export const IQ_DIFFICULTIES = Object.freeze(["beginner", "intermediate", "advanced"]);
+export const IQ_NEW_MODES = Object.freeze(["Foundations", "Rules Challenge", "Head-to-Head", "Survival", "Ranked"]);
+export const IQ_CLASSIC_COUNT = 5;
+export const IQ_QUALIFYING_COUNT = 20;
+export const IQ_MINIMUM_PER_DIFFICULTY = IQ_CLASSIC_COUNT + IQ_QUALIFYING_COUNT;
+
+export function foundationsWrestlingPack(age) {
+  if (!Number.isInteger(age) || age < 0) return null;
+  return age < 14 ? "usaw-kids-folkstyle-2027" : "cif-central-hs-folkstyle-2027";
+}
+
+export function rankUnlockedIqTier(athlete, discipline, experience) {
+  const lane = experience === "mini" ? athlete
+    : resolveAthleteDisciplineContext(athlete, discipline).progression;
+  const fields = experience === "mini" ? [lane.progressionTier, lane.tier, lane.tierNum, lane.rankNum]
+    : [lane.tier, lane.progressionTier, lane.tierCode];
+  for (const value of fields) {
+    const match = /^(?:T|R)?([0-4])$/i.exec(String(value ?? "").trim());
+    if (match) return Number(match[1]);
+  }
+  return 0;
+}
+
+export function iqOneLabel(sport) {
+  return sport === "wrestling" ? "Style Switch" : "Ref’s Call";
+}
+
+function balanced(question) {
+  return Array.isArray(question?.answerOptions) && question.answerOptions.length >= 2
+    && question.answerOptions.filter(({ xp }) => xp === 5).length === 1
+    && question.answerOptions.every(({ xp }) => xp === 0 || xp === 5);
+}
+
+export function planFoundationsRound(eligibleQuestions, difficulty) {
+  if (!IQ_DIFFICULTIES.includes(difficulty)) throw new TypeError("Unknown difficulty");
+  const bucket = difficulty === "beginner" ? [1, 2] : difficulty === "intermediate" ? [3] : [4, 5];
+  const byId = new Map();
+  for (const q of eligibleQuestions) {
+    if (q?.id && bucket.includes(q.difficulty) && !byId.has(q.id)) byId.set(q.id, q);
+  }
+  const pool = [...byId.values()];
+  const classic = pool.slice(0, IQ_CLASSIC_COUNT);
+  const reserved = new Set(classic.map(({ id }) => id));
+  const qualifying = pool.filter((q) => !reserved.has(q.id) && balanced(q)).slice(0, IQ_QUALIFYING_COUNT);
+  return Object.freeze({
+    classic: Object.freeze(classic.length === IQ_CLASSIC_COUNT ? classic : []),
+    qualifying: Object.freeze(qualifying.length === IQ_QUALIFYING_COUNT ? qualifying : [])
+  });
+}
+
+export function gradeFoundationsQualifier(questions, answers, currentDifficulty, nextPoolReady) {
+  if (!IQ_DIFFICULTIES.includes(currentDifficulty) || questions.length !== IQ_QUALIFYING_COUNT
+    || questions.some((q) => !balanced(q)) || new Set(questions.map(({ id }) => id)).size !== IQ_QUALIFYING_COUNT
+    || answers.length !== IQ_QUALIFYING_COUNT || new Set(answers.map(({ questionId }) => questionId)).size !== IQ_QUALIFYING_COUNT) {
+    throw new RangeError("Qualifying requires 20 distinct fully scored questions");
+  }
+  const selected = new Map(answers.map(({ questionId, optionId }) => [questionId, optionId]));
+  const score = questions.map((q) => {
+    const option = q.answerOptions.find(({ id }) => id === selected.get(q.id));
+    if (!option) throw new RangeError("Answer does not match the qualifying round");
+    return option.xp;
+  }).reduce((sum, xp) => sum + xp, 0);
+  const result = evaluateQualification({ earnedBaseXp: score, availableBaseXp: 100 });
+  const next = IQ_DIFFICULTIES[IQ_DIFFICULTIES.indexOf(currentDifficulty) + 1] ?? null;
+  return Object.freeze({ ...result, correct: score / 5, total: IQ_QUALIFYING_COUNT,
+    unlockDifficulty: result.passed && nextPoolReady === true ? next : null });
+}
