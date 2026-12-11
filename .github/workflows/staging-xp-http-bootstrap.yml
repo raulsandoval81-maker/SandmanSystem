@@ -1171,7 +1171,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      IQ_CANDIDATE_SHA: b02761ab44420952688b00d997c56c9d0295536b
+      IQ_CANDIDATE_SHA: 551915efb3fae3d9545cb1ae2c7659332038793a
       SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
       SANDMAN_STAGING_ACK: sandman-combat-staging
       SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
@@ -1194,7 +1194,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C candidate rev-parse HEAD)" = "$IQ_CANDIDATE_SHA"
-          node candidate/scripts/content/rehearse-combat-iq-foundations-drafts.mjs
+          (cd candidate && node scripts/content/validate-combat-iq-catalog.mjs && node scripts/content/check-combat-iq-foundations-readiness.mjs --require-ready)
           node candidate/scripts/releases/combat-iq-foundations/prepare-synthetic-preview.mjs \
             sandman-combat-staging "$IQ_CANDIDATE_SHA" > "$RUNNER_TEMP/iq-fixture.json"
           dir="$(node -e 'const fs=require("node:fs"), p=require("node:path"), o=require("node:os"); const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (m.fixtureOnly !== true || typeof m.output !== "string" || p.dirname(m.output) !== o.tmpdir() || !/^combat-iq-synthetic-preview-[A-Za-z0-9]+$/.test(p.basename(m.output))) process.exit(1); process.stdout.write(m.output)' "$RUNNER_TEMP/iq-fixture.json")"
