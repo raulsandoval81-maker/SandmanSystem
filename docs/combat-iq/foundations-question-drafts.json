@@ -1,0 +1,212 @@
+{
+  "status": "draft-not-playable",
+  "note": "Original review items, not a complete bank. California school-rule questions must cite the 2026–27 NFHS competition rule and any CIF State or Central Section variation; the school-affiliation entry is orientation only. Review each item before enabling it. Do not count orientation as a scored referee rule.",
+  "targetEligiblePerDifficulty": 25,
+  "qualifier": 20,
+  "classic": 5,
+  "packs": [
+    {
+      "packId": "usaw-kids-folkstyle-2027",
+      "source": "https://usawrestlingevents.com/event/2700004502/rules",
+      "questions": [
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-1",
+          "locator": "Rules, opening section",
+          "prompt": "What rulebook supplies the scoring base at Kids Folkstyle Nationals?",
+          "answer": "NFHS scoring, with USA Wrestling event changes",
+          "distractor": "The host club’s practice rules",
+          "explanation": "Start with NFHS scoring, then follow the USA Wrestling modifications for the event."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-2",
+          "locator": "2026–2027 Folkstyle Girls Rules",
+          "prompt": "At this event, do girls use a separate basic scoring system?",
+          "answer": "No, they use the same modified rules",
+          "distractor": "Yes, they use freestyle scoring",
+          "explanation": "The event says girls use the same modified NFHS rules as boys."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-3",
+          "locator": "Rules, USA Wrestling precedence",
+          "prompt": "If the event’s USA Wrestling rules specify match time, which match time applies?",
+          "answer": "The USA Wrestling time for that event and division",
+          "distractor": "The time from any high-school match nearby",
+          "explanation": "The event gives USA Wrestling requirements priority for match time where applicable."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-4",
+          "locator": "Round Robin Tie Breaking Criteria, item 1",
+          "prompt": "Two wrestlers are being compared under the published round-robin tiebreak list. What is the first check?",
+          "answer": "Number of individual match wins",
+          "distractor": "Who wrestled less total time",
+          "explanation": "Mat time is later in the list; match wins come first."
+        }
+      ]
+    },
+    {
+      "packId": "ifma-youth-core-2026",
+      "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "questions": [
+        {
+          "id": "ifma-youth-core-2026-draft-1",
+          "locator": "26.3",
+          "prompt": "The referee calls CHOCK. What does that tell both athletes?",
+          "answer": "The contest can continue",
+          "distractor": "Return to your corners",
+          "explanation": "CHOCK is the referee’s signal to resume."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-2",
+          "locator": "26.3",
+          "prompt": "The referee calls TIME during a round. What does the timekeeper do?",
+          "answer": "Pause the countdown",
+          "distractor": "Start a new round clock",
+          "explanation": "The referee is directing the timekeeper to pause active round time."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-3",
+          "locator": "26.3",
+          "prompt": "Who checks the athletes’ gloves and competition clothing in the ring?",
+          "answer": "The referee",
+          "distractor": "The announcer",
+          "explanation": "Equipment and clothing checks are part of the referee’s duties."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-4",
+          "locator": "30.11",
+          "prompt": "How do athletes show respect around the announcement of the decision?",
+          "answer": "Shake hands or offer a wai",
+          "distractor": "Wait for the other athlete to leave",
+          "explanation": "The rule calls for a gesture of respect before and after the decision."
+        }
+      ]
+    },
+    {
+      "packId": "usa-boxing-core-2026",
+      "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+      "questions": [
+        {
+          "id": "usa-boxing-core-2026-draft-1",
+          "locator": "20.2(5)",
+          "prompt": "The referee says Stop during a bout. What should both boxers do?",
+          "answer": "Stop boxing",
+          "distractor": "Continue until the bell",
+          "explanation": "The referee’s Stop command suspends the action immediately."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-2",
+          "locator": "20.2(5)",
+          "prompt": "Which instruction tells boxers to resume after a pause?",
+          "answer": "Box",
+          "distractor": "Time",
+          "explanation": "Box resumes the action. Time is directed to the timekeeper."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-3",
+          "locator": "20.4",
+          "prompt": "Who must be in position before the referee starts a bout?",
+          "answer": "The judges and ringside physicians",
+          "distractor": "The announcer and both team managers",
+          "explanation": "The referee checks that the judges and ringside physicians are in position before starting."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-4",
+          "locator": "21.1",
+          "prompt": "How many scoring judges are assigned at a USA Boxing national competition?",
+          "answer": "Five",
+          "distractor": "One",
+          "explanation": "National competitions use five judges; the referee is not a scoring judge."
+        }
+      ]
+    },
+    {
+      "packId": "cif-central-hs-folkstyle-2027",
+      "source": "https://www.syvpirates.org/apps/pages/index.jsp?pREC_ID=1350357&type=d&uREC_ID=1053448",
+      "questions": [
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-1",
+          "locator": "School athletics, section affiliation",
+          "prompt": "Which CIF section does Santa Ynez High represent for school athletics?",
+          "answer": "Central Section",
+          "distractor": "Southern Section",
+          "explanation": "The school lists its teams in CIF Central Section."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-2",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7, Situation 3",
+          "prompt": "Can a wrestler compete with a video camera attached to their gear?",
+          "answer": "No",
+          "distractor": "Yes, if the school owns it",
+          "explanation": "A camera worn during a match is not allowed."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-3",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7, Situation 4",
+          "prompt": "Can a wrestler wear an earpiece to receive coaching during a match?",
+          "answer": "No",
+          "distractor": "Yes, if only the coach speaks",
+          "explanation": "The rule excludes wearable devices used to communicate with a coach."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-4",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7 Note 1, Situation 5",
+          "prompt": "Does the ban on wearable technology automatically bar a hearing-assistance device?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "A medical device designed for a wrestler with a hearing impairment is not treated as wearable technology."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-5",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-3-2, Situation 8",
+          "prompt": "A wrestler advances on a bye. Does it count as a win in their match record?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "Advancing on a bye does not add a match to the wrestler’s record."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-6",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "7-6-3g, Situation 12",
+          "prompt": "After a neutral out-of-bounds stoppage, does the official signal the reason for the stoppage?",
+          "answer": "Yes",
+          "distractor": "No, there is only a generic signal",
+          "explanation": "The official distinguishes pushing, pulling, backing out, and wrestling action."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-7",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "1-2-3, Situation 14",
+          "prompt": "Who meets the referee for the disk toss in a dual meet?",
+          "answer": "The team captains",
+          "distractor": "The two scorekeepers",
+          "explanation": "The captains meet the referee for the toss that sets the applicable choices."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-8",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "2-2-2, Situation 15",
+          "prompt": "How many team personnel may sit in the tournament mat-side restricted zone under the NFHS interpretation?",
+          "answer": "Two",
+          "distractor": "Four",
+          "explanation": "The interpretation allows two team personnel at the mat edge."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-9",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "6-4-4, Situation 20",
+          "prompt": "Can a wrestler default before the match is over?",
+          "answer": "Yes",
+          "distractor": "No, only after the match concludes",
+          "explanation": "The rule allows a wrestler to default before wrestling has concluded."
+        }
+      ],
+      "additionalSources": [
+        "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf"
+      ]
+    }
+  ]
+}
