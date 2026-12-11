@@ -176,7 +176,7 @@ async function run() {
   const browser=await chromium.launch({headless:true});
   try {
     for (const test of cases) {
-      let context, cleanup;
+      let context, cleanup, checkpoint="fixture";
       try {
         const account=await temporaryFixture(test,fn=>{cleanup=fn;});
         context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
@@ -190,14 +190,19 @@ async function run() {
         });
         const page=await context.newPage();
         page.setDefaultTimeout(12000);
+        checkpoint="signed-out gate";
         await page.goto(origin+route,{waitUntil:"domcontentloaded"});
         await page.getByText(/Sign in with your Athlete account to play/).waitFor();
+        checkpoint="synthetic sign-in";
         const hub=await signIn(page,account);
+        checkpoint="athlete drawer";
         await openDrawerQuiz(page,hub,account.own);
         const bank=JSON.parse(assets.get("/data/combat-iq/v2/"+test.pack+".json"));
         need(bank.fixtureOnly!==true);
+        checkpoint="Beginners and qualification";
         if (!test.rank) await verifyFoundations(page,bank,test);
         else {
+          checkpoint="rank gate and button label";
           const btn=page.locator('[data-mode="rules-challenge"]:enabled');
           await btn.waitFor({state:"visible"});
           need((await btn.innerText()).includes(test.iqOne));
@@ -206,21 +211,28 @@ async function run() {
           const banks=test.sport==="wrestling"?[bank,...["freestyle","greco-roman"].map(style=>JSON.parse(assets.get("/data/combat-iq/v2/usaw-"+style+"-iq1-2027.json")))]:[bank];
           const seen=new Set(), labels=new Set(), count=test.sport==="wrestling"?6:5;
           for (let i=0;i<count;i++) {
+            checkpoint="rank round question "+(i+1)+" lookup";
             await prompt.waitFor({state:"visible"});
             const current=await prompt.innerText();
             const q=banks.flatMap(b=>b.questions).find(q=>q.prompt===current);
             need(q && !seen.has(q.id)); seen.add(q.id);
             labels.add((await page.locator("#questionMeta").innerText()).split(" · ")[0]);
+            checkpoint="rank round question "+(i+1)+" answer";
             await page.locator("#answerOptions").getByRole("button",{name:q.answerOptions.find(o=>o.xp===5).label,exact:true}).click();
             if (i+1<count) await page.waitForFunction(old=>document.querySelector("#questionText")?.innerText!==old,current);
           }
+          checkpoint="wrestling style labels";
           if(test.sport==="wrestling") need(["Folkstyle","Freestyle","Greco-Roman"].every(key=>labels.has(key)));
+          checkpoint="rank round final score";
           const summary=page.locator("#roundSummary");
           await summary.waitFor({state:"visible"});
           need((await summary.innerText()).includes(count+" answered"));
           console.log("PASS rank-gated "+test.iqOne+" "+test.sport);
         }
         console.log("PASS synthetic signed-in "+test.sport+" age "+test.age+": "+test.pack);
+      } catch (error) {
+        console.error("FAIL acceptance case="+test.key+" sport="+test.sport+" age="+test.age+" rank="+(test.rank??0)+" checkpoint="+checkpoint+" type="+(error?.name==="TimeoutError"?"timeout":"assertion-or-runtime"));
+        throw error;
       } finally {
         try { if(context) await context.close(); } finally { if(cleanup) await cleanup(); }
       }
