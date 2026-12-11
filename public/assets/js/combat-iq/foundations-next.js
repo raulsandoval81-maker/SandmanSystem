@@ -34,17 +34,23 @@ function balanced(question) {
     && question.answerOptions.every(({ xp }) => xp === 0 || xp === 5);
 }
 
-export function planFoundationsRound(eligibleQuestions, difficulty) {
+export function questionsForDifficulty(eligibleQuestions, difficulty) {
   if (!IQ_DIFFICULTIES.includes(difficulty)) throw new TypeError("Unknown difficulty");
   const bucket = difficulty === "beginner" ? [1, 2] : difficulty === "intermediate" ? [3] : [4, 5];
   const byId = new Map();
   for (const q of eligibleQuestions) {
     if (q?.id && bucket.includes(q.difficulty) && !byId.has(q.id)) byId.set(q.id, q);
   }
-  const pool = [...byId.values()];
-  const classic = pool.slice(0, IQ_CLASSIC_COUNT);
+  return [...byId.values()];
+}
+
+export function planFoundationsRound(eligibleQuestions, difficulty, offset = 0) {
+  const pool = questionsForDifficulty(eligibleQuestions, difficulty);
+  const start = pool.length ? ((offset % pool.length) + pool.length) % pool.length : 0;
+  const ordered = [...pool.slice(start), ...pool.slice(0, start)];
+  const classic = [...ordered.filter((q) => !balanced(q)), ...ordered.filter(balanced)].slice(0, IQ_CLASSIC_COUNT);
   const reserved = new Set(classic.map(({ id }) => id));
-  const qualifying = pool.filter((q) => !reserved.has(q.id) && balanced(q)).slice(0, IQ_QUALIFYING_COUNT);
+  const qualifying = ordered.filter((q) => !reserved.has(q.id) && balanced(q)).slice(0, IQ_QUALIFYING_COUNT);
   return Object.freeze({
     classic: Object.freeze(classic.length === IQ_CLASSIC_COUNT ? classic : []),
     qualifying: Object.freeze(qualifying.length === IQ_QUALIFYING_COUNT ? qualifying : [])
@@ -67,4 +73,12 @@ export function gradeFoundationsQualifier(questions, answers, currentDifficulty,
   const next = IQ_DIFFICULTIES[IQ_DIFFICULTIES.indexOf(currentDifficulty) + 1] ?? null;
   return Object.freeze({ ...result, correct: score / 5, total: IQ_QUALIFYING_COUNT,
     unlockDifficulty: result.passed && nextPoolReady === true ? next : null });
+}
+
+export function foundationsDifficultyAccess(questions, previousPasses = {}) {
+  const intermediate = previousPasses.beginner === true
+    && planFoundationsRound(questions, "intermediate").qualifying.length === IQ_QUALIFYING_COUNT;
+  const advanced = intermediate && previousPasses.intermediate === true
+    && planFoundationsRound(questions, "advanced").qualifying.length === IQ_QUALIFYING_COUNT;
+  return Object.freeze({ beginner: true, intermediate, advanced });
 }
