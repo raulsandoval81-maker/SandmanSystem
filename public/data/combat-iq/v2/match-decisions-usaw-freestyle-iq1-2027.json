@@ -1,0 +1,2257 @@
+{
+  "schemaVersion": 1,
+  "packId": "usaw-freestyle-iq1-2027",
+  "releaseAuthorization": "owner-authorized-post-launch-review",
+  "scenarios": [
+    {
+      "id": "usaw-freestyle-iq1-2027:current-format",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your training group switched from folkstyle to freestyle. Before a new round you hear a teammate explain a restart using the folkstyle language they know.",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Confirm the applicable freestyle procedure with the coach or official.",
+          "feedback": "Use the rules of the style on this mat, not the last style you trained."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Use the folkstyle procedure because both events are wrestling.",
+          "feedback": "Similarity between sports doesn’t establish the restart rule."
+        }
+      ],
+      "decisionFamily": "current-format",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:confirmed-revision",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "During a stoppage, the confirmed scoreboard changes from the score you wrote down at the break. Which information should your next plan use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Use the confirmed updated score.",
+          "feedback": "An updated official score is more useful than an old snapshot."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Keep using your old notes because you made them first.",
+          "feedback": "Older notes can be accurate for an earlier moment and still be wrong now."
+        }
+      ],
+      "decisionFamily": "confirmed-revision",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:first-activity-younger",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a USA Wrestling Freestyle division using the 16U-and-younger procedure, the official confirms activity time against you. You didn’t hear a verbal warning. What should you assume?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The confirmed activity period applies even without an earlier formal warning.",
+          "feedback": "USAW 16.3–16.5: this division procedure does not require a prior formal verbal warning.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Ignore it because a formal warning always has to come first.",
+          "feedback": "Recheck the priority. 16.3–16.5; the younger workflow can begin without a formal verbal warning.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "first-activity-younger",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:warning-older",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a Junior-or-older Freestyle bout, the referee formally warns you for first passivity. No activity timer is showing. What should you read from that?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Treat the warning as the end of a 30-second activity period.",
+          "feedback": "Recheck the priority. 16.8–16.11; the formal warning and activity period are different steps.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Respond to the warning; don’t assume a countdown already started.",
+          "feedback": "16.8–16.11; the formal warning and activity period are different steps.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "warning-older",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-needs-score",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Freestyle activity period is running against you. The time is nearly up. What does the rule require to avoid giving up the activity-time point?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Score before the time expires.",
+          "feedback": "16.6–16.7; activity by itself is not the same as scoring.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only look busy before time expires.",
+          "feedback": "Recheck the priority. 16.6–16.7; activity by itself is not the same as scoring.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "activity-needs-score",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-your-point",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You score while the Freestyle activity timer applies to you. The referee confirms the score. What should you expect from that timer?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "It restarts and still requires another score from you.",
+          "feedback": "Recheck the priority. 16.7; an eligible score by the designated wrestler clears the activity requirement.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "It clears without an activity-time penalty.",
+          "feedback": "16.7; an eligible score by the designated wrestler clears the activity requirement.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "activity-your-point",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-other-score",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Freestyle activity time is running against you. Your opponent scores and the action continues. What should you check next?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Check the remaining activity time; your opponent scoring did not fulfill your requirement.",
+          "feedback": "16.7; the obligation applies to the wrestler on activity time.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume their score completed the requirement on your behalf.",
+          "feedback": "Recheck the priority. 16.7; the obligation applies to the wrestler on activity time.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "activity-other-score",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-point-without-whistle",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Freestyle activity time expires without you scoring. The board adds a point for the opponent and there is no stoppage. What do you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Stop by yourself until a restart is called.",
+          "feedback": "Recheck the priority. 16.6, 16.17; officials do not have to stop action to award that point.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stay engaged and follow the referee’s live signal.",
+          "feedback": "16.6, 16.17; officials do not have to stop action to award that point.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "activity-point-without-whistle",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:scoreless-checkpoint",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The first Freestyle period is scoreless at its applicable activity checkpoint. What’s a better preparation for the official discussion?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Watch which wrestler the officials put on activity time; don’t assume it applies to you.",
+          "feedback": "USAW 16.16: at the applicable scoreless checkpoint the officials select the wrestler after consulting.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume a 0–0 first period means the match has ended.",
+          "feedback": "Recheck the priority. 16.16; the officials address the scoreless period through the activity procedure.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "scoreless-checkpoint",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:takedown-lead-math",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The board shows 3–3. The referee confirms a standard Freestyle takedown for you. What new score should you look for?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "6–3, because the Folkstyle value carries over.",
+          "feedback": "Recheck the priority. 11.7; a Freestyle takedown adds two match points.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "5–3.",
+          "feedback": "11.7; a Freestyle takedown adds two match points.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "takedown-lead-math",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:highest-action",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Two Freestyle wrestlers are tied on points. The official compares highest-value actions before the other criteria. What should a coach check first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Which wrestler has the better highest-value scoring record.",
+          "feedback": "10.2; last technical point is not the first comparison.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Which wrestler scored last without checking action values.",
+          "feedback": "Recheck the priority. 10.2; last technical point is not the first comparison.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "highest-action",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:last-technical",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a tied Freestyle bout, highest-value action counts and caution counts are equal. Which detail can now matter?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Who was assigned the red side.",
+          "feedback": "Recheck the priority. 10.2; last technical point is used after the earlier criteria are equal.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Who scored the last technical point.",
+          "feedback": "10.2; last technical point is used after the earlier criteria are equal.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "last-technical",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:in-bounds-action",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You see an original Freestyle action start inside and finish beyond the boundary. The ref hasn’t stopped yet. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the referee rather than stopping on sight of the boundary.",
+          "feedback": "9.8; a continuous action started in bounds can count.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume action outside the boundary has no possible score and stop yourself.",
+          "feedback": "Recheck the priority. 9.8; a continuous action started in bounds can count.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "in-bounds-action",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:stepout-score-check",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The official awards your opponent one point at the edge and stops action. You thought the old score was tied. What should you read before choosing your next priority?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume it is still tied until someone scores a takedown.",
+          "feedback": "Recheck the priority. Official awards change the score regardless of whether they come from a takedown.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Read the updated board and prepare for the confirmed restart.",
+          "feedback": "Official awards change the score regardless of whether they come from a takedown.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "stepout-score-check",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:railed-action-result",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Freestyle bout stops for an injury check. Your corner is still talking about the action before the pause. What needs to be confirmed before resuming?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official restart and score, and clearance to continue.",
+          "feedback": "Official and medical directions set the conditions for the next decision.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only whether your corner thought the move worked.",
+          "feedback": "Recheck the priority. Official and medical directions set the conditions for the next decision.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "railed-action-result",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:under-ten",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re ahead 12–3 in Freestyle and the official hasn’t stopped the bout. What should you assume?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "End the bout yourself because nine is high enough in both Olympic styles.",
+          "feedback": "Recheck the priority. 10.1; the Freestyle threshold is a ten-point difference.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep following the officials; the nine-point difference is below the usual threshold.",
+          "feedback": "10.1; the Freestyle threshold is a ten-point difference.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "under-ten",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:continuation-confirm",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An award appears to create a ten-point Freestyle difference while an immediate inbounds counteraction may still count. What tells you the sequence is over?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official’s completed decision and signal.",
+          "feedback": "10.1; an eligible continuation can change whether the threshold is still met.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your first calculation of the difference during the action.",
+          "feedback": "Recheck the priority. 10.1; an eligible continuation can change whether the threshold is still met.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "continuation-confirm",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:parterre-mode",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re in Freestyle mat wrestling and would rather restart on your feet. Which decision stays within the referee’s process?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose your own standing restart without waiting.",
+          "feedback": "Recheck the priority. 9.5–9.6; a wrestler does not independently restart the bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Continue as directed until the referee orders a standing restart.",
+          "feedback": "9.5–9.6; a wrestler does not independently restart the bout.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "parterre-mode",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:no-review-passivity",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your coach disagrees with a Freestyle passivity call. The event offers video review under the cited USA Wrestling procedure. What should you expect as the athlete?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the official’s restart. Video review is not available for a passivity call under this procedure.",
+          "feedback": "USAW 9.11: event video review does not make a passivity decision challengeable.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Wait for video review before obeying the restart.",
+          "feedback": "Recheck the priority. 9.11; the existence of video review doesn’t make passivity challengeable.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "no-review-passivity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:wristband-cue",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You hear a color called for activity time but aren’t sure if it was yours. There’s a pause before action. What is the clearer source?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose whichever side sounds loudest in the crowd.",
+          "feedback": "Recheck the priority. 16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Check the display and the official’s indication.",
+          "feedback": "16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "wristband-cue",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:scope-by-division",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You move from a youth experience to an older Freestyle division. What should you verify instead of assuming unchanged passivity handling?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The age division’s own timing and warning procedure.",
+          "feedback": "16.3–16.11; division affects the warning sequence.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only the color of your singlet.",
+          "feedback": "Recheck the priority. 16.3–16.11; division affects the warning sequence.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "scope-by-division",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:check-time-after-call",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your corner thought there was more time, but the official time is corrected at a pause. Which time belongs in your next plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The time your corner originally saw.",
+          "feedback": "Recheck the priority. Use verified time when deciding the next priority.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The corrected time and score.",
+          "feedback": "Use verified time when deciding the next priority.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "check-time-after-call",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:no-count-before-award",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You think you earned a score at the boundary, but the officiating crew is consulting. What’s the right next step?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Wait for the confirmed award before planning around the lead.",
+          "feedback": "Consultation can change the official award.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Add the score yourself and start acting as though it already counted.",
+          "feedback": "Recheck the priority. Consultation can change the official award.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "no-count-before-award",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-on-opponent",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The other Freestyle wrestler is on activity time and you are not. What should you avoid assuming?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "That the displayed timer is different from the match clock.",
+          "feedback": "Recheck the priority. 16.5–16.7; identify which athlete the extra requirement applies to.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "That the same obligation to score before expiry is assigned to you.",
+          "feedback": "16.5–16.7; identify which athlete the extra requirement applies to.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "activity-on-opponent",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:different-restart-goal",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "After an official Freestyle restart you are placed in a position you didn’t expect. What should anchor your next decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The confirmed position and current score.",
+          "feedback": "Re-read the actual match before you carry over the previous plan.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The plan that assumed you were restarting elsewhere.",
+          "feedback": "Recheck the priority. Re-read the actual match before you carry over the previous plan.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "different-restart-goal",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-criteria-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The official confirms a tied score and says the opponent currently holds the tiebreak. The scoreboard numbers are level with time remaining. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume the tie means you lead because your number is listed first.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official stated who currently holds criteria.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Tell your corner that you still need the verified result to change; a tie on the board alone is not enough.",
+          "feedback": "The official stated who currently holds criteria.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Confirm the same criteria with your coach before changing the plan, while remaining ready for the restart.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The official stated who currently holds criteria.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-activity-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The official confirms your division uses an activity clock and that yours is the one running. You can see both that clock and the period clock. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the earlier active deadline for your immediate planning rather than reading only the period clock.",
+          "feedback": "The active deadline and the period end are different.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to confirm which clock is active, without assuming that all the period time is available.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The active deadline and the period end are different.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the longer clock because it is the main display.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The active deadline and the period end are different.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-stepout-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A boundary sequence ends. You see one wrestler leave the area, but the ref is reviewing the sequence and no award is confirmed. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Think through the two reasonable score possibilities while waiting for the official signal.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Where an athlete ended up does not settle the award in this situation.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume the wrestler nearest the line received the point.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Where an athlete ended up does not settle the award in this situation.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the pre-stop score until you know who, if anyone, was awarded points.",
+          "feedback": "Where an athlete ended up does not settle the award in this situation.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-exposure-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach noticed the opponent’s back turn toward the mat. The official saw the sequence and the table has not added a score. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Score the moment like folkstyle because it looked familiar.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Observed action and the official freestyle award are not interchangeable.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Check whether the official awarded points before planning on the basis of the turn.",
+          "feedback": "Observed action and the official freestyle award are not interchangeable.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Remember the sequence for later review while keeping your current plan pending confirmation.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Observed action and the official freestyle award are not interchangeable.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-margin-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your corner knows the announced technical superiority margin for this bout. From the confirmed score you are one point away, but no final signal has been given. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat the bout as ongoing and distinguish the margin from the official ending signal.",
+          "feedback": "Being close to the margin does not end the bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your corner to restate the exact score and margin without taking your attention off the official.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Being close to the margin does not end the bout.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Stop now because you are close to the margin.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Being close to the margin does not end the bout.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-display-activity-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A separate timer appears on the display in your freestyle bout. You cannot tell if it is running for you or the opponent. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Prepare a short time-awareness cue useful to you either way.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The ownership of the timer is the unresolved fact.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume the timer belongs to the wrestler closest to the board.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The ownership of the timer is the unresolved fact.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Check the referee’s indication before assigning the activity requirement to either wrestler.",
+          "feedback": "The ownership of the timer is the unresolved fact.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-score-differential-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You have the confirmed freestyle score and a teammate compares the margin to a Greco bout yesterday. Your coach asks whether the difference is enough to finish this bout. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Apply the previous Greco margin without checking the current event.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The relevant margin is the one that applies in this freestyle bout.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the announced freestyle margin for this division and the referee’s actual decision.",
+          "feedback": "The relevant margin is the one that applies in this freestyle bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask your corner to check both verified inputs before making a claim about the result.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The relevant margin is the one that applies in this freestyle bout.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-restart-reason-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "There was a freestyle stoppage near the edge. Your coach asks whether the action sequence or the restart position is what you are deciding about now. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the confirmed restart to prepare, and save debate about the earlier sequence for later review.",
+          "feedback": "The earlier exchange is history; the confirmed setup governs what is next.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the earlier sequence in mind if it helps remember the score, but don’t use it to predict the setup.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The earlier exchange is history; the confirmed setup governs what is next.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the earlier position in place of the setup the referee just called.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The earlier exchange is history; the confirmed setup governs what is next.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-color-correction-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The ref awards a freestyle point with a color that is hard to see from the mat. The board operator asks the referee to repeat the color. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use a simple focus cue while the table corrects the score.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The repeated signal resolves the uncertain award.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume a point is yours because you made the last visible movement.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The repeated signal resolves the uncertain award.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Wait for the repeated award and keep your own color separate from where you stand.",
+          "feedback": "The repeated signal resolves the uncertain award.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-age-format-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "In warmups your training partner describes the activity procedure used in an older age group. The official says your bracket follows a different procedure. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume both brackets are the same because both say freestyle.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The procedure is bracket-specific in this scenario.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask what cue your own bracket uses and rehearse recognizing that specific cue.",
+          "feedback": "The procedure is bracket-specific in this scenario.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a general attention cue and double-check the age-specific instruction before the first bout.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The procedure is bracket-specific in this scenario.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-exposure-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach noticed the opponent’s back turn toward the mat. The official saw the sequence and the table has not added a score. You and your coach make a provisional plan. Then you get this update: The official awards points for the earlier sequence, then tells you the next start will be standing. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Re-evaluate the score and discard any plan that requires staying in the previous position.",
+          "feedback": "A scoring ruling does not preserve the position it came from.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the confirmed award and wait one more cue before choosing how to reset.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A scoring ruling does not preserve the position it came from.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the award lets you keep the prior position.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A scoring ruling does not preserve the position it came from.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-margin-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner knows the announced technical superiority margin for this bout. From the confirmed score you are one point away, but no final signal has been given. You and your coach make a provisional plan. Then you get this update: The board first appears to show the margin but the referee signals the last award is under review. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the break to check the score with your corner, but wait for the call before deciding.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A pending scoring review prevents treating the display as a confirmed finish.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Leave the mat because the displayed difference looked final.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A pending scoring review prevents treating the display as a confirmed finish.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay ready until the ruling, with separate plans for ongoing versus finished.",
+          "feedback": "A pending scoring review prevents treating the display as a confirmed finish.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-tie-high-value-count",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The score is tied in Freestyle. Your teammate thinks the last point decides it. The official confirms highest-value actions have not yet been compared and the athletes do not have the same highest-value scoring record. What should you use to read the tie?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the last point alone despite the different highest-value records.",
+          "feedback": "The last-point comparison is later in the criteria order.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the comparison of highest-value scoring actions first, rather than jumping to the last point.",
+          "feedback": "Under USAW 10.2 the higher-value scoring-action comparison precedes cautions and the last technical point.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a plan for either athlete leading on criteria until the official confirms the comparison.",
+          "feedback": "That is a useful contingency, but it does not recognize the known order of comparisons.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "tie-high-value-count",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-score-differential-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You have the confirmed freestyle score and a teammate compares the margin to a Greco bout yesterday. Your coach asks whether the difference is enough to finish this bout. You and your coach make a provisional plan. Then you get this update: The referee confirms the freestyle margin was reached but has not released you from the mat. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat wrestling as stopped if directed but stay for the official finish procedure.",
+          "feedback": "A confirmed result and permission to leave are different instructions.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay with your corner cue until the referee communicates the next instruction.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A confirmed result and permission to leave are different instructions.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Leave as soon as you can subtract the two totals.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A confirmed result and permission to leave are different instructions.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-restart-reason-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "There was a freestyle stoppage near the edge. Your coach asks whether the action sequence or the restart position is what you are deciding about now. You and your coach make a provisional plan. Then you get this update: The referee then changes the announced setup after a table consultation but leaves the score alone. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Review the whole situation one more time even though only the setup changed.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Separate variables so a correction does not create a second mistake.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Change the score in your head because the position ruling changed.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Separate variables so a correction does not create a second mistake.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Update the setup-dependent cue only; keep your verified score goal.",
+          "feedback": "Separate variables so a correction does not create a second mistake.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-color-correction-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The ref awards a freestyle point with a color that is hard to see from the mat. The board operator asks the referee to repeat the color. You and your coach make a provisional plan. Then you get this update: The repeated signal credits your color and now the official confirms you are tied but behind on criteria. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat any numeric tie as an even result regardless of the ruling.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The award tells you the numeric score; criteria tells you the current result of the tie.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the award and criteria together when choosing urgency.",
+          "feedback": "The award tells you the numeric score; criteria tells you the current result of the tie.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Apply the award, but ask the corner to repeat the criteria before settling on a plan.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The award tells you the numeric score; criteria tells you the current result of the tie.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-age-format-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "In warmups your training partner describes the activity procedure used in an older age group. The official says your bracket follows a different procedure. You and your coach make a provisional plan. Then you get this update: A different official takes over your mat, but the bracket has not changed and the new official confirms the same procedure. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the confirmed bracket cue and pay attention to how the new official gives it.",
+          "feedback": "A staffing change is not a confirmed rule change.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask for a second confirmation without changing your plan in advance.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A staffing change is not a confirmed rule change.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume a new official means you should revert to the older bracket procedure.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A staffing change is not a confirmed rule change.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-criteria-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The official confirms a tied score and says the opponent currently holds the tiebreak. The scoreboard numbers are level with time remaining. You and your coach make a provisional plan. Then you get this update: A score correction keeps the numeric tie but the official now confirms you hold criteria. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the previous more urgent plan as a backup only if the verified state changes again.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Criteria can change the match state without changing the visible tie.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the updated criteria as irrelevant because the two numbers did not move.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Criteria can change the match state without changing the visible tie.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Reset the goal using the updated criteria, not the earlier deficit assumption.",
+          "feedback": "Criteria can change the match state without changing the visible tie.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-activity-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The official confirms your division uses an activity clock and that yours is the one running. You can see both that clock and the period clock. You and your coach make a provisional plan. Then you get this update: The referee pauses the bout, confirms the activity clock is no longer running, and gives you the remaining period time. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Continue counting down an activity clock the referee just canceled.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Urgency may carry over as a focus cue, but the timing premise no longer holds.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the expired constraint and decide from the verified period time.",
+          "feedback": "Urgency may carry over as a focus cue, but the timing premise no longer holds.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Retain a simple urgency cue if it helps but avoid calling the old deadline active.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Urgency may carry over as a focus cue, but the timing premise no longer holds.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-stepout-decision-1",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "A boundary sequence ends. You see one wrestler leave the area, but the ref is reviewing the sequence and no award is confirmed. You and your coach make a provisional plan. Then you get this update: The award is confirmed for your opponent and the restart is standing with little time left. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the updated deficit and the standing restart together when deciding what matters next.",
+          "feedback": "The confirmed award and restart position both affect the next decision.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the updated deficit while leaving the restart detail for your corner to confirm.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The confirmed award and restart position both affect the next decision.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Continue the earlier on-mat position in your head as if there were no restart.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The confirmed award and restart position both affect the next decision.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-challenge-cost",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your corner says a challenge can address the last award but comes with a possible point cost. The award would not change your immediate scoring objective. What should guide the discussion?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "challenge-cost",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask whether the team still has a challenge, then leave the effect on the goal open.",
+          "feedback": "Availability and value are different.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Request a review simply because the call was close.",
+          "feedback": "Availability and value are different.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Compare the likely correction and cost against the current objective.",
+          "feedback": "Availability and value are different.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-challenge-cost",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner says a challenge can address the last award but comes with a possible point cost. The award would not change your immediate scoring objective. The table corrects the score before a challenge is made; only the replay angle remains disputed. What changed?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "challenge-cost",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Spend the challenge on the same correction anyway.",
+          "feedback": "The reason for using the challenge no longer exists.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the challenge plan built to correct a score that is already fixed.",
+          "feedback": "The reason for using the challenge no longer exists.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Confirm the correction with the corner once more before dropping the plan.",
+          "feedback": "The reason for using the challenge no longer exists.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-single-vs-pair",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The official confirms you need two more points to tie. Your practice plan treats two one-point opportunities as interchangeable with one two-point award. What matters in this particular bout?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "single-vs-pair",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Count the two planned points as though they have been awarded.",
+          "feedback": "Equal totals can require different opportunities and time.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Compare the opportunities against the remaining time and verify each award before counting a tie.",
+          "feedback": "Equal totals can require different opportunities and time.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Focus on one point at a time and stop to recalculate after the first.",
+          "feedback": "Equal totals can require different opportunities and time.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-single-vs-pair",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The official confirms you need two more points to tie. Your practice plan treats two one-point opportunities as interchangeable with one two-point award. A confirmed one-point award arrives with much less time than your plan assumed. How do you revise?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "single-vs-pair",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the smaller remaining gap and the shorter window to set one priority.",
+          "feedback": "Update both the gap and the time, not just one.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the broader plan as a backup if the clock is later corrected.",
+          "feedback": "Update both the gap and the time, not just one.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep aiming for the original two-point deficit.",
+          "feedback": "Update both the gap and the time, not just one.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-score-from-two-angles",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Video shows the opponent’s back turning, but the clip starts after the action began. What can you tell your corner before they consider asking about the score?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-from-two-angles",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Describe what the clip actually captures and identify the missing start of the sequence.",
+          "feedback": "A useful observation does not settle unrecorded events.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the visible turn for a learning review without commenting on the entire award.",
+          "feedback": "A useful observation does not settle unrecorded events.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Claim the clip settles everything about the scoring action.",
+          "feedback": "A useful observation does not settle unrecorded events.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-score-from-two-angles",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Video shows the opponent’s back turning, but the clip starts after the action began. A second angle shows the start but cuts off the official signal. What is now supportable?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-from-two-angles",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Compare both angles for continuity while keeping the score question open.",
+          "feedback": "Completing the visual sequence is different from verifying the ruling.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assign the points yourself solely because the clips now connect.",
+          "feedback": "Completing the visual sequence is different from verifying the ruling.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Combine the visible sequence from both clips but check the official award separately.",
+          "feedback": "Completing the visual sequence is different from verifying the ruling.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-fall-signal",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A spectator reacts as though the bout ended after a freestyle scoring sequence. The referee confirms points but is preparing a restart. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "fall-signal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Get ready for the restart and ask the corner for the current total when permitted.",
+          "feedback": "A points award and a finish are different calls.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Leave the mat on the spectator’s reaction.",
+          "feedback": "A points award and a finish are different calls.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the awarded points and stay in the bout until the referee signals an end.",
+          "feedback": "A points award and a finish are different calls.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-fall-signal",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "A spectator reacts as though the bout ended after a freestyle scoring sequence. The referee confirms points but is preparing a restart. The official stops the restart and announces a confirmed finish. What happens to your restart cue?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "fall-signal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Try to perform the prepared restart after the confirmed end.",
+          "feedback": "The new ruling removes the occasion to use the cue.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Save it for practice review and follow the closing instruction now.",
+          "feedback": "The new ruling removes the occasion to use the cue.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Set the cue aside until your coach asks about it afterward.",
+          "feedback": "The new ruling removes the occasion to use the cue.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-event-circuit",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your club alternates folkstyle and freestyle practice. After being awarded points in today’s freestyle bout, a teammate uses a folkstyle term to predict the next setup. What should you rely on?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "event-circuit",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume a familiar folkstyle term overrides today’s instruction.",
+          "feedback": "A familiar label is not evidence about the current ruleset.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the announced freestyle setup and keep the old term out of the decision.",
+          "feedback": "A familiar label is not evidence about the current ruleset.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Clarify the term with your coach later and stay ready for the referee now.",
+          "feedback": "A familiar label is not evidence about the current ruleset.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-event-circuit",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your club alternates folkstyle and freestyle practice. After being awarded points in today’s freestyle bout, a teammate uses a folkstyle term to predict the next setup. Your coach clarifies that the term was meant as a reminder to listen, not a forecast of position. What can transfer?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "event-circuit",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the listening cue; use only the freestyle official to determine the actual setup.",
+          "feedback": "A mental cue can transfer without transferring an event procedure.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the shorthand during competition and ask for a clearer one later.",
+          "feedback": "A mental cue can transfer without transferring an event procedure.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the clarified shorthand as confirmation of a folkstyle restart.",
+          "feedback": "A mental cue can transfer without transferring an event procedure.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-open-mat-practice",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach and you agree to test recognition of the freestyle clock during practice. A partner offers to tell you the time at every pause. Which setup tests what you intended?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "open-mat-practice",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Have your partner record whether you checked the clock yourself before they give feedback.",
+          "feedback": "Prompted success does not show independent recognition.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Take one or two announced examples and then ask for an independent try.",
+          "feedback": "Prompted success does not show independent recognition.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Let the partner call every clock and count that as independent recognition.",
+          "feedback": "Prompted success does not show independent recognition.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-open-mat-practice",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach and you agree to test recognition of the freestyle clock during practice. A partner offers to tell you the time at every pause. Your first independent attempt fails because the clock is outside your view, not because you forgot. What should be tested next?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "open-mat-practice",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask for a visible clock and retest one attempt before deciding whether you need a second task.",
+          "feedback": "Separate access to information from the ability to use it.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Conclude you cannot recognize the timer based on a trial where you could not see it.",
+          "feedback": "Separate access to information from the ability to use it.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Make the clock visible and repeat the independent test; separately practice what to do when it is blocked.",
+          "feedback": "Separate access to information from the ability to use it.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-same-total-different-route",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Two freestyle bouts finish with identical totals. Only one included a verified period of activity time against you. Your coach asks what to compare about your decision-making. Which response fits best?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "same-total-different-route",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Compare the scores across both and then look more closely at the activity-clock bout.",
+          "feedback": "Equal totals can hide different constraints.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the matching totals as evidence the same decision worked both times.",
+          "feedback": "Equal totals can hide different constraints.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Compare how that deadline affected your choices in the first bout and keep the second as a different situation.",
+          "feedback": "Equal totals can hide different constraints.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-same-total-different-route",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Two freestyle bouts finish with identical totals. Only one included a verified period of activity time against you. Your coach asks what to compare about your decision-making. Review shows the activity deadline mattered early but was removed before your final decision. Where should the lesson apply?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "same-total-different-route",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Apply the activity deadline to every moment of the bout.",
+          "feedback": "One constraint can apply for part of a match without applying to the end.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Apply the deadline lesson to the earlier segment and review the final decision under the verified period clock.",
+          "feedback": "One constraint can apply for part of a match without applying to the end.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the activity segment for practice and review the ending later from a clearer timeline.",
+          "feedback": "One constraint can apply for part of a match without applying to the end.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-tournament-recovery-plan",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your freestyle match ends sooner than expected. The next possible opponent is still wrestling, and your corner is planning when to return to the mat. What information should they confirm?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "tournament-recovery-plan",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the original estimated bracket pace as a guaranteed schedule.",
+          "feedback": "An early finish changes preparation time, not the official bracket by itself.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Confirm the actual next bout assignment and check-in window before timing your preparation.",
+          "feedback": "An early finish changes preparation time, not the official bracket by itself.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a flexible recovery routine while asking the mat table when the next assignment will post.",
+          "feedback": "An early finish changes preparation time, not the official bracket by itself.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-tournament-recovery-plan",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your freestyle match ends sooner than expected. The next possible opponent is still wrestling, and your corner is planning when to return to the mat. The next pairing is confirmed, but an official delay changes the check-in window. What should you revise?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "tournament-recovery-plan",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the pairing and adjust your return timing to the updated window.",
+          "feedback": "A scheduling change and a pairing change are separate.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay close and have your coach monitor the delay while you keep your general routine.",
+          "feedback": "A scheduling change and a pairing change are separate.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the delay also changes who you wrestle.",
+          "feedback": "A scheduling change and a pairing change are separate.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-report-position-error",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your freestyle coach thinks a score was missed, but you distinctly remember you were instructed into a different restart setup from what was announced. What should you report first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "report-position-error",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell the coach the precise restart instruction and what actually happened, without guessing about the score.",
+          "feedback": "Your direct observation concerns setup, not the scoring ledger.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Flag that the restart felt wrong and have the coach check both matters with officials.",
+          "feedback": "Your direct observation concerns setup, not the scoring ledger.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Claim a scoring error because it is the concern your coach mentioned first.",
+          "feedback": "Your direct observation concerns setup, not the scoring ledger.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-report-position-error",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your freestyle coach thinks a score was missed, but you distinctly remember you were instructed into a different restart setup from what was announced. The official checks and confirms the setup was correct but spots a separate table entry error. What do you update?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "report-position-error",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your coach to repeat the updated total while you keep the setup ready.",
+          "feedback": "A different error being found does not validate the original suspicion.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the scoring correction as proof your setup claim was right.",
+          "feedback": "A different error being found does not validate the original suspicion.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Accept the setup finding and recalculate your plan from the corrected score.",
+          "feedback": "A different error being found does not validate the original suspicion.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-mat-side-language",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The referee addresses your freestyle corner during a stoppage. You hear only the last word and don’t know whether it described a warning or when to restart. How do you proceed?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "mat-side-language",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Watch the official closely while asking the corner to relay the key word more clearly.",
+          "feedback": "When the instruction matters, a partial word is not enough to act on.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Choose the interpretation that would give you the most favorable score.",
+          "feedback": "When the instruction matters, a partial word is not enough to act on.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Wait for the ref’s direct restart instruction and have the coach clarify the rest when appropriate.",
+          "feedback": "When the instruction matters, a partial word is not enough to act on.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-mat-side-language",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The referee addresses your freestyle corner during a stoppage. You hear only the last word and don’t know whether it described a warning or when to restart. The coach explains the word but the official still hasn’t given a start. What can you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "mat-side-language",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Resume because part of the conversation is now clear.",
+          "feedback": "Understanding the discussion is not permission to restart.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the clarification for your plan while staying stopped until the actual signal.",
+          "feedback": "Understanding the discussion is not permission to restart.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay ready and hold the coaching explanation as a note for after the restart.",
+          "feedback": "Understanding the discussion is not permission to restart.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-confirmed-finish-review",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "After a freestyle win you remember the final scoring sequence but not the moment you checked the score before it. Your coach asks why you changed the plan. What do you say?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "confirmed-finish-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Infer exactly what you knew because you won.",
+          "feedback": "An outcome is not proof of what you knew beforehand.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Give the sequence you remember and leave the timing of your state check open for review.",
+          "feedback": "An outcome is not proof of what you knew beforehand.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Describe what the plan became and ask the coach to check the timing later.",
+          "feedback": "An outcome is not proof of what you knew beforehand.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-confirmed-finish-review",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "After a freestyle win you remember the final scoring sequence but not the moment you checked the score before it. Your coach asks why you changed the plan. Video shows the last award posted after you had already switched plans. What is the fair conclusion?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "confirmed-finish-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Do not credit the posted score for a decision made before it appeared; look for the cue you actually had.",
+          "feedback": "A cause must be available before the decision it supposedly explains.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the useful part of the adjustment while leaving the exact trigger open.",
+          "feedback": "A cause must be available before the decision it supposedly explains.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Claim the later posted score caused the earlier switch.",
+          "feedback": "A cause must be available before the decision it supposedly explains.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-score-recap-order",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach uses a shorthand about the order of two awards during a freestyle break. You remember the values but not which happened last; the official has not confirmed the relevant criteria. What should you report?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-recap-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Give the values you know and ask for the verified current criteria before making a tie plan.",
+          "feedback": "Missing order and criteria cannot be filled in by optimism.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep two tie plans ready until the order and criteria are confirmed.",
+          "feedback": "Missing order and criteria cannot be filled in by optimism.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the biggest remembered award always settles the tie in your favor.",
+          "feedback": "Missing order and criteria cannot be filled in by optimism.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-score-recap-order",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach uses a shorthand about the order of two awards during a freestyle break. You remember the values but not which happened last; the official has not confirmed the relevant criteria. The referee confirms the current criterion and it favors you, but the coach corrects the award sequence you described. What matters now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-recap-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the leading criterion and postpone the sequence correction until after the bout.",
+          "feedback": "A verified current state can be used even while you correct your memory.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Ignore the ruling because your memory of the sequence was wrong.",
+          "feedback": "A verified current state can be used even while you correct your memory.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the confirmed leading criterion and revise the review notes about sequence separately.",
+          "feedback": "A verified current state can be used even while you correct your memory.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-objective-at-corner",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Before your freestyle bout the coach says to monitor which information actually changes your priority: score, confirmed time, or the opponent’s apparent emotion. At the break you know the score and time; the opponent looks frustrated. What belongs in the plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "objective-at-corner",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Retain a steady cue and recheck your verified information when the bout resumes.",
+          "feedback": "Emotion is a weak basis for inferring the match state.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Choose your priority entirely because the opponent looks upset.",
+          "feedback": "Emotion is a weak basis for inferring the match state.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the verified score and time, not a guess based on the opponent’s face.",
+          "feedback": "Emotion is a weak basis for inferring the match state.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-objective-at-corner",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Before your freestyle bout the coach says to monitor which information actually changes your priority: score, confirmed time, or the opponent’s apparent emotion. At the break you know the score and time; the opponent looks frustrated. The opponent looks calm now, but the official confirms the time left has shrunk. Which change is relevant?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "objective-at-corner",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat the change in expression as more important than the confirmed clock.",
+          "feedback": "Verified time changes what is possible; apparent emotion does not say what you need.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Revise the plan to fit the shorter time, regardless of the change in expression.",
+          "feedback": "Verified time changes what is possible; apparent emotion does not say what you need.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the general cue and ask your coach which part still fits the shorter window.",
+          "feedback": "Verified time changes what is possible; apparent emotion does not say what you need.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-draw-vs-seed",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The freestyle bracket shows a different seed order than the one your club expected, but the first bout pairing is confirmed. What can you reasonably adjust now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "draw-vs-seed",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume a different seed means the official pairing cannot be right.",
+          "feedback": "Seed and assigned opponent are different information.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Prepare for the confirmed first pairing, while leaving the debate about seeds out of the match plan.",
+          "feedback": "Seed and assigned opponent are different information.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask your coach what the seed changed later in the bracket without changing today’s first-bout cue.",
+          "feedback": "Seed and assigned opponent are different information.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-draw-vs-seed",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The freestyle bracket shows a different seed order than the one your club expected, but the first bout pairing is confirmed. A correction changes the first pairing as well. What is useful to keep from your prep?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "draw-vs-seed",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the general readiness routine and replace opponent-specific assumptions with what is verified about the newly assigned bout.",
+          "feedback": "When the assignment actually changes, some preparation can stay and some cannot.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use a general cue and ask the coach to confirm your assignments again.",
+          "feedback": "When the assignment actually changes, some preparation can stay and some cannot.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Preserve the whole opponent-specific plan because the bracket is still called freestyle.",
+          "feedback": "When the assignment actually changes, some preparation can stay and some cannot.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:intermediate-recovery-schedule-rule",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The published event schedule gives a minimum interval before the next bout and your coach has confirmed your actual end time. A teammate starts counting from the moment you began wrestling. Which clock should affect your return plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "recovery-schedule-rule",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the verified end time and the event’s stated interval when checking the next call.",
+          "feedback": "A waiting interval needs the correct reference point.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask the table to confirm your eligible return time directly while keeping your warm-up flexible.",
+          "feedback": "A waiting interval needs the correct reference point.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Start counting from the beginning just because it gives you a shorter wait.",
+          "feedback": "A waiting interval needs the correct reference point.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:advanced-recovery-schedule-rule",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The published event schedule gives a minimum interval before the next bout and your coach has confirmed your actual end time. A teammate starts counting from the moment you began wrestling. The table confirms the minimum has already elapsed but the next bout is delayed for another reason. What does the interval now tell you?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "recovery-schedule-rule",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep monitoring the table while staying flexible with your warm-up.",
+          "feedback": "Being eligible to return is not the same as being assigned to start immediately.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Walk on the mat as soon as the minimum interval expires without a call.",
+          "feedback": "Being eligible to return is not the same as being assigned to start immediately.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "It removes one timing constraint; the new official call still determines when to report.",
+          "feedback": "Being eligible to return is not the same as being assigned to start immediately.",
+          "points": 5
+        }
+      ]
+    }
+  ]
+}
