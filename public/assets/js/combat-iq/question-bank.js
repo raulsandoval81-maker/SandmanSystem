@@ -44,7 +44,11 @@ export function selectPlayableQuestions(bank, filters = {}) {
     const eligible = (!filters.sport || question?.sport === filters.sport)
       && (!filters.audience || question?.audience === filters.audience)
       && (!Number.isInteger(filters.age) || (filters.age >= question?.ageEligibility?.minimum && filters.age <= question?.ageEligibility?.maximum));
-    const publishable = question?.publicationStatus === "published" && question?.reviewStatus === "source-verified";
+    const ownerAuthorized = ["usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"].includes(filters.ownerAuthorizedFoundationsBankId)
+      && filters.ownerAuthorizedFoundationsBankId === bank.bankId
+      && bank.releaseAuthorization === "owner-authorized-post-launch-review"
+      && question?.reviewStatus === "owner-authorized-post-launch-review";
+    const publishable = question?.publicationStatus === "published" && (question?.reviewStatus === "source-verified" || ownerAuthorized);
     if (validation.errors.length || !eligible || !publishable) {
       rejected.push({ id: question?.id || null, reasons: [...validation.errors, ...(!eligible ? ["outside requested pathway"] : []), ...(!publishable ? ["not published and source-verified"] : [])] });
     } else questions.push(Object.freeze(question));
