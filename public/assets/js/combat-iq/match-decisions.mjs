@@ -35,7 +35,7 @@ export function matchDecisionsPool(eligible, packId, difficulty) {
   matchDecisionsProgressKey(packId);
   if (!MATCH_DIFFICULTIES.includes(difficulty)) throw new TypeError("Unknown difficulty");
   const seen = new Set();
-  return eligible.filter(q => q?.reviewStatus === "coach-verified" && q.publicationStatus === "published"
+  return eligible.filter(q => (q?.reviewStatus === "coach-verified" || q?.reviewStatus === "owner-authorized-post-launch-review") && q.publicationStatus === "published"
     && validScenario(q, difficulty, packId) && matchDecisionsFamily(q)
     && ["assessment", "practice"].includes(q.roundUse) && !seen.has(q.id) && seen.add(q.id));
 }
