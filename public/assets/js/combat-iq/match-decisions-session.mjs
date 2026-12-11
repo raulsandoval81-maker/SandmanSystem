@@ -1,4 +1,4 @@
-import { gradeMatchDecisionsQualifier, matchDecisionsDifficultyAccess, matchDecisionsPool,
+import { gradeMatchDecisionsQualifier, matchDecisionsDifficultyAccess, matchDecisionsPool, matchDecisionsBankReady,
   matchDecisionsProgressKey, planMatchDecisionsRound, MATCH_DIFFICULTIES } from "./match-decisions.mjs";
 
 export function createMatchDecisionsSession({eligible, packId, rankTier, athleteId, storage, random = Math.random}) {
@@ -44,7 +44,7 @@ export function createMatchDecisionsSession({eligible, packId, rankTier, athlete
         const answer = item.answerOptions.find(o => o.id === optionId);
         if (!answer) return null;
         choices.push({questionId:item.id,optionId,points:answer.points});
-        return {points:answer.points,feedback:answer.feedback};
+        return kind === "classic" ? {points:answer.points,feedback:answer.feedback} : {recorded:true};
       },
       next() { if (choices.length !== index+1 || result) return false; index++; return true; },
       finish() {
@@ -52,9 +52,14 @@ export function createMatchDecisionsSession({eligible, packId, rankTier, athlete
         if (index !== round.length) throw new RangeError("Round is incomplete");
         if (kind === "qualifying") {
           const next = MATCH_DIFFICULTIES[MATCH_DIFFICULTIES.indexOf(difficulty)+1];
-          const ready = Boolean(next && matchDecisionsPool(eligible,packId,next).length >= 25);
+          const ready = Boolean(next && matchDecisionsBankReady(eligible,packId,next));
           result = gradeMatchDecisionsQualifier(round,choices,packId,difficulty,ready);
           if (result.passed) recordPass(difficulty);
+          result = Object.freeze({...result, review: Object.freeze(choices.map((choice, i) => {
+            const question = round[i];
+            const option = question.answerOptions.find(o => o.id === choice.optionId);
+            return Object.freeze({prompt:question.prompt, points:choice.points, feedback:option.feedback});
+          }))});
         } else {
           result = Object.freeze({points:choices.reduce((n,c)=>n+c.points,0),possible:round.length*5});
         }
