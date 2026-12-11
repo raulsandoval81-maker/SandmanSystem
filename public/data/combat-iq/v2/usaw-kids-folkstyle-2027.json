@@ -1,15 +1,1167 @@
 {
-  "schemaVersion":1,"bankId":"usaw-kids-folkstyle-2027","bankVersion":"1.0.0","questions":[
-    {"id":"usaw-kf-001","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"14U and younger","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"equipment","difficulty":1,"format":"true-false","prompt":"At the 2027 Kids Folkstyle Nationals, headgear is required for every 14U-and-younger wrestler.","answerOptions":[{"id":"false","label":"False","xp":5},{"id":"true","label":"True","xp":0}],"explanation":"The event rules say headgear is not required for 14U and younger, although an athlete may still choose approved headgear.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Event rules, equipment modification: headgear"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-002","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"Kids Folkstyle","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"equipment","difficulty":1,"format":"multiple-choice","prompt":"What do the event rules say about mouthguards?","answerOptions":[{"id":"not-required","label":"They are not required, including for wrestlers with braces","xp":5},{"id":"always","label":"They are always required","xp":0},{"id":"finals","label":"They are required only in finals","xp":0}],"explanation":"This event does not require a mouthguard, even with braces. That event exception should not be assumed at other tournaments.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Event rules, equipment modification: mouth guards"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-003","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"Kids Folkstyle","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"recovery","difficulty":1,"format":"multiple-choice","prompt":"What is the minimum rest time between matches at this event?","answerOptions":[{"id":"15","label":"15 minutes","xp":5},{"id":"5","label":"5 minutes","xp":0},{"id":"30","label":"30 minutes","xp":0}],"explanation":"The event modification guarantees at least 15 minutes between matches.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Event rules: rest time between matches"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-004","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"Kids Folkstyle","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"match readiness","difficulty":2,"format":"true-false","prompt":"A match may start even if a wrestler does not have a coach present.","answerOptions":[{"id":"true","label":"True","xp":5},{"id":"false","label":"False","xp":0}],"explanation":"The event modification permits the match to start without a coach.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Event rules: coach presence"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-005","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"Kids Folkstyle","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"legal holds","difficulty":3,"format":"rules-interpretation","prompt":"Is a three-quarter nelson with a leg hook legal under this event's USAW modifications?","answerOptions":[{"id":"yes","label":"Yes","xp":5},{"id":"no","label":"No","xp":0}],"explanation":"The event specifically lists the three-quarter nelson with leg hook as legal. Do not carry that exception into another ruleset without checking it.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Event rules: USAW folkstyle legal hold modification"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-006","sport":"wrestling","ruleset":"USA Wrestling Rule Book","rulesEdition":"2027 edition","division":"8U and 10U","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":10},"category":"bout structure","difficulty":2,"format":"multiple-choice","prompt":"What are the championship-period lengths for 8U and 10U?","answerOptions":[{"id":"111","label":"1:00, 1:00, 1:00","xp":5},{"id":"122","label":"1:00, 2:00, 2:00","xp":0},{"id":"133","label":"1:00, 1:30, 1:30","xp":0}],"explanation":"Rule 25.3 gives 8U and 10U three one-minute championship periods.","source":{"organization":"USA Wrestling","title":"Rule Book & Guide to Wrestling","url":"https://www.usawmembership.com/usa_wrestling_rule_book","locator":"Rule 25.3 - Period Lengths"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-007","sport":"wrestling","ruleset":"USA Wrestling Rule Book","rulesEdition":"2027 edition","division":"12U and 14U championship bracket","audience":"Athlete IQ","ageEligibility":{"minimum":11,"maximum":14},"category":"bout structure","difficulty":3,"format":"multiple-choice","prompt":"What are the championship-period lengths for 12U and 14U?","answerOptions":[{"id":"133","label":"1:00, 1:30, 1:30","xp":5},{"id":"111","label":"1:00, 1:00, 1:00","xp":0},{"id":"222","label":"2:00, 2:00, 2:00","xp":0}],"explanation":"Rule 25.3 uses a one-minute first period followed by two 90-second periods in the 12U and 14U championship bracket.","source":{"organization":"USA Wrestling","title":"Rule Book & Guide to Wrestling","url":"https://www.usawmembership.com/usa_wrestling_rule_book","locator":"Rule 25.3 - Period Lengths"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-008","sport":"wrestling","ruleset":"USA Wrestling Rule Book","rulesEdition":"2027 edition","division":"14U and younger","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"safety","difficulty":2,"format":"situational-judgment","prompt":"A hold begins placing undue pressure on the other wrestler's neck. What should happen?","answerOptions":[{"id":"stop","label":"The action should be stopped as potentially dangerous","xp":5},{"id":"continue","label":"Continue until points are scored","xp":0}],"explanation":"Rule 25.6 emphasizes stopping actions that become potentially dangerous, especially for 14U and younger athletes.","source":{"organization":"USA Wrestling","title":"Rule Book & Guide to Wrestling","url":"https://www.usawmembership.com/usa_wrestling_rule_book","locator":"Rule 25.6 - Potentially dangerous actions"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-009","sport":"wrestling","ruleset":"USA Wrestling Kids Folkstyle Nationals","rulesEdition":"2026-2027","division":"Kids Folkstyle with video review","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"officiating","difficulty":4,"format":"multiple-choice","prompt":"Which call is not eligible for a video challenge under the event addendum?","answerOptions":[{"id":"stalling","label":"Stalling","xp":5},{"id":"time","label":"Whether time expired before a fall","xp":0},{"id":"oob","label":"Whether a fall occurred out of bounds","xp":0}],"explanation":"The addendum excludes judgment calls such as stalling from challenge; limited fall timing and boundary issues may be reviewed.","source":{"organization":"USA Wrestling","title":"2027 Kids Folkstyle National Championship Rules","url":"https://usawrestlingevents.com/event/2700004502/rules","locator":"Folkstyle Competition Video Challenge Addendum, items 4-6"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-010","sport":"wrestling","ruleset":"USA Wrestling Rule Book","rulesEdition":"2027 edition","division":"USAW national folkstyle","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"ruleset awareness","difficulty":5,"format":"true-false","prompt":"AAU or RMN event exceptions should automatically replace the USAW answers in this pack.","answerOptions":[{"id":"false","label":"False","xp":5},{"id":"true","label":"True","xp":0}],"explanation":"This pack follows the named USA Wrestling event. AAU and RMN differences belong in separately labeled event-prep packs.","source":{"organization":"USA Wrestling","title":"Rule Book & Guide to Wrestling","url":"https://www.usawmembership.com/usa_wrestling_rule_book","locator":"Rule 25.8 - scope of USAW regional and national folkstyle rules"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"},
-    {"id":"usaw-kf-011","sport":"wrestling","ruleset":"USA Wrestling Rule Book","rulesEdition":"2027 edition","division":"All USAW folkstyle age divisions","audience":"Athlete IQ","ageEligibility":{"minimum":6,"maximum":14},"category":"legal holds","difficulty":4,"format":"true-false","prompt":"The double arm bar with sit-out is legal in USAW folkstyle for all age divisions.","answerOptions":[{"id":"true","label":"True","xp":5},{"id":"false","label":"False","xp":0}],"explanation":"Rule 25.5 expressly allows this action for all age divisions under the USAW folkstyle modification.","source":{"organization":"USA Wrestling","title":"Rule Book & Guide to Wrestling","url":"https://www.usawmembership.com/usa_wrestling_rule_book","locator":"Rule 25.5 - USAW folkstyle modifications"},"contentVersion":"1.0.0","reviewStatus":"source-verified","publicationStatus":"published"}
+  "schemaVersion": 1,
+  "bankId": "usaw-kids-folkstyle-2027",
+  "bankVersion": "3.0.0",
+  "questions": [
+    {
+      "id": "usaw-kf-001",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "14U and younger",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "equipment",
+      "difficulty": 1,
+      "format": "true-false",
+      "prompt": "At the 2027 Kids Folkstyle Nationals, headgear is required for every 14U-and-younger wrestler.",
+      "answerOptions": [
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 5
+        },
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event rules say headgear is not required for 14U and younger, although an athlete may still choose approved headgear.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event rules, equipment modification: headgear"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-002",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "Kids Folkstyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "equipment",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What do the event rules say about mouthguards?",
+      "answerOptions": [
+        {
+          "id": "not-required",
+          "label": "They are not required, including for wrestlers with braces",
+          "xp": 5
+        },
+        {
+          "id": "always",
+          "label": "They are always required",
+          "xp": 0
+        },
+        {
+          "id": "finals",
+          "label": "They are required only in finals",
+          "xp": 0
+        }
+      ],
+      "explanation": "This event does not require a mouthguard, even with braces. That event exception should not be assumed at other tournaments.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event rules, equipment modification: mouth guards"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-003",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "Kids Folkstyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "recovery",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What is the minimum rest time between matches at this event?",
+      "answerOptions": [
+        {
+          "id": "15",
+          "label": "15 minutes",
+          "xp": 5
+        },
+        {
+          "id": "5",
+          "label": "5 minutes",
+          "xp": 0
+        },
+        {
+          "id": "30",
+          "label": "30 minutes",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event modification guarantees at least 15 minutes between matches.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event rules: rest time between matches"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-004",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "Kids Folkstyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "match readiness",
+      "difficulty": 2,
+      "format": "true-false",
+      "prompt": "A match may start even if a wrestler does not have a coach present.",
+      "answerOptions": [
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 5
+        },
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event modification permits the match to start without a coach.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event rules: coach presence"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-008",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Rule Book",
+      "rulesEdition": "2027 edition",
+      "division": "14U and younger",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "safety",
+      "difficulty": 2,
+      "format": "situational-judgment",
+      "prompt": "A hold begins placing undue pressure on the other wrestler's neck. What should happen?",
+      "answerOptions": [
+        {
+          "id": "stop",
+          "label": "The action should be stopped as potentially dangerous",
+          "xp": 5
+        },
+        {
+          "id": "continue",
+          "label": "Continue until points are scored",
+          "xp": 0
+        }
+      ],
+      "explanation": "Rule 25.6 emphasizes stopping actions that become potentially dangerous, especially for 14U and younger athletes.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Rule Book & Guide to Wrestling",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Rule 25.6 - Potentially dangerous actions"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-1",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What rulebook supplies the scoring base at Kids Folkstyle Nationals?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "The host club’s practice rules",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "NFHS scoring, with USA Wrestling event changes",
+          "xp": 5
+        }
+      ],
+      "explanation": "Start with NFHS scoring, then follow the USA Wrestling modifications for the event.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Rules, opening section"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-2",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At this event, do girls use a separate basic scoring system?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No, they use the same modified rules",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, they use freestyle scoring",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event says girls use the same modified NFHS rules as boys.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "2026–2027 Folkstyle Girls Rules"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-3",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "If the event’s USA Wrestling rules specify match time, which match time applies?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "The time from any high-school match nearby",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "The USA Wrestling time for that event and division",
+          "xp": 5
+        }
+      ],
+      "explanation": "The event gives USA Wrestling requirements priority for match time where applicable.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Rules, USA Wrestling precedence"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-4",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Two wrestlers are being compared under the published round-robin tiebreak list. What is the first check?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Number of individual match wins",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Who wrestled less total time",
+          "xp": 0
+        }
+      ],
+      "explanation": "Mat time is later in the list; match wins come first.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Round Robin Tie Breaking Criteria, item 1"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-5",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At a USA Wrestling regional or national Folkstyle event, can an opponent make you take off legal headgear?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, if the opponent doesn’t wear it",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        }
+      ],
+      "explanation": "USA Wrestling recommends headgear and says an opponent cannot ask you to remove it.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "25.5, headgear"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-6",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a wrestler wear an appropriate two-piece wrestling uniform at a USA Wrestling Folkstyle event?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Yes",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "No, only a singlet is legal",
+          "xp": 0
+        }
+      ],
+      "explanation": "The modification permits a two-piece uniform designed for wrestling that meets the applicable requirements.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "25.5, uniform"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-7",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "In a Kids Nationals double-elimination bracket, does losing your first match necessarily end the event for you?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, one loss always ends it",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No, there is a wrestle-back bracket",
+          "xp": 5
+        }
+      ],
+      "explanation": "The Kids bracket includes wrestle-backs.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "25.1, bracketing"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-8",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "A 12U bout is in the consolation bracket. How long is each regulation period?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "One minute",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Ninety seconds",
+          "xp": 0
+        }
+      ],
+      "explanation": "The youth consolation periods in this bracket are a minute each.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "25.3, 12U/14U consolation"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-12",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can you count on a video review system at every USA Wrestling Folkstyle tournament?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, it is required everywhere",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No, it must be designated for the event",
+          "xp": 5
+        }
+      ],
+      "explanation": "The video process is only available where designated.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "25.9, video review"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-13",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "When video review is in use at Kids Nationals, who rules on a challenge?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Two officials on the review jury",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "The coaches make the decision together",
+          "xp": 0
+        }
+      ],
+      "explanation": "It is the officials’ decision, not a vote of the coaches.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video addendum item 1"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-14",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Video review is in use at Kids Nationals, but there are no challenge blocks. Where does the coach start a challenge?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "From the bleachers",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "At the scorer’s table",
+          "xp": 5
+        }
+      ],
+      "explanation": "The coach goes to the scorer’s table to get the official’s attention.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video addendum item 2"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-15",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At Kids Nationals, a video challenge fails to change the score in favor of the wrestler who challenged. What happens to the score?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "The opponent gets one technical point",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "The opponent loses a point",
+          "xp": 0
+        }
+      ],
+      "explanation": "A challenge that does not change the score in the challenging wrestler’s favor adds a technical point to the opponent’s score.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video addendum item 8"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-16",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At Kids Nationals, the review system fails and the video is unavailable. Does the coach get the challenge opportunity back?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, it counts as a lost challenge",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No, the opportunity is returned",
+          "xp": 5
+        }
+      ],
+      "explanation": "The original decision stands but the coach gets the challenge opportunity back.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video addendum item 8a"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-17",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At Kids Nationals, can a coach counter-challenge the video jury’s final decision?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, both coaches can request another review",
+          "xp": 0
+        }
+      ],
+      "explanation": "The jury’s completed decision is final under the event addendum.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video addendum item 10"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-18",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "As a spectator, who should you tell about inappropriate behavior?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Interrupt the match yourself",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Event or venue staff",
+          "xp": 5
+        }
+      ],
+      "explanation": "The event asks attendees to report to staff rather than interfere.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event Code of Conduct"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-19",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Does disagreeing with a call make abusive language to an official acceptable?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, if the call affected the score",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event’s sportsmanship standards apply regardless of disagreement.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event Code of Conduct"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-20",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "The referee awards a takedown. How many match points is it worth?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Two",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Three",
+          "xp": 5
+        }
+      ],
+      "explanation": "The NFHS scoring rule used as the base for this event values a takedown at three.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "NFHS 9-1-2; event adoption of NFHS scoring"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-21",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "The official awards a standard two-second near fall. How many points is it worth?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Two",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Three",
+          "xp": 0
+        }
+      ],
+      "explanation": "The standard two-second award is two points under the NFHS scoring base.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "NFHS 5-11 and 9-1-5; event adoption of NFHS scoring"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-22",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "When video review is in use at Kids Nationals, can a coach ask the jury to check whether time expired before the fall?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "No, time is never reviewable",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Yes, that is an eligible reason",
+          "xp": 5
+        }
+      ],
+      "explanation": "The event permits reviewing whether time expired on a fall.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Official USA Wrestling competition rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Video Addendum item 4"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027-foundation-24",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026–27 / USA Wrestling Rule 25",
+      "division": "Youth event preparation",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 13
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At the edge, do you always need both wrestlers to have contact inbounds?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No, the basic rule can be satisfied by a point of contact from either wrestler",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, both wrestlers must have contact inside",
+          "xp": 0
+        }
+      ],
+      "explanation": "One point of contact from either wrestler can satisfy the NFHS inbounds rule.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "NFHS 5-15; event adoption of NFHS scoring"
+      },
+      "contentVersion": "3.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-005",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "Kids Folkstyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "legal holds",
+      "difficulty": 3,
+      "format": "rules-interpretation",
+      "prompt": "Is a three-quarter nelson with a leg hook legal under this event's USAW modifications?",
+      "answerOptions": [
+        {
+          "id": "yes",
+          "label": "Yes",
+          "xp": 5
+        },
+        {
+          "id": "no",
+          "label": "No",
+          "xp": 0
+        }
+      ],
+      "explanation": "The event specifically lists the three-quarter nelson with leg hook as legal. Do not carry that exception into another ruleset without checking it.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Event rules: USAW folkstyle legal hold modification"
+      },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-007",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Rule Book",
+      "rulesEdition": "2027 edition",
+      "division": "12U and 14U championship bracket",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 11,
+        "maximum": 14
+      },
+      "category": "bout structure",
+      "difficulty": 3,
+      "format": "multiple-choice",
+      "prompt": "What are the championship-period lengths for 12U and 14U?",
+      "answerOptions": [
+        {
+          "id": "133",
+          "label": "1:00, 1:30, 1:30",
+          "xp": 5
+        },
+        {
+          "id": "111",
+          "label": "1:00, 1:00, 1:00",
+          "xp": 0
+        },
+        {
+          "id": "222",
+          "label": "2:00, 2:00, 2:00",
+          "xp": 0
+        }
+      ],
+      "explanation": "Rule 25.3 uses a one-minute first period followed by two 90-second periods in the 12U and 14U championship bracket.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Rule Book & Guide to Wrestling",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Rule 25.3 - Period Lengths"
+      },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-009",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Kids Folkstyle Nationals",
+      "rulesEdition": "2026-2027",
+      "division": "Kids Folkstyle with video review",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "officiating",
+      "difficulty": 4,
+      "format": "multiple-choice",
+      "prompt": "Which call is not eligible for a video challenge under the event addendum?",
+      "answerOptions": [
+        {
+          "id": "stalling",
+          "label": "Stalling",
+          "xp": 5
+        },
+        {
+          "id": "time",
+          "label": "Whether time expired before a fall",
+          "xp": 0
+        },
+        {
+          "id": "oob",
+          "label": "Whether a fall occurred out of bounds",
+          "xp": 0
+        }
+      ],
+      "explanation": "The addendum excludes judgment calls such as stalling from challenge; limited fall timing and boundary issues may be reviewed.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 Kids Folkstyle National Championship Rules",
+        "url": "https://usawrestlingevents.com/event/2700004502/rules",
+        "locator": "Folkstyle Competition Video Challenge Addendum, items 4-6"
+      },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-010",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Rule Book",
+      "rulesEdition": "2027 edition",
+      "division": "USAW national folkstyle",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "ruleset awareness",
+      "difficulty": 5,
+      "format": "true-false",
+      "prompt": "AAU or RMN event exceptions should automatically replace the USAW answers in this pack.",
+      "answerOptions": [
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 5
+        },
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 0
+        }
+      ],
+      "explanation": "This pack follows the named USA Wrestling event. AAU and RMN differences belong in separately labeled event-prep packs.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Rule Book & Guide to Wrestling",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Rule 25.8 - scope of USAW regional and national folkstyle rules"
+      },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    },
+    {
+      "id": "usaw-kf-011",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Rule Book",
+      "rulesEdition": "2027 edition",
+      "division": "All USAW folkstyle age divisions",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 6,
+        "maximum": 14
+      },
+      "category": "legal holds",
+      "difficulty": 4,
+      "format": "true-false",
+      "prompt": "The double arm bar with sit-out is legal in USAW folkstyle for all age divisions.",
+      "answerOptions": [
+        {
+          "id": "true",
+          "label": "True",
+          "xp": 5
+        },
+        {
+          "id": "false",
+          "label": "False",
+          "xp": 0
+        }
+      ],
+      "explanation": "Rule 25.5 expressly allows this action for all age divisions under the USAW folkstyle modification.",
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "Rule Book & Guide to Wrestling",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Rule 25.5 - USAW folkstyle modifications"
+      },
+      "contentVersion": "1.0.0",
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published"
+    }
   ]
 }
