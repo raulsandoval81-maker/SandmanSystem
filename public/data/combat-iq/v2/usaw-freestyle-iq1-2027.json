@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "bankId": "usaw-freestyle-iq1-2027",
+  "bankVersion": "1.0.0",
+  "questions": [
+    {
+      "id": "usaw-freestyle-iq1-2027-1",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Freestyle",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "In USA Wrestling Freestyle, which scoring lead is the technical-superiority threshold?",
+      "explanation": "A ten-point difference is the Freestyle threshold. Officials account for an active scoring sequence before ending the bout.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "10 points",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "8 points",
+          "xp": 0
+        },
+        {
+          "id": "other-1",
+          "label": "15 points",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Section 10, end of the bout / technical superiority"
+      },
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027-2",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Freestyle",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a fall end a freestyle bout without waiting for regular time to run out?",
+      "explanation": "A fall can decide a match before the full time expires.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Yes",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "No",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Foreword, aim of the sport"
+      },
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027-3",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Freestyle",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Who has the final word if medical staff determine a wrestler cannot safely continue?",
+      "explanation": "A coach cannot overrule the authorized medical decision.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "The competition medical staff",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "Either coach",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Sections 9.3–9.4, medical decisions"
+      },
+      "contentVersion": "1.0.0"
+    }
+  ]
+}

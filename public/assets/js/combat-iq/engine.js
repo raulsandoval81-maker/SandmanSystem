@@ -5,7 +5,7 @@ export class CombatIqRunError extends Error {
 }
 
 export function createCombatIqRun({ mode, questions, now = () => Date.now(), durationMs = 60_000, milestones = DEFAULT_MILESTONES }) {
-  if (!['learn', 'classic', 'qualifying', 'corner-challenge'].includes(mode)) throw new TypeError("Unsupported COMBAT_IQ mode");
+  if (!['learn', 'classic', 'qualifying', 'corner-challenge', 'rules-challenge'].includes(mode)) throw new TypeError("Unsupported COMBAT_IQ mode");
   if (!Array.isArray(questions) || questions.length === 0) throw new TypeError("A playable question bank is required");
   const startedAt = now();
   const limit = mode === "corner-challenge" ? durationMs : null;

@@ -1,0 +1,806 @@
+{
+  "status": "draft-not-playable",
+  "note": "Original review items, not yet playable. Check similarity, age coverage, current 2026–27 wording, cutoffs and section/event differences before promotion. California’s school-affiliation card is orientation only; do not score it. Retain only one version of any overlapping rule in a scored pool.",
+  "targetEligiblePerDifficulty": 25,
+  "qualifier": 20,
+  "classic": 5,
+  "packs": [
+    {
+      "packId": "usaw-kids-folkstyle-2027",
+      "source": "https://usawrestlingevents.com/event/2700004502/rules",
+      "questions": [
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-1",
+          "locator": "Rules, opening section",
+          "prompt": "What rulebook supplies the scoring base at Kids Folkstyle Nationals?",
+          "answer": "NFHS scoring, with USA Wrestling event changes",
+          "distractor": "The host club’s practice rules",
+          "explanation": "Start with NFHS scoring, then follow the USA Wrestling modifications for the event."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-2",
+          "locator": "2026–2027 Folkstyle Girls Rules",
+          "prompt": "At this event, do girls use a separate basic scoring system?",
+          "answer": "No, they use the same modified rules",
+          "distractor": "Yes, they use freestyle scoring",
+          "explanation": "The event says girls use the same modified NFHS rules as boys."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-3",
+          "locator": "Rules, USA Wrestling precedence",
+          "prompt": "If the event’s USA Wrestling rules specify match time, which match time applies?",
+          "answer": "The USA Wrestling time for that event and division",
+          "distractor": "The time from any high-school match nearby",
+          "explanation": "The event gives USA Wrestling requirements priority for match time where applicable."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-4",
+          "locator": "Round Robin Tie Breaking Criteria, item 1",
+          "prompt": "Two wrestlers are being compared under the published round-robin tiebreak list. What is the first check?",
+          "answer": "Number of individual match wins",
+          "distractor": "Who wrestled less total time",
+          "explanation": "Mat time is later in the list; match wins come first."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-5",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.5, headgear",
+          "prompt": "At a USA Wrestling regional or national Folkstyle event, can an opponent make you take off legal headgear?",
+          "answer": "No",
+          "distractor": "Yes, if the opponent doesn’t wear it",
+          "explanation": "USA Wrestling recommends headgear and says an opponent cannot ask you to remove it."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-6",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.5, uniform",
+          "prompt": "Can a wrestler wear an appropriate two-piece wrestling uniform at a USA Wrestling Folkstyle event?",
+          "answer": "Yes",
+          "distractor": "No, only a singlet is legal",
+          "explanation": "The modification permits a two-piece uniform designed for wrestling that meets the applicable requirements."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-7",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.1, bracketing",
+          "prompt": "In a Kids Nationals double-elimination bracket, does losing your first match necessarily end the event for you?",
+          "answer": "No, there is a wrestle-back bracket",
+          "distractor": "Yes, one loss always ends it",
+          "explanation": "The Kids bracket includes wrestle-backs."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-8",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.3, 12U/14U consolation",
+          "prompt": "A 12U bout is in the consolation bracket. How long is each regulation period?",
+          "answer": "One minute",
+          "distractor": "Ninety seconds",
+          "explanation": "The youth consolation periods in this bracket are a minute each."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-9",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.3, 8U/10U brackets",
+          "prompt": "For 10U, does moving to consolation change the regulation period length?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "For this division both brackets use one-minute periods."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-10",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.6, safety",
+          "prompt": "If wrestling starts to put dangerous pressure on a joint, what should come first?",
+          "answer": "Stopping the action for safety",
+          "distractor": "Waiting for the period to end",
+          "explanation": "Safety takes priority over letting a dangerous situation continue."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-11",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.8, local modifications",
+          "prompt": "Does this national tournament rule sheet automatically settle every local Folkstyle event?",
+          "answer": "No, read that event’s rules",
+          "distractor": "Yes, the local organizer can never differ",
+          "explanation": "USA Wrestling notes that local/state modifications may apply."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-12",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.9, video review",
+          "prompt": "Can you count on a video review system at every USA Wrestling Folkstyle tournament?",
+          "answer": "No, it must be designated for the event",
+          "distractor": "Yes, it is required everywhere",
+          "explanation": "The video process is only available where designated."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-13",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Video addendum item 1",
+          "prompt": "Who makes the ruling on a video review at this event?",
+          "answer": "Two officials on the review jury",
+          "distractor": "The coaches make the decision together",
+          "explanation": "It is the officials’ decision, not a vote of the coaches."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-14",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Video addendum item 2",
+          "prompt": "No challenge blocks are in use. Where does a coach initiate a video challenge?",
+          "answer": "At the scorer’s table",
+          "distractor": "From the bleachers",
+          "explanation": "The coach goes to the scorer’s table to get the official’s attention."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-15",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Video addendum item 8",
+          "prompt": "What happens to the score if a coach loses a video challenge?",
+          "answer": "The opponent gets one technical point",
+          "distractor": "The opponent loses a point",
+          "explanation": "A challenge that doesn’t improve the challenger’s score costs a point and the challenge opportunity."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-16",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Video addendum item 8a",
+          "prompt": "The video system fails and there is no replay. Does the coach lose the chance to challenge later?",
+          "answer": "No, the opportunity is returned",
+          "distractor": "Yes, it counts as a lost challenge",
+          "explanation": "The original decision stands but the coach gets the challenge opportunity back."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-17",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Video addendum item 10",
+          "prompt": "Can a coach counter-challenge the jury’s completed decision?",
+          "answer": "No",
+          "distractor": "Yes, both coaches can request another review",
+          "explanation": "The jury’s completed decision is final under the event addendum."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-18",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Event Code of Conduct",
+          "prompt": "As a spectator, who should you tell about inappropriate behavior?",
+          "answer": "Event or venue staff",
+          "distractor": "Interrupt the match yourself",
+          "explanation": "The event asks attendees to report to staff rather than interfere."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-19",
+          "source": "https://usawrestlingevents.com/event/2700004502/rules",
+          "locator": "Event Code of Conduct",
+          "prompt": "Does disagreeing with a call make abusive language to an official acceptable?",
+          "answer": "No",
+          "distractor": "Yes, if the call affected the score",
+          "explanation": "The event’s sportsmanship standards apply regardless of disagreement."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-20",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "NFHS 9-1-2; event adoption of NFHS scoring",
+          "prompt": "The referee awards a takedown. How many match points is it worth?",
+          "answer": "Three",
+          "distractor": "Two",
+          "explanation": "The NFHS scoring rule used as the base for this event values a takedown at three."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-21",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "NFHS 5-11 and 9-1-5; event adoption of NFHS scoring",
+          "prompt": "The official awards a standard two-second near fall. How many points is it worth?",
+          "answer": "Two",
+          "distractor": "Three",
+          "explanation": "The standard two-second award is two points under the NFHS scoring base."
+        }
+      ]
+    },
+    {
+      "packId": "ifma-youth-core-2026",
+      "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "questions": [
+        {
+          "id": "ifma-youth-core-2026-draft-1",
+          "locator": "26.3",
+          "prompt": "The referee calls CHOCK. What does that tell both athletes?",
+          "answer": "The contest can continue",
+          "distractor": "Return to your corners",
+          "explanation": "CHOCK is the referee’s signal to resume."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-2",
+          "locator": "26.3",
+          "prompt": "The referee calls TIME during a round. What does the timekeeper do?",
+          "answer": "Pause the countdown",
+          "distractor": "Start a new round clock",
+          "explanation": "The referee is directing the timekeeper to pause active round time."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-3",
+          "locator": "26.3",
+          "prompt": "Who checks the athletes’ gloves and competition clothing in the ring?",
+          "answer": "The referee",
+          "distractor": "The announcer",
+          "explanation": "Equipment and clothing checks are part of the referee’s duties."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-4",
+          "locator": "30.11",
+          "prompt": "How do athletes show respect around the announcement of the decision?",
+          "answer": "Shake hands or offer a wai",
+          "distractor": "Wait for the other athlete to leave",
+          "explanation": "The rule calls for a gesture of respect before and after the decision."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-5",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, judge duties",
+          "prompt": "After scoring a contest, who collects the judges’ scorecards before they go to the jury?",
+          "answer": "The referee",
+          "distractor": "One of the athletes",
+          "explanation": "The judges submit their scoring papers to the referee."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-6",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, judge duties",
+          "prompt": "Can a judge leave before the contest decision is announced?",
+          "answer": "No",
+          "distractor": "Yes, as soon as the card is handed over",
+          "explanation": "The judge stays in place through the public announcement."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-7",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.3, equipment check",
+          "prompt": "The referee is checking both athletes before the start. Is checking the gloves part of that job?",
+          "answer": "Yes",
+          "distractor": "No, only the athletes check their own gloves",
+          "explanation": "Checking the equipment is part of the referee’s role."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-8",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.2, primary concern",
+          "prompt": "What is the referee’s first concern when deciding whether a contest can continue?",
+          "answer": "Athlete safety",
+          "distractor": "Finishing on schedule",
+          "explanation": "The rules put athlete care first."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-9",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.3, round bell",
+          "prompt": "The round-ending bell rings. What is the referee supposed to do?",
+          "answer": "Stop the action and send the athletes to their corners",
+          "distractor": "Let the athletes finish the exchange",
+          "explanation": "A bell ends the round and the referee stops the action."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-10",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.3, announcement",
+          "prompt": "Can the referee raise a winner’s hand before the official result is announced?",
+          "answer": "No",
+          "distractor": "Yes, if the result is obvious",
+          "explanation": "The announcement comes before the referee signals the winner."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-11",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.4, serious fouls",
+          "prompt": "Does the referee have to issue a warning before disqualifying an athlete for a serious foul?",
+          "answer": "No",
+          "distractor": "Yes, a warning is always required first",
+          "explanation": "A serious foul can be grounds for immediate disqualification."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-12",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.5, official replacement",
+          "prompt": "The referee cannot continue officiating mid-contest. What happens first?",
+          "answer": "The timekeeper signals a stop",
+          "distractor": "The athletes continue without an official",
+          "explanation": "The stop lets a neutral replacement take control."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-13",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, independent scoring",
+          "prompt": "Do the judges agree on one shared round score before submitting it?",
+          "answer": "No, each judge scores independently",
+          "distractor": "Yes, the first judge sets the score",
+          "explanation": "Each judge makes an independent evaluation."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-14",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, conduct",
+          "prompt": "Can a judge coach an athlete during the contest?",
+          "answer": "No",
+          "distractor": "Yes, between exchanges",
+          "explanation": "Judges score; they don’t coach the athletes."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-15",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "29.2, round-by-round scoring",
+          "prompt": "Can a judge enter half points in round-by-round scoring?",
+          "answer": "No",
+          "distractor": "Yes, a close round requires them",
+          "explanation": "The system does not use fractions of points."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-16",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "29.2.3, even round",
+          "prompt": "With no deductions, how can a judge score an even round under the ten-point system?",
+          "answer": "10–10",
+          "distractor": "9–9",
+          "explanation": "An even round is scored 10 to each athlete before any deductions."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-17",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "29.2.3, margin",
+          "prompt": "Before deductions, what does a 10–9 card usually represent under IFMA round-by-round scoring?",
+          "answer": "A round won by a small margin",
+          "distractor": "A tied round",
+          "explanation": "The nine is for the athlete behind by a small margin."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-18",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "29.3, tournaments",
+          "prompt": "Can an IFMA tournament contest end with a draw as its decision?",
+          "answer": "No, a winner is selected",
+          "distractor": "Yes, draws are required when a judge has equal totals",
+          "explanation": "The tournament must select a winner; exhibition treatment can differ."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-19",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "31.1.2, warnings",
+          "prompt": "What happens if an athlete receives three formal warnings in one contest?",
+          "answer": "Disqualification",
+          "distractor": "The warnings reset for the last round",
+          "explanation": "Three warnings in one contest disqualify the athlete."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-20",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "31.1.2, warning procedure",
+          "prompt": "Does the referee pause the contest to give a formal warning?",
+          "answer": "Yes",
+          "distractor": "No, action continues during the warning",
+          "explanation": "The referee stops the contest to communicate a formal warning."
+        }
+      ]
+    },
+    {
+      "packId": "usa-boxing-core-2026",
+      "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+      "questions": [
+        {
+          "id": "usa-boxing-core-2026-draft-1",
+          "locator": "20.2(5)",
+          "prompt": "The referee says Stop during a bout. What should both boxers do?",
+          "answer": "Stop boxing",
+          "distractor": "Continue until the bell",
+          "explanation": "The referee’s Stop command suspends the action immediately."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-2",
+          "locator": "20.2(5)",
+          "prompt": "Which instruction tells boxers to resume after a pause?",
+          "answer": "Box",
+          "distractor": "Time",
+          "explanation": "Box resumes the action. Time is directed to the timekeeper."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-3",
+          "locator": "20.4",
+          "prompt": "Who must be in position before the referee starts a bout?",
+          "answer": "The judges and ringside physicians",
+          "distractor": "The announcer and both team managers",
+          "explanation": "The referee checks that the judges and ringside physicians are in position before starting."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-4",
+          "locator": "21.1",
+          "prompt": "How many scoring judges are assigned at a USA Boxing national competition?",
+          "answer": "Five",
+          "distractor": "One",
+          "explanation": "National competitions use five judges; the referee is not a scoring judge."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-5",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "18.2, formal warnings",
+          "prompt": "A boxer receives a formal warning. What scoring change does the rule call for?",
+          "answer": "Deduct one point from that boxer’s total",
+          "distractor": "Add a point to that boxer’s total",
+          "explanation": "The official records the warning, and it costs the boxer one point."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-6",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.2(8), winner announcement",
+          "prompt": "When does the referee indicate the winner by raising a hand?",
+          "answer": "After the official announcement",
+          "distractor": "Before the result is announced",
+          "explanation": "The announcement comes before the referee signals the winner."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-7",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "24.1(2), round timing",
+          "prompt": "Who uses the bell to start and end the round?",
+          "answer": "The timekeeper and bell operator",
+          "distractor": "The scoring judges",
+          "explanation": "Timing and use of the bell are the timekeeper’s responsibility."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-8",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "14.8(1), close round",
+          "prompt": "Which score describes a close round under USA Boxing before deductions?",
+          "answer": "10–9",
+          "distractor": "10–7",
+          "explanation": "Ten to nine is the close-round score."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-9",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "14.8(2), clear round winner",
+          "prompt": "Which listed score represents a clear winner in the round, short of total dominance?",
+          "answer": "10–8",
+          "distractor": "10–10",
+          "explanation": "USA Boxing lists 10–8 for a clear winner."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-10",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "15.1(1), decisions",
+          "prompt": "When the bout goes to points, whose scores determine the result?",
+          "answer": "The judges’ scores",
+          "distractor": "The timekeeper’s score",
+          "explanation": "The judges’ cards determine who wins on points."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-11",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "15.1(5), tied scores",
+          "prompt": "Do tied overall scores mean the official result is automatically a draw?",
+          "answer": "No, apply the tiebreak procedure",
+          "distractor": "Yes, every score tie ends in a draw",
+          "explanation": "USA Boxing provides a tiebreak procedure rather than allowing a tied bout."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-12",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "15.2(1), retirement",
+          "prompt": "What is the decision called if a boxer voluntarily retires from the bout under Rule 15.2?",
+          "answer": "Win by Abandon",
+          "distractor": "Win by a tied decision",
+          "explanation": "Voluntary retirement is recorded under Win by Abandon."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-13",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "18.2, warnings",
+          "prompt": "A boxer receives their third formal warning in the same bout. What happens?",
+          "answer": "Disqualification",
+          "distractor": "The warning count starts over",
+          "explanation": "A third warning in the bout triggers disqualification."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-14",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.2(5), time command",
+          "prompt": "The referee says Time. Is that an instruction to the scoring judges or the timekeeper?",
+          "answer": "The timekeeper",
+          "distractor": "The judges",
+          "explanation": "The instruction is to stop the clock."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-15",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.2(9), reporting a stoppage",
+          "prompt": "Who does the referee inform first of the reason for stopping a bout?",
+          "answer": "The Official in Charge",
+          "distractor": "The audience",
+          "explanation": "The person in charge records the reason before the public announcement."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-16",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.2(10), injury",
+          "prompt": "Can the referee consult the ringside physician about an injury?",
+          "answer": "Yes",
+          "distractor": "No, the coach is the only person they can consult",
+          "explanation": "The rules allow the referee to consult the physician."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-17",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.3(4), equipment",
+          "prompt": "What does the referee check after the bout ends?",
+          "answer": "Both boxers’ hand wraps",
+          "distractor": "The timekeeper’s headphones",
+          "explanation": "The referee checks the hand wraps once the bout is over."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-18",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "21.3, judges",
+          "prompt": "Can a scoring judge leave their seat before the result is announced?",
+          "answer": "No",
+          "distractor": "Yes, after entering the last score",
+          "explanation": "The judges stay seated until the public result."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-19",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "24.1(5), clock",
+          "prompt": "Who tells the timekeeper to stop the bout clock during the action?",
+          "answer": "The referee",
+          "distractor": "Either coach",
+          "explanation": "The clock is stopped on the referee’s command."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-20",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "24.1(4), rest interval",
+          "prompt": "Who gives the signal that the break between rounds is about to end?",
+          "answer": "The timekeeper or bell operator",
+          "distractor": "The scoring judges",
+          "explanation": "The timing table signals the end of the break."
+        }
+      ]
+    },
+    {
+      "packId": "cif-central-hs-folkstyle-2027",
+      "source": "https://www.syvpirates.org/apps/pages/index.jsp?pREC_ID=1350357&type=d&uREC_ID=1053448",
+      "questions": [
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-1",
+          "locator": "School athletics, section affiliation",
+          "prompt": "Which CIF section does Santa Ynez High represent for school athletics?",
+          "answer": "Central Section",
+          "distractor": "Southern Section",
+          "explanation": "The school lists its teams in CIF Central Section."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-2",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7, Situation 3",
+          "prompt": "Can a wrestler compete with a video camera attached to their gear?",
+          "answer": "No",
+          "distractor": "Yes, if the school owns it",
+          "explanation": "A camera worn during a match is not allowed."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-3",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7, Situation 4",
+          "prompt": "Can a wrestler wear an earpiece to receive coaching during a match?",
+          "answer": "No",
+          "distractor": "Yes, if only the coach speaks",
+          "explanation": "The rule excludes wearable devices used to communicate with a coach."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-4",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-3-7 Note 1, Situation 5",
+          "prompt": "Does the ban on wearable technology automatically bar a hearing-assistance device?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "A medical device designed for a wrestler with a hearing impairment is not treated as wearable technology."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-5",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-3-2, Situation 8",
+          "prompt": "A wrestler advances on a bye. Does it count as a win in their match record?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "Advancing on a bye does not add a match to the wrestler’s record."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-6",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "7-6-3g, Situation 12",
+          "prompt": "After a neutral out-of-bounds stoppage, does the official signal the reason for the stoppage?",
+          "answer": "Yes",
+          "distractor": "No, there is only a generic signal",
+          "explanation": "The official distinguishes pushing, pulling, backing out, and wrestling action."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-7",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "1-2-3, Situation 14",
+          "prompt": "Who meets the referee for the disk toss in a dual meet?",
+          "answer": "The team captains",
+          "distractor": "The two scorekeepers",
+          "explanation": "The captains meet the referee for the toss that sets the applicable choices."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-8",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "2-2-2, Situation 15",
+          "prompt": "How many team personnel may sit in the tournament mat-side restricted zone under the NFHS interpretation?",
+          "answer": "Two",
+          "distractor": "Four",
+          "explanation": "The interpretation allows two team personnel at the mat edge."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-9",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "6-4-4, Situation 20",
+          "prompt": "Can a wrestler default before the match is over?",
+          "answer": "Yes",
+          "distractor": "No, only after the match concludes",
+          "explanation": "The rule allows a wrestler to default before wrestling has concluded."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-10",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-3-2, Situation 7",
+          "prompt": "Does sitting out a bracket bye count toward your daily match limit?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "A bye is not a wrestled match, so it doesn’t add to the match limit."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-11",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-28-3, Situation 11",
+          "prompt": "The official assigns recovery time after bleeding caused by an illegal act. Is that time subtracted from ordinary blood time?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "That situation uses recovery time without reducing the wrestler’s ordinary blood time."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-12",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "8-2-7, Situation 13",
+          "prompt": "Can the referee give recovery time for bleeding caused by a false start from neutral?",
+          "answer": "Yes",
+          "distractor": "No",
+          "explanation": "The NFHS interpretation allows recovery time in this situation."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-13",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "9-1-2, takedown",
+          "prompt": "How many points is a high-school takedown worth?",
+          "answer": "Three",
+          "distractor": "Two",
+          "explanation": "The NFHS scoring table awards three match points."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-14",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "5-11-2g/h and 9-1-5, near fall",
+          "prompt": "When standard near-fall criteria last four seconds, what is the award?",
+          "answer": "Four points",
+          "distractor": "Three points",
+          "explanation": "The standard NFHS award matches the four-second count."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-15",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "5-15, inbounds",
+          "prompt": "At the boundary, must both wrestlers have a point of contact inbounds to satisfy the basic boundary rule?",
+          "answer": "No, one point of contact of either wrestler can count",
+          "distractor": "Yes, both must have contact inbounds",
+          "explanation": "The NFHS boundary rule uses one point of contact of either wrestler."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-16",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "2-1-3 and 2-1-4, mat markings",
+          "prompt": "Does leaving out the 10-foot center circle automatically make a high-school mat illegal?",
+          "answer": "No, that circle is optional",
+          "distractor": "Yes, the circle is always required",
+          "explanation": "NFHS made the 10-foot circle optional."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-17",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
+          "locator": "5-11-2, scoring timing",
+          "prompt": "Does the referee signal the near-fall points while the same near-fall situation is still in progress?",
+          "answer": "No, the signal comes after the situation ends",
+          "distractor": "Yes, each count is immediately signaled as a new score",
+          "explanation": "The referee waits for the near-fall situation to end before signaling the award."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-18",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
+          "locator": "5-11-2, one scoring situation",
+          "prompt": "Can the official award two separate near falls during the same continuous pinning situation just because the criteria are reached twice?",
+          "answer": "No, only one is awarded in that situation",
+          "distractor": "Yes, add each occurrence together",
+          "explanation": "Only one near-fall award is scored in the same pinning situation."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-19",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "4-5-1, interpretation 6",
+          "prompt": "Under the NFHS dual-meet interpretation, can officials run weigh-ins by team?",
+          "answer": "Yes",
+          "distractor": "No, teams always have to weigh in together shoulder to shoulder",
+          "explanation": "The interpretation permits a team-by-team procedure in a dual meet. Check the local event instructions."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-20",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "7-5-2, interpretation 18",
+          "prompt": "Can a coach walk toward the mat during ordinary live wrestling because they disagree with a call?",
+          "answer": "No",
+          "distractor": "Yes, any disagreement creates permission",
+          "explanation": "The rule limits the approach to a charged timeout or the end of the match."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-21",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-28, interpretation 17",
+          "prompt": "Which is a charged timeout category named by NFHS: injury time or a routine period break?",
+          "answer": "Injury time",
+          "distractor": "A routine period break",
+          "explanation": "Injury time is one of the charged timeout categories."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-22",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-28-3, interpretation 10",
+          "prompt": "If a wrestler is bleeding because of an unsportsmanlike act, may the rules allow recovery time?",
+          "answer": "Yes",
+          "distractor": "No, bleeding automatically rules it out",
+          "explanation": "The interpretation allows recovery time in that situation."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-23",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "7-1-5v, interpretation 16",
+          "prompt": "How does the official classify a hold that puts pressure around the throat?",
+          "answer": "An illegal hold",
+          "distractor": "An automatic scoring hold",
+          "explanation": "NFHS classifies that pressure as an illegal hold."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-24",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "6-6-6, interpretation 19",
+          "prompt": "A coach questions judgment and the referee leaves the call unchanged. Which rule category can apply?",
+          "answer": "Coach misconduct",
+          "distractor": "Team advancement",
+          "explanation": "NFHS addresses this under coach misconduct."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-25",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "5-11-4, technical fall",
+          "prompt": "If a 15-point advantage is reached during a near-fall sequence, why might the official let that situation finish?",
+          "answer": "The near-fall criteria are still being met",
+          "distractor": "The lead does not count at all",
+          "explanation": "The NFHS rule clarifies when the technical fall is concluded in relation to the near fall."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-26",
+          "source": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+          "locator": "9-1-5, near-fall scoring",
+          "prompt": "Is a standard three-second near fall worth two points or three points?",
+          "answer": "Three points",
+          "distractor": "Two points",
+          "explanation": "In the standard NFHS scale, three seconds earns three points."
+        }
+      ],
+      "additionalSources": [
+        "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf"
+      ]
+    }
+  ]
+}

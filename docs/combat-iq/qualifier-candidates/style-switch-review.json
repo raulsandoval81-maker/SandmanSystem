@@ -1,0 +1,91 @@
+{
+  "status": "draft-not-playable",
+  "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+  "edition": "2027",
+  "note": "Compare specific event and age-division modifications before assigning approved eligibility. This document does not publish either ruleset or enable IQ 1.",
+  "packs": [
+    {
+      "style": "freestyle",
+      "sanctioningBody": "USA Wrestling",
+      "items": [
+        {
+          "locator": "Section 10, end of the bout / technical superiority",
+          "prompt": "In USA Wrestling Freestyle, which scoring lead is the technical-superiority threshold?",
+          "answer": "10 points",
+          "alternatives": [
+            "8 points",
+            "15 points"
+          ],
+          "explanation": "A ten-point difference is the Freestyle threshold. Officials account for an active scoring sequence before ending the bout."
+        },
+        {
+          "locator": "Foreword, aim of the sport",
+          "prompt": "Can a fall end a freestyle bout without waiting for regular time to run out?",
+          "answer": "Yes",
+          "alternatives": [
+            "No"
+          ],
+          "explanation": "A fall can decide a match before the full time expires."
+        },
+        {
+          "locator": "Sections 9.3–9.4, medical decisions",
+          "prompt": "Who has the final word if medical staff determine a wrestler cannot safely continue?",
+          "answer": "The competition medical staff",
+          "alternatives": [
+            "Either coach"
+          ],
+          "explanation": "A coach cannot overrule the authorized medical decision."
+        }
+      ]
+    },
+    {
+      "style": "greco-roman",
+      "sanctioningBody": "USA Wrestling",
+      "items": [
+        {
+          "locator": "Section 10, end of the bout / technical superiority",
+          "prompt": "Which scoring lead is the technical-superiority threshold in USA Wrestling Greco-Roman?",
+          "answer": "8 points",
+          "alternatives": [
+            "10 points",
+            "15 points"
+          ],
+          "explanation": "Greco-Roman uses an eight-point threshold, unlike Freestyle."
+        },
+        {
+          "locator": "Foreword, Greco-Roman and Freestyle distinctions",
+          "prompt": "Is a grasp below the beltline allowed as a scoring action in Greco-Roman?",
+          "answer": "No",
+          "alternatives": [
+            "Yes, it is treated like a Freestyle action"
+          ],
+          "explanation": "Greco-Roman has a below-the-belt restriction. The official applies the rules of the announced style."
+        },
+        {
+          "locator": "Rules 16.21–16.24, passivity",
+          "prompt": "If the official calls passivity, does the official apply the Greco-Roman procedure or the Freestyle clock procedure?",
+          "answer": "The Greco-Roman procedure",
+          "alternatives": [
+            "The Freestyle procedure"
+          ],
+          "explanation": "The two styles use distinct passivity procedures. Apply the one in force for that bout."
+        }
+      ]
+    }
+  ],
+  "reviewEvidence": {
+    "sourceChecked": "2026-12-11",
+    "scope": "2027 USA Wrestling national rules; general officiating concepts only. Does not establish event or athlete eligibility.",
+    "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+    "coverage": [
+      "Section 10: technical superiority thresholds are expressly stated for all age categories; a confirmed fall ends the match.",
+      "Sections 9.3–9.4: competition medical staff decide whether an athlete can safely continue.",
+      "Foreword: the styles have different below-the-belt restrictions.",
+      "Section 16: separate Freestyle and Greco-Roman passivity procedures."
+    ],
+    "remaining": [
+      "Set the age and event scope for publication and test eligibility at the intended cutoffs.",
+      "Publish through the reviewed production catalog, not the synthetic preview overlay."
+    ]
+  }
+}

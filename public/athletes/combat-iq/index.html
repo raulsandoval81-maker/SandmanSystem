@@ -23,7 +23,7 @@
 
     <section id="modePicker" hidden class="combat-iq-modes" aria-labelledby="chooseMode">
       <h2 id="chooseMode">IQ 0 · Foundations</h2>
-      <label for="iqPack">Rules pack</label><select id="iqPack"></select>
+      <label id="iqPackLabel" for="iqPack">Rules pack</label><select id="iqPack"></select>
       <p id="iqPackDetails" aria-live="polite"></p>
       <label for="iqDifficulty">Difficulty</label>
       <select id="iqDifficulty"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
@@ -31,14 +31,15 @@
       <div class="combat-iq-mode-grid">
         <button type="button" data-mode="learn" disabled><strong>Learn</strong><span>Untimed practice with explanations.</span></button>
         <button type="button" data-mode="classic" disabled><strong>Classic</strong><span>Five-question round.</span></button>
-        <button type="button" data-mode="qualifying" disabled><strong>Qualifying Round</strong><span>Fresh five-question round.</span></button>
+        <button type="button" data-mode="qualifying" disabled><strong>Qualifying Round</strong><span>Twenty-question difficulty test.</span></button>
+        <button type="button" data-mode="rules-challenge" hidden disabled><strong>Rules Challenge</strong><span>Rank unlock · rules scenarios.</span></button>
       </div>
       <div class="combat-iq-ladder" id="iqLadder"></div>
     </section>
 
     <section id="qualifyingIntro" class="combat-iq-game" hidden aria-labelledby="qualifyingTitle">
       <h2 id="qualifyingTitle">Qualifying Round</h2>
-      <p>Score 85% or higher to qualify. Only points from your answers count, not streak bonuses.</p>
+      <p id="qualifyingRequirement">Score 85% or higher to qualify.</p>
       <button id="startQualifying" class="combat-iq-primary" type="button">Start round</button>
       <button id="cancelQualifying" class="combat-iq-primary" type="button">Back to modes</button>
     </section>
