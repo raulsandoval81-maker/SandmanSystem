@@ -15767,6 +15767,963 @@
           "points": 0
         }
       ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-dual-order-change",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach’s printed list has your weight class next, but the scorer announces a different order for tonight’s dual. You’re halfway through your warm-up. How do you adjust?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "dual-order-change",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the official order to time the rest of your warm-up with your coach.",
+          "feedback": "Dual order determines when to be ready, not the bout plan itself.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay warm while the coach confirms the order, instead of assuming an immediate call.",
+          "feedback": "Dual order determines when to be ready, not the bout plan itself.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Time everything from the printed list after the announced change.",
+          "feedback": "Dual order determines when to be ready, not the bout plan itself.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-dual-order-change",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach’s printed list has your weight class next, but the scorer announces a different order for tonight’s dual. You’re halfway through your warm-up. The class ahead of you is resolved without a wrestled bout and the table calls your class sooner. What can you change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "dual-order-change",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your coach to prioritize the warm-up essentials while the table prepares the mat.",
+          "feedback": "A skipped bout removes the time you counted on.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the expected length of the skipped bout as extra preparation time.",
+          "feedback": "A skipped bout removes the time you counted on.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Shorten the optional recap, keep the needed readiness checks, and follow the verified call.",
+          "feedback": "A skipped bout removes the time you counted on.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-postseason-bracket-merge",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A printed bracket and the event board differ about the opponent you would face if you win. You have not wrestled your current bout. What should you prepare for?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "postseason-bracket-merge",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask the coach to check both possibilities without letting a hypothetical opponent take over the warm-up.",
+          "feedback": "A possible future pairing is not a present assignment.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Build your current bout plan around an opponent you have not been assigned.",
+          "feedback": "A possible future pairing is not a present assignment.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Prepare for the verified current pairing and have the coach confirm the next branch afterward.",
+          "feedback": "A possible future pairing is not a present assignment.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-postseason-bracket-merge",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "A printed bracket and the event board differ about the opponent you would face if you win. You have not wrestled your current bout. After your result, the official board still shows the branch as pending. Your coach thinks a familiar opponent is next. How do you use your wait?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "postseason-bracket-merge",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat familiarity with one opponent as proof that you drew them.",
+          "feedback": "A confirmed result is not the same as a confirmed next pairing.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the same readiness routine and wait for the official pairing before choosing opponent-specific priorities.",
+          "feedback": "A confirmed result is not the same as a confirmed next pairing.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Discuss both potential opponents while keeping the general plan unchanged.",
+          "feedback": "A confirmed result is not the same as a confirmed next pairing.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-registered-weight-vs-team-slot",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your opponent name is listed correctly, but you and a teammate have similar names and the scorer lists a different class than your coach expected. What prevents the wrong person stepping out?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "registered-weight-vs-team-slot",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Take the mat because seeing the opponent name is enough.",
+          "feedback": "The bout identity needs more than one matching detail.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Have the coach reconcile the entry and bout number with the official table before you report.",
+          "feedback": "The bout identity needs more than one matching detail.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay near the lineup and ask your coach to confirm the class when your team is called.",
+          "feedback": "The bout identity needs more than one matching detail.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-registered-weight-vs-team-slot",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your opponent name is listed correctly, but you and a teammate have similar names and the scorer lists a different class than your coach expected. The table confirms your listing was correct but the team’s internal printout had the class reversed. How do you act without causing a second mix-up?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "registered-weight-vs-team-slot",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the verified assignment and ask the coach to align the team’s list before the other athlete is called.",
+          "feedback": "Fixing the team copy does not change an already confirmed official entry.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Report as directed and tell your teammate that the coach is clarifying their slot separately.",
+          "feedback": "Fixing the team copy does not change an already confirmed official entry.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume a corrected printout means the table changed your official entry.",
+          "feedback": "Fixing the team copy does not change an already confirmed official entry.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-opponent-overheard-cue",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Another corner talks loudly about what they expect from your school wrestler. Your own coach has an observation from your bout that conflicts with it. What gets priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "opponent-overheard-cue",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the verified observation about your own performance and treat the overheard plan as uncertain.",
+          "feedback": "An overheard intention isn’t proof of the other wrestler’s next decision.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Hold the overheard cue as a possibility while retaining your coach’s observed priority.",
+          "feedback": "An overheard intention isn’t proof of the other wrestler’s next decision.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the other corner’s words describe exactly what will happen next.",
+          "feedback": "An overheard intention isn’t proof of the other wrestler’s next decision.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-opponent-overheard-cue",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Another corner talks loudly about what they expect from your school wrestler. Your own coach has an observation from your bout that conflicts with it. After the restart the other athlete does something different from what you overheard, but your coach’s observed issue still applies. What should you keep?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "opponent-overheard-cue",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use a general focus cue and reassess the opponent at the next stoppage.",
+          "feedback": "A prediction should give way to behavior you can verify.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Wait for the opponent to follow the overheard plan instead of responding to current evidence.",
+          "feedback": "A prediction should give way to behavior you can verify.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep addressing the verified issue and update your read of the opponent to what you actually saw.",
+          "feedback": "A prediction should give way to behavior you can verify.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-overtime-branch",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach says to think about the overtime start if regulation ends tied. You can still see time remaining and a score that is even. How much of the plan should depend on overtime?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "overtime-branch",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Commit most of your attention to regulation and refresh the overtime cue when there is a stoppage.",
+          "feedback": "Overtime was described as conditional; regulation is still live.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Act as though overtime started once the numbers became tied.",
+          "feedback": "Overtime was described as conditional; regulation is still live.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the overtime instruction as a backup and use the actual time remaining for regulation.",
+          "feedback": "Overtime was described as conditional; regulation is still live.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-overtime-branch",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach says to think about the overtime start if regulation ends tied. You can still see time remaining and a score that is even. The regulation horn sounds, then the official confirms the table added an award from before the horn. The score is no longer tied. What do you do with the prepared overtime cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "overtime-branch",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Set up for overtime because the board looked tied before the final award.",
+          "feedback": "The final verified score, not your contingency plan, governs the next step.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Wait for the official disposition and drop overtime as an assumption unless the ruling changes.",
+          "feedback": "The final verified score, not your contingency plan, governs the next step.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay ready with the overtime cue while the official confirms the final result.",
+          "feedback": "The final verified score, not your contingency plan, governs the next step.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-tiebreak-reset",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "In a school overtime situation, the referee confirms the current segment and tells you the setup. Your teammate is describing a different segment they saw last week. What information can you rely on?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "tiebreak-reset",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Copy the other week’s setup because both bouts were in overtime.",
+          "feedback": "Not every overtime segment has the same context.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the confirmed segment and setup for this bout.",
+          "feedback": "Not every overtime segment has the same context.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a familiar concentration cue from last week but verify any procedural detail with the referee.",
+          "feedback": "Not every overtime segment has the same context.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-tiebreak-reset",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "In a school overtime situation, the referee confirms the current segment and tells you the setup. Your teammate is describing a different segment they saw last week. The official corrects the listed segment but says the present start position is unchanged. What should be reassessed?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "tiebreak-reset",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Update what this segment means for your objective while keeping the confirmed setup.",
+          "feedback": "Segment and position are linked in planning but must come from the actual ruling.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask the corner to confirm both details again, even though the position was already clarified.",
+          "feedback": "Segment and position are linked in planning but must come from the actual ruling.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the segment correction as automatic proof of a different starting position.",
+          "feedback": "Segment and position are linked in planning but must come from the actual ruling.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-eligibility-note",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "At a school event a teammate suggests borrowing a piece of equipment that passed a different event’s check. This official requests a fresh check before your match. How do you prepare?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "eligibility-note",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Bring the item for the current check with a compliant alternative ready if needed.",
+          "feedback": "The relevant clearance is for this event and use.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use your own checked gear if it is already available and ask the coach to verify the borrowed piece for later.",
+          "feedback": "The relevant clearance is for this event and use.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume another event’s check replaces the requirement at this one.",
+          "feedback": "The relevant clearance is for this event and use.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-eligibility-note",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "At a school event a teammate suggests borrowing a piece of equipment that passed a different event’s check. This official requests a fresh check before your match. The spare is cleared, but the used item is not. Your original cue relied on adjusting the old equipment. What do you carry forward?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "eligibility-note",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask the coach to restate your general concentration cue after you change gear.",
+          "feedback": "The familiar equipment is not transferable; the cue may be.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep using the rejected piece because it feels familiar.",
+          "feedback": "The familiar equipment is not transferable; the cue may be.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the cleared gear and keep a readiness cue not tied to handling the rejected item.",
+          "feedback": "The familiar equipment is not transferable; the cue may be.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-coach-timing-vs-video",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your school coach reviews a video clip that starts after a stoppage. You remember hearing a referee instruction earlier than the recording. Which conclusion can you defend from this evidence?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "coach-timing-vs-video",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the clip to review your setup without making a claim about the missing instruction.",
+          "feedback": "A clip boundary is not an officiating signal.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the beginning of the clip as the exact time of the referee’s command.",
+          "feedback": "A clip boundary is not an officiating signal.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Identify the visible response and leave its exact timing against the unseen instruction unresolved.",
+          "feedback": "A clip boundary is not an officiating signal.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-coach-timing-vs-video",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your school coach reviews a video clip that starts after a stoppage. You remember hearing a referee instruction earlier than the recording. The table recording reveals the audible signal but still cannot show where your eyes were. What do you update?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "coach-timing-vs-video",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Claim that a verified time proves exactly what you noticed.",
+          "feedback": "New evidence answers one question but need not answer all of them.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Compare response timing with the verified signal and avoid claiming where you were looking.",
+          "feedback": "New evidence answers one question but need not answer all of them.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the clearer recording for a general reset review, without judging exact attention direction.",
+          "feedback": "New evidence answers one question but need not answer all of them.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-smart-concession-review",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You won your school bout after switching cues. In review your coach notes the original cue worked early but no longer matched the final situation. What should go in your notes?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "smart-concession-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Conclude that any earlier cue must have been wrong because you changed it.",
+          "feedback": "A useful adjustment can depend on timing rather than proving the first plan was bad.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Write down when each cue fit, and the event that made the switch appropriate.",
+          "feedback": "A useful adjustment can depend on timing rather than proving the first plan was bad.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a short reminder of the final cue and note that you had another plan early.",
+          "feedback": "A useful adjustment can depend on timing rather than proving the first plan was bad.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-smart-concession-review",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You won your school bout after switching cues. In review your coach notes the original cue worked early but no longer matched the final situation. Video shows you switched before the reason you originally named, but after a different observed signal. How do you revise?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "smart-concession-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Record the actual signal that led to the switch and keep the original reason as a separate later observation.",
+          "feedback": "Do not explain an earlier decision using evidence that arrived later.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the lesson that flexibility helped while leaving the exact trigger open for another review.",
+          "feedback": "Do not explain an earlier decision using evidence that arrived later.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the old explanation because the result stayed the same.",
+          "feedback": "Do not explain an earlier decision using evidence that arrived later.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-injury-stop-information",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "During an official school bout pause, the referee calls event staff to check on an athlete. Your concern is that your corner’s plan depends on the exact time left. What should you prioritize?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "injury-stop-information",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Respect the hold and wait for the official time and restart instructions before applying the clock-based cue.",
+          "feedback": "The pause has a safety purpose and the exact wrestling clock is not yours to run.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use a general readiness cue and ask the coach to watch for the verified timing update.",
+          "feedback": "The pause has a safety purpose and the exact wrestling clock is not yours to run.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use your own estimate to treat the paused time as live.",
+          "feedback": "The pause has a safety purpose and the exact wrestling clock is not yours to run.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-injury-stop-information",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "During an official school bout pause, the referee calls event staff to check on an athlete. Your concern is that your corner’s plan depends on the exact time left. The official confirms the time remains but the bout is ending instead of restarting. Can you still use the clock-specific cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "injury-stop-information",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Set aside the cue until you and the coach discuss the sequence later.",
+          "feedback": "Remaining time is not permission to resume after a verified end.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Act as though time remaining guarantees a restart.",
+          "feedback": "Remaining time is not permission to resume after a verified end.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Save it as a review note rather than a live goal and follow the closing direction.",
+          "feedback": "Remaining time is not permission to resume after a verified end.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-wrestler-vs-team-warning",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You hear an official address your bench. A teammate tells you it must be a warning on you, but you were not told that. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "wrestler-vs-team-warning",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep ready and let your coach clarify what was directed to the bench at the proper moment.",
+          "feedback": "Identify who was addressed before assigning a consequence.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume any instruction to your bench automatically changes your individual score.",
+          "feedback": "Identify who was addressed before assigning a consequence.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the bench issue and your own bout status separate until the official clarifies who the instruction concerns.",
+          "feedback": "Identify who was addressed before assigning a consequence.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-wrestler-vs-team-warning",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You hear an official address your bench. A teammate tells you it must be a warning on you, but you were not told that. The official clarifies the bench issue and then separately tells you how to restart. What matters to your immediate plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "wrestler-vs-team-warning",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Copy whatever the bench is doing instead of following the restart direction.",
+          "feedback": "The athlete’s current instruction and the bench’s separate issue call for different actions.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the current restart instruction, while keeping the bench issue with the coach unless told it affects your bout.",
+          "feedback": "The athlete’s current instruction and the bench’s separate issue call for different actions.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the restart cue and check that the scoreboard is still what you expected.",
+          "feedback": "The athlete’s current instruction and the bench’s separate issue call for different actions.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-apparent-mat-hold",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You are at the ready line at a school tournament. The team ahead of you clears the mat, but the table is still resolving the previous result. Your coach sees you’re ready. When is it your turn?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "apparent-mat-hold",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat an empty mat as permission to step into the bout.",
+          "feedback": "Availability of the mat is not confirmation of the next bout.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Hold at the ready line until your bout is actually called.",
+          "feedback": "Availability of the mat is not confirmation of the next bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay close so you can move promptly, and ask the coach to monitor the table.",
+          "feedback": "Availability of the mat is not confirmation of the next bout.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-apparent-mat-hold",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You are at the ready line at a school tournament. The team ahead of you clears the mat, but the table is still resolving the previous result. Your coach sees you’re ready. The table calls a different number, then the referee calls yours after the first athlete reports to a different mat. How do you resolve it?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "apparent-mat-hold",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Confirm the current bout number with the table and follow the correct mat assignment.",
+          "feedback": "Match the names, bout number, and official assignment together.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Tell your coach about both calls and stay ready nearby while they check it.",
+          "feedback": "Match the names, bout number, and official assignment together.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the first number applies because it was called earlier.",
+          "feedback": "Match the names, bout number, and official assignment together.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-goal-after-warning",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Referee instruction interrupts a close school bout. Your coach tells you to change one repeated habit; a teammate tells you to change the whole match plan. Which response is most grounded?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "goal-after-warning",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Address the specific repeated habit and reassess the rest only if the official information changes it.",
+          "feedback": "An identified risk deserves a targeted correction, not a reflexive overhaul.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use a wider focus reset, but keep the remaining verified facts in mind.",
+          "feedback": "An identified risk deserves a targeted correction, not a reflexive overhaul.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume a single warning invalidates everything about your previous approach.",
+          "feedback": "An identified risk deserves a targeted correction, not a reflexive overhaul.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-goal-after-warning",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Referee instruction interrupts a close school bout. Your coach tells you to change one repeated habit; a teammate tells you to change the whole match plan. The table verifies a score change in addition to the warning, and your time is nearly gone. How should you revise?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "goal-after-warning",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Reframe the immediate goal first and ask the corner to retain a short reminder of the habit.",
+          "feedback": "One cue addresses conduct or attention, while the scoreboard changes the match objective.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Ignore the new score because you already made one adjustment.",
+          "feedback": "One cue addresses conduct or attention, while the scoreboard changes the match objective.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the targeted cue while changing the goal to match the updated score and time.",
+          "feedback": "One cue addresses conduct or attention, while the scoreboard changes the match objective.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:intermediate-dual-walkover-review",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your team receives points from an uncontested class. A teammate wants to count it as proof the usual in-bout cue worked. What belongs in the coaching notes?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "dual-walkover-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Mark that the athlete was ready without claiming evidence about match decisions.",
+          "feedback": "A team result does not create an observation that never happened on the mat.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the team points as evidence that the cue worked against an opponent.",
+          "feedback": "A team result does not create an observation that never happened on the mat.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Record the team outcome separately and leave the technical cue untested.",
+          "feedback": "A team result does not create an observation that never happened on the mat.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-dual-walkover-review",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your team receives points from an uncontested class. A teammate wants to count it as proof the usual in-bout cue worked. The athlete later wrestles a separate verified bout. The coach has only a partial clip from it. How should the evaluation change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "dual-walkover-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Combine both results as two direct tests of the cue.",
+          "feedback": "Only the later bout supplies wrestled evidence, and partial footage still limits the judgment.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the actual bout observations the clip supports, without retroactively treating the uncontested class as a match test.",
+          "feedback": "Only the later bout supplies wrestled evidence, and partial footage still limits the judgment.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the wrestler’s report to plan another review while waiting for more footage.",
+          "feedback": "Only the later bout supplies wrestled evidence, and partial footage still limits the judgment.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:advanced-pre-bout-plan-disconfirmation",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Before a school bout, your coach gives two predictions about the opponent. Both are plausible, but your available warm-up time supports rehearsing only one shared readiness cue. The first period contradicts both predictions but the shared cue still keeps you composed. What's the best next conversation?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "decisionFamily": "pre-bout-plan-disconfirmation",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Retain the useful cue and report the actual early pattern before planning around the next period.",
+          "feedback": "A portable cue survives even when both forecasts are wrong.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the cue for now and ask the coach for a fresh observation before choosing a more specific priority.",
+          "feedback": "A portable cue survives even when both forecasts are wrong.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Try harder to make one of the two predictions fit what happened.",
+          "feedback": "A portable cue survives even when both forecasts are wrong.",
+          "points": 0
+        }
+      ]
     }
   ]
 }
