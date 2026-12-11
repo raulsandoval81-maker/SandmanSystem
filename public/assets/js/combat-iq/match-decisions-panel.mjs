@@ -66,9 +66,11 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
       feedback.setAttribute("aria-live", "polite");
       const next = button(p.number === p.total ? "See result" : "Next scenario", () => { if (run.next()) render(); });
       next.hidden = true;
-      // Deterministic rotation avoids repeating a correct option position from the authored order.
-      const offset = (p.number - 1) % q.answerOptions.length;
-      const order = [...q.answerOptions.slice(offset), ...q.answerOptions.slice(0,offset)];
+      const order = [...q.answerOptions];
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
       const options = order.map(option => button(option.text, () => {
         const answer = run.answer(option.id);
         if (!answer) return;
