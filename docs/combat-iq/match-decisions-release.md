@@ -13,11 +13,14 @@ leaderboard, athlete XP, rank, or account/session changes in this release.
 
 ## Content and scoring
 
-- 25 distinct coach-reviewed, published, age-eligible cards per difficulty and
+- 25 distinct coach-reviewed, published, age-eligible decision families per difficulty and
   ruleset. Do not count test fixtures, drafts, duplicate concepts with cosmetic
   changes, or one scenario from another eligible age or sport pack.
 - Classic draws five; replay swaps all five. The qualifier draws twenty with no
-  overlap with the most recent Classic in the same mode, ruleset and difficulty.
+  overlap by decision family with the most recent Classic in the same mode,
+  ruleset and difficulty. Practice variants never enter a qualifier. Each card
+  needs a reviewed decision family and round use; retellings share one family.
+  Classic explains answers immediately; qualifying explains them after scoring.
   Preserve Foundations' current rules grading. Match Decisions Beginner has two
   choices (0 and 5). Intermediate and Advanced have three (0, 3 and 5).
 - 85 of 100 base points passes. No streak points. Honor the next difficulty only
