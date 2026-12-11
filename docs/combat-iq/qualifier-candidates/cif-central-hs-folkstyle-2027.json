@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "bankId": "cif-central-hs-folkstyle-2027",
+  "bankVersion": "2.1.0-draft",
+  "questions": [
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-2",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a wrestler compete with a video camera attached to their gear?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, if the school owns it",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        }
+      ],
+      "explanation": "A camera worn during a match is not allowed.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "4-3-7, Situation 3"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-3",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a wrestler wear an earpiece to receive coaching during a match?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, if only the coach speaks",
+          "xp": 0
+        }
+      ],
+      "explanation": "The rule excludes wearable devices used to communicate with a coach.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "4-3-7, Situation 4"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-4",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Does the ban on wearable technology automatically bar a hearing-assistance device?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        }
+      ],
+      "explanation": "A medical device designed for a wrestler with a hearing impairment is not treated as wearable technology.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "4-3-7 Note 1, Situation 5"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-5",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "A wrestler advances on a bye. Does it count as a win in their match record?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes",
+          "xp": 0
+        }
+      ],
+      "explanation": "Advancing on a bye does not add a match to the wrestler’s record.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "5-3-2, Situation 8"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-6",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "After a neutral out-of-bounds stoppage, does the official signal the reason for the stoppage?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "No, there is only a generic signal",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Yes",
+          "xp": 5
+        }
+      ],
+      "explanation": "The official distinguishes pushing, pulling, backing out, and wrestling action.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "7-6-3g, Situation 12"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-7",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Who meets the referee for the disk toss in a dual meet?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "The team captains",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "The two scorekeepers",
+          "xp": 0
+        }
+      ],
+      "explanation": "The captains meet the referee for the toss that sets the applicable choices.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "1-2-3, Situation 14"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-8",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "How many team personnel may sit in the tournament mat-side restricted zone under the NFHS interpretation?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Four",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Two",
+          "xp": 5
+        }
+      ],
+      "explanation": "The interpretation allows two team personnel at the mat edge.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "2-2-2, Situation 15"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-9",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a wrestler default before the match is over?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Yes",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "No, only after the match concludes",
+          "xp": 0
+        }
+      ],
+      "explanation": "The rule allows a wrestler to default before wrestling has concluded.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "6-4-4, Situation 20"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-11",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "The official assigns recovery time after bleeding caused by an illegal act. Is that time subtracted from ordinary blood time?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        }
+      ],
+      "explanation": "That situation uses recovery time without reducing the wrestler’s ordinary blood time.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "5-28-3, Situation 11"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-12",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can the referee give recovery time for bleeding caused by a false start from neutral?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Yes",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "No",
+          "xp": 0
+        }
+      ],
+      "explanation": "The NFHS interpretation allows recovery time in this situation.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "8-2-7, Situation 13"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-13",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "How many points is a high-school takedown worth?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Two",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Three",
+          "xp": 5
+        }
+      ],
+      "explanation": "The NFHS scoring table awards three match points.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "9-1-2, takedown"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-14",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "When standard near-fall criteria last four seconds, what is the award?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Four points",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Three points",
+          "xp": 0
+        }
+      ],
+      "explanation": "The standard NFHS award matches the four-second count.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "5-11-2g/h and 9-1-5, near fall"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-15",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "At the boundary, must both wrestlers have a point of contact inbounds to satisfy the basic boundary rule?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, both must have contact inbounds",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No, one point of contact of either wrestler can count",
+          "xp": 5
+        }
+      ],
+      "explanation": "The NFHS boundary rule uses one point of contact of either wrestler.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "5-15, inbounds"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-16",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Does leaving out the 10-foot center circle automatically make a high-school mat illegal?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No, that circle is optional",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, the circle is always required",
+          "xp": 0
+        }
+      ],
+      "explanation": "NFHS made the 10-foot circle optional.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "2-1-3 and 2-1-4, mat markings"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-17",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Does the referee signal the near-fall points while the same near-fall situation is still in progress?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, each count is immediately signaled as a new score",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No, the signal comes after the situation ends",
+          "xp": 5
+        }
+      ],
+      "explanation": "The referee waits for the near-fall situation to end before signaling the award.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
+        "locator": "5-11-2, scoring timing"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-18",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can the official award two separate near falls during the same continuous pinning situation just because the criteria are reached twice?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No, only one is awarded in that situation",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Yes, add each occurrence together",
+          "xp": 0
+        }
+      ],
+      "explanation": "Only one near-fall award is scored in the same pinning situation.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
+        "locator": "5-11-2, one scoring situation"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-20",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Can a coach walk toward the mat during ordinary live wrestling because they disagree with a call?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Yes, any disagreement creates permission",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        }
+      ],
+      "explanation": "The rule limits the approach to a charged timeout or the end of the match.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "7-5-2, interpretation 18"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-21",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Which is a charged timeout category named by NFHS: injury time or a routine period break?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Injury time",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "A routine period break",
+          "xp": 0
+        }
+      ],
+      "explanation": "Injury time is one of the charged timeout categories.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "5-28, interpretation 17"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-23",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "How does the official classify a hold that puts pressure around the throat?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "An automatic scoring hold",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "An illegal hold",
+          "xp": 5
+        }
+      ],
+      "explanation": "NFHS classifies that pressure as an illegal hold.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "7-1-5v, interpretation 16"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-24",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "A coach questions judgment and the referee leaves the call unchanged. Which rule category can apply?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Coach misconduct",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Team advancement",
+          "xp": 0
+        }
+      ],
+      "explanation": "NFHS addresses this under coach misconduct.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+        "locator": "6-6-6, interpretation 19"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-25",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "If a 15-point advantage is reached during a near-fall sequence, why might the official let that situation finish?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "The lead does not count at all",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "The near-fall criteria are still being met",
+          "xp": 5
+        }
+      ],
+      "explanation": "The NFHS rule clarifies when the technical fall is concluded in relation to the near fall.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "5-11-4, technical fall"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-26",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Is a standard three-second near fall worth two points or three points?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Three points",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "Two points",
+          "xp": 0
+        }
+      ],
+      "explanation": "In the standard NFHS scale, three seconds earns three points.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "9-1-5, near-fall scoring"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-27",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What should the fit of a school wrestling uniform let an athlete do?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "Make frequent adjustments during the match",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "Move freely while the uniform stays secure",
+          "xp": 5
+        }
+      ],
+      "explanation": "Secure coverage and free movement are part of the uniform guidance.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-points-of-emphasis-2026-27",
+        "locator": "2026–27 Points of Emphasis, properly fitted uniforms"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-28",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What is the referee indicating with the official No Control signal?",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "Neither wrestler has established control",
+          "xp": 5
+        },
+        {
+          "id": "other",
+          "label": "A takedown was just awarded",
+          "xp": 0
+        }
+      ],
+      "explanation": "No Control is separate from a scoring signal.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-comments-on-the-rules-2025-26",
+        "locator": "2025–26 Official Signals, no control"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027-foundation-30",
+      "sport": "wrestling",
+      "ruleset": "California High School Folkstyle (NFHS base)",
+      "rulesEdition": "2026–27",
+      "division": "High school core; no CIF postseason procedures",
+      "audience": "Athlete IQ",
+      "ageEligibility": {
+        "minimum": 14,
+        "maximum": 120
+      },
+      "category": "rules",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "What can the referee call for a situation that is not injury, blood, or recovery time?",
+      "answerOptions": [
+        {
+          "id": "other",
+          "label": "An injury timeout charged to a wrestler automatically",
+          "xp": 0
+        },
+        {
+          "id": "correct",
+          "label": "A referee timeout",
+          "xp": 5
+        }
+      ],
+      "explanation": "The referee timeout covers a situation not handled by the other named timeouts.",
+      "source": {
+        "organization": "NFHS",
+        "title": "NFHS Wrestling rules and interpretations",
+        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "locator": "5-28-4, referee timeout"
+      },
+      "contentVersion": "2.1.0-draft",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft"
+    }
+  ]
+}
