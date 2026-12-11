@@ -924,6 +924,606 @@
           "feedback": "You can’t assume the same timing or conditions survived the pause."
         }
       ]
+    },
+    {
+      "id": "ifma-youth-core-2026:no-score-plan",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You enter the last round without knowing the judges’ scores. Your corner gives you one thing you’ve been doing well and one thing to improve. Which should shape your plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Use those observations to choose a priority you can control.",
+          "feedback": "The corner gave you something you can use now; there’s no confirmed score.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Change everything because not knowing the score must mean you are losing.",
+          "feedback": "Uncertainty isn’t evidence you are behind.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:clinch-reset",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the end of a clinch exchange, the referee separates you and asks you to wait. The other athlete is already in position. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Restart as soon as both athletes look ready.",
+          "feedback": "The other athlete’s position is not a restart signal.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Get ready, but wait for the referee to restart.",
+          "feedback": "Readiness and permission to resume are different.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:mat-center",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After a reset, you realize one step changes how close you are to the ropes. What should you notice before deciding how to move?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The space available around you now.",
+          "feedback": "The restart changed the space you can use.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Where you were before the reset.",
+          "feedback": "The old location is no longer useful.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:own-feet",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You can move quickly or pause just long enough to get your feet back under you. You’ve already lost balance twice. What fits that cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Keep moving at the same speed and reassess after the round.",
+          "feedback": "Waiting repeats a problem you can address sooner.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Recover a stable stance before continuing the same movement.",
+          "feedback": "Stability addresses the repeated problem now.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:different-pace",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Round two begins more slowly than round one. You had planned to keep a steady pace. Which is the better response?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Notice the new pace and keep a sustainable rhythm.",
+          "feedback": "You can read the new round while keeping your own rhythm.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Force the round to match the exact speed of round one.",
+          "feedback": "An old pace is not a requirement for a new round.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:uncertain-division",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You’re watching a bout in an older division while waiting for yours. A teammate says everything you saw is allowed in your division too. What do you do before relying on that?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Use the older division’s options unless someone corrects you afterward.",
+          "feedback": "An older division can have different restrictions.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm the rules for your own age division with your corner or an official.",
+          "feedback": "Eligibility belongs to your division, not the one you watched.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:bell-and-instruction",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After the round ends, you hear your corner and the crowd talking. You can’t tell what the coach wants you to change. What do you ask for?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "One short priority for the next round.",
+          "feedback": "One usable cue is enough to begin the next round.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A recap of every exchange before you decide.",
+          "feedback": "A full replay can bury the priority in a short break.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:time-misread",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You think there is a full round after this one, but your corner confirms this is the final round. What do you do with your previous plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Follow it unchanged because you made it before the bout.",
+          "feedback": "Planning early does not make the old time estimate correct.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Reconsider it using the time you actually have.",
+          "feedback": "A plan built for more time may need to change.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:energy-message",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break your corner asks what pace you can sustain. You are steadily tiring but can speak clearly. Which answer helps your coach?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Say what pace you can realistically maintain.",
+          "feedback": "An honest update helps the coach set a realistic priority.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Say you feel fresh so the coach won’t change the plan.",
+          "feedback": "An inaccurate answer makes it harder to adjust.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:gear-corner",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your protective equipment shifted during the previous round. It isn’t in the right place at the break. What is your next move?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until the next exchange to see if it fixes itself.",
+          "feedback": "Starting again can leave the problem unresolved.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Tell your corner before you return and follow the event procedure.",
+          "feedback": "A break is a chance to address the equipment issue safely.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:ref-clarify",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The referee gestures to you during a stoppage and you aren’t sure what the instruction means. Which is the safer choice?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Stay stopped and get clarification from the referee.",
+          "feedback": "Clarifying avoids guessing at an official instruction.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Interpret it by watching what the other athlete tries next.",
+          "feedback": "The other athlete may not have received the same direction.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:different-corner-cues",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Two people speak from the corner at the break and you hear conflicting instructions. What do you do before the round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Try to carry out both conflicting instructions at the same time.",
+          "feedback": "Conflicting instructions are hard to carry out together.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask your designated coach which instruction is the priority.",
+          "feedback": "A single clear priority gives you something you can act on.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:ongoing-observation",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach says your feet are steadier after the adjustment. One awkward moment near the end makes you want to abandon it. What do you use to decide?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Look at whether the adjustment helped consistently, not only at the last moment.",
+          "feedback": "A pattern gives you better evidence than one recent moment.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Drop the adjustment because the last moment went badly.",
+          "feedback": "One mistake doesn’t show the adjustment has stopped working.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:symptom-priority",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Following a stoppage, you feel dizzy. You worry that mentioning it might interrupt the bout. What do you do first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until you know how the round was scored.",
+          "feedback": "Waiting for a score does not resolve dizziness.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Tell the referee or event medical staff what you feel and follow instructions.",
+          "feedback": "Safety information is needed now, regardless of the score.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:crowd-and-clock",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The crowd gets louder and you feel like time is almost up. You haven’t received an end signal. What information belongs in the decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official signals and any clock information actually available.",
+          "feedback": "Separate time cues from reactions in the room.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "How loud the crowd is.",
+          "feedback": "Noise can rise for reasons unrelated to the clock.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:clean-start",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You feel ready before the referee completes their pre-bout directions. What comes first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Treat your feeling of readiness as permission to start.",
+          "feedback": "Being ready doesn’t mean the bout has started.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Listen until the referee finishes before acting.",
+          "feedback": "Readiness doesn’t replace the referee’s direction.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:after-a-warning",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The referee warns you for a specific action and then explains what they saw. What is your priority after the restart?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Change the action the referee identified.",
+          "feedback": "The instruction gives a concrete thing to correct from the restart.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Focus on whether the warning felt fair and leave the action unchanged.",
+          "feedback": "Disagreement doesn’t change what you were instructed to do.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:one-cue-rehearsal",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach asks you to repeat the main cue before you go out. You can repeat a long explanation, but not the action you’re supposed to take. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Repeat the whole explanation even though you don’t know what to do.",
+          "feedback": "Repeating words doesn’t establish that you can apply them.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask to restate the cue as one action you can remember.",
+          "feedback": "Restating the action checks that you understood it.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:other-bout-not-evidence",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You see a teammate come out frustrated after their bout and assume the same adjustment will be needed for yours. What should inform your own decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Your own situation and the instructions for your bout.",
+          "feedback": "Their bout can teach you something, but it isn’t your match context.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your teammate’s experience on its own.",
+          "feedback": "The athletes, responses and conditions may differ.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:recovery-at-break",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach gives you the next priority. You hear it clearly and still have part of the break remaining. Which use of that time fits best?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Ask for several extra changes because there’s still time.",
+          "feedback": "Extra changes aren’t automatically useful.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Recover and keep the one cue in mind.",
+          "feedback": "Use the break to return ready for the selected priority.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:what-changed",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After a pause, the referee tells you the position for the restart. It doesn’t match what you expected from the last exchange. What should shape your next decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The confirmed restart you have now.",
+          "feedback": "The official instruction describes the actual next position.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The position you expected before the pause.",
+          "feedback": "Your expectation is no longer the situation you are in.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:checking-event-order",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Two people nearby say different things about which ring you are assigned to. Your coach is nearby and the event has a check-in table. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Go to the ring named by the person who spoke last.",
+          "feedback": "Recency doesn’t make the information more reliable.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm your assignment with the coach or check-in table.",
+          "feedback": "Confirm the detail with a source that can verify it.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:corner-asks-for-evidence",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break your coach asks why you changed pace. You know you were off balance but don’t know the score. Which explanation gives your coach useful information?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "I slowed down because I noticed I was off balance.",
+          "feedback": "Give the observation that actually drove the decision.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "I slowed down because I’m definitely ahead.",
+          "feedback": "You cannot support a claim about the score here.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:separate-feedback-from-result",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You felt composed when you used the cue your coach gave you. The bout ends and you don’t get the result you hoped for. What belongs in your review?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Discard the adjustment just because of the result.",
+          "feedback": "Throwing out all feedback hides what you can keep or change next time.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Separate whether the adjustment helped from the final result.",
+          "feedback": "A bout result does not answer every question about the choices you made.",
+          "points": 5
+        }
+      ]
     }
   ]
 }
