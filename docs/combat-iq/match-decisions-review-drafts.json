@@ -1,5 +1,5 @@
 {
-  "note": "Coach-review candidates only. References identify the governing rules context, not endorsements of hypothetical coaching choices. No card is playable or counted toward published bank readiness. Upper-level questions use ruleset-specific case families; assessment review must check whether closely related cases belong together, and whether the partial-credit reasoning is appropriate for each age.",
+  "note": "Coach-review candidates only. References identify the governing rules context, not endorsements of hypothetical coaching choices. No card is playable or counted toward published bank readiness. Upper-level questions use ruleset-specific case families; assessment review must check whether closely related cases belong together, and whether the partial-credit reasoning is appropriate for each age. Only roundUse assessment counts toward the 25 independent decision families; related story variants remain practice. Legacy family labels are proposals and need coach verification for semantic overlap.",
   "scenarios": [
     {
       "id": "usaw-kids-folkstyle-2027:restart-attention",
@@ -24,7 +24,9 @@
           "text": "Copy your opponent and assume that is the call.",
           "feedback": "You might copy the wrong restart and miss an instruction."
         }
-      ]
+      ],
+      "decisionFamily": "restart-attention",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:check-score",
@@ -49,7 +51,9 @@
           "text": "Guess which score you heard and treat it as certain.",
           "feedback": "A guess about the score can send you into the wrong plan."
         }
-      ]
+      ],
+      "decisionFamily": "check-score",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:late-score-recheck",
@@ -74,7 +78,9 @@
           "text": "Keep following your earlier plan as if you were still ahead.",
           "feedback": "The earlier score no longer supports that plan."
         }
-      ]
+      ],
+      "decisionFamily": "late-score-recheck",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:position-choice",
@@ -105,7 +111,9 @@
           "text": "Let the other wrestler’s reaction decide for you.",
           "feedback": "Your opponent’s reaction isn’t a reliable basis for your decision."
         }
-      ]
+      ],
+      "decisionFamily": "position-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:current-format",
@@ -130,7 +138,9 @@
           "text": "Use the folkstyle procedure because both events are wrestling.",
           "feedback": "Similarity between sports doesn’t establish the restart rule."
         }
-      ]
+      ],
+      "decisionFamily": "current-format",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:confirmed-revision",
@@ -155,7 +165,9 @@
           "text": "Keep using your old notes because you made them first.",
           "feedback": "Older notes can be accurate for an earlier moment and still be wrong now."
         }
-      ]
+      ],
+      "decisionFamily": "confirmed-revision",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:cross-style-coaching",
@@ -180,7 +192,9 @@
           "text": "Treat the advice as interchangeable with Greco-Roman.",
           "feedback": "Advice can be good in one style and irrelevant in another."
         }
-      ]
+      ],
+      "decisionFamily": "cross-style-coaching",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:new-cue-reassessment",
@@ -211,7 +225,9 @@
           "text": "Keep the old plan because changing it would mean the earlier plan was wrong.",
           "feedback": "This ignores the clock correction. Reassessment is not an admission that the earlier plan was bad."
         }
-      ]
+      ],
+      "decisionFamily": "new-cue-reassessment",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:round-pace-no-score",
@@ -236,7 +252,9 @@
           "text": "Assume you are losing and rush every exchange.",
           "feedback": "The score assumption is unverified, and rushing repeats the problem the corner identified."
         }
-      ]
+      ],
+      "decisionFamily": "round-pace-no-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:same-choice-better-reason",
@@ -258,8 +276,8 @@
         {
           "id": "answer-1",
           "points": 3,
-          "text": "Reset your pace because you think you must be ahead.",
-          "feedback": "The action could help, but the reason rests on information you do not have."
+          "text": "Use a steadier pace throughout the round to manage fatigue.",
+          "feedback": "A sustainable pace can help, but the corner identified a more specific problem: losing balance when you hurry."
         },
         {
           "id": "answer-2",
@@ -267,7 +285,9 @@
           "text": "Dismiss the corner’s cue and wait for a result before adjusting.",
           "feedback": "Waiting for a result ignores timely feedback you can use now."
         }
-      ]
+      ],
+      "decisionFamily": "same-choice-better-reason",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:stable-reset",
@@ -292,7 +312,9 @@
           "text": "Try to match every change in pace even when you are off balance.",
           "feedback": "Speeding up while unbalanced leaves the same problem in place."
         }
-      ]
+      ],
+      "decisionFamily": "stable-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:listen-during-stoppage",
@@ -323,7 +345,9 @@
           "text": "Assume the pause is over when the other athlete moves.",
           "feedback": "The other athlete’s movement does not authorize a restart."
         }
-      ]
+      ],
+      "decisionFamily": "listen-during-stoppage",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:unclear-corner",
@@ -348,7 +372,9 @@
           "text": "Nod and try to infer it after the bell.",
           "feedback": "Guessing adds a second problem once the round starts."
         }
-      ]
+      ],
+      "decisionFamily": "unclear-corner",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:bell-vs-crowd",
@@ -373,7 +399,9 @@
           "text": "The crowd’s reaction.",
           "feedback": "The crowd may be reacting to something else."
         }
-      ]
+      ],
+      "decisionFamily": "bell-vs-crowd",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:stop-vs-bell",
@@ -398,7 +426,9 @@
           "text": "Continue until the bell sounds.",
           "feedback": "Waiting for the bell disregards the instruction you already heard."
         }
-      ]
+      ],
+      "decisionFamily": "stop-vs-bell",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:restart-after-pause",
@@ -423,7 +453,9 @@
           "text": "The other boxer’s movement.",
           "feedback": "Your opponent can get ready without authorizing action."
         }
-      ]
+      ],
+      "decisionFamily": "restart-after-pause",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:uncertain-apparent-score",
@@ -448,7 +480,9 @@
           "text": "The spectator’s guess about the score.",
           "feedback": "Spectators don’t establish what the judges scored."
         }
-      ]
+      ],
+      "decisionFamily": "uncertain-apparent-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:between-round-priority",
@@ -473,7 +507,9 @@
           "text": "All three thoughts from the last round at once.",
           "feedback": "Trying to remember everything can drown out the instruction."
         }
-      ]
+      ],
+      "decisionFamily": "between-round-priority",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:respond-to-tempo",
@@ -498,7 +534,9 @@
           "text": "Matching the other boxer’s speed at all costs.",
           "feedback": "Mirroring automatically can pull you away from your plan."
         }
-      ]
+      ],
+      "decisionFamily": "respond-to-tempo",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:use-available-time",
@@ -523,7 +561,9 @@
           "text": "Assume this is the last round and plan around the guess.",
           "feedback": "An unnecessary guess can make you rush or delay."
         }
-      ]
+      ],
+      "decisionFamily": "use-available-time",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:doctor-instruction",
@@ -548,7 +588,9 @@
           "text": "Leave out symptoms to keep the bout going.",
           "feedback": "Withholding symptoms makes the safety check less reliable."
         }
-      ]
+      ],
+      "decisionFamily": "doctor-instruction",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:equipment-discomfort",
@@ -573,7 +615,9 @@
           "text": "Keep it to yourself so no time is lost.",
           "feedback": "Staying quiet leaves the equipment problem unresolved."
         }
-      ]
+      ],
+      "decisionFamily": "equipment-discomfort",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:balance-after-reset",
@@ -598,7 +642,9 @@
           "text": "Move faster to make up for the awkward steps.",
           "feedback": "More speed can worsen the loss of balance you noticed."
         }
-      ]
+      ],
+      "decisionFamily": "balance-after-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:space-awareness",
@@ -623,7 +669,9 @@
           "text": "Assume there is plenty of room behind you.",
           "feedback": "Your distance from the boundary may have changed."
         }
-      ]
+      ],
+      "decisionFamily": "space-awareness",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:confirmed-pattern",
@@ -648,7 +696,9 @@
           "text": "Your assumption that the first round will repeat.",
           "feedback": "A past observation is not a guarantee about the next round."
         }
-      ]
+      ],
+      "decisionFamily": "confirmed-pattern",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:corner-visible-cue",
@@ -673,7 +723,9 @@
           "text": "Reverse it immediately because improvement feels small.",
           "feedback": "Reversing the change without evidence makes it harder to learn from it."
         }
-      ]
+      ],
+      "decisionFamily": "corner-visible-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:ref-vs-corner",
@@ -698,7 +750,9 @@
           "text": "Follow the corner first and deal with the referee afterward.",
           "feedback": "The corner’s advice does not replace what the referee just directed."
         }
-      ]
+      ],
+      "decisionFamily": "ref-vs-corner",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:not-official-scoring",
@@ -723,7 +777,9 @@
           "text": "Assume it tells you the judges’ decision.",
           "feedback": "More observable activity is not proof of the official result."
         }
-      ]
+      ],
+      "decisionFamily": "not-official-scoring",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:story-after-mistake",
@@ -748,7 +804,9 @@
           "text": "Replay the early mistake in your head through the next round.",
           "feedback": "Replaying the old moment does not solve the next decision."
         }
-      ]
+      ],
+      "decisionFamily": "story-after-mistake",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:unfamiliar-rule-local",
@@ -773,7 +831,9 @@
           "text": "Copy what you remember from the other event.",
           "feedback": "A procedure from another event may not carry over."
         }
-      ]
+      ],
+      "decisionFamily": "unfamiliar-rule-local",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:stumble-vs-condition",
@@ -798,7 +858,9 @@
           "text": "Ignore how you feel and focus on the score.",
           "feedback": "Ignoring the symptom prevents a proper safety check."
         }
-      ]
+      ],
+      "decisionFamily": "stumble-vs-condition",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:short-instruction-translation",
@@ -823,7 +885,9 @@
           "text": "Make up a new cue without checking.",
           "feedback": "A new cue without context may solve the wrong problem."
         }
-      ]
+      ],
+      "decisionFamily": "short-instruction-translation",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:observable-success",
@@ -848,7 +912,9 @@
           "text": "Whether the crowd cheers louder.",
           "feedback": "Crowd volume is not a measure of the adjustment."
         }
-      ]
+      ],
+      "decisionFamily": "observable-success",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:late-arriving-instruction",
@@ -873,7 +939,9 @@
           "text": "Follow the others instead of the instruction.",
           "feedback": "Other movement doesn’t tell you whether you’ve been called."
         }
-      ]
+      ],
+      "decisionFamily": "late-arriving-instruction",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:after-a-busy-round",
@@ -898,7 +966,9 @@
           "text": "Build the whole next plan around the last exchange alone.",
           "feedback": "A late moment can be memorable without being representative."
         }
-      ]
+      ],
+      "decisionFamily": "after-a-busy-round",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:reset-after-delay",
@@ -923,7 +993,9 @@
           "text": "Try to reproduce the exact momentum you had before the pause.",
           "feedback": "You can’t assume the same timing or conditions survived the pause."
         }
-      ]
+      ],
+      "decisionFamily": "reset-after-delay",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:no-score-plan",
@@ -948,7 +1020,9 @@
           "feedback": "Uncertainty isn’t evidence you are behind.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "no-score-plan",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:clinch-reset",
@@ -973,7 +1047,9 @@
           "feedback": "Readiness and permission to resume are different.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "clinch-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:mat-center",
@@ -998,7 +1074,9 @@
           "feedback": "The old location is no longer useful.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "mat-center",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:own-feet",
@@ -1023,7 +1101,9 @@
           "feedback": "Stability addresses the repeated problem now.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "own-feet",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:different-pace",
@@ -1048,7 +1128,9 @@
           "feedback": "An old pace is not a requirement for a new round.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "different-pace",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:uncertain-division",
@@ -1073,7 +1155,9 @@
           "feedback": "Eligibility belongs to your division, not the one you watched.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "uncertain-division",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:bell-and-instruction",
@@ -1098,7 +1182,9 @@
           "feedback": "A full replay can bury the priority in a short break.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "bell-and-instruction",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:time-misread",
@@ -1123,7 +1209,9 @@
           "feedback": "A plan built for more time may need to change.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "time-misread",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:energy-message",
@@ -1148,7 +1236,9 @@
           "feedback": "An inaccurate answer makes it harder to adjust.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "energy-message",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:gear-corner",
@@ -1173,7 +1263,9 @@
           "feedback": "A break is a chance to address the equipment issue safely.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "gear-corner",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:ref-clarify",
@@ -1198,7 +1290,9 @@
           "feedback": "The other athlete may not have received the same direction.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "ref-clarify",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:different-corner-cues",
@@ -1223,7 +1317,9 @@
           "feedback": "A single clear priority gives you something you can act on.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "different-corner-cues",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:ongoing-observation",
@@ -1248,7 +1344,9 @@
           "feedback": "One mistake doesn’t show the adjustment has stopped working.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "ongoing-observation",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:symptom-priority",
@@ -1273,7 +1371,9 @@
           "feedback": "Safety information is needed now, regardless of the score.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "symptom-priority",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:crowd-and-clock",
@@ -1298,7 +1398,9 @@
           "feedback": "Noise can rise for reasons unrelated to the clock.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "crowd-and-clock",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:clean-start",
@@ -1323,7 +1425,9 @@
           "feedback": "Readiness doesn’t replace the referee’s direction.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "clean-start",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:after-a-warning",
@@ -1348,7 +1452,9 @@
           "feedback": "Disagreement doesn’t change what you were instructed to do.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "after-a-warning",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:one-cue-rehearsal",
@@ -1373,7 +1479,9 @@
           "feedback": "Restating the action checks that you understood it.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "one-cue-rehearsal",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:other-bout-not-evidence",
@@ -1398,7 +1506,9 @@
           "feedback": "The athletes, responses and conditions may differ.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "other-bout-not-evidence",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:recovery-at-break",
@@ -1423,7 +1533,9 @@
           "feedback": "Use the break to return ready for the selected priority.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "recovery-at-break",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:what-changed",
@@ -1448,7 +1560,9 @@
           "feedback": "Your expectation is no longer the situation you are in.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "what-changed",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:checking-event-order",
@@ -1473,7 +1587,9 @@
           "feedback": "Confirm the detail with a source that can verify it.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "checking-event-order",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:corner-asks-for-evidence",
@@ -1498,7 +1614,9 @@
           "feedback": "You cannot support a claim about the score here.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "corner-asks-for-evidence",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:separate-feedback-from-result",
@@ -1523,7 +1641,9 @@
           "feedback": "A bout result does not answer every question about the choices you made.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "separate-feedback-from-result",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:two-to-tie",
@@ -1549,7 +1669,9 @@
           "feedback": "The earlier deficit is no longer current.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "two-to-tie",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:lead-after-call",
@@ -1575,7 +1697,9 @@
           "feedback": "Recheck once points are on the board.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "lead-after-call",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:short-clock",
@@ -1601,7 +1725,9 @@
           "feedback": "The earlier plan used a different amount of time.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "short-clock",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:lead-stay-engaged",
@@ -1627,7 +1753,9 @@
           "feedback": "A lead changes the situation, not the requirement to keep competing.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "lead-stay-engaged",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:behind-no-panic",
@@ -1653,7 +1781,9 @@
           "feedback": "The time remaining is a fact you should use.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "behind-no-panic",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:new-position",
@@ -1679,7 +1809,9 @@
           "feedback": "The official instruction defines the restart.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "new-position",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:edge-call",
@@ -1705,7 +1837,9 @@
           "feedback": "Your view may not capture all the contact the official sees.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "edge-call",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:potential-danger",
@@ -1731,7 +1865,9 @@
           "feedback": "A safety stop comes before any scoring question.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "potential-danger",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:report-pain",
@@ -1757,7 +1893,9 @@
           "feedback": "A close match doesn’t make an injury safer.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "report-pain",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:timer-correction",
@@ -1783,7 +1921,9 @@
           "feedback": "A confirmed correction replaces the earlier value.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "timer-correction",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:different-bracket",
@@ -1809,7 +1949,9 @@
           "feedback": "The teammate’s experience does not set your bout length.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "different-bracket",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:rest-scheduling",
@@ -1835,7 +1977,9 @@
           "feedback": "Event staff can check the actual schedule and applicable rest rule.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "rest-scheduling",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:review-as-athlete",
@@ -1861,7 +2005,9 @@
           "feedback": "Arguing yourself does not resolve the review.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "review-as-athlete",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:after-review",
@@ -1887,7 +2033,9 @@
           "feedback": "The resolved decision defines the next situation.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "after-review",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:no-video",
@@ -1913,7 +2061,9 @@
           "feedback": "An unavailable review is not a reason to ignore a restart.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "no-video",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:corner-absence",
@@ -1939,7 +2089,9 @@
           "feedback": "The event can start without a coach; you can still follow the officials.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "corner-absence",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:wrong-bracket",
@@ -1965,7 +2117,9 @@
           "feedback": "The teammate’s assumption can make you miss a match.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "wrong-bracket",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:right-rules-pack",
@@ -1991,7 +2145,9 @@
           "feedback": "Different events may publish different modifications.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "right-rules-pack",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:watch-period",
@@ -2017,7 +2173,9 @@
           "feedback": "An appearance does not tell you how they will wrestle next.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "watch-period",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:bad-call-reaction",
@@ -2043,7 +2201,9 @@
           "feedback": "You can disagree and still be ready to wrestle appropriately.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "bad-call-reaction",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:one-adjustment",
@@ -2069,7 +2229,9 @@
           "feedback": "Too many simultaneous cues can make the next decision harder.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "one-adjustment",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:vs-last-round",
@@ -2095,7 +2257,9 @@
           "feedback": "Transfer the principle, not an assumption about a different athlete.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "vs-last-round",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:routine-after-fall",
@@ -2121,7 +2285,9 @@
           "feedback": "Leaving immediately can skip the official close.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "routine-after-fall",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:neutral-edge-signal",
@@ -2147,7 +2313,9 @@
           "feedback": "Different actions can bring both wrestlers to the same place.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "neutral-edge-signal",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:contact-still-inbounds",
@@ -2173,7 +2341,9 @@
           "feedback": "The boundary is an official decision and may be based on one point of contact.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "contact-still-inbounds",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:near-fall-no-signal",
@@ -2199,7 +2369,9 @@
           "feedback": "An unconfirmed count is not the official score.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-no-signal",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:not-double-nearfall",
@@ -2225,7 +2397,9 @@
           "feedback": "The same continuous situation does not create two separate awards.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "not-double-nearfall",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:technical-lead-ongoing",
@@ -2251,7 +2425,9 @@
           "feedback": "An estimated lead does not end the action.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "technical-lead-ongoing",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:injury-imminent-score",
@@ -2277,7 +2453,9 @@
           "feedback": "The official may apply imminent scoring where the criteria are met.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "injury-imminent-score",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:score-no-control",
@@ -2303,7 +2481,9 @@
           "feedback": "Reaching the mat by itself does not tell you there was a takedown award.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "score-no-control",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:booked-record",
@@ -2329,7 +2509,9 @@
           "feedback": "The bracket advanced you, but it did not add a match to your record.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "booked-record",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:captain-toss-info",
@@ -2355,7 +2537,9 @@
           "feedback": "A usual pattern is not today’s official result.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "captain-toss-info",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:no-center-circle",
@@ -2381,7 +2565,9 @@
           "feedback": "The circle is optional; use the official’s direction.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "no-center-circle",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:corner-vs-wearable",
@@ -2407,7 +2593,9 @@
           "feedback": "Being for coaching is exactly why the device is a concern.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "corner-vs-wearable",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:approved-communication-support",
@@ -2433,7 +2621,9 @@
           "feedback": "An accommodation is not the same as a coaching channel.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "approved-communication-support",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:skin-check-dual",
@@ -2459,7 +2649,9 @@
           "feedback": "The meet format doesn’t remove the check.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "skin-check-dual",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:hurt-report",
@@ -2485,7 +2677,9 @@
           "feedback": "Accurate safety information comes before match strategy.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "hurt-report",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:timeout-name",
@@ -2511,7 +2705,9 @@
           "feedback": "Different categories are not interchangeable.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "timeout-name",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:scoring-vs-clock",
@@ -2537,7 +2733,9 @@
           "feedback": "The score and clock together define the problem.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "scoring-vs-clock",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:different-awards",
@@ -2563,7 +2761,9 @@
           "feedback": "The announced award is larger than the old deficit.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "different-awards",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:coach-question-live",
@@ -2589,7 +2789,9 @@
           "feedback": "The coach’s question and the referee’s instruction are separate.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "coach-question-live",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:check-uniform",
@@ -2615,7 +2817,9 @@
           "feedback": "A problem that affects safe movement won’t fix itself mid-match.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "check-uniform",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:after-unexpected-call",
@@ -2641,7 +2845,9 @@
           "feedback": "The restart is a decision you can make now.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "after-unexpected-call",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:hearing-official-cue",
@@ -2667,7 +2873,9 @@
           "feedback": "The crowd’s reaction is not an instruction.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "hearing-official-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:between-period-cue",
@@ -2693,7 +2901,9 @@
           "feedback": "The cue should fit what is happening now.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "between-period-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:medically-cleared-restart",
@@ -2719,7 +2929,9 @@
           "feedback": "Resuming early ignores the stoppage.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "medically-cleared-restart",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:review-a-decision",
@@ -2745,7 +2957,9 @@
           "feedback": "The result and decision quality are different things.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "review-a-decision",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:first-activity-younger",
@@ -2771,7 +2985,9 @@
           "feedback": "Recheck the priority. 16.3–16.5; the younger workflow can begin without a formal verbal warning.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "first-activity-younger",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:warning-older",
@@ -2797,7 +3013,9 @@
           "feedback": "16.8–16.11; the formal warning and activity period are different steps.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "warning-older",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:activity-needs-score",
@@ -2823,7 +3041,9 @@
           "feedback": "Recheck the priority. 16.6–16.7; activity by itself is not the same as scoring.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "activity-needs-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:activity-your-point",
@@ -2849,7 +3069,9 @@
           "feedback": "16.7; an eligible score by the designated wrestler clears the activity requirement.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "activity-your-point",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:activity-other-score",
@@ -2875,7 +3097,9 @@
           "feedback": "Recheck the priority. 16.7; the obligation applies to the wrestler on activity time.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "activity-other-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:activity-point-without-whistle",
@@ -2901,7 +3125,9 @@
           "feedback": "16.6, 16.17; officials do not have to stop action to award that point.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "activity-point-without-whistle",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:scoreless-checkpoint",
@@ -2927,7 +3153,9 @@
           "feedback": "Recheck the priority. 16.16; the officials address the scoreless period through the activity procedure.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "scoreless-checkpoint",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:takedown-lead-math",
@@ -2953,7 +3181,9 @@
           "feedback": "11.7; a Freestyle takedown adds two match points.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "takedown-lead-math",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:highest-action",
@@ -2979,7 +3209,9 @@
           "feedback": "Recheck the priority. 10.2; last technical point is not the first comparison.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "highest-action",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:last-technical",
@@ -3005,7 +3237,9 @@
           "feedback": "10.2; last technical point is used after the earlier criteria are equal.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "last-technical",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:in-bounds-action",
@@ -3031,7 +3265,9 @@
           "feedback": "Recheck the priority. 9.8; a continuous action started in bounds can count.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "in-bounds-action",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:stepout-score-check",
@@ -3057,7 +3293,9 @@
           "feedback": "Official awards change the score regardless of whether they come from a takedown.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stepout-score-check",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:railed-action-result",
@@ -3083,7 +3321,9 @@
           "feedback": "Recheck the priority. Official and medical directions set the conditions for the next decision.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "railed-action-result",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:under-ten",
@@ -3109,7 +3349,9 @@
           "feedback": "10.1; the Freestyle threshold is a ten-point difference.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "under-ten",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:continuation-confirm",
@@ -3135,7 +3377,9 @@
           "feedback": "Recheck the priority. 10.1; an eligible continuation can change whether the threshold is still met.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "continuation-confirm",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:parterre-mode",
@@ -3161,7 +3405,9 @@
           "feedback": "9.5–9.6; a wrestler does not independently restart the bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "parterre-mode",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:no-review-passivity",
@@ -3187,7 +3433,9 @@
           "feedback": "Recheck the priority. 9.11; the existence of video review doesn’t make passivity challengeable.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "no-review-passivity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:wristband-cue",
@@ -3213,7 +3461,9 @@
           "feedback": "16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "wristband-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:scope-by-division",
@@ -3239,7 +3489,9 @@
           "feedback": "Recheck the priority. 16.3–16.11; division affects the warning sequence.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "scope-by-division",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:check-time-after-call",
@@ -3265,7 +3517,9 @@
           "feedback": "Use verified time when deciding the next priority.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "check-time-after-call",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:no-count-before-award",
@@ -3291,7 +3545,9 @@
           "feedback": "Recheck the priority. Consultation can change the official award.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "no-count-before-award",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:activity-on-opponent",
@@ -3317,7 +3573,9 @@
           "feedback": "16.5–16.7; identify which athlete the extra requirement applies to.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "activity-on-opponent",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:different-restart-goal",
@@ -3343,7 +3601,9 @@
           "feedback": "Recheck the priority. Re-read the actual match before you carry over the previous plan.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "different-restart-goal",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:first-passivity-choice",
@@ -3369,7 +3629,9 @@
           "feedback": "Recheck the priority. 16.21; the Greco response gives an immediate point and a restart choice.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "first-passivity-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:second-count-total",
@@ -3395,7 +3657,9 @@
           "feedback": "16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "second-count-total",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:third-no-point",
@@ -3421,7 +3685,9 @@
           "feedback": "Recheck the priority. 16.23; the third call is treated differently from the first two.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "third-no-point",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:stand-still-counts",
@@ -3447,7 +3713,9 @@
           "feedback": "16.24; taking standing still counts against the ordered position allotment.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stand-still-counts",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:tie-passivity-first",
@@ -3473,7 +3741,9 @@
           "feedback": "Recheck the priority. 10.2; this specific Greco case is distinct from a general last-point assumption.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "tie-passivity-first",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:tie-technical-difference",
@@ -3499,7 +3769,9 @@
           "feedback": "10.2; distinguish technical and nontechnical points when applying this case.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "tie-technical-difference",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:tie-two-technical",
@@ -3525,7 +3797,9 @@
           "feedback": "Recheck the priority. 10.2; do not apply the two-passivity-points rule to two technical points.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "tie-two-technical",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:tie-caution",
@@ -3551,7 +3825,9 @@
           "feedback": "10.2; this case cannot be read from score order alone.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "tie-caution",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:threshold-eight",
@@ -3577,7 +3853,9 @@
           "feedback": "Recheck the priority. 10.1; Greco uses an eight-point difference.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "threshold-eight",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:below-threshold",
@@ -3603,7 +3881,9 @@
           "feedback": "10.1; seven points is below the usual eight-point threshold.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "below-threshold",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:passivity-confirm",
@@ -3629,7 +3909,9 @@
           "feedback": "Recheck the priority. 16.21, 16.25; referee stimulation and a scored call are not the same.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "passivity-confirm",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:referee-restart",
@@ -3655,7 +3937,9 @@
           "feedback": "Use the official’s actual instructions, not your earlier assumption.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "referee-restart",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:greco-style-options",
@@ -3681,7 +3965,9 @@
           "feedback": "Recheck the priority. USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "greco-style-options",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:edge-legal-engagement",
@@ -3707,7 +3993,9 @@
           "feedback": "USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "edge-legal-engagement",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:assigned-choice-confirm",
@@ -3733,7 +4021,9 @@
           "feedback": "Recheck the priority. A score deficit does not identify who was given the choice.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "assigned-choice-confirm",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:choose-position-evidence",
@@ -3759,7 +4049,9 @@
           "feedback": "16.21–16.23; pick among the allowed options using this match, not habit alone.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "choose-position-evidence",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:unexpected-score-update",
@@ -3785,7 +4077,9 @@
           "feedback": "Recheck the priority. The corrected score replaces your previous assumption.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "unexpected-score-update",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:period-time",
@@ -3811,7 +4105,9 @@
           "feedback": "A corrected time changes what can realistically be attempted.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "period-time",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:no-video-in-venue",
@@ -3837,7 +4133,9 @@
           "feedback": "Recheck the priority. 9.11; a challenge process from another venue is not assumed here.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "no-video-in-venue",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:equipment-approved",
@@ -3863,7 +4161,9 @@
           "feedback": "Handle the fit question while action is not underway.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "equipment-approved",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:injury-disclosure",
@@ -3889,7 +4189,9 @@
           "feedback": "Recheck the priority. 9.4; medical safety does not depend on the standings.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "injury-disclosure",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:end-of-action",
@@ -3915,7 +4217,9 @@
           "feedback": "10.1; the continued scoring sequence can affect whether the threshold remains met.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "end-of-action",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:source-same-event",
@@ -3941,7 +4245,9 @@
           "feedback": "Recheck the priority. Applicable event rules take precedence over memory.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "source-same-event",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:review-choice-not-winner",
@@ -3967,7 +4273,9 @@
           "feedback": "Separate the decision and reasoning from the overall result.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "review-choice-not-winner",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:breathing-cue",
@@ -3998,7 +4306,9 @@
           "feedback": "This doubles down on the problem and assumes what judges need to see.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "breathing-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:distance-vs-balance",
@@ -4029,7 +4339,9 @@
           "feedback": "Accounts for both the cue and the problem it creates.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "distance-vs-balance",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:time-and-composure",
@@ -4060,7 +4372,9 @@
           "feedback": "Keeping useful pacing is reasonable, but the time constraint still matters.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "time-and-composure",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:specific-corner-feedback",
@@ -4091,7 +4405,9 @@
           "feedback": "Visible activity is not an official result.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "specific-corner-feedback",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:two-observers",
@@ -4122,7 +4438,9 @@
           "feedback": "Combines their broader view with the detail you actually felt.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "two-observers",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:good-start-bad-later",
@@ -4153,7 +4471,9 @@
           "feedback": "Repeating the choice is reasonable but doesn’t address the interruption.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "good-start-bad-later",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:two-corner-priorities",
@@ -4184,7 +4504,9 @@
           "feedback": "This starts with an adjustment whose condition hasn’t been met.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "two-corner-priorities",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:clock-assumption",
@@ -4215,7 +4537,9 @@
           "feedback": "Uses the verified information and turns it into a decision.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "clock-assumption",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:conflicting-cue-roles",
@@ -4246,7 +4570,9 @@
           "feedback": "The immediate priority is correct, but the pace cue can still help afterward.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "conflicting-cue-roles",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:recovery-honest-capacity",
@@ -4277,7 +4603,9 @@
           "feedback": "An inaccurate answer undermines the corner’s plan.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "recovery-honest-capacity",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:no-official-score-good-round",
@@ -4308,7 +4636,9 @@
           "feedback": "Retains the observed improvement without converting it into a score claim.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "no-official-score-good-round",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:official-scores-provided",
@@ -4339,7 +4669,9 @@
           "feedback": "Accepts the totals but removes something that was working without reason.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "official-scores-provided",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:equipment-pause",
@@ -4370,7 +4702,9 @@
           "feedback": "Tactics do not override equipment safety.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "equipment-pause",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:pressure-followthrough",
@@ -4401,7 +4735,9 @@
           "feedback": "Separates usable evidence from pressure.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "pressure-followthrough",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:boundary-awareness",
@@ -4432,7 +4768,9 @@
           "feedback": "Checking is useful but happens after the moment your coach identified.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "boundary-awareness",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:choose-a-test",
@@ -4463,7 +4801,9 @@
           "feedback": "Winning includes many factors besides this decision.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "choose-a-test",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:reassess-one-variable",
@@ -4494,7 +4834,9 @@
           "feedback": "Uses evidence and makes the next test easier to interpret.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "reassess-one-variable",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:close-call-composure",
@@ -4525,7 +4867,9 @@
           "feedback": "Complying is good but the replay can crowd out the next cue.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "close-call-composure",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:early-plan-drift",
@@ -4556,7 +4900,9 @@
           "feedback": "Different doesn’t automatically mean you need to speed up.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "early-plan-drift",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:same-pace-new-sign",
@@ -4587,7 +4933,9 @@
           "feedback": "Uses the new evidence and gives you a check on the result.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "same-pace-new-sign",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:specific-warning-cue",
@@ -4618,7 +4966,9 @@
           "feedback": "The official correction is right, but some useful coaching may still apply.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "specific-warning-cue",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:break-communication-priority",
@@ -4649,7 +4999,9 @@
           "feedback": "Unsupported score claims mislead the next decision.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "break-communication-priority",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:decision-recovery-after-delay",
@@ -4680,7 +5032,9 @@
           "feedback": "Carries over the useful cue and adapts it to current readiness.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "decision-recovery-after-delay",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:outcome-review",
@@ -4711,7 +5065,9 @@
           "feedback": "Remembering the result is fine, but it leaves useful feedback unused.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "outcome-review",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:sequence-planning",
@@ -4742,7 +5098,9 @@
           "feedback": "The rules can stay the same while the match situations change.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "sequence-planning",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-position-decision-1",
@@ -4774,7 +5132,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Two clean escapes in this bout.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "position",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-green-red-decision-1",
@@ -4806,7 +5166,9 @@
           "feedback": "The ankle band identifies your scoring color; the entry is unsettled.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-boundary-decision-1",
@@ -4838,7 +5200,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The whistle and the award are two different pieces of information.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-mat-call-decision-1",
@@ -4870,7 +5234,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The bout number is the piece both sources can match.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-close-score-decision-1",
@@ -4902,7 +5268,9 @@
           "feedback": "A one-point award does not erase a two-point deficit.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-legband-decision-1",
@@ -4934,7 +5302,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Your actual assignment is the missing fact.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-headgear-fit-decision-1",
@@ -4966,7 +5336,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The issue is visible while there is time to address it.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-period-length-decision-1",
@@ -4998,7 +5370,9 @@
           "feedback": "Today’s division instruction controls time, not the practice routine.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-return-from-hold-decision-1",
@@ -5030,7 +5404,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The next position is still under review.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-watch-then-ask-decision-1",
@@ -5062,7 +5438,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A good review separates what you knew from what you missed.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-position-decision-2",
@@ -5094,7 +5472,9 @@
           "feedback": "Two clean escapes in this bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "position",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-green-red-decision-2",
@@ -5126,7 +5506,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The ankle band identifies your scoring color; the entry is unsettled.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-boundary-decision-2",
@@ -5158,7 +5540,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The whistle and the award are two different pieces of information.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-mat-call-decision-2",
@@ -5190,7 +5574,9 @@
           "feedback": "The bout number is the piece both sources can match.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-close-score-decision-2",
@@ -5222,7 +5608,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A one-point award does not erase a two-point deficit.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-legband-decision-2",
@@ -5254,7 +5642,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Your actual assignment is the missing fact.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-headgear-fit-decision-2",
@@ -5286,7 +5676,9 @@
           "feedback": "The issue is visible while there is time to address it.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-period-length-decision-2",
@@ -5318,7 +5710,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Today’s division instruction controls time, not the practice routine.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-return-from-hold-decision-2",
@@ -5350,7 +5744,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The next position is still under review.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-watch-then-ask-decision-2",
@@ -5382,7 +5778,9 @@
           "feedback": "A good review separates what you knew from what you missed.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-position-decision-3",
@@ -5414,7 +5812,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Two clean escapes in this bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "position",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-green-red-decision-3",
@@ -5446,7 +5846,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The ankle band identifies your scoring color; the entry is unsettled.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-boundary-decision-3",
@@ -5478,7 +5880,9 @@
           "feedback": "The whistle and the award are two different pieces of information.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-mat-call-decision-3",
@@ -5510,7 +5914,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The bout number is the piece both sources can match.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:intermediate-close-score-decision-3",
@@ -5542,7 +5948,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A one-point award does not erase a two-point deficit.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-mat-call-decision-1",
@@ -5574,7 +5982,9 @@
           "feedback": "Separate the mat change from whether it is your turn.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-close-score-decision-1",
@@ -5606,7 +6016,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The same action can now produce a different score state.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-legband-decision-1",
@@ -5638,7 +6050,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. New equipment does not change who received the earlier point.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-headgear-fit-decision-1",
@@ -5670,7 +6084,9 @@
           "feedback": "Gear readiness and a confirmed bout call are separate.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-period-length-decision-1",
@@ -5702,7 +6118,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The corrected time remaining is the decision input.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-return-from-hold-decision-1",
@@ -5734,7 +6152,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Prior readiness is useful; an outdated setup is not.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-watch-then-ask-decision-1",
@@ -5766,7 +6186,9 @@
           "feedback": "The issue was access to information, not necessarily effort.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-position-decision-1",
@@ -5798,7 +6220,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The appeal of bottom depended on both repeatability and time.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "position",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-green-red-decision-1",
@@ -5830,7 +6254,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Both the scoring assignment and time constraint are known now.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-boundary-decision-1",
@@ -5862,7 +6288,9 @@
           "feedback": "The score changed, and the confirmed start changed what is available.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-mat-call-decision-2",
@@ -5894,7 +6322,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Separate the mat change from whether it is your turn.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-close-score-decision-2",
@@ -5926,7 +6356,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The same action can now produce a different score state.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-legband-decision-2",
@@ -5958,7 +6390,9 @@
           "feedback": "New equipment does not change who received the earlier point.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-headgear-fit-decision-2",
@@ -5990,7 +6424,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Gear readiness and a confirmed bout call are separate.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-period-length-decision-2",
@@ -6022,7 +6458,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The corrected time remaining is the decision input.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-return-from-hold-decision-2",
@@ -6054,7 +6492,9 @@
           "feedback": "Prior readiness is useful; an outdated setup is not.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-watch-then-ask-decision-2",
@@ -6086,7 +6526,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The issue was access to information, not necessarily effort.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-position-decision-2",
@@ -6118,7 +6560,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The appeal of bottom depended on both repeatability and time.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "position",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-green-red-decision-2",
@@ -6150,7 +6594,9 @@
           "feedback": "Both the scoring assignment and time constraint are known now.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-boundary-decision-2",
@@ -6182,7 +6628,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The score changed, and the confirmed start changed what is available.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-mat-call-decision-3",
@@ -6214,7 +6662,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Separate the mat change from whether it is your turn.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-close-score-decision-3",
@@ -6246,7 +6696,9 @@
           "feedback": "The same action can now produce a different score state.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-legband-decision-3",
@@ -6278,7 +6730,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. New equipment does not change who received the earlier point.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-headgear-fit-decision-3",
@@ -6310,7 +6764,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Gear readiness and a confirmed bout call are separate.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-kids-folkstyle-2027:advanced-period-length-decision-3",
@@ -6342,7 +6798,9 @@
           "feedback": "The corrected time remaining is the decision input.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-team-vs-bout-decision-1",
@@ -6374,7 +6832,9 @@
           "feedback": "The two displays answer different questions.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "team-vs-bout",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-period-choice-decision-1",
@@ -6406,7 +6866,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The other wrestler controls this choice, not your preference.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "period-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-near-fall-display-decision-1",
@@ -6438,7 +6900,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A count in progress is not the posted or confirmed award.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-display",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-challenge-channel-decision-1",
@@ -6470,7 +6934,9 @@
           "feedback": "Your own view is incomplete; the coach can raise the discrepancy.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-dual-to-bracket-decision-1",
@@ -6502,7 +6968,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The event objective changed from a dual to an individual bracket.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "dual-to-bracket",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-defer-choice-decision-1",
@@ -6534,7 +7002,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The allocation of choice must be confirmed first.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "defer-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-school-clock-decision-1",
@@ -6566,7 +7036,9 @@
           "feedback": "Only evidence from the right mat applies to this bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "school-clock",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-double-entry-decision-1",
@@ -6598,7 +7070,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The official has already supplied a verified value that conflicts with the display.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "double-entry",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-stall-call-decision-1",
@@ -6630,7 +7104,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The referee’s instruction and final posted score still need to be reconciled.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "stall-call",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-coach-table-decision-1",
@@ -6662,7 +7138,9 @@
           "feedback": "The hold instruction is clear and the coach is handling the entry.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "coach-table",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-team-vs-bout-decision-2",
@@ -6694,7 +7172,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The two displays answer different questions.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "team-vs-bout",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-period-choice-decision-2",
@@ -6726,7 +7206,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The other wrestler controls this choice, not your preference.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "period-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-near-fall-display-decision-2",
@@ -6758,7 +7240,9 @@
           "feedback": "A count in progress is not the posted or confirmed award.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-display",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-challenge-channel-decision-2",
@@ -6790,7 +7274,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Your own view is incomplete; the coach can raise the discrepancy.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-dual-to-bracket-decision-2",
@@ -6822,7 +7308,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The event objective changed from a dual to an individual bracket.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "dual-to-bracket",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-defer-choice-decision-2",
@@ -6854,7 +7342,9 @@
           "feedback": "The allocation of choice must be confirmed first.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "defer-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-school-clock-decision-2",
@@ -6886,7 +7376,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Only evidence from the right mat applies to this bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "school-clock",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-double-entry-decision-2",
@@ -6918,7 +7410,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official has already supplied a verified value that conflicts with the display.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "double-entry",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-stall-call-decision-2",
@@ -6950,7 +7444,9 @@
           "feedback": "The referee’s instruction and final posted score still need to be reconciled.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stall-call",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-coach-table-decision-2",
@@ -6982,7 +7478,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The hold instruction is clear and the coach is handling the entry.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "coach-table",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-team-vs-bout-decision-3",
@@ -7014,7 +7512,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The two displays answer different questions.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "team-vs-bout",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-period-choice-decision-3",
@@ -7046,7 +7546,9 @@
           "feedback": "The other wrestler controls this choice, not your preference.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "period-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-near-fall-display-decision-3",
@@ -7078,7 +7580,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A count in progress is not the posted or confirmed award.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-display",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:intermediate-challenge-channel-decision-3",
@@ -7110,7 +7614,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Your own view is incomplete; the coach can raise the discrepancy.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-challenge-channel-decision-1",
@@ -7142,7 +7648,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Update the variable that changed without throwing out the rest.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-dual-to-bracket-decision-1",
@@ -7174,7 +7682,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A corrected bracket changes the consequence, not your responsibility to prepare.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "dual-to-bracket",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-defer-choice-decision-1",
@@ -7206,7 +7716,9 @@
           "feedback": "The timing of the choice matters, not just who eventually has one.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "defer-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-school-clock-decision-1",
@@ -7238,7 +7750,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The second update concerns your own mat and comes through the official.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "school-clock",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-double-entry-decision-1",
@@ -7270,7 +7784,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The time correction is independent of the display correction.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "double-entry",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-stall-call-decision-1",
@@ -7302,7 +7818,9 @@
           "feedback": "The call can be meaningful without changing the current total in this scene.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stall-call",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-coach-table-decision-1",
@@ -7334,7 +7852,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The transition from hold to get set is not the transition to live wrestling.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "coach-table",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-team-vs-bout-decision-1",
@@ -7366,7 +7886,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A corrected bout score changes the athlete’s current problem, not the team score.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "team-vs-bout",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-period-choice-decision-1",
@@ -7398,7 +7920,9 @@
           "feedback": "The preparation can carry over; the old starting position cannot.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "period-choice",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-near-fall-display-decision-1",
@@ -7430,7 +7954,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Who received the award matters as much as how many points it was.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-display",
+      "roundUse": "assessment"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-challenge-channel-decision-2",
@@ -7462,7 +7988,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Update the variable that changed without throwing out the rest.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-dual-to-bracket-decision-2",
@@ -7494,7 +8022,9 @@
           "feedback": "A corrected bracket changes the consequence, not your responsibility to prepare.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "dual-to-bracket",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-defer-choice-decision-2",
@@ -7526,7 +8056,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The timing of the choice matters, not just who eventually has one.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "defer-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-school-clock-decision-2",
@@ -7558,7 +8090,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The second update concerns your own mat and comes through the official.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "school-clock",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-double-entry-decision-2",
@@ -7590,7 +8124,9 @@
           "feedback": "The time correction is independent of the display correction.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "double-entry",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-stall-call-decision-2",
@@ -7622,7 +8158,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The call can be meaningful without changing the current total in this scene.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "stall-call",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-coach-table-decision-2",
@@ -7654,7 +8192,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The transition from hold to get set is not the transition to live wrestling.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "coach-table",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-team-vs-bout-decision-2",
@@ -7686,7 +8226,9 @@
           "feedback": "A corrected bout score changes the athlete’s current problem, not the team score.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "team-vs-bout",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-period-choice-decision-2",
@@ -7718,7 +8260,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The preparation can carry over; the old starting position cannot.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "period-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-near-fall-display-decision-2",
@@ -7750,7 +8294,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Who received the award matters as much as how many points it was.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "near-fall-display",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-challenge-channel-decision-3",
@@ -7782,7 +8328,9 @@
           "feedback": "Update the variable that changed without throwing out the rest.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "challenge-channel",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-dual-to-bracket-decision-3",
@@ -7814,7 +8362,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A corrected bracket changes the consequence, not your responsibility to prepare.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "dual-to-bracket",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-defer-choice-decision-3",
@@ -7846,7 +8396,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The timing of the choice matters, not just who eventually has one.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "defer-choice",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-school-clock-decision-3",
@@ -7878,7 +8430,9 @@
           "feedback": "The second update concerns your own mat and comes through the official.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "school-clock",
+      "roundUse": "practice"
     },
     {
       "id": "cif-central-hs-folkstyle-2027:advanced-double-entry-decision-3",
@@ -7910,7 +8464,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The time correction is independent of the display correction.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "double-entry",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-criteria-decision-1",
@@ -7942,7 +8498,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The official stated who currently holds criteria.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-activity-decision-1",
@@ -7974,7 +8532,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The active deadline and the period end are different.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-stepout-decision-1",
@@ -8006,7 +8566,9 @@
           "feedback": "Where an athlete ended up does not settle the award in this situation.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-exposure-decision-1",
@@ -8038,7 +8600,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Observed action and the official freestyle award are not interchangeable.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-margin-decision-1",
@@ -8070,7 +8634,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Being close to the margin does not end the bout.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-display-activity-decision-1",
@@ -8102,7 +8668,9 @@
           "feedback": "The ownership of the timer is the unresolved fact.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-score-differential-decision-1",
@@ -8134,7 +8702,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The relevant margin is the one that applies in this freestyle bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-restart-reason-decision-1",
@@ -8166,7 +8736,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The earlier exchange is history; the confirmed setup governs what is next.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-color-correction-decision-1",
@@ -8198,7 +8770,9 @@
           "feedback": "The repeated signal resolves the uncertain award.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-age-format-decision-1",
@@ -8230,7 +8804,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The procedure is bracket-specific in this scenario.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-criteria-decision-2",
@@ -8262,7 +8838,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official stated who currently holds criteria.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-activity-decision-2",
@@ -8294,7 +8872,9 @@
           "feedback": "The active deadline and the period end are different.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-stepout-decision-2",
@@ -8326,7 +8906,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Where an athlete ended up does not settle the award in this situation.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-exposure-decision-2",
@@ -8358,7 +8940,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Observed action and the official freestyle award are not interchangeable.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-margin-decision-2",
@@ -8390,7 +8974,9 @@
           "feedback": "Being close to the margin does not end the bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-display-activity-decision-2",
@@ -8422,7 +9008,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The ownership of the timer is the unresolved fact.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-score-differential-decision-2",
@@ -8454,7 +9042,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The relevant margin is the one that applies in this freestyle bout.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-restart-reason-decision-2",
@@ -8486,7 +9076,9 @@
           "feedback": "The earlier exchange is history; the confirmed setup governs what is next.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-color-correction-decision-2",
@@ -8518,7 +9110,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The repeated signal resolves the uncertain award.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-age-format-decision-2",
@@ -8550,7 +9144,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The procedure is bracket-specific in this scenario.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-criteria-decision-3",
@@ -8582,7 +9178,9 @@
           "feedback": "The official stated who currently holds criteria.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-activity-decision-3",
@@ -8614,7 +9212,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The active deadline and the period end are different.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-stepout-decision-3",
@@ -8646,7 +9246,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Where an athlete ended up does not settle the award in this situation.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-exposure-decision-3",
@@ -8678,7 +9280,9 @@
           "feedback": "Observed action and the official freestyle award are not interchangeable.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:intermediate-margin-decision-3",
@@ -8710,7 +9314,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Being close to the margin does not end the bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-exposure-decision-1",
@@ -8742,7 +9348,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A scoring ruling does not preserve the position it came from.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-margin-decision-1",
@@ -8774,7 +9382,9 @@
           "feedback": "A pending scoring review prevents treating the display as a confirmed finish.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-display-activity-decision-1",
@@ -8806,7 +9416,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The short period remains real, but the obligation assigned to you changed.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-score-differential-decision-1",
@@ -8838,7 +9450,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A confirmed result and permission to leave are different instructions.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-restart-reason-decision-1",
@@ -8870,7 +9484,9 @@
           "feedback": "Separate variables so a correction does not create a second mistake.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-color-correction-decision-1",
@@ -8902,7 +9518,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The award tells you the numeric score; criteria tells you the current result of the tie.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-age-format-decision-1",
@@ -8934,7 +9552,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A staffing change is not a confirmed rule change.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-criteria-decision-1",
@@ -8966,7 +9586,9 @@
           "feedback": "Criteria can change the match state without changing the visible tie.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-activity-decision-1",
@@ -8998,7 +9620,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Urgency may carry over as a focus cue, but the timing premise no longer holds.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-stepout-decision-1",
@@ -9030,7 +9654,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The confirmed award and restart position both affect the next decision.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-exposure-decision-2",
@@ -9062,7 +9688,9 @@
           "feedback": "A scoring ruling does not preserve the position it came from.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-margin-decision-2",
@@ -9094,7 +9722,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A pending scoring review prevents treating the display as a confirmed finish.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-display-activity-decision-2",
@@ -9126,7 +9756,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The short period remains real, but the obligation assigned to you changed.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-score-differential-decision-2",
@@ -9158,7 +9790,9 @@
           "feedback": "A confirmed result and permission to leave are different instructions.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-restart-reason-decision-2",
@@ -9190,7 +9824,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Separate variables so a correction does not create a second mistake.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-color-correction-decision-2",
@@ -9222,7 +9858,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The award tells you the numeric score; criteria tells you the current result of the tie.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "color-correction",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-age-format-decision-2",
@@ -9254,7 +9892,9 @@
           "feedback": "A staffing change is not a confirmed rule change.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "age-format",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-criteria-decision-2",
@@ -9286,7 +9926,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Criteria can change the match state without changing the visible tie.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "criteria",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-activity-decision-2",
@@ -9318,7 +9960,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Urgency may carry over as a focus cue, but the timing premise no longer holds.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-stepout-decision-2",
@@ -9350,7 +9994,9 @@
           "feedback": "The confirmed award and restart position both affect the next decision.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stepout",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-exposure-decision-3",
@@ -9382,7 +10028,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A scoring ruling does not preserve the position it came from.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "exposure",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-margin-decision-3",
@@ -9414,7 +10062,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A pending scoring review prevents treating the display as a confirmed finish.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "margin",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-display-activity-decision-3",
@@ -9446,7 +10096,9 @@
           "feedback": "The short period remains real, but the obligation assigned to you changed.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "display-activity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-score-differential-decision-3",
@@ -9478,7 +10130,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A confirmed result and permission to leave are different instructions.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "score-differential",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-freestyle-iq1-2027:advanced-restart-reason-decision-3",
@@ -9510,7 +10164,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Separate variables so a correction does not create a second mistake.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "restart-reason",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-passivity-start-decision-1",
@@ -9542,7 +10198,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The passivity announcement does not tell you which setup was chosen in this scene.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-style-boundary-decision-1",
@@ -9574,7 +10232,9 @@
           "feedback": "Transfer the attention cue, not the action that conflicts with the style.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-par-terre-roles-decision-1",
@@ -9606,7 +10266,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Top versus bottom determines which plan applies.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-reviewed-value-decision-1",
@@ -9638,7 +10300,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The score under discussion is not settled yet.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-one-one-decision-1",
@@ -9670,7 +10334,9 @@
           "feedback": "The official has already identified who leads on criteria.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-position-clarity-decision-1",
@@ -9702,7 +10368,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A coach’s preparation cue does not establish the restart.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-penalty-display-decision-1",
@@ -9734,7 +10402,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. An explanation of the infraction is not necessarily the final score update.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-which-color-decision-1",
@@ -9766,7 +10436,9 @@
           "feedback": "A color call only matters if it belongs to your bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-threshold-decision-1",
@@ -9798,7 +10470,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A projected margin is not the confirmed outcome.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-ordered-mat-reset-decision-1",
@@ -9830,7 +10504,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The referee specified a setup correction, not a change in score or time.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "ordered-mat-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-passivity-start-decision-2",
@@ -9862,7 +10538,9 @@
           "feedback": "The passivity announcement does not tell you which setup was chosen in this scene.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-style-boundary-decision-2",
@@ -9894,7 +10572,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Transfer the attention cue, not the action that conflicts with the style.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-par-terre-roles-decision-2",
@@ -9926,7 +10606,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Top versus bottom determines which plan applies.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-reviewed-value-decision-2",
@@ -9958,7 +10640,9 @@
           "feedback": "The score under discussion is not settled yet.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-one-one-decision-2",
@@ -9990,7 +10674,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The official has already identified who leads on criteria.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-position-clarity-decision-2",
@@ -10022,7 +10708,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A coach’s preparation cue does not establish the restart.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-penalty-display-decision-2",
@@ -10054,7 +10742,9 @@
           "feedback": "An explanation of the infraction is not necessarily the final score update.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-which-color-decision-2",
@@ -10086,7 +10776,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A color call only matters if it belongs to your bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-threshold-decision-2",
@@ -10118,7 +10810,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A projected margin is not the confirmed outcome.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-ordered-mat-reset-decision-2",
@@ -10150,7 +10844,9 @@
           "feedback": "The referee specified a setup correction, not a change in score or time.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "ordered-mat-reset",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-passivity-start-decision-3",
@@ -10182,7 +10878,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The passivity announcement does not tell you which setup was chosen in this scene.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-style-boundary-decision-3",
@@ -10214,7 +10912,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Transfer the attention cue, not the action that conflicts with the style.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-par-terre-roles-decision-3",
@@ -10246,7 +10946,9 @@
           "feedback": "Top versus bottom determines which plan applies.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-reviewed-value-decision-3",
@@ -10278,7 +10980,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The score under discussion is not settled yet.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:intermediate-one-one-decision-3",
@@ -10310,7 +11014,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official has already identified who leads on criteria.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-reviewed-value-decision-1",
@@ -10342,7 +11048,9 @@
           "feedback": "The revised award affects the goal and the confirmed restart affects how you prepare.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-one-one-decision-1",
@@ -10374,7 +11082,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A tied display is not the full state.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-position-clarity-decision-1",
@@ -10406,7 +11116,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Preserve a transferable cue even when the specific position changes.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-penalty-display-decision-1",
@@ -10438,7 +11150,9 @@
           "feedback": "The ruling changed one part of the situation, not both.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-which-color-decision-1",
@@ -10470,7 +11184,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Partial agreement is not confirmation of the rest.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-threshold-decision-1",
@@ -10502,7 +11218,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A rescinded award changes the margin and the referee has explicitly continued the bout.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-ordered-mat-reset-decision-1",
@@ -10534,7 +11252,9 @@
           "feedback": "The correction changes your starting position, not the time budget.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "ordered-mat-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-passivity-start-decision-1",
@@ -10566,7 +11286,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The confirmed restart overrides your earlier preparation.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-style-boundary-decision-1",
@@ -10598,7 +11320,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Distinguish one’s own balance and stance from the prohibited action in the original suggestion.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-par-terre-roles-decision-1",
@@ -10630,7 +11354,9 @@
           "feedback": "The score stayed constant while the starting role changed.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "assessment"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-reviewed-value-decision-2",
@@ -10662,7 +11388,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The revised award affects the goal and the confirmed restart affects how you prepare.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-one-one-decision-2",
@@ -10694,7 +11422,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A tied display is not the full state.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-position-clarity-decision-2",
@@ -10726,7 +11456,9 @@
           "feedback": "Preserve a transferable cue even when the specific position changes.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-penalty-display-decision-2",
@@ -10758,7 +11490,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The ruling changed one part of the situation, not both.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-which-color-decision-2",
@@ -10790,7 +11524,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Partial agreement is not confirmation of the rest.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-threshold-decision-2",
@@ -10822,7 +11558,9 @@
           "feedback": "A rescinded award changes the margin and the referee has explicitly continued the bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-ordered-mat-reset-decision-2",
@@ -10854,7 +11592,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The correction changes your starting position, not the time budget.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "ordered-mat-reset",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-passivity-start-decision-2",
@@ -10886,7 +11626,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The confirmed restart overrides your earlier preparation.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-style-boundary-decision-2",
@@ -10918,7 +11660,9 @@
           "feedback": "Distinguish one’s own balance and stance from the prohibited action in the original suggestion.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-par-terre-roles-decision-2",
@@ -10950,7 +11694,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The score stayed constant while the starting role changed.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-reviewed-value-decision-3",
@@ -10982,7 +11728,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The revised award affects the goal and the confirmed restart affects how you prepare.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-one-one-decision-3",
@@ -11014,7 +11762,9 @@
           "feedback": "A tied display is not the full state.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-position-clarity-decision-3",
@@ -11046,7 +11796,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Preserve a transferable cue even when the specific position changes.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "practice"
     },
     {
       "id": "usaw-greco-roman-iq1-2027:advanced-penalty-display-decision-3",
@@ -11078,7 +11830,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The ruling changed one part of the situation, not both.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-judge-vs-warning-decision-1",
@@ -11110,7 +11864,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. One verified deduction does not reveal the complete scorecards.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "judge-vs-warning",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-stool-report-decision-1",
@@ -11142,7 +11898,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The report now isolates the point at which the confusion happens.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "stool-report",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-mouthpiece-pause-decision-1",
@@ -11174,7 +11932,9 @@
           "feedback": "The first issue is resolved; the independent timekeeping hold remains.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "mouthpiece-pause",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-blue-corner-calls-decision-1",
@@ -11206,7 +11966,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The two cues can both matter, but the official has immediate control.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "blue-corner-calls",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-refocus-round-decision-1",
@@ -11238,7 +12000,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Retain how you heard the plan and improve how you reassess it.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "refocus-round",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-wrong-bell-decision-1",
@@ -11270,7 +12034,9 @@
           "feedback": "The correct signal source still does not override a specific hold.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "wrong-bell",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-scorecard-review-decision-1",
@@ -11302,7 +12068,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. New official information can clarify disagreement without substituting for coaching review.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "scorecard-review",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-ringside-assumptions-decision-1",
@@ -11334,7 +12102,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The latest evidence changes the immediate priority without revealing the score.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "ringside-assumptions",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-standing-count-decision-1",
@@ -11366,7 +12136,9 @@
           "feedback": "The continuation signal resolves the uncertainty about whether play is live.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "standing-count",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-cues-at-bell-decision-1",
@@ -11398,7 +12170,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The official decision controls whether the round starts; the coaching priority need not disappear.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "cues-at-bell",
+      "roundUse": "assessment"
     },
     {
       "id": "usa-boxing-core-2026:advanced-judge-vs-warning-decision-2",
@@ -11430,7 +12204,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. One verified deduction does not reveal the complete scorecards.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "judge-vs-warning",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-stool-report-decision-2",
@@ -11462,7 +12238,9 @@
           "feedback": "The report now isolates the point at which the confusion happens.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "stool-report",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-mouthpiece-pause-decision-2",
@@ -11494,7 +12272,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The first issue is resolved; the independent timekeeping hold remains.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "mouthpiece-pause",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-blue-corner-calls-decision-2",
@@ -11526,7 +12306,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The two cues can both matter, but the official has immediate control.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "blue-corner-calls",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-refocus-round-decision-2",
@@ -11558,7 +12340,9 @@
           "feedback": "Retain how you heard the plan and improve how you reassess it.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "refocus-round",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-wrong-bell-decision-2",
@@ -11590,7 +12374,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The correct signal source still does not override a specific hold.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "wrong-bell",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-scorecard-review-decision-2",
@@ -11622,7 +12408,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. New official information can clarify disagreement without substituting for coaching review.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "scorecard-review",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-ringside-assumptions-decision-2",
@@ -11654,7 +12442,9 @@
           "feedback": "The latest evidence changes the immediate priority without revealing the score.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "ringside-assumptions",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-standing-count-decision-2",
@@ -11686,7 +12476,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The continuation signal resolves the uncertainty about whether play is live.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "standing-count",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-cues-at-bell-decision-2",
@@ -11718,7 +12510,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official decision controls whether the round starts; the coaching priority need not disappear.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "cues-at-bell",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-judge-vs-warning-decision-3",
@@ -11750,7 +12544,9 @@
           "feedback": "One verified deduction does not reveal the complete scorecards.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "judge-vs-warning",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-stool-report-decision-3",
@@ -11782,7 +12578,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The report now isolates the point at which the confusion happens.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "stool-report",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-mouthpiece-pause-decision-3",
@@ -11814,7 +12612,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The first issue is resolved; the independent timekeeping hold remains.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "mouthpiece-pause",
+      "roundUse": "practice"
     },
     {
       "id": "usa-boxing-core-2026:advanced-blue-corner-calls-decision-3",
@@ -11846,7 +12646,9 @@
           "feedback": "The two cues can both matter, but the official has immediate control.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "blue-corner-calls",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-clinch-decision-1",
@@ -11878,7 +12680,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The event official confirmed a youth-specific instruction for this bout.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-gear-decision-1",
@@ -11910,7 +12714,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Repeated movement makes a visual check useful before the round resumes.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-pace-balance-decision-1",
@@ -11942,7 +12748,9 @@
           "feedback": "The reliable clue is when your balance changed, not the crowd response.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-division-brief-decision-1",
@@ -11974,7 +12782,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Different age divisions can have different event instructions; the scenario gives you yours.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-referee-separation-decision-1",
@@ -12006,7 +12816,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The corner cue and the referee’s command serve different functions.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-pad-fit-decision-1",
@@ -12038,7 +12850,9 @@
           "feedback": "A condition can change after an earlier check.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-break-vs-reset-decision-1",
@@ -12070,7 +12884,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. One cue helps composure; the other governs resumption.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-approved-format-decision-1",
@@ -12102,7 +12918,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The demonstration and your division are not interchangeable.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-coach-checkback-decision-1",
@@ -12134,7 +12952,9 @@
           "feedback": "A good overall trend can contain a specific weakness.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-point-effect-decision-1",
@@ -12166,7 +12986,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A separation command alone did not establish the alleged score change in this scenario.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-clinch-decision-2",
@@ -12198,7 +13020,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The event official confirmed a youth-specific instruction for this bout.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-gear-decision-2",
@@ -12230,7 +13054,9 @@
           "feedback": "Repeated movement makes a visual check useful before the round resumes.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-pace-balance-decision-2",
@@ -12262,7 +13088,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The reliable clue is when your balance changed, not the crowd response.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-division-brief-decision-2",
@@ -12294,7 +13122,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Different age divisions can have different event instructions; the scenario gives you yours.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-referee-separation-decision-2",
@@ -12326,7 +13156,9 @@
           "feedback": "The corner cue and the referee’s command serve different functions.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-pad-fit-decision-2",
@@ -12358,7 +13190,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A condition can change after an earlier check.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-break-vs-reset-decision-2",
@@ -12390,7 +13224,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. One cue helps composure; the other governs resumption.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-approved-format-decision-2",
@@ -12422,7 +13258,9 @@
           "feedback": "The demonstration and your division are not interchangeable.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-coach-checkback-decision-2",
@@ -12454,7 +13292,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. A good overall trend can contain a specific weakness.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-point-effect-decision-2",
@@ -12486,7 +13326,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A separation command alone did not establish the alleged score change in this scenario.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-clinch-decision-3",
@@ -12518,7 +13360,9 @@
           "feedback": "The event official confirmed a youth-specific instruction for this bout.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-youth-gear-decision-3",
@@ -12550,7 +13394,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Repeated movement makes a visual check useful before the round resumes.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-pace-balance-decision-3",
@@ -12582,7 +13428,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The reliable clue is when your balance changed, not the crowd response.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-division-brief-decision-3",
@@ -12614,7 +13462,9 @@
           "feedback": "Different age divisions can have different event instructions; the scenario gives you yours.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-division-brief-decision-1",
@@ -12646,7 +13496,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. An event-specific briefing travels less well than the habit of confirming it.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-referee-separation-decision-1",
@@ -12678,7 +13530,9 @@
           "feedback": "Carry the mental cue forward but update the actual setup.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-pad-fit-decision-1",
@@ -12710,7 +13564,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Gear clearance is not call-up clearance.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-break-vs-reset-decision-1",
@@ -12742,7 +13598,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The mental cue can stay useful even though the physical setup changed.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-approved-format-decision-1",
@@ -12774,7 +13632,9 @@
           "feedback": "Event scheduling and bout format are different variables.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-coach-checkback-decision-1",
@@ -12806,7 +13666,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. One clearer verified cause calls for a narrower update, not a full reset.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-point-effect-decision-1",
@@ -12838,7 +13700,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A single ruling is not a complete scorecard.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-youth-clinch-decision-1",
@@ -12870,7 +13734,9 @@
           "feedback": "The direct pause instruction settles what to do now.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-youth-gear-decision-1",
@@ -12902,7 +13768,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Equipment clearance and permission to restart are separate.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-pace-balance-decision-1",
@@ -12934,7 +13802,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. New evidence narrows the issue to the interruption, not necessarily your chosen pace.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "assessment"
     },
     {
       "id": "ifma-youth-core-2026:advanced-division-brief-decision-2",
@@ -12966,7 +13836,9 @@
           "feedback": "An event-specific briefing travels less well than the habit of confirming it.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-referee-separation-decision-2",
@@ -12998,7 +13870,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Carry the mental cue forward but update the actual setup.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-pad-fit-decision-2",
@@ -13030,7 +13904,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Gear clearance is not call-up clearance.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-break-vs-reset-decision-2",
@@ -13062,7 +13938,9 @@
           "feedback": "The mental cue can stay useful even though the physical setup changed.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-approved-format-decision-2",
@@ -13094,7 +13972,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. Event scheduling and bout format are different variables.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-coach-checkback-decision-2",
@@ -13126,7 +14006,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. One clearer verified cause calls for a narrower update, not a full reset.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-point-effect-decision-2",
@@ -13158,7 +14040,9 @@
           "feedback": "A single ruling is not a complete scorecard.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-youth-clinch-decision-2",
@@ -13190,7 +14074,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The direct pause instruction settles what to do now.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-youth-gear-decision-2",
@@ -13222,7 +14108,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Equipment clearance and permission to restart are separate.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-pace-balance-decision-2",
@@ -13254,7 +14142,9 @@
           "feedback": "New evidence narrows the issue to the interruption, not necessarily your chosen pace.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-division-brief-decision-3",
@@ -13286,7 +14176,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. An event-specific briefing travels less well than the habit of confirming it.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-referee-separation-decision-3",
@@ -13318,7 +14210,9 @@
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Carry the mental cue forward but update the actual setup.",
           "points": 0
         }
-      ]
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-pad-fit-decision-3",
@@ -13350,7 +14244,9 @@
           "feedback": "Gear clearance is not call-up clearance.",
           "points": 5
         }
-      ]
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-break-vs-reset-decision-3",
@@ -13382,7 +14278,9 @@
           "feedback": "This can be useful, but it does not fully account for the match state. The mental cue can stay useful even though the physical setup changed.",
           "points": 3
         }
-      ]
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "practice"
     },
     {
       "id": "ifma-youth-core-2026:advanced-approved-format-decision-3",
@@ -13413,6 +14311,470 @@
           "text": "I’d assume any delay also changes the number or length of rounds.",
           "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Event scheduling and bout format are different variables.",
           "points": 0
+        }
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "practice"
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-scorecard-identity",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach receives a scorecard summary with the same surname as yours, but the bout number is different. You were preparing to discuss its closest round. What should you do now?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "scorecard-identity",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 3,
+          "text": "Set the summary aside and ask your coach for a general round review without checking which card it is.",
+          "feedback": "That addresses part of the situation. A shared name does not identify the right bout. The round notes you observed remain useful."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Use the marks because the surname matches.",
+          "feedback": "That relies on an unsupported assumption. A shared name does not identify the right bout. The round notes you observed remain useful."
+        },
+        {
+          "id": "answer-2",
+          "points": 5,
+          "text": "Verify the bout number and athlete identities before using the summary, and review your own observations in the meantime.",
+          "feedback": "A shared name does not identify the right bout. The round notes you observed remain useful."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-medical-clearance",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner thought you were ready, but event staff places a medical hold before you enter. The next boxer is called as though the card is on time. Which plan fits?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "medical-clearance",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 0,
+          "text": "Enter because the rest of the card is moving normally.",
+          "feedback": "That relies on an unsupported assumption. A schedule signal cannot release an individual medical hold."
+        },
+        {
+          "id": "answer-1",
+          "points": 5,
+          "text": "Tell your corner you will wait for the official medical clearance and not use another boxer’s call as clearance.",
+          "feedback": "A schedule signal cannot release an individual medical hold."
+        },
+        {
+          "id": "answer-2",
+          "points": 3,
+          "text": "Stay off the ring and ask your coach to clarify the bout order while the hold is being handled.",
+          "feedback": "That addresses part of the situation. A schedule signal cannot release an individual medical hold."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-bout-ended",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The referee stops your bout and then gives instructions at center. Your coach wants to discuss what you would do in another round. What can you take from the cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "bout-ended",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Treat it as a post-bout learning note and follow the referee’s closing instructions.",
+          "feedback": "A coaching idea can remain valuable even when there is no next round."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Save the note for the next practice, then ask the coach later why the timing mattered.",
+          "feedback": "That addresses part of the situation. A coaching idea can remain valuable even when there is no next round."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Prepare to restart as if the round continued after an official stoppage ending the bout.",
+          "feedback": "That relies on an unsupported assumption. A coaching idea can remain valuable even when there is no next round."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-authorized-replacement",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You have been preparing with one coach. Just before your bout, event staff says another authorized coach will be in the corner and there is time for one handoff. What do you relay?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "authorized-replacement",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 3,
+          "text": "Share the cue alone so the new coach has a useful starting point.",
+          "feedback": "That addresses part of the situation. One useful cue plus its trigger travels better than a long recap or an assumption."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Assume the new coach heard everything you rehearsed with the first coach.",
+          "feedback": "That relies on an unsupported assumption. One useful cue plus its trigger travels better than a long recap or an assumption."
+        },
+        {
+          "id": "answer-2",
+          "points": 5,
+          "text": "Share the one cue that has actually helped and the condition that tells you when to use it.",
+          "feedback": "One useful cue plus its trigger travels better than a long recap or an assumption."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-range-language",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "In sparring you called every uncomfortable moment a range problem. Your coach watched this bout and shows you that the only repeated issue was following the other boxer when the referee had ordered a break. What do you revise?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "range-language",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 0,
+          "text": "Treat the problem as tactical distance and disregard the official command.",
+          "feedback": "That relies on an unsupported assumption. The coach identified a timing and officiating issue, not a general spacing issue."
+        },
+        {
+          "id": "answer-1",
+          "points": 5,
+          "text": "Change the priority from a generic range cue to recognizing and following the referee’s break.",
+          "feedback": "The coach identified a timing and officiating issue, not a general spacing issue."
+        },
+        {
+          "id": "answer-2",
+          "points": 3,
+          "text": "Keep a general awareness cue, but ask your coach to remind you when the referee breaks the exchange.",
+          "feedback": "That addresses part of the situation. The coach identified a timing and officiating issue, not a general spacing issue."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-unseen-round",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner saw Round 2 but missed part of Round 1 while an official spoke to them. They say the same lapse might have happened in both. What is fair to use for the next round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "unseen-round",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Build around the observed Round 2 lapse; describe what you remember from Round 1 as unverified rather than a pattern already established.",
+          "feedback": "Be specific about what was seen rather than inflating the evidence to make a stronger story."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Use a broad focus cue for the next round and plan to confirm the earlier lapse afterward.",
+          "feedback": "That addresses part of the situation. Be specific about what was seen rather than inflating the evidence to make a stronger story."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Report two verified instances because the corner suspected both.",
+          "feedback": "That relies on an unsupported assumption. Be specific about what was seen rather than inflating the evidence to make a stronger story."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-handcheck-change",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The equipment check found one glove fastening was loose. Staff replaces it and clears the equipment, but the official separately calls you back to verify your bout assignment. What did the clearance resolve?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "handcheck-change",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 3,
+          "text": "Remain with your corner and ask them to verify the assignment until the official calls you again.",
+          "feedback": "That addresses part of the situation. Fixing equipment does not settle a separate identity or scheduling check."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Treat equipment clearance as confirmation of which bout to enter.",
+          "feedback": "That relies on an unsupported assumption. Fixing equipment does not settle a separate identity or scheduling check."
+        },
+        {
+          "id": "answer-2",
+          "points": 5,
+          "text": "Only the equipment issue; confirm the assignment separately before taking your start position.",
+          "feedback": "Fixing equipment does not settle a separate identity or scheduling check."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-missed-instruction-repair",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You tell the coach you missed the last instruction because you were still trying to remember a previous cue. The next round has an official timing change and one coaching adjustment. How do you avoid the same trouble?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "missed-instruction-repair",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 0,
+          "text": "Try to remember every prior cue and keep your original timing assumption.",
+          "feedback": "That relies on an unsupported assumption. Separate the confirmed time constraint from the mental cue; each has a different purpose."
+        },
+        {
+          "id": "answer-1",
+          "points": 5,
+          "text": "Repeat back the official timing first, then carry one coach cue into the round.",
+          "feedback": "Separate the confirmed time constraint from the mental cue; each has a different purpose."
+        },
+        {
+          "id": "answer-2",
+          "points": 3,
+          "text": "Ask the coach to write down the single cue and use the official clock to double-check timing.",
+          "feedback": "That addresses part of the situation. Separate the confirmed time constraint from the mental cue; each has a different purpose."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-two-observers",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner reports two observations: you kept composure after the referee restarted you, but you rushed only at the opening bell. You have one reminder to take into the next round. Which?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "two-observers",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Tie the reset to the opening bell, while retaining the restart routine that already works.",
+          "feedback": "The observation identifies when the issue occurs; do not fix the part already working."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Choose a general first-moment composure cue covering both situations, even though it is less precise.",
+          "feedback": "That addresses part of the situation. The observation identifies when the issue occurs; do not fix the part already working."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Spend the entire break replacing the referee-restart routine that was working.",
+          "feedback": "That relies on an unsupported assumption. The observation identifies when the issue occurs; do not fix the part already working."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-provisional-length",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your schedule lists a round length you used before, but at the briefing the official says your bracket uses a shorter format. Your corner wants you to keep the same between-round cue. What should change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "provisional-length",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 3,
+          "text": "Keep the cue and check the clock earlier, but still ask the coach to confirm the format.",
+          "feedback": "That addresses part of the situation. The time limit and an otherwise useful mental cue are separate."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Time your decisions from the old schedule despite the confirmed briefing.",
+          "feedback": "That relies on an unsupported assumption. The time limit and an otherwise useful mental cue are separate."
+        },
+        {
+          "id": "answer-2",
+          "points": 5,
+          "text": "Use the confirmed round length while keeping the corner cue if it does not depend on the old clock.",
+          "feedback": "The time limit and an otherwise useful mental cue are separate."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-count-two-sources",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "After a stoppage a teammate heard someone call it a count, but your referee clarifies it was a timekeeping pause. The coach had prepared a cue for each possibility. What do you carry forward?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "count-two-sources",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 0,
+          "text": "Keep discussing the consequences of a count after the official clarified it did not occur.",
+          "feedback": "That relies on an unsupported assumption. The official has resolved why play stopped; do not preserve a false premise."
+        },
+        {
+          "id": "answer-1",
+          "points": 5,
+          "text": "Keep the cue for a timing interruption and leave the count-specific contingency unused.",
+          "feedback": "The official has resolved why play stopped; do not preserve a false premise."
+        },
+        {
+          "id": "answer-2",
+          "points": 3,
+          "text": "Use a general reset cue while you wait for the confirmed clock.",
+          "feedback": "That addresses part of the situation. The official has resolved why play stopped; do not preserve a false premise."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-decision-after-loss",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You lost the decision. Your coach shows one round where your adjustment reduced rushed resets, but there is no way to know how that specific change affected judging. What do you put in your next plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "decision-after-loss",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Keep the adjustment as a coaching cue supported by what was observed, without claiming it changed the cards.",
+          "feedback": "Outcome alone cannot isolate whether a particular adjustment improved the behavior it targeted."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Try the adjustment again at the next practice and take notes before committing to it long term.",
+          "feedback": "That addresses part of the situation. Outcome alone cannot isolate whether a particular adjustment improved the behavior it targeted."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Discard the cue because the final decision proves it did not help.",
+          "feedback": "That relies on an unsupported assumption. Outcome alone cannot isolate whether a particular adjustment improved the behavior it targeted."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-corner-neutral-report",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "A video clip from your own bout begins after the referee’s command. Your coach asks whether your response was late, but the clip has no audio and you don’t remember when the command started. What should you report?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "corner-neutral-report",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 3,
+          "text": "Use the clip to examine how you settled after the command, while leaving the timing question open.",
+          "feedback": "That addresses part of the situation. The clip can support a narrower observation, not a claim about an unseen cue."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Guess the time of the command from when the other boxer moved and report that as exact.",
+          "feedback": "That relies on an unsupported assumption. The clip can support a narrower observation, not a claim about an unseen cue."
+        },
+        {
+          "id": "answer-2",
+          "points": 5,
+          "text": "Say the clip shows your movement but cannot establish response timing; look for a complete angle or audio before drawing that conclusion.",
+          "feedback": "The clip can support a narrower observation, not a claim about an unseen cue."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:advanced-warmup-incomplete",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your warm-up was interrupted by a change of bout order. The official confirms you are next, but your corner still has a full checklist they wanted to finish. What belongs in the last available minute?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "decisionFamily": "warmup-incomplete",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 0,
+          "text": "Try to finish the full original checklist even if you miss the verified call or skip essential checks.",
+          "feedback": "That relies on an unsupported assumption. When preparation time changes, protect required checks and reprioritize optional discussion."
+        },
+        {
+          "id": "answer-1",
+          "points": 5,
+          "text": "Use the essential ready-to-box checks with the corner and drop the optional recap, without assuming permission to enter early.",
+          "feedback": "When preparation time changes, protect required checks and reprioritize optional discussion."
+        },
+        {
+          "id": "answer-2",
+          "points": 3,
+          "text": "Ask the corner to shorten the checklist and hold the final cue until the call.",
+          "feedback": "That addresses part of the situation. When preparation time changes, protect required checks and reprioritize optional discussion."
         }
       ]
     }
