@@ -1,0 +1,329 @@
+{
+  "note": "Coach-review candidates only. References identify the governing rules context, not endorsements of hypothetical coaching choices. No card is playable or counted toward published bank readiness.",
+  "scenarios": [
+    {
+      "id": "usaw-kids-folkstyle-2027:restart-attention",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The action stops near the edge. Your opponent walks toward the center, but you did not hear the referee’s restart instruction.",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Wait for the referee to show the restart position.",
+          "feedback": "The referee’s instruction is information you can use; the other athlete’s movement is not the ruling."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Copy your opponent and assume that is the call.",
+          "feedback": "You might copy the wrong restart and miss an instruction."
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:check-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Before a restart, you think you heard two different scores. The clock is stopped and your coach is paying attention.",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Look at the official scoreboard and signal the uncertainty to your corner if it is still unclear.",
+          "feedback": "The board and corner give you a better basis for the next decision."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Guess which score you heard and treat it as certain.",
+          "feedback": "A guess about the score can send you into the wrong plan."
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:late-score-recheck",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You thought you were ahead, but at a stoppage the official scoreboard now shows a tie with 25 seconds left.",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Reset your plan for a tied match with 25 seconds left.",
+          "feedback": "The confirmed score changes the problem you are solving; check it before acting."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Keep following your earlier plan as if you were still ahead.",
+          "feedback": "The earlier score no longer supports that plan."
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:position-choice",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "At a period break your corner can discuss your next position with you. The score is tied, and you have a clear preference based on how this match has gone. What should guide your choice?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Combine what you observed in this match with your coach’s advice and confirm whose choice it is.",
+          "feedback": "You account for the actual match and the procedure before choosing."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Use your usual preferred position even though you have useful information from this match.",
+          "feedback": "Having a default helps, but you ignored stronger current information."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Let the other wrestler’s reaction decide for you.",
+          "feedback": "Your opponent’s reaction isn’t a reliable basis for your decision."
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:current-format",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your training group switched from folkstyle to freestyle. Before a new round you hear a teammate explain a restart using the folkstyle language they know.",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Confirm the applicable freestyle procedure with the coach or official.",
+          "feedback": "Use the rules of the style on this mat, not the last style you trained."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Use the folkstyle procedure because both events are wrestling.",
+          "feedback": "Similarity between sports doesn’t establish the restart rule."
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:confirmed-revision",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "During a stoppage, the confirmed scoreboard changes from the score you wrote down at the break. Which information should your next plan use?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Use the confirmed updated score.",
+          "feedback": "An updated official score is more useful than an old snapshot."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Keep using your old notes because you made them first.",
+          "feedback": "Older notes can be accurate for an earlier moment and still be wrong now."
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:cross-style-coaching",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A teammate gives you advice from a freestyle match. You are about to wrestle Greco-Roman and are unsure whether the advice fits.",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Ask the corner for a Greco-specific priority before relying on it.",
+          "feedback": "The useful question is what applies to this style and this match."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Treat the advice as interchangeable with Greco-Roman.",
+          "feedback": "Advice can be good in one style and irrelevant in another."
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:new-cue-reassessment",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "At the break your plan depends on having more time left. The time display is corrected and your corner confirms you have less time than expected. Which explanation best supports an adjustment?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Choose one immediate priority with your corner because the verified time changes what you can realistically accomplish.",
+          "feedback": "The decision responds to the verified constraint, and the earlier plan can still have been reasonable at the time."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Choose one immediate priority because the opponent looked worried during the break.",
+          "feedback": "Narrowing the plan can help, but the opponent’s apparent emotion is not the reason."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Keep the old plan because changing it would mean the earlier plan was wrong.",
+          "feedback": "This ignores the clock correction. Reassessment is not an admission that the earlier plan was bad."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:round-pace-no-score",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "One round remains. You do not know the judges’ scores. Your corner says you have been rushing and are losing composure. What should change first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Choose a sustainable pace and follow one clear cue from the corner.",
+          "feedback": "You can act on verified feedback without pretending to know the score."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Assume you are losing and rush every exchange.",
+          "feedback": "The score assumption is unverified, and rushing repeats the problem the corner identified."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:same-choice-better-reason",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your corner notices that you lose balance when you hurry. You do not know the score. Which judgment best fits the next round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Reset your pace because your corner identified a balance problem you can address.",
+          "feedback": "The action is tied to an observed problem, not a guess about judges."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Reset your pace because you think you must be ahead.",
+          "feedback": "The action could help, but the reason rests on information you do not have."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Dismiss the corner’s cue and wait for a result before adjusting.",
+          "feedback": "Waiting for a result ignores timely feedback you can use now."
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:stable-reset",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break, your coach says you keep hurrying and losing your balance. What is your first priority the next time you feel rushed?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Get composed and balanced before trying to do more.",
+          "feedback": "A balanced reset directly addresses what the coach observed."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Try to match every change in pace even when you are off balance.",
+          "feedback": "Speeding up while unbalanced leaves the same problem in place."
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:listen-during-stoppage",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "The referee pauses the bout. The crowd is loud, and you hear your corner and the referee talking at the same time. What do you do first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Wait, look to the referee and follow the official instruction before resuming.",
+          "feedback": "The official’s instruction determines whether and how action resumes."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Stay stopped, but focus first on catching your coach’s feedback.",
+          "feedback": "Staying stopped is sound; the referee is the first source you need at this moment."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Assume the pause is over when the other athlete moves.",
+          "feedback": "The other athlete’s movement does not authorize a restart."
+        }
+      ]
+    }
+  ]
+}
