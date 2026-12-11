@@ -369,7 +369,7 @@
       "category": "ref-call",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "After scoring a contest, who collects the judges’ scorecards before they go to the jury?",
+      "prompt": "At the end of an IFMA ring contest with a jury and paper scorecards, who checks the judges’ cards before giving them to the jury?",
       "answerOptions": [
         {
           "id": "other",
@@ -387,7 +387,7 @@
         "organization": "IFMA",
         "title": "Official IFMA competition rules",
         "url": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
-        "locator": "27.1, judge duties"
+        "locator": "26.3 and 27.1, referee and judge duties"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -749,7 +749,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "With no deductions, how can a judge score an even round under the ten-point system?",
+      "prompt": "In an IFMA contest scored round by round, how is an even round scored before deductions?",
       "answerOptions": [
         {
           "id": "other",
@@ -762,7 +762,7 @@
           "xp": 5
         }
       ],
-      "explanation": "An even round is scored 10 to each athlete before any deductions.",
+      "explanation": "When the judges deem the round even under the ten-point system, each athlete receives 10 before deductions.",
       "source": {
         "organization": "IFMA",
         "title": "Official IFMA competition rules",
@@ -863,7 +863,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Should an athlete use the other athlete’s spray bottle?",
+      "prompt": "Under IFMA ring rules, may an athlete drink from an opponent’s spray bottle?",
       "answerOptions": [
         {
           "id": "correct",
@@ -876,7 +876,7 @@
           "xp": 0
         }
       ],
-      "explanation": "The rule keeps bottles separate to reduce contamination.",
+      "explanation": "IFMA prohibits drinking from the opponent’s bottle to limit contamination.",
       "source": {
         "organization": "IFMA",
         "title": "Official IFMA competition rules",
