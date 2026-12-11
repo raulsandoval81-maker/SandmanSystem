@@ -5252,8 +5252,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Set the escape as your first milestone and reassess once the referee awards it.",
-          "feedback": "That is a usable first step. It still leaves your coach without a stated objective for overcoming the whole deficit.",
+          "text": "Name the escape as your first milestone, then build the next part of the plan after the restart.",
+          "feedback": "That gives you one actionable milestone. At this break, the coach is asking what total outcome you’ll need, and one point does not yet tie it.",
           "points": 3
         },
         {
@@ -6918,8 +6918,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Tell your coach you cannot verify it and focus on the next setup unless the official holds the start.",
-          "feedback": "This can be useful, but it does not fully account for the match state. Your own view is incomplete; the coach can raise the discrepancy.",
+          "text": "Tell your coach you didn’t see the entry and prepare for the announced restart.",
+          "feedback": "That is safe and honest. If the coach asks, describing the action or score signal you did see is more useful than ending the report at the screen entry.",
           "points": 3
         },
         {
@@ -9387,37 +9387,37 @@
       "roundUse": "assessment"
     },
     {
-      "id": "usaw-freestyle-iq1-2027:advanced-display-activity-decision-1",
+      "id": "usaw-freestyle-iq1-2027:advanced-tie-high-value-count",
       "packId": "usaw-freestyle-iq1-2027",
       "minimumAge": 7,
       "maximumAge": 120,
       "difficulty": "advanced",
-      "prompt": "A separate timer appears on the display in your freestyle bout. You cannot tell if it is running for you or the opponent. You and your coach make a provisional plan. Then you get this update: The official identifies it as the opponent’s timer, with twenty seconds left on the period clock. What is the best adjustment now?",
+      "prompt": "The score is tied in Freestyle. Your teammate thinks the last point decides it. The official confirms highest-value actions have not yet been compared and the athletes do not have the same highest-value scoring record. What should you use to read the tie?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
-      "reviewTopic": "display-activity",
+      "reviewTopic": "tie-high-value-count",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Continue treating it as your timer after the official clarifies otherwise.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The short period remains real, but the obligation assigned to you changed.",
+          "text": "Use the last point alone despite the different highest-value records.",
+          "feedback": "The last-point comparison is later in the criteria order.",
           "points": 0
         },
         {
           "id": "answer-1",
-          "text": "Retain the short period deadline and drop the assumption that the separate timer is yours.",
-          "feedback": "The short period remains real, but the obligation assigned to you changed.",
+          "text": "Use the comparison of highest-value scoring actions first, rather than jumping to the last point.",
+          "feedback": "Under USAW 10.2 the higher-value scoring-action comparison precedes cautions and the last technical point.",
           "points": 5
         },
         {
           "id": "answer-2",
-          "text": "Track both displays but let your corner confirm how the other timer affects the current state.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The short period remains real, but the obligation assigned to you changed.",
+          "text": "Keep a plan for either athlete leading on criteria until the official confirms the comparison.",
+          "feedback": "That is a useful contingency, but it does not recognize the known order of comparisons.",
           "points": 3
         }
       ],
-      "decisionFamily": "display-activity",
+      "decisionFamily": "tie-high-value-count",
       "roundUse": "assessment"
     },
     {
@@ -10290,8 +10290,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Think through what each plausible value would mean without calling either official.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The score under discussion is not settled yet.",
+          "text": "Prepare a first cue for the higher provisional total while waiting for the official ruling.",
+          "feedback": "A contingency is useful, but planning around only the favorable provisional entry leaves you unprepared if the ruling is different.",
           "points": 3
         },
         {
@@ -11087,37 +11087,37 @@
       "roundUse": "assessment"
     },
     {
-      "id": "usaw-greco-roman-iq1-2027:advanced-position-clarity-decision-1",
+      "id": "usaw-greco-roman-iq1-2027:advanced-stand-choice-consumes-opportunity",
       "packId": "usaw-greco-roman-iq1-2027",
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "advanced",
-      "prompt": "Your coach mentions preparing for a par terre start, but the official is conferring at the table and has not called that setup. You and your coach make a provisional plan. Then you get this update: The official confirms standing, but your coach wants you to keep the same composure cue. What is the best adjustment now?",
+      "prompt": "On one of the first two confirmed Greco-Roman passivity calls, you choose to stand. Your corner expected that this would save the ordered top-position opportunity for later. The referee clarifies that the standing choice counts toward the allotted ordered positions. How should you update the plan?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
-      "reviewTopic": "position-clarity",
+      "reviewTopic": "stand-choice-consumes-opportunity",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Use the cue in the standing setup and shelve the position-specific preparation.",
-          "feedback": "Preserve a transferable cue even when the specific position changes.",
+          "text": "Keep the confirmed standing start and stop planning as if the earlier opportunity was saved.",
+          "feedback": "USAW 16.24 counts that opportunity even when the athlete chooses standing.",
           "points": 5
         },
         {
           "id": "answer-1",
-          "text": "Change your setup and ask later whether the par terre reminder was a contingency.",
-          "feedback": "This can be useful, but it does not fully account for the match state. Preserve a transferable cue even when the specific position changes.",
+          "text": "Focus on the confirmed standing restart and revisit the later allowance at the next break.",
+          "feedback": "That keeps the restart right, but the referee has already settled the premise about later opportunities.",
           "points": 3
         },
         {
           "id": "answer-2",
-          "text": "Remain committed to par terre because preparing for it took effort.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Preserve a transferable cue even when the specific position changes.",
+          "text": "Treat standing as proof that an extra ordered top start is still owed.",
+          "feedback": "The stated rule counts the earlier choice regardless of choosing standing or top.",
           "points": 0
         }
       ],
-      "decisionFamily": "position-clarity",
+      "decisionFamily": "stand-choice-consumes-opportunity",
       "roundUse": "assessment"
     },
     {
@@ -11223,37 +11223,37 @@
       "roundUse": "assessment"
     },
     {
-      "id": "usaw-greco-roman-iq1-2027:advanced-ordered-mat-reset-decision-1",
+      "id": "usaw-greco-roman-iq1-2027:advanced-passivity-bout-count-not-personal",
       "packId": "usaw-greco-roman-iq1-2027",
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "advanced",
-      "prompt": "The referee directs an ordered mat start and points out a setup issue. You know the score and there is still time to correct the position. You and your coach make a provisional plan. Then you get this update: At the corrected setup the official confirms the clock has not lost time. What is the best adjustment now?",
+      "prompt": "You were called passive once in a Greco-Roman bout and your opponent was called passive once. The officials now confirm another passivity call against the opponent. Your corner planned around a point and a restart choice because this is only the opponent’s second call. How should you adjust?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
-      "reviewTopic": "ordered-mat-reset",
+      "reviewTopic": "passivity-bout-count-not-personal",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Recheck the clock briefly while following the official’s setup direction.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The correction changes your starting position, not the time budget.",
+          "text": "Prepare for the choice and ask the corner to check the scoreboard before setting a score-based goal.",
+          "feedback": "The scoreboard check is useful, but it doesn’t apply the confirmed bout-wide count to the plan.",
           "points": 3
         },
         {
           "id": "answer-1",
-          "text": "Create urgency around time that the official confirmed was not lost.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The correction changes your starting position, not the time budget.",
+          "text": "Count another automatic point because it’s only that wrestler’s second call.",
+          "feedback": "Which wrestler received the prior calls doesn’t reset the bout-wide sequence.",
           "points": 0
         },
         {
           "id": "answer-2",
-          "text": "Keep the time-based goal and use the corrected legal setup.",
-          "feedback": "The correction changes your starting position, not the time budget.",
+          "text": "Use the confirmed restart choice, but don’t add an automatic point: it’s the bout’s third call.",
+          "feedback": "USAW 16.21–16.23 distinguishes the first two bout-wide calls from the third. The count is not separate for each wrestler.",
           "points": 5
         }
       ],
-      "decisionFamily": "ordered-mat-reset",
+      "decisionFamily": "passivity-bout-count-not-personal",
       "roundUse": "assessment"
     },
     {
@@ -12005,37 +12005,37 @@
       "roundUse": "assessment"
     },
     {
-      "id": "usa-boxing-core-2026:advanced-wrong-bell-decision-1",
+      "id": "usa-boxing-core-2026:advanced-mixed-round-timer-sources",
       "packId": "usa-boxing-core-2026",
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "advanced",
-      "prompt": "A timer sounds for an adjacent activity while you are still waiting in the corner. The referee has not signaled the actual round. You and your coach make a provisional plan. Then you get this update: The correct bell sounds and your referee still holds the start to resolve a timing issue. What is the best adjustment now?",
+      "prompt": "Between boxing rounds the round number on a public display briefly conflicts with the timekeeper’s announcement. Your corner wants to plan the final round, but the official confirms another round remains after this one. What should you do with the plan?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
-      "reviewTopic": "wrong-bell",
+      "reviewTopic": "mixed-round-timer-sources",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Use the time to check your cue, without assuming the delay will last long.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The correct signal source still does not override a specific hold.",
+          "text": "Keep the cue and delay deciding how many rounds the plan covers until the next break.",
+          "feedback": "The cue can still help, but waiting leaves a confirmed timing input unused.",
           "points": 3
         },
         {
           "id": "answer-1",
-          "text": "Start solely on the bell even after a direct hold.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The correct signal source still does not override a specific hold.",
+          "text": "Treat the public display as proof that this is the last round.",
+          "feedback": "The official has resolved the conflict for your ring.",
           "points": 0
         },
         {
           "id": "answer-2",
-          "text": "Stay in place until the actual authorized start despite now recognizing the correct bell.",
-          "feedback": "The correct signal source still does not override a specific hold.",
+          "text": "Keep the corner’s useful cue but plan this round using the official’s confirmed round count.",
+          "feedback": "The corrected round count changes how you allocate your priorities. A cue that still fits need not be discarded.",
           "points": 5
         }
       ],
-      "decisionFamily": "wrong-bell",
+      "decisionFamily": "mixed-round-timer-sources",
       "roundUse": "assessment"
     },
     {
@@ -13514,8 +13514,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Follow the new position and recover the balance cue after you settle.",
-          "feedback": "This can be useful, but it does not fully account for the match state. Carry the mental cue forward but update the actual setup.",
+          "text": "Follow the official’s new position and ask your corner for a general reset cue.",
+          "feedback": "That respects the official’s position, but a generic reset loses the specific balance cue the coach already identified.",
           "points": 3
         },
         {
@@ -13569,37 +13569,37 @@
       "roundUse": "assessment"
     },
     {
-      "id": "ifma-youth-core-2026:advanced-break-vs-reset-decision-1",
+      "id": "ifma-youth-core-2026:advanced-verified-age-bracket-switch",
       "packId": "ifma-youth-core-2026",
       "minimumAge": 8,
       "maximumAge": 17,
       "difficulty": "advanced",
-      "prompt": "After an interruption the youth referee has separated the athletes and is still describing the restart. Your corner says to settle your breathing. You and your coach make a provisional plan. Then you get this update: The referee then specifies a different starting place and gives both athletes time to move. What is the best adjustment now?",
+      "prompt": "You prepared from the briefing your IFMA youth friend received. Your own accreditation then shows a different division because you reach its age during the competition year. The official confirms the division and gives you a different instruction. What do you carry into your bout?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
-      "reviewTopic": "break-vs-reset",
+      "reviewTopic": "verified-age-bracket-switch",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Move as instructed and keep the composure cue without assuming the old start location.",
-          "feedback": "The mental cue can stay useful even though the physical setup changed.",
+          "text": "Use your confirmed division’s instructions and keep only preparation that fits both.",
+          "feedback": "Your own confirmed division governs the event instructions. A general readiness cue can still transfer.",
           "points": 5
         },
         {
           "id": "answer-1",
-          "text": "Confirm you are in the right place before thinking again about the composure cue.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The mental cue can stay useful even though the physical setup changed.",
+          "text": "Start by checking your division’s gear requirements with your corner.",
+          "feedback": "This is useful, but gear is only one of the division-specific instructions the official just identified.",
           "points": 3
         },
         {
           "id": "answer-2",
-          "text": "Remain in the old location because your corner cue did not change.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The mental cue can stay useful even though the physical setup changed.",
+          "text": "Use your friend’s briefing because you are the same age today.",
+          "feedback": "The confirmed IFMA division is based on the competition year, not just how old you are on bout day.",
           "points": 0
         }
       ],
-      "decisionFamily": "break-vs-reset",
+      "decisionFamily": "verified-age-bracket-switch",
       "roundUse": "assessment"
     },
     {
@@ -18706,37 +18706,38 @@
       ]
     },
     {
-      "id": "ifma-youth-core-2026:advanced-glove-vs-pad-clearance",
+      "id": "ifma-youth-core-2026:advanced-qualified-corner-change",
       "packId": "ifma-youth-core-2026",
       "minimumAge": 8,
       "maximumAge": 17,
       "difficulty": "advanced",
-      "prompt": "At a Youth Muay Thai event the official confirms your gloves pass inspection, but asks you to present a different protective pad before the bout. The pad passes, but the official asks you to wait for the bout to be called. What is your next step?",
+      "prompt": "Your main Youth Muay Thai coach has to attend another ring. Staff confirms a qualified alternate in your corner. The alternate knows your plan, but they use a different word for the cue you’ll need right after a break. What should change before the next round?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
-      "decisionFamily": "glove-vs-pad-clearance",
+      "decisionFamily": "qualified-corner-change",
       "roundUse": "assessment",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Enter immediately because both gear items now passed.",
-          "feedback": "Gear approval and permission to enter are separate.",
+          "text": "Use your main coach’s cue without telling the alternate.",
+          "feedback": "The plan may be familiar to both of you but the timing and wording still need agreement.",
           "points": 0
         },
         {
           "id": "answer-1",
-          "text": "Keep the checked gear on and report only when your bout is officially called.",
-          "feedback": "Gear approval and permission to enter are separate.",
+          "text": "Agree on one shared phrase and repeat when you’ll apply it.",
+          "feedback": "The alternate was confirmed. What’s unsettled is whether the two of you mean the same thing and recognize the same moment to use it.",
           "points": 5
         },
         {
           "id": "answer-2",
-          "text": "Have your coach monitor the call while you stay ready.",
-          "feedback": "Gear approval and permission to enter are separate.",
+          "text": "Ask the alternate to state the cue in fewer words.",
+          "feedback": "That can make it easier to hear, but it doesn’t check that the phrase means the same thing to both of you.",
           "points": 3
         }
-      ]
+      ],
+      "reviewTopic": "qualified-corner-change"
     },
     {
       "id": "ifma-youth-core-2026:intermediate-respect-and-command-order",
