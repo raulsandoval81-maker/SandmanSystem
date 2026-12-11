@@ -26,30 +26,54 @@ function validScenario(q, difficulty, packId) {
     && scores.every(score => options.filter(o => o.points === score).length === 1);
 }
 
+export function matchDecisionsFamily(q) {
+  return typeof q?.decisionFamily === "string" && /^[a-z0-9][a-z0-9-]*$/.test(q.decisionFamily)
+    ? q.decisionFamily : null;
+}
+
 export function matchDecisionsPool(eligible, packId, difficulty) {
   matchDecisionsProgressKey(packId);
   if (!MATCH_DIFFICULTIES.includes(difficulty)) throw new TypeError("Unknown difficulty");
   const seen = new Set();
   return eligible.filter(q => q?.reviewStatus === "coach-verified" && q.publicationStatus === "published"
-    && validScenario(q, difficulty, packId) && !seen.has(q.id) && seen.add(q.id));
+    && validScenario(q, difficulty, packId) && matchDecisionsFamily(q)
+    && ["assessment", "practice"].includes(q.roundUse) && !seen.has(q.id) && seen.add(q.id));
+}
+
+function assessmentRepresentatives(pool) {
+  const family = new Set();
+  return pool.filter(q => q.roundUse === "assessment" && !family.has(q.decisionFamily) && family.add(q.decisionFamily));
+}
+
+export function matchDecisionsBankReady(eligible, packId, difficulty) {
+  return assessmentRepresentatives(matchDecisionsPool(eligible, packId, difficulty)).length >= MATCH_POOL_MINIMUM;
 }
 
 export function planMatchDecisionsRound(eligible, packId, difficulty, offset = 0, previous = []) {
   if (!Number.isSafeInteger(offset)) throw new TypeError("Invalid draw offset");
   const pool = matchDecisionsPool(eligible, packId, difficulty);
-  if (pool.length < MATCH_POOL_MINIMUM) return { classic: [], qualifying: [] };
-  const index = ((offset % pool.length) + pool.length) % pool.length;
-  const ordered = [...pool.slice(index), ...pool.slice(0, index)];
-  const played = new Set(previous.map(q => q.id));
-  const classic = [...ordered.filter(q => !played.has(q.id)), ...ordered.filter(q => played.has(q.id))]
-    .slice(0, MATCH_CLASSIC_COUNT);
-  const reserved = new Set(classic.map(q => q.id));
-  const qualifying = ordered.filter(q => !reserved.has(q.id)).slice(0, MATCH_QUALIFIER_COUNT);
+  const assessment = assessmentRepresentatives(pool);
+  if (assessment.length < MATCH_POOL_MINIMUM) return { classic: [], qualifying: [] };
+  // Rotate assessment families first. Their extra practice variants cannot fill
+  // a hole in the graded bank or leak an answer from Classic into qualifying.
+  const index = ((offset % assessment.length) + assessment.length) % assessment.length;
+  const ordered = [...assessment.slice(index), ...assessment.slice(0, index)];
+  const played = new Set(previous.map(matchDecisionsFamily));
+  const classicFamilies = [...ordered.filter(q => !played.has(q.decisionFamily)),
+    ...ordered.filter(q => played.has(q.decisionFamily))].slice(0, MATCH_CLASSIC_COUNT);
+  const classic = classicFamilies.map(q => {
+    const variants = [q, ...pool.filter(card => card.roundUse === "practice" && card.decisionFamily === q.decisionFamily)];
+    const variantIndex = ((offset % variants.length) + variants.length) % variants.length;
+    return variants[variantIndex];
+  });
+  const reserved = new Set(classic.map(q => q.decisionFamily));
+  const qualifying = ordered.filter(q => !reserved.has(q.decisionFamily)).slice(0, MATCH_QUALIFIER_COUNT);
   return { classic, qualifying };
 }
 
 export function gradeMatchDecisionsQualifier(round, answers, packId, difficulty, nextPoolReady = false) {
   if (round.length !== MATCH_QUALIFIER_COUNT || matchDecisionsPool(round, packId, difficulty).length !== MATCH_QUALIFIER_COUNT
+      || assessmentRepresentatives(round).length !== MATCH_QUALIFIER_COUNT
       || answers.length !== MATCH_QUALIFIER_COUNT
       || new Set(answers.map(a => a.questionId)).size !== MATCH_QUALIFIER_COUNT) {
     throw new RangeError("A qualifier requires 20 distinct reviewed scenarios and answers");
@@ -66,7 +90,7 @@ export function gradeMatchDecisionsQualifier(round, answers, packId, difficulty,
 }
 
 export function matchDecisionsDifficultyAccess(eligible, packId, { rankTier = 0, passes = {} } = {}) {
-  const ready = difficulty => matchDecisionsPool(eligible, packId, difficulty).length >= MATCH_POOL_MINIMUM;
+  const ready = difficulty => matchDecisionsBankReady(eligible, packId, difficulty);
   const beginner = Number.isInteger(rankTier) && rankTier >= 1 && ready("beginner");
   const intermediate = beginner && passes.beginner === true && ready("intermediate");
   const advanced = intermediate && passes.intermediate === true && ready("advanced");
