@@ -1,0 +1,2098 @@
+{
+  "status": "draft",
+  "note": "Candidate cards only. Includes retained style-switch concepts; verify coverage per division and equivalence before accepting any card. No production catalog references.",
+  "byStyle": {
+    "freestyle": [
+      {
+        "id": "usaw-freestyle-iq1-2027-1",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Freestyle",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "In USA Wrestling Freestyle, which scoring lead is the technical-superiority threshold?",
+        "explanation": "A ten-point difference is the Freestyle threshold. Officials account for an active scoring sequence before ending the bout.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "10 points",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "8 points",
+            "xp": 0
+          },
+          {
+            "id": "other-1",
+            "label": "15 points",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Section 10, end of the bout / technical superiority"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "usaw-freestyle-iq1-2027-2",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Freestyle",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "Can a fall end a freestyle bout without waiting for regular time to run out?",
+        "explanation": "A fall can decide a match before the full time expires.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "Yes",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "No",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Foreword, aim of the sport"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "usaw-freestyle-iq1-2027-3",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Freestyle",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "Who has the final word if medical staff determine a wrestler cannot safely continue?",
+        "explanation": "A coach cannot overrule the authorized medical decision.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "The competition medical staff",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "Either coach",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Sections 9.3–9.4, medical decisions"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "foundations-freestyle-medical-order",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Which check comes first at a USA Wrestling weigh-in?",
+        "explanation": "Complete the medical check before reporting to the scale.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Medical screening",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The scale reading",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Choosing a mat",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.1"
+        }
+      },
+      {
+        "id": "foundations-freestyle-one-weight",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "How many weight classes can an athlete weigh in for at one competition?",
+        "explanation": "The weigh-in is for one weight class.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "One",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Two",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Any class listed on the schedule",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.8"
+        }
+      },
+      {
+        "id": "foundations-freestyle-no-drastic-cut",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "What does USA Wrestling say about drastic weight reduction to make weight?",
+        "explanation": "Use the division and safety procedures instead of attempting a drastic reduction.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "It is prohibited",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "It is required if you miss weight",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "It is decided by your opponent",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.9"
+        }
+      },
+      {
+        "id": "foundations-freestyle-scholastic-headgear",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "What is the general USA Wrestling policy on protective headgear?",
+        "explanation": "Event-specific instructions may differ; this asks for the general rule.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Recommended, not required under the general national rule",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Always required in all styles",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Always prohibited in international styles",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "5.1"
+        }
+      },
+      {
+        "id": "foundations-freestyle-standing-boundary",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "In ordinary standing wrestling, what foot position establishes out-of-bounds?",
+        "explanation": "The general standing test uses a whole foot, not just a toe.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "One wrestler’s whole foot is outside the boundary",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "One toe reaches the boundary line",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Both wrestlers must be entirely outside",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.7"
+        }
+      },
+      {
+        "id": "foundations-freestyle-parterre-boundary",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "In mat wrestling, the defensive wrestler’s whole head contacts the protection area. What can this establish?",
+        "explanation": "The head reaching the protection area can establish a boundary stoppage.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Out-of-bounds",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Automatic award of the bout",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "End of only the first period",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.7"
+        }
+      },
+      {
+        "id": "foundations-freestyle-in-bounds-start",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "An action starts in bounds and continues across the boundary. Is the boundary alone enough to erase the original action?",
+        "explanation": "An in-bounds start can allow the original continuous action to count.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No, the action can be finished and scored where applicable",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, any action touching the boundary is erased",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, except during period one",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.8"
+        }
+      },
+      {
+        "id": "foundations-freestyle-mat-position",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Who decides when to restart standing if neither wrestler is developing a score from mat wrestling?",
+        "explanation": "The referee can stop and restart if adequate time has been allowed without an imminent score.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The referee",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete on bottom",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Either coach",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.5–9.6"
+        }
+      },
+      {
+        "id": "foundations-freestyle-challenge-location",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "At which USA Wrestling competitions can the rulebook’s video challenge be available?",
+        "explanation": "A designated event must offer the procedure.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Designated regional or national competitions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Every practice scrimmage",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Any match where a parent has a recording",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-freestyle-review-time",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "When a coach requests review during an ongoing scoring sequence, should the officials necessarily stop it immediately?",
+        "explanation": "A review request does not automatically interrupt active scoring.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No, they can wait until no scoring is imminent and there is no pinning position",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, they must always stop at once",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The competing athletes decide when to stop",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-freestyle-fall-review",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Which is excluded from video challenge: the confirmed fall itself or a prior scoring action?",
+        "explanation": "The lead-up and certain timing questions are different from disputing the confirmed fall itself.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The confirmed fall itself",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Every action that occurred before the fall",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Neither; the fall itself must be reviewed if asked",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-freestyle-score-decision",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "When a bout goes to decision and one athlete has more points, who wins?",
+        "explanation": "An unequal score is decided by the higher total.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The athlete with more points",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete who scored first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The athlete wearing red",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.1"
+        }
+      },
+      {
+        "id": "foundations-freestyle-criteria-action",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "When the totals are even, what is checked before caution count and last technical point?",
+        "explanation": "The basic criteria first compare the highest-value actions.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The number of highest-valued scoring actions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Which athlete was called first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Who wore red",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-freestyle-criteria-cautions",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "At an ordinary tie, if the highest-value scoring actions are equal, what is checked next?",
+        "explanation": "The next comparison is cautions; special Greco 1–1 cases are taught separately.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Who received fewer cautions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Whose corner requested review first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Who scored more in the first minute",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-freestyle-handshake",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "At the end of the bout, who confirms the winner before the referee raises the winner’s hand?",
+        "explanation": "The officiating crew confirms the result before the winner is signaled.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The mat chairman",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete’s coach",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The announcer",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.3"
+        }
+      },
+      {
+        "id": "foundations-freestyle-singlet-grip",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Is holding the other athlete’s singlet a legal action?",
+        "explanation": "Uniform gripping is prohibited.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, when the score is tied",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, only in the second period",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "18.1"
+        }
+      },
+      {
+        "id": "foundations-freestyle-medical-stoppage",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Who has authority to rule an injured athlete cannot continue for medical reasons?",
+        "explanation": "The event medical decision controls, not the score or a coach’s preference.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The competition doctor or trainer in charge",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The trailing wrestler’s coach",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The crowd",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.4"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-kids",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "In the 16U-and-younger freestyle procedure, is a formal verbal warning required before the first activity period?",
+        "explanation": "This procedure differs from Junior-and-older freestyle.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, always two warnings",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Only if the score is tied",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.3–16.5"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-length",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "How long is a freestyle activity period?",
+        "explanation": "This is the separate activity period, not the whole bout clock.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "30 seconds",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "10 seconds",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "60 seconds",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.5"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-expire",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "A freestyle wrestler on activity time does not score before it expires. Who receives the point?",
+        "explanation": "The activity-time point goes to the opponent if the designated wrestler does not score.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The other wrestler",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The wrestler on activity time",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "No one automatically",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.6"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-score",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "The wrestler on freestyle activity time scores before it expires. What happens to the activity period?",
+        "explanation": "A score by the designated wrestler completes the requirement.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "It ends without an activity-time penalty",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "It restarts at 30 seconds",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Both wrestlers get a bonus point",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.7"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-live",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Must a freestyle bout be stopped just to award the point when activity time expires without a score?",
+        "explanation": "The officials can award this point without stopping the match.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, always",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Only if the corner asks",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.6, 16.17"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-warning-older",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "In Junior-and-older freestyle, what is normally given for the first passivity violation?",
+        "explanation": "The normal Junior-and-older sequence starts with a warning.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "A verbal warning",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "A Greco-style choice of top or standing with a point",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "An immediate bout loss",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.8–16.9"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-first-period",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "What must officials address if the first freestyle period is still scoreless near the prescribed checkpoint?",
+        "explanation": "The checkpoint is division-specific, but a scoreless first period triggers the procedure.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Consult and put a wrestler on activity time",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Wait until both periods end",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Declare a draw",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.16"
+        }
+      },
+      {
+        "id": "foundations-freestyle-activity-caution",
+        "sport": "wrestling",
+        "style": "freestyle",
+        "difficulty": 1,
+        "prompt": "Does failing to score on freestyle activity time automatically give that wrestler a caution?",
+        "explanation": "The point and a caution are separate; missing activity time itself is not a caution.",
+        "ageEligibility": {
+          "minimum": 7,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, always",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Only if the wrestler was already ahead",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.6"
+        }
+      }
+    ],
+    "greco-roman": [
+      {
+        "id": "usaw-greco-roman-iq1-2027-1",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Greco-Roman",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "Which scoring lead is the technical-superiority threshold in USA Wrestling Greco-Roman?",
+        "explanation": "Greco-Roman uses an eight-point threshold, unlike Freestyle.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "8 points",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "10 points",
+            "xp": 0
+          },
+          {
+            "id": "other-1",
+            "label": "15 points",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Section 10, end of the bout / technical superiority"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "usaw-greco-roman-iq1-2027-2",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Greco-Roman",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "Is a grasp below the beltline allowed as a scoring action in Greco-Roman?",
+        "explanation": "Greco-Roman has a below-the-belt restriction. The official applies the rules of the announced style.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "Yes, it is treated like a Freestyle action",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Foreword, Greco-Roman and Freestyle distinctions"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "usaw-greco-roman-iq1-2027-3",
+        "sport": "wrestling",
+        "ruleset": "USA Wrestling Greco-Roman",
+        "division": "National rules concepts; not event eligibility",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "rulesEdition": "2027",
+        "audience": "Athlete IQ",
+        "category": "style-switch",
+        "difficulty": 1,
+        "format": "multiple-choice",
+        "prompt": "If the official calls passivity, does the official apply the Greco-Roman procedure or the Freestyle clock procedure?",
+        "explanation": "The two styles use distinct passivity procedures. Apply the one in force for that bout.",
+        "answerOptions": [
+          {
+            "id": "correct",
+            "label": "The Greco-Roman procedure",
+            "xp": 5
+          },
+          {
+            "id": "other-0",
+            "label": "The Freestyle procedure",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "2027 USA Wrestling Rule Book",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "Rules 16.21–16.24, passivity"
+        },
+        "contentVersion": "1.0.0"
+      },
+      {
+        "id": "foundations-greco-roman-medical-order",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Which check comes first at a USA Wrestling weigh-in?",
+        "explanation": "Complete the medical check before reporting to the scale.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Medical screening",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The scale reading",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Choosing a mat",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.1"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-one-weight",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "How many weight classes can an athlete weigh in for at one competition?",
+        "explanation": "The weigh-in is for one weight class.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "One",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Two",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Any class listed on the schedule",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.8"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-no-drastic-cut",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "What does USA Wrestling say about drastic weight reduction to make weight?",
+        "explanation": "Use the division and safety procedures instead of attempting a drastic reduction.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "It is prohibited",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "It is required if you miss weight",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "It is decided by your opponent",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "4.9"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-scholastic-headgear",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "What is the general USA Wrestling policy on protective headgear?",
+        "explanation": "Event-specific instructions may differ; this asks for the general rule.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Recommended, not required under the general national rule",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Always required in all styles",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Always prohibited in international styles",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "5.1"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-standing-boundary",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "In ordinary standing wrestling, what foot position establishes out-of-bounds?",
+        "explanation": "The general standing test uses a whole foot, not just a toe.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "One wrestler’s whole foot is outside the boundary",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "One toe reaches the boundary line",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Both wrestlers must be entirely outside",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.7"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-parterre-boundary",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "In mat wrestling, the defensive wrestler’s whole head contacts the protection area. What can this establish?",
+        "explanation": "The head reaching the protection area can establish a boundary stoppage.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Out-of-bounds",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Automatic award of the bout",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "End of only the first period",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.7"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-in-bounds-start",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "An action starts in bounds and continues across the boundary. Is the boundary alone enough to erase the original action?",
+        "explanation": "An in-bounds start can allow the original continuous action to count.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No, the action can be finished and scored where applicable",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, any action touching the boundary is erased",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, except during period one",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.8"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-mat-position",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Who decides when to restart standing if neither wrestler is developing a score from mat wrestling?",
+        "explanation": "The referee can stop and restart if adequate time has been allowed without an imminent score.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The referee",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete on bottom",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Either coach",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.5–9.6"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-challenge-location",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "At which USA Wrestling competitions can the rulebook’s video challenge be available?",
+        "explanation": "A designated event must offer the procedure.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Designated regional or national competitions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Every practice scrimmage",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Any match where a parent has a recording",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-review-time",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "When a coach requests review during an ongoing scoring sequence, should the officials necessarily stop it immediately?",
+        "explanation": "A review request does not automatically interrupt active scoring.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No, they can wait until no scoring is imminent and there is no pinning position",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, they must always stop at once",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The competing athletes decide when to stop",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-fall-review",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Which is excluded from video challenge: the confirmed fall itself or a prior scoring action?",
+        "explanation": "The lead-up and certain timing questions are different from disputing the confirmed fall itself.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The confirmed fall itself",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Every action that occurred before the fall",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Neither; the fall itself must be reviewed if asked",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.11"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-score-decision",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "When a bout goes to decision and one athlete has more points, who wins?",
+        "explanation": "An unequal score is decided by the higher total.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The athlete with more points",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete who scored first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The athlete wearing red",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.1"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-criteria-action",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "When the totals are even, what is checked before caution count and last technical point?",
+        "explanation": "The basic criteria first compare the highest-value actions.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The number of highest-valued scoring actions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Which athlete was called first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Who wore red",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-criteria-cautions",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "At an ordinary tie, if the highest-value scoring actions are equal, what is checked next?",
+        "explanation": "The next comparison is cautions; special Greco 1–1 cases are taught separately.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Who received fewer cautions",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Whose corner requested review first",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Who scored more in the first minute",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-handshake",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "At the end of the bout, who confirms the winner before the referee raises the winner’s hand?",
+        "explanation": "The officiating crew confirms the result before the winner is signaled.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The mat chairman",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The athlete’s coach",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The announcer",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.3"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-singlet-grip",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Is holding the other athlete’s singlet a legal action?",
+        "explanation": "Uniform gripping is prohibited.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, when the score is tied",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, only in the second period",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "18.1"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-medical-stoppage",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Who has authority to rule an injured athlete cannot continue for medical reasons?",
+        "explanation": "The event medical decision controls, not the score or a coach’s preference.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The competition doctor or trainer in charge",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The trailing wrestler’s coach",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The crowd",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "9.4"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-leg-boundary",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Can a Greco-Roman athlete actively use the legs on an opponent to carry out a scoring action?",
+        "explanation": "The use of the legs on the opponent in this way is a Greco-Roman restriction.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, if the athlete is behind",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, if the athlete is in the center",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "3.1"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-first-passivity",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "On the first confirmed Greco passivity call, who gets a point and a restart choice?",
+        "explanation": "The restart choice is between standing and top mat wrestling.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The active wrestler",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The passive wrestler",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Neither wrestler",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.21"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-third-passivity",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Under the stated Greco procedure, does the third passivity automatically award an additional point?",
+        "explanation": "The active wrestler gets a restart choice, but not the extra point on the third call.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "No",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Yes, one",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Yes, two",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.23"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-no-activity-clock",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Which is a Greco-Roman passivity restart option, when the official gives the choice?",
+        "explanation": "The Greco restart choice is distinct from a freestyle activity period.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Stand or resume on top in mat wrestling",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Choose a 30-second freestyle activity clock",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Add time to the bout",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.21–16.23"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-early-stimulus",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Before formal Greco passivity is called, can the referee prompt the wrestlers to become more active?",
+        "explanation": "Referee prompts are distinct from a formal passivity call.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Yes",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "No, officials must remain silent",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Only the corner can do that",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "16.21, 16.25"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-greco-tie-passivity",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Greco ends 1–1 with both points from passivity and neither wrestler has a caution. Which wrestler wins?",
+        "explanation": "This is a specific Greco 1–1 case, not the general last-point rule.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "The wrestler who received the first point",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "The wrestler who received the last point",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "The athlete wearing blue",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-greco-tie-technical",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Greco ends 1–1. Red scored first from passivity, then Blue scored a technical point. Neither has a caution. Who wins?",
+        "explanation": "The technical point takes precedence in this specific tie.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Blue",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Red",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Neither; the result is a draw",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      },
+      {
+        "id": "foundations-greco-roman-greco-tie-two-technical",
+        "sport": "wrestling",
+        "style": "greco-roman",
+        "difficulty": 1,
+        "prompt": "Greco ends 1–1 with one technical point each and no cautions. Blue scored first and Red scored last. Who wins?",
+        "explanation": "With both points technical in this case, the last technical score decides it.",
+        "ageEligibility": {
+          "minimum": 14,
+          "maximum": 120
+        },
+        "reviewStatus": "draft",
+        "publicationStatus": "draft",
+        "answerOptions": [
+          {
+            "id": "option-0",
+            "label": "Red",
+            "xp": 5
+          },
+          {
+            "id": "option-1",
+            "label": "Blue",
+            "xp": 0
+          },
+          {
+            "id": "option-2",
+            "label": "Neither; restart the first period",
+            "xp": 0
+          }
+        ],
+        "source": {
+          "organization": "USA Wrestling",
+          "title": "Rule Book & Guide to Wrestling, 2027 edition",
+          "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "10.2"
+        }
+      }
+    ]
+  }
+}
