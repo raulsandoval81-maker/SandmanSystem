@@ -8,14 +8,18 @@ export function loadCombatIqProgress(storage, athleteId) {
     return parsed?.schemaVersion === 1 ? parsed : emptyCombatIqProgress();
   } catch { return emptyCombatIqProgress(); }
 }
-export function recordCombatIqRound(storage, athleteId, progress, { packId, breakdown, qualifying = false, availableBaseXp = 0 }) {
-  const prior = progress.packs?.[packId]?.reviewQueue || [];
+export function recordCombatIqRound(storage, athleteId, progress, { packId, breakdown, qualifying = false, availableBaseXp = 0, verifiedDifficulty = null }) {
+  const priorPack = progress.packs?.[packId] || {};
+  const prior = priorPack.reviewQueue || [];
+  const verifiedPass = verifiedDifficulty && ["beginner", "intermediate", "advanced"].includes(verifiedDifficulty);
   const baseXp = breakdown.reduce((sum, answer) => sum + Number(answer.xp || 0), 0);
   const qualification = qualifying ? evaluateQualification({ earnedBaseXp: baseXp, availableBaseXp }) : null;
   const next = {
     schemaVersion: 1,
-    tier: qualification?.passed ? Math.max(progress.tier || 0, 1) : (progress.tier || 0),
-    packs: { ...(progress.packs || {}), [packId]: { reviewQueue: reviewQueueFromBreakdown(breakdown, prior), lastBaseXp: baseXp, lastQualification: qualification } },
+    tier: 0, // Kept for existing local records; rank access reads the athlete profile.
+    packs: { ...(progress.packs || {}), [packId]: { ...priorPack, reviewQueue: reviewQueueFromBreakdown(breakdown, prior), lastBaseXp: baseXp,
+      lastQualification: qualification || priorPack.lastQualification || null,
+      difficultyPasses: { ...priorPack.difficultyPasses, ...(verifiedPass ? {[verifiedDifficulty]: true} : {}) } } },
   };
   storage.setItem(progressKey(athleteId), JSON.stringify(next));
   return Object.freeze(next);
