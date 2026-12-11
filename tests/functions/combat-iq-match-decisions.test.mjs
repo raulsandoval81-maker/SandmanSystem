@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gradeMatchDecisionsQualifier, matchDecisionsDifficultyAccess, matchDecisionsPool,
-  matchDecisionsProgressKey, planMatchDecisionsRound } from "../../public/assets/js/combat-iq/match-decisions.mjs";
+  matchDecisionsProgressKey, matchDecisionsBankReady, planMatchDecisionsRound } from "../../public/assets/js/combat-iq/match-decisions.mjs";
 
 const pack = "usa-boxing-core-2026";
 function fixture(difficulty, n = 25) {
   return Array.from({length:n}, (_, i) => ({
-    id: difficulty + "-" + i, packId: pack, difficulty,
+    id: difficulty + "-" + i, packId: pack, difficulty, decisionFamily: "test-case-" + i, roundUse:"assessment",
     prompt: "Test fixture " + i, reviewStatus: "coach-verified", publicationStatus: "published",
     answerOptions: (difficulty === "beginner" ? [0, 5] : [0, 3, 5])
       .map(points => ({id: String(points), text:"Option " + points, feedback:"Feedback", points}))
@@ -107,4 +107,51 @@ test("qualifying progress is isolated from Classic, Foundations and other athlet
   assert.equal(make("b").access().intermediate,false);
   assert.equal(make("a",0).access().intermediate,false);
   assert.equal(state.size,2);
+});
+
+test("related short-bank cards cannot open a difficulty even with unique prompts and IDs", () => {
+  const related = fixture("beginner").map((q, i) => ({...q, decisionFamily: "same-decision-" + (i % 10)}));
+  assert.equal(matchDecisionsPool(related, pack, "beginner").length, 25);
+  assert.equal(matchDecisionsBankReady(related, pack, "beginner"), false);
+  assert.equal(matchDecisionsDifficultyAccess(related, pack, {rankTier:1}).beginner, false);
+  assert.deepEqual(planMatchDecisionsRound(related, pack, "beginner", 2), {classic:[],qualifying:[]});
+});
+
+test("all offsets and replays keep one family per card; practice variants never enter qualifying", () => {
+  const base = fixture("advanced");
+  const variants = base.map((q, i) => ({...q, id:"practice-"+i, prompt:"Variation "+i, roundUse:"practice"}));
+  const all = [...base, ...variants, {...base[0],id:"duplicate-assessment"}];
+  for(let i = 0; i < 25; i++) {
+    const draw = planMatchDecisionsRound(all, pack, "advanced", i);
+    const replay = planMatchDecisionsRound(all, pack, "advanced", i, draw.classic);
+    assert.equal(new Set([...draw.classic, ...draw.qualifying].map(q => q.decisionFamily)).size, 25);
+    assert.equal(new Set([...draw.classic, ...replay.classic].map(q => q.decisionFamily)).size, 10);
+    assert.equal(new Set([...replay.classic, ...replay.qualifying].map(q => q.decisionFamily)).size, 25);
+    assert.ok(draw.qualifying.every(q=>q.roundUse==="assessment"));
+    assert.ok(replay.qualifying.every(q=>q.roundUse==="assessment"));
+    if (i%2) assert.ok(draw.classic.every(q=>q.roundUse==="practice"));
+  }
+});
+
+test("grader independently rejects repeat families, missing tags and practice-only cards", () => {
+  const base = fixture("advanced", 20);
+  const answers = base.map(q=>({questionId:q.id,optionId:"5"}));
+  for (const tweak of [{decisionFamily:base[1].decisionFamily},{decisionFamily:undefined},{roundUse:"practice"}]) {
+    assert.throws(()=>gradeMatchDecisionsQualifier([{...base[0],...tweak},...base.slice(1)],answers,pack,"advanced"), /distinct reviewed/);
+  }
+});
+
+test("Classic explains immediately; qualifier saves feedback until the submitted result", () => {
+  const eligible=fixture("beginner");
+  const session=createMatchDecisionsSession({eligible,packId:pack,rankTier:1,athleteId:"synthetic",random:()=>0});
+  assert.equal(session.start("beginner","classic").answer("5").feedback,"Feedback");
+  const run=session.start("beginner","qualifying");
+  for(let i=0;i<20;i++){
+    assert.deepEqual(run.answer("5"),{recorded:true});
+    assert.ok(run.next());
+  }
+  const result=run.finish();
+  assert.equal(result.points,100);
+  assert.equal(result.review.length,20);
+  assert.equal(result.review[0].feedback,"Feedback");
 });
