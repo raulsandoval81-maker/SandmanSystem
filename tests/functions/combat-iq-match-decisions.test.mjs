@@ -76,3 +76,35 @@ test("Foundations starts with age-specific folkstyle; Freestyle needs a reviewed
   assert.deepEqual(foundationsStylePacks(packs.slice(0,1), {age:14,activeDiscipline:"wrestling"}), []);
   assert.deepEqual(foundationsStylePacks([...packs,{id:"boxing",sport:"boxing"}],{age:14,activeDiscipline:"boxing"}), [{id:"boxing",sport:"boxing"}]);
 });
+
+import { createMatchDecisionsSession } from "../../public/assets/js/combat-iq/match-decisions-session.mjs";
+test("qualifying progress is isolated from Classic, Foundations and other athletes", () => {
+  const state = new Map();
+  const storage = {getItem:key=>state.get(key),setItem:(key,value)=>state.set(key,value)};
+  state.set("sandman-combat-iq-progress:a", JSON.stringify({packs:{[pack]:{difficultyPasses:{beginner:true}}}}));
+  const eligible = [...fixture("beginner"),...fixture("intermediate")];
+  const make=(athleteId,rankTier=1)=>createMatchDecisionsSession({eligible,packId:pack,rankTier,athleteId,storage,random:()=>0});
+  const a = make("a");
+  assert.equal(a.access().intermediate,false);
+  const play = (run, n) => {
+    let i=0;
+    while(run.question()) {
+      const response = run.answer(i++<n?"5":"0");
+      assert.notEqual(response,null);
+      assert.equal(run.answer("5"),null);
+      assert.equal(run.next(),true);
+    }
+    return run.finish();
+  };
+  const classic = a.start("beginner","classic");
+  assert.equal(play(classic,5).points,25);
+  assert.equal(a.access().intermediate,false);
+  const qualifier = a.start("beginner","qualifying");
+  assert.throws(()=>qualifier.finish(),/incomplete/);
+  assert.equal(qualifier.question().id,"beginner-5");
+  assert.equal(play(qualifier,17).points,85);
+  assert.equal(make("a").access().intermediate,true);
+  assert.equal(make("b").access().intermediate,false);
+  assert.equal(make("a",0).access().intermediate,false);
+  assert.equal(state.size,2);
+});
