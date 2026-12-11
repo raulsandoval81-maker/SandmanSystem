@@ -27,6 +27,7 @@ on:
           - combat-iq-discipline-release
           - combat-iq-discipline-recover
           - combat-iq-foundations-acceptance
+          - combat-iq-match-decisions-acceptance
           - combat-iq-foundations-production
           - combat-iq-acceptance
           - combat-iq-adult-acceptance
@@ -1204,6 +1205,75 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/iq-acceptance" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/iq-acceptance/node_modules/.bin/playwright" install --with-deps chromium
           cp candidate/scripts/releases/combat-iq-foundations/{run-synthetic-preview,verify-signed-in}.mjs functions/
+          node functions/run-synthetic-preview.mjs --verify
+      - id: iq-identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Check staging identity and run synthetic browser tests
+        env:
+          IQ_ACTION: ${{ inputs.action }}
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
+          IQ_FIXTURE_DIR: ${{ steps.fixture.outputs.directory }}
+          IQ_STAGING_ADMIN_TOKEN: ${{ steps.iq-identity.outputs.access_token }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/iq-acceptance/node_modules/playwright/index.mjs
+        run: |
+          set -euo pipefail
+          node scripts/staging/verify-staging-boundary.mjs
+          node functions/run-synthetic-preview.mjs
+
+  combat-iq-match-decisions-acceptance:
+    name: Verify Match Decisions in a synthetic staging browser
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-match-decisions-acceptance' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_MATCH_DECISIONS_SYNTHETIC_ONLY'
+    environment: staging
+    concurrency:
+      group: sandman-staging-hosting-only
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IQ_CANDIDATE_SHA: 8e86071bea35ac86f0a77e491a05411d9e1218e2
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.IQ_CANDIDATE_SHA }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - id: fixture
+        name: Rehearse and package the pinned draft before Google authentication
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = "$IQ_CANDIDATE_SHA"
+          (cd candidate && node scripts/content/validate-combat-iq-catalog.mjs && node scripts/content/check-combat-iq-foundations-readiness.mjs --require-ready && node scripts/content/check-combat-iq-match-decisions-candidate.mjs)
+          node scripts/releases/combat-iq-match-decisions/prepare-synthetic-preview.mjs \
+            sandman-combat-staging "$IQ_CANDIDATE_SHA" candidate > "$RUNNER_TEMP/iq-fixture.json"
+          dir="$(node -e 'const fs=require("node:fs"), p=require("node:path"), o=require("node:os"); const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (m.fixtureOnly !== true || typeof m.output !== "string" || p.dirname(m.output) !== o.tmpdir() || !/^combat-iq-synthetic-preview-[A-Za-z0-9]+$/.test(p.basename(m.output))) process.exit(1); process.stdout.write(m.output)' "$RUNNER_TEMP/iq-fixture.json")"
+          printf 'directory=%s\n' "$dir" >> "$GITHUB_OUTPUT"
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/iq-acceptance" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/iq-acceptance/node_modules/.bin/playwright" install --with-deps chromium
+          cp scripts/releases/combat-iq-match-decisions/{run-synthetic-preview,verify-signed-in}.mjs functions/
           node functions/run-synthetic-preview.mjs --verify
       - id: iq-identity
         uses: google-github-actions/auth@v3
