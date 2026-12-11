@@ -275,7 +275,7 @@
         "sport": "wrestling",
         "style": "freestyle",
         "difficulty": 1,
-        "prompt": "In ordinary standing wrestling, what foot position establishes out-of-bounds?",
+        "prompt": "In the ordinary standing boundary case, with neither wrestler lifted, what foot position signals out-of-bounds?",
         "explanation": "The general standing test uses a whole foot, not just a toe.",
         "ageEligibility": {
           "minimum": 7,
@@ -497,7 +497,7 @@
         "sport": "wrestling",
         "style": "freestyle",
         "difficulty": 1,
-        "prompt": "Which is excluded from video challenge: the confirmed fall itself or a prior scoring action?",
+        "prompt": "At a USA Wrestling event with video review, which cannot be challenged: the confirmed fall itself or a prior eligible scoring action?",
         "explanation": "The lead-up and certain timing questions are different from disputing the confirmed fall itself.",
         "ageEligibility": {
           "minimum": 7,
@@ -571,8 +571,8 @@
         "sport": "wrestling",
         "style": "freestyle",
         "difficulty": 1,
-        "prompt": "When the totals are even, what is checked before caution count and last technical point?",
-        "explanation": "The basic criteria first compare the highest-value actions.",
+        "prompt": "In a tied Freestyle bout, which scoring comparison comes before cautions and the last technical point?",
+        "explanation": "The official compares the highest-value scoring records before using the later criteria.",
         "ageEligibility": {
           "minimum": 7,
           "maximum": 120
@@ -1146,17 +1146,22 @@
         "category": "style-switch",
         "difficulty": 1,
         "format": "multiple-choice",
-        "prompt": "If the official calls passivity, does the official apply the Greco-Roman procedure or the Freestyle clock procedure?",
-        "explanation": "The two styles use distinct passivity procedures. Apply the one in force for that bout.",
+        "prompt": "The first Greco passivity call went against Red. The next goes against Blue. How is the second call counted?",
+        "explanation": "Count the first two passivity calls across the bout. Changing which wrestler is called does not reset the count.",
         "answerOptions": [
           {
             "id": "correct",
-            "label": "The Greco-Roman procedure",
+            "label": "Second for the bout",
             "xp": 5
           },
           {
-            "id": "other-0",
-            "label": "The Freestyle procedure",
+            "id": "other-1",
+            "label": "First for the bout because a different wrestler is called",
+            "xp": 0
+          },
+          {
+            "id": "other-2",
+            "label": "As the start of a Freestyle activity clock",
             "xp": 0
           }
         ],
@@ -1164,7 +1169,7 @@
           "organization": "USA Wrestling",
           "title": "2027 USA Wrestling Rule Book",
           "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
-          "locator": "Rules 16.21–16.24, passivity"
+          "locator": "USAW 16.21–16.22"
         },
         "contentVersion": "1.0.0"
       },
@@ -1321,7 +1326,7 @@
         "sport": "wrestling",
         "style": "greco-roman",
         "difficulty": 1,
-        "prompt": "In ordinary standing wrestling, what foot position establishes out-of-bounds?",
+        "prompt": "In the ordinary standing boundary case, with neither wrestler lifted, what foot position signals out-of-bounds?",
         "explanation": "The general standing test uses a whole foot, not just a toe.",
         "ageEligibility": {
           "minimum": 14,
@@ -1543,7 +1548,7 @@
         "sport": "wrestling",
         "style": "greco-roman",
         "difficulty": 1,
-        "prompt": "Which is excluded from video challenge: the confirmed fall itself or a prior scoring action?",
+        "prompt": "At a USA Wrestling event with video review, which cannot be challenged: the confirmed fall itself or a prior eligible scoring action?",
         "explanation": "The lead-up and certain timing questions are different from disputing the confirmed fall itself.",
         "ageEligibility": {
           "minimum": 14,
@@ -1617,8 +1622,8 @@
         "sport": "wrestling",
         "style": "greco-roman",
         "difficulty": 1,
-        "prompt": "When the totals are even, what is checked before caution count and last technical point?",
-        "explanation": "The basic criteria first compare the highest-value actions.",
+        "prompt": "In the ordinary criteria order, outside the special Greco 1–1 cases, what comes before caution count and the last technical point?",
+        "explanation": "The official compares the highest-value scoring records before using the later criteria.",
         "ageEligibility": {
           "minimum": 14,
           "maximum": 120
@@ -1913,8 +1918,8 @@
         "sport": "wrestling",
         "style": "greco-roman",
         "difficulty": 1,
-        "prompt": "Which is a Greco-Roman passivity restart option, when the official gives the choice?",
-        "explanation": "The Greco restart choice is distinct from a freestyle activity period.",
+        "prompt": "On an allotted Greco passivity restart, the eligible wrestler chooses standing rather than top. Is the ordered-position opportunity saved for later?",
+        "explanation": "The standing choice still uses one of the allotted positions under the cited procedure.",
         "ageEligibility": {
           "minimum": 14,
           "maximum": 120
@@ -1923,18 +1928,18 @@
         "publicationStatus": "draft",
         "answerOptions": [
           {
-            "id": "option-0",
-            "label": "Stand or resume on top in mat wrestling",
+            "id": "correct",
+            "label": "No. It still counts as one of the allotted opportunities.",
             "xp": 5
           },
           {
-            "id": "option-1",
-            "label": "Choose a 30-second freestyle activity clock",
+            "id": "other-1",
+            "label": "Yes. It counts only if they choose top.",
             "xp": 0
           },
           {
-            "id": "option-2",
-            "label": "Add time to the bout",
+            "id": "other-2",
+            "label": "Yes, if the choice comes in the first period.",
             "xp": 0
           }
         ],
@@ -1942,7 +1947,7 @@
           "organization": "USA Wrestling",
           "title": "Rule Book & Guide to Wrestling, 2027 edition",
           "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
-          "locator": "16.21–16.23"
+          "locator": "USAW 16.24"
         }
       },
       {
