@@ -1197,7 +1197,7 @@ jobs:
           node candidate/scripts/content/rehearse-combat-iq-foundations-drafts.mjs
           node candidate/scripts/releases/combat-iq-foundations/prepare-synthetic-preview.mjs \
             sandman-combat-staging "$IQ_CANDIDATE_SHA" > "$RUNNER_TEMP/iq-fixture.json"
-          dir="$(node -e 'const fs=require("node:fs"); const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (!m.fixtureOnly || !/^\\/(tmp|var\\/tmp)\\/combat-iq-synthetic-preview-[A-Za-z0-9]+$/.test(m.output)) process.exit(1); process.stdout.write(m.output)' "$RUNNER_TEMP/iq-fixture.json")"
+          dir="$(node -e 'const fs=require("node:fs"), p=require("node:path"), o=require("node:os"); const m=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if (m.fixtureOnly !== true || typeof m.output !== "string" || p.dirname(m.output) !== o.tmpdir() || !/^combat-iq-synthetic-preview-[A-Za-z0-9]+$/.test(p.basename(m.output))) process.exit(1); process.stdout.write(m.output)' "$RUNNER_TEMP/iq-fixture.json")"
           printf 'directory=%s\n' "$dir" >> "$GITHUB_OUTPUT"
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           npm install --prefix "$RUNNER_TEMP/iq-acceptance" --ignore-scripts --no-audit --no-fund playwright@1.51.1
