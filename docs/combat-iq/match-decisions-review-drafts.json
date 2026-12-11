@@ -1,5 +1,5 @@
 {
-  "note": "Coach-review candidates only. References identify the governing rules context, not endorsements of hypothetical coaching choices. No card is playable or counted toward published bank readiness. Upper-level questions use ruleset-specific case families; assessment review must check whether closely related cases belong together, and whether the partial-credit reasoning is appropriate for each age. Only roundUse assessment counts toward the 25 independent decision families; related story variants remain practice. Legacy family labels are proposals and need coach verification for semantic overlap.",
+  "note": "Coach-review candidates only. References identify the governing rules context, not endorsements of hypothetical coaching choices. No card is playable or counted toward published bank readiness. Upper-level questions use ruleset-specific case families; assessment review must check whether closely related cases belong together, and whether the partial-credit reasoning is appropriate for each age. Only roundUse assessment counts toward the 25 independent decision families; related story variants remain practice. Legacy family labels are proposals and need coach verification for semantic overlap. Folkstyle proof pass: reference event-specific Kids modifications (including optional headgear), remove self-grading wording from selected distractors, and verify review candidates with a coach before enabling.",
   "scenarios": [
     {
       "id": "usaw-kids-folkstyle-2027:restart-attention",
@@ -102,8 +102,8 @@
         {
           "id": "answer-1",
           "points": 3,
-          "text": "Use your usual preferred position even though you have useful information from this match.",
-          "feedback": "Having a default helps, but you ignored stronger current information."
+          "text": "Choose the position you’ve practiced most and be ready to adjust quickly.",
+          "feedback": "Familiarity matters, but the observations from this bout help more once your right to choose is confirmed."
         },
         {
           "id": "answer-2",
@@ -5122,8 +5122,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Choosing neutral because you practiced it most this week is a legal fallback, but gives less weight to what worked here.",
-          "feedback": "This can be useful, but it does not fully account for the match state. Two clean escapes in this bout.",
+          "text": "Choose neutral, the position you practiced most this week.",
+          "feedback": "Neutral is available, but the stem gives stronger evidence for bottom: two clean escapes in this bout.",
           "points": 3
         },
         {
@@ -5252,8 +5252,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Use the escape as a first step and ask your coach to help plan what comes after, without mistaking it for a tie.",
-          "feedback": "This can be useful, but it does not fully account for the match state. A one-point award does not erase a two-point deficit.",
+          "text": "Set the escape as your first milestone and reassess once the referee awards it.",
+          "feedback": "That is a usable first step. It still leaves your coach without a stated objective for overcoming the whole deficit.",
           "points": 3
         },
         {
@@ -5312,10 +5312,10 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "intermediate",
-      "prompt": "Before a Kids Nationals bout your headgear fits at check-in but loosens while you warm up. Your coach can help now or after the call. Which response best fits the situation?",
+      "prompt": "You chose to wear optional headgear for your Kids Nationals bout. It fit when you put it on, but shifts during warm-up. Your coach can help now or after the call. Which response best fits the situation?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
-      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "referenceForReview": "https://usawrestlingevents.com/event/2700004502/rules",
       "reviewTopic": "headgear-fit",
       "answerOptions": [
         {
@@ -5428,8 +5428,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Say you need to watch the clock more, without tying it to the restart.",
-          "feedback": "This can be useful, but it does not fully account for the match state. A good review separates what you knew from what you missed.",
+          "text": "Ask your coach to remind you to check the clock when you can see it.",
+          "feedback": "A reminder helps, but naming the restart gives you a repeatable moment to use it.",
           "points": 3
         },
         {
@@ -5652,10 +5652,10 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "intermediate",
-      "prompt": "Before a Kids Nationals bout your headgear fits at check-in but loosens while you warm up. Your coach can help now or after the call. You have time for one sentence to your coach. Which explanation uses what you actually know?",
+      "prompt": "You chose to wear optional headgear for your Kids Nationals bout. It fit when you put it on, but shifts during warm-up. Your coach can help now or after the call. You have time for one sentence to your coach. Which explanation uses what you actually know?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
-      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "referenceForReview": "https://usawrestlingevents.com/event/2700004502/rules",
       "reviewTopic": "headgear-fit",
       "answerOptions": [
         {
@@ -6012,8 +6012,8 @@
         },
         {
           "id": "answer-2",
-          "text": "Keep the two-step plan available, but only use it if you still need more after the first point.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The same action can now produce a different score state.",
+          "text": "Retain the earlier plan as a backup if a one-point award doesn’t happen.",
+          "feedback": "That is a reasonable fallback. Recalculate the new target first rather than letting the prior plan determine it.",
           "points": 3
         }
       ],
@@ -6060,28 +6060,28 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "advanced",
-      "prompt": "Before a Kids Nationals bout your headgear fits at check-in but loosens while you warm up. Your coach can help now or after the call. You and your coach make a provisional plan. Then you get this update: The gear stays secure after the fix, but you hear a number called that your teammate thinks is yours. What is the best adjustment now?",
+      "prompt": "At Kids Nationals you chose to wear optional headgear. A loose strap keeps slipping even after a first adjustment, and the official is about to call you. The official tells you that you may wrestle without headgear in your division. What should you do now?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
-      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "referenceForReview": "https://usawrestlingevents.com/event/2700004502/rules",
       "reviewTopic": "headgear-fit",
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Stay near the mat and have your coach confirm the number while you keep preparing.",
-          "feedback": "This can be useful, but it does not fully account for the match state. Gear readiness and a confirmed bout call are separate.",
+          "text": "Stay stopped and ask your coach to try fitting it again before clearing the start.",
+          "feedback": "Another fit check is reasonable. It does not use the confirmed option to go without if a secure fit cannot be achieved in time.",
           "points": 3
         },
         {
           "id": "answer-1",
-          "text": "Step onto the mat on your teammate’s guess.",
-          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Gear readiness and a confirmed bout call are separate.",
+          "text": "Keep the loose headgear on and enter right away.",
+          "feedback": "Headgear being optional does not make a loose fit something to ignore.",
           "points": 0
         },
         {
           "id": "answer-2",
-          "text": "Confirm the bout number; keep the equipment ready and do not assume the call is yours.",
-          "feedback": "Gear readiness and a confirmed bout call are separate.",
+          "text": "Tell your coach and the official it still slips, and resolve the gear before the start: use a secure fit or go without as the official permits.",
+          "feedback": "Once the loose fit is confirmed, choose a permitted setup that solves it before wrestling.",
           "points": 5
         }
       ],
@@ -6400,10 +6400,10 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "advanced",
-      "prompt": "Before a Kids Nationals bout your headgear fits at check-in but loosens while you warm up. Your coach can help now or after the call. You initially favor this response: fix the fit with your coach before the call and have it checked if it still shifts. Then the situation changes: The gear stays secure after the fix, but you hear a number called that your teammate thinks is yours. Which explanation shows that you reassessed the original plan rather than just reacting to the change?",
+      "prompt": "You chose to wear optional headgear for your Kids Nationals bout. It fit when you put it on, but shifts during warm-up. Your coach can help now or after the call. You initially favor this response: fix the fit with your coach before the call and have it checked if it still shifts. Then the situation changes: The gear stays secure after the fix, but you hear a number called that your teammate thinks is yours. Which explanation shows that you reassessed the original plan rather than just reacting to the change?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
-      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "referenceForReview": "https://usawrestlingevents.com/event/2700004502/rules",
       "reviewTopic": "headgear-fit",
       "answerOptions": [
         {
@@ -6740,10 +6740,10 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "advanced",
-      "prompt": "Before a Kids Nationals bout your headgear fits at check-in but loosens while you warm up. Your coach can help now or after the call. Then you learn this: The gear stays secure after the fix, but you hear a number called that your teammate thinks is yours. You need to give your corner a primary decision and explain why. Which report would you give?",
+      "prompt": "You chose to wear optional headgear for your Kids Nationals bout. It fit when you put it on, but shifts during warm-up. Your coach can help now or after the call. Then you learn this: The gear stays secure after the fix, but you hear a number called that your teammate thinks is yours. You need to give your corner a primary decision and explain why. Which report would you give?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
-      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "referenceForReview": "https://usawrestlingevents.com/event/2700004502/rules",
       "reviewTopic": "headgear-fit",
       "answerOptions": [
         {
@@ -7904,8 +7904,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Keep part of the old plan, but only if it is useful in the confirmed position.",
-          "feedback": "This can be useful, but it does not fully account for the match state. The preparation can carry over; the old starting position cannot.",
+          "text": "Use a generic reset cue and ask the coach for the next setup reminder.",
+          "feedback": "This keeps you attentive. A stronger adjustment also retains the useful part of your earlier cue and drops what only applied to the old setup.",
           "points": 3
         },
         {
@@ -14784,7 +14784,7 @@
       "minimumAge": 6,
       "maximumAge": 13,
       "difficulty": "intermediate",
-      "prompt": "You are down three in the last period. Your coach gives you two written goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Which goal matches what you need?",
+      "prompt": "You are down three in the last period. Your coach gives you two possible goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Which goal matches what you need?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -14937,8 +14937,8 @@
         },
         {
           "id": "answer-2",
-          "text": "Ask your coach to remind you of both the lead and the setup, without naming the part you keep missing.",
-          "feedback": "The score and the repeatable setup problem are separate.",
+          "text": "Ask for a general reminder about score and setup at the next restart.",
+          "feedback": "A general reset can help, but the setup sequence is the repeated problem the prompt asks you to address.",
           "points": 3
         }
       ]
@@ -14997,8 +14997,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Tell your coach you noticed the change late, without separating the signal from the scoreboard check.",
-          "feedback": "The two observations show where your decision got delayed.",
+          "text": "Tell your coach when you first noticed the corrected total.",
+          "feedback": "That identifies when you responded, but also reporting when you saw the signal helps locate the delay.",
           "points": 3
         },
         {
@@ -15195,8 +15195,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Ask how much time is left, which is useful but does not resolve the position assumption.",
-          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "text": "Ask your corner how much time the official says is left.",
+          "feedback": "Time matters, but the existing plan specifically depends on a standing restart. Check that assumption first.",
           "points": 3
         },
         {
@@ -15255,8 +15255,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Say you’re upset and ask for a general reset cue, which can help but does not identify what you missed.",
-          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "text": "Tell your coach the call unsettled you and ask for a reset cue.",
+          "feedback": "That may help you settle. Naming the missed restart instruction gives the coach a more targeted next cue.",
           "points": 3
         },
         {
@@ -15873,7 +15873,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "advanced",
-      "prompt": "A printed bracket and the event board differ about the opponent you would face if you win. You have not wrestled your current bout. After your result, the official board still shows the branch as pending. Your coach thinks a familiar opponent is next. How do you use your wait?",
+      "prompt": "A printed bracket and the event board differ about the opponent you would face if you win. After you finish your current bout, the official board still shows the branch as pending. Your coach thinks a familiar opponent is next. How do you use your wait?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
@@ -16152,8 +16152,8 @@
         },
         {
           "id": "answer-1",
-          "text": "Ask the corner to confirm both details again, even though the position was already clarified.",
-          "feedback": "Segment and position are linked in planning but must come from the actual ruling.",
+          "text": "Hold the setup and ask your coach to repeat the new segment.",
+          "feedback": "That keeps both facts straight. For full credit, explain what the confirmed segment changes about your objective.",
           "points": 3
         },
         {
@@ -16245,8 +16245,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Use the clip to review your setup without making a claim about the missing instruction.",
-          "feedback": "A clip boundary is not an officiating signal.",
+          "text": "Use the clip to discuss your setup before the restart.",
+          "feedback": "That is a valid narrower use, but it doesn’t distinguish the visible response from the unavailable signal in your timing review.",
           "points": 3
         },
         {
@@ -16488,8 +16488,8 @@
         },
         {
           "id": "answer-2",
-          "text": "Use the restart cue and check that the scoreboard is still what you expected.",
-          "feedback": "The athlete’s current instruction and the bench’s separate issue call for different actions.",
+          "text": "Follow the restart and ask your coach later whether the bench instruction had a scoring effect.",
+          "feedback": "That keeps the restart correct. The official has already separated the two issues, so use that clarification now rather than leaving them tied together.",
           "points": 3
         }
       ]
@@ -16500,7 +16500,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "intermediate",
-      "prompt": "You are at the ready line at a school tournament. The team ahead of you clears the mat, but the table is still resolving the previous result. Your coach sees you’re ready. When is it your turn?",
+      "prompt": "You are at the ready line at a school tournament. The wrestlers from the previous bout clear the mat, but the table is still resolving the previous result. Your coach sees you’re ready. When is it your turn?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
@@ -16608,8 +16608,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Reframe the immediate goal first and ask the corner to retain a short reminder of the habit.",
-          "feedback": "One cue addresses conduct or attention, while the scoreboard changes the match objective.",
+          "text": "Set a new goal around the corrected score and time.",
+          "feedback": "That correctly updates the match objective, but leaves out the targeted cue your coach identified.",
           "points": 3
         },
         {
@@ -16641,8 +16641,8 @@
       "answerOptions": [
         {
           "id": "answer-0",
-          "text": "Mark that the athlete was ready without claiming evidence about match decisions.",
-          "feedback": "A team result does not create an observation that never happened on the mat.",
+          "text": "Note that the athlete was ready to wrestle.",
+          "feedback": "That readiness observation is useful, but the team result and the untested cue need separate entries.",
           "points": 3
         },
         {
