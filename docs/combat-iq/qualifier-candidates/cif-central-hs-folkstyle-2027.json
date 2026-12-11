@@ -17,25 +17,25 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Can a wrestler compete with a video camera attached to their gear?",
+      "prompt": "An injury stops a match just before a wrestler would have scored. What should the referee do if they determine the score would have been earned?",
       "answerOptions": [
         {
           "id": "other",
-          "label": "Yes, if the school owns it",
+          "label": "Restart without awarding those points",
           "xp": 0
         },
         {
           "id": "correct",
-          "label": "No",
+          "label": "Award the applicable points to the uninjured wrestler",
           "xp": 5
         }
       ],
-      "explanation": "A camera worn during a match is not allowed.",
+      "explanation": "The imminent-scoring rule applies when an injury stops the match and the referee determines the uninjured wrestler would have scored if action had continued.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
-        "locator": "4-3-7, Situation 3"
+        "organization": "CIF / NFHS",
+        "title": "2026–27 CIF Wrestling Rules Interpreter Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slide 35, Rule 8-2-9 (imminent scoring)"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -413,8 +413,8 @@
       "explanation": "The NFHS scoring table awards three match points.",
       "source": {
         "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "title": "2024–25 NFHS Wrestling Rules Changes poster",
+        "url": "https://assets.nfhs.org/umbraco/media/7213294/2024-25-wrestling-rules-poster-11x17.pdf",
         "locator": "9-1-2, takedown"
       },
       "contentVersion": "2.1.0-draft",
@@ -451,8 +451,8 @@
       "explanation": "The standard NFHS award matches the four-second count.",
       "source": {
         "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "title": "2024–25 NFHS Wrestling Rules Changes poster",
+        "url": "https://assets.nfhs.org/umbraco/media/7213294/2024-25-wrestling-rules-poster-11x17.pdf",
         "locator": "5-11-2g/h and 9-1-5, near fall"
       },
       "contentVersion": "2.1.0-draft",
@@ -489,8 +489,8 @@
       "explanation": "The NFHS boundary rule uses one point of contact of either wrestler.",
       "source": {
         "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "title": "2024–25 NFHS Wrestling Rules Changes poster",
+        "url": "https://assets.nfhs.org/umbraco/media/7213294/2024-25-wrestling-rules-poster-11x17.pdf",
         "locator": "5-15, inbounds"
       },
       "contentVersion": "2.1.0-draft",
@@ -527,8 +527,8 @@
       "explanation": "NFHS made the 10-foot circle optional.",
       "source": {
         "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "title": "2024–25 NFHS Wrestling Rules Changes poster",
+        "url": "https://assets.nfhs.org/umbraco/media/7213294/2024-25-wrestling-rules-poster-11x17.pdf",
         "locator": "2-1-3 and 2-1-4, mat markings"
       },
       "contentVersion": "2.1.0-draft",
@@ -777,7 +777,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "If a 15-point advantage is reached during a near-fall sequence, why might the official let that situation finish?",
+      "prompt": "If the points earned in a near fall would give a wrestler a 15-point lead, when does the referee stop the match for a technical fall?",
       "answerOptions": [
         {
           "id": "other",
@@ -786,11 +786,11 @@
         },
         {
           "id": "correct",
-          "label": "The near-fall criteria are still being met",
+          "label": "As soon as the near-fall criteria are no longer met",
           "xp": 5
         }
       ],
-      "explanation": "The NFHS rule clarifies when the technical fall is concluded in relation to the near fall.",
+      "explanation": "A potential 15-point lead does not stop an ongoing near fall; the referee stops once the criteria are no longer met.",
       "source": {
         "organization": "CIF Wrestling Rules Interpreter / CWOA",
         "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
@@ -945,8 +945,8 @@
       "explanation": "The referee timeout covers a situation not handled by the other named timeouts.",
       "source": {
         "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
+        "title": "NFHS Wrestling Comments on the Rules (2024–25)",
+        "url": "https://www.nfhs.org/resources/sports/wrestling-comments-on-the-rules-2024-25",
         "locator": "5-28-4, referee timeout"
       },
       "contentVersion": "2.1.0-draft",
