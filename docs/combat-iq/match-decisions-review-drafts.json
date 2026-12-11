@@ -2122,6 +2122,630 @@
           "points": 0
         }
       ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:neutral-edge-signal",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You reach the edge from neutral and the referee stops the action. Your corner is unsure why. What information should you check before changing your approach?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "7-6-3g",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Watch the referee’s signal for the reason for the stoppage.",
+          "feedback": "The official distinguishes the reason for the stop.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume every neutral boundary stop is called for the same reason.",
+          "feedback": "Different actions can bring both wrestlers to the same place.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:contact-still-inbounds",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "One wrestler reaches the edge but the official hasn’t stopped the action, and you can still see inbounds contact. Which is the better priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-15",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Stand up because both wrestlers must be fully inside at all times.",
+          "feedback": "The rule does not require both athletes to be fully inbounds.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stay attentive and follow the official’s decision on whether wrestling continues.",
+          "feedback": "The boundary is an official decision and may be based on one point of contact.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:near-fall-no-signal",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "During an ongoing pinning situation you think near-fall criteria were met, but the referee has not signaled points. What should you base the clock and score decision on at the stoppage?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-11-2c, 5-11-4b",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The award the official signals when the situation ends.",
+          "feedback": "Wait for the actual award rather than guessing at it.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "An estimate you add to the board while the situation is still live.",
+          "feedback": "An unconfirmed count is not the official score.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:not-double-nearfall",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The criteria appear to be reached twice in one continuous pinning situation. Your corner is planning around the score after the stoppage. Which is the better check?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-11-2c, 5-11-4b",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Add both estimates because it looked like two counts.",
+          "feedback": "Adding estimates could produce a score that never existed.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm the single official award before planning around the total.",
+          "feedback": "The same continuous situation does not create two separate awards.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:technical-lead-ongoing",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The near-fall points could put you up by 15, but the referee has not stopped the ongoing situation. What is your cue to stop?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-11-2c, 5-11-4b",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Wait for the official’s stoppage, not your own calculation.",
+          "feedback": "The timing of a technical-fall stoppage accounts for the ongoing situation.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Stop as soon as you estimate the difference is 15.",
+          "feedback": "An estimated lead does not end the action.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:injury-imminent-score",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An injury interrupts an exchange just as a score looks possible. What belongs in the plan after the stoppage?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "8-2-9",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume no points can count because the exchange was interrupted.",
+          "feedback": "The interruption alone does not settle the award.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Wait for the official’s scoring decision, then use the confirmed score.",
+          "feedback": "The official may apply imminent scoring where the criteria are met.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:score-no-control",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You see the referee show No Control at a boundary stoppage. Which board expectation is safer?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "NFHS Official Signals",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Don’t treat No Control as a takedown award; check the official score.",
+          "feedback": "No Control is not a scoring signal.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Add takedown points in your head because one athlete reached the mat.",
+          "feedback": "Reaching the mat by itself does not tell you there was a takedown award.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:booked-record",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You advance on a bye and your teammate says to add it as a match win when reporting your record. What do you report?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-3-2",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "A win in the record, the same as a bout you wrestled.",
+          "feedback": "Advancing is not the same as contesting a match.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Advancement without a contested match win.",
+          "feedback": "The bracket advanced you, but it did not add a match to your record.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:captain-toss-info",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re preparing for a dual and a teammate predicts which side has a choice. What should you verify before planning around that prediction?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "1-2-3",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "What the captains and referee established at the toss.",
+          "feedback": "Use the official result for this dual.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "What the home team usually does.",
+          "feedback": "A usual pattern is not today’s official result.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:no-center-circle",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "This high school mat doesn’t have the inner ten-foot center circle you are used to. What is your better response?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "2-1-3, 2-1-4",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume the bout can’t begin because the marking is missing.",
+          "feedback": "An unfamiliar marking is not by itself a reason to stop a bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Listen for where the official wants you to set up.",
+          "feedback": "The circle is optional; use the official’s direction.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:corner-vs-wearable",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Before a school match, someone offers an earpiece so you can hear extra coaching in live action. What should you use instead?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "4-3-7",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "An ordinary pre-match cue and normal corner communication.",
+          "feedback": "Make the coaching cue simple without relying on prohibited communication equipment.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The earpiece, because it is only for coaching.",
+          "feedback": "Being for coaching is exactly why the device is a concern.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:approved-communication-support",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An opponent has an interpreter with event approval. You expected instructions to come only through spoken words. What guides your decisions?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "CIF hearing accommodation, slide 30",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume the opponent is receiving an illegal tactical advantage.",
+          "feedback": "Approved support should not change how you respond to the official.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Continue to follow the official’s instructions and let the approved support do its job.",
+          "feedback": "An accommodation is not the same as a coaching channel.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:skin-check-dual",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are getting dressed for a dual meet, and a teammate says skin and grooming checks are only at tournaments. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "CIF pre-match checks slides 19–20",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the dual meet’s pre-match check directions.",
+          "feedback": "California’s checks apply in both settings.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Skip check-in because it is not a tournament.",
+          "feedback": "The meet format doesn’t remove the check.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:hurt-report",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a stoppage you are unsure whether you can safely continue. What do you do before worrying about losing the match?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Official and medical supervision",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Decide based on the score alone and keep symptoms to yourself.",
+          "feedback": "The score doesn’t tell anyone whether continuing is safe.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Tell the official or event medical staff exactly what you’re feeling.",
+          "feedback": "Accurate safety information comes before match strategy.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:timeout-name",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An unusual pause is called and you don’t know whether it is blood, injury, recovery or another timeout. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "5-28-4",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Listen for the official reason and instructions.",
+          "feedback": "The type of timeout affects what you should expect next.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume all timeouts are charged identically.",
+          "feedback": "Different categories are not interchangeable.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:scoring-vs-clock",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are down two and have eight seconds left. Your usual plan assumes plenty of time to build an advantage. What is the right thing to reassess?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: time and score",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Keep the usual priority without considering how much time is left.",
+          "feedback": "The same deficit can call for different priorities at different times.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Whether your next priority fits both the deficit and the short time.",
+          "feedback": "The score and clock together define the problem.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:different-awards",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee announces an ordinary three-point takedown after you trailed by one. The board hasn’t updated yet. What’s the useful next step during the pause?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "9-1-2",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Confirm that the board reflects a two-point lead before using it in your plan.",
+          "feedback": "Three points changes a one-point deficit into a two-point lead.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume any takedown merely ties a one-point deficit.",
+          "feedback": "The announced award is larger than the old deficit.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:coach-question-live",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your corner disagrees with a live call. The athletes haven’t been told to stop. What’s the athlete’s priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "7-5-2",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Stop wrestling to bring the coach to the mat immediately.",
+          "feedback": "The athlete shouldn’t create a live stoppage for a coach dispute.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Continue as directed by the referee and let the coach use the proper moment to ask.",
+          "feedback": "The coach’s question and the referee’s instruction are separate.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:check-uniform",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your uniform feels loose enough to distract you before the match. What should you do while you still have time?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "NFHS proper uniform fit guidance",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Tell your coach and get it properly fitted or approved before competing.",
+          "feedback": "The pre-match moment gives you time to fix a fit issue.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Ignore it until it affects movement in the match.",
+          "feedback": "A problem that affects safe movement won’t fix itself mid-match.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:after-unexpected-call",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An unexpected call breaks your concentration, but the referee gives you a clear restart instruction. What should have your attention now?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: restart",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Trying to settle how you feel about the call before listening.",
+          "feedback": "Dwelling on the call can make you miss what happens next.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The instruction and one controllable priority for the restart.",
+          "feedback": "The restart is a decision you can make now.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:hearing-official-cue",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The gym is loud and you missed part of a restart instruction. You are still stopped. Which response helps?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: official communication",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Look to the official and clarify before acting.",
+          "feedback": "Clarify with the person directing the restart.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Use the crowd’s reaction to decide what they meant.",
+          "feedback": "The crowd’s reaction is not an instruction.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:between-period-cue",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You remember your coach’s cue from the last period, but the verified score reverses the situation. What do you ask about at the next available break?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: adapting after a change",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Whether you can undo the last score by following the old cue.",
+          "feedback": "A cue changes the next decision, not the past score.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Whether the same cue still fits the new score and time.",
+          "feedback": "The cue should fit what is happening now.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:medically-cleared-restart",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee pauses so a safety concern can be checked. You feel ready before the official has released the pause. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: safety and restart",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Wait for the official to direct the restart.",
+          "feedback": "Personal readiness and official clearance are not interchangeable.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Resume when you personally feel ready.",
+          "feedback": "Resuming early ignores the stoppage.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "cif-central-hs-folkstyle-2027:review-a-decision",
+      "packId": "cif-central-hs-folkstyle-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "After a school match, your coach asks which decision you would change. You won, but a clock mistake nearly changed the outcome. What do you bring up?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://nfhs.org/sports/wrestling/rules",
+      "reviewTopic": "Coaching scenario: post-match review",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Nothing; winning means every decision was good enough.",
+          "feedback": "A win can hide a repeatable mistake worth fixing.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The clock mistake and what cue would prevent it next time.",
+          "feedback": "The result and decision quality are different things.",
+          "points": 5
+        }
+      ]
     }
   ]
 }
