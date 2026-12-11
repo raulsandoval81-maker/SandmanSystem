@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "bankId": "usaw-greco-roman-iq1-2027",
+  "bankVersion": "1.0.0",
+  "questions": [
+    {
+      "id": "usaw-greco-roman-iq1-2027-1",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Greco-Roman",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Which scoring lead is the technical-superiority threshold in USA Wrestling Greco-Roman?",
+      "explanation": "Greco-Roman uses an eight-point threshold, unlike Freestyle.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "8 points",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "10 points",
+          "xp": 0
+        },
+        {
+          "id": "other-1",
+          "label": "15 points",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Section 10, end of the bout / technical superiority"
+      },
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027-2",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Greco-Roman",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "Is a grasp below the beltline allowed as a scoring action in Greco-Roman?",
+      "explanation": "Greco-Roman has a below-the-belt restriction. The official applies the rules of the announced style.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "No",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "Yes, it is treated like a Freestyle action",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Foreword, Greco-Roman and Freestyle distinctions"
+      },
+      "contentVersion": "1.0.0"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027-3",
+      "sport": "wrestling",
+      "ruleset": "USA Wrestling Greco-Roman",
+      "division": "National rules concepts; not event eligibility",
+      "ageEligibility": {
+        "minimum": 7,
+        "maximum": 120
+      },
+      "reviewStatus": "source-verified",
+      "publicationStatus": "published",
+      "rulesEdition": "2027",
+      "audience": "Athlete IQ",
+      "category": "style-switch",
+      "difficulty": 1,
+      "format": "multiple-choice",
+      "prompt": "If the official calls passivity, does the official apply the Greco-Roman procedure or the Freestyle clock procedure?",
+      "explanation": "The two styles use distinct passivity procedures. Apply the one in force for that bout.",
+      "answerOptions": [
+        {
+          "id": "correct",
+          "label": "The Greco-Roman procedure",
+          "xp": 5
+        },
+        {
+          "id": "other-0",
+          "label": "The Freestyle procedure",
+          "xp": 0
+        }
+      ],
+      "source": {
+        "organization": "USA Wrestling",
+        "title": "2027 USA Wrestling Rule Book",
+        "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
+        "locator": "Rules 16.21–16.24, passivity"
+      },
+      "contentVersion": "1.0.0"
+    }
+  ]
+}
