@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join, resolve} from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
@@ -9,10 +9,10 @@ import assert from "node:assert/strict";
 // Local fixture only: for a protected synthetic browser session, route ONLY
 // these URLs to the output bytes. Never upload this directory to Firebase.
 // Fixture flags satisfy the real player's filters; they do not certify content.
-const [target, revision] = process.argv.slice(2);
+const [target, revision, candidateRoot] = process.argv.slice(2);
 assert.equal(target, "sandman-combat-staging", "Expected staging-only target");
 assert(/^[a-f0-9]{40}$/.test(revision || ""), "Expected exact reviewed commit SHA");
-const root = fileURLToPath(new URL("../../../", import.meta.url));
+const root = candidateRoot ? resolve(candidateRoot) : fileURLToPath(new URL("../../../", import.meta.url));
 const git = (...args) => execFileSync("git", ["-C", root, ...args], {maxBuffer: 2**20});
 assert.equal(git("rev-parse", "HEAD").toString().trim(), revision, "Wrong checkout");
 const blob = path => git("show", revision + ":" + path);
