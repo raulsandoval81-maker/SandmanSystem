@@ -6,9 +6,14 @@ import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js
 
 import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
 import { disciplineLabel } from "/assets/js/discipline-policy.js";
-import { IQ_DIFFICULTIES, IQ_NEW_MODES, foundationsDifficultyAccess, foundationsWrestlingPack,
+import { IQ_DIFFICULTIES, IQ_NEW_MODES, foundationsDifficultyAccess,
   gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, questionsForDifficulty,
   rankUnlockedIqTier, planRefCall, planStyleSwitch, createFoundationsSessionDraw } from "/assets/js/combat-iq/foundations-next.js";
+
+import { matchDecisionsDifficultyAccess } from "/assets/js/combat-iq/match-decisions.mjs";
+import { mountMatchDecisionsPanel } from "/assets/js/combat-iq/match-decisions-panel.mjs";
+import { loadMatchDecisionsBank } from "/assets/js/combat-iq/match-decisions-catalog.mjs";
+import { foundationsStylePacks } from "/assets/js/combat-iq/foundations-style-packs.mjs";
 
 const elements = {
   picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
@@ -34,6 +39,29 @@ let progress = null;
 let timerId = null;
 let earnedTier = 0;
 let styleQuestions = {};
+let matchScenarios = [];
+let packLoadId = 0;
+let packLoading = false;
+const matchHost = document.createElement("section");
+matchHost.className = "combat-iq-game";
+matchHost.hidden = true;
+elements.picker.after(matchHost);
+function matchReady() {
+  return !packLoading && !!selectedPack && matchDecisionsDifficultyAccess(matchScenarios, selectedPack.id, {rankTier:earnedTier}).beginner;
+}
+function startMatchDecisions() {
+  if (!matchReady()) return;
+  if (mountMatchDecisionsPanel(matchHost, {eligible:matchScenarios, packId:selectedPack.id, athleteId,
+    rankTier:earnedTier, storage:localStorage}, {onBack:() => {
+      matchHost.hidden = true;
+      elements.picker.hidden = false;
+      document.querySelector('[data-mode="rules-challenge"]').focus();
+    }})) {
+    elements.picker.hidden = true;
+    matchHost.hidden = false;
+    matchHost.querySelector("h2")?.focus();
+  }
+}
 const iqOneStyleLabel = {folkstyle: "Folkstyle", freestyle: "Freestyle", "greco-roman": "Greco-Roman"};
 let runDifficulty = "beginner";
 const sessionDraws = new Map();
@@ -63,9 +91,9 @@ function renderLadder() {
     const tier = index + 1;
     const card = document.createElement("div");
     const title = document.createElement("strong");
-    title.textContent = "IQ " + tier + " · " + (tier === 1 ? iqOneLabel(activeDiscipline) : name);
+    title.textContent = "IQ " + tier + " · " + (tier === 1 ? (matchReady() ? "Match Decisions" : iqOneLabel(activeDiscipline)) : name);
     const badge = document.createElement("span");
-    badge.textContent = tier === 1 && earnedTier >= 1 && rulesChallengeFor(elements.difficulty.value).length ? "Available" :
+    badge.textContent = tier === 1 && earnedTier >= 1 && (matchReady() || rulesChallengeFor(elements.difficulty.value).length) ? "Available" :
       tier <= earnedTier ? "Rank earned · mode not available yet" : "Opens with rank promotion";
     card.append(title, badge);
     return card;
@@ -91,7 +119,7 @@ function modePlan(difficulty, advanceClassic = false) {
 }
 function rulesChallengeFor(difficulty) {
   if (earnedTier < 1) return [];
-  if (activeDiscipline === "wrestling") return planStyleSwitch({ ...styleQuestions, folkstyle: questions }, difficulty);
+  if (activeDiscipline === "wrestling") return selectedPack?.style === "folkstyle" ? planStyleSwitch({ ...styleQuestions, folkstyle: questions }, difficulty) : [];
   if (activeDiscipline === "boxing" || activeDiscipline === "muay-thai") return planRefCall(questions, difficulty);
   return [];
 }
@@ -104,9 +132,9 @@ function refreshModes() {
   const learnCount = questionsForDifficulty(questions, difficulty).length;
   for (const button of document.querySelectorAll("[data-mode]")) {
     if (button.dataset.mode === "rules-challenge") {
-      button.querySelector("strong").textContent = iqOneLabel(activeDiscipline);
+      button.querySelector("strong").textContent = matchReady() ? "Match Decisions" : iqOneLabel(activeDiscipline);
       button.hidden = earnedTier < 1;
-      button.disabled = !rulesChallengeFor(difficulty).length;
+      button.disabled = !matchReady() && !rulesChallengeFor(difficulty).length;
       continue;
     }
     button.disabled = button.dataset.mode === "learn" ? !learnCount : !plan[button.dataset.mode]?.length;
@@ -120,8 +148,18 @@ function refreshModes() {
 async function loadPack() {
   refreshPackDetails();
   if (!selectedPack) throw new Error("No reviewed rules pack is eligible for this athlete profile.");
-  const loaded = await loadCombatIqBank(selectedPack.url, { sport: selectedPack.sport, audience: "Athlete IQ", age: athleteAge });
+  const pack = selectedPack;
+  const generation = ++packLoadId;
+  packLoading = true;
+  matchScenarios = [];
+  const [loaded, decisions] = await Promise.all([
+    loadCombatIqBank(pack.url, { sport: pack.sport, audience: "Athlete IQ", age: athleteAge }),
+    earnedTier >= 1 ? loadMatchDecisionsBank(pack.id, athleteAge).catch(() => []) : [],
+  ]);
+  if (generation !== packLoadId) return;
+  packLoading = false;
   questions = [...loaded.questions];
+  matchScenarios = decisions;
   elements.difficulty.value = "beginner";
   refreshModes();
 }
@@ -130,7 +168,8 @@ function roundFor(mode, difficulty) {
   return mode === "learn" ? questionsForDifficulty(questions, difficulty) : modePlan(difficulty)[mode] || [];
 }
 function start(mode, confirmed = false) {
-  if (!selectedPack || !questions.length) return;
+  if (mode === "rules-challenge" && matchReady()) return startMatchDecisions();
+  if (packLoading || !selectedPack || !questions.length) return;
   const difficulty = elements.difficulty.value;
   if (!difficultyAccess()[difficulty] || !["learn", "classic", "qualifying", "rules-challenge"].includes(mode)) return;
   const items = mode === "classic" ? modePlan(difficulty, true).classic : roundFor(mode, difficulty);
@@ -235,21 +274,23 @@ try {
   packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge,
     experience }, profileSelection)];
   earnedTier = rankUnlockedIqTier(self.athlete, activeDiscipline, experience);
-  if (activeDiscipline === "wrestling" && earnedTier >= 1) {
+  const readyStylePackIds = [];
+  if (activeDiscipline === "wrestling") {
     await Promise.all(["freestyle", "greco-roman"].map(async (style) => {
       const approved = packs.find((pack) => pack.iqOneStyle === style && pack.sanctioningBody === "USA Wrestling");
       if (!approved) return;
       try {
         const bank = await loadCombatIqBank(approved.url, { sport: "wrestling", audience: "Athlete IQ", age: athleteAge });
-        styleQuestions[style] = bank.questions;
+        if (earnedTier >= 1) styleQuestions[style] = bank.questions;
+        if (planFoundationsRound(bank.questions, "beginner").qualifying.length === 20) readyStylePackIds.push(approved.id);
       } catch { /* A missing alternate pack must not block Foundations. */ }
     }));
   }
   if (activeDiscipline === "wrestling") {
-    const defaultId = foundationsWrestlingPack(athleteAge);
-    packs = packs.filter(({id}) => id === defaultId);
-    elements.pack.hidden = true;
-    elements.packLabel.hidden = true;
+    const eligibleWrestling = packs;
+    packs = foundationsStylePacks(eligibleWrestling, {age:athleteAge, activeDiscipline, readyPackIds:readyStylePackIds});
+    elements.pack.hidden = packs.length <= 1;
+    elements.packLabel.hidden = packs.length <= 1;
     if (!packs.length && athleteAge >= 14) throw new Error("California High School Folkstyle is still in review.");
   }
   if (!packs.length) throw new Error(`No reviewed rules pack is eligible for ${disciplineLabel(activeDiscipline)} at this athlete’s age. To switch sports, use your Athlete Profile.`);
