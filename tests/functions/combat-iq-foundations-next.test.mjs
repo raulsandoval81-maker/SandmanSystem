@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { foundationsDifficultyAccess, foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, planRefCall, planStyleSwitch, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
+import { createFoundationsSessionDraw, foundationsDifficultyAccess, foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, planRefCall, planStyleSwitch, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
 
 import { loadCombatIqProgress, recordCombatIqRound } from "../../public/assets/js/combat-iq/progress.js";
 
@@ -76,4 +76,15 @@ test("IQ 1 uses reviewed Ref's Call cards and requires all three styles for Styl
   const mixed = planStyleSwitch({folkstyle:q,freestyle:q,"greco-roman":q},"beginner");
   assert.deepEqual(mixed.map(({iqQuestionStyle})=>iqQuestionStyle),["folkstyle","freestyle","greco-roman","folkstyle","freestyle","greco-roman"]);
   assert.equal(new Set(mixed.map(({id})=>id)).size,6);
+});
+
+test("Classic replay rotates the five, leaving a separate qualifier every time", () => {
+  for (let offset = 0; offset < 25; offset += 1) {
+    const first = createFoundationsSessionDraw(questions, "beginner", {offset});
+    const next = createFoundationsSessionDraw(questions, "beginner", {previous:first});
+    assert.equal(next.classic.length,5);
+    assert.equal(next.qualifying.length,20);
+    assert.equal(next.classic.filter(q=>first.classic.some(old=>q.id===old.id)).length,0);
+    assert.equal(next.classic.filter(q=>next.qualifying.some(test=>q.id===test.id)).length,0);
+  }
 });
