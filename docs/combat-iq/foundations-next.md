@@ -1,0 +1,9 @@
+# Combat_IQ next release (draft, not ready to publish)
+
+- IQ 0 Learn and Classic: follow the athlete profile sport. No Wrestling style picker at IQ 0.
+- Wrestling before 14: USA Wrestling Kids Folkstyle. At 14+, default to NFHS / CIF Central Section high-school Folkstyle and remove Kids Folkstyle from active play. Preserve old ruleset history. No automatic fallback to another style.
+- The first Sandman rank promotion opens IQ 1: Rules Challenge. Wrestling presents Style Switch with separate Freestyle and Greco introductions, then clearly labeled mixed questions. Boxing and Muay Thai present Ref's Call under their own reviewed rulesets. Do not publish unsupported modes or use a local quiz tier as rank authority. IQ 2 Head-to-Head, IQ 3 Survival, IQ 4 Ranked.
+- Rank is read-only and follows the active discipline where the athlete profile has discipline-specific ranks. Scores cannot change rank, athlete XP, or rank access. Standalone progression is out of scope.
+- Per sport, ruleset and eligible age group, require 25 distinct approved questions per difficulty: five Classic and twenty non-overlapping binary-scored questions in a qualifier. With 17/20 correct, unlock the next difficulty only when its pool is ready. Keep prior difficulties and review history accessible; no old five-item qualifier may auto-unlock a difficulty.
+- Ship Beginner coverage across the three original sports and CIF Folkstyle as the school-rules counterpart. Intermediate and Advanced become available only as their banks are completed. No made-up or duplicated quiz cards to fill the minimum. Seed content here is not part of the public catalog.
+- Complete the NFHS/CIF source crosscheck, especially Central Section or event-specific differences; obtain content review. Then wire and test the signed-in screen, rank and age boundaries, review carryover, unsupported packs and the unchanged intro before considering a release.
