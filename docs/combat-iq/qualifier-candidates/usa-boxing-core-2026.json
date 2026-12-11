@@ -339,7 +339,7 @@
           "xp": 0
         }
       ],
-      "explanation": "National competitions use five judges; the referee is not a scoring judge.",
+      "explanation": "National USA Boxing competitions use five scoring judges. The Official in Charge may use three or five at other USA Boxing competitions.",
       "source": {
         "organization": "USA Boxing",
         "title": "Official USA Boxing competition rules",
@@ -554,7 +554,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Do tied overall scores mean the official result is automatically a draw?",
+      "prompt": "In a scored USA Boxing bout, does a judge’s tied score automatically make the official result a draw?",
       "answerOptions": [
         {
           "id": "correct",
@@ -567,7 +567,7 @@
           "xp": 0
         }
       ],
-      "explanation": "USA Boxing provides a tiebreak procedure rather than allowing a tied bout.",
+      "explanation": "A tied score can trigger the rulebook’s tiebreak process. It does not make the official result a draw.",
       "source": {
         "organization": "USA Boxing",
         "title": "Official USA Boxing competition rules",
