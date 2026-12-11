@@ -1,10 +1,11 @@
 import { createClassicRound, createCombatIqRun, CombatIqRunError } from "/assets/js/combat-iq/engine.js";
-import { combatIqAthleteAge, combatIqModeAccess, combatIqPackSupportsMode, eligiblePacks, IQ_TIERS } from "/assets/js/combat-iq/access-policy.js";
+import { combatIqActiveDiscipline, combatIqAthleteAge, combatIqModeAccess, combatIqPackSupportsMode, eligiblePacks, IQ_TIERS } from "/assets/js/combat-iq/access-policy.js";
 import { loadCombatIqBank, loadCombatIqCatalog } from "/assets/js/combat-iq/question-bank.js";
 import { loadCombatIqProgress, recordCombatIqRound } from "/assets/js/combat-iq/progress.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 
 import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
+import { disciplineLabel } from "/assets/js/discipline-policy.js";
 
 const elements = {
   picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
@@ -19,6 +20,7 @@ const elements = {
 
 let athleteId = "";
 let athleteAge = null;
+let activeDiscipline = "";
 let packs = [];
 let selectedPack = null;
 let questions = [];
@@ -28,7 +30,16 @@ let progress = null;
 let timerId = null;
 
 function modeName(mode) {
-  return mode === "learn" ? "Learn" : mode === "classic" ? "Classic" : mode === "qualifying" ? "Qualifying Round" : "Test Your Might";
+  switch (mode) {
+    case "learn": return "Learn";
+    case "classic": return "Classic";
+    case "qualifying": return "Qualifying Round";
+    case "head-to-head": return "Head-to-Head";
+    case "survival": return "Survival";
+    case "corner-challenge": return "Test Your Might";
+    case "ranked": return "Ranked";
+    default: return "Unknown mode";
+  }
 }
 function stopTimer() { if (timerId) window.clearInterval(timerId); timerId = null; }
 function maxBaseXp(items) { return items.reduce((sum, question) => sum + Math.max(...question.answerOptions.map((option) => option.xp)), 0); }
@@ -48,7 +59,7 @@ function renderLadder() {
 function refreshPackDetails() {
   selectedPack = packs.find((pack) => pack.id === elements.pack.value) || packs[0] || null;
   if (!selectedPack) return;
-  elements.packDetails.textContent = `${selectedPack.style} · ${selectedPack.ruleset} · ${selectedPack.edition} · ${selectedPack.division}`;
+  elements.packDetails.textContent = `${disciplineLabel(activeDiscipline)} · ${selectedPack.style} · ${selectedPack.ruleset} · ${selectedPack.edition} · ${selectedPack.division}`;
 }
 async function loadPack() {
   refreshPackDetails();
@@ -154,9 +165,13 @@ try {
   const experience = athleteExperience(self.athlete, athleteId);
   document.body.classList.toggle("f4-athlete", experience === "full");
   if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
+  let profileSelection = "";
+  try { profileSelection = localStorage.getItem(`sandman_active_discipline_${athleteId}`) || ""; } catch { /* Use the profile default. */ }
+  activeDiscipline = combatIqActiveDiscipline(self.athlete, profileSelection);
+  if (!activeDiscipline) throw new Error("No active discipline is set. Check your Athlete Profile.");
   packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge,
-    experience })];
-  if (!packs.length) throw new Error("No reviewed rules pack is eligible for this athlete’s selected sport and age.");
+    experience }, profileSelection)];
+  if (!packs.length) throw new Error(`No reviewed rules pack is eligible for ${disciplineLabel(activeDiscipline)} at this athlete’s age. To switch sports, use your Athlete Profile.`);
   elements.pack.replaceChildren(...packs.map((pack) => {
     const option = document.createElement("option"); option.value = pack.id; option.textContent = `${pack.label} · ${pack.division}`; return option;
   }));

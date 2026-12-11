@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { combatIqAthleteAge, combatIqModeAccess, eligiblePacks, IQ_TIERS } from "../../public/assets/js/combat-iq/access-policy.js";
+import { combatIqActiveDiscipline, combatIqAthleteAge, combatIqModeAccess, eligiblePacks, IQ_TIERS } from "../../public/assets/js/combat-iq/access-policy.js";
 import { loadCombatIqProgress, recordCombatIqRound } from "../../public/assets/js/combat-iq/progress.js";
 
 const root = (path) => new URL(`../../${path}`, import.meta.url);
@@ -72,4 +72,22 @@ test("signed-in profiles can use the verified nested birth date without opening 
   assert.equal(combatIqAthleteAge({ profile: { dob: "2012-02-31T00:00:00Z" } }, now), null);
   assert.equal(combatIqAthleteAge({ age: "" }, now), null);
   assert.equal(combatIqAthleteAge({ profile: { dob: "2012-12-10" }, dob: "2014-12-10" }, now), 12);
+});
+
+test("Combat IQ follows the enrolled profile selection and never borrows another sport’s packs", () => {
+  const athlete = { age: 14, experience: "full", activeDiscipline: "wrestling",
+    disciplineIds: ["wrestling", "boxing", "mma"], disciplines: { wrestling: {}, boxing: {} } };
+  const packs = (profileSelection) => eligiblePacks(catalog, athlete, profileSelection).map(({ id }) => id);
+  assert.equal(combatIqActiveDiscipline(athlete, "Boxing"), "boxing");
+  assert.deepEqual(packs("Boxing"), ["usa-boxing-core-2026"]);
+  assert.deepEqual(packs("wrestling"), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(packs("muay-thai"), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(packs("mma"), []);
+  assert.deepEqual(packs(""), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(eligiblePacks(catalog, { ...athlete, age: 13 }, "boxing"), []);
+
+  const first = catalog.packs.find(({ id }) => id === "usaw-kids-folkstyle-2027");
+  const alternate = { ...first, id: "synthetic-wrestling-ruleset", style: "Freestyle",
+    label: "Synthetic second ruleset" };
+  assert.equal(eligiblePacks({ packs: [...catalog.packs, alternate] }, athlete, "wrestling").length, 2);
 });
