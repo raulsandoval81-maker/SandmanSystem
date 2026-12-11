@@ -2746,6 +2746,1228 @@
           "points": 5
         }
       ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:first-activity-younger",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re in a 16U-or-younger Freestyle bout. The board shows activity time against you, but you didn’t hear an earlier verbal warning. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.3–16.5; the younger workflow can begin without a formal verbal warning.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Treat the displayed activity period as live and follow the referee.",
+          "feedback": "16.3–16.5; the younger workflow can begin without a formal verbal warning.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Ignore it because a formal warning always has to come first.",
+          "feedback": "Recheck the priority. 16.3–16.5; the younger workflow can begin without a formal verbal warning.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:warning-older",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a Junior-or-older Freestyle bout, the referee formally warns you for first passivity. No activity timer is showing. What should you read from that?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.8–16.11; the formal warning and activity period are different steps.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Treat the warning as the end of a 30-second activity period.",
+          "feedback": "Recheck the priority. 16.8–16.11; the formal warning and activity period are different steps.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Respond to the warning; don’t assume a countdown already started.",
+          "feedback": "16.8–16.11; the formal warning and activity period are different steps.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-needs-score",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Freestyle activity period is running against you. The time is nearly up. What does the rule require to avoid giving up the activity-time point?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.6–16.7; activity by itself is not the same as scoring.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Score before the time expires.",
+          "feedback": "16.6–16.7; activity by itself is not the same as scoring.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only look busy before time expires.",
+          "feedback": "Recheck the priority. 16.6–16.7; activity by itself is not the same as scoring.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-your-point",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You score while the Freestyle activity timer applies to you. The referee confirms the score. What should you expect from that timer?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.7; an eligible score by the designated wrestler clears the activity requirement.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "It restarts and still requires another score from you.",
+          "feedback": "Recheck the priority. 16.7; an eligible score by the designated wrestler clears the activity requirement.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "It clears without an activity-time penalty.",
+          "feedback": "16.7; an eligible score by the designated wrestler clears the activity requirement.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-other-score",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Freestyle activity time is running against you. Your opponent scores and the action continues. What should you check next?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.7; the obligation applies to the wrestler on activity time.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Check the remaining activity time; your opponent scoring did not fulfill your requirement.",
+          "feedback": "16.7; the obligation applies to the wrestler on activity time.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume their score completed the requirement on your behalf.",
+          "feedback": "Recheck the priority. 16.7; the obligation applies to the wrestler on activity time.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-point-without-whistle",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Freestyle activity time expires without you scoring. The board adds a point for the opponent and there is no stoppage. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.6, 16.17; officials do not have to stop action to award that point.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Stop by yourself until a restart is called.",
+          "feedback": "Recheck the priority. 16.6, 16.17; officials do not have to stop action to award that point.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stay engaged and follow the referee’s live signal.",
+          "feedback": "16.6, 16.17; officials do not have to stop action to award that point.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:scoreless-checkpoint",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The first Freestyle period is scoreless at its applicable activity checkpoint. What’s a better preparation for the official discussion?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.16; the officials address the scoreless period through the activity procedure.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Be ready to see which athlete is put on activity time.",
+          "feedback": "16.16; the officials address the scoreless period through the activity procedure.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume a 0–0 first period means the match has ended.",
+          "feedback": "Recheck the priority. 16.16; the officials address the scoreless period through the activity procedure.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:takedown-lead-math",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The board shows 3–3. The referee confirms a standard Freestyle takedown for you. What new score should you look for?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "11.7; a Freestyle takedown adds two match points.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "6–3, because the Folkstyle value carries over.",
+          "feedback": "Recheck the priority. 11.7; a Freestyle takedown adds two match points.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "5–3.",
+          "feedback": "11.7; a Freestyle takedown adds two match points.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:highest-action",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Two Freestyle wrestlers are tied on points. The official compares highest-value actions before the other criteria. What should a coach check first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; last technical point is not the first comparison.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Which wrestler has the better highest-value scoring record.",
+          "feedback": "10.2; last technical point is not the first comparison.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Which wrestler scored last without checking action values.",
+          "feedback": "Recheck the priority. 10.2; last technical point is not the first comparison.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:last-technical",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "In a tied Freestyle bout, highest-value action counts and caution counts are equal. Which detail can now matter?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; last technical point is used after the earlier criteria are equal.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Who was assigned the red side.",
+          "feedback": "Recheck the priority. 10.2; last technical point is used after the earlier criteria are equal.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Who scored the last technical point.",
+          "feedback": "10.2; last technical point is used after the earlier criteria are equal.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:in-bounds-action",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You see an original Freestyle action start inside and finish beyond the boundary. The ref hasn’t stopped yet. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "9.8; a continuous action started in bounds can count.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the referee rather than stopping on sight of the boundary.",
+          "feedback": "9.8; a continuous action started in bounds can count.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume action outside the boundary has no possible score and stop yourself.",
+          "feedback": "Recheck the priority. 9.8; a continuous action started in bounds can count.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:stepout-score-check",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The official awards your opponent one point at the edge and stops action. You thought the old score was tied. What should you read before choosing your next priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Official awards change the score regardless of whether they come from a takedown.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume it is still tied until someone scores a takedown.",
+          "feedback": "Recheck the priority. Official awards change the score regardless of whether they come from a takedown.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Read the updated board and prepare for the confirmed restart.",
+          "feedback": "Official awards change the score regardless of whether they come from a takedown.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:railed-action-result",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Freestyle bout stops for an injury check. Your corner is still talking about the action before the pause. What needs to be confirmed before resuming?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Official and medical directions set the conditions for the next decision.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official restart and score, and clearance to continue.",
+          "feedback": "Official and medical directions set the conditions for the next decision.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only whether your corner thought the move worked.",
+          "feedback": "Recheck the priority. Official and medical directions set the conditions for the next decision.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:under-ten",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re ahead 12–3 in Freestyle and the official hasn’t stopped the bout. What should you assume?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.1; the Freestyle threshold is a ten-point difference.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "End the bout yourself because nine is high enough in both Olympic styles.",
+          "feedback": "Recheck the priority. 10.1; the Freestyle threshold is a ten-point difference.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep following the officials; the nine-point difference is below the usual threshold.",
+          "feedback": "10.1; the Freestyle threshold is a ten-point difference.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:continuation-confirm",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An award appears to create a ten-point Freestyle difference while an immediate inbounds counteraction may still count. What tells you the sequence is over?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.1; an eligible continuation can change whether the threshold is still met.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official’s completed decision and signal.",
+          "feedback": "10.1; an eligible continuation can change whether the threshold is still met.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your first calculation of the difference during the action.",
+          "feedback": "Recheck the priority. 10.1; an eligible continuation can change whether the threshold is still met.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:parterre-mode",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re in Freestyle mat wrestling and would rather restart on your feet. Which decision stays within the referee’s process?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "9.5–9.6; a wrestler does not independently restart the bout.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose your own standing restart without waiting.",
+          "feedback": "Recheck the priority. 9.5–9.6; a wrestler does not independently restart the bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Continue as directed until the referee orders a standing restart.",
+          "feedback": "9.5–9.6; a wrestler does not independently restart the bout.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:no-review-passivity",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your coach thinks a Freestyle passivity call was wrong. A designated event has video review. What should you be ready to do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "9.11; the existence of video review doesn’t make passivity challengeable.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the restart; passivity is not a video-challenge situation.",
+          "feedback": "9.11; the existence of video review doesn’t make passivity challengeable.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Wait for video review before obeying the restart.",
+          "feedback": "Recheck the priority. 9.11; the existence of video review doesn’t make passivity challengeable.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:wristband-cue",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You hear a color called for activity time but aren’t sure if it was yours. There’s a pause before action. What is the clearer source?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose whichever side sounds loudest in the crowd.",
+          "feedback": "Recheck the priority. 16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Check the display and the official’s indication.",
+          "feedback": "16.4–16.5; officials indicate the designated athlete and display the period before restarting.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:scope-by-division",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You move from a youth experience to an older Freestyle division. What should you verify instead of assuming unchanged passivity handling?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.3–16.11; division affects the warning sequence.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The age division’s own timing and warning procedure.",
+          "feedback": "16.3–16.11; division affects the warning sequence.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Only the color of your singlet.",
+          "feedback": "Recheck the priority. 16.3–16.11; division affects the warning sequence.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:check-time-after-call",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your corner thought there was more time, but the official time is corrected at a pause. Which time belongs in your next plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Use verified time when deciding the next priority.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The time your corner originally saw.",
+          "feedback": "Recheck the priority. Use verified time when deciding the next priority.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The corrected time and score.",
+          "feedback": "Use verified time when deciding the next priority.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:no-count-before-award",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You think you earned a score at the boundary, but the officiating crew is consulting. What’s the right next step?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Consultation can change the official award.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Wait for the confirmed award before planning around the lead.",
+          "feedback": "Consultation can change the official award.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Add the score yourself and start acting as though it already counted.",
+          "feedback": "Recheck the priority. Consultation can change the official award.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:activity-on-opponent",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The other Freestyle wrestler is on activity time and you are not. What should you avoid assuming?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.5–16.7; identify which athlete the extra requirement applies to.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "That the displayed timer is different from the match clock.",
+          "feedback": "Recheck the priority. 16.5–16.7; identify which athlete the extra requirement applies to.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "That the same obligation to score before expiry is assigned to you.",
+          "feedback": "16.5–16.7; identify which athlete the extra requirement applies to.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-freestyle-iq1-2027:different-restart-goal",
+      "packId": "usaw-freestyle-iq1-2027",
+      "minimumAge": 7,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "After an official Freestyle restart you are placed in a position you didn’t expect. What should anchor your next decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Re-read the actual match before you carry over the previous plan.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The confirmed position and current score.",
+          "feedback": "Re-read the actual match before you carry over the previous plan.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The plan that assumed you were restarting elsewhere.",
+          "feedback": "Recheck the priority. Re-read the actual match before you carry over the previous plan.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:first-passivity-choice",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are the active wrestler on the first confirmed Greco passivity call. What should you listen for?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.21; the Greco response gives an immediate point and a restart choice.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The point and your choice of standing or top mat wrestling.",
+          "feedback": "16.21; the Greco response gives an immediate point and a restart choice.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A 30-second Freestyle activity clock against the opponent.",
+          "feedback": "Recheck the priority. 16.21; the Greco response gives an immediate point and a restart choice.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:second-count-total",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your opponent was called passive first, and you receive the next confirmed Greco passivity call against you. Is that the first or second call for the bout?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "It must start a new count because a different wrestler is involved.",
+          "feedback": "Recheck the priority. 16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "It is the second call for the bout.",
+          "feedback": "16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:third-no-point",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The third Greco passivity call is confirmed against your opponent. Which score assumption fits?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.23; the third call is treated differently from the first two.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "There is a restart choice, but no automatic new point for that third call.",
+          "feedback": "16.23; the third call is treated differently from the first two.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Add a point because the earlier call gave one.",
+          "feedback": "Recheck the priority. 16.23; the third call is treated differently from the first two.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:stand-still-counts",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You choose to stand after an ordered Greco passivity restart. What should your corner avoid assuming?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.24; taking standing still counts against the ordered position allotment.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "That the choice actually changes where the next action starts.",
+          "feedback": "Recheck the priority. 16.24; taking standing still counts against the ordered position allotment.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "That choosing standing preserves that ordered position opportunity for later.",
+          "feedback": "16.24; taking standing still counts against the ordered position allotment.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-passivity-first",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco ends 1–1 with one passivity point each, no cautions. You scored first. How should your corner understand the tie?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; this specific Greco case is distinct from a general last-point assumption.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The first passivity point is the key in this stated case.",
+          "feedback": "10.2; this specific Greco case is distinct from a general last-point assumption.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The second passivity point always wins every 1–1 tie.",
+          "feedback": "Recheck the priority. 10.2; this specific Greco case is distinct from a general last-point assumption.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-technical-difference",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco is 1–1, with no cautions. You were awarded the first passivity point; the opponent got the second point from a technical action. What do you read?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; distinguish technical and nontechnical points when applying this case.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Your first point wins regardless of what the second point was.",
+          "feedback": "Recheck the priority. 10.2; distinguish technical and nontechnical points when applying this case.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The opponent’s technical point is decisive in this stated case.",
+          "feedback": "10.2; distinguish technical and nontechnical points when applying this case.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-two-technical",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco ends with a technical point each and no cautions. Your opponent got the last technical point. What does that mean here?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; do not apply the two-passivity-points rule to two technical points.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The last technical point can decide this specific tie.",
+          "feedback": "10.2; do not apply the two-passivity-points rule to two technical points.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Being first to score wins even when both points are technical.",
+          "feedback": "Recheck the priority. 10.2; do not apply the two-passivity-points rule to two technical points.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-caution",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The posted Greco 1–1 example matches your situation: you scored first but have a caution and the other athlete has none. What do you check before assuming you’re ahead?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.2; this case cannot be read from score order alone.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Only the order in which points appeared.",
+          "feedback": "Recheck the priority. 10.2; this case cannot be read from score order alone.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "How the caution affects the stated tie case.",
+          "feedback": "10.2; this case cannot be read from score order alone.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:threshold-eight",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco board shows 11–3 and the referee is confirming the result. Which difference are they checking against technical superiority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.1; Greco uses an eight-point difference.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Eight points.",
+          "feedback": "10.1; Greco uses an eight-point difference.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Ten points, because Freestyle and Greco are identical.",
+          "feedback": "Recheck the priority. 10.1; Greco uses an eight-point difference.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:below-threshold",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Greco exchange ends at 9–2, and the referee has not stopped the bout. What should you expect?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.1; seven points is below the usual eight-point threshold.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Declare the bout over because an opponent was behind by more than five.",
+          "feedback": "Recheck the priority. 10.1; seven points is below the usual eight-point threshold.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep following the referee; a seven-point difference is below the usual threshold.",
+          "feedback": "10.1; seven points is below the usual eight-point threshold.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:passivity-confirm",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee prompts both athletes to be more active, but no formal Greco passivity is confirmed. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.21, 16.25; referee stimulation and a scored call are not the same.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Respond to the prompt and watch for the official decision.",
+          "feedback": "16.21, 16.25; referee stimulation and a scored call are not the same.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the prompt alone awarded a point.",
+          "feedback": "Recheck the priority. 16.21, 16.25; referee stimulation and a scored call are not the same.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:referee-restart",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco official directs a standing restart after consultation. You expected top mat wrestling. Which plan applies?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Use the official’s actual instructions, not your earlier assumption.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Start in the position you expected before the officials conferred.",
+          "feedback": "Recheck the priority. Use the official’s actual instructions, not your earlier assumption.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Use the confirmed standing restart.",
+          "feedback": "Use the official’s actual instructions, not your earlier assumption.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:greco-style-options",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your teammate suggests relying on a Freestyle option that uses the legs on the opponent. What is the better match decision for Greco?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Keep your decisions within Greco’s style restrictions.",
+          "feedback": "USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the option carries over because the two events are held on the same day.",
+          "feedback": "Recheck the priority. USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:edge-legal-engagement",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re ahead near the edge late in a Greco bout. What is a better priority than deliberately leaving the wrestling area?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Try to end every exchange by intentionally leaving the area.",
+          "feedback": "Recheck the priority. USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stay engaged within the rules and follow the official’s instructions.",
+          "feedback": "USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:assigned-choice-confirm",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Greco passivity choice is offered and you missed which athlete it belongs to. What do you do first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "A score deficit does not identify who was given the choice.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Confirm with the referee before taking a position.",
+          "feedback": "A score deficit does not identify who was given the choice.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume it belongs to you because you are behind.",
+          "feedback": "Recheck the priority. A score deficit does not identify who was given the choice.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:choose-position-evidence",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are offered a legal choice of standing or top in Greco. Your corner has observed that your usual choice has not fit this match. What should inform the decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "16.21–16.23; pick among the allowed options using this match, not habit alone.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose your usual position regardless of the evidence.",
+          "feedback": "Recheck the priority. 16.21–16.23; pick among the allowed options using this match, not habit alone.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Consider the observed match and the available legal options.",
+          "feedback": "16.21–16.23; pick among the allowed options using this match, not habit alone.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:unexpected-score-update",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco table corrects the score during a pause. You had planned as if you were ahead. Which information should you use?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "The corrected score replaces your previous assumption.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Use the newly confirmed score.",
+          "feedback": "The corrected score replaces your previous assumption.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Keep using the earlier lead until the next period.",
+          "feedback": "Recheck the priority. The corrected score replaces your previous assumption.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:period-time",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The corrected Greco clock shows significantly less time than you expected. What should you bring into the restart?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "A corrected time changes what can realistically be attempted.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The same longer sequence of priorities you had planned.",
+          "feedback": "Recheck the priority. A corrected time changes what can realistically be attempted.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "One immediate priority chosen for the actual time available.",
+          "feedback": "A corrected time changes what can realistically be attempted.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:no-video-in-venue",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A scoring situation surprises you at a Greco event that is not designated for video challenges. What’s your immediate priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "9.11; a challenge process from another venue is not assumed here.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the confirmed score and restart instructions.",
+          "feedback": "9.11; a challenge process from another venue is not assumed here.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Wait at the start until someone produces video review.",
+          "feedback": "Recheck the priority. 9.11; a challenge process from another venue is not assumed here.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:equipment-approved",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You notice before a Greco bout that your equipment isn’t fitted as expected. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Handle the fit question while action is not underway.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until a live exchange to deal with it.",
+          "feedback": "Recheck the priority. Handle the fit question while action is not underway.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask the coach or official to check it before action.",
+          "feedback": "Handle the fit question while action is not underway.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:injury-disclosure",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "At a Greco stoppage you feel a new symptom and the official asks how you are. Which choice helps the decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "9.4; medical safety does not depend on the standings.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Report it honestly and wait for medical or official direction.",
+          "feedback": "9.4; medical safety does not depend on the standings.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Withhold it because you are unsure how the bout will be scored.",
+          "feedback": "Recheck the priority. 9.4; medical safety does not depend on the standings.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:end-of-action",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You think a sequence has put you eight ahead but the officiating crew is still watching an immediate inbounds continuation. What tells you the bout is ended?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "10.1; the continued scoring sequence can affect whether the threshold remains met.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Your first calculation before the continuation finishes.",
+          "feedback": "Recheck the priority. 10.1; the continued scoring sequence can affect whether the threshold remains met.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The completed official decision.",
+          "feedback": "10.1; the continued scoring sequence can affect whether the threshold remains met.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:source-same-event",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You trained the Greco passivity sequence under one event’s format, and this event publishes a different official supplement. What should you prepare from?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Applicable event rules take precedence over memory.",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Confirm the governing supplement with your corner before the bout.",
+          "feedback": "Applicable event rules take precedence over memory.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the previous event’s version wins because you learned it first.",
+          "feedback": "Recheck the priority. Applicable event rules take precedence over memory.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:review-choice-not-winner",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "After a Greco match your coach asks whether the position choice after passivity helped. You won, but the choice felt rushed. What is worth reviewing?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Separate the decision and reasoning from the overall result.",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Nothing, because winning proves the choice itself was right.",
+          "feedback": "Recheck the priority. Separate the decision and reasoning from the overall result.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "What information you used to choose and what you’d check next time.",
+          "feedback": "Separate the decision and reasoning from the overall result.",
+          "points": 5
+        }
+      ]
     }
   ]
 }
