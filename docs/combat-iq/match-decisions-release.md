@@ -45,3 +45,10 @@ leaderboard, athlete XP, rank, or account/session changes in this release.
 4. Test exact candidate signed in on staging, with temporary test accounts
    cleaned up. Scope protected production to reviewed Hosting files only, keep
    reviewer and rollback protections, and verify deployed bytes/readback.
+
+
+## Owner-directed production candidate
+
+The project owner authorized releasing the exact prepared cards before his personal content review. His personal lesson review follows publication. This is not a declaration that he reviewed the cards. The prepared bank files use explicit owner-release authorization for newly included cards, separate from coach-verified or source-verified labels. Existing verified source cards keep that status only where their question, explanation and options did not change. Only the graded Match Decisions cards are included; the separate practice-only variants are not in this candidate.
+
+The previously protected Foundations workflow and its exact candidate pins are not evidence for this revision. Require new exact-build signed-in staging and an eligible protected production reviewer. Do not bypass an environment approval or substitute the old staging logs. The post-launch Coach Tools preview is not in this shipment.
