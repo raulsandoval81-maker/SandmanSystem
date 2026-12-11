@@ -1,3 +1,5 @@
+import { DISCIPLINE_LABELS, normalizeDisciplineId } from "../discipline-policy.js";
+
 export const IQ_TIERS = Object.freeze([
   Object.freeze({ tier: 0, modes: Object.freeze(["learn", "classic"]), available: true }),
   Object.freeze({ tier: 1, modes: Object.freeze(["head-to-head"]), available: false }),
@@ -45,18 +47,31 @@ export function combatIqAthleteAge(athlete = {}, now = new Date()) {
   return Number.isInteger(age) && age >= 0 && age <= maximum ? age : null;
 }
 export function athleteSportSuggestions(athlete = {}) {
-  const values = [athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.sport, athlete.track, ...Object.keys(athlete.disciplines || {})]
-    .map((value) => String(value || "").trim().toLowerCase()).filter(Boolean);
-  return Object.freeze([...new Set(values.map((value) => value === "muaythai" ? "muay-thai" : value))]);
+  const records = athlete.disciplines && typeof athlete.disciplines === "object"
+    ? Object.keys(athlete.disciplines) : [];
+  const values = [...(Array.isArray(athlete.disciplineIds) ? athlete.disciplineIds : []), ...records,
+    athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.art, athlete.sport]
+    .map(normalizeDisciplineId).filter(Boolean);
+  const legacySport = normalizeDisciplineId(athlete.track);
+  if (!values.length && Object.hasOwn(DISCIPLINE_LABELS, legacySport)) values.push(legacySport);
+  return Object.freeze([...new Set(values)]);
 }
-export function eligiblePacks(catalog, athlete = {}) {
-  const sports = athleteSportSuggestions(athlete);
+export function combatIqActiveDiscipline(athlete = {}, profileSelection = "") {
+  const enrolled = athleteSportSuggestions(athlete);
+  const saved = normalizeDisciplineId(profileSelection);
+  if (enrolled.includes(saved)) return saved;
+  const preferred = [athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.art, athlete.sport]
+    .map(normalizeDisciplineId).find(Boolean);
+  return preferred || enrolled[0] || "";
+}
+export function eligiblePacks(catalog, athlete = {}, profileSelection = "") {
+  const sport = combatIqActiveDiscipline(athlete, profileSelection);
   const age = Number(athlete.age ?? athlete.athleteAge ?? athlete.currentAge);
   return Object.freeze((catalog?.packs || []).filter((pack) => pack.publicationStatus === "published"
     && pack.reviewStatus === "source-verified"
     && Number.isFinite(age) && age >= pack.ageEligibility.minimum && age <= pack.ageEligibility.maximum
     && (!pack.athleteExperience || pack.athleteExperience === athlete.experience)
-    && sports.includes(pack.sport))
-    .map((pack) => Object.freeze({ ...pack, suggested: sports.includes(pack.sport) }))
-    .sort((a, b) => Number(b.suggested) - Number(a.suggested) || a.label.localeCompare(b.label)));
+    && normalizeDisciplineId(pack.sport) === sport)
+    .map((pack) => Object.freeze({ ...pack, suggested: true }))
+    .sort((a, b) => a.label.localeCompare(b.label)));
 }
