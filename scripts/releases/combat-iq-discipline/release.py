@@ -8,6 +8,7 @@ import re
 import runpy
 import sys
 import time
+from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlencode, urlsplit
 
@@ -103,7 +104,7 @@ def staging(data):
                       "project": STAGE_PROJECT, "applicationSha": os.environ["GITHUB_SHA"], "rollbackVersion": prior[1]}, sort_keys=True), flush=True)
 
 
-def production(root, data):
+def production(root, data, recover=False):
     payload = {path: sha(blob) for path, blob in data.items()}
     sys.path.insert(0, str(ROOT.parent / "honor-1129"))
     r = importlib.import_module("release-split-functions-hosting")
@@ -113,6 +114,14 @@ def production(root, data):
 
     def write(url, label, **kwargs):
         require(allowed_write(url), "Write forbidden outside exact production Hosting site")
+        if recover:
+            parts = urlsplit(url)
+            require(parts.netloc == "firebasehosting.googleapis.com" and parts.path == HOST_PATH + "releases"
+                    and parts.query in (
+                        urlencode({"versionName": "sites/sandman-main/versions/6bd1b6b2303fdfff"}),
+                        urlencode({"versionName": "sites/sandman-main/versions/06cf359a736801a5"}),
+                    ) and kwargs.get("body") == {} and kwargs.get("method", "POST") == "POST",
+                    "Recovery can only publish the exact candidate or rollback release")
         return writer(url, label, **kwargs)
 
     def log(stage, **details):
@@ -122,7 +131,8 @@ def production(root, data):
     nonce = os.environ["GITHUB_RUN_ID"]
 
     def raw(cdn, path):
-        with api.session.get(cdn + path + "?iqpilot=" + nonce, headers={"Cache-Control": "no-cache"},
+        with api.session.get(cdn + path + "?" + urlencode({"iqpilot": nonce + "-" + uuid4().hex}),
+                             headers={"Cache-Control": "no-cache, no-store"},
                              allow_redirects=False, timeout=(10, 25)) as res:
             require(res.status_code == 200, f"Missing expected Hosting asset: {path}")
             return res.content
@@ -130,7 +140,8 @@ def production(root, data):
     def check(cdns, files):
         def match(item):
             cdn, path, digest = item
-            require(sha(raw(cdn, path)) == digest, "Unexpected live Hosting bytes: " + path)
+            observed = sha(raw(cdn, path))
+            require(observed == digest, f"Hosting hash mismatch at {cdn}{path}: {observed}; expected {digest}")
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(match, ((c, path, h) for c in cdns for path, h in files.items())))
 
@@ -141,6 +152,10 @@ def production(root, data):
     old_assets = OLD
     check(CDNS, old_assets)
     before = p.base.latest(api.get)
+    if recover:
+        require(before == ("sites/sandman-main/releases/1796964306686000",
+                           "sites/sandman-main/versions/06cf359a736801a5"),
+                "Live release no longer matches the verified run 43 rollback")
     baseline = api.get(p.base.HOSTING + before[1], "Read exact rollback Hosting version")
     manifest = p.base.inventory(api.get, before[1])
     require(baseline["name"] == before[1] and baseline["status"] == "FINALIZED" and len(manifest) > 100
@@ -154,20 +169,31 @@ def production(root, data):
     log("PASS_COMBAT_IQ_PRODUCTION_PREFLIGHT", oldRelease=before[0], rollbackVersion=before[1])
     target, blobs = r.old_apply.safe_overlay(manifest, payload, root)
     r.old_apply.save = log
-    version = r.old_apply.prepare_hosting(api.get, write, baseline["config"], target, blobs)
+    if recover:
+        version = "sites/sandman-main/versions/6bd1b6b2303fdfff"
+        candidate = api.get(p.base.HOSTING + version, "Read inactive candidate from run 43")
+        require(candidate["name"] == version and candidate["status"] == "FINALIZED"
+                and candidate["config"] == baseline["config"]
+                and int(candidate["fileCount"]) == len(target) and p.base.inventory(api.get, version) == target,
+                "Run 43 candidate does not exactly match the approved overlay")
+        log("PASS_RUN_43_CANDIDATE_REVERIFIED", candidateVersion=version, assets=len(payload))
+    else:
+        version = r.old_apply.prepare_hosting(api.get, write, baseline["config"], target, blobs)
     require(p.base.latest(api.get) == before, "Live Hosting changed before publish")
     log("RECONCILE_IF_INTERRUPTED", rollbackVersion=before[1], candidateVersion=version)
     released = r.publish_hosting(api, write, before[0], version)
     try:
-        for delay in (0, 3, 8):
+        delays = (0, 5, 10, 20, 30) if recover else (0, 3, 8)
+        for delay in delays:
             if delay:
                 time.sleep(delay)
             try:
                 check(CDNS, {**payload, **production_deps})
                 break
             except (OSError, ValueError) as error:
-                if delay == 8:
+                if delay == delays[-1]:
                     raise error
+                log("WAITING_FOR_CDN_READBACK", detail=str(error))
         require(p.base.latest(api.get) == (released, version), "Live Hosting moved while checking")
     except Exception:
         require(p.base.latest(api.get) == (released, version), "Live Hosting changed; stop to reconcile")
@@ -196,13 +222,15 @@ if __name__ == "__main__":
             "GITHUB_REPOSITORY": REPO, "GITHUB_EVENT_NAME": "workflow_dispatch",
             "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
             "GITHUB_WORKFLOW_REF": REPO + "/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main",
-            "IQ_ACTION": "combat-iq-discipline-release", "IQ_CONFIRM_PROJECT": "sandman-combat-staging",
-            "IQ_APPROVAL": "COMBAT_IQ_DISCIPLINE_STAGING_AND_PRODUCTION",
+            "IQ_ACTION": "combat-iq-discipline-recover" if mode == "recover" else "combat-iq-discipline-release",
+            "IQ_CONFIRM_PROJECT": "sandman-combat-staging",
+            "IQ_APPROVAL": "COMBAT_IQ_DISCIPLINE_RECOVER_43" if mode == "recover"
+                           else "COMBAT_IQ_DISCIPLINE_STAGING_AND_PRODUCTION",
         }
         require(all(os.environ.get(k) == v for k, v in wanted.items()), "Incorrect protected release context")
         if mode == "staging":
             staging(data)
-        elif mode == "production":
-            production(root, data)
+        elif mode in ("production", "recover"):
+            production(root, data, recover=mode == "recover")
         else:
             raise ValueError("Unknown release mode")
