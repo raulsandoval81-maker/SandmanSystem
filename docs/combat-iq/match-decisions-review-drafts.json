@@ -3968,6 +3968,781 @@
           "points": 5
         }
       ]
+    },
+    {
+      "id": "usa-boxing-core-2026:breathing-cue",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "At the break you’re breathing hard and your corner notices you rush after every reset. You don’t know the score. Which instruction best targets the problem?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Settle after each reset and work at a pace you can sustain.",
+          "feedback": "Targets the moment when your control changes.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Slow the whole round without checking when you rush.",
+          "feedback": "Easing the pace may help, but it doesn’t identify the trigger.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Rush even more to make sure the judges notice you.",
+          "feedback": "This doubles down on the problem and assumes what judges need to see.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:distance-vs-balance",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The other boxer keeps changing distance. Your coach notices you lose balance when you follow. What should guide the next round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Focus on tracking distance without checking your balance.",
+          "feedback": "Tracking distance helps, but leaves the footing problem unaddressed.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Match each movement immediately even when your footing slips.",
+          "feedback": "Reacting automatically repeats the loss of control.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Notice the distance change, but keep a base you can control before responding.",
+          "feedback": "Accounts for both the cue and the problem it creates.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:time-and-composure",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You thought you had two rounds remaining. The corner confirms there is one, and says you’ve looked more composed since slowing down. What changes?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Throw out everything because there’s only one round left.",
+          "feedback": "The clock change doesn’t make earlier improvements irrelevant.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep the composure cue and reconsider what you can realistically do in one round.",
+          "feedback": "Preserves what’s working while updating the time constraint.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Keep the same pace and plan without reconsidering the shorter time.",
+          "feedback": "Keeping useful pacing is reasonable, but the time constraint still matters.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:specific-corner-feedback",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The corner says you’re off balance after moving away from the ropes. You only noticed that the other boxer was busy. What do you plan around?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The specific balance issue and when it happens.",
+          "feedback": "The timing of the error gives you a specific cue you can test.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A steadier rhythm in general, without looking at where balance goes.",
+          "feedback": "General rhythm may help but misses the repeatable situation.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "The other boxer must be winning because they looked busy.",
+          "feedback": "Visible activity is not an official result.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:two-observers",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your corner says the issue was getting rushed at the start. You remember a messy finish. Which approach makes best use of both perspectives?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Pick the corner’s cue and leave your own observation out of it.",
+          "feedback": "The corner’s view gives you a plan, but your observation might refine it.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Treat the last moment as the only reliable account of the round.",
+          "feedback": "A recent moment is not necessarily representative.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Use the corner’s full-round observation, then check whether the same rush also appeared at the finish.",
+          "feedback": "Combines their broader view with the detail you actually felt.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:good-start-bad-later",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your adjustment worked at first, but after a long pause it disappeared. What should you change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Replace the adjustment because it never worked.",
+          "feedback": "The scenario specifically says it worked at first.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep the adjustment and build a reminder for the restart after a pause.",
+          "feedback": "Preserves a useful choice and addresses where it broke down.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Keep practicing the adjustment without a restart reminder.",
+          "feedback": "Repeating the choice is reasonable but doesn’t address the interruption.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:two-corner-priorities",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach gives one priority for balance and one later adjustment if the balance problem settles. Which goes with you now?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Start with balance and reconsider the second adjustment only if the first is working.",
+          "feedback": "Follows the cue sequence and sets a condition for changing it.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Remember both, but don’t decide which comes first.",
+          "feedback": "Remembering both is useful but leaves the decision unresolved.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Start with the later adjustment while the balance issue still controls the round.",
+          "feedback": "This starts with an adjustment whose condition hasn’t been met.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:clock-assumption",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your teammate thought the last round was shorter because it felt fast. You heard a different estimate. The corner can verify the schedule. What should you do now?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Favor the estimate you heard but keep the plan flexible.",
+          "feedback": "Flexibility helps but the time is knowable here.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Treat how fast it felt as the official clock.",
+          "feedback": "Perceived speed is not official time.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm the actual round information and update the pace plan if needed.",
+          "feedback": "Uses the verified information and turns it into a decision.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:conflicting-cue-roles",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "During a pause the referee gives a restart instruction. At the same time the corner gives a pace cue. How should you combine them?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Use the corner cue before complying with the restart instruction.",
+          "feedback": "The corner’s cue does not supersede the referee.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Follow the referee’s instruction first; use the corner cue once the bout resumes.",
+          "feedback": "Both cues are useful, but they govern different parts of the next moment.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Focus on the referee and discard the corner cue entirely.",
+          "feedback": "The immediate priority is correct, but the pace cue can still help afterward.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:recovery-honest-capacity",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You can sustain a steadier tempo but feel rushed trying to match the last round. The corner asks if you can do the same again. What helps your coach decide?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Describe the tempo you can repeat and the part that caused you to rush.",
+          "feedback": "Gives the corner a useful constraint and an actionable observation.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Say you feel tired without explaining which tempo you can handle.",
+          "feedback": "Honesty helps, but the useful control cue is still missing.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Say you can match anything even though you know the last pace was unsustainable.",
+          "feedback": "An inaccurate answer undermines the corner’s plan.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:no-official-score-good-round",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You and your corner agree the last round felt cleaner. No judges’ score has been shared. What conclusion supports the next plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The adjustment seemed helpful, so act as though you are probably ahead.",
+          "feedback": "The adjustment can be useful but the score inference isn’t verified.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "A cleaner-feeling round proves the judges gave it to you.",
+          "feedback": "A subjective impression does not establish the judges’ decisions.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The adjustment appeared to improve control; don’t infer the official result.",
+          "feedback": "Retains the observed improvement without converting it into a score claim.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:official-scores-provided",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "In this exercise the event explicitly provides the confirmed official totals between rounds. They contradict what the crowd said. Your corner has an effective pace cue. What should change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Trust the crowd instead of the official totals.",
+          "feedback": "The crowd is not the source of the confirmed score.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Use the confirmed totals to reassess urgency while retaining the effective cue.",
+          "feedback": "Updates only what the new information actually changes.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Use the confirmed totals but discard your pace cue regardless.",
+          "feedback": "Accepts the totals but removes something that was working without reason.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:equipment-pause",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You felt equipment shift during the last exchange. The referee pauses and your corner gives a tactical cue. What do you do first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Report the equipment concern and follow the official’s direction, then return to the cue if cleared.",
+          "feedback": "Addresses a current issue before planning the next exchange.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Remember the cue and tell the corner at the next break.",
+          "feedback": "Keeping the cue is useful but delays a safety concern you can raise now.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Say nothing because the tactical cue is more important.",
+          "feedback": "Tactics do not override equipment safety.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:pressure-followthrough",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The crowd gets louder, the other boxer speeds up, and you start abandoning your own cue. What is the best reset?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Ignore the crowd, but automatically match the other boxer’s speed.",
+          "feedback": "Ignoring crowd noise is good; automatic mirroring misses your own constraint.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Assume louder noise means you are behind and abandon the plan.",
+          "feedback": "Noise does not reveal the score.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Refocus on the corner cue and adjust to observable changes, not noise.",
+          "feedback": "Separates usable evidence from pressure.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:boundary-awareness",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You’re backing toward the ropes more often than you realized. Your corner says the issue appears before you reach them. What is the better observation to make?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Rely on how much room you remember from the previous exchange.",
+          "feedback": "Your location changes during the bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Check your space earlier, before committing to movement.",
+          "feedback": "Responds to the timing of the issue while you have options.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Check the ropes only once you touch them.",
+          "feedback": "Checking is useful but happens after the moment your coach identified.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:choose-a-test",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The corner suggests a change and asks you to report whether it helped. What would be the most useful check?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Notice whether the specific problem happens less often under the same conditions.",
+          "feedback": "Measures what the change was supposed to fix.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Notice whether the round feels better overall.",
+          "feedback": "Overall feel can help, but it doesn’t isolate the adjustment.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Decide it only helped if you win the bout.",
+          "feedback": "Winning includes many factors besides this decision.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:reassess-one-variable",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You changed both pace and your focus cue at once. The next round felt better, but you can’t tell which change mattered. What helps on review?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Keep both changes without knowing which addressed the issue.",
+          "feedback": "The plan might work together, but it teaches less about why.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Credit whichever change you liked before the bout.",
+          "feedback": "Preference isn’t evidence about which adjustment helped.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Identify a moment where one cue helped and choose one thing to test next.",
+          "feedback": "Uses evidence and makes the next test easier to interpret.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:close-call-composure",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A stoppage surprises you and you feel frustrated. The official gives a clear restart instruction while your coach offers one reminder. What is the best next decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Delay your restart until everyone agrees about the call.",
+          "feedback": "Agreement is not a condition of an official restart.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Follow the restart instruction and carry the one useful reminder into the next exchange.",
+          "feedback": "Handles the official instruction and redirects attention to something actionable.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Follow the restart instruction but keep replaying the disputed moment.",
+          "feedback": "Complying is good but the replay can crowd out the next cue.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:early-plan-drift",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your corner planned for a fast start from the opponent, but the first round begins unusually slowly. What do you keep or change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Keep your useful base cue and adjust timing to what you are observing.",
+          "feedback": "Keeps a sound principle while adapting an assumption.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Keep the whole original timing plan until the end of the round.",
+          "feedback": "Continuity has value, but the timing assumption has already changed.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Force an immediate pace change simply because the opening is different.",
+          "feedback": "Different doesn’t automatically mean you need to speed up.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:same-pace-new-sign",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You’re using a tempo that felt sustainable, but balance starts deteriorating at that tempo. The corner confirms it. What should guide the adjustment?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Stay at the same tempo, but pay more attention to balance.",
+          "feedback": "Attention may help, but you may need to change the constraint causing the problem.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Maintain it because the earlier plan must be right for the whole bout.",
+          "feedback": "A good earlier plan can become a poor current one.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Change the tempo enough to recover control and reassess.",
+          "feedback": "Uses the new evidence and gives you a check on the result.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:specific-warning-cue",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The referee identifies one action that needs correcting. Your coach was discussing your overall rhythm. Which approach fits both?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Keep your rhythm unchanged, including the action the referee warned you about.",
+          "feedback": "A rhythm preference does not override an official instruction.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Correct the identified action while keeping the useful rhythm cue where compatible.",
+          "feedback": "Addresses the official direction without discarding unrelated coaching guidance.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Focus on the correction and forget the rhythm cue even where it still fits.",
+          "feedback": "The official correction is right, but some useful coaching may still apply.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:break-communication-priority",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "At the break you need to tell your corner about a recurring cue you noticed. There’s time to share one useful observation. Which is best?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Describe when it happened and what changed after it.",
+          "feedback": "Specific timing helps your coach identify the pattern.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Say the round felt difficult without naming when.",
+          "feedback": "The feeling is honest but not precise enough to guide a change.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Tell the coach you know the judges’ scores even though they weren’t available.",
+          "feedback": "Unsupported score claims mislead the next decision.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:decision-recovery-after-delay",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "After a long delay, the official clears the restart. Your original cue was balance but your pulse and rhythm feel different. What fits the moment?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Reuse the cue and exact tempo from before the delay.",
+          "feedback": "Keeping the cue helps, but exact tempo may no longer fit.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Try to force the old momentum back immediately.",
+          "feedback": "Momentum before a pause isn’t a condition you can recreate on command.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Re-establish balance and use the cue at the tempo you can control now.",
+          "feedback": "Carries over the useful cue and adapts it to current readiness.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:outcome-review",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You got the decision, but your coach says a repeated lapse in balance was visible. What should you carry into the next practice?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "c",
+          "text": "Assume you don’t need the cue because you won.",
+          "feedback": "Winning does not make every choice sound.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep what worked and isolate the repeated lapse for a specific practice goal.",
+          "feedback": "The result doesn’t erase a specific skill you can improve.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Celebrate and write down the result, without looking at the lapse yet.",
+          "feedback": "Remembering the result is fine, but it leaves useful feedback unused.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:sequence-planning",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your next bout is against a different athlete. You can recall a correction that worked last time, but the surrounding situation was different. What can you bring forward?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Bring the cue as an option and look for the conditions where it applies.",
+          "feedback": "Transfers a useful idea without assuming an identical match.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Plan to use it from the start, then adjust if it doesn’t fit.",
+          "feedback": "It gives you a starting point, but it runs ahead of actual evidence.",
+          "points": 3
+        },
+        {
+          "id": "c",
+          "text": "Assume the same situations will repeat because the ruleset is the same.",
+          "feedback": "The rules can stay the same while the match situations change.",
+          "points": 0
+        }
+      ]
     }
   ]
 }
