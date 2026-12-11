@@ -14777,6 +14777,996 @@
           "feedback": "That addresses part of the situation. When preparation time changes, protect required checks and reprioritize optional discussion."
         }
       ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-score-gap-goal",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are down three in the last period. Your coach gives you two written goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Which goal matches what you need?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "score-gap-goal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Choose the plan that can address the full deficit, with the one-point improvement as a possible first step.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Aim to earn one point first and reassess the remaining gap afterward.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat one point as enough to tie a three-point deficit.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-score-gap-goal",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are down three in the last period. Your coach gives you two written goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Your score is corrected and one point would now tie. There is too little time for the original multi-step plan. How should you update your goal?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "score-gap-goal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the original plan as a backup if the situation changes again, but simplify the immediate goal.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep aiming for three as though the correction had not happened.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Shift to the available one-point objective and recognize that tying is not the same as winning.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-scoreboard-visibility",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your side of the mat has a blocked view of the clock. The referee has confirmed the score is tied. Your coach can give one verified time cue at the next stop. What would help you most?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "scoreboard-visibility",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask for a simple urgency cue, though it won’t tell you how much time you have.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Estimate time from how long the other wrestler has been breathing hard.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for the time remaining at the next stoppage so you can plan from a known clock and score.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-scoreboard-visibility",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your side of the mat has a blocked view of the clock. The referee has confirmed the score is tied. Your coach can give one verified time cue at the next stop. At the stop the coach can’t see the clock either, but the referee announces the time. What is the best next cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "scoreboard-visibility",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ignore the announcement and keep relying on the blocked display.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the announced time and preserve the fact that the score is tied.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use a general urgency cue and confirm the announced time before committing to a time-specific plan.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-position-vs-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are ahead. From the same starting position, you have twice lost track of the referee’s start sequence. Which request helps more than just asking how far ahead you are?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "position-vs-score",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell your coach the lead makes the setup irrelevant.",
+          "feedback": "The score and the repeatable setup problem are separate.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach for one cue to follow the referee’s start sequence; the lead does not fix the repeated lapse.",
+          "feedback": "The score and the repeatable setup problem are separate.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask your coach to remind you of both the lead and the setup, without naming the part you keep missing.",
+          "feedback": "The score and the repeatable setup problem are separate.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-position-vs-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are ahead. From the same starting position, you have twice lost track of the referee’s start sequence. The referee changes the next starting setup, but the lead stays the same. Which part of your cue should survive?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "position-vs-score",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue to listen first, and replace the old setup instructions with the newly announced ones.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Reset the whole cue with your coach so you don’t carry over the old position by mistake.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Follow the old setup because you still have the same lead.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-review-timestamp",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your coach wants to review why you stayed with a plan after the score changed. You can remember when you saw the official signal and when you finally checked the board, and they were different moments. What should you report?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "review-timestamp",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Describe both moments so you can find where you missed the updated state.",
+          "feedback": "The two observations show where your decision got delayed.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Tell your coach you noticed the change late, without separating the signal from the scoreboard check.",
+          "feedback": "The two observations show where your decision got delayed.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Give a guessed clock time and say you saw everything at once.",
+          "feedback": "The two observations show where your decision got delayed.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-review-timestamp",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your coach wants to review why you stayed with a plan after the score changed. You can remember when you saw the official signal and when you finally checked the board, and they were different moments. Video later shows the board did not update until after your first glance. What should you change about your conclusion?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "review-timestamp",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the clip to practice a second check without deciding exactly when the update became visible.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Call the first glance careless because the corrected score is visible later on the video.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep working on your check habit, but recognize that your early glance could not reveal a display that had not updated.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-practice-rule-transfer",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You practiced a made-up scoring game in the gym yesterday. Today you are in the Kids Folkstyle bracket. A teammate suggests planning around a bonus the gym game awarded. What belongs in the tournament plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "practice-rule-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your coach to compare the two formats before using the idea, while sticking to the event score for now.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Expect the invented gym bonus to be counted by the tournament table.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the confirmed event scoring and keep only the useful focus habit from the gym game.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-practice-rule-transfer",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You practiced a made-up scoring game in the gym yesterday. Today you are in the Kids Folkstyle bracket. A teammate suggests planning around a bonus the gym game awarded. The coach confirms the gym exercise was about noticing short time, not earning a tournament bonus. What can you actually use?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "practice-rule-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Build the match goal around the gym reward anyway.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Transfer the clock-awareness habit; discard the made-up scoring assumption.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the same concentration cue broadly and ask the coach to make it more match-specific later.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-late-next-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You know this is your last period, but a spectator says there should be another one because the last two matches they watched were different. What should guide today's decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "late-next-round",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat the spectator’s comparison as proof you have another period.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the period and time confirmed for your own bracket; don’t save a needed decision for an unconfirmed extra period.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the last-period plan and ask your coach to double-check if there’s a genuine discrepancy.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-late-next-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You know this is your last period, but a spectator says there should be another one because the last two matches they watched were different. The referee confirms that regulation is nearly over and overtime would apply only if the tie remains. The table then corrects the score to show you are behind. How should you plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "late-next-round",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the updated deficit and remaining regulation time rather than counting on overtime.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep an overtime cue in reserve, but base the current goal on the corrected deficit.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume overtime is guaranteed because it was mentioned before the score correction.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-deficit-under-stop",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "The referee stops action to sort out a restart. Your score is confirmed, but the clock is paused. You have three questions and your coach has time for one. Which one is most useful if your original plan depended on starting standing?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "deficit-under-stop",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Confirm the next starting position, because it is the assumption your plan depends on.",
+          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask how much time is left, which is useful but does not resolve the position assumption.",
+          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for a prediction about the result instead of checking the restart.",
+          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-deficit-under-stop",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "The referee stops action to sort out a restart. Your score is confirmed, but the clock is paused. You have three questions and your coach has time for one. The official confirms standing, then the table announces that the time left is shorter than you thought. Where should you update?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "deficit-under-stop",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Check both facts with your corner, though the setup has already been settled.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the standing cue on the assumption that a clock correction changes the position.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the standing setup and narrow the plan to fit the corrected time.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-short-coach-window",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "At a break you can tell your coach either how upset you are by a call or the fact that you missed the last restart instruction twice. Which report gives your coach the clearest next action?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "short-coach-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Say you’re upset and ask for a general reset cue, which can help but does not identify what you missed.",
+          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to challenge a call simply because you’re upset.",
+          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Name the repeated instruction problem first, then return to how the call felt later.",
+          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-short-coach-window",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "At a break you can tell your coach either how upset you are by a call or the fact that you missed the last restart instruction twice. Your coach confirms one missed instruction was due to an adjacent mat whistle, while the other came from thinking about the call. How could you make the cue more useful?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "short-coach-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume the two mistakes had the same cause and keep replaying the call.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use your own referee as the anchor for the next restart, then use a separate refocus cue if your mind goes back to the call.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use one general listen-up cue for both sources of distraction.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-even-when-ahead",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are ahead, but the only approach that felt steady was the one you used when tied earlier. Your coach asks whether to change just because the score moved. What should you consider first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "even-when-ahead",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Change everything because any lead demands a totally different plan.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep what is still working and check whether the new score and time create a specific reason to adjust.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep everything unchanged until the next stoppage, while recognizing you may need to recheck time.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-even-when-ahead",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are ahead, but the only approach that felt steady was the one you used when tied earlier. Your coach asks whether to change just because the score moved. The table corrects the lead to a tie, but your coach confirms the same steady approach still fits the available time. What do you do with the prior cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "even-when-ahead",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue because it still fits the corrected situation, not because you think you are ahead.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Try the cue and schedule a fresh clock check at the next pause, though the current time is already known.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Abandon it solely because the lead disappeared.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-single-point-use",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your coach asks what a one-point score would do. You know it would take a tie to a lead, but a teammate says it is just another point. What is a useful way to talk through it?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "single-point-use",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Explain that it would change the score state, then reassess once the official award is confirmed.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Plan around gaining a point but avoid committing to what comes after until you see the result.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Count it as a lead now even though no award has occurred.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-single-point-use",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your coach asks what a one-point score would do. You know it would take a tie to a lead, but a teammate says it is just another point. You earn the expected award, but the referee confirms the opponent also received a separate point. How does that affect your decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "single-point-use",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Hold your prior plan in reserve until your corner restates the two awards.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep telling yourself you lead because your own point was real.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Recalculate the verified totals instead of following the plan that assumed only your point changed the score.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-skin-check-order",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You have been checked in for the bracket, but staff separately asks you to return for a required inspection. Your bout number is about to come up. What should your coach know?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "skin-check-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay with the staff and ask your coach to confirm the bout order while you wait.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume registration clearance means you can skip the required inspection.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Tell the coach the inspection still needs to happen so they can coordinate with the official, without entering before clearance.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-skin-check-order",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You have been checked in for the bracket, but staff separately asks you to return for a required inspection. Your bout number is about to come up. The inspection is cleared but you are told your bout moved while you were away. What is next?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "skin-check-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Enter the nearest mat because the clearance is valid.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the clearance and verify your bout number and new mat before you report.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Return to the staging area and have your coach locate the updated call.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-consolation-path",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your first bracket result is a loss. One wrestler says every loss ends the day and another says everyone gets another bout. The event shows a bracket path that depends on the result. What should you do before packing up?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "consolation-path",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Leave because a different event ended after one loss.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask the coach to read where your actual bout number feeds next in this bracket.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep ready for another bout while the coach checks the bracket later.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-consolation-path",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your first bracket result is a loss. One wrestler says every loss ends the day and another says everyone gets another bout. The event shows a bracket path that depends on the result. The bracket is updated and your coach confirms the next bout is still on, but its position in the order changed. What should you change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "consolation-path",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Protect the next match and adjust when you warm up to the verified call order.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep your original warm-up routine and check the board more often until the new time is clearer.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the order change as cancellation and leave.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-wrong-wrestler-record",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "After your match the app shows a familiar score with a nearly identical name. Your coach wants to log a learning note. What's the useful next step?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "wrong-wrestler-record",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Verify the bout number and name before recording the result; you can still write down what you observed.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Write the learning note now and leave the result blank until it is confirmed.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Record the result just because the total looks familiar.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-wrong-wrestler-record",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "After your match the app shows a familiar score with a nearly identical name. Your coach wants to log a learning note. The score belongs to you after all, but the clip linked in the app is from a different bout. How should your coach use it?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "wrong-wrestler-record",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use your memory to write a brief note without trying to grade precise timing from the clip.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the clip as yours because the result was verified.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the verified result and keep the clip out of the decision review until you find the correct one.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-team-corner-substitution",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your regular coach is working with another wrestler. The authorized coach who is stepping in has not seen your last bout. What should you tell them if there is time for one useful sentence?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "team-corner-substitution",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell them the result and let them choose a broad cue based on that.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Say that the alternate coach should already know what you learned earlier.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Name one situation you struggled with and the cue that helped you handle it.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-team-corner-substitution",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your regular coach is working with another wrestler. The authorized coach who is stepping in has not seen your last bout. Your new coach watches warmups and identifies a different problem that did not show up earlier. How do you use both coaches’ input?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "team-corner-substitution",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Drop either cue solely because it came from the other coach.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the earlier cue for its original situation, and prioritize the newly observed problem when it appears.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the new cue first and mention the earlier one at your first break.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-review-a-tradeoff",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You followed your planned cue and still lost the match. Your coach noticed that you made your next decision promptly even though the result did not improve. How do you evaluate the cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "review-a-tradeoff",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Call the cue useless because the match result was a loss.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Judge whether the cue helped your decision timing separately from whether you won.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask to compare it in another practice round before deciding how much it helped.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-review-a-tradeoff",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You followed your planned cue and still lost the match. Your coach noticed that you made your next decision promptly even though the result did not improve. A later practice replay shows the cue worked only when you could see the table, not when your view was blocked. What do you change?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "decisionFamily": "review-a-tradeoff",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue for the visible-table situation, and plan another reliable check when you cannot see it.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep practicing the same cue while telling your coach where you lost the information.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Declare it equally useful in all settings because it worked in one of them.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 0
+        }
+      ]
     }
   ]
 }
