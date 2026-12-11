@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { gradeMatchDecisionsQualifier, matchDecisionsDifficultyAccess, matchDecisionsPool,
+  matchDecisionsProgressKey, planMatchDecisionsRound } from "../../public/assets/js/combat-iq/match-decisions.mjs";
+
+const pack = "usa-boxing-core-2026";
+function fixture(difficulty, n = 25) {
+  return Array.from({length:n}, (_, i) => ({
+    id: difficulty + "-" + i, packId: pack, difficulty,
+    prompt: "Test fixture " + i, reviewStatus: "coach-verified", publicationStatus: "published",
+    answerOptions: (difficulty === "beginner" ? [0, 5] : [0, 3, 5])
+      .map(points => ({id: String(points), text:"Option " + points, feedback:"Feedback", points}))
+  }));
+}
+
+test("uses 5 Classic and 20 distinct qualifying scenarios; replays replace the 5", () => {
+  const pool = fixture("beginner");
+  for (let i = 0; i < 25; i++) {
+    const first = planMatchDecisionsRound(pool, pack, "beginner", i);
+    const replay = planMatchDecisionsRound(pool, pack, "beginner", i, first.classic);
+    assert.equal(first.classic.length, 5);
+    assert.equal(replay.classic.length, 5);
+    assert.equal(replay.qualifying.length, 20);
+    assert.equal(new Set([...replay.classic, ...replay.qualifying].map(q => q.id)).size, 25);
+    assert.equal(new Set([...first.classic, ...replay.classic].map(q => q.id)).size, 10);
+  }
+});
+
+test("84 fails, 85 passes with partial credit, and unready pools remain locked", () => {
+  const round = fixture("intermediate", 20);
+  const grade = (scores, ready) => gradeMatchDecisionsQualifier(round,
+    round.map((q,i) => ({questionId:q.id, optionId:String(scores[i] ?? 0)})), pack, "intermediate", ready);
+  assert.deepEqual(grade([...Array(15).fill(5), 3, 3, 3], true), {points:84,possible:100,passed:false,unlockDifficulty:null});
+  assert.deepEqual(grade([...Array(14).fill(5), ...Array(5).fill(3)], true), {points:85,possible:100,passed:true,unlockDifficulty:"advanced"});
+  assert.equal(grade(Array(17).fill(5), false).unlockDifficulty, null);
+});
+
+test("Beginner has two options and passes at 17 of 20 full credit", () => {
+  const round = fixture("beginner", 20);
+  for (const n of [16,17]) {
+    const answers = round.map((q,i) => ({questionId:q.id,optionId:i<n?"5":"0"}));
+    assert.equal(gradeMatchDecisionsQualifier(round, answers, pack, "beginner", true).passed, n===17);
+  }
+});
+
+test("rank and independent passes gate access; incomplete, draft and foreign banks stay out", () => {
+  const beginner = fixture("beginner"), intermediate = fixture("intermediate"), advanced = fixture("advanced");
+  const all = [...beginner, ...intermediate, ...advanced];
+  assert.deepEqual(matchDecisionsDifficultyAccess(all, pack, {rankTier:0,passes:{beginner:true,intermediate:true}}), {beginner:false,intermediate:false,advanced:false});
+  assert.deepEqual(matchDecisionsDifficultyAccess(all, pack, {rankTier:1,passes:{beginner:true}}), {beginner:true,intermediate:true,advanced:false});
+  assert.deepEqual(matchDecisionsDifficultyAccess(all, pack, {rankTier:1,passes:{beginner:true,intermediate:true}}), {beginner:true,intermediate:true,advanced:true});
+  assert.equal(matchDecisionsDifficultyAccess(beginner.slice(1), pack, {rankTier:1}).beginner, false);
+  assert.equal(matchDecisionsPool([beginner[0],beginner[0],{...beginner[1],publicationStatus:"draft"},{...beginner[2],packId:"other"}],pack,"beginner").length,1);
+  assert.notEqual(matchDecisionsProgressKey(pack), pack);
+});
+
+test("rejects malformed scores, duplicate cards and wrong option IDs", () => {
+  const bad = fixture("advanced", 20);
+  const answers = bad.map(q => ({questionId:q.id,optionId:"bogus"}));
+  assert.throws(() => gradeMatchDecisionsQualifier(bad, answers, pack, "advanced"), /Answer does not match/);
+  bad[0].answerOptions[0].points = 5;
+  assert.throws(() => gradeMatchDecisionsQualifier(bad, answers, pack, "advanced"), /distinct reviewed/);
+});
