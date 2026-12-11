@@ -29,28 +29,20 @@ for (const route of [
 ]) files.set(route, blob("public" + route));
 const catalogRoute = "/data/combat-iq/v2/catalog.json";
 const catalog = JSON.parse(blob("public" + catalogRoute));
-assert.equal(catalog.packs.filter(pack => ids.includes(pack.id)).length, 4, "Missing pack");
-for (const pack of catalog.packs) {
-  if (!ids.includes(pack.id)) continue;
-  const draft = JSON.parse(blob("docs/combat-iq/qualifier-candidates/" + pack.id + ".json"));
-  assert.equal(draft.bankId, pack.id);
-  assert.equal(draft.questions.length, 25);
-  assert.equal(new Set(draft.questions.map(q => q.id)).size, 25);
-  for (const q of draft.questions) {
-    assert.equal(q.publicationStatus, "draft");
-    assert.equal(q.sport, pack.sport);
-  }
-  const route = "/data/combat-iq/v2/" + pack.id + ".json";
-  Object.assign(pack, {url: route, publicationStatus: "published", reviewStatus: "source-verified"});
-  files.set(route, Buffer.from(JSON.stringify({
-    ...draft, questions:draft.questions.map(q => ({...q, publicationStatus:"published", reviewStatus:"source-verified"})),
-    fixtureOnly: true,
-  })));
+for (const id of [...ids, "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"]) {
+  const pack = catalog.packs.find(row => row.id === id);
+  const expected = "/data/combat-iq/v2/" + id + ".json";
+  assert(pack && pack.url === expected && pack.publicationStatus === "published" && pack.reviewStatus === "source-verified");
+  const bytes=blob("public"+expected);
+  const bank=JSON.parse(bytes);
+  assert.equal(bank.bankId,id);
+  assert(!bank.fixtureOnly && bank.questions.every(q=>q.publicationStatus==="published" && q.reviewStatus==="source-verified"));
+  files.set(expected,bytes);
 }
-files.set(catalogRoute, Buffer.from(JSON.stringify({...catalog, fixtureOnly:true})));
+files.set(catalogRoute,blob("public"+catalogRoute));
 const {mkdtemp} = await import("node:fs/promises");
 const out = await mkdtemp(join(tmpdir(), "combat-iq-synthetic-preview-"));
-const manifest = {fixtureOnly:true, target, revision, files:{}};
+const manifest = {fixtureOnly:true, releaseAssets:true, target, revision, files:{}};
 for (const [route, data] of files) {
   const path = join(out, route.slice(1));
   await mkdir(path.slice(0, path.lastIndexOf("/")), {recursive:true});
