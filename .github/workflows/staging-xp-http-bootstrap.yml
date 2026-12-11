@@ -27,6 +27,7 @@ on:
           - combat-iq-discipline-release
           - combat-iq-discipline-recover
           - combat-iq-foundations-acceptance
+          - combat-iq-foundations-production
           - combat-iq-acceptance
           - combat-iq-adult-acceptance
           - combat-iq-three-sports-acceptance
@@ -1226,6 +1227,53 @@ jobs:
           set -euo pipefail
           node scripts/staging/verify-staging-boundary.mjs
           node functions/run-synthetic-preview.mjs
+
+  combat-iq-foundations-production:
+    name: Publish verified Combat IQ Foundations Hosting files
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-foundations-production' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_FOUNDATIONS_PRODUCTION_12_FILES'
+    environment: production
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require successful exact-candidate staging evidence and verify main bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/runs/48808095882 \
+            | jq -e '.conclusion=="success" and .run_attempt==1 and .head_sha=="36c18cd83dae4b654003d43e59804473f71052de"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/jobs/150063903596 \
+            | jq -e '.conclusion=="success" and .name=="Verify Foundations in a synthetic staging browser"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/jobs/150063903596/logs > "$RUNNER_TEMP/foundations-staging.log"
+          grep -Fq PASS_COMBAT_IQ_FOUNDATIONS_RELEASE_ASSETS "$RUNNER_TEMP/foundations-staging.log"
+          test "$(grep -Fc 'PASS: the temporary staging Athlete login and document were removed' "$RUNNER_TEMP/foundations-staging.log")" = 8
+          test "$(grep -Fc 'PASS rank-gated' "$RUNNER_TEMP/foundations-staging.log")" = 3
+          python3 scripts/releases/combat-iq-foundations/production.py verify . scripts/releases/combat-iq-foundations/production-manifest.json
+          node scripts/content/validate-combat-iq-catalog.mjs
+          node scripts/content/check-combat-iq-foundations-readiness.mjs --require-ready
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish and read back only the 12 reviewed Hosting paths
+        env:
+          IQ_ACTION: ${{ inputs.action }}
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
+        run: python3 -u scripts/releases/combat-iq-foundations/production.py production . scripts/releases/combat-iq-foundations/production-manifest.json
 
   combat-iq-discipline-stage:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-discipline-release' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_DISCIPLINE_STAGING_AND_PRODUCTION'
