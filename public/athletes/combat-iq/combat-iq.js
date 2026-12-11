@@ -28,7 +28,16 @@ let progress = null;
 let timerId = null;
 
 function modeName(mode) {
-  return mode === "learn" ? "Learn" : mode === "classic" ? "Classic" : mode === "qualifying" ? "Qualifying Round" : "Test Your Might";
+  switch (mode) {
+    case "learn": return "Learn";
+    case "classic": return "Classic";
+    case "qualifying": return "Qualifying Round";
+    case "head-to-head": return "Head-to-Head";
+    case "survival": return "Survival";
+    case "corner-challenge": return "Test Your Might";
+    case "ranked": return "Ranked";
+    default: return "Unknown mode";
+  }
 }
 function stopTimer() { if (timerId) window.clearInterval(timerId); timerId = null; }
 function maxBaseXp(items) { return items.reduce((sum, question) => sum + Math.max(...question.answerOptions.map((option) => option.xp)), 0); }
