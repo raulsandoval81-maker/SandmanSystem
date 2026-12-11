@@ -324,6 +324,606 @@
           "feedback": "The other athlete’s movement does not authorize a restart."
         }
       ]
+    },
+    {
+      "id": "usa-boxing-core-2026:unclear-corner",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "At the break, you heard the first half of your corner’s instruction but not the priority. What do you do before the bell?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Ask for the instruction in one short sentence.",
+          "feedback": "Clarifying now uses the time you actually have."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Nod and try to infer it after the bell.",
+          "feedback": "Guessing adds a second problem once the round starts."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:bell-vs-crowd",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The crowd suddenly cheers as you think the round may be ending. You did not hear the official signal. What tells you the round is over?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "The official signal, not the crowd.",
+          "feedback": "Use the signal you can verify rather than guessing."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "The crowd’s reaction.",
+          "feedback": "The crowd may be reacting to something else."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:stop-vs-bell",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee clearly directs both boxers to stop before the bell. What comes first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Stop and pay attention to the referee.",
+          "feedback": "The referee’s stop instruction comes first."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Continue until the bell sounds.",
+          "feedback": "Waiting for the bell disregards the instruction you already heard."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:restart-after-pause",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee pauses the bout to confer with another official. The other boxer moves back toward the center. What tells you to resume?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "The referee’s direction.",
+          "feedback": "Movement is not the same as clearance to restart."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "The other boxer’s movement.",
+          "feedback": "Your opponent can get ready without authorizing action."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:uncertain-apparent-score",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Someone in the crowd yells that you won the round. Your corner says no official score is available. Which information belongs in your next decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "The corner’s observations and the time remaining.",
+          "feedback": "You can act on what your corner observed, without treating a guess as fact."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "The spectator’s guess about the score.",
+          "feedback": "Spectators don’t establish what the judges scored."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:between-round-priority",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "At the break your coach gives one adjustment to focus on. You’re also thinking of three things you wish you had done earlier. Which do you carry into the next round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "The one clear instruction for this round.",
+          "feedback": "A specific priority is easier to carry out and evaluate."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "All three thoughts from the last round at once.",
+          "feedback": "Trying to remember everything can drown out the instruction."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:respond-to-tempo",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The other boxer starts the round much faster than before. You’re still balanced and your corner’s priority hasn’t changed. What should guide your pace?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "The plan you can sustain, adjusted to what you actually observe.",
+          "feedback": "Their speed is information, not a command."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Matching the other boxer’s speed at all costs.",
+          "feedback": "Mirroring automatically can pull you away from your plan."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:use-available-time",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’ve lost track of how far you are into the bout. You have a break with your corner now. What can you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Confirm how many rounds remain and make the next plan from that.",
+          "feedback": "Knowing the time horizon makes the next decision more useful."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Assume this is the last round and plan around the guess.",
+          "feedback": "An unnecessary guess can make you rush or delay."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:doctor-instruction",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The event clinician asks you to describe how you feel. You’re worried an honest answer might end the bout. What’s your decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Describe your symptoms honestly and follow the clinician’s direction.",
+          "feedback": "Accurate information helps the clinician decide what is safe."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Leave out symptoms to keep the bout going.",
+          "feedback": "Withholding symptoms makes the safety check less reliable."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:equipment-discomfort",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "At the break, equipment feels loose enough to distract you. What’s your first step?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Tell your corner or the referee before action resumes.",
+          "feedback": "Bring the issue to the people who can handle it safely."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Keep it to yourself so no time is lost.",
+          "feedback": "Staying quiet leaves the equipment problem unresolved."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:balance-after-reset",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You begin crowding your own steps and notice you can’t stop cleanly. What should you prioritize?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Regain a stable stance before adding more movement.",
+          "feedback": "Stability gives you a better base to make another decision."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Move faster to make up for the awkward steps.",
+          "feedback": "More speed can worsen the loss of balance you noticed."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:space-awareness",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "While moving, you lose track of where you are relative to the ropes. What’s the better cue?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Reorient to where you are before committing to your next movement.",
+          "feedback": "Use the space you can actually see or feel, not an assumption."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Assume there is plenty of room behind you.",
+          "feedback": "Your distance from the boundary may have changed."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:confirmed-pattern",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You saw one fast start and expect the next round to be identical. The first moments of the next round look different. What do you trust?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "What is happening in this round.",
+          "feedback": "A pattern is useful until the available evidence changes."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Your assumption that the first round will repeat.",
+          "feedback": "A past observation is not a guarantee about the next round."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:corner-visible-cue",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your corner says your pace looks steadier now. You’re tempted to drop the adjustment because it doesn’t feel dramatic. What’s the better call?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Keep the change while it is addressing the problem and reassess at the next break.",
+          "feedback": "Useful adjustments do not have to feel dramatic."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Reverse it immediately because improvement feels small.",
+          "feedback": "Reversing the change without evidence makes it harder to learn from it."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:ref-vs-corner",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your corner calls for a different priority while the referee is explaining an immediate instruction during a pause. Which do you act on first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Follow the referee’s immediate instruction, then take the corner cue.",
+          "feedback": "Separate the official instruction from the coaching priority."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Follow the corner first and deal with the referee afterward.",
+          "feedback": "The corner’s advice does not replace what the referee just directed."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:not-official-scoring",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A teammate says more activity automatically means you are ahead. You have no official score. What should you do with that claim?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Treat it as an opinion, not a confirmed result or reason to change the whole plan.",
+          "feedback": "It might describe what the teammate saw, not how the bout was scored."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Assume it tells you the judges’ decision.",
+          "feedback": "More observable activity is not proof of the official result."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:story-after-mistake",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You made a mistake early in the round. Later your corner points to a different issue that is still happening. What’s the better focus?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Fix the issue that is still happening.",
+          "feedback": "The live issue is something you can still affect."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Replay the early mistake in your head through the next round.",
+          "feedback": "Replaying the old moment does not solve the next decision."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:unfamiliar-rule-local",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You heard another event uses a different procedure. You’re unsure what your bout will use. What comes before building a plan around it?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Confirm this event’s procedure with your coach or an official.",
+          "feedback": "This event’s instructions are the relevant source."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Copy what you remember from the other event.",
+          "feedback": "A procedure from another event may not carry over."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:stumble-vs-condition",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You stumble and feel dizzy, then hear your corner ask if you are okay. What is your first priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Report the dizziness and follow the referee or clinician’s instructions.",
+          "feedback": "Safety information comes before choosing a match priority."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Ignore how you feel and focus on the score.",
+          "feedback": "Ignoring the symptom prevents a proper safety check."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:short-instruction-translation",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your coach says to get back to your plan. You can’t remember what the plan’s single cue was. What do you do at the break?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Ask which one cue to watch for in the next round.",
+          "feedback": "The corner can turn a broad reminder into a usable cue."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Make up a new cue without checking.",
+          "feedback": "A new cue without context may solve the wrong problem."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:observable-success",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You want to know whether your corner’s pace adjustment is helping, but the bout is not scored publicly. What can you check during the next round?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Whether you can stay composed and repeat deliberate movement at that pace.",
+          "feedback": "The change targets composure and control, which you can observe."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Whether the crowd cheers louder.",
+          "feedback": "Crowd volume is not a measure of the adjustment."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:late-arriving-instruction",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re set to enter when an official tells you to wait for a signal from the table. Others start moving. What’s the better choice?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Wait for the signal you were given.",
+          "feedback": "The instruction still applies even if other people move."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Follow the others instead of the instruction.",
+          "feedback": "Other movement doesn’t tell you whether you’ve been called."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:after-a-busy-round",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You finish a demanding round and can only remember the last exchange. Your corner saw the entire round. Which is a better starting point for the next plan?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Ask what consistent issue the corner saw across the round.",
+          "feedback": "A pattern over the round gives better context than a single recent moment."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Build the whole next plan around the last exchange alone.",
+          "feedback": "A late moment can be memorable without being representative."
+        }
+      ]
+    },
+    {
+      "id": "usa-boxing-core-2026:reset-after-delay",
+      "packId": "usa-boxing-core-2026",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "An extended official pause interrupts your rhythm. When the referee directs the restart, what do you bring back first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Re-establish your starting composure and one corner cue.",
+          "feedback": "You can re-enter with a controllable priority, even after a delay."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Try to reproduce the exact momentum you had before the pause.",
+          "feedback": "You can’t assume the same timing or conditions survived the pause."
+        }
+      ]
     }
   ]
 }
