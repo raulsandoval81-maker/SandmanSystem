@@ -559,7 +559,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Who makes the ruling on a video review at this event?",
+      "prompt": "When video review is in use at Kids Nationals, who rules on a challenge?",
       "answerOptions": [
         {
           "id": "correct",
@@ -597,7 +597,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "No challenge blocks are in use. Where does a coach initiate a video challenge?",
+      "prompt": "Video review is in use at Kids Nationals, but there are no challenge blocks. Where does the coach start a challenge?",
       "answerOptions": [
         {
           "id": "other",
@@ -635,7 +635,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "What happens to the score if a coach loses a video challenge?",
+      "prompt": "At Kids Nationals, a video challenge fails to change the score in favor of the wrestler who challenged. What happens to the score?",
       "answerOptions": [
         {
           "id": "correct",
@@ -648,7 +648,7 @@
           "xp": 0
         }
       ],
-      "explanation": "A challenge that doesn’t improve the challenger’s score costs a point and the challenge opportunity.",
+      "explanation": "A challenge that does not change the score in the challenging wrestler’s favor adds a technical point to the opponent’s score.",
       "source": {
         "organization": "USA Wrestling",
         "title": "Official USA Wrestling competition rules",
@@ -673,7 +673,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "The video system fails and there is no replay. Does the coach lose the chance to challenge later?",
+      "prompt": "At Kids Nationals, the review system fails and the video is unavailable. Does the coach get the challenge opportunity back?",
       "answerOptions": [
         {
           "id": "other",
@@ -711,7 +711,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Can a coach counter-challenge the jury’s completed decision?",
+      "prompt": "At Kids Nationals, can a coach counter-challenge the video jury’s final decision?",
       "answerOptions": [
         {
           "id": "correct",
@@ -901,7 +901,7 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Can a coach ask the video jury to check whether the clock ran out before the referee’s fall call?",
+      "prompt": "When video review is in use at Kids Nationals, can a coach ask the jury to check whether time expired before the fall?",
       "answerOptions": [
         {
           "id": "other",
