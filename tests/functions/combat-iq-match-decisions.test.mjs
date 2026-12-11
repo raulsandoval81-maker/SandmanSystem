@@ -61,3 +61,18 @@ test("rejects malformed scores, duplicate cards and wrong option IDs", () => {
   bad[0].answerOptions[0].points = 5;
   assert.throws(() => gradeMatchDecisionsQualifier(bad, answers, pack, "advanced"), /distinct reviewed/);
 });
+
+import { foundationsStylePacks } from "../../public/assets/js/combat-iq/foundations-style-packs.mjs";
+test("Foundations starts with age-specific folkstyle; Freestyle needs a reviewed pool, Greco also needs age 14+", () => {
+  const packs = [
+    ["usaw-kids-folkstyle-2027","folkstyle"], ["cif-central-hs-folkstyle-2027","folkstyle"],
+    ["club-free","freestyle"], ["club-greco","greco-roman"],
+  ].map(([id,style])=>({id,style,sport:"wrestling"}));
+  const ids=(age, readyPackIds)=>foundationsStylePacks(packs,{age,activeDiscipline:"wrestling",readyPackIds}).map(p=>p.id);
+  assert.deepEqual(ids(13, ["club-free","club-greco"]), ["usaw-kids-folkstyle-2027","club-free"]);
+  assert.deepEqual(ids(14, ["club-free","club-greco"]), ["cif-central-hs-folkstyle-2027","club-free","club-greco"]);
+  assert.deepEqual(ids(14, []), ["cif-central-hs-folkstyle-2027"]);
+  assert.deepEqual(ids(null, ["club-greco"]), []);
+  assert.deepEqual(foundationsStylePacks(packs.slice(0,1), {age:14,activeDiscipline:"wrestling"}), []);
+  assert.deepEqual(foundationsStylePacks([...packs,{id:"boxing",sport:"boxing"}],{age:14,activeDiscipline:"boxing"}), [{id:"boxing",sport:"boxing"}]);
+});
