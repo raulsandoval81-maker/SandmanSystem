@@ -144,7 +144,7 @@
       "ruleset": "USA Wrestling Greco-Roman",
       "division": "National rules concepts; not event eligibility",
       "ageEligibility": {
-        "minimum": 7,
+        "minimum": 14,
         "maximum": 120
       },
       "reviewStatus": "source-verified",

@@ -1,0 +1,2257 @@
+{
+  "schemaVersion": 1,
+  "packId": "usaw-kids-folkstyle-2027",
+  "releaseAuthorization": "owner-authorized-post-launch-review",
+  "scenarios": [
+    {
+      "id": "usaw-kids-folkstyle-2027:restart-attention",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The action stops near the edge. Your opponent walks toward the center, but you did not hear the referee’s restart instruction.",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Wait for the referee to show the restart position.",
+          "feedback": "The referee’s instruction is information you can use; the other athlete’s movement is not the ruling."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Copy your opponent and assume that is the call.",
+          "feedback": "You might copy the wrong restart and miss an instruction."
+        }
+      ],
+      "decisionFamily": "restart-attention",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:check-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Before a restart, you think you heard two different scores. The clock is stopped and your coach is paying attention.",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Look at the official scoreboard and signal the uncertainty to your corner if it is still unclear.",
+          "feedback": "The board and corner give you a better basis for the next decision."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Guess which score you heard and treat it as certain.",
+          "feedback": "A guess about the score can send you into the wrong plan."
+        }
+      ],
+      "decisionFamily": "check-score",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:two-to-tie",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You trail 6–4. The referee just awards you two points and the board updates to 6–6. Which plan fits the board now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Treat it as tied and listen for the restart.",
+          "feedback": "The award and the updated board are confirmed.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Continue as if you still need two just to tie.",
+          "feedback": "The earlier deficit is no longer current.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "two-to-tie",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:lead-after-call",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You trail 3–4. The referee awards you a three-point takedown, and the official board shows 6–4. What do you tell your corner at the next break?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "I’m still down one, because I started the exchange behind.",
+          "feedback": "The lead changed during the exchange.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "I’m up two now; let’s use that score.",
+          "feedback": "Recheck once points are on the board.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "lead-after-call",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:short-clock",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Before a restart, you see 12 seconds left. You planned earlier as though a minute remained. What is the better adjustment?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Choose one immediate priority you can use in 12 seconds.",
+          "feedback": "The confirmed clock changes what you can reasonably do.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Follow the minute-long plan unchanged.",
+          "feedback": "The earlier plan used a different amount of time.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "short-clock",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:lead-stay-engaged",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You are ahead with time left in the period. Which idea is a better plan to take from the corner?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume a lead is permission to quit wrestling until the whistle.",
+          "feedback": "The score is not permission to stop competing.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep competing legally and stay aware of the time.",
+          "feedback": "A lead changes the situation, not the requirement to keep competing.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "lead-stay-engaged",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:behind-no-panic",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your opponent scores early in the first period. You’re behind, but there’s still plenty of match time. What matters first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Reset and pick one priority for the next exchange.",
+          "feedback": "A deficit early is not the same as the same deficit at the end.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Treat it like the last second and abandon the whole plan.",
+          "feedback": "The time remaining is a fact you should use.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "behind-no-panic",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:new-position",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The official directs you to a different restart position than you expected. Which do you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The position you guessed before the call.",
+          "feedback": "An expectation isn’t the next official position.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The position the official actually directed.",
+          "feedback": "The official instruction defines the restart.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "new-position",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:edge-call",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You’re near the edge and see the other wrestler step outward. What is your cue to stop?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official’s stoppage signal.",
+          "feedback": "Don’t officiate the boundary yourself mid-match.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your assumption that the other wrestler crossed the edge.",
+          "feedback": "Your view may not capture all the contact the official sees.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "edge-call",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:potential-danger",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The referee stops a position for safety but doesn’t award the score you expected. What comes first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Hold the position until the referee explains your score.",
+          "feedback": "Maintaining a stopped position can undermine the safety call.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stop, release as directed, and wait for the restart.",
+          "feedback": "A safety stop comes before any scoring question.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "potential-danger",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:report-pain",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You feel unusual pain during a stoppage and the official asks whether you’re okay. What is the right call?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Say what you feel and follow the official or medical staff.",
+          "feedback": "Safety decisions need accurate information now.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Hide it because the score is close.",
+          "feedback": "A close match doesn’t make an injury safer.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "report-pain",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:timer-correction",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The table corrects the clock while the referee is holding the restart. Which time should you plan around?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The number you saw before the correction.",
+          "feedback": "The old number may no longer be right.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The corrected official time.",
+          "feedback": "A confirmed correction replaces the earlier value.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "timer-correction",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:different-bracket",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "An older teammate describes their bout lengths. You are in a different bracket and your corner shows you the posted timing for yours. Which timing do you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The timing posted for your own division and bracket.",
+          "feedback": "A different division or bracket can have different periods.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The time your teammate had.",
+          "feedback": "The teammate’s experience does not set your bout length.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "different-bracket",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:rest-scheduling",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach sees a potential rest-time conflict on the schedule. What is the better first step?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Decide on your own to miss the next call without checking.",
+          "feedback": "Skipping a call without checking can create a new problem.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask the event staff to confirm the next call time.",
+          "feedback": "Event staff can check the actual schedule and applicable rest rule.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "rest-scheduling",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:review-as-athlete",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach is talking to the scorer’s table about a possible review. You’re the athlete and the referee tells you to wait. What is your job?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Stay ready and follow the referee’s direction.",
+          "feedback": "The coach and officials handle the review; stay ready for their direction.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Try to argue the review yourself across the table.",
+          "feedback": "Arguing yourself does not resolve the review.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "review-as-athlete",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:after-review",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "A review is over and the board has changed. Your previous plan assumed the score before review. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Ignore the change because the earlier score favored you.",
+          "feedback": "A favorable earlier score does not control the restart.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Read the confirmed board and decide from that position.",
+          "feedback": "The resolved decision defines the next situation.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "after-review",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:no-video",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You thought every event used video review. Your event doesn’t offer it. A call surprises you. What is your match priority?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Take your coach’s cue and resume when directed.",
+          "feedback": "Use the procedure that is actually available.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Hold up the restart until a video review happens.",
+          "feedback": "An unavailable review is not a reason to ignore a restart.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "no-video",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:corner-absence",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your bout is called but your coach is not at the mat yet. The event staff says the bout can start. Which is the better response?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume there is no bout until your coach arrives.",
+          "feedback": "A missing coach does not automatically stop the bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Follow the officials and use the simple plan you practiced.",
+          "feedback": "The event can start without a coach; you can still follow the officials.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "corner-absence",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:wrong-bracket",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your first match was a loss. A teammate says your whole day is over, but you haven’t checked the bracket. What do you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Check the official bracket with your coach before packing up.",
+          "feedback": "Kids brackets can have wrestle-backs; check the actual bracket.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Leave immediately because one loss always eliminates you.",
+          "feedback": "The teammate’s assumption can make you miss a match.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "wrong-bracket",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:right-rules-pack",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach gives you a note for this USA Wrestling event. Another athlete describes a different rule from another tournament. Which one should guide preparation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Switch to the other tournament’s rule because it’s familiar.",
+          "feedback": "Familiarity is not proof of which rule governs.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Check the rules named for this event and division.",
+          "feedback": "Different events may publish different modifications.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "right-rules-pack",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:watch-period",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "At a break the other wrestler looks tired. Your coach points out you were getting rushed. Which fact is more useful for choosing an adjustment?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The specific problem your coach observed in your wrestling.",
+          "feedback": "You have direct feedback about something you can change.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A guess about how tired the other wrestler feels.",
+          "feedback": "An appearance does not tell you how they will wrestle next.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "watch-period",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:bad-call-reaction",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You disagree with a call and feel yourself getting upset. The referee is preparing to restart. What is your priority?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Keep arguing while the referee is giving the restart instruction.",
+          "feedback": "Arguing risks missing the official instruction and losing focus.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Reset, listen to the restart instruction, and let your corner use the proper process.",
+          "feedback": "You can disagree and still be ready to wrestle appropriately.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "bad-call-reaction",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:one-adjustment",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "At the break, you remember three mistakes. Your coach gives one clear thing to fix first. Which plan is easier to use right away?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Take the one adjustment into the next exchange.",
+          "feedback": "A focused cue makes it easier to act and see whether it helps.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Try to fix all three habits in the first few seconds.",
+          "feedback": "Too many simultaneous cues can make the next decision harder.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "one-adjustment",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:vs-last-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You practiced a plan with your usual partner. Your match opponent reacts differently from that partner. What should you take into the next decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Expect the same reaction because that’s what happened in practice.",
+          "feedback": "The current opponent is giving you new information.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep the useful principle and adapt to what is happening now.",
+          "feedback": "Transfer the principle, not an assumption about a different athlete.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "vs-last-round",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:routine-after-fall",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The referee announces the bout is over. You’re excited about the result. What comes before looking for the next match?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the official’s post-match directions and finish respectfully.",
+          "feedback": "Finish the bout properly before moving on.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Leave the mat immediately without waiting for the officials.",
+          "feedback": "Leaving immediately can skip the official close.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "routine-after-fall",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-position-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "It is the break before the last period. The ref tells you it is your choice. The score is tied and your coach tracked two clean escapes by you from bottom today. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Choosing bottom matches the strongest evidence from this bout.",
+          "feedback": "Two clean escapes in this bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Choose neutral, the position you practiced most this week.",
+          "feedback": "Neutral is available, but the stem gives stronger evidence for bottom: two clean escapes in this bout.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Choosing top because your opponent's parent signals it uses the wrong information.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Two clean escapes in this bout.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "position",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-green-red-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "The board briefly shows a point for red. You are wearing the green band, and the table is waiting for the ref to identify who earned the point. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Prepare separate plans for each possible score, but avoid treating either as official.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The ankle band identifies your scoring color; the entry is unsettled.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the red column as yours because you are standing on that side.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The ankle band identifies your scoring color; the entry is unsettled.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the old score in mind and wait for the signal before planning around the point.",
+          "feedback": "The ankle band identifies your scoring color; the entry is unsettled.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-boundary-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You hear a whistle at the edge. You thought you got a score before the stop. The referee has not signaled a score and is sending you back to center. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Count the point yourself because the position felt like a score.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The whistle and the award are two different pieces of information.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Return to center and treat the score as unchanged until you see a confirmed award.",
+          "feedback": "The whistle and the award are two different pieces of information.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Get ready at center and ask your coach at the next appropriate pause what the signal meant.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The whistle and the award are two different pieces of information.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-mat-call-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your printed bracket shows Mat 3. The runner tells your coach a bout moved, but the board still lists Mat 3 and your name is being called soon. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Have your coach confirm the specific bout number with the runner or table before leaving Mat 3.",
+          "feedback": "The bout number is the piece both sources can match.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay close to Mat 3 and ask a teammate to watch the other mat while your coach is available.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The bout number is the piece both sources can match.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Go to whichever mat is less busy without checking the bout number.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The bout number is the piece both sources can match.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-close-score-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "From bottom you expect an escape to tie it. At the break the referee confirms you are down two. Your coach asks what outcome you need to plan for. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Name the escape as your first milestone, then build the next part of the plan after the restart.",
+          "feedback": "That gives you one actionable milestone. At this break, the coach is asking what total outcome you’ll need, and one point does not yet tie it.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Plan to stop adjusting as soon as you earn one point.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A one-point award does not erase a two-point deficit.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Tell your coach that a one-point escape alone would still leave you behind.",
+          "feedback": "A one-point award does not erase a two-point deficit.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-legband-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Both wrestlers think the point on the board was theirs. The referee asks for the band colors and you can see yours slipped under your sock. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Point to the board as proof of your color.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Your actual assignment is the missing fact.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Show or identify your band when asked and wait for the official’s scoring confirmation.",
+          "feedback": "Your actual assignment is the missing fact.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Tell your coach which band you were assigned while the referee checks it.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Your actual assignment is the missing fact.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-headgear-fit-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You chose to wear optional headgear for your Kids Nationals bout. It fit when you put it on, but shifts during warm-up. Your coach can help now or after the call. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Fix the fit with your coach before the call and have it checked if it still shifts.",
+          "feedback": "The issue is visible while there is time to address it.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Tighten it as directed and tell your coach you want a second check at the mat.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The issue is visible while there is time to address it.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Wait until after the first restart to mention it.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The issue is visible while there is time to address it.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-period-length-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your club practices with one period length. At this event the official confirms another length for your age bracket. Your coach asks what to change about your expectations. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep your practice rhythm as a starting point, but check the actual clock sooner.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Today’s division instruction controls time, not the practice routine.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep counting down your practice length as if it were the official clock.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Today’s division instruction controls time, not the practice routine.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the confirmed event length when planning when to check time.",
+          "feedback": "Today’s division instruction controls time, not the practice routine.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-return-from-hold-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You began in neutral but the referee tells you to wait while the table checks which position is next. You feel ready to start. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Set up and initiate because that is how you started the first time.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The next position is still under review.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay stopped, keep your setup flexible, and wait for the confirmed position.",
+          "feedback": "The next position is still under review.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Prepare your familiar neutral cue while not assuming neutral is confirmed.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The next position is still under review.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-watch-then-ask-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "From the corner, your coach saw that you stopped looking at the clock after a restart. You remember the score but not the time at the moment you chose a plan. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell your coach which information you had and set a check for the missing clock cue.",
+          "feedback": "A good review separates what you knew from what you missed.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to remind you to check the clock when you can see it.",
+          "feedback": "A reminder helps, but naming the restart gives you a repeatable moment to use it.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Guess the exact time now to make the plan look better.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A good review separates what you knew from what you missed.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-mat-call-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your printed bracket shows Mat 3. The runner tells your coach a bout moved, but the board still lists Mat 3 and your name is being called soon. You and your coach make a provisional plan. Then you get this update: The table confirms the new mat, but the number called there is the bout before yours. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Get your gear ready on the route but wait for your coach to confirm your bout again.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Separate the mat change from whether it is your turn.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Step on when you hear the call for the other bout.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Separate the mat change from whether it is your turn.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Go to the confirmed mat and prepare without stepping on until your own bout is called.",
+          "feedback": "Separate the mat change from whether it is your turn.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "mat-call",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-close-score-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "From bottom you expect an escape to tie it. At the break the referee confirms you are down two. Your coach asks what outcome you need to plan for. You and your coach make a provisional plan. Then you get this update: The table corrects the other wrestler’s total and you are down one rather than two. Bottom is still your next start. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep calling it a two-point deficit after the official correction.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The same action can now produce a different score state.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Recalculate what a confirmed one-point award would do before setting the next goal.",
+          "feedback": "The same action can now produce a different score state.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Retain the earlier plan as a backup if a one-point award doesn’t happen.",
+          "feedback": "That is a reasonable fallback. Recalculate the new target first rather than letting the prior plan determine it.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "close-score",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-legband-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Both wrestlers think the point on the board was theirs. The referee asks for the band colors and you can see yours slipped under your sock. You and your coach make a provisional plan. Then you get this update: The official checks both bands and changes neither score, but replaces your loose band. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Retain the confirmed score and use the new band only as an identifier.",
+          "feedback": "New equipment does not change who received the earlier point.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Recheck the score once before returning to the confirmed setup.",
+          "feedback": "This can be useful, but it does not fully account for the match state. New equipment does not change who received the earlier point.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume a new band means a new scoring assignment.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. New equipment does not change who received the earlier point.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "legband",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-headgear-fit-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "At Kids Nationals you chose to wear optional headgear. A loose strap keeps slipping even after a first adjustment, and the official is about to call you. The official tells you that you may wrestle without headgear in your division. What should you do now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay stopped and ask your coach to try fitting it again before clearing the start.",
+          "feedback": "Another fit check is reasonable. It does not use the confirmed option to go without if a secure fit cannot be achieved in time.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the loose headgear on and enter right away.",
+          "feedback": "Headgear being optional does not make a loose fit something to ignore.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Tell your coach and the official it still slips, and resolve the gear before the start: use a secure fit or go without as the official permits.",
+          "feedback": "Once the loose fit is confirmed, choose a permitted setup that solves it before wrestling.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "headgear-fit",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-period-length-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your club practices with one period length. At this event the official confirms another length for your age bracket. Your coach asks what to change about your expectations. You and your coach make a provisional plan. Then you get this update: After a stoppage the display is reset to the verified remaining time, not the full period. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume resetting the screen means the full period starts over.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The corrected time remaining is the decision input.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Base the next priority on the corrected time left, not the total period length.",
+          "feedback": "The corrected time remaining is the decision input.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep your original rhythm but put in an extra clock check at the next safe pause.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The corrected time remaining is the decision input.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "period-length",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-return-from-hold-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You began in neutral but the referee tells you to wait while the table checks which position is next. You feel ready to start. You and your coach make a provisional plan. Then you get this update: The official confirms a set position and gives you time to get ready. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Change to the assigned setup, and keep a neutral cue only if it is about attention rather than the position.",
+          "feedback": "Prior readiness is useful; an outdated setup is not.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Move to the assigned setup and wait for your coach to remind you of one simple cue.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Prior readiness is useful; an outdated setup is not.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat your first start as proof this restart must also be neutral.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Prior readiness is useful; an outdated setup is not.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "return-from-hold",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-watch-then-ask-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "From the corner, your coach saw that you stopped looking at the clock after a restart. You remember the score but not the time at the moment you chose a plan. You and your coach make a provisional plan. Then you get this update: A video replay later shows that the clock was blocked from your view at that restart. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the clock check for other restarts and mention the obstruction to your coach.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The issue was access to information, not necessarily effort.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Decide clock checks never help because one view was blocked.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The issue was access to information, not necessarily effort.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the habit of checking and identify a reliable alternative cue rather than blaming yourself for not seeing through the obstruction.",
+          "feedback": "The issue was access to information, not necessarily effort.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "watch-then-ask",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-position-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "It is the break before the last period. The ref tells you it is your choice. The score is tied and your coach tracked two clean escapes by you from bottom today. You and your coach make a provisional plan. Then you get this update: The table confirms the second escape was waved off, and your coach says your one clean escape took nearly the whole period. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat the waved-off escape as a second scoring result.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The appeal of bottom depended on both repeatability and time.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Reconsider neutral with your coach instead of treating bottom as a quick point.",
+          "feedback": "The appeal of bottom depended on both repeatability and time.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Still choose bottom based on your one legal escape, while recognizing the time risk.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The appeal of bottom depended on both repeatability and time.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "position",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-green-red-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "The board briefly shows a point for red. You are wearing the green band, and the table is waiting for the ref to identify who earned the point. You and your coach make a provisional plan. Then you get this update: The referee indicates green and the table corrects the display; there are now 12 seconds left. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the corrected green score and the remaining time together.",
+          "feedback": "Both the scoring assignment and time constraint are known now.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the corrected score but keep your plan from when there was more time.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Both the scoring assignment and time constraint are known now.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep following the red score because it appeared first.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Both the scoring assignment and time constraint are known now.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "green-red",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-boundary-decision-1",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You hear a whistle at the edge. You thought you got a score before the stop. The referee has not signaled a score and is sending you back to center. You and your coach make a provisional plan. Then you get this update: At center, the table adds the award and the official confirms a neutral restart. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the new score but reuse the plan for the position you were in at the edge.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The score changed, and the confirmed start changed what is available.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Act like the exchange at the edge is still going.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The score changed, and the confirmed start changed what is available.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Reassess from neutral with the updated score.",
+          "feedback": "The score changed, and the confirmed start changed what is available.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "boundary",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-score-gap-goal",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are down three in the last period. Your coach gives you two possible goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Which goal matches what you need?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-gap-goal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Choose the plan that can address the full deficit, with the one-point improvement as a possible first step.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Aim to earn one point first and reassess the remaining gap afterward.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat one point as enough to tie a three-point deficit.",
+          "feedback": "The point is useful, but the match goal must account for the whole gap.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-score-gap-goal",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are down three in the last period. Your coach gives you two written goals: earn one point to narrow it, or aim for a scoring sequence that can close the full gap. Time remaining is enough to work through either plan. Your score is corrected and one point would now tie. There is too little time for the original multi-step plan. How should you update your goal?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-gap-goal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the original plan as a backup if the situation changes again, but simplify the immediate goal.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep aiming for three as though the correction had not happened.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Shift to the available one-point objective and recognize that tying is not the same as winning.",
+          "feedback": "Both the corrected target and the shorter window matter.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-scoreboard-visibility",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your side of the mat has a blocked view of the clock. The referee has confirmed the score is tied. Your coach can give one verified time cue at the next stop. What would help you most?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "scoreboard-visibility",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask for a simple urgency cue, though it won’t tell you how much time you have.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Estimate time from how long the other wrestler has been breathing hard.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for the time remaining at the next stoppage so you can plan from a known clock and score.",
+          "feedback": "The score is settled; time is the useful missing input.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-scoreboard-visibility",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your side of the mat has a blocked view of the clock. The referee has confirmed the score is tied. Your coach can give one verified time cue at the next stop. At the stop the coach can’t see the clock either, but the referee announces the time. What is the best next cue?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "scoreboard-visibility",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ignore the announcement and keep relying on the blocked display.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the announced time and preserve the fact that the score is tied.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use a general urgency cue and confirm the announced time before committing to a time-specific plan.",
+          "feedback": "The authoritative time removes the uncertainty, not the tie.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-position-vs-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are ahead. From the same starting position, you have twice lost track of the referee’s start sequence. Which request helps more than just asking how far ahead you are?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "position-vs-score",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell your coach the lead makes the setup irrelevant.",
+          "feedback": "The score and the repeatable setup problem are separate.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach for one cue to follow the referee’s start sequence; the lead does not fix the repeated lapse.",
+          "feedback": "The score and the repeatable setup problem are separate.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for a general reminder about score and setup at the next restart.",
+          "feedback": "A general reset can help, but the setup sequence is the repeated problem the prompt asks you to address.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-position-vs-score",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are ahead. From the same starting position, you have twice lost track of the referee’s start sequence. The referee changes the next starting setup, but the lead stays the same. Which part of your cue should survive?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "position-vs-score",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue to listen first, and replace the old setup instructions with the newly announced ones.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Reset the whole cue with your coach so you don’t carry over the old position by mistake.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Follow the old setup because you still have the same lead.",
+          "feedback": "A good attention habit can transfer; specific directions for an old start cannot.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-review-timestamp",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your coach wants to review why you stayed with a plan after the score changed. You can remember when you saw the official signal and when you finally checked the board, and they were different moments. What should you report?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "review-timestamp",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Describe both moments so you can find where you missed the updated state.",
+          "feedback": "The two observations show where your decision got delayed.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Tell your coach when you first noticed the corrected total.",
+          "feedback": "That identifies when you responded, but also reporting when you saw the signal helps locate the delay.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Give a guessed clock time and say you saw everything at once.",
+          "feedback": "The two observations show where your decision got delayed.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-review-timestamp",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your coach wants to review why you stayed with a plan after the score changed. You can remember when you saw the official signal and when you finally checked the board, and they were different moments. Video later shows the board did not update until after your first glance. What should you change about your conclusion?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "review-timestamp",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the clip to practice a second check without deciding exactly when the update became visible.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Call the first glance careless because the corrected score is visible later on the video.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep working on your check habit, but recognize that your early glance could not reveal a display that had not updated.",
+          "feedback": "Review what information was available at the moment, not what the replay shows afterward.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-practice-rule-transfer",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You practiced a made-up scoring game in the gym yesterday. Today you are in the Kids Folkstyle bracket. A teammate suggests planning around a bonus the gym game awarded. What belongs in the tournament plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "practice-rule-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your coach to compare the two formats before using the idea, while sticking to the event score for now.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Expect the invented gym bonus to be counted by the tournament table.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the confirmed event scoring and keep only the useful focus habit from the gym game.",
+          "feedback": "A practice constraint can teach a habit without becoming a tournament rule.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-practice-rule-transfer",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You practiced a made-up scoring game in the gym yesterday. Today you are in the Kids Folkstyle bracket. A teammate suggests planning around a bonus the gym game awarded. The coach confirms the gym exercise was about noticing short time, not earning a tournament bonus. What can you actually use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "practice-rule-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Build the match goal around the gym reward anyway.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Transfer the clock-awareness habit; discard the made-up scoring assumption.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the same concentration cue broadly and ask the coach to make it more match-specific later.",
+          "feedback": "The training purpose is portable, the invented rule is not.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-late-next-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You know this is your last period, but a spectator says there should be another one because the last two matches they watched were different. What should guide today's decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "late-next-round",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat the spectator’s comparison as proof you have another period.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the period and time confirmed for your own bracket; don’t save a needed decision for an unconfirmed extra period.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the last-period plan and ask your coach to double-check if there’s a genuine discrepancy.",
+          "feedback": "Another bracket is not evidence of time remaining in this match.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-late-next-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You know this is your last period, but a spectator says there should be another one because the last two matches they watched were different. The referee confirms that regulation is nearly over and overtime would apply only if the tie remains. The table then corrects the score to show you are behind. How should you plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "late-next-round",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the updated deficit and remaining regulation time rather than counting on overtime.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep an overtime cue in reserve, but base the current goal on the corrected deficit.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume overtime is guaranteed because it was mentioned before the score correction.",
+          "feedback": "A conditional extra period is not time you can count on when no longer tied.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-deficit-under-stop",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "The referee stops action to sort out a restart. Your score is confirmed, but the clock is paused. You have three questions and your coach has time for one. Which one is most useful if your original plan depended on starting standing?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "deficit-under-stop",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Confirm the next starting position, because it is the assumption your plan depends on.",
+          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your corner how much time the official says is left.",
+          "feedback": "Time matters, but the existing plan specifically depends on a standing restart. Check that assumption first.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for a prediction about the result instead of checking the restart.",
+          "feedback": "When there is time for one clarification, ask about the fact most likely to change the plan.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-deficit-under-stop",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "The referee stops action to sort out a restart. Your score is confirmed, but the clock is paused. You have three questions and your coach has time for one. The official confirms standing, then the table announces that the time left is shorter than you thought. Where should you update?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "deficit-under-stop",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Check both facts with your corner, though the setup has already been settled.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the standing cue on the assumption that a clock correction changes the position.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the standing setup and narrow the plan to fit the corrected time.",
+          "feedback": "The correction changed the time budget, not the starting position.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-short-coach-window",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "At a break you can tell your coach either how upset you are by a call or the fact that you missed the last restart instruction twice. Which report gives your coach the clearest next action?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "short-coach-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell your coach the call unsettled you and ask for a reset cue.",
+          "feedback": "That may help you settle. Naming the missed restart instruction gives the coach a more targeted next cue.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to challenge a call simply because you’re upset.",
+          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Name the repeated instruction problem first, then return to how the call felt later.",
+          "feedback": "A concrete repeatable issue points to a targeted cue.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-short-coach-window",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "At a break you can tell your coach either how upset you are by a call or the fact that you missed the last restart instruction twice. Your coach confirms one missed instruction was due to an adjacent mat whistle, while the other came from thinking about the call. How could you make the cue more useful?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "short-coach-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume the two mistakes had the same cause and keep replaying the call.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use your own referee as the anchor for the next restart, then use a separate refocus cue if your mind goes back to the call.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use one general listen-up cue for both sources of distraction.",
+          "feedback": "The same symptom can have two causes; target the next interruption without ignoring what you learned.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-even-when-ahead",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You are ahead, but the only approach that felt steady was the one you used when tied earlier. Your coach asks whether to change just because the score moved. What should you consider first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "even-when-ahead",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Change everything because any lead demands a totally different plan.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep what is still working and check whether the new score and time create a specific reason to adjust.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep everything unchanged until the next stoppage, while recognizing you may need to recheck time.",
+          "feedback": "A score change calls for reassessment, not an automatic overhaul.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-even-when-ahead",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You are ahead, but the only approach that felt steady was the one you used when tied earlier. Your coach asks whether to change just because the score moved. The table corrects the lead to a tie, but your coach confirms the same steady approach still fits the available time. What do you do with the prior cue?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "even-when-ahead",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue because it still fits the corrected situation, not because you think you are ahead.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Try the cue and schedule a fresh clock check at the next pause, though the current time is already known.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Abandon it solely because the lead disappeared.",
+          "feedback": "An effective cue can remain right even when the reason for urgency changes.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-single-point-use",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your coach asks what a one-point score would do. You know it would take a tie to a lead, but a teammate says it is just another point. What is a useful way to talk through it?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "single-point-use",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Explain that it would change the score state, then reassess once the official award is confirmed.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Plan around gaining a point but avoid committing to what comes after until you see the result.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Count it as a lead now even though no award has occurred.",
+          "feedback": "A point matters because of the state it could create, not because you already have it.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-single-point-use",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your coach asks what a one-point score would do. You know it would take a tie to a lead, but a teammate says it is just another point. You earn the expected award, but the referee confirms the opponent also received a separate point. How does that affect your decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "single-point-use",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Hold your prior plan in reserve until your corner restates the two awards.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep telling yourself you lead because your own point was real.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Recalculate the verified totals instead of following the plan that assumed only your point changed the score.",
+          "feedback": "A correct fact about your score can still produce a wrong conclusion if the other score moved.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-skin-check-order",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You have been checked in for the bracket, but staff separately asks you to return for a required inspection. Your bout number is about to come up. What should your coach know?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "skin-check-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay with the staff and ask your coach to confirm the bout order while you wait.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume registration clearance means you can skip the required inspection.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Tell the coach the inspection still needs to happen so they can coordinate with the official, without entering before clearance.",
+          "feedback": "Registration and the later inspection are separate steps.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-skin-check-order",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You have been checked in for the bracket, but staff separately asks you to return for a required inspection. Your bout number is about to come up. The inspection is cleared but you are told your bout moved while you were away. What is next?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "skin-check-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Enter the nearest mat because the clearance is valid.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the clearance and verify your bout number and new mat before you report.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Return to the staging area and have your coach locate the updated call.",
+          "feedback": "An inspection resolves eligibility to proceed, not where the match will occur.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-consolation-path",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your first bracket result is a loss. One wrestler says every loss ends the day and another says everyone gets another bout. The event shows a bracket path that depends on the result. What should you do before packing up?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "consolation-path",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Leave because a different event ended after one loss.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask the coach to read where your actual bout number feeds next in this bracket.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep ready for another bout while the coach checks the bracket later.",
+          "feedback": "Your path comes from this bracket, not a general rule guessed by another athlete.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-consolation-path",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your first bracket result is a loss. One wrestler says every loss ends the day and another says everyone gets another bout. The event shows a bracket path that depends on the result. The bracket is updated and your coach confirms the next bout is still on, but its position in the order changed. What should you change?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "consolation-path",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Protect the next match and adjust when you warm up to the verified call order.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep your original warm-up routine and check the board more often until the new time is clearer.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the order change as cancellation and leave.",
+          "feedback": "A scheduling update can change preparation time without cancelling the match.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-wrong-wrestler-record",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "After your match the app shows a familiar score with a nearly identical name. Your coach wants to log a learning note. What's the useful next step?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "wrong-wrestler-record",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Verify the bout number and name before recording the result; you can still write down what you observed.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Write the learning note now and leave the result blank until it is confirmed.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Record the result just because the total looks familiar.",
+          "feedback": "A useful observation does not require attaching an unverified result.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-wrong-wrestler-record",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "After your match the app shows a familiar score with a nearly identical name. Your coach wants to log a learning note. The score belongs to you after all, but the clip linked in the app is from a different bout. How should your coach use it?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "wrong-wrestler-record",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use your memory to write a brief note without trying to grade precise timing from the clip.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the clip as yours because the result was verified.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the verified result and keep the clip out of the decision review until you find the correct one.",
+          "feedback": "The identity of the score record and of the video have to be confirmed separately.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-team-corner-substitution",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "Your regular coach is working with another wrestler. The authorized coach who is stepping in has not seen your last bout. What should you tell them if there is time for one useful sentence?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "team-corner-substitution",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell them the result and let them choose a broad cue based on that.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Say that the alternate coach should already know what you learned earlier.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Name one situation you struggled with and the cue that helped you handle it.",
+          "feedback": "A handoff is more useful when it carries a specific observation and response instead of only a result.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-team-corner-substitution",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "Your regular coach is working with another wrestler. The authorized coach who is stepping in has not seen your last bout. Your new coach watches warmups and identifies a different problem that did not show up earlier. How do you use both coaches’ input?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "team-corner-substitution",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Drop either cue solely because it came from the other coach.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the earlier cue for its original situation, and prioritize the newly observed problem when it appears.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the new cue first and mention the earlier one at your first break.",
+          "feedback": "Both cues can be useful under different conditions.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:intermediate-review-a-tradeoff",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "intermediate",
+      "prompt": "You followed your planned cue and still lost the match. Your coach noticed that you made your next decision promptly even though the result did not improve. How do you evaluate the cue?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "review-a-tradeoff",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Call the cue useless because the match result was a loss.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Judge whether the cue helped your decision timing separately from whether you won.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask to compare it in another practice round before deciding how much it helped.",
+          "feedback": "A cue can improve one part of the process without changing the result.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:advanced-review-a-tradeoff",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "advanced",
+      "prompt": "You followed your planned cue and still lost the match. Your coach noticed that you made your next decision promptly even though the result did not improve. A later practice replay shows the cue worked only when you could see the table, not when your view was blocked. What do you change?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "review-a-tradeoff",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue for the visible-table situation, and plan another reliable check when you cannot see it.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep practicing the same cue while telling your coach where you lost the information.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Declare it equally useful in all settings because it worked in one of them.",
+          "feedback": "Good review identifies what the cue depends on.",
+          "points": 0
+        }
+      ]
+    }
+  ]
+}

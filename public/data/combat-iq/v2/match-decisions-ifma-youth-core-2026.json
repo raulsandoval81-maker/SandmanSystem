@@ -1,0 +1,2257 @@
+{
+  "schemaVersion": 1,
+  "packId": "ifma-youth-core-2026",
+  "releaseAuthorization": "owner-authorized-post-launch-review",
+  "scenarios": [
+    {
+      "id": "ifma-youth-core-2026:stable-reset",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break, your coach says you keep hurrying and losing your balance. What is your first priority the next time you feel rushed?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Get composed and balanced before trying to do more.",
+          "feedback": "A balanced reset directly addresses what the coach observed."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Try to match every change in pace even when you are off balance.",
+          "feedback": "Speeding up while unbalanced leaves the same problem in place."
+        }
+      ],
+      "decisionFamily": "stable-reset",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:listen-during-stoppage",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "The referee pauses the bout. The crowd is loud, and you hear your corner and the referee talking at the same time. What do you do first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Wait, look to the referee and follow the official instruction before resuming.",
+          "feedback": "The official’s instruction determines whether and how action resumes."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Stay stopped, but focus first on catching your coach’s feedback.",
+          "feedback": "Staying stopped is sound; the referee is the first source you need at this moment."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Assume the pause is over when the other athlete moves.",
+          "feedback": "The other athlete’s movement does not authorize a restart."
+        }
+      ],
+      "decisionFamily": "listen-during-stoppage",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:no-score-plan",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You enter the last round without knowing the judges’ scores. Your corner gives you one thing you’ve been doing well and one thing to improve. Which should shape your plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Use those observations to choose a priority you can control.",
+          "feedback": "The corner gave you something you can use now; there’s no confirmed score.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Change everything because not knowing the score must mean you are losing.",
+          "feedback": "Uncertainty isn’t evidence you are behind.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "no-score-plan",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:clinch-reset",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the end of a clinch exchange, the referee separates you and asks you to wait. The other athlete is already in position. What do you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Restart as soon as both athletes look ready.",
+          "feedback": "The other athlete’s position is not a restart signal.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Get ready, but wait for the referee to restart.",
+          "feedback": "Readiness and permission to resume are different.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "clinch-reset",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:mat-center",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After the referee resets the bout, you are nearer the ropes than you expected. What is the first thing to check before following the movement cue you used at center?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Check the space you have now; the cue may need to change near the ropes.",
+          "feedback": "The verified restart position is different from the one you planned for.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Follow the center-ring cue without checking what space you have.",
+          "feedback": "A movement cue for one location may not fit another.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "mat-center",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:own-feet",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At an IFMA event you turn 14 later in the competition year, but you’re 13 on the day. You see different instructions for two youth divisions. Which should you prepare from?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Pick the instructions based only on being 13 on bout day.",
+          "feedback": "The current birthday alone does not determine the IFMA competition division.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm the division assigned from your birth year and use its briefing.",
+          "feedback": "IFMA 5.1–5.3 bases competition division on the calendar year, not just your age on bout day.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "competition-year-division",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:different-pace",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Round two begins more slowly than round one. You had planned to keep a steady pace. Which is the better response?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Notice the new pace and keep a sustainable rhythm.",
+          "feedback": "You can read the new round while keeping your own rhythm.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Force the round to match the exact speed of round one.",
+          "feedback": "An old pace is not a requirement for a new round.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "different-pace",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:uncertain-division",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You’re watching a bout in an older division while waiting for yours. A teammate says everything you saw is allowed in your division too. What do you do before relying on that?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Use the older division’s options unless someone corrects you afterward.",
+          "feedback": "An older division can have different restrictions.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm the rules for your own age division with your corner or an official.",
+          "feedback": "Eligibility belongs to your division, not the one you watched.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "uncertain-division",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:bell-and-instruction",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After the round ends, you hear your corner and the crowd talking. You can’t tell what the coach wants you to change. What do you ask for?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "One short priority for the next round.",
+          "feedback": "One usable cue is enough to begin the next round.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A recap of every exchange before you decide.",
+          "feedback": "A full replay can bury the priority in a short break.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "bell-and-instruction",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:time-misread",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You think there is a full round after this one, but your corner confirms this is the final round. What do you do with your previous plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Follow it unchanged because you made it before the bout.",
+          "feedback": "Planning early does not make the old time estimate correct.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Reconsider it using the time you actually have.",
+          "feedback": "A plan built for more time may need to change.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "time-misread",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:energy-message",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break your corner asks what pace you can sustain. You are steadily tiring but can speak clearly. Which answer helps your coach?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Say what pace you can realistically maintain.",
+          "feedback": "An honest update helps the coach set a realistic priority.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Say you feel fresh so the coach won’t change the plan.",
+          "feedback": "An inaccurate answer makes it harder to adjust.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "energy-message",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:gear-corner",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your protective equipment shifted during the previous round. It isn’t in the right place at the break. What is your next move?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until the next exchange to see if it fixes itself.",
+          "feedback": "Starting again can leave the problem unresolved.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Tell your corner before you return and follow the event procedure.",
+          "feedback": "A break is a chance to address the equipment issue safely.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "gear-corner",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:ref-clarify",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The referee gestures to you during a stoppage and you aren’t sure what the instruction means. Which is the safer choice?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Stay stopped and get clarification from the referee.",
+          "feedback": "Clarifying avoids guessing at an official instruction.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Interpret it by watching what the other athlete tries next.",
+          "feedback": "The other athlete may not have received the same direction.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "ref-clarify",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:different-corner-cues",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Two people speak from the corner at the break and you hear conflicting instructions. What do you do before the round?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Try to carry out both conflicting instructions at the same time.",
+          "feedback": "Conflicting instructions are hard to carry out together.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask your designated coach which instruction is the priority.",
+          "feedback": "A single clear priority gives you something you can act on.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "different-corner-cues",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:ongoing-observation",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach says your feet are steadier after the adjustment. One awkward moment near the end makes you want to abandon it. What do you use to decide?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Look at whether the adjustment helped consistently, not only at the last moment.",
+          "feedback": "A pattern gives you better evidence than one recent moment.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Drop the adjustment because the last moment went badly.",
+          "feedback": "One mistake doesn’t show the adjustment has stopped working.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "ongoing-observation",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:symptom-priority",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Following a stoppage, you feel dizzy. You worry that mentioning it might interrupt the bout. What do you do first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until you know how the round was scored.",
+          "feedback": "Waiting for a score does not resolve dizziness.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Tell the referee or event medical staff what you feel and follow instructions.",
+          "feedback": "Safety information is needed now, regardless of the score.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "symptom-priority",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:crowd-and-clock",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The crowd gets louder and you feel like time is almost up. You haven’t received an end signal. What information belongs in the decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official signals and any clock information actually available.",
+          "feedback": "Separate time cues from reactions in the room.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "How loud the crowd is.",
+          "feedback": "Noise can rise for reasons unrelated to the clock.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "crowd-and-clock",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:clean-start",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You feel ready before the referee completes their pre-bout directions. What comes first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Treat your feeling of readiness as permission to start.",
+          "feedback": "Being ready doesn’t mean the bout has started.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Listen until the referee finishes before acting.",
+          "feedback": "Readiness doesn’t replace the referee’s direction.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "clean-start",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:after-a-warning",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "The referee explains what they saw and tells you to stop doing one action. Your teammate assumes this also means you lost a point. What is confirmed now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Change the action the referee identified. Don’t assume a score change that wasn’t communicated.",
+          "feedback": "A direction about conduct is usable immediately; don’t guess its scoring effect.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume a point was taken and base your whole next round on that.",
+          "feedback": "The referee’s direction did not confirm the teammate’s guess.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "after-a-warning",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:one-cue-rehearsal",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach asks you to repeat the main cue before you go out. You can repeat a long explanation, but not the action you’re supposed to take. What do you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Repeat the whole explanation even though you don’t know what to do.",
+          "feedback": "Repeating words doesn’t establish that you can apply them.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask to restate the cue as one action you can remember.",
+          "feedback": "Restating the action checks that you understood it.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "one-cue-rehearsal",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:other-bout-not-evidence",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You see a teammate come out frustrated after their bout and assume the same adjustment will be needed for yours. What should inform your own decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Your own situation and the instructions for your bout.",
+          "feedback": "Their bout can teach you something, but it isn’t your match context.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your teammate’s experience on its own.",
+          "feedback": "The athletes, responses and conditions may differ.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "other-bout-not-evidence",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:recovery-at-break",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Your coach gives you the next priority. You hear it clearly and still have part of the break remaining. Which use of that time fits best?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Ask for several extra changes because there’s still time.",
+          "feedback": "Extra changes aren’t automatically useful.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Recover and keep the one cue in mind.",
+          "feedback": "Use the break to return ready for the selected priority.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "recovery-at-break",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:what-changed",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "After a pause, the referee tells you the position for the restart. It doesn’t match what you expected from the last exchange. What should shape your next decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The confirmed restart you have now.",
+          "feedback": "The official instruction describes the actual next position.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The position you expected before the pause.",
+          "feedback": "Your expectation is no longer the situation you are in.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "what-changed",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:checking-event-order",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "Two people nearby say different things about which ring you are assigned to. Your coach is nearby and the event has a check-in table. What do you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Go to the ring named by the person who spoke last.",
+          "feedback": "Recency doesn’t make the information more reliable.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Confirm your assignment with the coach or check-in table.",
+          "feedback": "Confirm the detail with a source that can verify it.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "checking-event-order",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:corner-asks-for-evidence",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "At the break your coach asks why you changed pace. You know you were off balance but don’t know the score. Which explanation gives your coach useful information?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "I slowed down because I noticed I was off balance.",
+          "feedback": "Give the observation that actually drove the decision.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "I slowed down because I’m definitely ahead.",
+          "feedback": "You cannot support a claim about the score here.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "corner-asks-for-evidence",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:separate-feedback-from-result",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "beginner",
+      "prompt": "You felt composed when you used the cue your coach gave you. The bout ends and you don’t get the result you hoped for. What belongs in your review?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Discard the adjustment just because of the result.",
+          "feedback": "Throwing out all feedback hides what you can keep or change next time.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Separate whether the adjustment helped from the final result.",
+          "feedback": "A bout result does not answer every question about the choices you made.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "separate-feedback-from-result",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-youth-clinch-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "A teammate describes an adult-format plan for the clinch. The official at your youth event has explained a closer-supervised break, and you’re preparing for the next round. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Rely on the adult clip if the officials here use a term you do not recognize.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The event official confirmed a youth-specific instruction for this bout.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Base your reset on the youth official’s instructions rather than the adult example.",
+          "feedback": "The event official confirmed a youth-specific instruction for this bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Retain the adult example’s general composure cue, but ask the corner to confirm its fit for this event.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The event official confirmed a youth-specific instruction for this bout.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-youth-gear-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "At a break of a youth bout, you notice a protective pad is shifting. You could get it back in place, but it has already shifted twice. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Report the repeated problem so your corner and the official can verify the gear before resuming.",
+          "feedback": "Repeated movement makes a visual check useful before the round resumes.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Show the corner how it shifted while staying ready for an official check.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Repeated movement makes a visual check useful before the round resumes.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Hide the problem because you moved it back yourself once already.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Repeated movement makes a visual check useful before the round resumes.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-pace-balance-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your corner says you stayed balanced early in the round but lost balance when you mirrored a quicker rhythm. You do not know the score. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Slow generally to regain control.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The reliable clue is when your balance changed, not the crowd response.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Mirror the faster rhythm again because you heard the crowd cheer.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The reliable clue is when your balance changed, not the crowd response.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use your own sustainable rhythm and treat balance as the signal to reassess.",
+          "feedback": "The reliable clue is when your balance changed, not the crowd response.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-division-brief-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Two older athletes tell you about a different contact or equipment instruction from their division. At your briefing, the youth event official confirms exactly what applies to your age group. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the older group’s example because it sounds harder.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Different age divisions can have different event instructions; the scenario gives you yours.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the briefing for this division and ask your corner to restate the decision before your bout.",
+          "feedback": "Different age divisions can have different event instructions; the scenario gives you yours.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Remember the older division example as background but do not apply it to today’s bout.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Different age divisions can have different event instructions; the scenario gives you yours.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-referee-separation-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "The youth referee separates both athletes. Your corner’s first cue is to regain balance, but the referee is still giving an instruction. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Follow the referee’s break, then use the balance cue while getting ready for the signaled restart.",
+          "feedback": "The corner cue and the referee’s command serve different functions.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay put and focus on restoring your balance while listening for the official.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The corner cue and the referee’s command serve different functions.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat your corner cue as permission to resume immediately.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The corner cue and the referee’s command serve different functions.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-pad-fit-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your youth bout starts later than expected, and a pad that passed check-in has shifted before you enter. The coach has not seen the change. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Tell the coach it shifted as you walk to the designated check area and wait there.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A condition can change after an earlier check.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume the earlier check still settles the issue after the fit changed.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A condition can change after an earlier check.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Show the coach what changed and get it checked before taking your start position.",
+          "feedback": "A condition can change after an earlier check.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-break-vs-reset-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "After an interruption the youth referee has separated the athletes and is still describing the restart. Your corner says to settle your breathing. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume the breathing cue tells you when to restart.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. One cue helps composure; the other governs resumption.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the breathing cue while stopped and listen for the youth referee to finish.",
+          "feedback": "One cue helps composure; the other governs resumption.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Give the referee full attention now and bring the breathing cue back after permission to resume.",
+          "feedback": "This can be useful, but it does not fully account for the match state. One cue helps composure; the other governs resumption.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "break-vs-reset",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-approved-format-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your coach is preparing you at a youth event and notices a demo bout used a different format. The event staff confirms your own bout’s format at the briefing. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Make your time and reset expectations from your own briefing instead of the demo.",
+          "feedback": "The demonstration and your division are not interchangeable.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Remember the demo’s concentration routine without assuming its schedule applies.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The demonstration and your division are not interchangeable.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the demo timings because it happened on the same event card.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The demonstration and your division are not interchangeable.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-coach-checkback-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your corner says your balance looked better late in the last round but asks you to tell them what you noticed at the referee’s breaks. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Report the improvement first and ask the coach whether they noticed anything at the breaks.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A good overall trend can contain a specific weakness.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Ignore all breaks because your last moment felt balanced.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A good overall trend can contain a specific weakness.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Describe the particular break where your rhythm slipped, even though the general trend improved.",
+          "feedback": "A good overall trend can contain a specific weakness.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-point-effect-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "An adult outside the youth corner thinks a referee action changed the score. You heard the command to separate but not a scoring announcement. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Infer the score from how the spectators reacted to the separation.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A separation command alone did not establish the alleged score change in this scenario.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay with confirmed information and ask your own corner what was actually announced.",
+          "feedback": "A separation command alone did not establish the alleged score change in this scenario.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep two possible score effects in mind without claiming either happened.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A separation command alone did not establish the alleged score change in this scenario.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-division-brief-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Two older athletes tell you about a different contact or equipment instruction from their division. At your briefing, the youth event official confirms exactly what applies to your age group. You and your coach make a provisional plan. Then you get this update: The next bout is at a different event, and its official confirms a different age-specific instruction. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Replace yesterday’s event assumption with this event’s confirmed youth instruction.",
+          "feedback": "An event-specific briefing travels less well than the habit of confirming it.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Hold your previous cue in reserve only if the new official confirms it still applies.",
+          "feedback": "This can be useful, but it does not fully account for the match state. An event-specific briefing travels less well than the habit of confirming it.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume all youth events must match your last event exactly.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. An event-specific briefing travels less well than the habit of confirming it.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "division-brief",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-referee-separation-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "The youth referee separates both athletes. Your corner’s first cue is to regain balance, but the referee is still giving an instruction. You and your coach make a provisional plan. Then you get this update: The referee clarifies a position, then restarts you from somewhere different than you expected. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Follow the official’s new position and ask your corner for a general reset cue.",
+          "feedback": "That respects the official’s position, but a generic reset loses the specific balance cue the coach already identified.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Return to the position you expected rather than the one the official confirmed.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Carry the mental cue forward but update the actual setup.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the balance cue but reorient to the newly confirmed start position.",
+          "feedback": "Carry the mental cue forward but update the actual setup.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "referee-separation",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-pad-fit-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your youth bout starts later than expected, and a pad that passed check-in has shifted before you enter. The coach has not seen the change. You and your coach make a provisional plan. Then you get this update: The official confirms the pad now fits but tells you the bout order changed too. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Enter immediately because the equipment check ended.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Gear clearance is not call-up clearance.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the repaired gear and confirm when your own bout is called.",
+          "feedback": "Gear clearance is not call-up clearance.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Remain at the staging area with your gear ready while your coach checks the updated order.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Gear clearance is not call-up clearance.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "pad-fit",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-verified-age-bracket-switch",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "You prepared from the briefing your IFMA youth friend received. Your own accreditation then shows a different division because you reach its age during the competition year. The official confirms the division and gives you a different instruction. What do you carry into your bout?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use your confirmed division’s instructions and keep only preparation that fits both.",
+          "feedback": "Your own confirmed division governs the event instructions. A general readiness cue can still transfer.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Start by checking your division’s gear requirements with your corner.",
+          "feedback": "This is useful, but gear is only one of the division-specific instructions the official just identified.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use your friend’s briefing because you are the same age today.",
+          "feedback": "The confirmed IFMA division is based on the competition year, not just how old you are on bout day.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "verified-age-bracket-switch",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-approved-format-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your coach is preparing you at a youth event and notices a demo bout used a different format. The event staff confirms your own bout’s format at the briefing. You and your coach make a provisional plan. Then you get this update: The staff confirms the start is delayed but the youth bout format is unchanged. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the old warm-up order but ask your coach how to stretch the timing safely.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Event scheduling and bout format are different variables.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume any delay also changes the number or length of rounds.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Event scheduling and bout format are different variables.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Adjust your pre-bout routine to the delay without altering how you expect the bout itself to run.",
+          "feedback": "Event scheduling and bout format are different variables.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "approved-format",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-coach-checkback-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your corner says your balance looked better late in the last round but asks you to tell them what you noticed at the referee’s breaks. You and your coach make a provisional plan. Then you get this update: Your corner confirms the slip only happened once when you thought the referee had resumed the bout. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Restart the entire plan from scratch because of one moment.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. One clearer verified cause calls for a narrower update, not a full reset.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the rhythm that has been working and make the resumption instruction the cue to verify.",
+          "feedback": "One clearer verified cause calls for a narrower update, not a full reset.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a more general composure cue as long as it does not distract from the referee.",
+          "feedback": "This can be useful, but it does not fully account for the match state. One clearer verified cause calls for a narrower update, not a full reset.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "coach-checkback",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-point-effect-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "An adult outside the youth corner thinks a referee action changed the score. You heard the command to separate but not a scoring announcement. You and your coach make a provisional plan. Then you get this update: The official clarifies a penalty but not the judges’ overall scores. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Record the confirmed penalty as one piece of information and keep the overall score unknown.",
+          "feedback": "A single ruling is not a complete scorecard.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask the corner whether the verified penalty changes your practical priority, without assuming a result.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A single ruling is not a complete scorecard.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Declare a winner because one penalty is now known.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A single ruling is not a complete scorecard.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "point-effect",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-youth-clinch-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "A teammate describes an adult-format plan for the clinch. The official at your youth event has explained a closer-supervised break, and you’re preparing for the next round. You and your coach make a provisional plan. Then you get this update: The first clinch break arrives sooner than you expected and the referee explicitly tells both of you to wait. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep your composure cue through the pause while listening for the next instruction.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The direct pause instruction settles what to do now.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume the adult example means you can continue after the hold.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The direct pause instruction settles what to do now.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Wait, then reset from the actual youth instruction instead of predicting the length of the exchange.",
+          "feedback": "The direct pause instruction settles what to do now.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "youth-clinch",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-youth-gear-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "At a break of a youth bout, you notice a protective pad is shifting. You could get it back in place, but it has already shifted twice. You and your coach make a provisional plan. Then you get this update: Staff checks the pad, replaces it, and the referee says to wait for the next signal. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Resume as soon as the new pad is on regardless of the signal.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Equipment clearance and permission to restart are separate.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat the gear issue as addressed but remain stopped until the referee restarts you.",
+          "feedback": "Equipment clearance and permission to restart are separate.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the additional pause to rehearse your corner cue while listening for the restart.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Equipment clearance and permission to restart are separate.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "youth-gear",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-pace-balance-decision-1",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your corner says you stayed balanced early in the round but lost balance when you mirrored a quicker rhythm. You do not know the score. You and your coach make a provisional plan. Then you get this update: The next round the pace looks similar, but your own balance stays steady until an official break interrupts the rhythm. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the rhythm that is working and anchor the reset to the referee’s restart rather than changing everything.",
+          "feedback": "New evidence narrows the issue to the interruption, not necessarily your chosen pace.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep a more cautious rhythm for the first exchange, but recheck your balance before committing to it.",
+          "feedback": "This can be useful, but it does not fully account for the match state. New evidence narrows the issue to the interruption, not necessarily your chosen pace.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Change solely because you assume the other athlete is scoring more.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. New evidence narrows the issue to the interruption, not necessarily your chosen pace.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "pace-balance",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-glove-vs-pad-clearance",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "At a Youth Muay Thai event the official confirms your gloves pass inspection, but asks you to present a different protective pad before the bout. What did the glove check settle?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "glove-vs-pad-clearance",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay in the prep area with your cleared gloves while your coach confirms the requested pad.",
+          "feedback": "An equipment approval can be item-specific.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume approval for one item covers everything you are wearing.",
+          "feedback": "An equipment approval can be item-specific.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Only the gloves; have the corner bring the other pad for the separate check.",
+          "feedback": "An equipment approval can be item-specific.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-qualified-corner-change",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your main Youth Muay Thai coach has to attend another ring. Staff confirms a qualified alternate in your corner. The alternate knows your plan, but they use a different word for the cue you’ll need right after a break. What should change before the next round?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "qualified-corner-change",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use your main coach’s cue without telling the alternate.",
+          "feedback": "The plan may be familiar to both of you but the timing and wording still need agreement.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Agree on one shared phrase and repeat when you’ll apply it.",
+          "feedback": "The alternate was confirmed. What’s unsettled is whether the two of you mean the same thing and recognize the same moment to use it.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask the alternate to state the cue in fewer words.",
+          "feedback": "That can make it easier to hear, but it doesn’t check that the phrase means the same thing to both of you.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-respect-and-command-order",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "You practiced a respectful closing routine, but the youth referee is still giving instructions and has not released either athlete. Which comes first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "respect-and-command-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Begin your usual routine instead of hearing the referee out.",
+          "feedback": "Respect includes following the official’s current instruction.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Follow the referee’s closing directions, then follow your coach’s routine where it fits.",
+          "feedback": "Respect includes following the official’s current instruction.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay attentive and ask the coach to cue the routine once the official is finished.",
+          "feedback": "Respect includes following the official’s current instruction.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-respect-and-command-order",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "You practiced a respectful closing routine, but the youth referee is still giving instructions and has not released either athlete. The official changes where the athletes should stand for the result. What do you carry forward?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "respect-and-command-order",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the respectful intent and adapt your position to the official’s new direction.",
+          "feedback": "The intention can stay the same while the specific action changes.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stop your routine and wait for your coach to remind you when to finish it.",
+          "feedback": "The intention can stay the same while the specific action changes.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Stand in the rehearsed location despite the new direction.",
+          "feedback": "The intention can stay the same while the specific action changes.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-verified-round-number",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your corner chart shows one round left, but a neighboring bout just used a different format. You have not heard a change to yours. What should you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "verified-round-number",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the confirmed round count for your own youth division and ask your corner if the chart conflicts with the official.",
+          "feedback": "Different bouts on the card can use different formats.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Prepare one usable round cue and have your corner verify how much time remains.",
+          "feedback": "Different bouts on the card can use different formats.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume your bout changes because another one ended earlier.",
+          "feedback": "Different bouts on the card can use different formats.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-verified-round-number",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your corner chart shows one round left, but a neighboring bout just used a different format. You have not heard a change to yours. The official confirms you are entering the final round but the break is shorter than you expected. What changes?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "verified-round-number",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the normal cue but ask your coach to say only its main point.",
+          "feedback": "Time between rounds and the number of rounds are separate.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat a shorter break as proof that the whole format changed.",
+          "feedback": "Time between rounds and the number of rounds are separate.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the known round goal and cut the coaching message down to one cue that fits the time available.",
+          "feedback": "Time between rounds and the number of rounds are separate.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-score-and-feedback",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "A person outside the ring says the judges liked your last round. Your corner only knows that your balance was improving. What belongs in the next round plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-and-feedback",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask the corner to review your balance for another round before making a bigger adjustment.",
+          "feedback": "Feedback on performance is not access to the cards.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Plan as though the judges’ scores are known.",
+          "feedback": "Feedback on performance is not access to the cards.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the balance cue that was observed and do not assume a lead.",
+          "feedback": "Feedback on performance is not access to the cards.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-score-and-feedback",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "A person outside the ring says the judges liked your last round. Your corner only knows that your balance was improving. After the result, the official score information conflicts with the spectator’s guess. What is fair to say about the balance cue?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-and-feedback",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Declare the cue useless because the guess about judging was wrong.",
+          "feedback": "A corrected result does not erase a separate observation.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "The guess was unreliable, but the observable balance cue can still be reviewed on its own evidence.",
+          "feedback": "A corrected result does not erase a separate observation.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Continue practicing the cue and check the footage to learn how well it held up.",
+          "feedback": "A corrected result does not erase a separate observation.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-youth-restart-word-confusion",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "During a youth bout, your corner says “reset” while the referee is directing a separation. You recognize the coach’s word from training, but the official hasn’t told you to continue. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "youth-restart-word-confusion",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat your corner’s cue as the official restart.",
+          "feedback": "The same moment can carry a mental cue and a separate official instruction.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the word as a composure cue while waiting for the referee’s continuation signal.",
+          "feedback": "The same moment can carry a mental cue and a separate official instruction.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ignore the coaching word during the stop and check it at the next break.",
+          "feedback": "The same moment can carry a mental cue and a separate official instruction.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-youth-restart-word-confusion",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "During a youth bout, your corner says “reset” while the referee is directing a separation. You recognize the coach’s word from training, but the official hasn’t told you to continue. Your coach explains “reset” referred only to your breathing. The referee then gives a new start location. What is the right combination?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "youth-restart-word-confusion",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Carry the breathing cue to the new location and wait for the official signal.",
+          "feedback": "A general cue can still work when the location changes.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Follow the new location first and recover the breathing cue after you are set.",
+          "feedback": "A general cue can still work when the location changes.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Stay where you were because the coach’s word hasn’t changed.",
+          "feedback": "A general cue can still work when the location changes.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-senior-format-video",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "A clip from a senior Muay Thai event looks similar to a situation you expect in your youth division, but the youth official gives a different instruction. How should you use the video?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "senior-format-video",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use it to notice the general pattern, but follow the confirmed youth instruction for what you may do.",
+          "feedback": "Style similarity does not establish division-specific permission.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Save the clip for a coach discussion about which details transfer.",
+          "feedback": "Style similarity does not establish division-specific permission.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the senior example to override the event briefing.",
+          "feedback": "Style similarity does not establish division-specific permission.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-senior-format-video",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "A clip from a senior Muay Thai event looks similar to a situation you expect in your youth division, but the youth official gives a different instruction. Your coach identifies one general balance habit in the senior clip that is suitable for your division. What can safely transfer?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "senior-format-video",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Practice it with your coach before trying to apply it in a bout.",
+          "feedback": "Approval for one transferable habit does not adopt the whole senior example.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume all the other actions shown have now been cleared too.",
+          "feedback": "Approval for one transferable habit does not adopt the whole senior example.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Practice that specific habit and continue using the youth rules for decisions around it.",
+          "feedback": "Approval for one transferable habit does not adopt the whole senior example.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-cornerman-cue-language",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your first language differs from the phrasing in the corner. At the break you understand one familiar word but miss which part of the round it refers to. What would help?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "cornerman-cue-language",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Repeat the familiar word to check that you heard it right.",
+          "feedback": "Knowing the word alone doesn’t tell you when to apply the cue.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Guess the timing from what you think the word usually means.",
+          "feedback": "Knowing the word alone doesn’t tell you when to apply the cue.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask the corner to repeat one short cue and name when you should use it.",
+          "feedback": "Knowing the word alone doesn’t tell you when to apply the cue.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-cornerman-cue-language",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your first language differs from the phrasing in the corner. At the break you understand one familiar word but miss which part of the round it refers to. The corner restates it as a cue to use only after the referee restarts. What needs updating?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "cornerman-cue-language",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use it throughout because it was the only word you recognized.",
+          "feedback": "The clarification changes the trigger, not necessarily the cue itself.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Apply it after the official signal rather than during every interruption.",
+          "feedback": "The clarification changes the trigger, not necessarily the cue itself.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Say the cue back and confirm the trigger at the next allowed exchange.",
+          "feedback": "The clarification changes the trigger, not necessarily the cue itself.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-side-switch-counting",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "At a youth event your corner tracks how often you lose balance after a stoppage. The other adult in the corner is counting all balance errors. How should you review the numbers?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "side-switch-counting",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Add the two totals and treat them as separate errors.",
+          "feedback": "One event can be counted under both definitions.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Compare the definitions before combining them; use the restart-specific count for the targeted cue.",
+          "feedback": "One event can be counted under both definitions.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Review both counts separately and ask the coach to check how they recorded them.",
+          "feedback": "One event can be counted under both definitions.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-side-switch-counting",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "At a youth event your corner tracks how often you lose balance after a stoppage. The other adult in the corner is counting all balance errors. They find the same three moments appear in both lists, plus two other lapses. What is useful to record?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "side-switch-counting",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the three restart-specific instances and the two different lapses separate.",
+          "feedback": "Overlap changes the count; the distinction tells you what to practice.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Report five unique lapses and leave detailed categories for later review.",
+          "feedback": "Overlap changes the count; the distinction tells you what to practice.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Count all eight entries as separate events.",
+          "feedback": "Overlap changes the count; the distinction tells you what to practice.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-instruction-vs-color",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "At check-in, you remember the corner color you had at practice. The bout official announces a different assigned corner today. Which part of the routine changes?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "instruction-vs-color",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the assigned corner and keep your normal readiness cue if it does not depend on color.",
+          "feedback": "A practice assignment is not the event assignment.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Repeat the new color with your coach so you both remember it.",
+          "feedback": "A practice assignment is not the event assignment.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use your practice color because you rehearsed it.",
+          "feedback": "A practice assignment is not the event assignment.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-instruction-vs-color",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "At check-in, you remember the corner color you had at practice. The bout official announces a different assigned corner today. The table corrects the athlete names but explicitly keeps your assigned corner. What do you update?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "instruction-vs-color",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Have the coach verify the updated name and corner while you stay ready.",
+          "feedback": "Corrected identity information does not necessarily change the corner.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Change corners solely because a separate field changed.",
+          "feedback": "Corrected identity information does not necessarily change the corner.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Check the corrected names and retain the confirmed corner assignment.",
+          "feedback": "Corrected identity information does not necessarily change the corner.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-noise-vs-signal-review",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your coach heard a referee command that you couldn’t hear over ringside noise. You want to review why you hesitated. What evidence should lead the review?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "noise-vs-signal-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Practice listening in a loud room without trying to name the exact command you missed.",
+          "feedback": "Your coach’s access to the cue was different from yours.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Claim you understood it because the coach heard it clearly.",
+          "feedback": "Your coach’s access to the cue was different from yours.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Explain what you heard, compare it with the coach’s account, and practice a way to recognize official direction under noise.",
+          "feedback": "Your coach’s access to the cue was different from yours.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-noise-vs-signal-review",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your coach heard a referee command that you couldn’t hear over ringside noise. You want to review why you hesitated. Video shows that the referee’s gesture was visible to you even though the words were not. What gets added to practice?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "noise-vs-signal-review",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Assume every gesture from ringside can substitute for the official’s call.",
+          "feedback": "Use a verified alternate cue, not any movement you see.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Practice recognizing that confirmed visual cue while preserving the rule to follow the official.",
+          "feedback": "Use a verified alternate cue, not any movement you see.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use better visual attention generally and confirm the exact signal with the coach later.",
+          "feedback": "Use a verified alternate cue, not any movement you see.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-post-bout-note-safety",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "A clip shows the youth event pausing when gear needs attention. An older athlete says you should evaluate the pause by whether it cost momentum. What should the review focus on first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "post-bout-note-safety",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Mark it as a mistake to report gear because the pause affected rhythm.",
+          "feedback": "Momentum is not a reason to bypass a gear concern.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Check that the issue was reported and resolved safely, separately from judging rhythm afterward.",
+          "feedback": "Momentum is not a reason to bypass a gear concern.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the clip to review your restart focus after staff cleared the issue.",
+          "feedback": "Momentum is not a reason to bypass a gear concern.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-post-bout-note-safety",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "A clip shows the youth event pausing when gear needs attention. An older athlete says you should evaluate the pause by whether it cost momentum. Review confirms the delay was an unrelated clock check after the gear was cleared. What belongs in the note?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "post-bout-note-safety",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Separate the gear clearance from the timekeeping pause and judge your reset after the actual restart.",
+          "feedback": "Different holds need different explanations.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the note about readiness during both pauses while asking for the precise timeline.",
+          "feedback": "Different holds need different explanations.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Blame reporting gear for the entire delay despite the verified sequence.",
+          "feedback": "Different holds need different explanations.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-one-cue-transfer",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "Your corner had a short cue that helped you recover your pace against one youth opponent. Today a new opponent sets a very different rhythm. What can you carry over?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "one-cue-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the cue as an option and look for the same trigger before applying it.",
+          "feedback": "Transfer the cue and its condition, not the old opponent’s behavior.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the cue as a general fallback while asking your coach to watch when you need it.",
+          "feedback": "Transfer the cue and its condition, not the old opponent’s behavior.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume repeating the same decision is best no matter how today's round looks.",
+          "feedback": "Transfer the cue and its condition, not the old opponent’s behavior.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-one-cue-transfer",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "Your corner had a short cue that helped you recover your pace against one youth opponent. Today a new opponent sets a very different rhythm. Today you stay composed at that usual trigger but lose focus at the break instead. What should you practice first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "one-cue-transfer",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use one simple refocus cue for both moments while collecting another observation.",
+          "feedback": "Observed need determines where the next practice belongs.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep practicing only the old trigger because that is what the cue was designed for.",
+          "feedback": "Observed need determines where the next practice belongs.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the old cue in reserve and anchor the next adjustment to the break you actually struggled with.",
+          "feedback": "Observed need determines where the next practice belongs.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-missed-ready-call",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "You heard your teammate called at the youth event and then heard a number you think might be yours. The coach says your bout is close, but the official has not confirmed the number you heard. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "missed-ready-call",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay near the check-in point and let your coach listen for the repeat call.",
+          "feedback": "Proximity in the bout order does not confirm a call.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Enter on the number you think you heard because your bout is close.",
+          "feedback": "Proximity in the bout order does not confirm a call.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Verify your bout number with your corner or check-in before reporting.",
+          "feedback": "Proximity in the bout order does not confirm a call.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-missed-ready-call",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "You heard your teammate called at the youth event and then heard a number you think might be yours. The coach says your bout is close, but the official has not confirmed the number you heard. The table verifies your number but explains you should wait in the staging area before entering. What happens to your readiness plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "missed-ready-call",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Enter right away because the number is now confirmed.",
+          "feedback": "Being next and being cleared to enter are different.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Get ready in the assigned staging area and wait for the separate entry instruction.",
+          "feedback": "Being next and being cleared to enter are different.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Have your corner recheck where the staging area is while you stay nearby.",
+          "feedback": "Being next and being cleared to enter are different.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:intermediate-break-length-and-feedback",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "intermediate",
+      "prompt": "The youth corner has time for one note. You want to discuss a crowd reaction, but the coach saw you losing balance after one particular interruption. Which note fits the time available?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "break-length-and-feedback",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Spend the short break guessing what the audience thought of the score.",
+          "feedback": "The observed issue is actionable; the crowd reaction isn’t reliable scoring evidence.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the specific observed balance issue and save the crowd reaction for later, if it is relevant.",
+          "feedback": "The observed issue is actionable; the crowd reaction isn’t reliable scoring evidence.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Ask for a general balance reminder that you can remember in one sentence.",
+          "feedback": "The observed issue is actionable; the crowd reaction isn’t reliable scoring evidence.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-break-length-and-feedback",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "The youth corner has time for one note. You want to discuss a crowd reaction, but the coach saw you losing balance after one particular interruption. Your coach sees that balance improved after the next interruption, but you missed the restart cue. How should the one note change?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "break-length-and-feedback",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Shift to recognizing the official restart cue and retain balance as a fallback if it becomes a problem again.",
+          "feedback": "A new verified problem can deserve the single available cue.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the balance note and add a short reminder to look at the referee.",
+          "feedback": "A new verified problem can deserve the single available cue.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep prioritizing the old issue just because it was your original focus.",
+          "feedback": "A new verified problem can deserve the single available cue.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "ifma-youth-core-2026:advanced-after-result-followup",
+      "packId": "ifma-youth-core-2026",
+      "minimumAge": 8,
+      "maximumAge": 17,
+      "difficulty": "advanced",
+      "prompt": "A parent asks why the youth result went the way it did. Your coach observed that you stayed composed after breaks, but you do not have a judge-by-judge explanation. The official summary later shows disagreement among judges but does not explain each decision. What can be added?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "after-result-followup",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Record the summary and let your coach review possible explanations as hypotheses.",
+          "feedback": "A result can show disagreement without revealing why each judge decided.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Choose one interpretation and state it as what all the judges thought.",
+          "feedback": "A result can show disagreement without revealing why each judge decided.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Report the confirmed disagreement without inventing a reason, and keep the observable practice lesson separate.",
+          "feedback": "A result can show disagreement without revealing why each judge decided.",
+          "points": 5
+        }
+      ]
+    }
+  ]
+}

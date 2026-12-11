@@ -8,10 +8,10 @@ for (const pack of catalog.packs) {
   if (pack.publicationStatus !== "published") continue;
   const filename = resolve("public", pack.url.replace(/^\//, ""));
   const bank = JSON.parse(await readFile(filename, "utf8"));
-  const selected = selectPlayableQuestions(bank, { sport: pack.sport, audience: "Athlete IQ" });
+  const selected = selectPlayableQuestions(bank, { sport: pack.sport, audience: "Athlete IQ", ownerAuthorizedFoundationsBankId:pack.id });
   if (selected.rejected.length || !selected.questions.length) {
     failed = true;
     console.error(`${pack.id}: ${selected.rejected.length} rejected, ${selected.questions.length} playable`);
-  } else console.log(`${pack.id}: ${selected.questions.length} source-verified questions`);
+  } else console.log(`${pack.id}: ${selected.questions.length} playable, authorized questions`);
 }
 if (failed) process.exitCode = 1;

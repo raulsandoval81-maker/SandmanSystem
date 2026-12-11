@@ -28,6 +28,7 @@ on:
           - combat-iq-discipline-recover
           - combat-iq-foundations-acceptance
           - combat-iq-match-decisions-acceptance
+          - combat-iq-match-decisions-production
           - combat-iq-foundations-production
           - combat-iq-acceptance
           - combat-iq-adult-acceptance
@@ -1344,6 +1345,54 @@ jobs:
           IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
         run: python3 -u scripts/releases/combat-iq-foundations/production.py production . scripts/releases/combat-iq-foundations/production-manifest.json
+
+  combat-iq-match-decisions-production:
+    name: Publish verified Combat IQ Match Decisions Hosting files
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-match-decisions-production' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_MATCH_DECISIONS_PRODUCTION_16_FILES'
+    environment: production
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require successful exact-candidate staging evidence and verify main bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/runs/48887265840 \
+            | jq -e '.conclusion=="success" and .run_attempt==1 and .head_sha=="0505b2351620ec6487ca393841e6c80630ff8239"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/jobs/150344260776 \
+            | jq -e '.conclusion=="success" and .name=="Verify Match Decisions in a synthetic staging browser" and .run_id==48887265840'
+          gh api --allow-escape-sequences repos/raulsandoval81-maker/SandmanSystem/actions/jobs/150344260776/logs > "$RUNNER_TEMP/match-decisions-staging.log"
+          grep -Fq PASS_COMBAT_IQ_MATCH_DECISIONS_RELEASE_ASSETS "$RUNNER_TEMP/match-decisions-staging.log"
+          test "$(grep -Fc 'PASS: the temporary staging Athlete login and document were removed' "$RUNNER_TEMP/match-decisions-staging.log")" = 10
+          test "$(grep -Fc 'PASS synthetic signed-in' "$RUNNER_TEMP/match-decisions-staging.log")" = 10
+          python3 scripts/releases/combat-iq-match-decisions/production.py verify . scripts/releases/combat-iq-match-decisions/production-manifest.json
+          node scripts/content/validate-combat-iq-catalog.mjs
+          node scripts/content/check-combat-iq-foundations-readiness.mjs --require-ready
+          node scripts/content/check-combat-iq-match-decisions-candidate.mjs
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish and read back only the 16 staging-tested Hosting paths
+        env:
+          IQ_ACTION: ${{ inputs.action }}
+          IQ_CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          IQ_APPROVAL: ${{ inputs.bootstrap_approval }}
+        run: python3 -u scripts/releases/combat-iq-match-decisions/production.py production . scripts/releases/combat-iq-match-decisions/production-manifest.json
 
   combat-iq-discipline-stage:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'combat-iq-discipline-release' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'COMBAT_IQ_DISCIPLINE_STAGING_AND_PRODUCTION'
