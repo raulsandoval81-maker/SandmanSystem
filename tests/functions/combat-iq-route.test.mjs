@@ -21,7 +21,14 @@ test("route carries brand, modes, accessible feedback, responsive and Day/Night 
   ]);
   assert.match(html, /COMBAT_IQ/); assert.match(html, /Know Your Sport\./); assert.match(html, /Powered by Sandman™/);
   assert.match(html, /data-mode="learn"/); assert.match(html, /data-mode="classic"/); assert.match(html, /data-mode="qualifying"/);
-  assert.match(html, /IQ 3 Test Your Might/);
+  assert.doesNotMatch(html, /V1 pilot|reserved and unavailable in this staging candidate/);
+  assert.match(html, /Learn the rules at your own pace, then see what you know in Classic\./);
+  const modePicker = html.match(/<section id="modePicker"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  const intro = html.match(/<section id="qualifyingIntro"[^>]*\bhidden\b[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(modePicker && intro, "Mode picker and hidden qualifying intro exist");
+  assert.doesNotMatch(modePicker, /85%/);
+  assert.match(intro, /Score 85% or higher to qualify/);
+  assert.match(intro, /id="startQualifying"/);
   assert.match(html, /aria-live="polite"/); assert.match(html, /Time remaining/);
   assert.match(css, /@media\(max-width:700px\)/); assert.match(css, /var\(--athlete-(?:bg|panel|ink|blue|gold)\)/);
   assert.match(ui, /data-athlete-theme="night"/);
