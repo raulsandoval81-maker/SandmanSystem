@@ -564,10 +564,10 @@
       ],
       "explanation": "The referee waits for the near-fall situation to end before signaling the award.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
-        "locator": "5-11-2, scoring timing"
+        "organization": "CIF Wrestling Rules Interpreter / CWOA",
+        "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slide 39, Rule 5-11-2c and 5-11-4b, timing and scoring of near falls"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -602,10 +602,10 @@
       ],
       "explanation": "Only one near-fall award is scored in the same pinning situation.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2025-26",
-        "locator": "5-11-2, one scoring situation"
+        "organization": "CIF Wrestling Rules Interpreter / CWOA",
+        "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slide 39, Rule 5-11-2c and 5-11-4b, timing and scoring of near falls"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -663,25 +663,25 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Which is a charged timeout category named by NFHS: injury time or a routine period break?",
+      "prompt": "Are skin and grooming checks only for tournaments, or do they also apply to dual meets?",
       "answerOptions": [
         {
-          "id": "correct",
-          "label": "Injury time",
-          "xp": 5
+          "id": "other",
+          "label": "They take place only at tournaments",
+          "xp": 0
         },
         {
-          "id": "other",
-          "label": "A routine period break",
-          "xp": 0
+          "id": "correct",
+          "label": "They apply to both dual meets and tournaments",
+          "xp": 5
         }
       ],
-      "explanation": "Injury time is one of the charged timeout categories.",
+      "explanation": "The California interpretation requires the pre-match checks in both settings.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
-        "locator": "5-28, interpretation 17"
+        "organization": "CIF Wrestling Rules Interpreter / CWOA",
+        "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slides 19–20, pre-match checks"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -792,10 +792,10 @@
       ],
       "explanation": "The NFHS rule clarifies when the technical fall is concluded in relation to the near fall.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
-        "locator": "5-11-4, technical fall"
+        "organization": "CIF Wrestling Rules Interpreter / CWOA",
+        "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slide 39, Rule 5-11-2c and 5-11-4b, timing and scoring of near falls"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
@@ -815,25 +815,25 @@
       "category": "rules",
       "difficulty": 1,
       "format": "multiple-choice",
-      "prompt": "Is a standard three-second near fall worth two points or three points?",
+      "prompt": "What communication support can be present during a CIF match involving a deaf or hearing-impaired wrestler?",
       "answerOptions": [
         {
-          "id": "correct",
-          "label": "Three points",
-          "xp": 5
+          "id": "other",
+          "label": "No interpreter is allowed during the match",
+          "xp": 0
         },
         {
-          "id": "other",
-          "label": "Two points",
-          "xp": 0
+          "id": "correct",
+          "label": "One sign-language interpreter",
+          "xp": 5
         }
       ],
-      "explanation": "In the standard NFHS scale, three seconds earns three points.",
+      "explanation": "The California interpretation allows a single sign-language interpreter for that match.",
       "source": {
-        "organization": "NFHS",
-        "title": "NFHS Wrestling rules and interpretations",
-        "url": "https://nfhs.org/resources/sports/wrestling-rules-changes-2024-25",
-        "locator": "9-1-5, near-fall scoring"
+        "organization": "CIF Wrestling Rules Interpreter / CWOA",
+        "title": "2026–27 CIF Wrestling Rules Interpretation Meeting",
+        "url": "https://cwoarules.com/wp-content/uploads/2026/10/2026-27-CIF_NFHS_Wrestling_PowerPoint_Final-Duane-Morgan-KLM.pdf",
+        "locator": "Slide 30, accommodation for deaf or hearing-impaired wrestlers"
       },
       "contentVersion": "2.1.0-draft",
       "reviewStatus": "draft",
