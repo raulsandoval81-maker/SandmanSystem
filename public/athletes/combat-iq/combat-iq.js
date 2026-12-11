@@ -8,7 +8,7 @@ import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
 import { disciplineLabel } from "/assets/js/discipline-policy.js";
 import { IQ_DIFFICULTIES, IQ_NEW_MODES, foundationsDifficultyAccess, foundationsWrestlingPack,
   gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, questionsForDifficulty,
-  rankUnlockedIqTier, planRefCall, planStyleSwitch } from "/assets/js/combat-iq/foundations-next.js";
+  rankUnlockedIqTier, planRefCall, planStyleSwitch, createFoundationsSessionDraw } from "/assets/js/combat-iq/foundations-next.js";
 
 const elements = {
   picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
@@ -36,7 +36,7 @@ let earnedTier = 0;
 let styleQuestions = {};
 const iqOneStyleLabel = {folkstyle: "Folkstyle", freestyle: "Freestyle", "greco-roman": "Greco-Roman"};
 let runDifficulty = "beginner";
-let lastRoundPlan = null;
+const sessionDraws = new Map();
 const modeLabels = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
 
 function modeName(mode) {
@@ -79,13 +79,15 @@ function refreshPackDetails() {
 function difficultyAccess() {
   return foundationsDifficultyAccess(questions, progress?.packs?.[selectedPack?.id]?.difficultyPasses);
 }
-function modePlan(difficulty) {
-  if (!lastRoundPlan || lastRoundPlan.difficulty !== difficulty) {
-    // Keep the draws disjoint for both kinds of rounds until the selection changes.
+function modePlan(difficulty, advanceClassic = false) {
+  const key = selectedPack.id + ":" + difficulty;
+  const prior = sessionDraws.get(key);
+  if (!prior || (advanceClassic && prior.classicPlayed)) {
     const offset = Math.floor(Math.random() * Math.max(questions.length, 1));
-    lastRoundPlan = { difficulty, ...planFoundationsRound(questions, difficulty, offset) };
+    const plan = createFoundationsSessionDraw(questions, difficulty, { offset, previous: prior });
+    sessionDraws.set(key, { ...plan, classicPlayed: false });
   }
-  return lastRoundPlan;
+  return sessionDraws.get(key);
 }
 function rulesChallengeFor(difficulty) {
   if (earnedTier < 1) return [];
@@ -120,7 +122,6 @@ async function loadPack() {
   if (!selectedPack) throw new Error("No reviewed rules pack is eligible for this athlete profile.");
   const loaded = await loadCombatIqBank(selectedPack.url, { sport: selectedPack.sport, audience: "Athlete IQ", age: athleteAge });
   questions = [...loaded.questions];
-  lastRoundPlan = null;
   elements.difficulty.value = "beginner";
   refreshModes();
 }
@@ -132,7 +133,7 @@ function start(mode, confirmed = false) {
   if (!selectedPack || !questions.length) return;
   const difficulty = elements.difficulty.value;
   if (!difficultyAccess()[difficulty] || !["learn", "classic", "qualifying", "rules-challenge"].includes(mode)) return;
-  const items = roundFor(mode, difficulty);
+  const items = mode === "classic" ? modePlan(difficulty, true).classic : roundFor(mode, difficulty);
   if (!items.length) return;
   stopTimer();
   if (mode === "qualifying" && !confirmed) {
@@ -148,6 +149,7 @@ function start(mode, confirmed = false) {
   runDifficulty = difficulty;
   roundQuestions = items;
   run = createCombatIqRun({ mode, questions: roundQuestions });
+  if (mode === "classic") modePlan(difficulty).classicPlayed = true;
   elements.picker.hidden = true; elements.game.hidden = false; elements.panel.hidden = false; elements.summary.hidden = true;
   elements.modeTitle.textContent = modeName(mode); elements.timerGroup.hidden = mode !== "corner-challenge";
   renderQuestion();
