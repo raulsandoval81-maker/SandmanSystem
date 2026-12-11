@@ -1,6 +1,6 @@
 # Combat_IQ Match Decisions — coach review
 
-Start with [the review sheet](./match-decisions-coach-review.csv) (download and open in Sheets or Excel to filter). It is frozen to the [card draft at 8ee9f07](https://github.com/raulsandoval81-maker/SandmanSystem/blob/8ee9f0765918836a876a50d933eed3073a2b1188/docs/combat-iq/match-decisions-review-drafts.json), not an approval record or the hosted catalog.
+Start with [the review sheet](./match-decisions-coach-review.csv) (download and open in Sheets or Excel to filter). It is frozen to the [card draft at 780bc0e](https://github.com/raulsandoval81-maker/SandmanSystem/blob/780bc0ef82314621a1e6822a9107ef931d84e4f4/docs/combat-iq/match-decisions-review-drafts.json), not an approval record or the hosted catalog.
 
 ## Review order
 
@@ -24,7 +24,7 @@ The sheet lists **450 assessment candidates**, with **161 practice variants** ke
 
 ## Foundations review
 
-Review [the Freestyle and Greco-Roman Foundations sheet](./alternate-style-foundations-coach-review.csv) separately. It contains 28 candidates per style, linked to the original rule and its section. It is pinned to the [Foundations draft at 0e06777](https://github.com/raulsandoval81-maker/SandmanSystem/blob/0e06777b774a9a3ee8de8ad57c525789f1639cf5/docs/combat-iq/alternate-style-foundations-review-drafts.json). At least 25 independent, approved Beginner cards per displayed style and every eligible age must remain after corrections. The sheet does not change the age policy (Freestyle 7+, Greco-Roman 14+, subject to existing profile eligibility).
+Review [the Freestyle and Greco-Roman Foundations sheet](./alternate-style-foundations-coach-review.csv) separately. It contains 28 candidates per style, linked to the original rule and its section. It is pinned to the [Foundations draft at ad48824](https://github.com/raulsandoval81-maker/SandmanSystem/blob/ad48824cf7a53ff3340e142c35141b26b7ade12d/docs/combat-iq/alternate-style-foundations-review-drafts.json). At least 25 independent, approved Beginner cards per displayed style and every eligible age must remain after corrections. The sheet does not change the age policy (Freestyle 7+, Greco-Roman 14+, subject to existing profile eligibility).
 
 ## Production steps after the review
 
