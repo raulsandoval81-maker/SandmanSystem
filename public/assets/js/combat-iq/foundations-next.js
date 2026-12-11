@@ -101,3 +101,24 @@ export function planStyleSwitch(styles, difficulty) {
   })));
   return Object.freeze(mixed);
 }
+
+export function createFoundationsSessionDraw(eligibleQuestions, difficulty, { offset = 0, previous = null } = {}) {
+  const size = questionsForDifficulty(eligibleQuestions, difficulty).length;
+  if (!previous || size <= IQ_CLASSIC_COUNT) {
+    return Object.freeze({ ...planFoundationsRound(eligibleQuestions, difficulty, offset), offset });
+  }
+  const played = new Set(previous.classic.map(({ id }) => id));
+  // Try the next block first; if eligibility or partial-credit constraints limit variety,
+  // use the draw that differs most without reducing the qualifying pool.
+  let best = previous;
+  let overlap = played.size;
+  for (let n = 0; n < size; n += 1) {
+    const nextOffset = (previous.offset + IQ_CLASSIC_COUNT + n) % size;
+    const next = planFoundationsRound(eligibleQuestions, difficulty, nextOffset);
+    if (!next.classic.length || next.qualifying.length < previous.qualifying.length) continue;
+    const repeats = next.classic.filter(({id}) => played.has(id)).length;
+    if (repeats < overlap) { best = Object.freeze({ ...next, offset: nextOffset }); overlap = repeats; }
+    if (!overlap) break;
+  }
+  return best;
+}
