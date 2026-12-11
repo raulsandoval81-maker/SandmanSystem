@@ -79,10 +79,10 @@ async function temporaryFixture(test, registerCleanup) {
   await auth.createUser({ uid: owner, email, password, emailVerified: true });
   await auth.setCustomUserClaims(owner, { synthetic: true, environment: "staging", combatIqRun: requestId });
   await athlete.create({ uid: owner, authUid: owner, synthetic: true, syntheticDataOnly: true, combatIqRun: requestId,
-    active: true, profileType: test.type, programTrack: test.track,
+    active: true, profileType: test.type, programTrack: test.track, tier: test.rank??0, progressionTier: test.rank??0,
     profile: { dob: String(new Date().getUTCFullYear() - test.age) + "-01-01" },
     primaryDiscipline: test.sport, disciplineIds: test.alternate ? [test.sport, test.alternate] : [test.sport], stripeCount: 0,
-    disciplines: { [test.sport]: { stripeCount: 0 }, ...(test.alternate ? { [test.alternate]: { stripeCount: 0 } } : {}) } });
+    disciplines: { [test.sport]: { stripeCount: 0, tier: test.rank??0, progressionTier:test.rank??0 }, ...(test.alternate ? { [test.alternate]: { stripeCount: 0 } } : {}) } });
   return { email, uid: owner, own: owner, password };
 }
 
@@ -92,7 +92,7 @@ async function hosting(path) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-const cases = specs.map((spec, i) => ({...spec, key:"foundations-"+i, prefix:spec.age<14?"F8":"F4",
+const cases = [...specs,...[specs[1],specs[2],specs[3]].map(s=>({...s,rank:1}))].map((spec, i) => ({...spec, key:"foundations-"+i, prefix:spec.age<14?"F8":"F4",
   type:spec.age<14?"youth":spec.age<18?"teen":"adult",
   track:spec.age<14?"ZERO2HERO":"PATH2LEGEND"}));
 async function signIn(page, account) {
@@ -140,12 +140,13 @@ const overlayPaths = [
   "/assets/js/combat-iq/access-policy.js", "/assets/js/combat-iq/engine.js",
   "/assets/js/combat-iq/foundations-next.js", "/assets/js/combat-iq/progress.js",
   "/assets/js/combat-iq/question-bank.js", "/data/combat-iq/v2/catalog.json",
-  ...new Set(specs.map(({pack})=>"/data/combat-iq/v2/"+pack+".json"))
+  ...new Set(specs.map(({pack})=>"/data/combat-iq/v2/"+pack+".json")),
+  "/data/combat-iq/v2/usaw-freestyle-iq1-2027.json", "/data/combat-iq/v2/usaw-greco-roman-iq1-2027.json"
 ];
 async function localOverlay(dir, revision) {
   need(/^[a-f0-9]{40}$/.test(revision || "") && typeof dir==="string" && dir.startsWith("/"));
   const manifest=JSON.parse(await readFile(join(dir,"fixture-manifest.json"),"utf8"));
-  need(manifest.target===project && manifest.fixtureOnly===true && manifest.revision===revision);
+  need(manifest.target===project && manifest.releaseAssets===true && manifest.fixtureOnly===true && manifest.revision===revision);
   need(Object.keys(manifest.files).length===overlayPaths.length);
   const results=new Map();
   for (const path of overlayPaths) {
@@ -194,14 +195,37 @@ async function run() {
         const hub=await signIn(page,account);
         await openDrawerQuiz(page,hub,account.own);
         const bank=JSON.parse(assets.get("/data/combat-iq/v2/"+test.pack+".json"));
-        need(bank.fixtureOnly===true);
-        await verifyFoundations(page,bank,test);
+        need(bank.fixtureOnly!==true);
+        if (!test.rank) await verifyFoundations(page,bank,test);
+        else {
+          const btn=page.locator('[data-mode="rules-challenge"]:enabled');
+          await btn.waitFor({state:"visible"});
+          need((await btn.innerText()).includes(test.iqOne));
+          await btn.click();
+          const prompt=page.locator("#questionText");
+          const banks=test.sport==="wrestling"?[bank,...["freestyle","greco-roman"].map(style=>JSON.parse(assets.get("/data/combat-iq/v2/usaw-"+style+"-iq1-2027.json")))]:[bank];
+          const seen=new Set(), labels=new Set(), count=test.sport==="wrestling"?6:5;
+          for (let i=0;i<count;i++) {
+            await prompt.waitFor({state:"visible"});
+            const current=await prompt.innerText();
+            const q=banks.flatMap(b=>b.questions).find(q=>q.prompt===current);
+            need(q && !seen.has(q.id)); seen.add(q.id);
+            labels.add((await page.locator("#questionMeta").innerText()).split(" · ")[0]);
+            await page.locator("#answerOptions").getByRole("button",{name:q.answerOptions.find(o=>o.xp===5).label,exact:true}).click();
+            if (i+1<count) await page.waitForFunction(old=>document.querySelector("#questionText")?.innerText!==old,current);
+          }
+          if(test.sport==="wrestling") need(["Folkstyle","Freestyle","Greco-Roman"].every(key=>labels.has(key)));
+          const summary=page.locator("#roundSummary");
+          await summary.waitFor({state:"visible"});
+          need((await summary.innerText()).includes(count+" answered"));
+          console.log("PASS rank-gated "+test.iqOne+" "+test.sport);
+        }
         console.log("PASS synthetic signed-in "+test.sport+" age "+test.age+": "+test.pack);
       } finally {
         try { if(context) await context.close(); } finally { if(cleanup) await cleanup(); }
       }
     }
-    console.log("PASS_COMBAT_IQ_FOUNDATIONS_SYNTHETIC_PREVIEW");
+    console.log("PASS_COMBAT_IQ_FOUNDATIONS_RELEASE_ASSETS");
   } finally { await browser.close(); }
 }
 if (process.argv.includes("--verify")) {
@@ -211,7 +235,7 @@ if (process.argv.includes("--verify")) {
   guard(env);
   for (const field of Object.keys(env)) { let rejected=false; try{guard({...env,[field]:"wrong"});}catch{rejected=true;} need(rejected); }
   const fake=(u,m)=>({url:()=>u,method:()=>m});
-  need(overlayPaths.length===12 && new Set(overlayPaths).size===12);
+  need(overlayPaths.length===14 && new Set(overlayPaths).size===14);
   need(overlayRoute(fake(origin+route,"GET"))===route+"index.html");
   need(!overlayRoute(fake("https://sandmancombat.com"+route,"GET")));
   need(!overlayRoute(fake(origin+route,"POST")));
