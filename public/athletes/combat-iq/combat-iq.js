@@ -13,7 +13,8 @@ const elements = {
   timerGroup: document.querySelector("#timerGroup"), timer: document.querySelector("#timer"), panel: document.querySelector("#questionPanel"),
   meta: document.querySelector("#questionMeta"), question: document.querySelector("#questionText"), answers: document.querySelector("#answerOptions"),
   feedback: document.querySelector("#feedback"), next: document.querySelector("#nextQuestion"), summary: document.querySelector("#roundSummary"),
-  error: document.querySelector("#loadError"),
+  qualifyingIntro: document.querySelector("#qualifyingIntro"), startQualifying: document.querySelector("#startQualifying"),
+  cancelQualifying: document.querySelector("#cancelQualifying"), error: document.querySelector("#loadError"),
 };
 
 let athleteId = "";
@@ -68,13 +69,19 @@ function roundFor(mode) {
   if (mode === "learn") return [...questions].sort((a, b) => a.difficulty - b.difficulty || a.id.localeCompare(b.id));
   return [...createClassicRound(questions, { difficulty, size: 5, offset: mode === "qualifying" ? 5 : 0 })];
 }
-function start(mode) {
+function start(mode, confirmed = false) {
   if (!selectedPack || !questions.length) return;
   if (!combatIqModeAccess(mode).available && mode !== "qualifying") {
     elements.notice.textContent = `${modeName(mode)} is reserved and not available yet.`; elements.notice.hidden = false; return;
   }
   if (!combatIqPackSupportsMode(mode, questions.length)) return;
   stopTimer();
+  if (mode === "qualifying" && !confirmed) {
+    elements.picker.hidden = true; elements.game.hidden = true; elements.qualifyingIntro.hidden = false;
+    elements.startQualifying.focus();
+    return;
+  }
+  elements.qualifyingIntro.hidden = true;
   roundQuestions = roundFor(mode);
   run = createCombatIqRun({ mode, questions: roundQuestions });
   elements.picker.hidden = true; elements.game.hidden = false; elements.panel.hidden = false; elements.summary.hidden = true;
@@ -130,6 +137,11 @@ function showSummary(snapshot = run.snapshot()) {
   elements.summary.querySelector("[data-modes]").addEventListener("click", () => { elements.game.hidden = true; elements.picker.hidden = false; });
 }
 
+elements.startQualifying.addEventListener("click", () => start("qualifying", true));
+elements.cancelQualifying.addEventListener("click", () => {
+  elements.qualifyingIntro.hidden = true; elements.picker.hidden = false;
+  document.querySelector('[data-mode="qualifying"]').focus();
+});
 elements.next.addEventListener("click", renderQuestion);
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => start(button.dataset.mode)));
 elements.pack.addEventListener("change", () => loadPack().catch(showError));
