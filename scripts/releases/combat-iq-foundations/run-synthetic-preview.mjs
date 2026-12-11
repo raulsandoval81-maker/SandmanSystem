@@ -92,7 +92,7 @@ async function hosting(path) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-const cases = [...specs,...[specs[1],specs[2],specs[3]].map(s=>({...s,rank:1}))].map((spec, i) => ({...spec, key:"foundations-"+i, prefix:spec.age<14?"F8":"F4",
+const cases = [...[specs[1],specs[2],specs[3]].map(s=>({...s,rank:1})),...specs].map((spec, i) => ({...spec, key:"foundations-"+i, prefix:spec.age<14?"F8":"F4",
   type:spec.age<14?"youth":spec.age<18?"teen":"adult",
   track:spec.age<14?"ZERO2HERO":"PATH2LEGEND"}));
 async function signIn(page, account) {
@@ -216,13 +216,13 @@ async function run() {
             const current=await prompt.innerText();
             const q=banks.flatMap(b=>b.questions).find(q=>q.prompt===current);
             need(q && !seen.has(q.id)); seen.add(q.id);
-            labels.add((await page.locator("#questionMeta").innerText()).split(" · ")[0]);
+            labels.add((await page.locator("#questionMeta").innerText()).split(" · ")[0].trim().toLowerCase());
             checkpoint="rank round question "+(i+1)+" answer";
             await page.locator("#answerOptions").getByRole("button",{name:q.answerOptions.find(o=>o.xp===5).label,exact:true}).click();
             if (i+1<count) await page.waitForFunction(old=>document.querySelector("#questionText")?.innerText!==old,current);
           }
           checkpoint="wrestling style labels";
-          if(test.sport==="wrestling") need(["Folkstyle","Freestyle","Greco-Roman"].every(key=>labels.has(key)));
+          if(test.sport==="wrestling") need(["folkstyle","freestyle","greco-roman"].every(key=>labels.has(key)));
           checkpoint="rank round final score";
           const summary=page.locator("#roundSummary");
           await summary.waitFor({state:"visible"});
