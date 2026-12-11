@@ -715,12 +715,12 @@
         }
       },
       {
-        "id": "foundations-freestyle-medical-stoppage",
+        "id": "usaw-freestyle-foundations-confirmed-reversal",
         "sport": "wrestling",
         "style": "freestyle",
         "difficulty": 1,
-        "prompt": "Who has authority to rule an injured athlete cannot continue for medical reasons?",
-        "explanation": "The event medical decision controls, not the score or a coach’s preference.",
+        "prompt": "The referee confirms a reversal in a USA Wrestling Freestyle bout. How many match points does the reversal add?",
+        "explanation": "A confirmed reversal scores one point. Use the award the officials give, not the value of a different scoring action.",
         "ageEligibility": {
           "minimum": 7,
           "maximum": 120
@@ -729,18 +729,18 @@
         "publicationStatus": "draft",
         "answerOptions": [
           {
-            "id": "option-0",
-            "label": "The competition doctor or trainer in charge",
+            "id": "correct",
+            "label": "1 point",
             "xp": 5
           },
           {
-            "id": "option-1",
-            "label": "The trailing wrestler’s coach",
+            "id": "other-1",
+            "label": "2 points",
             "xp": 0
           },
           {
-            "id": "option-2",
-            "label": "The crowd",
+            "id": "other-2",
+            "label": "4 points",
             "xp": 0
           }
         ],
@@ -748,7 +748,7 @@
           "organization": "USA Wrestling",
           "title": "Rule Book & Guide to Wrestling, 2027 edition",
           "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
-          "locator": "9.4"
+          "locator": "Section 12.4, 1-point actions / reversals"
         }
       },
       {
@@ -1761,12 +1761,12 @@
         }
       },
       {
-        "id": "foundations-greco-roman-medical-stoppage",
+        "id": "usaw-greco-roman-foundations-caution-limit",
         "sport": "wrestling",
         "style": "greco-roman",
         "difficulty": 1,
-        "prompt": "Who has authority to rule an injured athlete cannot continue for medical reasons?",
-        "explanation": "The event medical decision controls, not the score or a coach’s preference.",
+        "prompt": "The officials confirm that a Greco-Roman wrestler has reached three cautions for rules infractions. What is the result under the national rule?",
+        "explanation": "Under the stated USA Wrestling rule, three cautions for rule infractions disqualify the wrestler. The officials confirm the result.",
         "ageEligibility": {
           "minimum": 14,
           "maximum": 120
@@ -1775,18 +1775,18 @@
         "publicationStatus": "draft",
         "answerOptions": [
           {
-            "id": "option-0",
-            "label": "The competition doctor or trainer in charge",
+            "id": "correct",
+            "label": "The wrestler is disqualified.",
             "xp": 5
           },
           {
-            "id": "option-1",
-            "label": "The trailing wrestler’s coach",
+            "id": "other-1",
+            "label": "The match always resumes without a consequence.",
             "xp": 0
           },
           {
-            "id": "option-2",
-            "label": "The crowd",
+            "id": "other-2",
+            "label": "The total cautions reset.",
             "xp": 0
           }
         ],
@@ -1794,7 +1794,7 @@
           "organization": "USA Wrestling",
           "title": "Rule Book & Guide to Wrestling, 2027 edition",
           "url": "https://www.usawmembership.com/usa_wrestling_rule_book",
-          "locator": "9.4"
+          "locator": "Section 10.1, end of the bout / disqualification"
         }
       },
       {
