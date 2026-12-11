@@ -12,10 +12,10 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
     if (text !== undefined) node.textContent = text;
     return node;
   }
-  function button(text, callback) {
+  function button(text, callback, kind = "primary") {
     const node = element("button", text);
     node.type = "button";
-    node.className = "combat-iq-primary";
+    node.className = kind === "primary" ? "combat-iq-primary" : "combat-iq-" + kind;
     node.addEventListener("click", callback);
     return node;
   }
@@ -29,6 +29,7 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
     const access = session.access();
     const select = element("select");
     const label = element("label", "Difficulty ");
+    label.className = "combat-iq-match-difficulty";
     label.append(select);
     for(const d of MATCH_DIFFICULTIES) {
       const option = element("option", title(d));
@@ -40,12 +41,12 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
     show(heading("IQ 1 · Match Decisions"), label,
       button("Classic · 5 scenarios", () => play(select.value, "classic")),
       button("Qualifying Round", () => confirm(select.value)),
-      button("Back to Foundations", onBack));
+      button("Back to Foundations", onBack, "secondary"));
   }
   function confirm(difficulty) {
     show(heading("Qualifying Round"), element("p", "Score 85 out of 100 across 20 different scenarios. A pass opens the next difficulty when it is ready."),
       button("Start qualifying", () => play(difficulty,"qualifying")),
-      button("Back", () => menu(difficulty)));
+      button("Back", () => menu(difficulty), "secondary"));
   }
   function play(difficulty, kind) {
     const run = session.start(difficulty,kind);
@@ -67,7 +68,7 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
           ...(review ? [review] : []),
           button(kind === "classic" ? "Replay Classic" : "Try qualifying again",
             () => kind === "classic" ? play(difficulty,kind) : confirm(difficulty)),
-          button("Choose another round", () => menu(result.unlockDifficulty || difficulty)));
+          button("Choose another round", () => menu(result.unlockDifficulty || difficulty), "secondary"));
         return;
       }
       const p = run.progress();
@@ -88,9 +89,9 @@ export function mountMatchDecisionsPanel(host, context, { onBack = () => {} } = 
           ? answer.points + " of 5 points. " + answer.feedback : "Answer recorded.";
         next.hidden = false;
         next.focus();
-      }));
+      }, "choice"));
       show(heading("Scenario " + p.number + " of " + p.total), element("p", q.prompt),
-        ...options, feedback, next, button("Leave round", () => menu(difficulty)));
+        ...options, feedback, next, button("Leave round", () => menu(difficulty), "secondary"));
     }
     render();
   }

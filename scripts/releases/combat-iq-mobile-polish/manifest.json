@@ -1,0 +1,20 @@
+{
+  "paths": {
+    "/athletes/combat-iq/index.html": {
+      "productionBefore": "a5415bbcca36ca600916431d8188e327f1e63507a0deb8a5cc6c22351df0da2b",
+      "candidateSha256": "3ad2471502a9bb1ea8c6c3cfc73e3762defaede3707f84567c212caa5fe4a075"
+    },
+    "/athletes/combat-iq/combat-iq.js": {
+      "productionBefore": "2d8bf7ad9700ff4262822eab6eef33394567134e5c585d9ab6ed05ff5db2f43e",
+      "candidateSha256": "961f5062d52e64127ba097cb5b4665d98ed6d943c7c46467ae238f52aa4d8a54"
+    },
+    "/assets/js/combat-iq/match-decisions-panel.mjs": {
+      "productionBefore": "b6bafde9d8ec29032afc206e67437b696d9b50a61baec1d713c5685e1885f27c",
+      "candidateSha256": "46d410072b681dc6b75739a87b57c6ffeb59ef667f0c46c8cf9ed729a5c7be40"
+    },
+    "/athletes/combat-iq/combat-iq.css": {
+      "productionBefore": "72409e21e887c465e395fff417982b6c4ce4a2ac7d8e7ce89c950ed8900d2f56",
+      "candidateSha256": "234a949a8ef1c52f41c8fd375b0f48184c05932312884564f37e3d9c80346093"
+    }
+  }
+}

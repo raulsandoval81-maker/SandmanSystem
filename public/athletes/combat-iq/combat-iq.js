@@ -11,7 +11,7 @@ import { IQ_DIFFICULTIES, IQ_NEW_MODES, foundationsDifficultyAccess,
   rankUnlockedIqTier, planRefCall, planStyleSwitch, createFoundationsSessionDraw } from "/assets/js/combat-iq/foundations-next.js";
 
 import { matchDecisionsDifficultyAccess } from "/assets/js/combat-iq/match-decisions.mjs";
-import { mountMatchDecisionsPanel } from "/assets/js/combat-iq/match-decisions-panel.mjs";
+import { mountMatchDecisionsPanel } from "/assets/js/combat-iq/match-decisions-panel.mjs?v=mobile-polish-1";
 import { loadMatchDecisionsBank } from "/assets/js/combat-iq/match-decisions-catalog.mjs";
 import { foundationsStylePacks } from "/assets/js/combat-iq/foundations-style-packs.mjs";
 
@@ -43,7 +43,7 @@ let matchScenarios = [];
 let packLoadId = 0;
 let packLoading = false;
 const matchHost = document.createElement("section");
-matchHost.className = "combat-iq-game";
+matchHost.className = "combat-iq-game combat-iq-match";
 matchHost.hidden = true;
 elements.picker.after(matchHost);
 function matchReady() {
@@ -59,7 +59,8 @@ function startMatchDecisions() {
     }})) {
     elements.picker.hidden = true;
     matchHost.hidden = false;
-    matchHost.querySelector("h2")?.focus();
+    matchHost.scrollIntoView({ block: "start" });
+    matchHost.querySelector("h2")?.focus({ preventScroll: true });
   }
 }
 const iqOneStyleLabel = {folkstyle: "Folkstyle", freestyle: "Freestyle", "greco-roman": "Greco-Roman"};
@@ -132,7 +133,10 @@ function refreshModes() {
   const learnCount = questionsForDifficulty(questions, difficulty).length;
   for (const button of document.querySelectorAll("[data-mode]")) {
     if (button.dataset.mode === "rules-challenge") {
-      button.querySelector("strong").textContent = matchReady() ? "Match Decisions" : iqOneLabel(activeDiscipline);
+      const canPlayMatch = matchReady();
+      button.classList.toggle("combat-iq-mode-play", canPlayMatch);
+      button.querySelector("strong").textContent = canPlayMatch ? "Play Match Decisions" : iqOneLabel(activeDiscipline);
+      button.querySelector("span").textContent = canPlayMatch ? "Read the match and make the call." : "Rank unlock · rules scenarios.";
       button.hidden = earnedTier < 1;
       button.disabled = !matchReady() && !rulesChallengeFor(difficulty).length;
       continue;

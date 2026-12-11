@@ -1,0 +1,72 @@
+name: Combat IQ Mobile Polish
+
+on:
+  pull_request:
+    paths:
+      - 'public/athletes/combat-iq/**'
+      - 'public/assets/js/combat-iq/match-decisions-panel.mjs'
+      - 'scripts/releases/combat-iq-mobile-polish/**'
+      - '.github/workflows/combat-iq-mobile-polish.yml'
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'COMBAT_IQ_MOBILE_POLISH_PRODUCTION_4_FILES'
+        required: true
+        type: choice
+        options:
+          - VERIFY_ONLY
+          - COMBAT_IQ_MOBILE_POLISH_PRODUCTION_4_FILES
+        default: VERIFY_ONLY
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Check Combat IQ on phone and desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact Hosting assets and game regressions
+        run: |
+          python3 scripts/releases/combat-iq-mobile-polish/production.py verify . scripts/releases/combat-iq-mobile-polish/manifest.json
+          node --test tests/functions/combat-iq-match-decisions.test.mjs
+          node scripts/content/check-combat-iq-match-decisions-candidate.mjs
+      - name: Install the browser harness
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iq-mobile-polish" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/iq-mobile-polish/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise exact UI with local synthetic athlete data
+        env:
+          IQ_PLAYWRIGHT: ${{ runner.temp }}/iq-mobile-polish/node_modules/playwright
+        run: node scripts/releases/combat-iq-mobile-polish/browser-test.mjs
+
+  production:
+    name: Publish four verified Combat IQ UI assets
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.approval == 'COMBAT_IQ_MOBILE_POLISH_PRODUCTION_4_FILES'
+    needs: verify
+    environment: production
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish and verify both production origins
+        env:
+          IQ_APPROVAL: ${{ inputs.approval }}
+        run: python3 -u scripts/releases/combat-iq-mobile-polish/production.py production . scripts/releases/combat-iq-mobile-polish/manifest.json
