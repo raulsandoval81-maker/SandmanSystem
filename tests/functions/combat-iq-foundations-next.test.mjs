@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { foundationsDifficultyAccess, foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
+import { foundationsDifficultyAccess, foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, planRefCall, planStyleSwitch, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
 
 import { loadCombatIqProgress, recordCombatIqRound } from "../../public/assets/js/combat-iq/progress.js";
 
@@ -65,4 +65,15 @@ test("a partial-credit question cannot sneak into the binary qualifier", () => {
   const incomplete = questions.map((q,i) => i<6 ? {...q, answerOptions:[...q.answerOptions,{id:"partial",xp:3}]} : q);
   assert.equal(planFoundationsRound(incomplete,"beginner").qualifying.length,0);
   assert.equal(planFoundationsRound(questions,"beginner",6).qualifying.length,20);
+});
+
+test("IQ 1 uses reviewed Ref's Call cards and requires all three styles for Style Switch", () => {
+  const q = questions.slice(0, 5).map(row => ({...row, category:"ref-call",
+    reviewStatus:"source-verified", publicationStatus:"published"}));
+  assert.equal(planRefCall(q,"beginner").length,5);
+  assert.equal(planRefCall(q.map(row=>({...row,publicationStatus:"draft"})),"beginner").length,0);
+  assert.equal(planStyleSwitch({folkstyle:q,freestyle:q},"beginner").length,0);
+  const mixed = planStyleSwitch({folkstyle:q,freestyle:q,"greco-roman":q},"beginner");
+  assert.deepEqual(mixed.map(({iqQuestionStyle})=>iqQuestionStyle),["folkstyle","freestyle","greco-roman","folkstyle","freestyle","greco-roman"]);
+  assert.equal(new Set(mixed.map(({id})=>id)).size,6);
 });
