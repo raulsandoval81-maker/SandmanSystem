@@ -1,0 +1,2257 @@
+{
+  "schemaVersion": 1,
+  "packId": "usaw-greco-roman-iq1-2027",
+  "releaseAuthorization": "owner-authorized-post-launch-review",
+  "scenarios": [
+    {
+      "id": "usaw-greco-roman-iq1-2027:cross-style-coaching",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A teammate gives you advice from a freestyle match. You are about to wrestle Greco-Roman and are unsure whether the advice fits.",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Ask the corner for a Greco-specific priority before relying on it.",
+          "feedback": "The useful question is what applies to this style and this match."
+        },
+        {
+          "id": "answer-1",
+          "points": 0,
+          "text": "Treat the advice as interchangeable with Greco-Roman.",
+          "feedback": "Advice can be good in one style and irrelevant in another."
+        }
+      ],
+      "decisionFamily": "cross-style-coaching",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:new-cue-reassessment",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "At the break your plan depends on having more time left. The time display is corrected and your corner confirms you have less time than expected. Which explanation best supports an adjustment?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "points": 5,
+          "text": "Choose one immediate priority with your corner because the verified time changes what you can realistically accomplish.",
+          "feedback": "The decision responds to the verified constraint, and the earlier plan can still have been reasonable at the time."
+        },
+        {
+          "id": "answer-1",
+          "points": 3,
+          "text": "Choose one immediate priority because the opponent looked worried during the break.",
+          "feedback": "Narrowing the plan can help, but the opponent’s apparent emotion is not the reason."
+        },
+        {
+          "id": "answer-2",
+          "points": 0,
+          "text": "Keep the old plan because changing it would mean the earlier plan was wrong.",
+          "feedback": "This ignores the clock correction. Reassessment is not an admission that the earlier plan was bad."
+        }
+      ],
+      "decisionFamily": "new-cue-reassessment",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:first-passivity-choice",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are the active wrestler on the first confirmed Greco passivity call. What should you listen for?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The point and your choice of standing or top mat wrestling.",
+          "feedback": "16.21; the Greco response gives an immediate point and a restart choice.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A 30-second Freestyle activity clock against the opponent.",
+          "feedback": "Recheck the priority. 16.21; the Greco response gives an immediate point and a restart choice.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "first-passivity-choice",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:second-count-total",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your opponent was called passive first. On the next confirmed Greco passivity call, you are the wrestler called passive. How does the official count this call?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "It must start a new count because a different wrestler is involved.",
+          "feedback": "Recheck the priority. 16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Second for the bout, even though it’s the first against you.",
+          "feedback": "USAW 16.22: the count is for the bout as a whole, not a separate first and second call for each wrestler.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "second-count-total",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:third-no-point",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The third Greco passivity call is confirmed against your opponent. Which score assumption fits?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "There is a restart choice, but no automatic new point for that third call.",
+          "feedback": "16.23; the third call is treated differently from the first two.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Add a point because the earlier call gave one.",
+          "feedback": "Recheck the priority. 16.23; the third call is treated differently from the first two.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "third-no-point",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:stand-still-counts",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "On one of the first two confirmed Greco passivity calls, you are offered standing or top. You pick standing. What should your corner avoid assuming?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "That the choice actually changes where the next action starts.",
+          "feedback": "Recheck the priority. 16.24; taking standing still counts against the ordered position allotment.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "That picking standing saves this ordered-position opportunity for later.",
+          "feedback": "USAW 16.24: choosing standing uses one of the allotted ordered-position opportunities.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "stand-still-counts",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-passivity-first",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco ends 1–1 with one passivity point each, no cautions. You scored first. How should your corner understand the tie?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "You lead on criteria because yours was the first passivity point.",
+          "feedback": "USAW 10.2: with one passivity point each and no cautions in this stated final tie, the first point decides it.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The second passivity point always wins every 1–1 tie.",
+          "feedback": "Recheck the priority. 10.2; this specific Greco case is distinct from a general last-point assumption.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "tie-passivity-first",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-technical-difference",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco is 1–1, with no cautions. You were awarded the first passivity point; the opponent got the second point from a technical action. What do you read?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Your first point wins regardless of what the second point was.",
+          "feedback": "Recheck the priority. 10.2; distinguish technical and nontechnical points when applying this case.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The opponent’s technical point is decisive in this stated case.",
+          "feedback": "10.2; distinguish technical and nontechnical points when applying this case.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "tie-technical-difference",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-two-technical",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Greco ends with a technical point each and no cautions. Your opponent got the last technical point. What does that mean here?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Your opponent leads on criteria because they scored the last technical point.",
+          "feedback": "USAW 10.2: when the stated final 1–1 tie consists of equal technical points and no cautions, the later technical point decides it.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Being first to score wins even when both points are technical.",
+          "feedback": "Recheck the priority. 10.2; do not apply the two-passivity-points rule to two technical points.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "tie-two-technical",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:tie-caution",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your Greco bout ends 1–1. You scored the first point, but you have one caution and the other wrestler has none. The official identifies this as the first-point-with-a-caution case. Who wins on criteria?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "You, because scoring first always wins a 1–1 tie.",
+          "feedback": "First score alone doesn’t settle this case; the caution matters.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The other wrestler.",
+          "feedback": "USAW 10.2: in this stated case the first scorer’s caution changes the outcome.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "tie-caution",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:threshold-eight",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco board shows 11–3 and the referee is confirming the result. Which difference are they checking against technical superiority?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Eight points.",
+          "feedback": "10.1; Greco uses an eight-point difference.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Ten points, because Freestyle and Greco are identical.",
+          "feedback": "Recheck the priority. 10.1; Greco uses an eight-point difference.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "threshold-eight",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:below-threshold",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Greco exchange ends at 9–2, and the referee has not stopped the bout. What should you expect?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Declare the bout over because an opponent was behind by more than five.",
+          "feedback": "Recheck the priority. 10.1; seven points is below the usual eight-point threshold.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep following the referee; a seven-point difference is below the usual threshold.",
+          "feedback": "10.1; seven points is below the usual eight-point threshold.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "below-threshold",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:passivity-confirm",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The referee prompts both athletes to be more active, but no formal Greco passivity is confirmed. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Respond to the prompt and watch for the official decision.",
+          "feedback": "16.21, 16.25; referee stimulation and a scored call are not the same.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the prompt alone awarded a point.",
+          "feedback": "Recheck the priority. 16.21, 16.25; referee stimulation and a scored call are not the same.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "passivity-confirm",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:referee-restart",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco official directs a standing restart after consultation. You expected top mat wrestling. Which plan applies?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Start in the position you expected before the officials conferred.",
+          "feedback": "Recheck the priority. Use the official’s actual instructions, not your earlier assumption.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Use the confirmed standing restart.",
+          "feedback": "Use the official’s actual instructions, not your earlier assumption.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "referee-restart",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:greco-style-options",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "Your teammate suggests relying on a Freestyle option that uses the legs on the opponent. What is the better match decision for Greco?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Keep your decisions within Greco’s style restrictions.",
+          "feedback": "USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the option carries over because the two events are held on the same day.",
+          "feedback": "Recheck the priority. USA Wrestling style distinction; same schedule doesn’t mean same permitted actions.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "greco-style-options",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:edge-legal-engagement",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You’re ahead near the edge late in a Greco bout. What is a better priority than deliberately leaving the wrestling area?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Try to end every exchange by intentionally leaving the area.",
+          "feedback": "Recheck the priority. USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stay engaged within the rules and follow the official’s instructions.",
+          "feedback": "USAW 17; avoiding engagement isn’t an acceptable substitute for legal wrestling.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "edge-legal-engagement",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:assigned-choice-confirm",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A Greco passivity choice is offered and you missed which athlete it belongs to. What do you do first?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Confirm with the referee before taking a position.",
+          "feedback": "A score deficit does not identify who was given the choice.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume it belongs to you because you are behind.",
+          "feedback": "Recheck the priority. A score deficit does not identify who was given the choice.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "assigned-choice-confirm",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:choose-position-evidence",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You are offered a legal choice of standing or top in Greco. Your corner has observed that your usual choice has not fit this match. What should inform the decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Choose your usual position regardless of the evidence.",
+          "feedback": "Recheck the priority. 16.21–16.23; pick among the allowed options using this match, not habit alone.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Consider the observed match and the available legal options.",
+          "feedback": "16.21–16.23; pick among the allowed options using this match, not habit alone.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "choose-position-evidence",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:unexpected-score-update",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The Greco table corrects the score during a pause. You had planned as if you were ahead. Which information should you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Use the newly confirmed score.",
+          "feedback": "The corrected score replaces your previous assumption.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Keep using the earlier lead until the next period.",
+          "feedback": "Recheck the priority. The corrected score replaces your previous assumption.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "unexpected-score-update",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:period-time",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "The corrected Greco clock shows significantly less time than you expected. What should you bring into the restart?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The same longer sequence of priorities you had planned.",
+          "feedback": "Recheck the priority. A corrected time changes what can realistically be attempted.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "One immediate priority chosen for the actual time available.",
+          "feedback": "A corrected time changes what can realistically be attempted.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "period-time",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:no-video-in-venue",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "A scoring situation surprises you at a Greco event that is not designated for video challenges. What’s your immediate priority?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the confirmed score and restart instructions.",
+          "feedback": "9.11; a challenge process from another venue is not assumed here.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Wait at the start until someone produces video review.",
+          "feedback": "Recheck the priority. 9.11; a challenge process from another venue is not assumed here.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "no-video-in-venue",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:equipment-approved",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You notice before a Greco bout that your equipment isn’t fitted as expected. What should you do?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Wait until a live exchange to deal with it.",
+          "feedback": "Recheck the priority. Handle the fit question while action is not underway.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask the coach or official to check it before action.",
+          "feedback": "Handle the fit question while action is not underway.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "equipment-approved",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:injury-disclosure",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "At a Greco stoppage you feel a new symptom and the official asks how you are. Which choice helps the decision?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Report it honestly and wait for medical or official direction.",
+          "feedback": "9.4; medical safety does not depend on the standings.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Withhold it because you are unsure how the bout will be scored.",
+          "feedback": "Recheck the priority. 9.4; medical safety does not depend on the standings.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "injury-disclosure",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:end-of-action",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You think a sequence has put you eight ahead but the officiating crew is still watching an immediate inbounds continuation. What tells you the bout is ended?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Your first calculation before the continuation finishes.",
+          "feedback": "Recheck the priority. 10.1; the continued scoring sequence can affect whether the threshold remains met.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The completed official decision.",
+          "feedback": "10.1; the continued scoring sequence can affect whether the threshold remains met.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "end-of-action",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:source-same-event",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "You trained the Greco passivity sequence under one event’s format, and this event publishes a different official supplement. What should you prepare from?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Confirm the governing supplement with your corner before the bout.",
+          "feedback": "Applicable event rules take precedence over memory.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Assume the previous event’s version wins because you learned it first.",
+          "feedback": "Recheck the priority. Applicable event rules take precedence over memory.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "source-same-event",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:review-choice-not-winner",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "beginner",
+      "prompt": "After a Greco match your coach asks whether the position choice after passivity helped. You won, but the choice felt rushed. What is worth reviewing?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Nothing, because winning proves the choice itself was right.",
+          "feedback": "Recheck the priority. Separate the decision and reasoning from the overall result.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "What information you used to choose and what you’d check next time.",
+          "feedback": "Separate the decision and reasoning from the overall result.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "review-choice-not-winner",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-passivity-start-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The referee announces a passivity decision and still has to indicate your next position. You have been preparing for a standing start. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Wait for the actual decision on the start before committing to the standing plan.",
+          "feedback": "The passivity announcement does not tell you which setup was chosen in this scene.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Rehearse a neutral cue that also works if the start is ordered on the mat.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The passivity announcement does not tell you which setup was chosen in this scene.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Take the standing start because that is what you practiced.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The passivity announcement does not tell you which setup was chosen in this scene.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-style-boundary-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You switched from freestyle to Greco in the same tournament. Your teammate suggests relying on a decision that explicitly uses the legs on the opponent. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the teammate’s general timing reminder, but set aside the action they proposed.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Transfer the attention cue, not the action that conflicts with the style.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume that everything from freestyle transfers because it is the same venue.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Transfer the attention cue, not the action that conflicts with the style.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Reject that option for Greco and ask for a rule-appropriate cue.",
+          "feedback": "Transfer the attention cue, not the action that conflicts with the style.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-par-terre-roles-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "After a break the referee is setting an ordered par terre start. Your old plan assumed you were the top wrestler, but your role has not been called yet. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Take the top position because it is what you rehearsed.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Top versus bottom determines which plan applies.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Hold both available plans and wait for the referee to assign your role.",
+          "feedback": "Top versus bottom determines which plan applies.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Prepare your concentration cue first and postpone role-specific preparation.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Top versus bottom determines which plan applies.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-reviewed-value-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You see the table briefly enter one value after a Greco exchange. The referee is discussing the value and has not confirmed it. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the prior verified total in mind and wait for the ruling before recalculating.",
+          "feedback": "The score under discussion is not settled yet.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Prepare a first cue for the higher provisional total while waiting for the official ruling.",
+          "feedback": "A contingency is useful, but planning around only the favorable provisional entry leaves you unprepared if the ruling is different.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the first value entered must be final.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The score under discussion is not settled yet.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-one-one-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The Greco score is 1–1. The official tells you the opponent currently holds the applicable criteria and there is time remaining. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask the corner to repeat what the ref confirmed and then set your priority.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The official has already identified who leads on criteria.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume the clock alone will turn the numeric tie into a win for you.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The official has already identified who leads on criteria.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the situation as needing a change in the verified outcome despite the tied numbers.",
+          "feedback": "The official has already identified who leads on criteria.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-position-clarity-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach mentions preparing for a par terre start, but the official is conferring at the table and has not called that setup. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Take the par terre position before a call because the coach mentioned it.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A coach’s preparation cue does not establish the restart.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat par terre as a contingency, not a confirmed start, and listen for the ruling.",
+          "feedback": "A coach’s preparation cue does not establish the restart.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep your par terre cue ready while reminding yourself you may instead start standing.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A coach’s preparation cue does not establish the restart.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "position-clarity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-penalty-display-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "After a Greco stoppage the referee explains an infraction. The table pauses before entering anything and you do not know if the score will change. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Follow the announced restart and leave the score open until the table or referee confirms it.",
+          "feedback": "An explanation of the infraction is not necessarily the final score update.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Track the confirmed position and prepare for either score without choosing between them.",
+          "feedback": "This can be useful, but it does not fully account for the match state. An explanation of the infraction is not necessarily the final score update.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Count a penalty you have not been told was awarded.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. An explanation of the infraction is not necessarily the final score update.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-which-color-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A signal follows a par terre exchange and the coach beside another mat says the points went to blue. Your own table has not confirmed a color. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Plan briefly for both possible totals while giving your own official attention.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A color call only matters if it belongs to your bout.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Apply the color heard from the other mat without checking the source.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A color call only matters if it belongs to your bout.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Look to your own mat’s referee or verified display before adjusting.",
+          "feedback": "A color call only matters if it belongs to your bout.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-threshold-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The Greco margin is announced for your event. Your coach thinks the newest entry crossed it, but the referee has not confirmed the current total. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Leave as soon as someone predicts technical superiority.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A projected margin is not the confirmed outcome.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Wait for the confirmed total and ending signal rather than treating the coach’s calculation as a ruling.",
+          "feedback": "A projected margin is not the confirmed outcome.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Check the calculation with the corner while staying ready for instructions.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A projected margin is not the confirmed outcome.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-ordered-mat-reset-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The referee directs an ordered mat start and points out a setup issue. You know the score and there is still time to correct the position. Which response best fits the situation?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Correct only the setup issue the referee identified and wait for permission to start.",
+          "feedback": "The referee specified a setup correction, not a change in score or time.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Reset from the beginning if you need clarity, but ask rather than guessing the intended setup.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The referee specified a setup correction, not a change in score or time.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Start from the previous position to make up for the time spent on the correction.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The referee specified a setup correction, not a change in score or time.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "ordered-mat-reset",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-reviewed-value-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You see the table briefly enter one value after a Greco exchange. The referee is discussing the value and has not confirmed it. You and your coach make a provisional plan. Then you get this update: The ruling confirms a smaller award than the provisional entry and the official announces a standing restart. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the smaller award but check the position again before selecting a cue.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The revised award affects the goal and the confirmed restart affects how you prepare.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the provisional value because you already made a plan for it.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The revised award affects the goal and the confirmed restart affects how you prepare.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Recalculate your goal using the smaller award and standing start.",
+          "feedback": "The revised award affects the goal and the confirmed restart affects how you prepare.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "reviewed-value",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-one-one-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The Greco score is 1–1. The official tells you the opponent currently holds the applicable criteria and there is time remaining. You and your coach make a provisional plan. Then you get this update: The table corrects the record, and the official confirms you now hold the criteria even though the display still says 1–1. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Treat both 1–1 states as identical.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A tied display is not the full state.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Reassess your priority using the new criteria and verified time.",
+          "feedback": "A tied display is not the full state.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the earlier plan ready only if the criteria changes back or the score changes.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A tied display is not the full state.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "one-one",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-stand-choice-consumes-opportunity",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "On one of the first two confirmed Greco-Roman passivity calls, you choose to stand. Your corner expected that this would save the ordered top-position opportunity for later. The referee clarifies that the standing choice counts toward the allotted ordered positions. How should you update the plan?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the confirmed standing start and stop planning as if the earlier opportunity was saved.",
+          "feedback": "USAW 16.24 counts that opportunity even when the athlete chooses standing.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Focus on the confirmed standing restart and revisit the later allowance at the next break.",
+          "feedback": "That keeps the restart right, but the referee has already settled the premise about later opportunities.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat standing as proof that an extra ordered top start is still owed.",
+          "feedback": "The stated rule counts the earlier choice regardless of choosing standing or top.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "stand-choice-consumes-opportunity",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-penalty-display-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "After a Greco stoppage the referee explains an infraction. The table pauses before entering anything and you do not know if the score will change. You and your coach make a provisional plan. Then you get this update: The award goes to the other wrestler and the ref leaves the setup unchanged. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Recheck both items before choosing your cue.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The ruling changed one part of the situation, not both.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Change both the score and the setup on your own.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The ruling changed one part of the situation, not both.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Adjust the score goal but retain the announced setup.",
+          "feedback": "The ruling changed one part of the situation, not both.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "penalty-display",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-which-color-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "A signal follows a par terre exchange and the coach beside another mat says the points went to blue. Your own table has not confirmed a color. You and your coach make a provisional plan. Then you get this update: Your mat confirms the same color but a different point value. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the number from the neighboring mat because it got the color right.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Partial agreement is not confirmation of the rest.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the point value from your own officials even where the color happens to agree.",
+          "feedback": "Partial agreement is not confirmation of the rest.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Confirm your new total with the corner before changing the next plan.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Partial agreement is not confirmation of the rest.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "which-color",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-threshold-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The Greco margin is announced for your event. Your coach thinks the newest entry crossed it, but the referee has not confirmed the current total. You and your coach make a provisional plan. Then you get this update: The review removes the latest award and the referee resumes the bout. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Resume when signaled and reset to the pre-award total.",
+          "feedback": "A rescinded award changes the margin and the referee has explicitly continued the bout.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Retain the general focus cue but confirm the active score again at the next break.",
+          "feedback": "This can be useful, but it does not fully account for the match state. A rescinded award changes the margin and the referee has explicitly continued the bout.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Act as though the projected finish still stands.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. A rescinded award changes the margin and the referee has explicitly continued the bout.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "threshold",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-passivity-bout-count-not-personal",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You were called passive once in a Greco-Roman bout and your opponent was called passive once. The officials now confirm another passivity call against the opponent. Your corner planned around a point and a restart choice because this is only the opponent’s second call. How should you adjust?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Prepare for the choice and ask the corner to check the scoreboard before setting a score-based goal.",
+          "feedback": "The scoreboard check is useful, but it doesn’t apply the confirmed bout-wide count to the plan.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Count another automatic point because it’s only that wrestler’s second call.",
+          "feedback": "Which wrestler received the prior calls doesn’t reset the bout-wide sequence.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the confirmed restart choice, but don’t add an automatic point: it’s the bout’s third call.",
+          "feedback": "USAW 16.21–16.23 distinguishes the first two bout-wide calls from the third. The count is not separate for each wrestler.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "passivity-bout-count-not-personal",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-passivity-start-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The referee announces a passivity decision and still has to indicate your next position. You have been preparing for a standing start. You and your coach make a provisional plan. Then you get this update: The official now confirms you will start in par terre and explains your role. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Set up standing anyway because the prompt began with standing.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The confirmed restart overrides your earlier preparation.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the cue you prepared for that role and drop the standing-only plan.",
+          "feedback": "The confirmed restart overrides your earlier preparation.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a general readiness cue while asking your coach to confirm the immediate priority.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The confirmed restart overrides your earlier preparation.",
+          "points": 3
+        }
+      ],
+      "decisionFamily": "passivity-start",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-style-boundary-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You switched from freestyle to Greco in the same tournament. Your teammate suggests relying on a decision that explicitly uses the legs on the opponent. You and your coach make a provisional plan. Then you get this update: You look again and your coach clarifies the cue only meant to reset your own stance, with no active use of your legs on the opponent. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the clarified stance cue while leaving the earlier incompatible option out.",
+          "feedback": "Distinguish one’s own balance and stance from the prohibited action in the original suggestion.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to restate it in one short phrase so you do not mix up the two meanings.",
+          "feedback": "This can be useful, but it does not fully account for the match state. Distinguish one’s own balance and stance from the prohibited action in the original suggestion.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Reject all movement of your own legs as though it were the same restriction.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. Distinguish one’s own balance and stance from the prohibited action in the original suggestion.",
+          "points": 0
+        }
+      ],
+      "decisionFamily": "style-boundary",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-par-terre-roles-decision-1",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "After a break the referee is setting an ordered par terre start. Your old plan assumed you were the top wrestler, but your role has not been called yet. You and your coach make a provisional plan. Then you get this update: The official puts you underneath and the score does not change. What is the best adjustment now?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Reset the position first and confirm the unchanged score with your coach if time permits.",
+          "feedback": "This can be useful, but it does not fully account for the match state. The score stayed constant while the starting role changed.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Apply the top-only plan because the score did not change.",
+          "feedback": "This relies on information the situation does not support or ignores a confirmed instruction. The score stayed constant while the starting role changed.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the score-based goal but switch to your bottom-start preparation.",
+          "feedback": "The score stayed constant while the starting role changed.",
+          "points": 5
+        }
+      ],
+      "decisionFamily": "par-terre-roles",
+      "roundUse": "assessment"
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-top-bottom-observation",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "After your first Greco bout, coach says you followed the cue from top but lost it when placed underneath. Which part would you rehearse next?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "top-bottom-observation",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Rehearse both starts equally to make sure the whole routine stays familiar.",
+          "feedback": "Choose the context where the observed lapse occurs.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Practice from top only because it already felt good.",
+          "feedback": "Choose the context where the observed lapse occurs.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Run the cue from the bottom setup where the lapse happened.",
+          "feedback": "Choose the context where the observed lapse occurs.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-top-bottom-observation",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "After your first Greco bout, coach says you followed the cue from top but lost it when placed underneath. Video shows the bottom-position lapse actually began before the referee set you. How should the rehearsal change?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "top-bottom-observation",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Rehearse only after wrestling resumes.",
+          "feedback": "If the cue is missed during setup, begin practice there.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Start the rehearsal at the official’s setup instruction, not after you are already in place.",
+          "feedback": "If the cue is missed during setup, begin practice there.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the bottom-position rehearsal and add a check after you settle.",
+          "feedback": "If the cue is missed during setup, begin practice there.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-score-visibility-from-parterre",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "An ordered mat start limits what you can see. Before taking the confirmed role, you know the total but not how much time is left. What is the useful information to request when permitted?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-visibility-from-parterre",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Guess the clock based on how long it takes your opponent to set up.",
+          "feedback": "Your viewing angle does not provide a reliable clock estimate.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask for the official remaining time before anchoring a clock-based goal.",
+          "feedback": "Your viewing angle does not provide a reliable clock estimate.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a simple focus cue until your next appropriate opportunity to get the time.",
+          "feedback": "Your viewing angle does not provide a reliable clock estimate.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-score-visibility-from-parterre",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "An ordered mat start limits what you can see. Before taking the confirmed role, you know the total but not how much time is left. Your coach confirms the remaining time while the referee confirms the setup role is unchanged. What do you update?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "score-visibility-from-parterre",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the assigned role and size your immediate goal to the known time.",
+          "feedback": "The timing update affects the goal, not the assigned start.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the prior readiness cue and ask the corner to repeat the clock at the next opportunity.",
+          "feedback": "The timing update affects the goal, not the assigned start.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat a window change as permission to change roles.",
+          "feedback": "The timing update affects the goal, not the assigned start.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-coach-terms",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your practice room uses its own name for a Greco position. During a bout the official gives a clear direction using different words. How should you respond?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "coach-terms",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Follow the official direction, using the club word only as a memory aid if it matches.",
+          "feedback": "The official instruction governs the actual setup.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Ask your coach to translate the official words later and follow the direction you understood now.",
+          "feedback": "The official instruction governs the actual setup.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Insist that the official’s direction must mean exactly what the club nickname means.",
+          "feedback": "The official instruction governs the actual setup.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-coach-terms",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your practice room uses its own name for a Greco position. During a bout the official gives a clear direction using different words. Your coach confirms the nickname was used for two different positions in practice. What should carry into the next bout?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "coach-terms",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Avoid the nickname for now and use one generic readiness cue.",
+          "feedback": "An ambiguous shorthand is not reliable under a time constraint.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep using the ambiguous nickname as a precise setup command.",
+          "feedback": "An ambiguous shorthand is not reliable under a time constraint.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Choose a clear cue tied to the exact official instruction you need to recognize.",
+          "feedback": "An ambiguous shorthand is not reliable under a time constraint.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-rule-gate-untested-plan",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your teammate suggests adapting a freestyle action for Greco. The coach says the plan’s first step depends on a leg action that is not permitted here. A general rhythm cue from the plan still fits. What do you retain?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "rule-gate-untested-plan",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Set aside the entire plan and ask for a fresh Greco-only cue.",
+          "feedback": "The general cue and the required action can be separated.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Treat an action practiced in freestyle as automatically permitted in Greco.",
+          "feedback": "The general cue and the required action can be separated.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the rhythm cue and remove the nonpermitted assumption from your choice.",
+          "feedback": "The general cue and the required action can be separated.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-rule-gate-untested-plan",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your teammate suggests adapting a freestyle action for Greco. The coach says the plan’s first step depends on a leg action that is not permitted here. A general rhythm cue from the plan still fits. Video later shows you used only the rhythm cue, not the specific action warned about. What should your review note say?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "rule-gate-untested-plan",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Label the entire old freestyle plan successful in Greco.",
+          "feedback": "Do not attribute success to a step you did not use.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Credit the transferable cue without claiming the prohibited action was part of your success.",
+          "feedback": "Do not attribute success to a step you did not use.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the clip as a reminder that your composure improved, and discuss the exact cue later.",
+          "feedback": "Do not attribute success to a step you did not use.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-matside-bracket-weight",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The Greco event posts your name by the wrong weight class on a public board, but your own bout slip lists the correct class and a bout number. What should you rely on before entering?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "matside-bracket-weight",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Enter whichever class starts first if your name appears.",
+          "feedback": "A matching name is not enough when the official listings disagree.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Have your coach or table reconcile the bout number and class, rather than enter from either name alone.",
+          "feedback": "A matching name is not enough when the official listings disagree.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Remain ready and bring both records to your corner for clarification.",
+          "feedback": "A matching name is not enough when the official listings disagree.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-matside-bracket-weight",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The Greco event posts your name by the wrong weight class on a public board, but your own bout slip lists the correct class and a bout number. The table confirms your class but moves your bout to a new mat. What does that change?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "matside-bracket-weight",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Report to the verified mat with the confirmed class and bout number.",
+          "feedback": "The assignment location may change without changing eligibility.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay at the check-in station while your coach confirms when the mat move takes effect.",
+          "feedback": "The assignment location may change without changing eligibility.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the mat move as a change in your class as well.",
+          "feedback": "The assignment location may change without changing eligibility.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-witness-vs-referee-signal",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach asks whether an ordered mat start was preceded by a point. You remember the setup instruction but did not see the award. What can you tell them?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "witness-vs-referee-signal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Report the setup you heard and check the award separately before changing what the score means.",
+          "feedback": "A restart instruction is not a complete scoring report.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Prepare for the ordered start and leave the score question open while getting set.",
+          "feedback": "A restart instruction is not a complete scoring report.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the setup itself proves how many points were awarded.",
+          "feedback": "A restart instruction is not a complete scoring report.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-witness-vs-referee-signal",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach asks whether an ordered mat start was preceded by a point. You remember the setup instruction but did not see the award. The official confirms an award but changes the role originally announced. What should you revise?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "witness-vs-referee-signal",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Confirm the role again while keeping the corrected score in mind.",
+          "feedback": "Two independent pieces of information can change in separate ways.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the old role because the award was finally confirmed.",
+          "feedback": "Two independent pieces of information can change in separate ways.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the verified total and prepare for the corrected role, independently.",
+          "feedback": "Two independent pieces of information can change in separate ways.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-evidence-of-passivity",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "In a review, your teammate tries to infer why passivity was called from a silent clip that begins at the official’s gesture. What is enough to report?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "evidence-of-passivity",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the clip to practice recognizing the signal while leaving the reasoning question open.",
+          "feedback": "A visible signal does not reveal unseen actions that led to it.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Read the official’s intent from the gesture alone.",
+          "feedback": "A visible signal does not reveal unseen actions that led to it.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Identify the signal you can see and request the preceding sequence before judging the reason.",
+          "feedback": "A visible signal does not reveal unseen actions that led to it.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-evidence-of-passivity",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "In a review, your teammate tries to infer why passivity was called from a silent clip that begins at the official’s gesture. A longer clip provides the relevant build-up but still has no official explanation. How can the coach use it responsibly?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "evidence-of-passivity",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Claim an exact explanation was announced because the video is now longer.",
+          "feedback": "More footage supports better observation, not statements that were never recorded.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Compare the visible behavior and the call as a coaching example without claiming the official stated a reason.",
+          "feedback": "More footage supports better observation, not statements that were never recorded.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use it to study the lead-up while keeping the call interpretation provisional.",
+          "feedback": "More footage supports better observation, not statements that were never recorded.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-ordered-start-short-window",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "From a confirmed Greco mat start, you face a tight clock. Your corner offers one cue you can use immediately and one idea that would require a longer reset. What should guide your choice?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "ordered-start-short-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Plan for a long reset regardless of what the official has said.",
+          "feedback": "A useful choice must fit both time and the assigned role.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the cue that applies to the actual role and fits the time left.",
+          "feedback": "A useful choice must fit both time and the assigned role.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep both ideas in mind but rehearse the shorter one first.",
+          "feedback": "A useful choice must fit both time and the assigned role.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-ordered-start-short-window",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "From a confirmed Greco mat start, you face a tight clock. Your corner offers one cue you can use immediately and one idea that would require a longer reset. The referee restores time but tells you the next start is standing rather than on the mat. What changes?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "ordered-start-short-window",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Drop the mat-start-specific cue and re-evaluate what fits the standing start and restored time.",
+          "feedback": "Extra time does not restore the earlier starting position.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Keep the general composure part of the short cue while asking for a new position-specific reminder.",
+          "feedback": "Extra time does not restore the earlier starting position.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Use the longer mat-start plan just because time was restored.",
+          "feedback": "Extra time does not restore the earlier starting position.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-posture-cue-observation",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your Greco corner says your attention drifted while waiting for the official to assign a role, not during the wrestling sequence itself. What cue are you testing?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "posture-cue-observation",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the official role announcement as the trigger to get mentally set.",
+          "feedback": "Tie the cue to when the problem actually occurs.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Try a general focus cue through the whole interval and see if it covers the lapse.",
+          "feedback": "Tie the cue to when the problem actually occurs.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat the problem as occurring only once action has resumed.",
+          "feedback": "Tie the cue to when the problem actually occurs.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-posture-cue-observation",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your Greco corner says your attention drifted while waiting for the official to assign a role, not during the wrestling sequence itself. Next round you hear the role clearly but miss the separate start instruction. What is the sharper adjustment?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "posture-cue-observation",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Stay attentive throughout the pause, then discuss which signal you tend to miss.",
+          "feedback": "Role and restart signal are different information.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Assume hearing the role counts as hearing permission to resume.",
+          "feedback": "Role and restart signal are different information.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the role check and add a separate listen-for-start check instead of combining the signals.",
+          "feedback": "Role and restart signal are different information.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-two-mat-criteria",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your teammate describes the criteria from a Greco bout on the next mat. In your bout the official confirms the current tiebreak separately. Which should determine your urgency?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "two-mat-criteria",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your coach to restate your criteria while staying ready.",
+          "feedback": "A similar state on a different mat is not your verified state.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Use the other bout’s outcome as proof of who leads yours.",
+          "feedback": "A similar state on a different mat is not your verified state.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Use your own verified criteria to judge the tie; the neighboring bout is just an example.",
+          "feedback": "A similar state on a different mat is not your verified state.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-two-mat-criteria",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your teammate describes the criteria from a Greco bout on the next mat. In your bout the official confirms the current tiebreak separately. Your official later changes the scoring record after a correction and confirms new criteria. What is the useful response?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "two-mat-criteria",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep using the old criteria because they were right before the correction.",
+          "feedback": "A valid earlier ruling may be superseded.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Update your current result state, even if the numeric score looks familiar.",
+          "feedback": "A valid earlier ruling may be superseded.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep your previous urgency cue until the next pause while you repeat the corrected criteria.",
+          "feedback": "A valid earlier ruling may be superseded.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-share-film-role",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "You are reviewing a Greco clip tagged “top.” When you open it, it shows the other athlete in the top role and you underneath. Which notes can you keep?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "share-film-role",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Attach the top-role lesson to yourself because that is what the file says.",
+          "feedback": "A mislabeled role makes the review aim at the wrong decision.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Correct the role label before using the clip to judge your own decision.",
+          "feedback": "A mislabeled role makes the review aim at the wrong decision.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Use it to practice identifying the roles and save the technical reflection for later.",
+          "feedback": "A mislabeled role makes the review aim at the wrong decision.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-share-film-role",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "You are reviewing a Greco clip tagged “top.” When you open it, it shows the other athlete in the top role and you underneath. A clip from later in the bout does show you on top, but it starts after the official role assignment. How should the two clips be used?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "share-film-role",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Use the clips as separate examples of different roles and don’t invent the missing assignment in the later clip.",
+          "feedback": "Same bout does not mean same role, timing, or continuous evidence.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Save both and ask the coach to annotate them before drawing conclusions.",
+          "feedback": "Same bout does not mean same role, timing, or continuous evidence.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Merge them as one continuous top sequence.",
+          "feedback": "Same bout does not mean same role, timing, or continuous evidence.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-observer-forecast",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your Greco coach thinks the next wrestler will prefer standing restarts. Before the next bout, the only confirmed fact is that you have been assigned to that opponent. What should you prepare?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "observer-forecast",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Prepare one readiness cue that fits either confirmed setup and treat the forecast as conditional.",
+          "feedback": "A preference is a forecast, not control over the official setup.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Rehearse the more likely standing option while keeping a fallback ready.",
+          "feedback": "A preference is a forecast, not control over the official setup.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the opponent’s preference guarantees a standing restart.",
+          "feedback": "A preference is a forecast, not control over the official setup.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-observer-forecast",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your Greco coach thinks the next wrestler will prefer standing restarts. Before the next bout, the only confirmed fact is that you have been assigned to that opponent. The first observed reset is on the mat, but the general readiness cue works. What is the better conclusion?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "observer-forecast",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Retain both options and ask the coach for the next setup cue at the first break.",
+          "feedback": "Successful preparation need not mean the prediction was correct.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Force the standing prediction to fit because it was your original plan.",
+          "feedback": "Successful preparation need not mean the prediction was correct.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep the portable cue and update your forecast about the restart from what actually happened.",
+          "feedback": "Successful preparation need not mean the prediction was correct.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-confirmed-margin-no-end",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "The posted Greco difference seems large. Your coach remembers a different event margin but this official confirms the current bout is still live. What is the usable fact?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "confirmed-margin-no-end",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Ask your corner to confirm the exact margin eventually without taking attention from the official now.",
+          "feedback": "Official state beats a remembered threshold from a different context.",
+          "points": 3
+        },
+        {
+          "id": "answer-1",
+          "text": "Call the match finished using the other event’s number.",
+          "feedback": "Official state beats a remembered threshold from a different context.",
+          "points": 0
+        },
+        {
+          "id": "answer-2",
+          "text": "Treat it as live and use the current event’s verified margin for later arithmetic.",
+          "feedback": "Official state beats a remembered threshold from a different context.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-confirmed-margin-no-end",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "The posted Greco difference seems large. Your coach remembers a different event margin but this official confirms the current bout is still live. The next award is corrected downward, and the referee reiterates that the contest continues. How should you adapt your earlier finish forecast?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "confirmed-margin-no-end",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Continue acting as though the provisional award ended it.",
+          "feedback": "A corrected award and a confirmed continuation are the facts you have now.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Drop the forecast and reset the objective from the corrected total and live status.",
+          "feedback": "A corrected award and a confirmed continuation are the facts you have now.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Keep a simple live-bout cue and confirm the arithmetic at the next appropriate pause.",
+          "feedback": "A corrected award and a confirmed continuation are the facts you have now.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-recheck-before-writeup",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "Your coach’s Greco review worksheet asks “What changed?” You remember the final outcome but cannot tell whether you heard the role announcement before or after you switched your cue. What is the strongest note?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "recheck-before-writeup",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Credit the announcement as the cause even without knowing when you heard it.",
+          "feedback": "Sequence matters when explaining why a decision changed.",
+          "points": 0
+        },
+        {
+          "id": "answer-1",
+          "text": "Record the switch and mark its exact trigger as unknown until you check the timeline.",
+          "feedback": "Sequence matters when explaining why a decision changed.",
+          "points": 5
+        },
+        {
+          "id": "answer-2",
+          "text": "Record the outcome and replay the cue with your coach before making a precise claim.",
+          "feedback": "Sequence matters when explaining why a decision changed.",
+          "points": 3
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:advanced-recheck-before-writeup",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "advanced",
+      "prompt": "Your coach’s Greco review worksheet asks “What changed?” You remember the final outcome but cannot tell whether you heard the role announcement before or after you switched your cue. The replay shows there was no role change: you switched when the clock was corrected. What should the note say?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "recheck-before-writeup",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep the role stable in the explanation and identify the clock correction as the actual changed input.",
+          "feedback": "Better evidence should narrow the explanation, not make it more dramatic.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Write that you responded to updated official information and leave the details for later.",
+          "feedback": "Better evidence should narrow the explanation, not make it more dramatic.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Claim both clock and role changed to make the adjustment sound more sophisticated.",
+          "feedback": "Better evidence should narrow the explanation, not make it more dramatic.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-greco-roman-iq1-2027:intermediate-corner-rest-of-card",
+      "packId": "usaw-greco-roman-iq1-2027",
+      "minimumAge": 14,
+      "maximumAge": 120,
+      "difficulty": "intermediate",
+      "prompt": "A teammate at a Greco event just earned a result on another mat. Your coach asks whether to shorten your own warm-up because they think the bracket advanced your start. No official call has changed. What do you use?",
+      "reviewStatus": "owner-authorized-post-launch-review",
+      "publicationStatus": "published",
+      "decisionFamily": "corner-rest-of-card",
+      "roundUse": "assessment",
+      "answerOptions": [
+        {
+          "id": "answer-0",
+          "text": "Keep your preparation flexible until your own check-in time is confirmed.",
+          "feedback": "Another bout’s outcome is not necessarily a new schedule for yours.",
+          "points": 5
+        },
+        {
+          "id": "answer-1",
+          "text": "Stay ready and ask the coach to monitor your mat while you continue an abbreviated routine.",
+          "feedback": "Another bout’s outcome is not necessarily a new schedule for yours.",
+          "points": 3
+        },
+        {
+          "id": "answer-2",
+          "text": "Assume the teammate’s result advanced your own start automatically.",
+          "feedback": "Another bout’s outcome is not necessarily a new schedule for yours.",
+          "points": 0
+        }
+      ]
+    }
+  ]
+}
