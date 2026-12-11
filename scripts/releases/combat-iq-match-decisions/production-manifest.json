@@ -1,0 +1,74 @@
+{
+  "candidate": "8e86071bea35ac86f0a77e491a05411d9e1218e2",
+  "staging": {
+    "runId": 48887265840,
+    "jobId": 150344260776,
+    "expectedFixtureCleanups": 10
+  },
+  "paths": {
+    "/assets/js/combat-iq/foundations-style-packs.mjs": {
+      "productionBefore": 404,
+      "candidateSha256": "e635e8e8ea164bcf9433b97099f2b480ae1ee582a8ef3d31314510491dda2e7a"
+    },
+    "/assets/js/combat-iq/match-decisions-catalog.mjs": {
+      "productionBefore": 404,
+      "candidateSha256": "c7bb3e601cdc90c7ffc534e1057dd830f147595834fa4be505c4d0beca3bda4b"
+    },
+    "/assets/js/combat-iq/match-decisions-panel.mjs": {
+      "productionBefore": 404,
+      "candidateSha256": "b6bafde9d8ec29032afc206e67437b696d9b50a61baec1d713c5685e1885f27c"
+    },
+    "/assets/js/combat-iq/match-decisions-session.mjs": {
+      "productionBefore": 404,
+      "candidateSha256": "56f28e569dc0876c1faa7f6b387cea42ff40cdf03c6764bad4fa385bcadb24bf"
+    },
+    "/assets/js/combat-iq/match-decisions.mjs": {
+      "productionBefore": 404,
+      "candidateSha256": "76b3f1e26efdfc62fe06d3374ce0de95bb4cb79c246d44f659c8d86835c8c06e"
+    },
+    "/assets/js/combat-iq/question-bank.js": {
+      "productionBefore": "73904228db0973f9a74ccf1be8ca8eab5822640c2d98b20e8996f48d6d84f112",
+      "candidateSha256": "4705978a681c2d1ae1cd98dd5c507c6c1a401e3d6faaef4ebef0351efeafda83"
+    },
+    "/athletes/combat-iq/combat-iq.js": {
+      "productionBefore": "646538e10e2f54e32bfeb3c1dced7894d8808e633c1839d40f403003d3d45748",
+      "candidateSha256": "2d8bf7ad9700ff4262822eab6eef33394567134e5c585d9ab6ed05ff5db2f43e"
+    },
+    "/data/combat-iq/v2/catalog.json": {
+      "productionBefore": "10429c74147be1f66f60fd2d13d12d68a8ed74ad9786a14630df04fdb8a52ad1",
+      "candidateSha256": "966534746d6b4f98115ac02202ee6d9f766fe67a92fe6465536e974e3d96e13b"
+    },
+    "/data/combat-iq/v2/match-decisions-cif-central-hs-folkstyle-2027.json": {
+      "productionBefore": 404,
+      "candidateSha256": "a67d21fe077e0e90f8b5506529356fc34630960c1a1b4f4370675391c27ac651"
+    },
+    "/data/combat-iq/v2/match-decisions-ifma-youth-core-2026.json": {
+      "productionBefore": 404,
+      "candidateSha256": "48cf0d2efa40d9aa50557309c2734d16f60cf2ed7d1fcd7a7c697c4e12d44c19"
+    },
+    "/data/combat-iq/v2/match-decisions-usa-boxing-core-2026.json": {
+      "productionBefore": 404,
+      "candidateSha256": "8bfc97c45e40b1ca572dad239dc78e4a5d01a2869a4192855d305daf2ffcedb7"
+    },
+    "/data/combat-iq/v2/match-decisions-usaw-freestyle-iq1-2027.json": {
+      "productionBefore": 404,
+      "candidateSha256": "82d23064e445cc01ee837efb463ba06d33cde9d2b61b1fa0b00ce41928db1cbb"
+    },
+    "/data/combat-iq/v2/match-decisions-usaw-greco-roman-iq1-2027.json": {
+      "productionBefore": 404,
+      "candidateSha256": "483d56b4331813d91e24e1eb18102e4402a23362c624cf59a92ac6775cfda4ac"
+    },
+    "/data/combat-iq/v2/match-decisions-usaw-kids-folkstyle-2027.json": {
+      "productionBefore": 404,
+      "candidateSha256": "c94d166154c9d545849c7acdbf5d35d2d8e3fb3deec657b858961199836aba30"
+    },
+    "/data/combat-iq/v2/usaw-freestyle-iq1-2027.json": {
+      "productionBefore": "1a5b71a8f60daab38f6f2d05f4f5cf795538c235939e0d7702f9c18168a45b2e",
+      "candidateSha256": "059c4e8aa9e53f83650379c5d53257b5a2cc11f16bdfdb0ca6e254fb158d86d1"
+    },
+    "/data/combat-iq/v2/usaw-greco-roman-iq1-2027.json": {
+      "productionBefore": "b65a3fee9e87a8528f7065fd93496fa23fb68d665da640d1fa7f4678227f1f8c",
+      "candidateSha256": "26187b2a05f47f2e7b54ab37177d16b90fd66c0577495f6fea1b2505e555ea03"
+    }
+  }
+}
