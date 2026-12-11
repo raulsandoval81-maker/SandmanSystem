@@ -40,6 +40,33 @@
           "answer": "Number of individual match wins",
           "distractor": "Who wrestled less total time",
           "explanation": "Mat time is later in the list; match wins come first."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-5",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.5, headgear",
+          "prompt": "At a USA Wrestling regional or national Folkstyle event, can an opponent make you take off legal headgear?",
+          "answer": "No",
+          "distractor": "Yes, if the opponent doesn’t wear it",
+          "explanation": "USA Wrestling recommends headgear and says an opponent cannot ask you to remove it."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-6",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.5, uniform",
+          "prompt": "Can a wrestler wear an appropriate two-piece wrestling uniform at a USA Wrestling Folkstyle event?",
+          "answer": "Yes",
+          "distractor": "No, only a singlet is legal",
+          "explanation": "The modification permits a two-piece uniform designed for wrestling that meets the applicable requirements."
+        },
+        {
+          "id": "usaw-kids-folkstyle-2027-draft-7",
+          "source": "https://www.usawmembership.com/usa_wrestling_rule_book",
+          "locator": "25.1, bracketing",
+          "prompt": "In a Kids Nationals double-elimination bracket, does losing your first match necessarily end the event for you?",
+          "answer": "No, there is a wrestle-back bracket",
+          "distractor": "Yes, one loss always ends it",
+          "explanation": "The Kids bracket includes wrestle-backs."
         }
       ]
     },
@@ -78,6 +105,33 @@
           "answer": "Shake hands or offer a wai",
           "distractor": "Wait for the other athlete to leave",
           "explanation": "The rule calls for a gesture of respect before and after the decision."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-5",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, judge duties",
+          "prompt": "After scoring a contest, who collects the judges’ scorecards before they go to the jury?",
+          "answer": "The referee",
+          "distractor": "One of the athletes",
+          "explanation": "The judges submit their scoring papers to the referee."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-6",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "27.1, judge duties",
+          "prompt": "Can a judge leave before the contest decision is announced?",
+          "answer": "No",
+          "distractor": "Yes, as soon as the card is handed over",
+          "explanation": "The judge stays in place through the public announcement."
+        },
+        {
+          "id": "ifma-youth-core-2026-draft-7",
+          "source": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
+          "locator": "26.3, equipment check",
+          "prompt": "The referee is checking both athletes before the start. Is checking the gloves part of that job?",
+          "answer": "Yes",
+          "distractor": "No, only the athletes check their own gloves",
+          "explanation": "Checking the equipment is part of the referee’s role."
         }
       ]
     },
@@ -116,6 +170,33 @@
           "answer": "Five",
           "distractor": "One",
           "explanation": "National competitions use five judges; the referee is not a scoring judge."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-5",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "18.2, formal warnings",
+          "prompt": "A boxer receives a formal warning. What scoring change does the rule call for?",
+          "answer": "Deduct one point from that boxer’s total",
+          "distractor": "Add a point to that boxer’s total",
+          "explanation": "The official records the warning, and it costs the boxer one point."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-6",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "20.2(8), winner announcement",
+          "prompt": "When does the referee indicate the winner by raising a hand?",
+          "answer": "After the official announcement",
+          "distractor": "Before the result is announced",
+          "explanation": "The announcement comes before the referee signals the winner."
+        },
+        {
+          "id": "usa-boxing-core-2026-draft-7",
+          "source": "https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt5ff28f6e78e9624d/695ed2d8b45570d8a64b74b9/USA_Boxing_Rule_Book_Revisions_-_1.1.2026.pdf",
+          "locator": "24.1(2), round timing",
+          "prompt": "Who uses the bell to start and end the round?",
+          "answer": "The timekeeper and bell operator",
+          "distractor": "The scoring judges",
+          "explanation": "Timing and use of the bell are the timekeeper’s responsibility."
         }
       ]
     },
@@ -202,6 +283,33 @@
           "answer": "Yes",
           "distractor": "No, only after the match concludes",
           "explanation": "The rule allows a wrestler to default before wrestling has concluded."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-10",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-3-2, Situation 7",
+          "prompt": "Does sitting out a bracket bye count toward your daily match limit?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "A bye is not a wrestled match, so it doesn’t add to the match limit."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-11",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "5-28-3, Situation 11",
+          "prompt": "The official assigns recovery time after bleeding caused by an illegal act. Is that time subtracted from ordinary blood time?",
+          "answer": "No",
+          "distractor": "Yes",
+          "explanation": "That situation uses recovery time without reducing the wrestler’s ordinary blood time."
+        },
+        {
+          "id": "cif-central-hs-folkstyle-2027-draft-12",
+          "source": "https://assets.nfhs.org/storyblok/f/1022696/x/ee7943f466/2026-27-nfhs-wrestling-rules-interpretations-final.pdf",
+          "locator": "8-2-7, Situation 13",
+          "prompt": "Can the referee give recovery time for bleeding caused by a false start from neutral?",
+          "answer": "Yes",
+          "distractor": "No",
+          "explanation": "The NFHS interpretation allows recovery time in this situation."
         }
       ],
       "additionalSources": [
