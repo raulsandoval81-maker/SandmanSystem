@@ -8,7 +8,7 @@ import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
 import { disciplineLabel } from "/assets/js/discipline-policy.js";
 import { IQ_DIFFICULTIES, IQ_NEW_MODES, foundationsDifficultyAccess, foundationsWrestlingPack,
   gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, questionsForDifficulty,
-  rankUnlockedIqTier } from "/assets/js/combat-iq/foundations-next.js";
+  rankUnlockedIqTier, planRefCall, planStyleSwitch } from "/assets/js/combat-iq/foundations-next.js";
 
 const elements = {
   picker: document.querySelector("#modePicker"), pack: document.querySelector("#iqPack"), packDetails: document.querySelector("#iqPackDetails"),
@@ -33,6 +33,8 @@ let roundQuestions = [];
 let progress = null;
 let timerId = null;
 let earnedTier = 0;
+let styleQuestions = {};
+const iqOneStyleLabel = {folkstyle: "Folkstyle", freestyle: "Freestyle", "greco-roman": "Greco-Roman"};
 let runDifficulty = "beginner";
 let lastRoundPlan = null;
 const modeLabels = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" };
@@ -42,6 +44,7 @@ function modeName(mode) {
     case "learn": return "Learn";
     case "classic": return "Classic";
     case "qualifying": return "Qualifying Round";
+    case "rules-challenge": return iqOneLabel(activeDiscipline);
     case "head-to-head": return "Head-to-Head";
     case "survival": return "Survival";
     case "corner-challenge": return "Test Your Might";
@@ -62,7 +65,8 @@ function renderLadder() {
     const title = document.createElement("strong");
     title.textContent = "IQ " + tier + " · " + (tier === 1 ? iqOneLabel(activeDiscipline) : name);
     const badge = document.createElement("span");
-    badge.textContent = tier <= earnedTier ? "Rank earned · mode not available yet" : "Opens with rank promotion · mode not available yet";
+    badge.textContent = tier === 1 && earnedTier >= 1 && rulesChallengeFor(elements.difficulty.value).length ? "Available" :
+      tier <= earnedTier ? "Rank earned · mode not available yet" : "Opens with rank promotion";
     card.append(title, badge);
     return card;
   }));
@@ -83,6 +87,12 @@ function modePlan(difficulty) {
   }
   return lastRoundPlan;
 }
+function rulesChallengeFor(difficulty) {
+  if (earnedTier < 1) return [];
+  if (activeDiscipline === "wrestling") return planStyleSwitch({ ...styleQuestions, folkstyle: questions }, difficulty);
+  if (activeDiscipline === "boxing" || activeDiscipline === "muay-thai") return planRefCall(questions, difficulty);
+  return [];
+}
 function refreshModes() {
   const access = difficultyAccess();
   for (const option of elements.difficulty.options) option.disabled = !access[option.value];
@@ -91,8 +101,15 @@ function refreshModes() {
   const plan = modePlan(difficulty);
   const learnCount = questionsForDifficulty(questions, difficulty).length;
   for (const button of document.querySelectorAll("[data-mode]")) {
+    if (button.dataset.mode === "rules-challenge") {
+      button.querySelector("strong").textContent = iqOneLabel(activeDiscipline);
+      button.hidden = earnedTier < 1;
+      button.disabled = !rulesChallengeFor(difficulty).length;
+      continue;
+    }
     button.disabled = button.dataset.mode === "learn" ? !learnCount : !plan[button.dataset.mode]?.length;
   }
+  renderLadder();
   elements.notice.hidden = Boolean(plan.qualifying.length);
   elements.notice.textContent = learnCount
     ? "Qualifying opens once there are 20 reviewed test questions separate from Classic for this difficulty."
@@ -108,12 +125,13 @@ async function loadPack() {
   refreshModes();
 }
 function roundFor(mode, difficulty) {
+  if (mode === "rules-challenge") return rulesChallengeFor(difficulty);
   return mode === "learn" ? questionsForDifficulty(questions, difficulty) : modePlan(difficulty)[mode] || [];
 }
 function start(mode, confirmed = false) {
   if (!selectedPack || !questions.length) return;
   const difficulty = elements.difficulty.value;
-  if (!difficultyAccess()[difficulty] || !["learn", "classic", "qualifying"].includes(mode)) return;
+  if (!difficultyAccess()[difficulty] || !["learn", "classic", "qualifying", "rules-challenge"].includes(mode)) return;
   const items = roundFor(mode, difficulty);
   if (!items.length) return;
   stopTimer();
@@ -141,7 +159,8 @@ function renderQuestion() {
   elements.xp.textContent = String(snapshot.totalXp); setTimer(snapshot);
   if (snapshot.finished || !snapshot.currentQuestion) { showSummary(snapshot); return; }
   const question = snapshot.currentQuestion;
-  elements.meta.textContent = `${question.division} · ${question.category} · Difficulty ${question.difficulty}/5`;
+  const style = iqOneStyleLabel[question.iqQuestionStyle];
+  elements.meta.textContent = `${style ? style + " · " : ""}${question.division} · ${question.category} · Difficulty ${question.difficulty}/5`;
   elements.question.textContent = question.prompt;
   elements.feedback.hidden = true; elements.feedback.replaceChildren(); elements.next.hidden = true;
   elements.answers.replaceChildren(...question.answerOptions.map((option) => {
@@ -175,15 +194,15 @@ function showSummary(snapshot = run.snapshot()) {
   const next = IQ_DIFFICULTIES[IQ_DIFFICULTIES.indexOf(runDifficulty) + 1];
   const nextReady = Boolean(next && planFoundationsRound(questions, next).qualifying.length);
   const result = qualifying ? gradeFoundationsQualifier(roundQuestions, snapshot.breakdown, runDifficulty, nextReady) : null;
-  progress = recordCombatIqRound(localStorage, athleteId, progress, {
+  if (snapshot.mode !== "rules-challenge") progress = recordCombatIqRound(localStorage, athleteId, progress, {
     packId: selectedPack.id, breakdown: snapshot.breakdown, qualifying, availableBaseXp: qualifying ? 100 : 0,
     verifiedDifficulty: result?.passed ? runDifficulty : null,
   });
-  const saved = progress.packs[selectedPack.id];
+  const saved = progress.packs[selectedPack.id] ?? { reviewQueue: [] };
   const qualificationCopy = result ? `<p><strong>${result.correct} of ${result.total} correct · ${result.percent}%</strong></p><p>${
     result.unlockDifficulty ? modeLabels[result.unlockDifficulty] + " unlocked." :
     result.passed ? modeLabels[runDifficulty] + " passed." : "Not yet passed. Review your misses and try again."}</p>` :
-    snapshot.mode === "classic" ? `<p><strong>${snapshot.breakdown.filter(({xp}) => xp === 5).length} of ${roundQuestions.length} correct</strong></p>` : "";
+    ["classic", "rules-challenge"].includes(snapshot.mode) ? `<p><strong>${snapshot.breakdown.filter(({xp}) => xp === 5).length} of ${roundQuestions.length} correct</strong></p>` : "";
   elements.summary.innerHTML = `<h2>${modeName(snapshot.mode)} complete</h2><p><strong>${snapshot.totalXp} session IQ XP</strong></p>${qualificationCopy}<ul><li>${snapshot.breakdown.length} answered</li><li>${snapshot.answerXp} base answer XP · ${snapshot.bonusXp} streak bonus XP</li><li>${saved.reviewQueue.length} question${saved.reviewQueue.length === 1 ? "" : "s"} in this ruleset’s review queue</li></ul><button class="combat-iq-primary" type="button" data-replay>Replay ${modeName(snapshot.mode)}</button> <button class="combat-iq-primary" type="button" data-modes>Choose another mode</button>`;
   elements.summary.querySelector("[data-replay]").addEventListener("click", () => start(snapshot.mode));
   elements.summary.querySelector("[data-modes]").addEventListener("click", () => { elements.game.hidden = true; elements.picker.hidden = false; refreshModes(); });
@@ -214,6 +233,16 @@ try {
   packs = [...eligiblePacks(await loadCombatIqCatalog(), { ...self.athlete, age: athleteAge,
     experience }, profileSelection)];
   earnedTier = rankUnlockedIqTier(self.athlete, activeDiscipline, experience);
+  if (activeDiscipline === "wrestling" && earnedTier >= 1) {
+    await Promise.all(["freestyle", "greco-roman"].map(async (style) => {
+      const approved = packs.find((pack) => pack.iqOneStyle === style && pack.sanctioningBody === "USA Wrestling");
+      if (!approved) return;
+      try {
+        const bank = await loadCombatIqBank(approved.url, { sport: "wrestling", audience: "Athlete IQ", age: athleteAge });
+        styleQuestions[style] = bank.questions;
+      } catch { /* A missing alternate pack must not block Foundations. */ }
+    }));
+  }
   if (activeDiscipline === "wrestling") {
     const defaultId = foundationsWrestlingPack(athleteAge);
     packs = packs.filter(({id}) => id === defaultId);
@@ -227,5 +256,5 @@ try {
   }));
   progress = loadCombatIqProgress(localStorage, athleteId); renderLadder(); await loadPack(); elements.picker.hidden = false;
   const requestedMode = new URLSearchParams(location.search).get("mode");
-  if (["learn", "classic", "qualifying"].includes(requestedMode)) start(requestedMode);
+  if (["learn", "classic", "qualifying", "rules-challenge"].includes(requestedMode)) start(requestedMode);
 } catch (error) { showError(error); }
