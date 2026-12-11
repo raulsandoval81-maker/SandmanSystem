@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
+import { foundationsDifficultyAccess, foundationsWrestlingPack, gradeFoundationsQualifier, iqOneLabel, planFoundationsRound, rankUnlockedIqTier } from "../../public/assets/js/combat-iq/foundations-next.js";
+
+import { loadCombatIqProgress, recordCombatIqRound } from "../../public/assets/js/combat-iq/progress.js";
 
 const questions = Array.from({length: 25}, (_, i) => ({ id: "b" + i, difficulty: 1,
   answerOptions: [{ id: "right", xp: 5 }, {id: "wrong", xp: 0}] }));
@@ -40,4 +42,27 @@ test("17 of 20 qualifies; it unlocks only a ready difficulty, never a rank", () 
   assert.equal(gradeFoundationsQualifier(qualifying,answers(17),"beginner",false).unlockDifficulty,null);
   assert.equal(gradeFoundationsQualifier(qualifying,answers(20),"advanced",true).unlockDifficulty,null);
   assert.throws(()=>gradeFoundationsQualifier(qualifying,answers(17).slice(0,19),"beginner",true));
+});
+
+test("difficulty passes persist without importing any old local IQ tier", () => {
+  const map = new Map();
+  const storage = {getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key,value)};
+  const prior = {schemaVersion:1,tier:4,packs:{test:{reviewQueue:["prior"]}}};
+  recordCombatIqRound(storage,"synthetic",prior,{packId:"test",breakdown:[{questionId:"miss",xp:0}],
+    verifiedDifficulty:"beginner"});
+  const current = loadCombatIqProgress(storage,"synthetic");
+  assert.equal(current.tier,0);
+  assert.deepEqual(current.packs.test.reviewQueue,["prior","miss"]);
+  assert.deepEqual(current.packs.test.difficultyPasses,{beginner:true});
+  const intermediate = questions.map(q => ({...q,difficulty:3}));
+  const advanced = questions.map(q => ({...q,difficulty:5}));
+  assert.deepEqual(foundationsDifficultyAccess(intermediate,{beginner:true}),{beginner:true,intermediate:true,advanced:false});
+  assert.deepEqual(foundationsDifficultyAccess(advanced,{beginner:true,intermediate:true}),{beginner:true,intermediate:false,advanced:false});
+  assert.deepEqual(foundationsDifficultyAccess([...intermediate,...advanced],{beginner:true,intermediate:true}),{beginner:true,intermediate:true,advanced:true});
+});
+
+test("a partial-credit question cannot sneak into the binary qualifier", () => {
+  const incomplete = questions.map((q,i) => i<6 ? {...q, answerOptions:[...q.answerOptions,{id:"partial",xp:3}]} : q);
+  assert.equal(planFoundationsRound(incomplete,"beginner").qualifying.length,0);
+  assert.equal(planFoundationsRound(questions,"beginner",6).qualifying.length,20);
 });
