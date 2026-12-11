@@ -1524,6 +1524,604 @@
           "points": 5
         }
       ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:two-to-tie",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You trail 6–4. The referee just awards you two points and the board updates to 6–6. Which plan fits the board now?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Score and clock literacy",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Treat it as tied and listen for the restart.",
+          "feedback": "The award and the updated board are confirmed.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Continue as if you still need two just to tie.",
+          "feedback": "The earlier deficit is no longer current.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:lead-after-call",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You trail 3–4. The referee awards you a three-point takedown, and the official board shows 6–4. What do you tell your corner at the next break?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "NFHS 9-1-2; score update",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "I’m still down one, because I started the exchange behind.",
+          "feedback": "The lead changed during the exchange.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "I’m up two now; let’s use that score.",
+          "feedback": "Recheck once points are on the board.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:short-clock",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Before a restart, you see 12 seconds left. You planned earlier as though a minute remained. What is the better adjustment?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Clock literacy",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Choose one immediate priority you can use in 12 seconds.",
+          "feedback": "The confirmed clock changes what you can reasonably do.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Follow the minute-long plan unchanged.",
+          "feedback": "The earlier plan used a different amount of time.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:lead-stay-engaged",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You are ahead with time left in the period. Which idea is a better plan to take from the corner?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Competition conduct and clock literacy",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume a lead is permission to quit wrestling until the whistle.",
+          "feedback": "The score is not permission to stop competing.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep competing legally and stay aware of the time.",
+          "feedback": "A lead changes the situation, not the requirement to keep competing.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:behind-no-panic",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your opponent scores early in the first period. You’re behind, but there’s still plenty of match time. What matters first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Score and clock literacy",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Reset and pick one priority for the next exchange.",
+          "feedback": "A deficit early is not the same as the same deficit at the end.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Treat it like the last second and abandon the whole plan.",
+          "feedback": "The time remaining is a fact you should use.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:new-position",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The official directs you to a different restart position than you expected. Which do you use?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Restart attention",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The position you guessed before the call.",
+          "feedback": "An expectation isn’t the next official position.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The position the official actually directed.",
+          "feedback": "The official instruction defines the restart.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:edge-call",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You’re near the edge and see the other wrestler step outward. What is your cue to stop?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "NFHS 5-15; event adoption of NFHS scoring",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The official’s stoppage signal.",
+          "feedback": "Don’t officiate the boundary yourself mid-match.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Your assumption that the other wrestler crossed the edge.",
+          "feedback": "Your view may not capture all the contact the official sees.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:potential-danger",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The referee stops a position for safety but doesn’t award the score you expected. What comes first?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.6",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Hold the position until the referee explains your score.",
+          "feedback": "Maintaining a stopped position can undermine the safety call.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Stop, release as directed, and wait for the restart.",
+          "feedback": "A safety stop comes before any scoring question.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:report-pain",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You feel unusual pain during a stoppage and the official asks whether you’re okay. What is the right call?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Medical and official supervision",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Say what you feel and follow the official or medical staff.",
+          "feedback": "Safety decisions need accurate information now.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Hide it because the score is close.",
+          "feedback": "A close match doesn’t make an injury safer.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:timer-correction",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The table corrects the clock while the referee is holding the restart. Which time should you plan around?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Clock literacy",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "The number you saw before the correction.",
+          "feedback": "The old number may no longer be right.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "The corrected official time.",
+          "feedback": "A confirmed correction replaces the earlier value.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:different-bracket",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "An older teammate describes their bout lengths. You are in a different bracket and your corner shows you the posted timing for yours. Which timing do you use?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.3",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The timing posted for your own division and bracket.",
+          "feedback": "A different division or bracket can have different periods.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "The time your teammate had.",
+          "feedback": "The teammate’s experience does not set your bout length.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:rest-scheduling",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach sees a potential rest-time conflict on the schedule. What is the better first step?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW event rest modification",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Decide on your own to miss the next call without checking.",
+          "feedback": "Skipping a call without checking can create a new problem.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Ask the event staff to confirm the next call time.",
+          "feedback": "Event staff can check the actual schedule and applicable rest rule.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:review-as-athlete",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach is talking to the scorer’s table about a possible review. You’re the athlete and the referee tells you to wait. What is your job?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW Folkstyle video addendum",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Stay ready and follow the referee’s direction.",
+          "feedback": "The coach and officials handle the review; stay ready for their direction.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Try to argue the review yourself across the table.",
+          "feedback": "Arguing yourself does not resolve the review.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:after-review",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "A review is over and the board has changed. Your previous plan assumed the score before review. What should you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW Folkstyle video addendum",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Ignore the change because the earlier score favored you.",
+          "feedback": "A favorable earlier score does not control the restart.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Read the confirmed board and decide from that position.",
+          "feedback": "The resolved decision defines the next situation.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:no-video",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You thought every event used video review. Your event doesn’t offer it. A call surprises you. What is your match priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.9",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Take your coach’s cue and resume when directed.",
+          "feedback": "Use the procedure that is actually available.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Hold up the restart until a video review happens.",
+          "feedback": "An unavailable review is not a reason to ignore a restart.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:corner-absence",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your bout is called but your coach is not at the mat yet. The event staff says the bout can start. Which is the better response?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.5",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Assume there is no bout until your coach arrives.",
+          "feedback": "A missing coach does not automatically stop the bout.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Follow the officials and use the simple plan you practiced.",
+          "feedback": "The event can start without a coach; you can still follow the officials.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:wrong-bracket",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your first match was a loss. A teammate says your whole day is over, but you haven’t checked the bracket. What do you do?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.1",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Check the official bracket with your coach before packing up.",
+          "feedback": "Kids brackets can have wrestle-backs; check the actual bracket.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Leave immediately because one loss always eliminates you.",
+          "feedback": "The teammate’s assumption can make you miss a match.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:right-rules-pack",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "Your coach gives you a note for this USA Wrestling event. Another athlete describes a different rule from another tournament. Which one should guide preparation?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "USAW 25.8",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Switch to the other tournament’s rule because it’s familiar.",
+          "feedback": "Familiarity is not proof of which rule governs.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Check the rules named for this event and division.",
+          "feedback": "Different events may publish different modifications.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:watch-period",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "At a break the other wrestler looks tired. Your coach points out you were getting rushed. Which fact is more useful for choosing an adjustment?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Decision based on observable cues",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "The specific problem your coach observed in your wrestling.",
+          "feedback": "You have direct feedback about something you can change.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "A guess about how tired the other wrestler feels.",
+          "feedback": "An appearance does not tell you how they will wrestle next.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:bad-call-reaction",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You disagree with a call and feel yourself getting upset. The referee is preparing to restart. What is your priority?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Event conduct",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Keep arguing while the referee is giving the restart instruction.",
+          "feedback": "Arguing risks missing the official instruction and losing focus.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Reset, listen to the restart instruction, and let your corner use the proper process.",
+          "feedback": "You can disagree and still be ready to wrestle appropriately.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:one-adjustment",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "At the break, you remember three mistakes. Your coach gives one clear thing to fix first. Which plan is easier to use right away?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Corner cue practice",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Take the one adjustment into the next exchange.",
+          "feedback": "A focused cue makes it easier to act and see whether it helps.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Try to fix all three habits in the first few seconds.",
+          "feedback": "Too many simultaneous cues can make the next decision harder.",
+          "points": 0
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:vs-last-round",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "You practiced a plan with your usual partner. Your match opponent reacts differently from that partner. What should you take into the next decision?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Reassessment",
+      "answerOptions": [
+        {
+          "id": "b",
+          "text": "Expect the same reaction because that’s what happened in practice.",
+          "feedback": "The current opponent is giving you new information.",
+          "points": 0
+        },
+        {
+          "id": "a",
+          "text": "Keep the useful principle and adapt to what is happening now.",
+          "feedback": "Transfer the principle, not an assumption about a different athlete.",
+          "points": 5
+        }
+      ]
+    },
+    {
+      "id": "usaw-kids-folkstyle-2027:routine-after-fall",
+      "packId": "usaw-kids-folkstyle-2027",
+      "minimumAge": 6,
+      "maximumAge": 13,
+      "difficulty": "beginner",
+      "prompt": "The referee announces the bout is over. You’re excited about the result. What comes before looking for the next match?",
+      "reviewStatus": "draft",
+      "publicationStatus": "draft",
+      "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
+      "reviewTopic": "Post-bout conduct",
+      "answerOptions": [
+        {
+          "id": "a",
+          "text": "Follow the official’s post-match directions and finish respectfully.",
+          "feedback": "Finish the bout properly before moving on.",
+          "points": 5
+        },
+        {
+          "id": "b",
+          "text": "Leave the mat immediately without waiting for the officials.",
+          "feedback": "Leaving immediately can skip the official close.",
+          "points": 0
+        }
+      ]
     }
   ]
 }
