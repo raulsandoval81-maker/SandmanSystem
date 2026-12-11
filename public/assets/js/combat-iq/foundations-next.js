@@ -82,3 +82,22 @@ export function foundationsDifficultyAccess(questions, previousPasses = {}) {
     && planFoundationsRound(questions, "advanced").qualifying.length === IQ_QUALIFYING_COUNT;
   return Object.freeze({ beginner: true, intermediate, advanced });
 }
+
+// Only approved questions returned by the normal eligibility filter may enter these rounds.
+export function planRefCall(eligible, difficulty) {
+  const items = questionsForDifficulty(eligible, difficulty).filter((q) =>
+    q.reviewStatus === "source-verified" && q.publicationStatus === "published" &&
+    q.category === "ref-call" && balanced(q));
+  return Object.freeze(items.length >= IQ_CLASSIC_COUNT ? items.slice(0, IQ_CLASSIC_COUNT) : []);
+}
+
+export function planStyleSwitch(styles, difficulty) {
+  const keys = ["folkstyle", "freestyle", "greco-roman"];
+  const byStyle = keys.map((style) => questionsForDifficulty(styles[style] || [], difficulty).filter((q) =>
+    q.reviewStatus === "source-verified" && q.publicationStatus === "published" && balanced(q)));
+  if (byStyle.some((bank) => bank.length < 2)) return Object.freeze([]);
+  const mixed = [0, 1].flatMap((i) => keys.map((style, k) => Object.freeze({
+    ...byStyle[k][i], id: style + ":" + byStyle[k][i].id, iqQuestionStyle: style
+  })));
+  return Object.freeze(mixed);
+}
