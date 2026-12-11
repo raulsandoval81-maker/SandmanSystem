@@ -841,7 +841,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "You stumble and feel dizzy, then hear your corner ask if you are okay. What is your first priority?",
+      "prompt": "You stumble during a round and your teammate later says the stumble proves a judge scored against you. The referee has not told you a score. What can you tell your coach?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
@@ -849,17 +849,17 @@
         {
           "id": "answer-0",
           "points": 5,
-          "text": "Report the dizziness and follow the referee or clinician’s instructions.",
-          "feedback": "Safety information comes before choosing a match priority."
+          "text": "Describe what happened without claiming it tells you a judge’s score.",
+          "feedback": "The stumble is an observation, not access to a judge’s card. If you experience symptoms, report them to event staff."
         },
         {
           "id": "answer-1",
           "points": 0,
-          "text": "Ignore how you feel and focus on the score.",
-          "feedback": "Ignoring the symptom prevents a proper safety check."
+          "text": "Tell the coach the stumble proves you lost the round.",
+          "feedback": "The situation provides no verified score."
         }
       ],
-      "decisionFamily": "stumble-vs-condition",
+      "decisionFamily": "movement-not-scorecard",
       "roundUse": "assessment"
     },
     {
@@ -868,7 +868,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "Your coach says to get back to your plan. You can’t remember what the plan’s single cue was. What do you do at the break?",
+      "prompt": "You and your boxing coach use a short cue for settling your pace, but a substitute corner coach uses the same word to mean something different. How do you avoid mixing them up?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
@@ -876,17 +876,17 @@
         {
           "id": "answer-0",
           "points": 5,
-          "text": "Ask which one cue to watch for in the next round.",
-          "feedback": "The corner can turn a broad reminder into a usable cue."
+          "text": "Agree on one clear phrase you can both describe the same way.",
+          "feedback": "Shared meaning is more useful than a familiar word with two meanings."
         },
         {
           "id": "answer-1",
           "points": 0,
-          "text": "Make up a new cue without checking.",
-          "feedback": "A new cue without context may solve the wrong problem."
+          "text": "Use your usual meaning without checking what the substitute meant.",
+          "feedback": "You can hear the same word and still be following different plans."
         }
       ],
-      "decisionFamily": "short-instruction-translation",
+      "decisionFamily": "shared-corner-language",
       "roundUse": "assessment"
     },
     {
@@ -895,7 +895,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "You want to know whether your corner’s pace adjustment is helping, but the bout is not scored publicly. What can you check during the next round?",
+      "prompt": "Your plan was to stop rushing after the referee said to resume. The corner can’t see the judges’ scores. What would show the cue worked on the thing it was meant to change?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usaboxing.org/usa-boxing-rulebook",
@@ -903,14 +903,14 @@
         {
           "id": "answer-0",
           "points": 5,
-          "text": "Whether you can stay composed and repeat deliberate movement at that pace.",
-          "feedback": "The change targets composure and control, which you can observe."
+          "text": "Your corner sees you settle at the restart rather than rush.",
+          "feedback": "Judge the cue by the behavior it targeted, not a guessed score."
         },
         {
           "id": "answer-1",
           "points": 0,
-          "text": "Whether the crowd cheers louder.",
-          "feedback": "Crowd volume is not a measure of the adjustment."
+          "text": "The crowd gets louder after you resume.",
+          "feedback": "The crowd’s reaction does not tell you whether you stopped rushing."
         }
       ],
       "decisionFamily": "observable-success",
@@ -1057,21 +1057,21 @@
       "minimumAge": 8,
       "maximumAge": 17,
       "difficulty": "beginner",
-      "prompt": "After a reset, you realize one step changes how close you are to the ropes. What should you notice before deciding how to move?",
+      "prompt": "After the referee resets the bout, you are nearer the ropes than you expected. What is the first thing to check before following the movement cue you used at center?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
       "answerOptions": [
         {
           "id": "a",
-          "text": "The space available around you now.",
-          "feedback": "The restart changed the space you can use.",
+          "text": "Check the space you have now; the cue may need to change near the ropes.",
+          "feedback": "The verified restart position is different from the one you planned for.",
           "points": 5
         },
         {
           "id": "b",
-          "text": "Where you were before the reset.",
-          "feedback": "The old location is no longer useful.",
+          "text": "Follow the center-ring cue without checking what space you have.",
+          "feedback": "A movement cue for one location may not fit another.",
           "points": 0
         }
       ],
@@ -1084,25 +1084,25 @@
       "minimumAge": 8,
       "maximumAge": 17,
       "difficulty": "beginner",
-      "prompt": "You can move quickly or pause just long enough to get your feet back under you. You’ve already lost balance twice. What fits that cue?",
+      "prompt": "At an IFMA event you turn 14 later in the competition year, but you’re 13 on the day. You see different instructions for two youth divisions. Which should you prepare from?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
       "answerOptions": [
         {
           "id": "b",
-          "text": "Keep moving at the same speed and reassess after the round.",
-          "feedback": "Waiting repeats a problem you can address sooner.",
+          "text": "Pick the instructions based only on being 13 on bout day.",
+          "feedback": "The current birthday alone does not determine the IFMA competition division.",
           "points": 0
         },
         {
           "id": "a",
-          "text": "Recover a stable stance before continuing the same movement.",
-          "feedback": "Stability addresses the repeated problem now.",
+          "text": "Confirm the division assigned from your birth year and use its briefing.",
+          "feedback": "IFMA 5.1–5.3 bases competition division on the calendar year, not just your age on bout day.",
           "points": 5
         }
       ],
-      "decisionFamily": "own-feet",
+      "decisionFamily": "competition-year-division",
       "roundUse": "assessment"
     },
     {
@@ -1435,21 +1435,21 @@
       "minimumAge": 8,
       "maximumAge": 17,
       "difficulty": "beginner",
-      "prompt": "The referee warns you for a specific action and then explains what they saw. What is your priority after the restart?",
+      "prompt": "The referee explains what they saw and tells you to stop doing one action. Your teammate assumes this also means you lost a point. What is confirmed now?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://muaythai.sport/wp-content/uploads/2026/05/IFMA-Rules-and-Regulations-v3.057_110526.pdf",
       "answerOptions": [
         {
           "id": "a",
-          "text": "Change the action the referee identified.",
-          "feedback": "The instruction gives a concrete thing to correct from the restart.",
+          "text": "Change the action the referee identified. Don’t assume a score change that wasn’t communicated.",
+          "feedback": "A direction about conduct is usable immediately; don’t guess its scoring effect.",
           "points": 5
         },
         {
           "id": "b",
-          "text": "Focus on whether the warning felt fair and leave the action unchanged.",
-          "feedback": "Disagreement doesn’t change what you were instructed to do.",
+          "text": "Assume a point was taken and base your whole next round on that.",
+          "feedback": "The referee’s direction did not confirm the teammate’s guess.",
           "points": 0
         }
       ],
