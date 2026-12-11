@@ -153,7 +153,7 @@ async function loadPack() {
   packLoading = true;
   matchScenarios = [];
   const [loaded, decisions] = await Promise.all([
-    loadCombatIqBank(pack.url, { sport: pack.sport, audience: "Athlete IQ", age: athleteAge }),
+    loadCombatIqBank(pack.url, { sport: pack.sport, audience: "Athlete IQ", age: athleteAge, ownerAuthorizedFoundationsBankId:pack.id }),
     earnedTier >= 1 ? loadMatchDecisionsBank(pack.id, athleteAge).catch(() => []) : [],
   ]);
   if (generation !== packLoadId) return;
@@ -280,7 +280,7 @@ try {
       const approved = packs.find((pack) => pack.iqOneStyle === style && pack.sanctioningBody === "USA Wrestling");
       if (!approved) return;
       try {
-        const bank = await loadCombatIqBank(approved.url, { sport: "wrestling", audience: "Athlete IQ", age: athleteAge });
+        const bank = await loadCombatIqBank(approved.url, { sport: "wrestling", audience: "Athlete IQ", age: athleteAge, ownerAuthorizedFoundationsBankId:approved.id });
         if (earnedTier >= 1) styleQuestions[style] = bank.questions;
         if (planFoundationsRound(bank.questions, "beginner").qualifying.length === 20) readyStylePackIds.push(approved.id);
       } catch { /* A missing alternate pack must not block Foundations. */ }
