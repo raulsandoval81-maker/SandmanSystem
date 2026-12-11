@@ -2967,7 +2967,7 @@
       "minimumAge": 7,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "You’re in a 16U-or-younger Freestyle bout. The board shows activity time against you, but you didn’t hear an earlier verbal warning. What do you do?",
+      "prompt": "In a USA Wrestling Freestyle division using the 16U-and-younger procedure, the official confirms activity time against you. You didn’t hear a verbal warning. What should you assume?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -2975,8 +2975,8 @@
       "answerOptions": [
         {
           "id": "a",
-          "text": "Treat the displayed activity period as live and follow the referee.",
-          "feedback": "16.3–16.5; the younger workflow can begin without a formal verbal warning.",
+          "text": "The confirmed activity period applies even without an earlier formal warning.",
+          "feedback": "USAW 16.3–16.5: this division procedure does not require a prior formal verbal warning.",
           "points": 5
         },
         {
@@ -3143,8 +3143,8 @@
       "answerOptions": [
         {
           "id": "a",
-          "text": "Be ready to see which athlete is put on activity time.",
-          "feedback": "16.16; the officials address the scoreless period through the activity procedure.",
+          "text": "Watch which wrestler the officials put on activity time; don’t assume it applies to you.",
+          "feedback": "USAW 16.16: at the applicable scoreless checkpoint the officials select the wrestler after consulting.",
           "points": 5
         },
         {
@@ -3415,7 +3415,7 @@
       "minimumAge": 7,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "Your coach thinks a Freestyle passivity call was wrong. A designated event has video review. What should you be ready to do?",
+      "prompt": "Your coach disagrees with a Freestyle passivity call. The event offers video review under the cited USA Wrestling procedure. What should you expect as the athlete?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -3423,8 +3423,8 @@
       "answerOptions": [
         {
           "id": "a",
-          "text": "Follow the restart; passivity is not a video-challenge situation.",
-          "feedback": "9.11; the existence of video review doesn’t make passivity challengeable.",
+          "text": "Follow the official’s restart. Video review is not available for a passivity call under this procedure.",
+          "feedback": "USAW 9.11: event video review does not make a passivity decision challengeable.",
           "points": 5
         },
         {
@@ -3639,7 +3639,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "Your opponent was called passive first, and you receive the next confirmed Greco passivity call against you. Is that the first or second call for the bout?",
+      "prompt": "Your opponent was called passive first. On the next confirmed Greco passivity call, you are the wrestler called passive. How does the official count this call?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -3653,8 +3653,8 @@
         },
         {
           "id": "a",
-          "text": "It is the second call for the bout.",
-          "feedback": "16.22; the sequence counts bout-wide, regardless of which wrestler is called.",
+          "text": "Second for the bout, even though it’s the first against you.",
+          "feedback": "USAW 16.22: the count is for the bout as a whole, not a separate first and second call for each wrestler.",
           "points": 5
         }
       ],
@@ -3695,7 +3695,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "You choose to stand after an ordered Greco passivity restart. What should your corner avoid assuming?",
+      "prompt": "On one of the first two confirmed Greco passivity calls, you are offered standing or top. You pick standing. What should your corner avoid assuming?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -3709,8 +3709,8 @@
         },
         {
           "id": "a",
-          "text": "That choosing standing preserves that ordered position opportunity for later.",
-          "feedback": "16.24; taking standing still counts against the ordered position allotment.",
+          "text": "That picking standing saves this ordered-position opportunity for later.",
+          "feedback": "USAW 16.24: choosing standing uses one of the allotted ordered-position opportunities.",
           "points": 5
         }
       ],
@@ -3731,8 +3731,8 @@
       "answerOptions": [
         {
           "id": "a",
-          "text": "The first passivity point is the key in this stated case.",
-          "feedback": "10.2; this specific Greco case is distinct from a general last-point assumption.",
+          "text": "You lead on criteria because yours was the first passivity point.",
+          "feedback": "USAW 10.2: with one passivity point each and no cautions in this stated final tie, the first point decides it.",
           "points": 5
         },
         {
@@ -3787,8 +3787,8 @@
       "answerOptions": [
         {
           "id": "a",
-          "text": "The last technical point can decide this specific tie.",
-          "feedback": "10.2; do not apply the two-passivity-points rule to two technical points.",
+          "text": "Your opponent leads on criteria because they scored the last technical point.",
+          "feedback": "USAW 10.2: when the stated final 1–1 tie consists of equal technical points and no cautions, the later technical point decides it.",
           "points": 5
         },
         {
@@ -3807,7 +3807,7 @@
       "minimumAge": 14,
       "maximumAge": 120,
       "difficulty": "beginner",
-      "prompt": "The posted Greco 1–1 example matches your situation: you scored first but have a caution and the other athlete has none. What do you check before assuming you’re ahead?",
+      "prompt": "Your Greco bout ends 1–1. You scored the first point, but you have one caution and the other wrestler has none. The official identifies this as the first-point-with-a-caution case. Who wins on criteria?",
       "reviewStatus": "draft",
       "publicationStatus": "draft",
       "referenceForReview": "https://www.usawmembership.com/usa_wrestling_rule_book",
@@ -3815,14 +3815,14 @@
       "answerOptions": [
         {
           "id": "b",
-          "text": "Only the order in which points appeared.",
-          "feedback": "Recheck the priority. 10.2; this case cannot be read from score order alone.",
+          "text": "You, because scoring first always wins a 1–1 tie.",
+          "feedback": "First score alone doesn’t settle this case; the caution matters.",
           "points": 0
         },
         {
           "id": "a",
-          "text": "How the caution affects the stated tie case.",
-          "feedback": "10.2; this case cannot be read from score order alone.",
+          "text": "The other wrestler.",
+          "feedback": "USAW 10.2: in this stated case the first scorer’s caution changes the outcome.",
           "points": 5
         }
       ],
