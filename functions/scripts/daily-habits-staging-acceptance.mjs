@@ -48,8 +48,13 @@ function allowed(request) {
   }
   return false;
 }
+function browserLoginInput({email,password,uid,coach}, project, run) {
+  return {email,password,uid,coach,project,run};
+}
 async function signIn(page, account) {
-  await page.goto(origin+"/staging-environment.json",{waitUntil:"domcontentloaded"});
+  try { await page.goto(origin+"/staging-environment.json",{waitUntil:"domcontentloaded"}); }
+  catch { check(false,"staging-login-page"); }
+  const input=browserLoginInput(account,project,run);
   const result=await page.evaluate(async ({ email,password,uid,project,run,coach }) => {
     let checkpoint="firebase-bootstrap";
     try {
@@ -76,7 +81,7 @@ async function signIn(page, account) {
       const code = /^(?:auth\/[a-z-]+|permission-denied|unavailable)$/.test(error?.code||"") ? error.code : "unexpected-result";
       return {ok:false,diagnostic:checkpoint+":"+code};
     }
-  }, {...account,project,run});
+  }, input).catch(()=>({ok:false,diagnostic:"browser-login-evaluation"}));
   check(result.ok,result.diagnostic);
   return result.hub;
 }
