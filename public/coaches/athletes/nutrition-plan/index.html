@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teen Nutrition Plan Request | Sandman Coach Tools</title>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2">
+</head>
+<body>
+  <main class="wrap" data-coach-shell-content>
+    <p><a href="/coaches/athletes/">Back to Athlete Operations</a></p>
+    <h1>Teen Nutrition Plan Request</h1>
+    <p>Propose a goal for a teen on your roster. The athlete and one verified linked parent must both accept. This does not set calorie or macro targets.</p>
+    <form id="teen-plan-coach">
+      <p><label>Athlete ID <input name="athleteId" required maxlength="128" pattern="[A-Za-z0-9_-]+"></label></p>
+      <p><label>Proposed goal <select name="goal" required><option value="">Choose a goal</option><option value="lean">Lean</option><option value="maintain">Maintain</option><option value="gain">Gain</option></select></label></p>
+      <button type="submit" disabled>Send request</button>
+      <p role="status"></p>
+    </form>
+  </main>
+  <script src="/coaches/_ui/coach-shell.js?v=2"></script>
+  <script type="module" src="./request.js"></script>
+</body>
+</html>
