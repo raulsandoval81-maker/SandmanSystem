@@ -56,7 +56,7 @@ def source():
         except RuntimeError:
             continue
         raise RuntimeError("Overlay did not refuse an unexpected baseline")
-    return block, {p: (CANDIDATE / ("public" + p)).read_bytes() for p in ASSETS}, git("show", PARENT + ":public" + NAV)
+    return block, {p: (CANDIDATE / ("public" + p)).read_bytes() for p in ASSETS}
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -118,8 +118,28 @@ def manifest(token, version):
 def record(state):
     print(json.dumps(state, sort_keys=True), flush=True)
 
+STAGING_NAV_SHA256 = "4f254d42c57b6076233c5e66405b9ef7af55e68b4aee5d349292bc66c164f7b6"
+
+def nav_overlay(original):
+    require(sha(original) == STAGING_NAV_SHA256, "Staging drawer changed again; refusing to overwrite")
+    text = original.decode("utf-8")
+    arsenal = '  ["Arsenal", "/athletes/arsenal/"],\n'
+    link = '  ["Daily Habits", "/athletes/daily-habits/"],\n'
+    lang = '  "Schedule":"Horario",'
+    label = '  "Daily Habits":"Hábitos diarios",'
+    require(link not in text and label not in text and text.count(arsenal) == 2
+            and text.count(lang) == 1, "Unexpected drawer structure")
+    for drawer in ("youthItems", "fullItems"):
+        block = re.findall(rf"^const {drawer} = \[\n(.*?)^\];$", text, re.M | re.S)
+        require(len(block) == 1 and block[0].count(arsenal) == 1, "Drawer anchor not unique")
+    patched = text.replace(arsenal, arsenal + link).replace(lang, label + '"Schedule":"Horario",')
+    require(patched.count(link) == 2 and patched.count(label) == 1
+            and patched.replace(link, "").replace(label + '"Schedule":"Horario",', lang).encode() == original,
+            "Drawer overlay changed unrelated bytes")
+    return patched.encode()
+
 def run(mode):
-    block, assets, baseline_nav = source()
+    block, assets = source()
     if mode == "self-test":
         record({"status": "PASS_LOCAL_OVERLAY", "candidate": SHA})
         return
@@ -134,11 +154,12 @@ def run(mode):
     name, original = read_rules(token, old_rules)
     patched = overlay(original, block)
     current = manifest(token, old_version)
-    require(NAV in current and web(NAV) == baseline_nav, "Staging navigation differs; refusing to overwrite")
+    require(NAV in current, "Staging Hosting does not list the athlete drawer")
+    assets[NAV] = nav_overlay(web(NAV))
     require(not (set(ASSETS) - {NAV}) & current.keys(), "Daily Habits paths already exist on staging")
     deployed = api(token, HOST + old_version)
     require(deployed["status"] == "FINALIZED" and "config" in deployed, "Invalid staging Hosting baseline")
-    receipt = sha(json.dumps([SHA, baseline, current, deployed["config"], sha(patched.encode())],
+    receipt = sha(json.dumps([SHA, baseline, current, deployed["config"], sha(patched.encode()), sha(assets[NAV])],
                              sort_keys=True).encode())
     require(pointers(token) == baseline, "Staging changed while reading baseline")
     record({"status": "PASS_STAGING_PREFLIGHT", "baseline": receipt, "project": PROJECT, "candidate": SHA,
