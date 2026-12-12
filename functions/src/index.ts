@@ -407,3 +407,5 @@ export { managementShirtInventory } from "./management/shirtInventory";
 export { spartanSessionCall } from "./modules/athlete/spartanSessionCall";
 
 export { challengeBlockCall } from "./modules/athlete/challengeBlockCall";
+
+export { teenNutritionPlanCall } from "./modules/athlete/teenNutritionPlanCall";
