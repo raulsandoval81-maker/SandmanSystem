@@ -1,0 +1,30 @@
+.habits{width:min(100% - 28px,760px);margin:clamp(18px,5vw,46px) auto}
+.habits [hidden]{display:none!important}
+.habits-hero{padding:28px clamp(18px,4vw,34px);border-radius:22px;background:#191714;color:#fff9eb}
+.habits-hero h1{margin:0 0 8px;font-size:clamp(2rem,7vw,3.5rem);line-height:1.08}
+.habits-hero p{margin:0 0 10px;color:#e9cc85;font-size:.75rem;font-weight:800;letter-spacing:.1em}
+.habits-card{margin:16px 0;padding:clamp(14px,4vw,25px);border:1px solid var(--athlete-line);border-radius:17px;background:var(--athlete-panel);color:var(--athlete-ink)}
+.habits-card h2{margin:0 0 12px;font-size:1.45rem}
+.habits-card h3{margin:0 0 8px}
+.habits-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.habits button,.habits input,.habits select{box-sizing:border-box;min-height:48px;border:1px solid var(--athlete-line);border-radius:10px;font:inherit;padding:9px 10px}
+.habits button{background:var(--athlete-blue);color:#fff;font-weight:800;cursor:pointer}
+.habits button:disabled{opacity:.66;cursor:default}
+.habits :is(button,input,select):focus-visible{outline:2px solid var(--athlete-blue);outline-offset:3px}
+html[data-athlete-theme="night"] body.f4-athlete .habits button:not(.habits-secondary):not([data-day]){color:var(--f4-black)}
+.habits .habits-secondary,.habits button[data-day]{background:var(--athlete-bg);color:var(--athlete-ink)}
+.habits form{margin-top:14px;padding-top:14px;border-top:1px solid var(--athlete-line)}
+.habits form label{display:block;margin:9px 0 4px;font-weight:700}
+.habits form :is(input,select){width:100%;background:var(--athlete-bg);color:var(--athlete-ink);font-size:1rem}
+.habits form .habits-actions{margin-top:14px}
+.habits #log-status:empty{display:none}
+.habits #entries{margin:0;padding:0;list-style:none}
+.habits #entries li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--athlete-line)}
+.habits #entries li div{overflow-wrap:anywhere}
+.habits #entries li span{display:block}
+.habits-week-row,.habits-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:5px 0 12px}
+.habits button[data-day]{padding:4px 1px;font-size:.76rem}
+.habits button[data-day][aria-pressed="true"]{border:2px solid var(--athlete-blue)}
+.habits-week-row span{display:grid;min-height:28px;place-items:center;border-radius:6px;background:var(--athlete-bg);color:var(--athlete-muted)}
+.habits-week-row .logged{color:#fff;background:#76531b}
+.habits-private,.habits small{color:var(--athlete-muted);line-height:1.5}
