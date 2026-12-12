@@ -3,7 +3,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { getFirestore, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { activeGuardianRecipients, guardianLinkDecision, guardianRelationshipQuery } from "../../services/guardianRelationship";
 import { requireSpartanCoach } from "../../services/spartanSessions";
-import { applyTeenPlanReply, eligibleTeen, isTeenPlanGoal, planStatus, type TeenPlanRequest } from "../../services/teenNutritionPlanPolicy";
+import { applyTeenPlanReply, belongsToCurrentTeenOwner, canUseTeenPlanRole, eligibleTeen, isTeenPlanGoal, planStatus, type TeenPlanRequest } from "../../services/teenNutritionPlanPolicy";
 
 function pacificDay() {
   const parts = new Intl.DateTimeFormat("en-US", {timeZone:"America/Los_Angeles", year:"numeric",
@@ -34,22 +34,18 @@ export const teenNutritionPlanCall = onCall(async request => {
   return db.runTransaction(async tx => {
     const athlete = (await tx.get(db.collection("athletes").doc(athleteId))).data();
     if (!athlete) throw deny();
-    const owns = athlete.authUid === uid || (athlete.authUid == null && athleteId === uid);
-    if (role === "athlete") { if (!owns) throw deny(); }
-    if (role === "guardian") {
-      if (owns || !(await hasActiveGuardian(tx, db, uid, athleteId))) throw deny();
-    }
-    if (role === "coach") {
-      if (owns) throw deny();
-      await requireSpartanCoach(tx, db, uid, athlete);
-    }
+    const ownerUid = athlete.authUid == null ? athleteId : athlete.authUid;
+    if (typeof ownerUid !== "string" || !ownerUid) throw deny();
+    const linked = role === "guardian" && await hasActiveGuardian(tx, db, uid, athleteId);
+    if (!canUseTeenPlanRole(role, uid, ownerUid, linked)) throw deny();
+    if (role === "coach") await requireSpartanCoach(tx, db, uid, athlete);
     if (!eligibleTeen(athlete, pacificDay())) {
       if (action === "load") return { eligible:false, plan:null };
       throw new HttpsError("failed-precondition", "A verified age of 14 to 17 is required.");
     }
 
     const ref = db.collection("teenNutritionPlanRequests").doc(athleteId);
-    const stored = (await tx.get(ref)).data() as TeenPlanRequest | undefined;
+    const stored = belongsToCurrentTeenOwner((await tx.get(ref)).data() as TeenPlanRequest | undefined, ownerUid);
     if (stored && role === "coach" && stored.coachUid !== uid && planStatus(stored) === "pending")
       throw deny();
     let plan = stored ?? null;
@@ -63,7 +59,7 @@ export const teenNutritionPlanCall = onCall(async request => {
       const links = await tx.get(db.collection("parentAthleteLinks").where("athleteUid", "==", athleteId));
       if (!activeGuardianRecipients(links.docs.map(doc => doc.data())).some(parentUid => parentUid !== athlete.authUid && parentUid !== athleteId && parentUid !== uid))
         throw new HttpsError("failed-precondition", "Link an active parent before proposing a teen plan.");
-      plan = { requestId:randomUUID(), goal, coachUid:uid, athleteAccepted:false, guardianAcceptedUid:null, declined:false };
+      plan = { requestId:randomUUID(), goal, coachUid:uid, athleteOwnerUid:ownerUid, athleteAccepted:false, guardianAcceptedUid:null, declined:false };
       tx.set(ref, plan);
     }
     if (action === "respond") {
