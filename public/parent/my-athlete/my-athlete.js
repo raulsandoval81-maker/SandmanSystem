@@ -30,6 +30,7 @@ import {
   loadPublishedLocationSchedule,
   resolveScheduleLocation,
 } from "/assets/js/location-schedule.js";
+import { hideTeenPlan, mountTeenPlan } from "/assets/js/teen-nutrition-plan-pane.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -1037,6 +1038,7 @@ console.log(
 
     renderAthlete(athlete);
     void renderParentSpartan(athleteUid);
+    void mountTeenPlan(document.getElementById("parent-teen-nutrition-plan"), athleteUid, "guardian");
 
     try {
       await renderParentInboxPreview(
@@ -1112,6 +1114,7 @@ document.addEventListener("DOMContentLoaded", () => {
   wireParentTabs();
 
   onAuthStateChanged(auth, async (user) => {
+    hideTeenPlan(document.getElementById("parent-teen-nutrition-plan"));
     if (!user || !user.uid) {
       redirectToAuth();
       return;
