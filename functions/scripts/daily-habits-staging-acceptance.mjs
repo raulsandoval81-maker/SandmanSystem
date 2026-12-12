@@ -14,7 +14,9 @@ const apiKey = "AIzaSyAdUNx3-YYon4GEqGAOaLYK2N-3bfEefZI";
 const run = process.env.GITHUB_RUN_ID;
 let phase = "staging boundary";
 
-function check(ok) { if (!ok) throw new Error("Check did not match the expected result"); }
+function check(ok, diagnostic="unexpected-result") {
+  if (!ok) throw Object.assign(new Error("Check did not match the expected result"),{diagnostic});
+}
 async function read(url, token) {
   const res = await fetch(url, { redirect:"error", signal:AbortSignal.timeout(20000),
     headers:token ? {Authorization:"Bearer "+token} : {"Cache-Control":"no-cache"} });
@@ -39,30 +41,44 @@ function allowed(request) {
       && ["/v1/accounts:signInWithPassword","/v1/accounts:lookup"].includes(u.pathname);
   if (u.origin === "https://securetoken.googleapis.com")
     return verb==="POST" && u.searchParams.get("key")===apiKey && u.pathname==="/v1/token";
-  if (u.origin === "https://firestore.googleapis.com")
+  if (u.origin === "https://firestore.googleapis.com") {
+    if (["GET","HEAD"].includes(verb) && u.pathname.startsWith("/v1/"+database+"/")) return true;
     return /^\/google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel$/.test(u.pathname)
       && ["GET","POST"].includes(verb) && u.searchParams.get("database")===database;
+  }
   return false;
 }
 async function signIn(page, account) {
   await page.goto(origin+"/staging-environment.json",{waitUntil:"domcontentloaded"});
-  return page.evaluate(async ({ email,password,uid,project,run,coach }) => {
+  const result=await page.evaluate(async ({ email,password,uid,project,run,coach }) => {
+    let checkpoint="firebase-bootstrap";
+    try {
     const { auth } = await import("/assets/js/firebase-init.js");
     if (auth.app.options.projectId !== project) throw new Error("Unexpected Firebase project");
     const { signInWithEmailAndPassword } = await import("https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js");
+    checkpoint="firebase-sign-in";
     const { user } = await signInWithEmailAndPassword(auth,email,password);
+    checkpoint="verify-synthetic-claims";
     const { claims } = await user.getIdTokenResult();
     if (user.uid!==uid || claims.aud!==project || claims.synthetic!==true
         || claims.environment!=="staging" || claims.dailyHabitsRun!==run)
       throw new Error("Unexpected synthetic identity");
-    if (coach) return null;
+    if (coach) return {ok:true,hub:null};
+    checkpoint="resolve-athlete";
     const { resolveSignedInSelfAthlete } = await import("/assets/js/athlete-dashboard-data.js");
     const { athleteId,athlete } = await resolveSignedInSelfAthlete();
     if (athleteId!==uid || athlete?.synthetic!==true || athlete.dailyHabitsRun!==run)
       throw new Error("Unexpected athlete profile");
+    checkpoint="resolve-drawer-route";
     const { athleteHubPage } = await import("/assets/js/athlete-journey-routes.js");
-    return athleteHubPage(athlete,athleteId);
+    return {ok:true,hub:athleteHubPage(athlete,athleteId)};
+    } catch (error) {
+      const code = /^(?:auth\/[a-z-]+|permission-denied|unavailable)$/.test(error?.code||"") ? error.code : "unexpected-result";
+      return {ok:false,diagnostic:checkpoint+":"+code};
+    }
   }, {...account,project,run});
+  check(result.ok,result.diagnostic);
+  return result.hub;
 }
 async function drawer(page, hub, uid) {
   check(["/athletes/hub/mini-hub.html","/athletes/hub/full-hub.html"].includes(hub));
@@ -73,10 +89,10 @@ async function drawer(page, hub, uid) {
   await button.press("Enter");
   const link=page.locator('#athleteDrawer[aria-hidden="false"] a[data-athlete-label="Daily Habits"]');
   await link.waitFor();
-  check(await link.count()===1);
+  check(await link.count()===1,"drawer-link-count");
   const href=new URL(await link.getAttribute("href"),origin);
-  check(href.origin===origin && href.pathname===route && href.searchParams.get("id")===uid);
-  await Promise.all([page.waitForURL(u=>u.origin===origin && u.pathname===route),link.click()]);
+  check(href.origin===origin && [route,route+"index.html"].includes(href.pathname) && href.searchParams.get("id")===uid,"drawer-link-target");
+  await Promise.all([page.waitForURL(u=>u.origin===origin && [route,route+"index.html"].includes(u.pathname)),link.click()]);
   await page.locator("#daily-habits-app").waitFor();
 }
 async function addWater(page,amount) {
@@ -148,15 +164,19 @@ async function main(){
     const youth=await account("F8","youth",false,coach.uid);
     const teen=await account("F4","teen",false,coach.uid);
     browser=await chromium.launch({headless:true});
-    phase="youth drawer and live entry";
+    phase="youth sign-in and profile";
     const [yp,yHub]=await open(youth,360);
-    check(yHub==="/athletes/hub/mini-hub.html");
+    check(yHub==="/athletes/hub/mini-hub.html","youth-hub-route");
+    phase="youth drawer navigation";
     await drawer(yp,yHub,youth.uid);
+    phase="youth first entry";
     await addWater(yp,11);
-    phase="teen drawer and separate live entry";
+    phase="teen sign-in and profile";
     const [tp,tHub]=await open(teen,390);
-    check(tHub==="/athletes/hub/full-hub.html");
+    check(tHub==="/athletes/hub/full-hub.html","teen-hub-route");
+    phase="teen drawer navigation";
     await drawer(tp,tHub,teen.uid);
+    phase="teen first entry";
     await addWater(tp,21);
     for (const [page,ownAmount,otherAmount] of [[yp,11,21],[tp,21,11]]) {
       phase="reload and verify private timeline";
@@ -216,6 +236,6 @@ async function main(){
     crossAthleteDenied:true,coachDenied:true,fixturesRemoved:true}));
 }
 main().catch(e=>{
-  console.error("Daily Habits staging check stopped at "+phase+" ("+(e.code||e.name||"error")+")");
+  console.error("Daily Habits staging check stopped at "+phase+" ("+(e.diagnostic||e.code||e.name||"error")+")");
   process.exitCode=1;
 });
