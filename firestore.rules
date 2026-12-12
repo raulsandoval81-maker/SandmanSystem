@@ -2152,6 +2152,51 @@ match /academySettings/{academyId} {
       }
     }
 
+    // Daily Habits Core: owner-only, isolated from attendance and XP.
+    match /athleteDailyHabits/{ownerUid}/profiles/{athleteId}/entries/{entryId} {
+      function ownsHabitLog() {
+        return request.auth != null
+          && request.auth.uid == ownerUid
+          && request.auth.token.firebase.sign_in_provider != "anonymous"
+          && exists(/databases/$(database)/documents/athletes/$(athleteId))
+          && (
+            get(/databases/$(database)/documents/athletes/$(athleteId)).data.get("authUid", null) == ownerUid
+            || (athleteId == ownerUid
+              && get(/databases/$(database)/documents/athletes/$(athleteId)).data.get("authUid", null) == null)
+          );
+      }
+
+      function isValidHabitEntry() {
+        let d = request.resource.data;
+        return d.keys().hasAll(["kind", "day", "createdAt"])
+          && d.day is string
+          && d.day.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
+          && d.createdAt == request.time
+          && (
+            (d.kind == "food"
+              && d.keys().hasOnly(["kind","day","createdAt","meal","note"])
+              && d.meal in ["Breakfast","Lunch","Dinner","Snack"]
+              && d.note is string && d.note.size() >= 1 && d.note.size() <= 100)
+            || (d.kind == "water"
+              && d.keys().hasOnly(["kind","day","createdAt","amount"])
+              && d.amount is int && d.amount >= 1 && d.amount <= 128)
+            || (d.kind == "training"
+              && d.keys().hasOnly(["kind","day","createdAt","session","amount"])
+              && d.session in ["Practice","Strength","Conditioning","Other"]
+              && (!d.keys().hasAny(["amount"]) || (d.amount is int && d.amount >= 1 && d.amount <= 300)))
+            || (d.kind == "sleep"
+              && d.keys().hasOnly(["kind","day","createdAt","amount"])
+              && d.amount is int && d.amount >= 0 && d.amount <= 1440
+              && d.amount % 15 == 0)
+          );
+      }
+
+      allow get, delete: if ownsHabitLog();
+      allow list: if ownsHabitLog() && request.query.limit <= 351;
+      allow create: if ownsHabitLog() && isValidHabitEntry();
+      allow update: if false;
+    }
+
     /* --------------------------------------
        DEFAULT CLOSED
     ---------------------------------------*/
