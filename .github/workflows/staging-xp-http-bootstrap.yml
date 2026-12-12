@@ -35,6 +35,7 @@ on:
           - combat-iq-three-sports-acceptance
           - daily-habits-preflight
           - daily-habits-publish
+          - daily-habits-signed-in
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -1690,3 +1691,64 @@ jobs:
           MODE: ${{ inputs.action }}
           BASELINE: ${{ inputs.bootstrap_approval }}
         run: python3 scripts/staging/daily-habits-release.py "$MODE"
+
+  daily-habits-signed-in:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'daily-habits-signed-in' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'DAILY_HABITS_SIGNED_IN_SYNTHETIC'
+    name: Daily Habits — signed-in synthetic staging acceptance
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    concurrency:
+      group: daily-habits-staging
+      cancel-in-progress: false
+    env:
+      SANDMAN_STAGING_PROJECT_ID: sandman-combat-staging
+      SANDMAN_STAGING_ACK: sandman-combat-staging
+      SANDMAN_STAGING_SERVICE_ACCOUNT_EMAIL: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_WRESTLING_RUNTIME_SERVICE_ACCOUNT: sandman-wrestling-runtime@sandman-combat-staging.iam.gserviceaccount.com
+      SANDMAN_STAGING_WIF_PROVIDER: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require the matching successful staging deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/runs/48917344648 \
+            | jq -e '.conclusion == "success" and .run_attempt == 1 and .head_sha == "bcebccd7ee4f64af482c14577d0c22f621ea4da2"'
+          gh api --allow-escape-sequences repos/raulsandoval81-maker/SandmanSystem/actions/jobs/150447551407/logs > "$RUNNER_TEMP/dh-publish.log"
+          grep -F PASS_SCOPED_STAGING_PUBLISH "$RUNNER_TEMP/dh-publish.log" | grep -F 85ea8c382620f4e1 | grep -F 5972a9cc-aeb9-44fd-960c-9f19f2939ce8
+      - name: Prepare browser and syntax-check
+        run: |
+          set -euo pipefail
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/dh-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/dh-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node --check functions/scripts/daily-habits-staging-acceptance.mjs
+      - id: dh-identity
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          create_credentials_file: true
+          export_environment_variables: true
+          token_format: access_token
+          access_token_lifetime: 900s
+      - name: Verify private live logging and clean up temporary test accounts
+        env:
+          DAILY_HABITS_STAGING_TOKEN: ${{ steps.dh-identity.outputs.access_token }}
+          DAILY_HABITS_PLAYWRIGHT: ${{ runner.temp }}/dh-browser/node_modules/playwright/index.mjs
+        run: |
+          set -euo pipefail
+          node scripts/staging/verify-staging-boundary.mjs
+          node functions/scripts/daily-habits-staging-acceptance.mjs
