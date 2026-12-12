@@ -36,6 +36,7 @@ on:
           - daily-habits-preflight
           - daily-habits-publish
           - daily-habits-signed-in
+          - teen-plus-read-only
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -1752,3 +1753,74 @@ jobs:
           set -euo pipefail
           node scripts/staging/verify-staging-boundary.mjs
           node functions/scripts/daily-habits-staging-acceptance.mjs
+
+  teen-plus-read-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'teen-plus-read-only' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'TEEN_PLUS_READ_ONLY'
+    name: Teen Plus — read-only staging preflight
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency:
+      group: daily-habits-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 138e7fbc17637cb6dfe5776e96b1108167647343
+          persist-credentials: false
+      - name: Verify exact candidate and protected staging context
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 138e7fbc17637cb6dfe5776e96b1108167647343
+          test "$GITHUB_WORKFLOW_REF" = 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main'
+          git ls-files --error-unmatch \
+            functions/src/modules/athlete/teenNutritionPlanCall.ts \
+            public/coaches/athletes/nutrition-plan/request.js \
+            public/assets/js/athlete-teen-nutrition-plan.js \
+            public/parent/my-athlete/my-athlete.js
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: teen-plus-hosting
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Inspect staging readiness without deployment or data changes
+        env:
+          STAGING_HOSTING_TOKEN: ${{ steps.teen-plus-hosting.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts/releases/honor-1129 python3 - <<'PY'
+          import importlib, json, os
+          pre = importlib.import_module("release-staging-preflight")
+          project = "sandman-combat-staging"
+          if pre.P != project or pre.ready.PARENT != f"projects/{project}/locations/us-central1":
+              raise SystemExit("Staging boundary mismatch")
+          publisher = os.environ.get("STAGING_HOSTING_TOKEN")
+          if not publisher:
+              raise SystemExit("No staging hosting identity")
+          deployer = pre.ready.account_guard(f"sandman-practice-deployer@{project}.iam.gserviceaccount.com")
+          hosting = pre.current_hosting(publisher)
+          pre.ready.require_permissions(publisher, pre.ready.PROJECT_IAM,
+              {"firebasehosting.sites.get", "firebasehosting.sites.update"})
+          pre.ready.require_permissions(deployer, pre.ready.PROJECT_IAM,
+              {"cloudfunctions.functions.get", "cloudfunctions.functions.create",
+               "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get"})
+          if hosting != pre.current_hosting(publisher):
+              raise SystemExit("Staging hosting changed during the check")
+          print(json.dumps({"status": "PASS_TEEN_PLUS_READ_ONLY",
+                            "project": project, "candidate": "138e7fbc17637cb6dfe5776e96b1108167647343",
+                            "hosting": hosting}, sort_keys=True))
+          PY
