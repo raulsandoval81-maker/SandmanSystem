@@ -125,7 +125,7 @@ def run(mode):
         return
     require(mode in ("daily-habits-preflight", "daily-habits-publish"), "Unknown mode")
     require(os.environ.get("GITHUB_WORKFLOW_REF") ==
-            "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-exact-sha-release.yml@refs/heads/main"
+            "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"
             and os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch", "Wrong workflow context")
     require(json.loads(web("/staging-environment.json")) ==
             {"environment": "staging", "projectId": PROJECT, "syntheticDataOnly": True}, "Staging marker mismatch")
