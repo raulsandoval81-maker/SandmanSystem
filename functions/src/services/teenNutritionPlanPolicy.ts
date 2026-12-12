@@ -7,6 +7,7 @@ export type TeenPlanRequest = {
   requestId: string;
   goal: TeenPlanGoal;
   coachUid: string;
+  athleteOwnerUid: string;
   athleteAccepted: boolean;
   guardianAcceptedUid: string | null;
   declined: boolean;
@@ -44,4 +45,14 @@ export function applyTeenPlanReply(plan: TeenPlanRequest, requestId: string, sid
   if (reply === "decline") return {...plan, declined:true};
   if (side === "athlete") return {...plan, athleteAccepted:true};
   return {...plan, guardianAcceptedUid:actorUid};
+}
+
+export function canUseTeenPlanRole(role: "athlete" | "guardian" | "coach", actorUid: string,
+    athleteOwnerUid: string, linkedGuardian: boolean): boolean {
+  if (role === "athlete") return actorUid === athleteOwnerUid;
+  if (actorUid === athleteOwnerUid) return false;
+  return role === "coach" || linkedGuardian;
+}
+export function belongsToCurrentTeenOwner(plan: TeenPlanRequest | undefined, ownerUid: string) {
+  return plan?.athleteOwnerUid === ownerUid ? plan : null;
 }
