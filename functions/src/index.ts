@@ -94,6 +94,8 @@ export {
   getAthleteProfileFeed,
 } from "./modules/athlete/getAthleteProfileFeed";
 
+export { getAthleteLeaderboard } from "./modules/athlete/getAthleteLeaderboard";
+
 export {
   getAthleteSkillsSummary,
 } from "./modules/athlete/getAthleteSkillsSummary";
