@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https";
 import { COACH_STAFF_ROLES, normalizeStaffRole, requireActiveStaff } from "../services/staffAuthorization";
 import {
   classifyPracticeAthleteEligibility,
@@ -9,7 +9,7 @@ import {
   staffLocationIds,
 } from "../schedules/crossTrainingPolicy";
 import { resolveQualifyingRecoveryPractice } from "../modules/decay/decayRecoveryPolicy";
-import { awardReceiptKey } from "../services/authoritativeXpService";
+import { awardReceiptKey, coachVerifiedPracticeKey, practiceDayStateKey } from "../services/authoritativeXpService";
 
 const PRACTICE_STAFF_ROLES = COACH_STAFF_ROLES;
 const EXECUTION_MODES = new Set(["auto", "manual", "hybrid", "quick", "checked-in"]);
@@ -63,6 +63,14 @@ function requirePracticeLocation(actor: Awaited<ReturnType<typeof requireActiveS
   }
 }
 
+function pacificPracticeDayKey(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 function requireSessionDateKey(value: unknown): string {
   const dateKey = requiredString(value, "sessionDateKey");
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
@@ -74,12 +82,7 @@ function requireSessionDateKey(value: unknown): string {
   if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
     throw new HttpsError("invalid-argument", "sessionDateKey is not a valid calendar date.");
   }
-  const todayParts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: Intl.DateTimeFormatPartTypes) => todayParts.find((item) => item.type === type)?.value || "";
-  const todayKey = `${part("year")}-${part("month")}-${part("day")}`;
-  if (dateKey > todayKey) throw new HttpsError("invalid-argument", "sessionDateKey cannot be in the future.");
+  if (dateKey > pacificPracticeDayKey()) throw new HttpsError("invalid-argument", "sessionDateKey cannot be in the future.");
   return dateKey;
 }
 
@@ -542,7 +545,10 @@ export const openPracticeSession = onCall(async (request) => {
   return { ok: true, practiceId: practiceRef.id, liveSessionId, status: "active", idempotent };
 });
 
-export const createOrRecoverCanonicalPractice = onCall(async (request) => {
+export const createOrRecoverCanonicalPractice = onCall((request) => handleCanonicalPractice(request));
+export const recordCompletedPractice = onCall((request) => handleCanonicalPractice(request, true));
+
+async function handleCanonicalPractice(request: CallableRequest, attendanceOnly = false) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Staff authentication required.");
   const actor = await requireActiveStaff(request.auth.uid, PRACTICE_STAFF_ROLES, "Active Coach or Admin access required.");
   const input = request.data || {};
@@ -554,7 +560,15 @@ export const createOrRecoverCanonicalPractice = onCall(async (request) => {
   requirePracticeLocation(actor, locationId);
   const sessionDateKey = requireSessionDateKey(input.sessionDateKey);
   const { program, discipline, journey } = requireCanonicalPracticeProgram(input.program, input.discipline, locationId);
+  // A completed-practice entry may reuse a real practice already on record.
+  // Never choose between ambiguous sessions on the Coach's behalf.
+  if (attendanceOnly && entryMode !== "after-the-fact") {
+    throw new HttpsError("invalid-argument", "Completed-practice entry must be after-the-fact.");
+  }
+  const durationMinutes = attendanceOnly && input.lookupOnly !== true
+    ? requireBoundedNumber(input.durationMinutes, "durationMinutes", 1, 480, true) : undefined;
   const suppliedPracticeKey = compactString(input.practiceKey, 120);
+  if (attendanceOnly && suppliedPracticeKey) coachVerifiedPracticeKey(suppliedPracticeKey);
   if (entryMode === "after-the-fact" && !suppliedPracticeKey) {
     throw new HttpsError("invalid-argument", "practiceKey is required for after-the-fact entry.");
   }
@@ -566,6 +580,28 @@ export const createOrRecoverCanonicalPractice = onCall(async (request) => {
   const practiceId = canonicalPracticeId(intendedSessionIdentity);
   const db = getFirestore();
   const practiceRef = db.doc(`practiceSessions/${practiceId}`);
+  const matchingDay = db.collection("practiceSessions")
+    .where("locationId", "==", locationId).where("sessionDateKey", "==", sessionDateKey);
+  const candidateList = (rows: { id: string; data(): Record<string, any> }[]) => rows
+    .flatMap((row) => {
+      const p = row.data() || {};
+      const status = String(p.status || "").toLowerCase();
+      const existingDiscipline = normalizePracticeDiscipline(p.discipline);
+      if (!["active", "closed"].includes(status) ||
+        !["", "unassigned", discipline].includes(existingDiscipline)) return [];
+      if (existingDiscipline === discipline &&
+        p.program && !["attendance-routed", "manual-build", program].includes(String(p.program))) return [];
+      return [{ practiceId: row.id, status, discipline: existingDiscipline, program: String(p.program || ""),
+        key: String(p.practiceKey || ""), durationMinutes: Number(p.durationMinutes || 0),
+        roomId: String(p.roomId || ""),
+        openedAtLabel: p.openedAt?.toDate instanceof Function
+          ? new Intl.DateTimeFormat("en-US", {timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit"}).format(p.openedAt.toDate())
+          : "",
+        usable: existingDiscipline === discipline && (status === "active" || status === "closed") }];
+    });
+  if (attendanceOnly && input.lookupOnly === true) {
+    return { ok: true, candidates: candidateList((await matchingDay.get()).docs) };
+  }
   let idempotent = false;
   let status = "active";
 
@@ -581,6 +617,9 @@ export const createOrRecoverCanonicalPractice = onCall(async (request) => {
       idempotent = true;
       return;
     }
+    if (attendanceOnly && candidateList((await tx.get(matchingDay)).docs).length) {
+      throw new HttpsError("already-exists", "A practice may already exist. Look it up and choose the matching record.");
+    }
     const now = FieldValue.serverTimestamp();
     tx.create(practiceRef, {
       practiceId, intendedSessionIdentity, sessionDateKey, entryMode, practiceKey,
@@ -590,11 +629,12 @@ export const createOrRecoverCanonicalPractice = onCall(async (request) => {
       liveSessionId: compactString(input.liveSessionId, 160),
       coachUid: actor.uid, coachRole: actor.role,
       status: "active", source: "practice-entry", openedAt: now, updatedAt: now,
+      ...(attendanceOnly ? { durationMinutes, attendanceOnly: true } : {}),
     });
   });
 
   return { ok: true, practiceId, status, entryMode, sessionDateKey, idempotent };
-});
+}
 
 export const getPracticeAttendanceReview = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Staff authentication required.");
@@ -617,6 +657,9 @@ export const getPracticeAttendanceReview = onCall(async (request) => {
   const localRoster = rosterSnap.docs
     .map((snap): Record<string, any> => ({ athleteId: snap.id, ...(snap.data() || {}) }))
     .filter((athlete) => String(athlete.rosterStatus || "current").toLowerCase() === "current")
+    .filter((athlete) => request.data?.includeXpStatus !== true ||
+      athleteScheduleDisciplineIds(athlete).includes(normalizePracticeDiscipline(practice.discipline)) ||
+      (attendanceSnap.data()?.presentIds || []).includes(athlete.athleteId))
     .map((athlete) => attendanceAthleteSummary(athlete.athleteId, athlete, {
       eligible: true, kind: "local", athleteId: athlete.athleteId,
       homeLocationId: locationId, hostLocationId: locationId, assignmentId: "", reason: "LOCAL_ENROLLMENT",
@@ -631,7 +674,38 @@ export const getPracticeAttendanceReview = onCall(async (request) => {
     if (input && typeof input === "object") result[snap.id] = input;
     return result;
   }, {});
-  return { ok: true, practiceId, practice, attendance: attendanceSnap.data() || null, roster, athleteInputs };
+  const attendance = attendanceSnap.data() || null;
+  const xpStatus: Record<string, string> = {};
+  if (request.data?.includeXpStatus === true && attendance?.finalized === true) {
+    const ids = Array.isArray(attendance.presentIds) ? attendance.presentIds.map(String) : [];
+    const practiceKey = String(practice.practiceKey || "").trim().toLowerCase();
+    const discipline = normalizePracticeDiscipline(practice.discipline);
+    const date = String(practice.sessionDateKey || "");
+    const coachUid = String(practice.coachUid || "");
+    const athletes = new Map(rosterSnap.docs.map((snap) => [snap.id, snap.data()]));
+    const receiptReads = ids.map(async (id: string) => {
+      const normal = db.doc(`xpAwardReceipts/${awardReceiptKey(id, `attendance:${practiceId}`)}`);
+      const overlap = coachUid && practiceKey && date && discipline
+        ? db.doc(`xpAwardReceipts/${awardReceiptKey(id, ["coach-practice", coachUid, date, discipline, practiceKey].join(":"))}`)
+        : null;
+      const creditOnDate = date && discipline
+        ? db.doc(`f8PracticeDayState/${practiceDayStateKey(id, date, discipline)}`) : null;
+      const [prior, standalone, dayState] = await Promise.all([normal.get(), overlap?.get(), creditOnDate?.get()]);
+      if (prior.exists && prior.data()?.result?.ok === true) xpStatus[id] = "credited";
+      else if (standalone?.exists && standalone.data()?.result?.ok === true) xpStatus[id] = "standalone";
+      else {
+        const decay = athletes.get(id)?.decay;
+        if (String(decay?.recoveryCompletedAttendanceSessionId || "") === practiceId
+          || ["DECAY_ACTIVE", "FROZEN"].includes(String(decay?.state || "").toUpperCase())) {
+          xpStatus[id] = "recovery";
+        } else if (Number(dayState?.data()?.count || 0) > 0) {
+          xpStatus[id] = "review";
+        }
+      }
+    });
+    await Promise.all(receiptReads);
+  }
+  return { ok: true, practiceId, practice, attendance, roster, athleteInputs, xpStatus };
 });
 
 export const searchPracticeAttendanceAthletes = onCall(async (request) => {
@@ -941,11 +1015,17 @@ export const finalizePracticeAttendance = onCall(async (request) => {
 
     athletes.forEach((athlete, index) => {
       const recovery = resolveQualifyingRecoveryPractice({
-        decay: athlete.decay || {}, practiceKey: practiceId, qualifies: qualifiesForDecayRecovery(practice),
+        decay: athlete.decay || {}, practiceKey: practiceId,
+        qualifies: sessionDateKey === pacificPracticeDayKey() && qualifiesForDecayRecovery(practice),
       });
       const athletePatch: Record<string, any> = {
-        lastAttendanceAt: now, lastAttendanceType: finalizedAttendance.type,
-        lastAttendanceCoach: actor.uid, lastAttendanceSessionId: practiceId, updatedAt: now,
+        // A historical attendance record is evidence for its own date. It must
+        // not look like a fresh check-in or clear a newer inactivity lock.
+        ...(sessionDateKey === pacificPracticeDayKey() ? {
+          lastAttendanceAt: now, lastAttendanceType: finalizedAttendance.type,
+          lastAttendanceCoach: actor.uid, lastAttendanceSessionId: practiceId,
+        } : {}),
+        updatedAt: now,
       };
       if (recovery.counts) {
         athletePatch["decay.recoveryDaysRequired"] = recovery.recoveryDaysRequired;

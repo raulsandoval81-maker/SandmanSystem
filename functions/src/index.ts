@@ -286,6 +286,7 @@ export { listMyCompetitionEvents } from "./competitions/listMyCompetitionEvents"
 export {
   openPracticeSession,
   createOrRecoverCanonicalPractice,
+  recordCompletedPractice,
   getPracticeAttendanceReview,
   searchPracticeAttendanceAthletes,
   updatePracticeCheckIn,

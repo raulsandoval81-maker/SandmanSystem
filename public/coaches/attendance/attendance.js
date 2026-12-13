@@ -26,6 +26,9 @@ let practiceDurationMinutes = 60;
 const creditedAthletes = new Set();
 const creditedAmounts = new Map();
 let issuingPracticeXp = false;
+const completedPracticeFlow = new URLSearchParams(location.search).get("past") === "1";
+let reviewedXpStatus = {};
+const canSelectPracticeXp = (id) => !reviewedXpStatus[id] && !creditedAthletes.has(id);
 
 function setReviewControlsEnabled(enabled) {
   ["selectAll", "clearAll", "saveAttendance"].forEach((id) => {
@@ -125,7 +128,10 @@ function showPracticeXp(practiceId) {
     ? verifiedCount + " verified participants · " + practiceDurationMinutes + "-minute practice. Choose an eligible XP amount on each verified card before approval."
     : "Practice duration could not be verified. XP cannot be issued until the practice record is corrected.";
   const issue = $("issuePracticeXp");
-  if (issue) issue.disabled = !(practiceDurationMinutes > 0);
+  if (issue) {
+    issue.disabled = !(practiceDurationMinutes > 0) ||
+      (completedPracticeFlow && ![...selectedIds].some(canSelectPracticeXp));
+  }
   const legacy = $("continueDailyGrind");
   if (legacy) legacy.hidden = true;
 }
@@ -134,9 +140,11 @@ async function issueVerifiedPracticeXp() {
   if (issuingPracticeXp || !pendingSessionId || pendingSession?.finalized !== true) return;
   const button = $("issuePracticeXp");
   const status = $("practiceXpStatus");
-  const choices = [...document.querySelectorAll(".practice-xp-amount")].filter(x => !creditedAthletes.has(x.dataset.athleteId));
+  const choices = [...document.querySelectorAll(".practice-xp-amount")].filter(x => canSelectPracticeXp(x.dataset.athleteId));
   if (!choices.length && creditedAthletes.size !== selectedIds.size) {
-    if (status) status.textContent = "No pending XP choices. Refresh to verify the practice record.";
+    if (status) status.textContent = completedPracticeFlow
+      ? "Attendance is saved. No additional XP is ready to approve."
+      : "No pending XP choices. Refresh to verify the practice record.";
     return;
   }
   if (choices.some(x => !x.value)) {
@@ -144,7 +152,7 @@ async function issueVerifiedPracticeXp() {
     return;
   }
   const verified = reviewAthletes.filter(a => selectedIds.has(String(a.id || a.uid || "")));
-  if (choices.length !== verified.length - creditedAthletes.size || choices.some(choice => {
+  if (choices.length !== verified.filter(a => canSelectPracticeXp(String(a.id || a.uid || ""))).length || choices.some(choice => {
     const athlete = verified.find(a => String(a.id || a.uid || "") === choice.dataset.athleteId);
     return !athlete || !athleteXpOptions(athlete).includes(Number(choice.value));
   })) {
@@ -185,6 +193,11 @@ async function issueVerifiedPracticeXp() {
     }
     if (failures.length) {
       if (status) status.textContent = succeeded + " recorded; " + failures.length + " need review. " + failures.slice(0, 3).join(" | ") + " Retry only the remaining athletes.";
+      return;
+    }
+    if (completedPracticeFlow && [...selectedIds].some(id => ["standalone", "recovery", "review"].includes(reviewedXpStatus[id]))) {
+      if (status) status.textContent = "Attendance is saved and the selected XP is recorded. Previously credited or held athletes were not awarded again.";
+      if (button) button.hidden = true;
       return;
     }
     const complete = httpsCallable(functions, "completePracticeDailyGrind");
@@ -274,8 +287,23 @@ function renderPendingChoices(pendingDocs) {
 
 async function loadPracticeReview(practiceId) {
   const getReview = httpsCallable(functions, "getPracticeAttendanceReview");
-  const response = await getReview({ practiceId });
+  const response = await getReview({ practiceId, ...(completedPracticeFlow ? { includeXpStatus: true } : {}) });
   const data = response.data || {};
+  reviewedXpStatus = completedPracticeFlow ? (data.xpStatus || {}) : {};
+  if (completedPracticeFlow) {
+    creditedAthletes.clear();
+    creditedAmounts.clear();
+    for (const [id, state] of Object.entries(reviewedXpStatus)) {
+      if (state === "credited") creditedAthletes.add(id);
+    }
+    const oldNotes = $("practiceNotes");
+    if (oldNotes && data.attendance?.notes) oldNotes.value = data.attendance.notes;
+    if ($("pastPracticeClipboard")) {
+      $("pastPracticeClipboard").href = "/coaches/logs/practice-log.html?practiceId=" + encodeURIComponent(practiceId) + "&historical=1";
+      $("pastPracticeClipboard").hidden = data.attendance?.finalized !== true;
+    }
+    if ($("saveAttendance")) $("saveAttendance").textContent = "Save Attendance";
+  }
   pendingSessionRef = { id: practiceId };
   pendingSessionId = practiceId;
   pendingSession = data.attendance || {
@@ -304,14 +332,15 @@ async function loadPracticeReview(practiceId) {
 
   const finalized = pendingSession.finalized === true ||
     String(pendingSession.status || "").toLowerCase() === "finalized";
+  const closed = completedPracticeFlow && String(data.practice?.status || "").toLowerCase() === "closed";
   renderAthletes();
-  setReviewControlsEnabled(!finalized);
+  setReviewControlsEnabled(!finalized && !closed);
   const finalizeButton = $("saveAttendance");
-  if (finalizeButton) finalizeButton.hidden = finalized;
+  if (finalizeButton) finalizeButton.hidden = finalized || closed;
   const attendanceFinish = $("attendanceFinish");
   if (attendanceFinish) attendanceFinish.hidden = finalized;
   const reviewActions = document.querySelector(".attendance-review .toolbar-card .action-row");
-  if (reviewActions) reviewActions.hidden = finalized;
+  if (reviewActions) reviewActions.hidden = finalized || completedPracticeFlow;
   if (finalized) {
     showPracticeXp(practiceId);
     requestAnimationFrame(revealPracticeXp);
@@ -325,7 +354,9 @@ async function loadPracticeReview(practiceId) {
   const dateLabel = pendingSession.sessionDateLabel || pendingSession.sessionDateKey || todayLabel();
   setStatus(finalized
     ? `Attendance finalized: ${dateLabel} · ${selectedIds.size} verified present. This roster is read-only. Continue to Daily Grind.`
-    : `Review loaded: ${dateLabel} · ${selectedIds.size} selected. Add or remove athletes to match who actually trained.`);
+    : closed
+      ? `Practice is closed: ${dateLabel}. Attendance cannot be changed here.`
+      : `Review loaded: ${dateLabel} · ${selectedIds.size} selected. Add or remove athletes to match who actually trained.`);
 }
 
 function selectCardXp(controls, amountInput, selectionStatus, amount) {
@@ -344,7 +375,7 @@ function applyXpToAll(amount) {
   let skipped = 0;
   for (const athlete of reviewAthletes) {
     const id = String(athlete.id || athlete.uid || "");
-    if (!selectedIds.has(id) || creditedAthletes.has(id)) continue;
+    if (!selectedIds.has(id) || !canSelectPracticeXp(id)) continue;
     if (!athleteXpOptions(athlete).includes(amount)) {
       skipped++;
       continue;
@@ -371,6 +402,10 @@ function renderAthletes() {
     || String(pendingSession?.status || "").toLowerCase() === "finalized";
   const bulk = $("bulkXpChoices");
   if (bulk) bulk.hidden = !finalized;
+  if ($("pastRosterFilter")) $("pastRosterFilter").hidden = !completedPracticeFlow || finalized;
+  const search = completedPracticeFlow && !finalized ? String($("pastRosterSearch")?.value || "").trim().toLowerCase() : "";
+  const visibleAthletes = search ? reviewAthletes.filter(a =>
+    [athleteName(a), a.id, a.uid].join(" ").toLowerCase().includes(search)) : reviewAthletes;
   if (meta) meta.textContent = finalized
     ? selectedIds.size + " verified · " + practiceDurationMinutes + "-minute practice"
     : reviewAthletes.length + " athlete(s) in review";
@@ -386,7 +421,12 @@ function renderAthletes() {
     updatePresentCount();
     return;
   }
-  for (const athlete of reviewAthletes) {
+  if (!visibleAthletes.length && search) {
+    const empty = document.createElement("p");
+    empty.textContent = "No matching athlete. Athletes without a profile stay on the paper roster.";
+    list.append(empty);
+  }
+  for (const athlete of visibleAthletes) {
     const id = String(athlete.id || athlete.uid || "");
     const present = selectedIds.has(id);
     const row = document.createElement("div");
@@ -424,7 +464,17 @@ function renderAthletes() {
       flag.className = "xp-attendance-flag";
       flag.textContent = present ? "✓ Verified present" : "Not present · no XP";
       row.append(info, flag);
-      if (present) {
+      if (present && completedPracticeFlow && reviewedXpStatus[id]) {
+        const message = document.createElement("span");
+        message.className = "xp-selection-status";
+        message.textContent = {
+          credited: "Already credited for this attendance record",
+          standalone: "Already credited in Coach XP · no additional XP",
+          recovery: "Recovery practice or lock · no XP to issue",
+          review: "Prior same-day XP found · verify before awarding",
+        }[reviewedXpStatus[id]] || "Check eligibility before awarding";
+        row.append(message);
+      } else if (present) {
         const options = athleteXpOptions(athlete);
         const controls = document.createElement("div");
         controls.className = "xp-choice-group";
@@ -542,7 +592,9 @@ async function saveAttendance() {
     const finalizedSessionId = pendingSessionId;
 
     await loadPracticeReview(finalizedSessionId);
-    setStatus(`Attendance finalized for ${presentIds.length} athlete(s). Assign Daily Grind XP on the verified cards above.`);
+    setStatus(completedPracticeFlow
+      ? `Attendance saved for ${presentIds.length} athlete(s). Review eligible XP now or come back later. No XP was issued.`
+      : `Attendance finalized for ${presentIds.length} athlete(s). Assign Daily Grind XP on the verified cards above.`);
     revealPracticeXp();
   } catch (error) {
     console.error("[attendance] finalize failed", error);
@@ -553,6 +605,7 @@ async function saveAttendance() {
 }
 
 function bindEvents() {
+  $("pastRosterSearch")?.addEventListener("input", renderAthletes);
   $("selectAll")?.addEventListener("click", () => {
     reviewAthletes.forEach((athlete) => {
       const id = athlete.id || athlete.uid;

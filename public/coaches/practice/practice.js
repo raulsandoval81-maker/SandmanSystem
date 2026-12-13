@@ -265,11 +265,11 @@ const flows = {
   },
 
   "after-the-fact": {
-    title: "Record Past Practice",
+    title: "Log a Practice I Already Ran",
     description:
       "Record a practice that already happened, using its real date, discipline, and participating athletes.",
 
-    startHeading: "Record a Past Practice",
+    startHeading: "Log a Practice You Already Ran",
     startDescription:
       "Do not create fake historical check-ins. Recover the practice, confirm the real date and discipline, and identify who actually trained.",
 
@@ -290,7 +290,7 @@ const flows = {
 
     actions: [
       {
-        label: "Recover Past Practice",
+        label: "Find Practice & Take Attendance",
         href: "/coaches/practice/entry.html?mode=after-the-fact",
         primary: true
       },
