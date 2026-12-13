@@ -21,6 +21,7 @@ const youthItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
   ["Arsenal", "/athletes/arsenal/"],
+  ["Daily Habits", "/athletes/daily-habits/"],
   ["Combat_IQ", "/athletes/combat-iq/"]
 ];
 
@@ -28,6 +29,7 @@ const fullItems = [
   ["Home", "/athletes/hub/"],
   ["My Progress", "/athletes/profile/"],
   ["Arsenal", "/athletes/arsenal/"],
+  ["Daily Habits", "/athletes/daily-habits/"],
   ["Combat_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
   ["Communications", "/communications/athlete/"],
@@ -50,7 +52,7 @@ function active(path){
 
 const spanish = {
   "Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
-  "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios",
+  "Daily Habits":"Hábitos diarios","Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
   "Athlete":"Atleta","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
   "Sign Out":"Cerrar sesión","Edit Avatar":"Editar avatar",
