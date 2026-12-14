@@ -1,0 +1,52 @@
+name: Management desktop 1202 protected staging Hosting
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      candidate_sha:
+        required: true
+        type: string
+      approval:
+        required: true
+        type: string
+permissions: {}
+jobs:
+  management-desktop-1202:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandman-combat-staging' &&
+      inputs.candidate_sha == '96b66d4f7a3f8cb42a6b0acf821d51fdf01a1500' &&
+      inputs.approval == 'APPROVE_1202_STAGING_THREE_HOSTING_FILES'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    concurrency:
+      group: sandman-staging-hosting-only
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 96b66d4f7a3f8cb42a6b0acf821d51fdf01a1500
+          path: candidate
+          persist-credentials: false
+      - run: python3 scripts/hosting/management-desktop-1202.py verify candidate
+      - id: firebase
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase
+      - run: python3 scripts/hosting/management-desktop-1202.py staging candidate
+        env:
+          HOSTING_TOKEN: ${{ steps.firebase.outputs.access_token }}

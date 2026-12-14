@@ -119,7 +119,7 @@ def publish(mode, assets):
     SITE = "sites/sandman-combat-staging" if staging else "sites/sandman-main"
     CHANNEL = SITE + "/channels/live"
     origin = STAGING_ORIGIN if staging else "https://sandmancombat.com"
-    filename = "staging-exact-sha-release.yml" if staging else "management-desktop-1202-production.yml"
+    filename = "management-desktop-1202-staging.yml" if staging else "management-desktop-1202-production.yml"
     repo = "raulsandoval81-maker/SandmanSystem"
     expected = {
         "GITHUB_REPOSITORY": repo,
