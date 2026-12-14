@@ -132,7 +132,12 @@ def index_source_matches(reviewed, current):
         + b'} from "./management/managementXpTools";\n',
         1,
     )
-    return current == with_dk
+    # #1200 appended one export at EOF to the previously accepted index.
+    with_teen_nutrition = with_dk + (
+        b'\nexport { teenNutritionPlanCall } from '
+        b'"./modules/athlete/teenNutritionPlanCall";\n'
+    )
+    return current in (with_dk, with_teen_nutrition)
 
 
 def source():
