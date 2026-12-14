@@ -245,3 +245,23 @@ transform:rotate(90deg);
 }
 
 }
+
+@media (min-width: 821px) {
+  .hub > .grid > #proposalQueue {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+
+  #proposalQueue .proposal-card-actions > * {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 901px) {
+  #proposalQueue .proposal-stage-strip {
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  }
+}
