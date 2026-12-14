@@ -54,13 +54,41 @@ jobs:
             cmp "$asset" "candidate/$asset"
           done
           python3 scripts/hosting/management-desktop-1202.py verify-staging candidate
-      - id: firebase
+      - name: Install Google authentication library
+        run: python3 -m pip install google-auth requests
+      - name: Configure existing production Hosting credentials
         uses: google-github-actions/auth@v2
         with:
           project_id: sandmandashboard
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/firebase
-      - run: python3 scripts/hosting/management-desktop-1202.py production candidate
-        env:
-          HOSTING_TOKEN: ${{ steps.firebase.outputs.access_token }}
+      - name: Obtain a Firebase-scoped credential and publish the exact Hosting overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import sys
+
+          import google.auth
+          from google.auth.exceptions import GoogleAuthError
+          from google.auth.transport.requests import Request
+
+          try:
+              credentials, project = google.auth.default(
+                  scopes=["https://www.googleapis.com/auth/firebase"]
+              )
+              if project != "sandmandashboard" or getattr(credentials, "service_account_email", None) != (
+                  "github-action-1258739245@sandmandashboard.iam.gserviceaccount.com"
+              ):
+                  sys.exit("STOP: Unexpected production Hosting identity.")
+              credentials.refresh(Request())
+          except GoogleAuthError as exc:
+              sys.exit(f"STOP: Production Hosting credential could not be refreshed ({type(exc).__name__}).")
+          if not credentials.token:
+              sys.exit("STOP: Production Hosting credential returned no token.")
+          sys.exit(subprocess.call(
+              [sys.executable, "scripts/hosting/management-desktop-1202.py", "production", "candidate"],
+              env={**os.environ, "HOSTING_TOKEN": credentials.token},
+          ))
+          PY
