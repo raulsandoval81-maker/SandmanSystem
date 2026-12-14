@@ -28,6 +28,27 @@
   <link rel="stylesheet" href="/management/hub/management.css">
   <link rel="stylesheet" href="/management/shared/management-engine-workspace.css">
 
+  <style>
+    @media (min-width: 821px) {
+      [data-management-engine="proposal"] > .grid > .proposal-queue {
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(0, 1fr);
+        overflow-wrap: anywhere;
+      }
+
+      [data-management-engine="proposal"] .proposal-card-actions > * {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+      }
+    }
+    @media (min-width: 901px) {
+      [data-management-engine="proposal"] .proposal-stage-strip {
+        grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+      }
+    }
+  </style>
+
   <link rel="icon" href="data:,">
 </head>
 
