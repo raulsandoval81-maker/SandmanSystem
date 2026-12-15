@@ -16,18 +16,11 @@ test("approved Spartan evidence proposes Strength XP, never Combat XP", () => {
   assert.equal(Object.isFrozen(result), true);
 });
 
-test("only exactly 45 minutes proposes full 10 XP for F4", () => {
-  assert.equal(proposeSpartanStrengthXp(verified({durationMinutes: 45})).proposalXp, 10);
-  assert.equal(proposeSpartanStrengthXp(verified({durationMinutes: 29})).proposalXp, 5);
-  for (const durationMinutes of [30, 35, 44, 46, 60]) {
-    assert.equal(proposeSpartanStrengthXp(verified({durationMinutes})), null);
-  }
-});
-
-test("F8 preserves +5 ceiling, Coach review and 30-minute maximum", () => {
-  assert.equal(proposeSpartanStrengthXp(verified({track: "f8", durationMinutes: 30})).proposalXp, 5);
-  for (const durationMinutes of [31, 45]) {
-    assert.equal(proposeSpartanStrengthXp(verified({track: "f8", durationMinutes})), null);
+test("F4 and F8 earn a fixed 5 XP regardless of workout duration", () => {
+  for (const track of ["f4", "f8"]) {
+    for (const durationMinutes of [undefined, 10, 30, 35, 45, 60]) {
+      assert.equal(proposeSpartanStrengthXp(verified({track, durationMinutes})).proposalXp, 5);
+    }
   }
 });
 
@@ -35,7 +28,7 @@ test("no proposal without a verified approved session or with unapproved level",
   for (const changes of [
     {coachVerified: false}, {completionStatus: "submitted"},
     {completionStatus: "pending"}, {level: 4}, {level: 0},
-    {sessionN: 0}, {durationMinutes: 0}, {durationMinutes: 29.5},
+    {sessionN: 0},
     {track: "unknown"}, {track: "iron"}, {track: "f8", coachVerified: false},
   ]) assert.equal(proposeSpartanStrengthXp(verified(changes)), null);
 });

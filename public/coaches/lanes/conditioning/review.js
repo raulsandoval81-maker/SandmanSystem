@@ -744,7 +744,6 @@ if (spartanForm) {
         const result = await spartanAction(action, {
           athleteId, sessionN: loaded.state.nextSessionN,
           revision: loaded.state.session?.revision,
-          verifiedMinutes: Number(spartanForm.elements.verifiedMinutes.value),
           feedback: spartanForm.elements.feedback.value,
         });
         if (action === "approve") confirmation = `Strength XP: +${result.awardedAmount ?? result.delta}. `;

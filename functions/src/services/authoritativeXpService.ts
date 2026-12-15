@@ -1,3 +1,5 @@
+import { getApp } from "firebase-admin/app";
+import { pendingSessionAutoAward } from "./sessionAutoAwardPolicy";
 import { honorSessionIdentity } from "./honorSessionIdentity";
 import { athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
 import { staffHasLocation, normalizeStaffRole, normalizeStaffList } from "./staffAuthorization";
@@ -667,11 +669,40 @@ export async function awardXpAuthoritatively(coachUid: string, input: any) {
 
 // Kept separate from the general XP dispatcher. Only the authenticated
 // Spartan review handler can select this evidence contract.
-export async function verifySpartanStrengthXp(coachUid: string, athleteId: string, sessionN: number, verifiedMinutes: unknown, revision: number) {
+export async function verifySpartanStrengthXp(coachUid: string, athleteId: string, sessionN: number, revision: number) {
   return awardWithEvidence(coachUid, {
     uid: athleteId, kind: "STRENGTH", note: "Coach verified Spartan Training",
     meta: { source: SPARTAN_SOURCE, key: `spartan-session-${sessionN}` },
-  }, { sessionN: spartanSessionNumber(sessionN), verifiedMinutes, revision });
+  }, { sessionN: spartanSessionNumber(sessionN), revision });
+}
+
+/** Staging pilot. Never callable through the user-facing XP dispatcher. */
+export async function autoAwardStagingSpartan(
+  athleteId: string, sessionN: number, revision: number
+) {
+  return awardWithEvidence("system:session-auto-award", {
+    uid: athleteId, kind: "STRENGTH", note: "Spartan session completed",
+    meta: { source: SPARTAN_SOURCE, key: `spartan-session-${sessionN}` },
+  }, { sessionN: spartanSessionNumber(sessionN), revision, automatic: true });
+}
+
+/** Staging pilot. The authoritative Honor receipt is shared with coaching. */
+export async function autoAwardStagingHonor(athleteId: string, key: string, submittedAtMs: number) {
+  return awardWithEvidence("system:session-auto-award", {
+    uid: athleteId, kind: "HONOR", note: "Honor session completed",
+    meta: { source: "honor_lane_review", key },
+  }, undefined, { submittedAtMs });
+}
+
+/** Structured Iron Work logs exclude the "latest" projection from award identity. */
+export async function autoAwardStagingIron(athleteId: string, logKey: string, submittedAtMs: number) {
+  if (!/^\d{4}-\d{2}-\d{2}_\d{4}$/.test(logKey)) {
+    throw new HttpsError("invalid-argument", "Invalid Iron Work log identity.");
+  }
+  return awardWithEvidence("system:session-auto-award", {
+    uid: athleteId, kind: "STRENGTH", note: "Iron Work session completed",
+    meta: { source: "lane-review", key: `iron-log-${logKey}` },
+  }, undefined, undefined, { logKey, submittedAtMs });
 }
 
 async function validateCompetitionAward(
@@ -748,10 +779,13 @@ async function validateCompetitionAward(
 async function awardWithEvidence(
   coachUid: string,
   input: any,
-  spartan?: { sessionN: number; verifiedMinutes: unknown; revision: number },
+  spartan?: { sessionN: number; revision: number; automatic?: true },
+  autoHonor?: { submittedAtMs: number },
+  autoIron?: { logKey: string; submittedAtMs: number },
 ) {
   if (!String(coachUid ?? "").trim()) throw new HttpsError("unauthenticated", "coachUid required");
   const request = normalizeXpRequest(input);
+  delete request.meta.sessionAwardMode;
   if (request.kind === "ATTENDANCE"
     && String(request.meta.source ?? "") === COACH_VERIFIED_PRACTICE_SOURCE) {
     request.meta.verifiedCoachUid = requiredString(coachUid, "verified coach identity");
@@ -760,6 +794,9 @@ async function awardWithEvidence(
   }
   const db = getFirestore();
   const now = Timestamp.now();
+  if ((spartan?.automatic || autoHonor || autoIron) && (getApp().options.projectId ?? process.env.GCLOUD_PROJECT) !== "sandman-combat-staging") {
+    throw new HttpsError("failed-precondition", "Automatic session awards are disabled outside staging.");
+  }
   const mk = monthKey(now);
   const athleteRef = db.doc(`athletes/${request.uid}`);
   const canonicalLogRef = db.collection("xpLogs").doc();
@@ -1006,10 +1043,14 @@ async function awardWithEvidence(
 
     let spartanCompletion: ReturnType<typeof spartanRefs> | undefined;
     let spartanAlreadyApproved = false;
+    let ironAutoCompletion: { ref: FirebaseFirestore.DocumentReference; logKey: string; mirrorLatest: boolean } | undefined;
+    let honorAutoCompletion: { ref: FirebaseFirestore.DocumentReference; key: string } | undefined;
     if (spartan) {
-      await requireSpartanCoach(tx, db, coachUid, athlete);
-      if (coachUid === (athlete.authUid ?? request.uid)) {
-        throw new HttpsError("permission-denied", "Athletes cannot verify their own Spartan evidence.");
+      if (!spartan.automatic) {
+        await requireSpartanCoach(tx, db, coachUid, athlete);
+        if (coachUid === (athlete.authUid ?? request.uid)) {
+          throw new HttpsError("permission-denied", "Athletes cannot verify their own Spartan evidence.");
+        }
       }
       const refs = spartanRefs(db, request.uid, spartan.sessionN);
       const [sessionSnap, progressSnap] = await Promise.all([tx.get(refs.session), tx.get(refs.progress)]);
@@ -1026,8 +1067,26 @@ async function awardWithEvidence(
       if (!spartanAlreadyApproved && (progressSnap.data()?.nextSessionN ?? 1) !== spartan.sessionN) {
         throw new HttpsError("failed-precondition", "This Spartan session is not next in the athlete's progression.");
       }
-      request.amount = spartanAward(expectedTrack,
-        spartanAlreadyApproved ? session.verifiedMinutes : spartan.verifiedMinutes);
+      request.amount = spartanAward();
+      if (spartan.automatic && !spartanAlreadyApproved) {
+        const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
+        const decision = pendingSessionAutoAward({
+          program: "spartan",
+          status: session.status,
+          complete: session.submittedBy === (athlete.authUid ?? request.uid),
+          flagged: session.flagged === true || session.reviewHold === true,
+          submittedAtMs: session.submittedAt?.toMillis?.(),
+          enabledSinceMs: settings?.enabledSince?.toMillis?.(),
+          nowMs: now.toMillis(),
+          alreadyAwarded: false,
+        });
+        if (settings?.enabled !== true || !Array.isArray(settings?.syntheticAthleteIds)
+            || !settings.syntheticAthleteIds.includes(request.uid) || !decision) {
+          throw new HttpsError("failed-precondition", "No currently eligible staging Spartan award.");
+        }
+        request.amount = decision.amount;
+      }
+      request.meta.sessionAwardMode = spartan.automatic ? "automatic" : "coach";
       request.meta.authoritativeAmount = request.amount;
       spartanCompletion = refs;
     } else if (request.kind === "STRENGTH" || request.kind === "HONOR") {
@@ -1036,9 +1095,11 @@ async function awardWithEvidence(
         throw new HttpsError("failed-precondition", `TRUSTED_${request.kind}_SOURCE_REQUIRED`);
       }
       const key = requiredString(request.meta.key, "meta.key");
-      const submissionSnap = await tx.get(db.doc(`laneSubmissions/${request.uid}`));
+      const submissionRef = db.doc(`laneSubmissions/${request.uid}`);
+      const submissionSnap = await tx.get(submissionRef);
       const submissionData = submissionSnap.data() || {};
-      const entry = submissionData[key];
+      const ironLog = /^iron-log-(\d{4}-\d{2}-\d{2}_\d{4})$/.exec(key)?.[1];
+      const entry = ironLog ? submissionData.strength_iron_logs?.[ironLog] : submissionData[key];
       if (!entry || typeof entry !== "object") {
         throw new HttpsError("failed-precondition", "TRUSTED_LANE_SUBMISSION_REQUIRED");
       }
@@ -1053,11 +1114,64 @@ async function awardWithEvidence(
         request.meta.primaryLane = String(assignment?.primaryLane ?? "");
         request.meta.assignmentId = String(assignment?.assignmentId ?? "");
       } else if (request.kind === "STRENGTH") {
+        if (ironLog) {
+          if (entry.kind !== "iron" || entry.lane !== "strength" || entry.completedPrescribedWork !== true
+              || ![entry.day, entry.setsCompleted, entry.repsCompleted, entry.topSetReps, entry.topSetWeight]
+                .every(value => typeof value === "number" && Number.isFinite(value) && value > 0)
+              || ![entry.phase, entry.topMovement, entry.note].every(value => typeof value === "string" && value.trim())) {
+            throw new HttpsError("failed-precondition", "Complete structured Iron Work evidence is required.");
+          }
+          request.meta.sessionAwardMode = autoIron ? "automatic" : "coach";
+          if (entry.status === "pending") {
+            const submittedAtMs = entry.submittedAt?.toMillis?.();
+            if (autoIron) {
+              const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
+              const decision = pendingSessionAutoAward({
+                program: "iron", status: entry.status, complete: true,
+                flagged: entry.flagged === true || entry.reviewHold === true,
+                submittedAtMs, enabledSinceMs: settings?.enabledSince?.toMillis?.(),
+                nowMs: now.toMillis(), alreadyAwarded: false,
+              });
+              if (settings?.enabled !== true || !Array.isArray(settings?.syntheticAthleteIds)
+                  || !settings.syntheticAthleteIds.includes(request.uid)
+                  || autoIron.logKey !== ironLog || submittedAtMs !== autoIron.submittedAtMs || !decision) {
+                throw new HttpsError("failed-precondition", "No currently eligible staging Iron Work award.");
+              }
+            } else if (entry.flagged === true || entry.reviewHold === true) {
+              throw new HttpsError("failed-precondition", "Iron Work submission is on hold.");
+            }
+            ironAutoCompletion = { ref: submissionRef, logKey: ironLog,
+              mirrorLatest: Number.isSafeInteger(submittedAtMs) &&
+                submissionData.strength_iron_latest?.submittedAt?.toMillis?.() === submittedAtMs };
+          }
+        }
         request.amount = deriveTrustedStrengthAmount(entry);
         request.meta.authoritativeAmount = request.amount;
         request.meta.submissionLane = String(entry.lane ?? "");
       } else if (String(entry.lane ?? "").toLowerCase() !== "honor" || !honorSessionIdentity(key)) {
         throw new HttpsError("failed-precondition", "TRUSTED_HONOR_SUBMISSION_REQUIRED");
+      } else {
+        request.meta.sessionAwardMode = autoHonor ? "automatic" : "coach";
+        if (autoHonor && entry.status !== "closed") {
+          const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
+          const submittedAtMs = entry.submittedAt?.toMillis?.();
+          const decision = pendingSessionAutoAward({
+            program: "honor", status: entry.status,
+            complete: entry.athleteUid === request.uid && Number.isSafeInteger(entry.submissionRevision)
+              && entry.submissionRevision >= 1 && typeof entry.body === "string"
+              && !!entry.body.trim() && entry.body.length <= 12000,
+            flagged: entry.flagged === true || entry.reviewHold === true,
+            submittedAtMs, enabledSinceMs: settings?.enabledSince?.toMillis?.(),
+            nowMs: now.toMillis(), alreadyAwarded: false,
+          });
+          if (settings?.enabled !== true || !Array.isArray(settings?.syntheticAthleteIds)
+              || !settings.syntheticAthleteIds.includes(request.uid)
+              || submittedAtMs !== autoHonor.submittedAtMs || !decision) {
+            throw new HttpsError("failed-precondition", "No currently eligible staging Honor award.");
+          }
+          request.amount = decision.amount;
+          honorAutoCompletion = { ref: submissionRef, key };
+        }
       }
     }
 
@@ -1078,6 +1192,12 @@ async function awardWithEvidence(
         awardedAmount: Number(prior.awardedAmount ?? prior.amount ?? 0),
         delta: 0, amount: 0, lifetimeXpDelta: 0,
       };
+    }
+    if (request.kind === "STRENGTH" && String(request.meta.key).startsWith("iron-log-") && !ironAutoCompletion) {
+      throw new HttpsError("failed-precondition", "Iron Work submission is already closed or not eligible.");
+    }
+    if (autoHonor && !honorAutoCompletion) {
+      throw new HttpsError("failed-precondition", "Honor is already closed or is not eligible.");
     }
     if (exactCoachVerifiedOverlap) {
       const prior = exactCoachVerifiedOverlap;
@@ -1366,13 +1486,31 @@ async function awardWithEvidence(
     tx.create(receiptRef, {
       uid: request.uid, awardIdentity, progressionCycleId,
       kind: plan.kind, source: plan.source,
+      ...(request.meta.sessionAwardMode ? { sessionAwardMode: request.meta.sessionAwardMode } : {}),
       ...(request.kind === "ARENA/DUAL_READY" ? { outcome: request.meta.outcome } : {}),
       createdAt: now, logId: canonicalLogRef.id, result: awardResult,
     });
+    if (ironAutoCompletion) {
+      const { ref, logKey, mirrorLatest } = ironAutoCompletion;
+      const fields = { status: "closed", closedAt: now, awardMode: autoIron ? "automatic" : "coach",
+        awardedXp: awardResult.delta, awardReceiptId: receiptRef.id };
+      const prefixes = [`strength_iron_logs.${logKey}`, ...(mirrorLatest ? ["strength_iron_latest"] : [])];
+      tx.update(ref, Object.fromEntries(prefixes.flatMap(prefix =>
+        Object.entries(fields).map(([key, value]) => [`${prefix}.${key}`, value]))));
+    }
+    if (honorAutoCompletion) {
+      const { ref, key } = honorAutoCompletion;
+      tx.update(ref, {
+        [`${key}.status`]: "closed", [`${key}.closedAt`]: now,
+        [`${key}.autoAwardedAt`]: now, [`${key}.awardMode`]: "automatic",
+        [`${key}.awardedXp`]: awardResult.delta, [`${key}.awardReceiptId`]: receiptRef.id,
+      });
+    }
     if (spartan && spartanCompletion) {
       tx.update(spartanCompletion.session, {
-        status: "approved", verifiedMinutes: spartan.verifiedMinutes,
-        verifiedAt: now, verifiedBy: coachUid, awardedXp: awardResult.delta, awardReceiptId: receiptRef.id,
+        status: "approved", awardMode: spartan.automatic ? "automatic" : "coach",
+        ...(spartan.automatic ? { autoAwardedAt: now } : { verifiedAt: now, verifiedBy: coachUid }),
+        awardedXp: awardResult.delta, awardReceiptId: receiptRef.id,
       });
       tx.set(spartanCompletion.progress, { nextSessionN: spartan.sessionN + 1, updatedAt: now });
     }

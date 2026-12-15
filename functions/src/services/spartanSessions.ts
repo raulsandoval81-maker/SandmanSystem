@@ -24,12 +24,8 @@ export function requireSpartanYouthEligibility(athlete: Record<string, any>) {
   }
 }
 
-export function spartanAward(track: "f4" | "f8", minutes: unknown): number {
-  if (typeof minutes !== "number" || !Number.isInteger(minutes) || minutes < 1
-    || (track === "f8" ? minutes > 30 : minutes >= 30 && minutes !== 45)) {
-    throw new HttpsError("failed-precondition", "This verified duration is outside the approved Strength XP policy.");
-  }
-  return minutes === 45 ? 10 : 5;
+export function spartanAward(): number {
+  return 5;
 }
 
 export function spartanRefs(db: FirebaseFirestore.Firestore, athleteId: string, sessionN: number) {

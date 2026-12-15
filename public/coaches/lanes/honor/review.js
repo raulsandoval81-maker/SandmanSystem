@@ -1,3 +1,4 @@
+import { runTransaction } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 import { challengeBlockAction } from "/assets/js/challenge-block-client.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/lanes/honor/review.js
@@ -27,7 +28,6 @@ import {
   query,
   where,
   doc,
-  updateDoc,
   setDoc,
   serverTimestamp,
 } from "/assets/js/firebase-init.js";
@@ -183,7 +183,14 @@ async function patchSession({ athleteId, key, patch }) {
     payload[`${key}.${field}`] = value;
   });
 
-  await updateDoc(ref, payload);
+  await runTransaction(db, async tx => {
+    const snapshot = await tx.get(ref);
+    const current = snapshot.data()?.[key];
+    if (!current || current.status === "closed") {
+      throw new Error("This submission has already closed. Reload to review the saved record.");
+    }
+    tx.update(ref, payload);
+  });
 }
 
 /* -----------------------------
@@ -237,6 +244,12 @@ async function writeLaneHistory({ athleteId, athleteName, key, entry, coachNote 
    Render
 ------------------------------ */
 function renderCard({ athleteId, athleteName, key, entry }) {
+  if (entry?.status === "closed" && entry.awardMode === "automatic") {
+    return `<details class="submission-card" style="padding:12px;border:1px solid #27304a;border-radius:14px;margin-bottom:12px;">
+      <summary>${esc(athleteName || athleteId)} · ${esc(key)} · Auto-awarded +${esc(String(entry.awardedXp ?? 0))} XP</summary>
+      <div style="white-space:pre-wrap;line-height:1.45;margin-top:10px;">${esc(entry.body || "")}</div>
+    </details>`;
+  }
   const status = entry?.status || "pending";
   const submittedAt = safeWhen(entry?.submittedAt);
   const body = entry?.body || "";
@@ -349,7 +362,7 @@ async function loadSubmissions() {
         const identity = resolveLaneSubmissionIdentity({ lane: "honor", key: k });
         if (!identity.segmentId || !identity.sessionN) return;
         if (!(entry?.body || "").trim()) return;
-        if (entry.status === "closed") return;
+        if (entry.status === "closed" && entry.awardMode !== "automatic") return;
 
         rows.push({
           athleteId,
