@@ -794,7 +794,7 @@ async function awardWithEvidence(
   }
   const db = getFirestore();
   const now = Timestamp.now();
-  if ((spartan?.automatic || autoHonor || autoIron) && (getApp().options.projectId ?? process.env.GCLOUD_PROJECT) !== "sandman-combat-staging") {
+  if ((spartan?.automatic || autoHonor || autoIron || (request.kind === "STRENGTH" && /^iron-log-/.test(String(request.meta.key)))) && (getApp().options.projectId ?? process.env.GCLOUD_PROJECT) !== "sandman-combat-staging") {
     throw new HttpsError("failed-precondition", "Automatic session awards are disabled outside staging.");
   }
   const mk = monthKey(now);
@@ -1121,11 +1121,15 @@ async function awardWithEvidence(
               || ![entry.phase, entry.topMovement, entry.note].every(value => typeof value === "string" && value.trim())) {
             throw new HttpsError("failed-precondition", "Complete structured Iron Work evidence is required.");
           }
+          const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
+          if (!Array.isArray(settings?.syntheticAthleteIds) || !settings.syntheticAthleteIds.includes(request.uid)
+              || !(athlete.synthetic === true || athlete.isSynthetic === true || athlete.testOnly === true)) {
+            throw new HttpsError("failed-precondition", "Iron Work pilot is limited to approved synthetic athletes.");
+          }
           request.meta.sessionAwardMode = autoIron ? "automatic" : "coach";
           if (entry.status === "pending") {
             const submittedAtMs = entry.submittedAt?.toMillis?.();
             if (autoIron) {
-              const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
               const decision = pendingSessionAutoAward({
                 program: "iron", status: entry.status, complete: true,
                 flagged: entry.flagged === true || entry.reviewHold === true,
