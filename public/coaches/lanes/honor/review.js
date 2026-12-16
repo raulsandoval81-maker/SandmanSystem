@@ -172,11 +172,14 @@ async function awardXp({ athleteId, amount, note = "", meta = {} }) {
    Firestore patch
 ------------------------------ */
 async function patchSession({ athleteId, key, patch }) {
+  const access = await requireCoach();
+  const reviewerUid = String(access?.uid || "").trim();
+  if (!reviewerUid || reviewerUid !== access?.user?.uid) throw new Error("Active Coach authentication required.");
   const ref = doc(db, "laneSubmissions", athleteId);
 
   const payload = {
     [`${key}.reviewedAt`]: serverTimestamp(),
-    [`${key}.reviewedBy`]: String(coachUid()).trim(),
+    [`${key}.reviewedBy`]: reviewerUid,
   };
 
   Object.entries(patch || {}).forEach(([field, value]) => {
@@ -319,6 +322,11 @@ function renderCard({ athleteId, athleteName, key, entry }) {
             style="${btnStyle("danger")}"
           >Needs Revision</button>
 
+          ${status === "pending" && entry?.kind !== "remote_hiit" ? `
+            <button data-act="close-existing" data-id="${esc(athleteId)}" data-key="${esc(key)}"
+              title="Requires a matching saved XP receipt and archive. No new XP is awarded."
+              style="${btnStyle("muted")}">Close with existing XP</button>` : ""}
+
           <span style="flex:1;"></span>
 
           <button
@@ -405,6 +413,17 @@ async function loadSubmissions() {
 
           const identity = currentRow?.identity ||
             resolveLaneSubmissionIdentity({ lane: "honor", entry: currentEntry, key });
+
+          if (act === "close-existing") {
+            const result = await postAuthoritativeXp({
+              action: "closeRecordedHonorReview", kind: "HONOR_RECONCILE_EXISTING", uid: athleteId, key,
+            });
+            if (result.operation !== "HONOR_RECONCILE_EXISTING" || result.newXp !== 0) {
+              throw new Error("Could not verify close-only result. Do not retry an award.");
+            }
+            await loadSubmissions();
+            return;
+          }
 
           let challengeVerified = true;
           if (act === "approve") {
@@ -521,10 +540,10 @@ async function loadSubmissions() {
           await loadSubmissions();
         } catch (err) {
           console.error("Honor coach action error:", err);
+          setCardBusy(safeId, false, "");
           if (msgEl) {
             msgEl.textContent = `Error: ${err?.message || "see console"}`;
           }
-          setCardBusy(safeId, false, "");
         }
       });
     });
