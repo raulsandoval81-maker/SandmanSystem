@@ -26,6 +26,21 @@ HOSTING = {
     "/coaches/lanes/honor/index.html": "/coaches/lanes/honor/",
     "/coaches/lanes/honor/review.js": "/coaches/lanes/honor/review.js",
 }
+HONOR_REVIEW = "public/coaches/lanes/honor/review.js"
+PRODUCTION_REVIEW_BASE = "f0443bfa8a585b3ca8e1389f61501ea7902c1c06"
+PRODUCTION_REVIEW_BLOB = "e7b6da394407b235016ec16e2a0f4d393339c6e4"
+PRODUCTION_REVIEW_BASE_SHA256 = "aadf596f9e0b01b00074125e0c36fbd9d9354ed81fe2d8d4f4fc60fb0fef7f89"
+PRODUCTION_REVIEW_PACKAGE_SHA256 = "1b286b424b5ecf5cb81c45ba16f98fc14d2b98db9a3a2e33097e575721cc5098"
+PILOT_CARD = (
+    b'  if (entry?.status === "closed" && entry.awardMode === "automatic") {\n'
+    b'    return `<details class="submission-card" style="padding:12px;border:1px solid #27304a;border-radius:14px;margin-bottom:12px;">\n'
+    b'      <summary>${esc(athleteName || athleteId)} \xc2\xb7 ${esc(key)} \xc2\xb7 Auto-awarded +${esc(String(entry.awardedXp ?? 0))} XP</summary>\n'
+    b'      <div style="white-space:pre-wrap;line-height:1.45;margin-top:10px;">${esc(entry.body || "")}</div>\n'
+    b'    </details>`;\n'
+    b'  }\n'
+)
+PILOT_FILTER = b'        if (entry.status === "closed" && entry.awardMode !== "automatic") return;\n'
+PRODUCTION_FILTER = b'        if (entry.status === "closed") return;\n'
 XP_JS = "lib/modules/xpHttp.js"
 IDENTITY_JS = "lib/services/honorSessionIdentity.js"
 POLICY_JS = "lib/services/honorReviewReconciliationPolicy.js"
@@ -72,6 +87,25 @@ def pinned():
     require(changes == {"functions/src/modules/xpHttp.ts", "functions/src/services/honorReviewReconciliationPolicy.ts",
                         *("public" + path for path in HOSTING)}, "Unexpected release-source delta")
     return old, new
+
+
+def hosting_profile(env, old, new):
+    if env == "staging":
+        return old, new
+    require(env == "production", "Unknown Hosting profile")
+    live_base = cmd("git", "show", PRODUCTION_REVIEW_BASE + ":" + HONOR_REVIEW)
+    require(git_blob(live_base) == PRODUCTION_REVIEW_BLOB and
+            sha(live_base) == PRODUCTION_REVIEW_BASE_SHA256,
+            "Unexpected pinned production Honor review base")
+    reviewed = new[HONOR_REVIEW]
+    require(git_blob(reviewed) == PLAN["candidateBlobs"][HONOR_REVIEW],
+            "Unexpected staged Honor review candidate")
+    require(reviewed.count(PILOT_CARD) == 1 and reviewed.count(PILOT_FILTER) == 1,
+            "Expected exact two pilot-only Honor review hunks")
+    package = reviewed.replace(PILOT_CARD, b"", 1).replace(PILOT_FILTER, PRODUCTION_FILTER, 1)
+    require(sha(package) == PRODUCTION_REVIEW_PACKAGE_SHA256,
+            "Unexpected production Honor package bytes")
+    return {**old, HONOR_REVIEW: live_base}, {**new, HONOR_REVIEW: package}
 
 
 def compile_module(raw, config):
@@ -225,6 +259,7 @@ def prepare(env, confirm_project, out):
     require(confirm_project == project, "Choose and confirm the exact project")
     require(not out.exists() and out.parent.resolve().is_relative_to(Path("/tmp").resolve()), "Use a new output directory under /tmp")
     old, new = pinned()
+    hosting_old, hosting_new = hosting_profile(env, old, new)
     config = old["functions/tsconfig.json"]
     before = compile_module(old["functions/src/modules/xpHttp.ts"], config)
     after = compile_module(new["functions/src/modules/xpHttp.ts"], config)
@@ -241,7 +276,7 @@ def prepare(env, confirm_project, out):
     token = cmd("gcloud", "auth", "print-access-token").decode().strip()
     require(token and not re.search(r"\s", token), "No valid existing Cloud Shell token")
     hosting = capture_hosting(lambda path: json.loads(http_get(HOSTING_API + path, token)), site,
-                              lambda path: http_get("https://" + host + path), old)
+                              lambda path: http_get("https://" + host + path), hosting_old)
     require(describe() == live, "Function changed while capturing rollback evidence")
     os.umask(0o077)
     out.mkdir(mode=0o700)
@@ -250,12 +285,14 @@ def prepare(env, confirm_project, out):
     for path in HOSTING:
         dest = out / path.lstrip("/")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(new["public" + path])
+        dest.write_bytes(hosting_new["public" + path])
     report = {"status": "PASS_READ_ONLY_BASELINE_AND_LOCAL_HONOR_PACKAGE", "project": project,
               "reviewedCandidate": PLAN["candidate"], "function": {"target": live["name"], "revision": revision,
               "metadataSha256": sha(canonical(live)), "rollbackSource": source,
               "rollbackSha256": sha(raw), "packageSha256": sha(candidate), "changedFiles": changed},
-              "hostingRollback": hosting, "hostingPackageSha256": {p: sha(new["public" + p]) for p in HOSTING}}
+              "hostingRollback": hosting, "hostingPackageSha256": {p: sha(hosting_new["public" + p]) for p in HOSTING}}
+    if env == "production":
+        report["productionHostingBaseRef"] = PRODUCTION_REVIEW_BASE
     (out / "receipt.json").write_bytes(canonical(report) + b"\n")
     print(json.dumps(report, indent=2))
 
