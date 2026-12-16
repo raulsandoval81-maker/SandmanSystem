@@ -1,0 +1,24 @@
+{
+  "base": "0b041120b4f050240ba1c67366e18c99cb6b103d",
+  "candidate": "91987c097e527c7c56e9010136fc2230b32ce410",
+  "typescript": "5.9.3",
+  "baseBlobs": {
+    "functions/src/modules/xpHttp.ts": "9a4d98745376c5d0b39f22bd2849ec400d4e35ed",
+    "functions/src/services/honorSessionIdentity.ts": "550afd35982dfd7223ae0b6139c3fdbd8e7ca9ff",
+    "functions/src/services/authoritativeXpService.ts": "f5b1d724fc118ad997331fb6c6eed3bae1b316d2",
+    "public/coaches/lanes/honor/index.html": "296a389e42e0c95603e706a207e5a6487e485884",
+    "public/coaches/lanes/honor/review.js": "e5d2f54e2452721f796a038cf7cf26f9f1d282b5",
+    "functions/tsconfig.json": "ff805ed8aba9fab7de3f24a64030d3f0a5dfe567",
+    "functions/package-lock.json": "b13aa3652fe199022435d9c43180a5f2ba081eab"
+  },
+  "candidateBlobs": {
+    "functions/src/modules/xpHttp.ts": "7bce20ff67894273a6f0738000821b6e3706ece7",
+    "functions/src/services/honorReviewReconciliationPolicy.ts": "fd60a00f127a7df22764a9d2275e196ad19c1b2d",
+    "functions/src/services/honorSessionIdentity.ts": "550afd35982dfd7223ae0b6139c3fdbd8e7ca9ff",
+    "functions/src/services/authoritativeXpService.ts": "f5b1d724fc118ad997331fb6c6eed3bae1b316d2",
+    "public/coaches/lanes/honor/index.html": "5531d5ccd9fdb57fe3977f6902309986ca1fdb6e",
+    "public/coaches/lanes/honor/review.js": "32c726efc3ac31d1c91648c1016b77dec86858e4",
+    "functions/tsconfig.json": "ff805ed8aba9fab7de3f24a64030d3f0a5dfe567",
+    "functions/package-lock.json": "b13aa3652fe199022435d9c43180a5f2ba081eab"
+  }
+}
