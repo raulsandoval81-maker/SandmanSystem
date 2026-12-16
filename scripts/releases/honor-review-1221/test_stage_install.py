@@ -1,5 +1,6 @@
 import importlib
 import os
+import json
 import tempfile
 from pathlib import Path
 import unittest
@@ -50,6 +51,43 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(cli.call_count, 4)
                 pkg.assert_called_once_with(Path(folder))
                 self.assertFalse(journal.exists())
+
+    def test_resume_checks_exact_prior_sequence_and_no_fixture_receipt(self):
+        pin = stage.PIN
+        target = pin["function"]
+        with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+            prior = Path(folder) / "honor-install.jsonl"
+            new = prior.with_name("honor-resume.jsonl")
+            rows = [
+                {"stage":"STOP_RECONCILE_IF_INTERRUPTED","rollbackSource":target["rollbackSource"],
+                 "rollbackRevision":target["revision"],"rollbackHosting":pin["hostingRollback"]["version"],
+                 "packageSha256":target["packageSha256"]},
+                {"stage":"submitting-function-source"},
+                {"stage":"function-operation"},
+                {"stage":"HONOR_STAGING_BACKEND_BYTES_VERIFIED","revision":stage.PRIOR_REVISION,
+                 "source":"gs://gcf-v2-sources-991554514268-us-central1/xpHttp/function-source.zip#123"},
+                {"stage":"START_HONOR_SYNTHETIC_ACCEPTANCE"},
+                {"stage":"STOP_HONOR_SYNTHETIC_ACCEPTANCE","phase":"fixture-preflight","failurePhase":"fixture-preflight"},
+            ]
+            prior.write_text("\n".join(json.dumps(dict(row,project=stage.P,candidate=pin["reviewedCandidate"])) for row in rows))
+            with patch.object(stage,"PRIOR_JOURNAL",prior):
+                self.assertEqual(stage.read_previous_attempt(prior,new)["revision"],stage.PRIOR_REVISION)
+                prior.with_name(prior.name+".acceptance.json").touch()
+                with self.assertRaisesRegex(ValueError,"previous test receipt"):
+                    stage.read_previous_attempt(prior,new)
+
+    def test_resume_never_calls_install_and_verifies_the_existing_bytes(self):
+        prior={"source":"gs://pinned","revision":"already-installed"}
+        def no_install():
+            self.fail("resume must not install the function")
+        seen=[]
+        with patch.object(stage.plan,"function_pointer",return_value=("gs://pinned","already-installed")), \
+             patch.object(stage,"verify_installed",return_value="already-installed") as verify:
+            rev=stage.staged_backend({"live":True},prior,"helper",no_install,b"reviewed",
+                                     lambda name,**kw: seen.append((name,kw["revision"])))
+            verify.assert_called_once_with("helper",{"live":True},b"reviewed")
+            self.assertEqual(rev,"already-installed")
+            self.assertEqual(seen,[("HONOR_STAGING_BACKEND_BYTES_VERIFIED","already-installed")])
 
     def test_modified_receipt_stops_before_package_read(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as folder:

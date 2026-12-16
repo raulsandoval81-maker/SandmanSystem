@@ -2,10 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { initializeApp, deleteApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { Firestore, Timestamp } from "@google-cloud/firestore";
-import { GoogleAuth, OAuth2Client } from "google-auth-library";
+import { pathToFileURL } from "node:url";
 
 const project = "sandman-combat-staging";
 const owner = "raulsandoval81@gmail.com";
@@ -15,6 +12,15 @@ const markerUrl = "https://sandman-combat-staging.web.app/staging-environment.js
 const key = "HON-003";
 const kind = "HONOR_RECONCILE_EXISTING";
 const jobUrl = "https://cloudscheduler.googleapis.com/v1/projects/sandman-combat-staging/locations/us-central1/jobs/firebase-schedule-stagingSessionAutoAwards-us-central1";
+export function requireAcceptanceJournal(journal, revision) {
+  assert(Array.isArray(journal) && journal.length >= 3);
+  assert(journal.every(row=>row.project===project && row.candidate==="91987c097e527c7c56e9010136fc2230b32ce410"));
+  assert.equal(journal.at(-2)?.stage,"HONOR_STAGING_BACKEND_BYTES_VERIFIED");
+  assert.equal(journal.at(-2)?.revision,revision);
+  assert.equal(journal.at(-1)?.stage,"START_HONOR_SYNTHETIC_ACCEPTANCE");
+  assert(!journal.slice(0,-1).some(row=>row.stage==="START_HONOR_SYNTHETIC_ACCEPTANCE"),"Do not retry a started journal");
+}
+
 const command = (...args) => execFileSync("gcloud", args, {
   encoding:"utf8", stdio:["ignore","pipe","pipe"], timeout:20000,
 }).trim();
@@ -31,7 +37,7 @@ async function main() {
   const [journalPath, reportPath]=process.argv.slice(2);
   const env=process.env;
   assert(process.argv.length===4 && journalPath.startsWith("/tmp/") && reportPath.startsWith("/tmp/"));
-  assert.equal(env.HONOR_STAGE_INSTALL_PHASE,"HONOR_1221_STAGE_ONLY_INSTALL_AND_TEST");
+  assert(["HONOR_1221_STAGE_ONLY_INSTALL_AND_TEST","HONOR_1221_STAGE_ONLY_RESUME_TEST"].includes(env.HONOR_STAGE_INSTALL_PHASE));
   assert(!env.FIRESTORE_EMULATOR_HOST && !env.FIREBASE_AUTH_EMULATOR_HOST && !env.GOOGLE_APPLICATION_CREDENTIALS &&
     !env.CI && !env.GITHUB_ACTIONS && !env.CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT &&
     !env.CLOUDSDK_AUTH_ACCESS_TOKEN && !env.CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE);
@@ -40,9 +46,7 @@ async function main() {
   const revision=env.HONOR_STAGE_EXPECTED_REVISION;
   assert.match(revision??"",/^xphttp-[a-z0-9-]+$/);
   const journal=readFileSync(journalPath,"utf8").trim().split("\n").map(line=>JSON.parse(line));
-  assert(journal.every(row=>row.project===project && row.candidate==="91987c097e527c7c56e9010136fc2230b32ce410"));
-  assert.equal(journal.at(-1)?.stage,"HONOR_STAGING_BACKEND_BYTES_VERIFIED");
-  assert.equal(journal.at(-1)?.revision,revision);
+  requireAcceptanceJournal(journal, revision);
   const web=env.HONOR_STAGE_WEB_KEY;
   assert.match(web??"",/^AIza[A-Za-z0-9_-]{30,50}$/);
 
@@ -58,6 +62,10 @@ async function main() {
   assert(gate.ok && gate.body.serviceConfig.revision===revision && gate.body.serviceConfig.allTrafficOnLatestRevision===true);
   assert(publicMarker.ok && publicMarker.body.projectId===project && publicMarker.body.syntheticDataOnly===true);
   assert(job.ok && job.body.state==="PAUSED");
+  const { initializeApp, deleteApp } = await import("firebase-admin/app");
+  const { getAuth } = await import("firebase-admin/auth");
+  const { Firestore, Timestamp } = await import("@google-cloud/firestore");
+  const { GoogleAuth, OAuth2Client } = await import("google-auth-library");
   const oauth=new OAuth2Client();
   oauth.setCredentials({access_token:token});
   const app=initializeApp({projectId:project,credential:{getAccessToken:async()=>({access_token:token,expires_in:900})}},
@@ -174,4 +182,6 @@ async function main() {
     }
   }
 }
-main().catch(()=>{ process.exitCode=1; });
+if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
+  main().catch(()=>{ process.exitCode=1; });
+}
