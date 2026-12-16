@@ -1842,8 +1842,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
-            .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
-            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .number == 1208 and .state == "closed" and .draft == false and .merged == true and .base.ref == "main" and
+            .merge_commit_sha == "02ec78bf697f58269cbb9b6e7de78b477313de70" and
+            .base.repo.full_name == "raulsandoval81-maker/SandmanSystem" and .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
             .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
@@ -1920,14 +1921,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify exact unmerged candidate
+      - name: Verify exact merged PR and pinned candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
-            .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
-            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .number == 1208 and .state == "closed" and .draft == false and .merged == true and .base.ref == "main" and
+            .merge_commit_sha == "02ec78bf697f58269cbb9b6e7de78b477313de70" and
+            .base.repo.full_name == "raulsandoval81-maker/SandmanSystem" and .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
             .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
@@ -1984,8 +1986,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
-            .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
-            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .number == 1208 and .state == "closed" and .draft == false and .merged == true and .base.ref == "main" and
+            .merge_commit_sha == "02ec78bf697f58269cbb9b6e7de78b477313de70" and
+            .base.repo.full_name == "raulsandoval81-maker/SandmanSystem" and .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
             .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '
@@ -2061,8 +2064,9 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
-            .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
-            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .number == 1208 and .state == "closed" and .draft == false and .merged == true and .base.ref == "main" and
+            .merge_commit_sha == "02ec78bf697f58269cbb9b6e7de78b477313de70" and
+            .base.repo.full_name == "raulsandoval81-maker/SandmanSystem" and .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
             .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '

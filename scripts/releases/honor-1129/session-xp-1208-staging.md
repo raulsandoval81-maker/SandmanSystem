@@ -1,5 +1,7 @@
 # Recover the existing #1208 staging timer
 
+The staging workflow accepts only merged PR #1208 at `02ec78bf697f58269cbb9b6e7de78b477313de70`. It still builds the exact tested PR head `5b7dee5b97ef7b6893bc631938bcec95a83dfa37`, never the merge commit or a floating branch.
+
 Keep the run #64 journal as historical evidence. Run #64 is source evidence only. The recovery uses the already deployed revision and generation and never creates or deletes a function.
 
 1. After this PR is reviewed and merged, dispatch `session-xp-1208-recover` on main with project `sandman-combat-staging` and confirmation `SESSION_XP_1208_STAGE_INSTALL`. Approve preparation only.
