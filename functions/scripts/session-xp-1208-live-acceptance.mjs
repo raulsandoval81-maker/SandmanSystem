@@ -1,0 +1,386 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const project = "sandman-combat-staging";
+const number = "991554514268";
+const region = "us-central1";
+const projectPath = "projects/" + project + "/locations/" + region;
+const jobId = "firebase-schedule-stagingSessionAutoAwards-us-central1";
+const jobName = projectPath + "/jobs/" + jobId;
+const jobUrl = "https://cloudscheduler.googleapis.com/v1/" + jobName;
+const service = "stagingsessionautoawards";
+const scheduler = number + "-compute@developer.gserviceaccount.com";
+const origin = "https://" + project + ".web.app";
+const functions = "https://" + region + "-" + project + ".cloudfunctions.net/";
+const confirmation = "SESSION_XP_1208_SYNTHETIC_ONLY";
+const workflows = "raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main";
+const lanes = ["spartan", "iron", "honor"];
+const cases = ["early", "due", "hold", "race"];
+const hour = 3600000;
+const honor = "HON-001";
+const reflection = "Synthetic staging test: I helped a teammate.";
+
+export function guard(env) {
+  assert.equal(env.GITHUB_REPOSITORY, "raulsandoval81-maker/SandmanSystem");
+  assert.equal(env.GITHUB_WORKFLOW_REF, workflows);
+  assert.equal(env.GITHUB_REF, "refs/heads/main");
+  assert.equal(env.GITHUB_EVENT_NAME, "workflow_dispatch");
+  assert.equal(env.GITHUB_RUN_ATTEMPT, "1");
+  assert.match(env.GITHUB_RUN_ID ?? "", /^\d{6,20}$/);
+  assert.equal(env.TEST_PROJECT, project);
+  assert.equal(env.TEST_CONFIRMATION, confirmation);
+  for (const key of ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"]) assert(!env[key], "No emulator allowed in live run");
+  for (const key of ["GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "CLOUDSDK_CORE_PROJECT"]) {
+    if (env[key]) assert.equal(env[key], project);
+  }
+}
+
+export function checkJob(job, uri) {
+  assert.equal(new URL(uri).hostname, "stagingsessionautoawards-kvzwhz57qq-uc.a.run.app");
+  assert.equal(uri, "https://stagingsessionautoawards-kvzwhz57qq-uc.a.run.app");
+  assert.equal(job.name, jobName);
+  assert.equal(job.state, "PAUSED");
+  assert.equal(job.schedule, "0 */4 * * *");
+  assert.equal(job.timeZone, "Etc/UTC");
+  assert.equal(job.httpTarget?.httpMethod, "POST");
+  assert([uri, uri + "/"].includes(job.httpTarget?.uri), "Unexpected job URI");
+  assert.deepEqual(job.httpTarget?.oidcToken, { audience: uri, serviceAccountEmail: scheduler });
+}
+
+export function checkAward(scenario, lane, rows) {
+  assert.equal(rows.length, ["early", "hold"].includes(scenario) ? 0 : 1);
+  if (!rows.length) return;
+  const [row] = rows;
+  assert(["coach", "automatic"].includes(row.sessionAwardMode));
+  if (scenario === "due") assert.equal(row.sessionAwardMode, "automatic");
+  if (scenario === "immediate") assert.equal(row.sessionAwardMode, "coach");
+  assert.equal(row.result?.delta, lane === "iron" || lane === "honor" && row.sessionAwardMode === "coach" ? 10 : 5);
+}
+
+async function main() {
+  guard(process.env);
+  const { initializeApp, deleteApp } = await import("firebase-admin/app");
+  const { getAuth } = await import("firebase-admin/auth");
+  const { Firestore, Timestamp } = await import("@google-cloud/firestore");
+  const { GoogleAuth } = await import("google-auth-library");
+  const token = await new GoogleAuth({ projectId: project, scopes: ["https://www.googleapis.com/auth/cloud-platform"] })
+    .getAccessToken();
+  assert(token, "No staging workload identity");
+  const run = process.env.GITHUB_RUN_ID;
+  const prefix = "staging-xp1208-" + run + "-";
+  const coach = prefix + "coach";
+  const ids = lanes.flatMap(lane => cases.map(scenario => ({ lane, scenario, uid: prefix + lane + "-" + scenario })));
+  const app = initializeApp({ projectId: project, credential: {
+    getAccessToken: async () => ({ access_token: token, expires_in: 900 }),
+  } }, "xp1208-acceptance");
+  const db = new Firestore({ projectId: project });
+  const auth = getAuth(app);
+  const pilot = db.doc("sessionAutoAwardSettings/staging");
+  async function checkSharedIdle() {
+    const [shared, backup] = await db.getAll(db.doc("spartanDeliverySettings/system"), db.doc("spartanDeliverySettings/honor1129StageTestBackup"));
+    assert(shared.get("enabled") !== true && !shared.get("honor1129TestRun") && !backup.exists,
+      "The existing shared staging scheduler must remain off");
+  }
+  const phase = { project, run, checks: [], status: "STOP_NO_RETRY" };
+  const cleanupOnly = process.argv[2] === "--pilot-off";
+  assert(process.argv.length === (cleanupOnly ? 3 : 2));
+  const out = process.env.XP1208_ACCEPTANCE_RECEIPT;
+  assert(out);
+  const save = () => writeFileSync(out, JSON.stringify(phase, null, 2) + "\n");
+  const mark = name => { phase.checks.push(name); save(); console.log(name); };
+  if (!cleanupOnly) save();
+
+  async function call(url, { token: credential = token, body, action = "GET" } = {}) {
+    const response = await fetch(url, {
+      method: action, redirect: "error", signal: AbortSignal.timeout(18000),
+      headers: { "Content-Type": "application/json", ...(credential ? { Authorization: "Bearer " + credential } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    assert(response.ok, "HTTP " + response.status + " from " + new URL(url).hostname);
+    return response.json();
+  }
+
+  const schedulerJob = () => call(jobUrl);
+  const readTimer = () => call("https://cloudfunctions.googleapis.com/v2/" + projectPath + "/functions/stagingSessionAutoAwards");
+  const readInvokers = () => call("https://run.googleapis.com/v2/" + projectPath + "/services/" + service + ":getIamPolicy?options.requestedPolicyVersion=3");
+  const checkInvite = policy => assert.deepEqual((policy.bindings ?? []).filter(b => b.role === "roles/run.invoker"),
+    [{ role: "roles/run.invoker", members: ["serviceAccount:" + scheduler] }]);
+  const getPermissions = (permissions) => call("https://cloudresourcemanager.googleapis.com/v1/projects/" + project + ":testIamPermissions",
+    { action: "POST", body: { permissions } });
+
+  let runUnreconciled = false;
+  function dispatchOnce() {
+    runUnreconciled = true;
+    return call(jobUrl + ":run", { action: "POST", body: {} });
+  }
+  async function finishedSince(start) {
+    const filter = [
+      'resource.type="cloud_scheduler_job"',
+      'resource.labels.job_id="' + jobId + '"',
+      'resource.labels.location="' + region + '"',
+      'jsonPayload."@type"="type.googleapis.com/google.cloud.scheduler.logging.AttemptFinished"',
+      'timestamp >= "' + new Date(start).toISOString() + '"',
+    ].join(" AND ");
+    const deadline = Date.now() + 200000;
+    while (Date.now() < deadline) {
+      const found = await call("https://logging.googleapis.com/v2/entries:list", {
+        action: "POST", body: { resourceNames: ["projects/" + project], filter, orderBy: "timestamp desc", pageSize: 10 },
+      });
+      const row = found.entries?.[0];
+      if (row) {
+        const rpc = row.jsonPayload?.status;
+        const http = Number(row.httpRequest?.status ?? 200);
+        assert((rpc === undefined || rpc === "" || rpc === "OK" || rpc === 0) &&
+          http >= 200 && http < 300 && !["ERROR", "CRITICAL", "ALERT", "EMERGENCY"].includes(row.severity),
+          "Scheduler attempt finished unsuccessfully");
+        runUnreconciled = false;
+        return row.timestamp;
+      }
+      await sleep(4000);
+    }
+    assert.fail("Scheduler attempt not reconciled; no retry");
+  }
+
+  const uidQuery = (collection, uid) => db.collection(collection).where("uid", "==", uid);
+  const matches = (doc, uid) => doc.exists && doc.get("uid") === uid;
+  const laneRef = uid => db.doc("laneSubmissions/" + uid);
+  let fixtureAttempted = false, grantAttempted = false, authCreated = false, pilotAttempted = false;
+  let timerUri;
+  const owned = data => data?.synthetic === true && data?.xp1208AcceptanceRun === run;
+  // Never delete a previous pilot or another run's records.
+  async function disableOwnedPilot() {
+    await db.runTransaction(async tx => {
+      const s = await tx.get(pilot);
+      if (!s.exists) return;
+      assert(owned(s.data()) && s.get("enabled") === true);
+      assert.deepEqual(s.get("syntheticAthleteIds"), ids.map(x => x.uid));
+      tx.delete(pilot);
+    });
+    assert(!(await pilot.get()).exists, "Pilot teardown not verified");
+  }
+
+  async function removeFixtures() {
+    const prefixCheck = uid => assert(uid.startsWith(prefix));
+    for (const {uid} of ids) {
+      prefixCheck(uid);
+      const athlete = db.doc("athletes/" + uid), lane = laneRef(uid);
+      const [a, l] = await db.getAll(athlete, lane);
+      assert(!a.exists || owned(a.data()));
+      assert(!l.exists || owned(l.data()));
+      const batch = db.batch();
+      const months = new Set();
+      for (const coll of ["xpAwardReceipts", "xpLogs", "xp_logs", "xp_monthly"]) {
+        for (const doc of (await uidQuery(coll, uid).get()).docs) {
+          assert(matches(doc, uid));
+          const month = doc.get("result.monthKey") ?? doc.get("monthKey") ?? doc.get("month");
+          if (month) {
+            assert.match(month, /^\d{4}-\d{2}$/);
+            months.add(month);
+          }
+          batch.delete(doc.ref);
+        }
+      }
+      for (const scope of ["months", "lifetime"]) {
+        for (const key of scope === "months" ? months : ["summary"]) {
+          const entries = db.collection("leaderboards/foundry4/" + scope + "/" + key + "/entries");
+          for (const entry of (await entries.where("uid", "==", uid).get()).docs) {
+            assert(matches(entry, uid));
+            batch.delete(entry.ref);
+          }
+        }
+      }
+      for (const doc of (await lane.collection("spartanSessions").get()).docs) {
+        assert(owned(doc.data()) || (a.exists && ["1", "progress"].includes(doc.id)));
+        batch.delete(doc.ref);
+      }
+      if (l.exists) batch.delete(lane);
+      if (a.exists) batch.delete(athlete);
+      await batch.commit();
+      assert((await db.getAll(athlete, lane)).every(s => !s.exists));
+      assert((await lane.collection("spartanSessions").get()).empty);
+      for (const coll of ["xpAwardReceipts", "xpLogs", "xp_logs", "xp_monthly"]) {
+        assert((await uidQuery(coll, uid).get()).empty);
+      }
+      for (const [scope, key] of [["lifetime", "summary"], ...[...months].map(m => ["months", m])]) {
+        assert((await db.collection("leaderboards/foundry4/" + scope + "/" + key + "/entries").where("uid", "==", uid).get()).empty);
+      }
+    }
+    const staff = db.doc("staff/" + coach);
+    await db.runTransaction(async tx => {
+      const row = await tx.get(staff);
+      if (row.exists) { assert(owned(row.data())); tx.delete(staff); }
+    });
+    assert(!(await staff.get()).exists);
+  }
+
+  if (cleanupOnly) {
+    try {
+      await disableOwnedPilot();
+      console.log("Verified the staging acceptance allowlist is absent");
+    } finally {
+      await db.terminate();
+      await deleteApp(app);
+    }
+    return;
+  }
+
+  try {
+    phase.phase = "staging boundary and existing permissions"; save();
+    const marker = await call(origin + "/staging-environment.json", { token: null });
+    assert(marker.projectId === project && marker.syntheticDataOnly === true);
+    const required = ["cloudscheduler.jobs.get", "cloudscheduler.jobs.run", "cloudfunctions.functions.get",
+      "run.services.getIamPolicy", "logging.logEntries.list", "datastore.entities.get", "datastore.entities.list",
+      "datastore.entities.create", "datastore.entities.update", "datastore.entities.delete",
+      "firebaseauth.users.get", "firebaseauth.users.create", "firebaseauth.users.update", "firebaseauth.users.delete"];
+    const {permissions=[]} = await getPermissions(required);
+    const missing = required.filter(k => !permissions.includes(k));
+    if (missing.length) { phase.missingExistingPermissions = missing; save(); assert.fail("Staging identity is missing test permissions; no live writes"); }
+    const [timer, job, policy, preexisting] = await Promise.all([readTimer(), schedulerJob(), readInvokers(), pilot.get()]);
+    assert.equal(timer.serviceConfig.revision, "stagingsessionautoawards-00001-vex");
+    assert.equal(timer.buildConfig.sourceProvenance.resolvedStorageSource.generation, "1797394990535584");
+    timerUri = timer.serviceConfig.uri;
+    checkJob(job, timerUri);
+    checkInvite(policy);
+    assert(!preexisting.exists, "Pilot must start disabled");
+    await checkSharedIdle();
+    // Prove log access before creating fixtures.
+    await call("https://logging.googleapis.com/v2/entries:list", { action:"POST", body:{
+      resourceNames:["projects/"+project], filter:'resource.type="cloud_scheduler_job"', pageSize:1
+    }});
+    mark("PASS_STAGING_BOUNDARY_PAUSED_PILOT_ABSENT");
+
+    const password = randomBytes(32).toString("base64url") + "Aa1!";
+    const email = coach + "@example.invalid";
+    await assert.rejects(auth.getUser(coach), { code: "auth/user-not-found" });
+    await assert.rejects(auth.getUserByEmail(email), { code: "auth/user-not-found" });
+    phase.phase = "synthetic coach sign-in"; save();
+    grantAttempted = true;
+    await auth.createUser({ uid: coach, email, password, emailVerified: true });
+    authCreated = true;
+    await auth.setCustomUserClaims(coach, { synthetic:true, environment:"staging", xp1208AcceptanceRun:run });
+    const key = process.env.XP1208_STAGING_WEB_KEY ?? "";
+    assert.match(key, /^AIza[A-Za-z0-9_-]{30,50}$/);
+    const creds = await call("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + key, {
+      token: null, action: "POST", body: { email, password, returnSecureToken: true },
+    });
+    const decoded = await auth.verifyIdToken(creds.idToken);
+    assert(decoded.uid === coach && decoded.aud === project && owned(decoded));
+
+    phase.phase = "create isolated staging fixtures"; save();
+    const fix = { synthetic: true, xp1208AcceptanceRun: run };
+    const now = Date.now();
+    const iron = new Date(now).toISOString().slice(0,10) + "_1100";
+    const cutoff = now - 20 * hour;
+    const batch = db.batch();
+    batch.create(db.doc("staff/" + coach), { ...fix, role:"coach", status:"active", locationIds:["santa-ynez-valley"] });
+    for (const {uid,lane,scenario} of ids) {
+      const submittedAt = Timestamp.fromMillis(cutoff + (scenario === "early" ? 1800000 : -60000));
+      const ref = laneRef(uid), held = scenario === "hold";
+      batch.create(db.doc("athletes/" + uid), { ...fix, authUid:uid, publicName:"Synthetic XP acceptance", locationId:"santa-ynez-valley",
+        coachUid:coach, coachIds:[coach], journey:"PATH2LEGEND", tier:"T2", progressionTier:"T2",
+        stripeCount:2, activeRankXp:80, xp:80, parentUid:null, rosterStatus:"current" });
+      if (lane === "spartan") {
+        batch.create(ref, fix);
+        batch.create(ref.collection("spartanSessions").doc("1"), { ...fix, status:held?"needs_revision":"submitted",
+          track:"f4", sessionN:1, revision:1, evidence:"Synthetic staging workout.", submittedBy:uid, submittedAt });
+      } else if (lane === "honor") {
+        batch.create(ref,{...fix,[honor]:{status:held?"needs_revision":"pending",lane:"honor",athleteUid:uid,
+          body:reflection,submittedAt,submissionRevision:1}});
+      } else {
+        const entry={status:held?"needs_revision":"pending",lane:"strength",kind:"iron",phase:"inseason",day:1,
+          completedPrescribedWork:true,setsCompleted:3,repsCompleted:15,topSetReps:5,topSetWeight:50,
+          topMovement:"Squat",note:"Synthetic staging workout.",submittedAt};
+        batch.create(ref,{...fix,strength_iron_logs:{[iron]:entry},strength_iron_latest:entry});
+      }
+    }
+    fixtureAttempted = true;
+    await batch.commit();
+
+    const checkReceipts = async (afterImmediate = false) => {
+      for (const {uid,lane,scenario} of ids) {
+        const docs = (await uidQuery("xpAwardReceipts", uid).get()).docs;
+        checkAward(afterImmediate && scenario === "early" ? "immediate" : scenario,lane,docs.map(d => d.data()));
+        if (lane === "honor") assert.equal((await laneRef(uid).get()).get(honor + ".body"),reflection);
+      }
+    };
+    for (const {uid} of ids) assert((await uidQuery("xpAwardReceipts",uid).get()).empty);
+    checkJob(await schedulerJob(),timerUri);
+    checkInvite(await readInvokers());
+    await checkSharedIdle();
+    pilotAttempted = true;
+    await pilot.create({ ...fix, enabled:true, enabledSince:Timestamp.fromMillis(cutoff-60001),
+      syntheticAthleteIds:ids.map(x => x.uid) });
+    phase.phase = "run paused schedule once with concurrent coach approvals"; save();
+    const start = Date.now();
+    const approval = ({uid,lane}) => {
+      if (lane === "spartan") return call(functions+"spartanSessionCall", { token:creds.idToken,action:"POST",
+        body:{ data:{ action:"approve",athleteId:uid,sessionN:1,revision:1 } } });
+      const source=lane==="iron"?"lane-review":"honor_lane_review";
+      return call(functions+"xpHttp", { token:creds.idToken,action:"POST",
+        body:{ uid,kind:lane==="iron"?"STRENGTH":"HONOR",amount:10,
+          meta:{source,key:lane==="iron"?"iron-log-"+iron:honor} } });
+    };
+    const attempts = await Promise.allSettled([dispatchOnce(),...ids.filter(x => x.scenario === "race").map(approval)]);
+    assert.equal(attempts[0].status,"fulfilled","Scheduler dispatch uncertain");
+    let last = await finishedSince(start);
+    // The scheduler and coach requests were sent concurrently. Verify one
+    // durable receipt after both handlers settle; ordering need not be fixed.
+    await checkReceipts();
+    mark("PASS_BEFORE_CUTOFF_REVISION_HOLD_AND_CONCURRENT_APPROVAL_ONE_RECEIPT");
+    // The early fixtures also prove authenticated coach approval still awards
+    // immediately. A rejected race by itself cannot count as a working Coach path.
+    const immediate = await Promise.allSettled(ids.filter(x => x.scenario === "early").map(approval));
+    assert(immediate.every(x => x.status === "fulfilled"), "Immediate Coach approval did not pass in all lanes");
+    await checkReceipts(true);
+    mark("PASS_IMMEDIATE_COACH_APPROVAL_ALL_LANES");
+    await Promise.allSettled(ids.filter(x => x.scenario === "race" || x.scenario === "due").map(approval));
+    phase.coachResponses = attempts.slice(1).map((x,i) => ({lane:lanes[i],accepted:x.status==="fulfilled"}));
+    checkJob(await schedulerJob(),timerUri);
+    const replayStart = Math.max(Date.now(),Date.parse(last)+1);
+    await dispatchOnce();
+    last = await finishedSince(replayStart);
+    await checkReceipts(true);
+    mark("PASS_TIMER_AND_COACH_REPLAY_NO_DUPLICATE_XP");
+    phase.status = "PASS_TESTS";
+  } finally {
+    // Remove the allowlist before touching fixtures, even if dispatch was uncertain.
+    try {
+      if (pilotAttempted) await disableOwnedPilot();
+      if (fixtureAttempted && !runUnreconciled) await removeFixtures();
+      if (grantAttempted) {
+        let existing;
+        try { existing=await auth.getUser(coach); } catch (e) { if (e?.code!=="auth/user-not-found") throw e; }
+        if (existing) {
+          assert(existing.email===coach+"@example.invalid" && (owned(existing.customClaims) ||
+            (authCreated && !existing.customClaims?.xp1208AcceptanceRun)));
+          await auth.deleteUser(coach);
+        }
+        await assert.rejects(auth.getUser(coach), {code:"auth/user-not-found"});
+      }
+      if (timerUri) { checkJob(await schedulerJob(),timerUri);checkInvite(await readInvokers());await checkSharedIdle(); }
+      assert(!runUnreconciled,"Pilot off; fixture cleanup needs reconciliation");
+      if (phase.status==="PASS_TESTS") {
+        phase.status="PASS_STAGING_SYNTHETIC_XP_ACCEPTANCE_PILOT_OFF";
+        mark(phase.status);
+      } else save();
+    } catch (e) {
+      phase.status="STOP_RECONCILE_CLEANUP";
+      save();
+      throw e;
+    } finally {
+      await db.terminate();
+      await deleteApp(app);
+    }
+  }
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch(error => {
+    // Do not print credentials, response bodies or fixture contents.
+    console.error("XP1208 acceptance stopped:", error?.code ?? error?.name ?? "unknown");
+    process.exitCode=1;
+  });
+}

@@ -39,6 +39,7 @@ on:
           - teen-plus-read-only
           - session-xp-1208-read-only
           - session-xp-1208-recover
+          - session-xp-1208-synthetic-acceptance
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2113,4 +2114,70 @@ jobs:
         with:
           name: session-xp-1208-install-${{ github.run_id }}
           path: ${{ runner.temp }}/xp1208-install.jsonl
+          if-no-files-found: warn
+
+  session-xp-1208-synthetic-acceptance:
+    if: >-
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      github.run_attempt == 1 && inputs.action == 'session-xp-1208-synthetic-acceptance' &&
+      inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'SESSION_XP_1208_SYNTHETIC_ONLY'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      TEST_PROJECT: sandman-combat-staging
+      TEST_CONFIRMATION: SESSION_XP_1208_SYNTHETIC_ONLY
+      XP1208_STAGING_WEB_KEY: AIzaSyAdUNx3-YYon4GEqGAOaLYK2N-3bfEefZI
+      XP1208_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/xp1208-acceptance.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify successful protected staging install evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49902946767" | jq -e '
+            .workflow_id == 393367802 and .head_sha == "4e6402e92b3cbff71b944651e58a5b9b72b99d9b"
+            and .head_branch == "main" and .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17048546075/zip" > "$RUNNER_TEMP/xp1208-installed.zip"
+          echo "fe3fab3e6cfc1f74a5c2961d70aa1fd8826b84630d5df256233a177c15245dba  $RUNNER_TEMP/xp1208-installed.zip" | sha256sum -c
+          test "$(unzip -Z1 "$RUNNER_TEMP/xp1208-installed.zip")" = xp1208-install.jsonl
+          unzip -p "$RUNNER_TEMP/xp1208-installed.zip" xp1208-install.jsonl | jq -es '
+            last | .stage == "PASS_STAGING_INSTALL_PILOT_DISABLED" and .project == "sandman-combat-staging"
+            and .candidate == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37" and .signedInAcceptancePending == true
+          ' >/dev/null
+      - name: Check the synthetic test guards without cloud access
+        run: |
+          set -euo pipefail
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          node --check functions/scripts/session-xp-1208-live-acceptance.mjs
+          node --test functions/tests/session-xp-1208-live-acceptance.test.mjs
+      - id: xp1208_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - name: Check the deployed timer with synthetic staging athletes
+        run: node functions/scripts/session-xp-1208-live-acceptance.mjs
+      - name: Verify and clear only this run's pilot allowlist
+        if: always() && steps.xp1208_auth.outcome == 'success'
+        run: node functions/scripts/session-xp-1208-live-acceptance.mjs --pilot-off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: session-xp-1208-synthetic-acceptance-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp1208-acceptance.json
           if-no-files-found: warn
