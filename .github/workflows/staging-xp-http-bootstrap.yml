@@ -1844,11 +1844,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
         with:
-          ref: b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          ref: 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -1856,7 +1856,7 @@ jobs:
       - name: Compile and test the exact feature candidate without cloud credentials
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          test "$(git rev-parse HEAD)" = 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           grep -Fq 'export { stagingSessionAutoAwards }' functions/src/staging.ts
           ! grep -q stagingSessionAutoAwards functions/src/index.ts
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
@@ -1928,11 +1928,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
         with:
-          ref: b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          ref: 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           path: application
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -1951,7 +1951,7 @@ jobs:
           path: ${{ runner.temp }}/xp1208-bundle
           if-no-files-found: error
 
-  session-xp-1208-install:
+  session-xp-1208-prepare:
     if: >-
       github.repository == 'raulsandoval81-maker/SandmanSystem' &&
       github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
@@ -1986,7 +1986,84 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '
+            .workflow_id == 393367802 and .head_sha == "6fd38c7fa879db7680e4b5b478777c13c2624e52"
+            and .head_branch == "main" and .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"
+          ' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16956165595/zip" > "$RUNNER_TEMP/xp1208-rollback.zip"
+          echo "9a284d928b2a04a4635b07b03aef8cd98ad0ec187a6e5ad172baa50b2b6786e1  $RUNNER_TEMP/xp1208-rollback.zip" | sha256sum -c
+          test "$(unzip -Z1 "$RUNNER_TEMP/xp1208-rollback.zip")" = session-xp-1208-preflight.json
+          unzip -p "$RUNNER_TEMP/xp1208-rollback.zip" session-xp-1208-preflight.json > "$RUNNER_TEMP/xp1208-rollback.json"
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify live staging and recover rollback archives
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
+          SESSION_XP_HOSTING_TOKEN: ${{ steps.publisher.outputs.access_token }}
+        run: python3 scripts/releases/honor-1129/session-xp-1208-install.py prepare "$RUNNER_TEMP/xp1208-bundle" "$RUNNER_TEMP/xp1208-rollback.json" "$RUNNER_TEMP/xp1208-prepare.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: session-xp-1208-prepare-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp1208-prepare.json
+          if-no-files-found: error
+
+  session-xp-1208-install:
+    if: >-
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      github.run_attempt == 1 && inputs.action == 'session-xp-1208-install' &&
+      inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'SESSION_XP_1208_STAGE_INSTALL'
+    needs: session-xp-1208-prepare
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: session-xp-1208-bundle-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp1208-bundle
+      - uses: actions/download-artifact@v4
+        with:
+          name: session-xp-1208-prepare-${{ github.run_id }}
+          path: ${{ runner.temp }}/xp1208-prepared
+      - name: Pin and verify the successful protected rollback receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
+            .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
+            .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '
             .workflow_id == 393367802 and .head_sha == "6fd38c7fa879db7680e4b5b478777c13c2624e52"
@@ -2017,7 +2094,7 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           CONFIRM_PHASE: ${{ inputs.bootstrap_approval }}
           SESSION_XP_HOSTING_TOKEN: ${{ steps.publisher.outputs.access_token }}
-        run: python3 scripts/releases/honor-1129/session-xp-1208-install.py install "$RUNNER_TEMP/xp1208-bundle" "$RUNNER_TEMP/xp1208-rollback.json" "$RUNNER_TEMP/xp1208-install.jsonl"
+        run: python3 scripts/releases/honor-1129/session-xp-1208-install.py install "$RUNNER_TEMP/xp1208-bundle" "$RUNNER_TEMP/xp1208-rollback.json" "$RUNNER_TEMP/xp1208-install.jsonl" "$RUNNER_TEMP/xp1208-prepared/xp1208-prepare.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

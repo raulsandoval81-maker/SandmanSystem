@@ -1,5 +1,6 @@
 """Exact staging release of PR 1208. No project IAM or Firestore writes."""
 import importlib
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,8 @@ P, REPO, APP = preflight.PROJECT, preflight.REPO, preflight.CANDIDATE
 TIMER = "stagingSessionAutoAwards"
 OLD = ("spartanSessionCall", "xpHttp")
 PHASE = "SESSION_XP_1208_STAGE_INSTALL"
+# This immutable receipt predates the cadence change and pins resource rollback pointers.
+BASELINE_CANDIDATE = "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
 # Only these files from the tested feature may enter existing endpoint archives.
 COMPILED = {
     "lib/modules/athlete/spartanSessionCall.js",
@@ -35,10 +38,13 @@ HOSTING = (
     "public/coaches/lanes/honor/review.js",
     "public/coaches/lanes/strength/review.js",
 )
-INVOCER = "991554514268-compute@developer.gserviceaccount.com"
+INVOKER = "991554514268-compute@developer.gserviceaccount.com"
 JOBROOT = "https://cloudscheduler.googleapis.com/v1/projects/" + P + "/locations/us-central1/jobs"
 JOB = f"firebase-schedule-{TIMER}-us-central1"
-FIRESTORE_SETTINGS = f"https://firestore.googleapis.com/v1/projects/{P}/databases/(default)/documents/sessionAutoAwardSettings/staging"
+DOCUMENTS = f"https://firestore.googleapis.com/v1/projects/{P}/databases/(default)/documents/"
+FIRESTORE_SETTINGS = DOCUMENTS + "sessionAutoAwardSettings/staging"
+SHARED_SCHEDULE = DOCUMENTS + "spartanDeliverySettings/system"
+SHARED_BACKUP = DOCUMENTS + "spartanDeliverySettings/honor1129StageTestBackup"
 
 
 def build(app, root):
@@ -66,7 +72,7 @@ def verify_delta(before, after):
 def validate_receipt(path):
     row = json.loads(path.read_text())
     require(row.get("status") == "STAGING_1208_ROLLBACK_POINTERS_CAPTURED"
-            and row.get("project") == P and row.get("candidate") == APP
+            and row.get("project") == P and row.get("candidate") == BASELINE_CANDIDATE
             and row.get("deploymentPerformed") is False and row.get("timerAlreadyInstalled") is False
             and set(row.get("functions", ())) == set(OLD), "Wrong preflight receipt")
     return row
@@ -74,7 +80,7 @@ def validate_receipt(path):
 
 def optional(token, url):
     try:
-        if url in {FIRESTORE_SETTINGS, JOBROOT + "/" + JOB}:
+        if url.startswith(DOCUMENTS) or url == JOBROOT + "/" + JOB:
             with urlopen(Request(url, headers={"Authorization": "Bearer " + token}), timeout=30) as response:
                 return json.loads(response.read())
         return api.request(token, url)
@@ -84,21 +90,39 @@ def optional(token, url):
         raise
 
 
-def verify_scheduler_identity(token):
-    # This is the Firebase CLI's own default identity lookup; a missing/denied
-    # lookup falls back to the project-number Compute account in the pinned CLI.
-    url = "https://compute.googleapis.com/compute/v1/projects/991554514268"
-    try:
-        with urlopen(Request(url, headers={"Authorization": "Bearer " + token}), timeout=30) as response:
-            configured = json.loads(response.read()).get("defaultServiceAccount")
-    except HTTPError as e:
-        if e.code not in (403, 404):
-            raise
-        configured = INVOCER
-    require(configured == INVOCER, "Firebase CLI would select a different scheduler identity")
+def verify_idle(token):
+    require(optional(token, FIRESTORE_SETTINGS) is None, "Staging award pilot settings exist")
+    fields = (optional(token, SHARED_SCHEDULE) or {}).get("fields", {})
+    require(fields.get("enabled", {}).get("booleanValue") is not True
+            and not fields.get("honor1129TestRun", {}).get("stringValue")
+            and optional(token, SHARED_BACKUP) is None, "Shared staging scheduler is not idle")
 
 
-def run(root, receipt, journal):
+def validate_prepared(evidence):
+    prepared = datetime.fromisoformat(evidence["preparedAt"])
+    age = (datetime.now(timezone.utc) - prepared).total_seconds()
+    require(0 <= age <= 3600, "Protected preparation expired")
+    require(evidence["project"] == P and evidence["candidate"] == APP
+            and set(evidence["archiveHashes"]) == set(OLD), "Wrong rollback evidence")
+
+
+def verify_private_timer(token):
+    timer = api.request(token, ready.CF + ready.PARENT + "/functions/" + TIMER)
+    require(timer.get("state") == "ACTIVE" and timer.get("environment") == "GEN_2"
+            and timer["buildConfig"]["entryPoint"] == TIMER
+            and not timer.get("eventTrigger"), "Unexpected staging timer")
+    service = timer["serviceConfig"]["service"]
+    require(service.startswith(f"projects/{P}/locations/us-central1/services/"), "Unexpected timer service")
+    policy = api.request(token, "https://run.googleapis.com/v2/" + service + ":getIamPolicy")
+    invokers = [binding for binding in policy.get("bindings", []) if binding.get("role") == "roles/run.invoker"]
+    require(invokers == [{"role": "roles/run.invoker", "members": ["serviceAccount:" + INVOKER]}],
+            "Unexpected private timer invoker")
+    require(not api.request(token, "https://run.googleapis.com/v2/" + service).get("invokerIamDisabled", False),
+            "Timer invoker IAM check is disabled")
+    return timer
+
+
+def run(root, receipt, journal, prepared=None):
     env = os.environ
     preflight.guard({**env, "SESSION_XP_PHASE": "SESSION_XP_1208_READ_ONLY"})
     require(env["GITHUB_WORKFLOW_REF"] == preflight.TRUSTED_WORKFLOW and env.get("CONFIRM_PHASE") == PHASE,
@@ -121,24 +145,17 @@ def run(root, receipt, journal):
     require(bool(publisher), "Missing staging publisher token")
     ready.require_permissions(deployer, ready.PROJECT_IAM, {
         "cloudfunctions.functions.get", "cloudfunctions.functions.list", "cloudfunctions.functions.update",
-        "cloudfunctions.functions.create", "cloudfunctions.functions.delete", "cloudfunctions.functions.sourceCodeSet",
-        "cloudfunctions.operations.get", "cloudscheduler.jobs.create", "cloudscheduler.jobs.get",
-        "cloudscheduler.jobs.delete", "run.services.get", "run.services.getIamPolicy", "run.services.setIamPolicy"})
+        "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get",
+        "run.services.get", "run.services.getIamPolicy"})
     ready.require_permissions(publisher, ready.PROJECT_IAM, {
         "firebasehosting.sites.get", "firebasehosting.sites.update", "firebaserules.releases.get"})
-    verify_scheduler_identity(deployer)
-    for sa in (INVOCER,):
-        ready.require_permissions(deployer,
-            f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{sa}:testIamPermissions",
-            {"iam.serviceAccounts.actAs"})
     f_url = lambda n: ready.CF + ready.PARENT + "/functions/" + n
     live = lambda: preflight.check.current_hosting(publisher)
     rules = lambda: install.rules_ptr(publisher)
     before_rules = rules()
-    config = lambda: optional(publisher, FIRESTORE_SETTINGS)
-    require(config() is None, "Staging pilot settings already exist; reconcile before deploying")
-    require(optional(deployer, f_url(TIMER)) is None and optional(deployer, JOBROOT + "/" + JOB) is None,
-            "Staging timer or scheduler job already exists")
+    verify_idle(publisher)
+    if prepared is None:
+        require(optional(deployer, f_url(TIMER)) is None, "Staging timer already exists")
     old, archives, payloads = {}, {}, {}
     for name in OLD:
         row, seen = api.request(deployer, f_url(name)), saved["functions"][name]
@@ -149,7 +166,7 @@ def run(root, receipt, journal):
         ids = {row["buildConfig"].get("serviceAccount", "").split("/")[-1],
                row["serviceConfig"].get("serviceAccountEmail", "")}
         for sa in ids:
-            require(sa == INVOCER or re.fullmatch(r"[a-z][a-z0-9-]+@sandman-combat-staging\.iam\.gserviceaccount\.com", sa),
+            require(sa == INVOKER or re.fullmatch(r"[a-z][a-z0-9-]+@sandman-combat-staging\.iam\.gserviceaccount\.com", sa),
                     "Unverified existing staging runtime identity")
             ready.require_permissions(deployer,
                 f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{sa}:testIamPermissions",
@@ -161,66 +178,60 @@ def run(root, receipt, journal):
 
     hosting_manifest = {"applicationSha": APP, "hosting": {p: actual[p] for p in HOSTING}}
     require(live() == saved["hosting"] and rules() == before_rules, "Staging Hosting or Rules drift")
-    log("ROLLBACK_ARCHIVES_VERIFIED", archiveHashes={n: api.sha(archives[n]) for n in OLD})
+    evidence = {
+        "run": env["GITHUB_RUN_ID"], "commit": env["GITHUB_SHA"], "project": P, "candidate": APP,
+        "baselineSha256": api.sha(receipt.read_bytes()), "manifest": actual, "rules": before_rules,
+        "archiveHashes": {name: api.sha(archives[name]) for name in OLD},
+    }
+    if prepared is None:
+        with journal.open("x") as handle:
+            json.dump({**evidence, "preparedAt": datetime.now(timezone.utc).isoformat()}, handle, sort_keys=True)
+        print("PASS_STAGING_ROLLBACK_VERIFIED_NO_WRITES", flush=True)
+        return
+    approved = json.loads(prepared.read_text())
+    validate_prepared(approved)
+    require({key: approved.get(key) for key in evidence} == evidence, "Protected preparation drift")
+    timer = verify_private_timer(deployer)
+    timer_source = timer["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
+    require(install.archive_files(install.capture_archive((deployer, publisher), TIMER, timer_source))
+            == install.archive_files((root / "functions" / f"{TIMER}.zip").read_bytes()),
+            "Installed timer source differs")
+    log("ROLLBACK_ARCHIVES_VERIFIED", archiveHashes=evidence["archiveHashes"],
+        timerRevision=timer["serviceConfig"]["revision"])
+    log("STOP_RECONCILE_IF_HOSTING_VERSION_PREPARATION_INTERRUPTED")
     version = install.make_version(publisher, saved["hosting"], hosting_manifest, root, log)
     require(live() == saved["hosting"] and all(api.request(deployer, f_url(n)) == old[n] for n in OLD)
-            and rules() == before_rules and config() is None, "Staging changed before deploy")
-    updated, released, ambiguous, created_timer = {}, None, False, False
+            and rules() == before_rules, "Staging changed before deploy")
+    verify_idle(publisher)
+    updated, released, ambiguous = {}, None, False
     try:
         for name in OLD:
             ambiguous = True
             updated[name] = install.patch(deployer, name, old[name], payloads[name], log)
             ambiguous = False
+            ambiguous = True
             after_source = updated[name]["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
             require(install.archive_files(install.capture_archive((deployer, publisher), name, after_source))
                     == install.archive_files(payloads[name]), "Installed source differs: " + name)
+            ambiguous = False
         for name in OLD:
             status, _ = preflight.check.transport.call(
                 f"https://us-central1-{P}.cloudfunctions.net/{name}", {"data": {}}, None)
             require(status == 401, f"Signed-out transport did not reject {name}")
-        # A CLI invocation supplies the timer's private, resource-local invoker and OIDC job.
-        require(config() is None and optional(deployer, f_url(TIMER)) is None
-                and optional(deployer, JOBROOT + "/" + JOB) is None, "Staging timer precondition changed")
-        checkout = Path(env["RUNNER_TEMP"]) / "xp1208-scheduler"
-        checkout.mkdir()
-        (checkout / "functions").mkdir()
-        import zipfile
-        with zipfile.ZipFile(root / "functions" / f"{TIMER}.zip") as z:
-            require(all(not Path(n).is_absolute() and ".." not in Path(n).parts for n in z.namelist()),
-                    "Unexpected timer archive path")
-            z.extractall(checkout / "functions")
-        (checkout / "firebase.json").write_text(json.dumps({"functions": {"source":"functions", "runtime":"nodejs22",
-                                                                          "codebase":"session-xp-1208"}}))
         ambiguous = True
-        subprocess.run(["npx", "--yes", "firebase-tools@15.11.0", "deploy", "--config", "firebase.json",
-                        "--project", P, "--only", f"functions:{TIMER}", "--non-interactive"],
-                       cwd=checkout, check=True)
-        timer = api.request(deployer, f_url(TIMER))
-        job = optional(deployer, JOBROOT + "/" + JOB)
-        require(job is not None, "Scheduler job was not created")
-        service = timer["serviceConfig"]["service"]
-        require(service.startswith(f"projects/{P}/locations/us-central1/services/"), "Unexpected timer service")
-        policy = api.request(deployer, "https://run.googleapis.com/v2/" + service + ":getIamPolicy")
-        invokers = [b for b in policy.get("bindings", []) if b.get("role") == "roles/run.invoker"]
-        require(len(invokers) == 1 and invokers[0].get("members") == ["serviceAccount:" + INVOCER]
-                and job["httpTarget"]["oidcToken"]["serviceAccountEmail"] == INVOCER,
-                "Unexpected private scheduler identity")
-        svc = api.request(deployer, "https://run.googleapis.com/v2/" + service)
-        require(not svc.get("invokerIamDisabled", False)
-                and job["httpTarget"]["uri"] == timer["serviceConfig"]["uri"]
-                and config() is None, "Timer is not isolated")
-        created_timer = True
-        log("PRIVATE_TIMER_INSTALLED", revision=timer["serviceConfig"]["revision"], job=JOB, pilotEnabled=False)
-        require(live() == saved["hosting"] and rules() == before_rules
+        verify_idle(publisher)
+        require(verify_private_timer(deployer) == timer
+                and live() == saved["hosting"] and rules() == before_rules
                 and all(api.request(deployer, f_url(n)) == updated[n] for n in OLD),
-                "Staging changed after timer install")
+                "Staging changed after endpoint install")
         released = install.publish_hosting(publisher, saved["hosting"]["release"], version)
         install.verify_hosted(hosting_manifest, root)
-        require(live()["version"] == version and rules() == before_rules and config() is None,
+        verify_idle(publisher)
+        require(live()["version"] == version and rules() == before_rules,
                 "Postinstall staging drift")
         log("PASS_STAGING_INSTALL_PILOT_DISABLED", hostingRelease=released, signedInAcceptancePending=True)
     except Exception:
-        if ambiguous or created_timer:
+        if ambiguous:
             log("STOP_RECONCILE_MUTATION_BEFORE_RETRY", knownHostingRelease=released)
             raise
         for name, after in reversed(list(updated.items())):
@@ -237,7 +248,7 @@ if __name__ == "__main__":
     op, *paths = sys.argv[1:]
     if op == "package" and len(paths) == 2:
         build(*map(Path, paths))
-    elif op == "install" and len(paths) == 3:
+    elif (op, len(paths)) in {("prepare", 3), ("install", 4)}:
         run(*map(Path, paths))
     else:
-        raise SystemExit("Expected package APP OUT or install BUNDLE RECEIPT JOURNAL")
+        raise SystemExit("Expected package APP OUT or prepare BUNDLE RECEIPT EVIDENCE or install BUNDLE RECEIPT JOURNAL EVIDENCE")
