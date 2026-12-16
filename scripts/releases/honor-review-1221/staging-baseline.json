@@ -1,0 +1,36 @@
+{
+  "status": "PASS_READ_ONLY_BASELINE_AND_LOCAL_HONOR_PACKAGE",
+  "project": "sandman-combat-staging",
+  "reviewedCandidate": "91987c097e527c7c56e9010136fc2230b32ce410",
+  "function": {
+    "target": "projects/sandman-combat-staging/locations/us-central1/functions/xpHttp",
+    "revision": "xphttp-00005-fiw",
+    "metadataSha256": "fe748597aacccea9bb6d31bc9d5dd241f4280b0bc668868839b58326785c2aae",
+    "rollbackSource": "gs://gcf-v2-sources-991554514268-us-central1/xpHttp/function-source.zip#1797454875565736",
+    "rollbackSha256": "87fe533a38f1d378c0dc22b2d985a8b2aca071e47e351c24be5d700963040c4c",
+    "packageSha256": "29db4169ad8a7d2f7dbafb13e9eae0676d0714f6d8d222967d366d7b61e3f839",
+    "changedFiles": [
+      "lib/modules/xpHttp.js",
+      "lib/services/honorReviewReconciliationPolicy.js"
+    ]
+  },
+  "hostingRollback": {
+    "release": "sites/sandman-combat-staging/releases/1797454954661000",
+    "version": "sites/sandman-combat-staging/versions/01c6c95a1f3ee4e3",
+    "count": 3150,
+    "configSha256": "b47cc6b1ff332bb0db360bfb891da0f4239eb61cad31d5e2dab1203ccf9dcf6f",
+    "inventorySha256": "4ea76f019d0cb603d5e8c471c1599c6e3925e59ff6f800ed035599e733a7d299",
+    "priorTargetHashes": {
+      "/coaches/lanes/honor/index.html": "2268515d0e3deefbf63b5bc09c787763a596cfad0f72718e42fbcb703653a0d3",
+      "/coaches/lanes/honor/review.js": "d6ff93d3f93bea0c390e0d7e93eac330b42b43685d1c17ce86366a13924135ab"
+    },
+    "priorRawSha256": {
+      "/coaches/lanes/honor/index.html": "e50ba9c97f3fcaba40f5f9ff26a074f159b9310a49414be0368cc66178d395cc",
+      "/coaches/lanes/honor/review.js": "d50bc8bb6ce02765b1bab4f5717339a68e57556e7818f9d5f6699fe6ddc9ada5"
+    }
+  },
+  "hostingPackageSha256": {
+    "/coaches/lanes/honor/index.html": "78787833d2b1fb51060c5515076cf370b96abf952f6b7bc7aff0c142b5a5ebcc",
+    "/coaches/lanes/honor/review.js": "a18a4d4bf02d205f06d9a9a3581ce4d66af7ccddc01df0023e2c48162fd1d698"
+  }
+}

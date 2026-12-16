@@ -35,3 +35,19 @@ With synthetic records established via a separately approved fixture procedure, 
 3. Verify ordinary signed-in review still records the authenticated coach and an eligible fictional award still behaves as before. Never reuse any award from production for this check.
 
 When all checks pass and fixtures are accounted for, bring the staging evidence and captured rollback versions to Coach before requesting a production release. This is separate from any #1208 automatic XP enablement.
+
+## Exact staging installer (separate authorization required)
+
+This installer is pinned to the successful staging receipt `staging-baseline.json`. A different successful preflight is not interchangeable. Before execution, verify the checkout is reviewed clean current main, there is no other staging release or acceptance running, keep the private preflight output, use the existing staging owner login, and separately authorize **one** install and synthetic acceptance. Use Node 22 with pinned dependencies installed. Do not grant IAM or create credentials. The scheduler must already be paused and the award pilot absent.
+
+The operator runs this from repo root with the actual reviewed tooling merge SHA, existing private package directory under `/tmp`, and a new journal path under `/tmp`:
+
+```bash
+python3 scripts/releases/honor-review-1221/stage-install.py \
+  sandman-combat-staging HONOR_1221_STAGE_ONLY_INSTALL_AND_TEST \
+  REVIEWED_TOOLING_MERGE_SHA /tmp/CONFIRMED_PREFLIGHT/output /tmp/NEW_DIRECTORY/honor-install.jsonl
+```
+
+The script checks original package and rollback hashes and staging backend and Hosting baselines. It updates only `xpHttp`, verifies the source archive on the active revision, then seeds one uniquely named fictional coach and one fictional athlete with a matching already-recorded +5 receipt and archived review. It tests the signed-in close-only request, replay, and lack of change to XP balance, receipt, archive and XP ledgers. The script verifies its own fixture cleanup before creating and publishing the two-file Hosting overlay. This API acceptance does not replace an interactive Coach page check.
+
+A pass requires `PASS_HONOR_1221_STAGING_ONLY` in the install journal and `PASS_EXISTING_FIVE_XP_NO_NEW_AWARD_AND_CLEAN` in its private acceptance receipt. Any other result is **stop and reconcile**. No automatic retry or blind rollback occurs. If the backend changed but the test did not pass, the Hosting step did not run; reconcile the active source and the acceptance receipt before authorizing a rollback. If Hosting was published, restore the pinned prior Hosting version before restoring the pinned backend archive, under a separately authorized guarded rollback. Do not use these scripts on production. No auto-XP scheduler run, resume, or cleanup of prior attempts is part of this installer.
