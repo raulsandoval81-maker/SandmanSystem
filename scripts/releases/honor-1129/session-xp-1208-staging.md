@@ -11,6 +11,14 @@ Keep the run #64 journal as historical evidence. Run #64 is source evidence only
    python3 scripts/releases/honor-1129/session-xp-1208-admin-timer.py recover sandman-combat-staging RUN_ID /tmp/new-recovery-journal.jsonl
    ```
 
-   Use a new journal path. The command checks the run #64 package, the resolved source generation, both rollback archives, the Hosting rollback version, Rules, and idle settings. It creates the four-hour UTC job, verifies it is paused, adds the existing scheduler invoker, and verifies both again.
+   If resuming the paused job left by run `49898049047`, **do not use `recover`**. Use the reviewed and merged staging recovery script with the interrupted run's original journal and a new journal path. `RUN_ID` must have fresh protected preparation and a waiting final job. Use the original run only if it still meets both conditions.
+
+   ```sh
+   python3 scripts/releases/honor-1129/session-xp-1208-admin-timer.py resume-existing sandman-combat-staging RUN_ID ORIGINAL_JOURNAL NEW_JOURNAL
+   ```
+
+   Resumption requires the exact one-entry interrupted journal, the expected timer and rollback evidence, and the exact paused job with no existing invoker binding. Scheduler may serialize the same target with one trailing slash; the OIDC audience must still match the function URI exactly. Resumption does not create, pause, resume, patch, or delete a Scheduler job. It records a new journal and adds only the previously approved staging invoker.
+
+   For a new recovery with no job, use a new journal path. The command checks the run #64 package, the resolved source generation, both rollback archives, the Hosting rollback version, Rules, and idle settings. It creates the four-hour UTC job, verifies it is paused, adds the existing scheduler invoker, and verifies both again.
 3. Only after the command reports `PRIVATE_TIMER_VERIFIED_PAUSED`, approve the final staging job with the exact comment `PRIVATE_TIMER_VERIFIED_PAUSED`. The job checks the approval history and repeats its live checks before publishing.
 4. For a completed recovery only, use `rollback sandman-combat-staging - /tmp/new-recovery-journal.jsonl` with the same script. It removes only the recorded invoker and job after live checks. Preserve both journals. If any write is uncertain, stop and reconcile before retrying or rolling back.
