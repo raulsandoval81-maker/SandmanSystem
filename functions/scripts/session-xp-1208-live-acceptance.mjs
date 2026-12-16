@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
+import { guardCleanup, interruptedRuns, runInterruptedCleanup } from "./session-xp-1208-cleanup-plan.mjs";
 
 const project = "sandman-combat-staging";
 const repo = "raulsandoval81-maker/SandmanSystem";
@@ -154,7 +155,9 @@ export function checkAward(scenario, lane, rows) {
 }
 
 async function main() {
-  const ownerMode = process.argv[2] === "--staging-owner";
+  const reconcileApply = process.argv[2] === "--staging-owner-cleanup-apply";
+  const reconcile = reconcileApply || process.argv[2] === "--staging-owner-cleanup-preview";
+  const ownerMode = reconcile || process.argv[2] === "--staging-owner";
   const cleanupOnly = process.argv[2] === "--pilot-off";
   assert(process.argv.length === (ownerMode || cleanupOnly ? 3 : 2));
   const out = process.env.XP1208_ACCEPTANCE_RECEIPT;
@@ -163,6 +166,7 @@ async function main() {
   let checkout;
   if (ownerMode) {
     guardOwner(process.env);
+    if (reconcile) guardCleanup(process.env, reconcileApply);
     // Refuse any previous receipt before fetching credentials or touching staging.
     writeFileSync(out, JSON.stringify({ project, run, status: "STOP_NO_RETRY", phase: "owner checkout and install evidence" }) + "\n",
       { flag: "wx", mode: 0o600 });
@@ -200,7 +204,7 @@ async function main() {
       "The existing shared staging scheduler must remain off");
   }
   const phase = { project, run, checks: [], status: "STOP_NO_RETRY",
-    ...(ownerMode ? { mode: "staging-owner", checkout, installRun, installArtifact } : {}) };
+    ...(ownerMode ? { mode: reconcile ? "staging-owner-cleanup" : "staging-owner", checkout, installRun, installArtifact } : {}) };
   const save = () => writeFileSync(out, JSON.stringify(phase, null, 2) + "\n");
   const mark = name => { phase.checks.push(name); save(); console.log(name); };
   if (!cleanupOnly) save();
@@ -326,6 +330,39 @@ async function main() {
       if (row.exists) { assert(owned(row.data())); tx.delete(staff); }
     });
     assert(!(await staff.get()).exists);
+  }
+
+  if (reconcile) {
+    phase.reconciles = interruptedRuns;
+    phase.phase = "verify cleanup boundary";
+    save();
+    try {
+      const marker = await call(origin + "/staging-environment.json", { token: null });
+      assert(marker.projectId === project && marker.syntheticDataOnly === true);
+      const required = ["cloudscheduler.jobs.get", "cloudfunctions.functions.get",
+        "run.services.getIamPolicy", "datastore.entities.get", "datastore.entities.list", "firebaseauth.users.get"];
+      if (reconcileApply) required.push("firebaseauth.users.delete", "datastore.entities.delete");
+      const { permissions = [] } = await getPermissions(required);
+      assert(required.every(key => permissions.includes(key)), "Existing staged cleanup permissions missing");
+      async function verifyIdle() {
+        const [timer, job, policy, settings] = await Promise.all([readTimer(), schedulerJob(), readInvokers(), pilot.get()]);
+        assert.equal(timer.serviceConfig.revision, "stagingsessionautoawards-00001-vex");
+        assert.equal(timer.buildConfig.sourceProvenance.resolvedStorageSource.generation, "1797394990535584");
+        checkJob(job, timer.serviceConfig.uri);
+        checkInvite(policy);
+        assert(!settings.exists, "Cleanup requires an absent pilot");
+        await checkSharedIdle();
+      }
+      phase.phase = reconcileApply ? "verify approved inventory and remove only owned records" : "read-only inventory";
+      save();
+      await runInterruptedCleanup({ db, auth, checkout, verifyIdle, receipt: phase, save,
+        approvedDigest: reconcileApply ? process.env.XP1208_CLEANUP_APPROVED_SHA256 : null });
+      console.log(phase.status);
+    } finally {
+      await db.terminate();
+      await deleteApp(app);
+    }
+    return;
   }
 
   if (cleanupOnly) {

@@ -50,3 +50,23 @@ Use this path only after separate approval to run the live staging test. Do not 
 The script rechecks the clean, current `main` checkout, verifies the exact protected install receipt and its hash, verifies the live staging-only boundary, checks existing permissions, and requires the exact timer source and paused scheduler with no active pilot. It creates only temporary test records. Manual dispatch does not resume the schedule. The same award and cleanup checks apply as in CI. No deploy, IAM change, or production access is part of this procedure.
 
 A pass requires `PASS_STAGING_SYNTHETIC_XP_ACCEPTANCE_PILOT_OFF` in the receipt. On any failure, interruption, or ambiguous result, preserve the receipt, stop, and reconcile the single attempt before another run. Do not recreate the timer, resume scheduling, or delete uncertain records.
+
+## Reconcile the two interrupted Cloud Shell attempts (do not rerun)
+
+The only allowed runs are `1797460592512366048` and `1797460688747195126`. Preserve both original receipts. Operational approval for a preview is separate from approval to delete. Do not run these commands at the same time as another staging acceptance or timer operation.
+
+Use the Cloud Shell prerequisites above, with a new clean HTTPS checkout matching the exact reviewed current main SHA, Node 22, and the existing owner sign-in. Run both offline Node test files. From the repo root, prepare the **read-only preview** (replace `REVIEWED_MERGE_SHA` with the full reviewed merge SHA):
+
+```bash
+out="$(mktemp -d /tmp/xp1208-cleanup.XXXXXX)"
+env -u GCE_METADATA_HOST TEST_PROJECT=sandman-combat-staging \
+  TEST_CONFIRMATION=SESSION_XP_1208_OWNER_SYNTHETIC_ONLY \
+  XP1208_OWNER_REVIEWED_SHA=REVIEWED_MERGE_SHA \
+  XP1208_ACCEPTANCE_RECEIPT="$out/preview.json" \
+  XP1208_CLEANUP_CONFIRMATION=PREVIEW_XP1208_TWO_STAGING_RUNS \
+  node functions/scripts/session-xp-1208-live-acceptance.mjs --staging-owner-cleanup-preview
+```
+
+Review the complete preview receipt before any writes. It lists exact known staging fixtures and related records found under the two synthetic namespaces. The digest binds the reviewed checkout, document versions, and synthetic Auth account creation timestamps. Unknown child collections, conflicting ownership, any active pilot, or a changed scheduler/timer stop the operation.
+
+Only after separate explicit approval for the exact preview, use a **new receipt path** with `--staging-owner-cleanup-apply`, `XP1208_CLEANUP_CONFIRMATION=DELETE_XP1208_TWO_STAGING_RUNS`, and `XP1208_CLEANUP_APPROVED_SHA256` set to the approved preview digest. Apply is locked until 23:50 UTC on December 16, 2026, to let any outstanding scheduler request expire. Apply rechecks the inventory and uses Firestore update-time preconditions on the exact deletes. Firebase Auth and Firestore cannot commit together; preserve the apply receipt and stop if the process is interrupted or does not report `PASS_STAGING_CLEANUP_VERIFIED`. Do not rerun the acceptance test or use any wildcard deletion.
