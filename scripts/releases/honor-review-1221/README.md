@@ -51,3 +51,19 @@ python3 scripts/releases/honor-review-1221/stage-install.py \
 The script checks original package and rollback hashes and staging backend and Hosting baselines. It updates only `xpHttp`, verifies the source archive on the active revision, then seeds one uniquely named fictional coach and one fictional athlete with a matching already-recorded +5 receipt and archived review. It tests the signed-in close-only request, replay, and lack of change to XP balance, receipt, archive and XP ledgers. The script verifies its own fixture cleanup before creating and publishing the two-file Hosting overlay. This API acceptance does not replace an interactive Coach page check.
 
 A pass requires `PASS_HONOR_1221_STAGING_ONLY` in the install journal and `PASS_EXISTING_FIVE_XP_NO_NEW_AWARD_AND_CLEAN` in its private acceptance receipt. Any other result is **stop and reconcile**. No automatic retry or blind rollback occurs. If the backend changed but the test did not pass, the Hosting step did not run; reconcile the active source and the acceptance receipt before authorizing a rollback. If Hosting was published, restore the pinned prior Hosting version before restoring the pinned backend archive, under a separately authorized guarded rollback. Do not use these scripts on production. No auto-XP scheduler run, resume, or cleanup of prior attempts is part of this installer.
+
+## Resume from the verified staging backend, without reinstalling
+
+The one supported resume is the prior staging install at `/tmp/honor1221-install.qP47Xw/honor-install.jsonl`. Its server revision `xphttp-00006-luv` was verified before a journal-order error stopped the test before it created a receipt or records. Preserve that journal. Do not rerun the original install.
+
+After the resume tooling is reviewed, merged, **and separately authorized for one attempt**, provide the exact passed preflight directory and the reviewed tooling merge SHA in the same owner's staging Cloud Shell:
+
+```bash
+python3 scripts/releases/honor-review-1221/stage-install.py \
+  sandman-combat-staging HONOR_1221_STAGE_ONLY_RESUME_TEST \
+  REVIEWED_TOOLING_MERGE_SHA /tmp/CONFIRMED_PREFLIGHT/output \
+  /tmp/honor1221-install.qP47Xw/honor-resume.jsonl \
+  /tmp/honor1221-install.qP47Xw/honor-install.jsonl
+```
+
+It verifies the exact previous journal, missing previous test receipt, present deployed source bytes, original rollback ZIP, unchanged Hosting, and paused scheduler. It cannot upload or patch the function on this path. It writes a new journal, runs only the isolated signed-in test, and publishes the two page files only after the test and fixture cleanup succeed. Run `node --test functions/tests/honor-1221-staging-journal.test.mjs` in addition to the Python tests. Any stop or drift requires reconciliation; do not replace or delete existing journals.
