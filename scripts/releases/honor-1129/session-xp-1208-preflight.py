@@ -9,7 +9,7 @@ check = importlib.import_module("release-staging-preflight")
 api, ready = check.api, check.ready
 REPO = "raulsandoval81-maker/SandmanSystem"
 PROJECT = "sandman-combat-staging"
-CANDIDATE = "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+CANDIDATE = "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
 WORKFLOW = f"{REPO}/.github/workflows/session-xp-1208-staging.yml@refs/heads/main"
 
 TRUSTED_WORKFLOW = f"{REPO}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"

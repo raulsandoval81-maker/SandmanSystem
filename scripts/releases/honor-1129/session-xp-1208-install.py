@@ -19,6 +19,8 @@ P, REPO, APP = preflight.PROJECT, preflight.REPO, preflight.CANDIDATE
 TIMER = "stagingSessionAutoAwards"
 OLD = ("spartanSessionCall", "xpHttp")
 PHASE = "SESSION_XP_1208_STAGE_INSTALL"
+# This immutable receipt predates the cadence change and pins resource rollback pointers.
+BASELINE_CANDIDATE = "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
 # Only these files from the tested feature may enter existing endpoint archives.
 COMPILED = {
     "lib/modules/athlete/spartanSessionCall.js",
@@ -70,7 +72,7 @@ def verify_delta(before, after):
 def validate_receipt(path):
     row = json.loads(path.read_text())
     require(row.get("status") == "STAGING_1208_ROLLBACK_POINTERS_CAPTURED"
-            and row.get("project") == P and row.get("candidate") == APP
+            and row.get("project") == P and row.get("candidate") == BASELINE_CANDIDATE
             and row.get("deploymentPerformed") is False and row.get("timerAlreadyInstalled") is False
             and set(row.get("functions", ())) == set(OLD), "Wrong preflight receipt")
     return row

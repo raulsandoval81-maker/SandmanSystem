@@ -1844,11 +1844,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
         with:
-          ref: b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          ref: 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -1856,7 +1856,7 @@ jobs:
       - name: Compile and test the exact feature candidate without cloud credentials
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          test "$(git rev-parse HEAD)" = 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           grep -Fq 'export { stagingSessionAutoAwards }' functions/src/staging.ts
           ! grep -q stagingSessionAutoAwards functions/src/index.ts
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
@@ -1928,11 +1928,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
       - uses: actions/checkout@v4
         with:
-          ref: b4ae9ab45b8a73e40eb5b086e13f6d7882be7225
+          ref: 5b7dee5b97ef7b6893bc631938bcec95a83dfa37
           path: application
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -1986,7 +1986,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '
             .workflow_id == 393367802 and .head_sha == "6fd38c7fa879db7680e4b5b478777c13c2624e52"
@@ -2063,7 +2063,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pulls/1208" | jq -e '
             .state == "open" and .draft == false and .merged == false and .base.ref == "main" and
             .head.repo.full_name == "raulsandoval81-maker/SandmanSystem" and
-            .head.sha == "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
+            .head.sha == "5b7dee5b97ef7b6893bc631938bcec95a83dfa37"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49701821443" | jq -e '
             .workflow_id == 393367802 and .head_sha == "6fd38c7fa879db7680e4b5b478777c13c2624e52"

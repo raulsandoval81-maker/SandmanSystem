@@ -16,6 +16,8 @@ api, ready = release.api, release.ready
 P, REPO, APP = release.P, release.REPO, release.APP
 TIMER, JOB, INVOKER = release.TIMER, release.JOB, release.INVOKER
 OWNER = "raulsandoval81@gmail.com"
+SCHEDULE = "0 */4 * * *"
+TIME_ZONE = "Etc/UTC"
 PARENT = ready.CF + ready.PARENT
 TIMER_URL = PARENT + "/functions/" + TIMER
 JOB_URL = release.JOBROOT + "/" + JOB
@@ -110,7 +112,7 @@ def scheduler_request(token, method, url, body=None):
 
 def verify_job(token, timer):
     row = scheduler_request(token, "GET", JOB_URL)
-    require(row["state"] == "PAUSED" and row["schedule"] == "*/5 * * * *"
+    require(row["state"] == "PAUSED" and row["schedule"] == SCHEDULE and row["timeZone"] == TIME_ZONE
             and row["httpTarget"]["uri"] == timer["serviceConfig"]["uri"]
             and row["httpTarget"]["httpMethod"] == "POST"
             and row["httpTarget"]["oidcToken"] == {
@@ -161,7 +163,7 @@ def install_timer(token, payload, evidence, baseline, journal):
     release.verify_idle(token)
     uri = timer["serviceConfig"]["uri"]
     scheduler_request(token, "POST", release.JOBROOT, {
-        "name": ready.PARENT + "/jobs/" + JOB, "schedule": "*/5 * * * *", "timeZone": "Etc/UTC",
+        "name": ready.PARENT + "/jobs/" + JOB, "schedule": SCHEDULE, "timeZone": TIME_ZONE,
         "httpTarget": {"uri": uri, "httpMethod": "POST",
                        "oidcToken": {"serviceAccountEmail": INVOKER, "audience": uri}},
     })

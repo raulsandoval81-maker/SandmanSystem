@@ -1,6 +1,6 @@
 # #1208 protected staging installation
 
-The candidate stays pinned and unmerged. The installer uses the existing protected staging workflow, the existing staging deployer and publisher, and an existing signed-in staging owner session for the private timer.
+The candidate stays pinned at `5b7dee5b97ef7b6893bc631938bcec95a83dfa37` and unmerged. The private job checks at four-hour UTC intervals. Complete submissions become eligible at 20 hours. The original protected baseline still pins the rollback resources and is revalidated against live staging. The installer uses the existing protected staging workflow, the existing staging deployer and publisher, and an existing signed-in staging owner session for the private timer.
 
 1. Dispatch `session-xp-1208-install` for `sandman-combat-staging` with `SESSION_XP_1208_STAGE_INSTALL` on main. Approve the staging preparation job. It verifies the protected baseline, downloads both generation-pinned rollback archives, verifies the candidate deltas and Hosting rollback version, and writes only GitHub evidence.
 2. Wait for preparation to succeed and the final staging job to wait for approval. From a trusted main checkout at that run's head SHA with existing GitHub CLI and staging-owner gcloud sessions, run:
