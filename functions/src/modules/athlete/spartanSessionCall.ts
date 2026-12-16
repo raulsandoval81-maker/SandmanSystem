@@ -191,7 +191,7 @@ export const spartanSessionCall = onCall(async request => {
     throw new HttpsError("invalid-argument", "Reload and review the current submission.");
   }
   if (data.action === "approve") {
-    return verifySpartanStrengthXp(uid, athleteId, sessionN, data.verifiedMinutes, data.revision);
+    return verifySpartanStrengthXp(uid, athleteId, sessionN, data.revision);
   }
 
   const refs = spartanRefs(db, athleteId, sessionN);

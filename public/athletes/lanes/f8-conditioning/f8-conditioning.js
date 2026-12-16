@@ -607,7 +607,7 @@ ${esc(coachReminder)}
               : isPending
                 ? "Submitted. Awaiting coach review."
                 : isApproved
-                  ? "Approved."
+                  ? Number(existing?.awardedXp) > 0 ? "XP earned." : "Approved."
                   : ""
           }
         </div>

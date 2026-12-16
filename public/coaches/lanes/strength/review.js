@@ -1,3 +1,4 @@
+import { runTransaction } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 import { loadCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
 // /public/coaches/lanes/strength/review.js
 
@@ -421,16 +422,70 @@ async function loadRemoteRequests() {
   }
 }
 
+function renderIronPilotCard({ athleteId, logKey, entry }) {
+  const status = entry.status || "pending";
+  const done = status === "closed";
+  return `<details class="submission-card" style="margin-bottom:12px;padding:12px;border:1px solid #27304a;border-radius:14px">
+    <summary>${esc(athleteId)} · Iron Work · ${esc(safeWhen(entry.submittedAt))} · ${esc(done ? (entry.awardMode === "automatic" ? "Auto-awarded" : "Coach awarded") : status)}</summary>
+    <p>${esc(entry.topMovement)} · ${esc(entry.setsCompleted)} sets · ${esc(entry.repsCompleted)} reps</p>
+    <p>${esc(entry.note)}</p>
+    ${status === "pending" ? `<button type="button" data-iron-action="award" data-iron-athlete="${esc(athleteId)}" data-iron-log="${esc(logKey)}">Award +10</button>
+      <button type="button" data-iron-action="revision" data-iron-athlete="${esc(athleteId)}" data-iron-log="${esc(logKey)}">Needs revision</button>` : ""}
+    <p data-iron-message role="status"></p>
+  </details>`;
+}
+
+function bindIronPilotReview() {
+  container.querySelectorAll("[data-iron-action]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const { ironAthlete: athleteId, ironLog: logKey, ironAction: action } = button.dataset;
+      const message = button.closest("details").querySelector("[data-iron-message]");
+      button.disabled = true;
+      try {
+        if (action === "award") {
+          const award = await awardXp({ athleteId, amount: 10, meta: { key: `iron-log-${logKey}` } });
+          if (!award?.ok) throw new Error("No award receipt was returned.");
+        } else if (action === "revision") {
+          const note = window.prompt("What should the athlete revise?")?.trim();
+          if (!note) return;
+          const ref = doc(db, "laneSubmissions", athleteId);
+          await runTransaction(db, async tx => {
+            const snap = await tx.get(ref);
+            const row = snap.data()?.strength_iron_logs?.[logKey];
+            if (row?.status !== "pending") throw new Error("This Iron Work log is no longer pending.");
+            const key = `strength_iron_logs.${logKey}`;
+            tx.update(ref, { [`${key}.status`]: "needs_revision",
+              [`${key}.coachNote`]: note, [`${key}.reviewedAt`]: serverTimestamp() });
+          });
+        }
+        await loadSubmissions();
+      } catch (error) {
+        if (message) message.textContent = error?.message || "Could not update this Iron Work log.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+}
+
 async function loadSubmissions() {
   if (!container) return;
 
   try {
     const snap = await loadCoachLaneSubmissions();
     const rows = [];
+    const ironRows = [];
 
     snap.forEach((docSnap) => {
       const athleteId = docSnap.id;
       const data = docSnap.data() || {};
+      if (db.app.options.projectId === "sandman-combat-staging") {
+        for (const [logKey, entry] of Object.entries(data.strength_iron_logs || {})) {
+          if (/^\d{4}-\d{2}-\d{2}_\d{4}$/.test(logKey) && entry?.kind === "iron") {
+            ironRows.push({ athleteId, logKey, entry });
+          }
+        }
+      }
 
       Object.keys(data).forEach((k) => {
         const entry = data[k];
@@ -458,9 +513,10 @@ async function loadSubmissions() {
       return tb - ta;
     });
 
-    container.innerHTML = rows.length
-      ? rows.map((r) => renderCard(r)).join("")
+    container.innerHTML = rows.length || ironRows.length
+      ? [...ironRows.map(renderIronPilotCard), ...rows.map(renderCard)].join("")
       : `<div class="empty">No Strength submissions in active review.</div>`;
+    bindIronPilotReview();
 
     container.querySelectorAll("button[data-act][data-id][data-key]").forEach((btn) => {
       btn.addEventListener("click", async () => {

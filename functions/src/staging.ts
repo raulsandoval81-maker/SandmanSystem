@@ -24,3 +24,7 @@ export {
 
 // Existing authenticated XP HTTP service, isolated to the staging Firebase project.
 export { xpHttp } from "./modules/xpHttp";
+
+// Synthetic-only Strength / Honor acceptance pilot.
+export { spartanSessionCall } from "./modules/athlete/spartanSessionCall";
+export { stagingSessionAutoAwards } from "./modules/athlete/stagingSessionAutoAwards";
