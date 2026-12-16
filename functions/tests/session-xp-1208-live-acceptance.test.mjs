@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { guard, checkJob, checkAward } from "../scripts/session-xp-1208-live-acceptance.mjs";
+import { guard, guardOwner, checkJob, checkAward } from "../scripts/session-xp-1208-live-acceptance.mjs";
 
 const uri = "https://stagingsessionautoawards-kvzwhz57qq-uc.a.run.app";
 const valid = {
@@ -39,4 +39,17 @@ test("receipts enforce amounts, review timing and duplicate prevention", () => {
     assert.throws(() => checkAward("immediate",lane,[r(amount)]));
     checkAward("immediate",lane,[r(lane==="spartan"?5:10,"coach")]);
   }
+});
+
+test("Cloud Shell owner mode rejects CI, wrong projects and credential overrides", () => {
+  const env = { TEST_PROJECT: "sandman-combat-staging", TEST_CONFIRMATION: "SESSION_XP_1208_OWNER_SYNTHETIC_ONLY", XP1208_OWNER_REVIEWED_SHA: "a".repeat(40) };
+  guardOwner(env);
+  for (const [key, value] of Object.entries({
+    TEST_PROJECT: "sandmandashboard", TEST_CONFIRMATION: "SESSION_XP_1208_SYNTHETIC_ONLY",
+    GCLOUD_PROJECT: "sandmandashboard", FIREBASE_AUTH_EMULATOR_HOST: "localhost:9099",
+    XP1208_OWNER_REVIEWED_SHA: "main", CI: "true", GITHUB_ACTIONS: "true", GITHUB_RUN_ID: "49902946767",
+    GH_TOKEN: "override", GH_HOST: "example.invalid", CLOUDSDK_CORE_ACCOUNT: "other@example.invalid",
+    GOOGLE_APPLICATION_CREDENTIALS: "/test/credentials", CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT: "other@example.invalid",
+  })) assert.throws(() => guardOwner({ ...env, [key]: value }));
+  assert.throws(() => guard(env));
 });

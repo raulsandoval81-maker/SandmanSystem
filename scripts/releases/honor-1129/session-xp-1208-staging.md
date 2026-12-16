@@ -22,3 +22,31 @@ Keep the run #64 journal as historical evidence. Run #64 is source evidence only
    For a new recovery with no job, use a new journal path. The command checks the run #64 package, the resolved source generation, both rollback archives, the Hosting rollback version, Rules, and idle settings. It creates the four-hour UTC job, verifies it is paused, adds the existing scheduler invoker, and verifies both again.
 3. Only after the command reports `PRIVATE_TIMER_VERIFIED_PAUSED`, approve the final staging job with the exact comment `PRIVATE_TIMER_VERIFIED_PAUSED`. The job checks the approval history and repeats its live checks before publishing.
 4. For a completed recovery only, use `rollback sandman-combat-staging - /tmp/new-recovery-journal.jsonl` with the same script. It removes only the recorded invoker and job after live checks. Preserve both journals. If any write is uncertain, stop and reconcile before retrying or rolling back.
+
+## Staging-owner synthetic acceptance (not an install)
+
+Use this path only after separate approval to run the live staging test. Do not rerun the previous GitHub job. It uses a different account. The owner tool requires the existing, verified staging-owner `gcloud` session and an existing GitHub sign-in for read-only install evidence; do not create a key, change IAM, or export credentials. The GitHub Actions installer and acceptance gates are unchanged.
+
+1. Start in a fresh, clean HTTPS checkout of the reviewed main commit in Cloud Shell. Verify its full SHA against the reviewed merge before installing dependencies. Use Node 22 and the checked-in lockfile; use `/tmp` if the home filesystem is near quota.
+2. From the repo root run dependency installation with lifecycle scripts disabled, then the offline tests:
+
+   ```sh
+   npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+   node --test functions/tests/session-xp-1208-live-acceptance.test.mjs
+   ```
+
+3. After separate go-ahead and with no competing staging acceptance underway, replace `REVIEWED_MERGE_SHA` with the full reviewed merge SHA. Keep the receipt in a private new directory and run once:
+
+   ```sh
+   work="$(mktemp -d /tmp/xp1208-owner.XXXXXX)"
+   printf 'Hold on to the acceptance receipt: %s/receipt.json\n' "$work"
+   TEST_PROJECT=sandman-combat-staging \
+     TEST_CONFIRMATION=SESSION_XP_1208_OWNER_SYNTHETIC_ONLY \
+     XP1208_OWNER_REVIEWED_SHA=REVIEWED_MERGE_SHA \
+     XP1208_ACCEPTANCE_RECEIPT="$work/receipt.json" \
+     node functions/scripts/session-xp-1208-live-acceptance.mjs --staging-owner
+   ```
+
+The script rechecks the clean, current `main` checkout, verifies the exact protected install receipt and its hash, verifies the live staging-only boundary, checks existing permissions, and requires the exact timer source and paused scheduler with no active pilot. It creates only temporary test records. Manual dispatch does not resume the schedule. The same award and cleanup checks apply as in CI. No deploy, IAM change, or production access is part of this procedure.
+
+A pass requires `PASS_STAGING_SYNTHETIC_XP_ACCEPTANCE_PILOT_OFF` in the receipt. On any failure, interruption, or ambiguous result, preserve the receipt, stop, and reconcile the single attempt before another run. Do not recreate the timer, resume scheduling, or delete uncertain records.

@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const project = "sandman-combat-staging";
+const repo = "raulsandoval81-maker/SandmanSystem";
+const owner = "raulsandoval81@gmail.com";
+const ownerConfirmation = "SESSION_XP_1208_OWNER_SYNTHETIC_ONLY";
+const installRun = "49902946767";
+const installArtifact = "17048546075";
+const installWorkflow = 393367802;
+const installHead = "4e6402e92b3cbff71b944651e58a5b9b72b99d9b";
+const installDigest = "fe3fab3e6cfc1f74a5c2961d70aa1fd8826b84630d5fd256233a177c15245bda";
+const testedCandidate = "5b7dee5b97ef7b6893bc631938bcec95a83dfa37";
 const number = "991554514268";
 const region = "us-central1";
 const projectPath = "projects/" + project + "/locations/" + region;
@@ -30,12 +42,93 @@ export function guard(env) {
   assert.equal(env.GITHUB_EVENT_NAME, "workflow_dispatch");
   assert.equal(env.GITHUB_RUN_ATTEMPT, "1");
   assert.match(env.GITHUB_RUN_ID ?? "", /^\d{6,20}$/);
-  assert.equal(env.TEST_PROJECT, project);
   assert.equal(env.TEST_CONFIRMATION, confirmation);
+  guardProject(env);
+}
+
+function guardProject(env) {
+  assert.equal(env.TEST_PROJECT, project);
   for (const key of ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST"]) assert(!env[key], "No emulator allowed in live run");
   for (const key of ["GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "CLOUDSDK_CORE_PROJECT"]) {
     if (env[key]) assert.equal(env[key], project);
   }
+}
+
+export function guardOwner(env) {
+  guardProject(env);
+  assert.equal(env.TEST_CONFIRMATION, ownerConfirmation);
+  assert.match(env.XP1208_OWNER_REVIEWED_SHA ?? "", /^[a-f0-9]{40}$/, "Use the reviewed full merge SHA");
+  for (const key of Object.keys(env)) {
+    assert(!env[key] || (!key.startsWith("GITHUB_") && !key.startsWith("ACTIONS_") &&
+      !key.startsWith("CLOUDSDK_AUTH_") && ![
+        "CI", "GH_TOKEN", "GH_ENTERPRISE_TOKEN", "GH_HOST", "GOOGLE_APPLICATION_CREDENTIALS",
+        "CLOUDSDK_CORE_ACCOUNT", "GOOGLE_CLOUD_UNIVERSE_DOMAIN", "GCE_METADATA_HOST",
+      ].includes(key)), "Owner mode needs the existing local sign-ins without credential overrides");
+  }
+}
+
+export function checkOwnerInstall(run, zipBytes, names, journal) {
+  assert.equal(String(run.id), installRun);
+  assert.equal(run.workflow_id, installWorkflow);
+  assert.equal(run.head_sha, installHead);
+  assert.equal(run.head_branch, "main");
+  assert.equal(run.event, "workflow_dispatch");
+  assert.equal(run.run_attempt, 1);
+  assert.equal(run.conclusion, "success");
+  assert.equal(createHash("sha256").update(zipBytes).digest("hex"), installDigest);
+  assert.equal(names.trim(), "xp1208-install.jsonl");
+  const last = journal.trim().split("\n").map(line => JSON.parse(line)).at(-1);
+  assert.equal(last.stage, "PASS_STAGING_INSTALL_PILOT_DISABLED");
+  assert.equal(last.project, project);
+  assert.equal(last.candidate, testedCandidate);
+  assert.equal(last.signedInAcceptancePending, true);
+}
+
+function command(bin, args, options = {}) {
+  // Avoid forwarding subprocess stderr or command output to a receipt.
+  return execFileSync(bin, args, { stdio: ["ignore", "pipe", "pipe"], timeout: 30000, ...options });
+}
+
+function ownerCheckoutAndEvidence() {
+  const cwd = fileURLToPath(new URL("../../", import.meta.url));
+  const git = (...args) => command("git", args, { cwd, encoding: "utf8" }).trim();
+  const github = (endpoint, encoding = "utf8") =>
+    command("gh", ["api", "--hostname", "github.com", endpoint], { cwd, encoding });
+  assert.equal(git("remote", "get-url", "origin"), "https://github.com/" + repo + ".git");
+  assert.equal(git("status", "--porcelain", "--untracked-files=all"), "");
+  const head = git("rev-parse", "HEAD");
+  assert.equal(head, process.env.XP1208_OWNER_REVIEWED_SHA, "Checkout does not match the reviewed SHA");
+  assert.equal(JSON.parse(github("repos/" + repo + "/commits/main")).sha, head, "Checkout is not current main");
+  const run = JSON.parse(github("repos/" + repo + "/actions/runs/" + installRun));
+  const zipBytes = github("repos/" + repo + "/actions/artifacts/" + installArtifact + "/zip", "buffer");
+  // Verify bytes before passing the archive to unzip.
+  assert.equal(createHash("sha256").update(zipBytes).digest("hex"), installDigest);
+  const scratch = mkdtempSync(join(tmpdir(), "xp1208-owner-evidence-"));
+  try {
+    const archive = join(scratch, "install.zip");
+    writeFileSync(archive, zipBytes, { mode: 0o600, flag: "wx" });
+    const names = command("unzip", ["-Z1", archive], { encoding: "utf8" });
+    assert.equal(names.trim(), "xp1208-install.jsonl");
+    const journal = command("unzip", ["-p", archive, "xp1208-install.jsonl"], { encoding: "utf8" });
+    checkOwnerInstall(run, zipBytes, names, journal);
+  } finally {
+    rmSync(scratch, { recursive: true });
+  }
+  return head;
+}
+
+async function ownerAccessToken() {
+  const gcloud = (...args) => command("gcloud", args, { encoding: "utf8" }).trim();
+  assert.equal(gcloud("auth", "list", "--filter=status:ACTIVE", "--format=value(account)"), owner);
+  const token = gcloud("auth", "print-access-token", "--account=" + owner);
+  assert(token && !/\s/.test(token), "No owner access token");
+  const response = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    headers: { Authorization: "Bearer " + token },
+    redirect: "error", signal: AbortSignal.timeout(18000),
+  });
+  assert(response.ok, "Could not verify the staging owner's access token");
+  assert.equal((await response.json()).email, owner);
+  return token;
 }
 
 export function checkJob(job, uri) {
@@ -61,22 +154,44 @@ export function checkAward(scenario, lane, rows) {
 }
 
 async function main() {
-  guard(process.env);
+  const ownerMode = process.argv[2] === "--staging-owner";
+  const cleanupOnly = process.argv[2] === "--pilot-off";
+  assert(process.argv.length === (ownerMode || cleanupOnly ? 3 : 2));
+  const out = process.env.XP1208_ACCEPTANCE_RECEIPT;
+  assert(out);
+  const run = ownerMode ? String(Date.now()) + String(randomInt(100000, 1000000)) : process.env.GITHUB_RUN_ID;
+  let checkout;
+  if (ownerMode) {
+    guardOwner(process.env);
+    // Refuse any previous receipt before fetching credentials or touching staging.
+    writeFileSync(out, JSON.stringify({ project, run, status: "STOP_NO_RETRY", phase: "owner checkout and install evidence" }) + "\n",
+      { flag: "wx", mode: 0o600 });
+    checkout = ownerCheckoutAndEvidence();
+  } else guard(process.env);
+
   const { initializeApp, deleteApp } = await import("firebase-admin/app");
   const { getAuth } = await import("firebase-admin/auth");
   const { Firestore, Timestamp } = await import("@google-cloud/firestore");
-  const { GoogleAuth } = await import("google-auth-library");
-  const token = await new GoogleAuth({ projectId: project, scopes: ["https://www.googleapis.com/auth/cloud-platform"] })
-    .getAccessToken();
-  assert(token, "No staging workload identity");
-  const run = process.env.GITHUB_RUN_ID;
+  const { GoogleAuth, OAuth2Client } = await import("google-auth-library");
+  const scope = "https://www.googleapis.com/auth/cloud-platform";
+  const token = ownerMode ? await ownerAccessToken() :
+    await new GoogleAuth({ projectId: project, scopes: [scope] }).getAccessToken();
+  assert(token, "No staging access token");
+  // Use the same verified owner token for Firestore, Auth and direct API calls.
+  // Do not fall back to Cloud Shell metadata or application-default credentials.
+  let ownerFirestoreSettings = {};
+  if (ownerMode) {
+    const client = new OAuth2Client();
+    client.setCredentials({ access_token: token });
+    ownerFirestoreSettings = { preferRest: true, auth: new GoogleAuth({ authClient: client, projectId: project, scopes: [scope] }) };
+  }
   const prefix = "staging-xp1208-" + run + "-";
   const coach = prefix + "coach";
   const ids = lanes.flatMap(lane => cases.map(scenario => ({ lane, scenario, uid: prefix + lane + "-" + scenario })));
   const app = initializeApp({ projectId: project, credential: {
     getAccessToken: async () => ({ access_token: token, expires_in: 900 }),
   } }, "xp1208-acceptance");
-  const db = new Firestore({ projectId: project });
+  const db = new Firestore({ projectId: project, ...ownerFirestoreSettings });
   const auth = getAuth(app);
   const pilot = db.doc("sessionAutoAwardSettings/staging");
   async function checkSharedIdle() {
@@ -84,11 +199,8 @@ async function main() {
     assert(shared.get("enabled") !== true && !shared.get("honor1129TestRun") && !backup.exists,
       "The existing shared staging scheduler must remain off");
   }
-  const phase = { project, run, checks: [], status: "STOP_NO_RETRY" };
-  const cleanupOnly = process.argv[2] === "--pilot-off";
-  assert(process.argv.length === (cleanupOnly ? 3 : 2));
-  const out = process.env.XP1208_ACCEPTANCE_RECEIPT;
-  assert(out);
+  const phase = { project, run, checks: [], status: "STOP_NO_RETRY",
+    ...(ownerMode ? { mode: "staging-owner", checkout, installRun, installArtifact } : {}) };
   const save = () => writeFileSync(out, JSON.stringify(phase, null, 2) + "\n");
   const mark = name => { phase.checks.push(name); save(); console.log(name); };
   if (!cleanupOnly) save();
@@ -379,8 +491,9 @@ async function main() {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   main().catch(error => {
-    // Do not print credentials, response bodies or fixture contents.
-    console.error("XP1208 acceptance stopped:", error?.code ?? error?.name ?? "unknown");
+    // Do not print credentials, response bodies, fixture contents, or arbitrary child output.
+    const code = typeof error?.code === "string" && /^[A-Z0-9_-]+$/.test(error.code) ? error.code : "unknown";
+    console.error("XP1208 acceptance stopped:", code);
     process.exitCode=1;
   });
 }
