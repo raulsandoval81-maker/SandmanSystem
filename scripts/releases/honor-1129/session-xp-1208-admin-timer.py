@@ -17,6 +17,7 @@ TIMER, JOB, INVOKER = release.TIMER, release.JOB, release.INVOKER
 OWNER = "raulsandoval81@gmail.com"
 SCHEDULE = "0 */4 * * *"
 TIME_ZONE = "Etc/UTC"
+INTERRUPTED_RECOVERY_RUN = "49898049047"
 PARENT = ready.CF + ready.PARENT
 TIMER_URL = PARENT + "/functions/" + TIMER
 JOB_URL = release.JOBROOT + "/" + JOB
@@ -114,8 +115,11 @@ def scheduler_request(token, method, url, body=None):
 
 def verify_job(token, timer):
     row = scheduler_request(token, "GET", JOB_URL)
-    require(row["state"] == "PAUSED" and row["schedule"] == SCHEDULE and row["timeZone"] == TIME_ZONE
-            and row["httpTarget"]["uri"] == timer["serviceConfig"]["uri"]
+    uri = timer["serviceConfig"]["uri"]
+    # Scheduler may serialize the root path as "/" while Functions omits it.
+    require(row["name"] == ready.PARENT + "/jobs/" + JOB
+            and row["state"] == "PAUSED" and row["schedule"] == SCHEDULE and row["timeZone"] == TIME_ZONE
+            and row["httpTarget"]["uri"] in (uri, uri + "/")
             and row["httpTarget"]["httpMethod"] == "POST"
             and row["httpTarget"]["oidcToken"] == {
                 "serviceAccountEmail": INVOKER, "audience": timer["serviceConfig"]["uri"],
@@ -145,25 +149,30 @@ def verify_run64(payload):
                 "Fresh timer package differs from run #64")
 
 
-def reconcile_existing(token, payload, evidence, baseline):
+def reconcile_existing(token, payload, evidence, baseline, *, require_no_job=True):
     verify_live_baseline(token, evidence, baseline)
     timer = release.read_recovery_timer(token)
     require(timer == evidence["timer"], "Timer drift since preparation")
     release.verify_timer_archive((token,), payload)
     policy = release.timer_policy(token, [])
     require(policy.get("etag"), "Missing timer IAM etag")
-    require(release.optional(token, JOB_URL) is None, "Unexpected existing Scheduler job")
+    if require_no_job:
+        require(release.optional(token, JOB_URL) is None, "Unexpected existing Scheduler job")
     for name in release.OLD:
         archive = release.install.capture_archive((token,), name, baseline["functions"][name]["source"])
         require(api.sha(archive) == evidence["archiveHashes"][name], "Rollback archive differs: " + name)
     return timer, policy
 
 
-def install_timer(token, payload, evidence, baseline, journal):
+def verify_owner_ready(token, payload):
     ready.require_permissions(token, ready.PROJECT_IAM, REQUIRED)
     ready.require_permissions(token, f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{INVOKER}:testIamPermissions",
                               {"iam.serviceAccounts.actAs"})
     verify_run64(payload)
+
+
+def install_timer(token, payload, evidence, baseline, journal):
+    verify_owner_ready(token, payload)
     timer, policy = reconcile_existing(token, payload, evidence, baseline)
     with journal.open("x") as handle:
         handle.write(json.dumps({"stage": "STOP_RECONCILE_IF_INTERRUPTED", "project": P,
@@ -179,10 +188,37 @@ def install_timer(token, payload, evidence, baseline, journal):
                        "oidcToken": {"serviceAccountEmail": INVOKER, "audience": uri}},
     })
     scheduler_request(token, "POST", JOB_URL + ":pause", {})
+    finish_timer(token, timer, policy, verify_job(token, timer), evidence, journal)
+
+
+def validate_interrupted_journal(raw, timer):
+    rows = [json.loads(line) for line in raw.splitlines()]
+    require(rows == [{"stage": "STOP_RECONCILE_IF_INTERRUPTED", "project": P,
+                      "candidate": APP, "run": INTERRUPTED_RECOVERY_RUN, "timer": timer}],
+            "Journal does not match the single interrupted staging run")
+
+
+def resume_existing_timer(token, payload, evidence, baseline, interrupted, journal):
+    require(interrupted.resolve() != journal.resolve(), "Use a new journal for resumption")
+    verify_owner_ready(token, payload)
+    timer, policy = reconcile_existing(token, payload, evidence, baseline, require_no_job=False)
+    raw = interrupted.read_bytes()
+    validate_interrupted_journal(raw, timer)
     job = verify_job(token, timer)
+    with journal.open("x") as handle:
+        handle.write(json.dumps({"stage": "STOP_RECONCILE_IF_INTERRUPTED", "project": P,
+                                 "candidate": APP, "run": evidence["run"], "timer": timer,
+                                 "resumedFrom": INTERRUPTED_RECOVERY_RUN,
+                                 "sourceJournalSha256": api.sha(raw), "observedJob": job}, sort_keys=True) + "\n")
+    finish_timer(token, timer, policy, job, evidence, journal)
+
+
+def finish_timer(token, timer, policy, job, evidence, journal):
+    release.validate_prepared(evidence)
     release.verify_idle(token)
-    require(release.read_recovery_timer(token) == timer and release.timer_policy(token, []) == policy,
-            "Timer or IAM drift before invoker grant")
+    require(verify_job(token, timer) == job and release.read_recovery_timer(token) == timer
+            and release.timer_policy(token, []) == policy,
+            "Timer, Scheduler, or IAM drift before invoker grant")
     policy["bindings"] = policy.get("bindings", []) + [release.TIMER_BINDING]
     api.request(token, release.TIMER_RUN_URL + ":setIamPolicy", "POST", {"policy": policy})
     require(verify_job(token, timer) == job, "Private Scheduler job changed during invoker setup")
@@ -220,14 +256,21 @@ def rollback_timer(token, journal):
 
 
 if __name__ == "__main__":
-    require(len(sys.argv) == 5 and sys.argv[2] == P, "Usage: recover|rollback sandman-combat-staging RUN_ID JOURNAL")
-    operation, _, run_id, path = sys.argv[1:]
+    require(len(sys.argv) in {5, 6} and sys.argv[2] == P,
+            "Usage: recover|rollback sandman-combat-staging RUN_ID JOURNAL; "
+            "resume-existing sandman-combat-staging RUN_ID INTERRUPTED_JOURNAL NEW_JOURNAL")
+    operation, _, run_id, path, *rest = sys.argv[1:]
     journal = Path(path)
-    if operation == "recover":
+    if operation == "resume-existing":
+        require(len(rest) == 1, "Resume requires the original and a new journal")
+        payload, evidence, baseline = protected_timer_payload(run_id)
+        resume_existing_timer(owner_token(), payload, evidence, baseline, journal, Path(rest[0]))
+    elif operation == "recover":
+        require(not rest, "Unexpected recovery argument")
         payload, evidence, baseline = protected_timer_payload(run_id)
         install_timer(owner_token(), payload, evidence, baseline, journal)
     elif operation == "rollback":
-        require(run_id == "-", "Use '-' for the unused rollback run argument")
+        require(run_id == "-" and not rest, "Use '-' for the unused rollback run argument")
         rollback_timer(owner_token(), journal)
     else:
         raise SystemExit("Unsupported timer operation")
