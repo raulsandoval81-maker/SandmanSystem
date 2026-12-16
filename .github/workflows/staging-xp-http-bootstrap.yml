@@ -2151,7 +2151,7 @@ jobs:
             and .head_branch == "main" and .event == "workflow_dispatch" and .run_attempt == 1 and .conclusion == "success"
           ' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17048546075/zip" > "$RUNNER_TEMP/xp1208-installed.zip"
-          echo "fe3fab3e6cfc1f74a5c2961d70aa1fd8826b84630d5df256233a177c15245dba  $RUNNER_TEMP/xp1208-installed.zip" | sha256sum -c
+          echo "fe3fab3e6cfc1f74a5c2961d70aa1fd8826b84630d5fd256233a177c15245bda  $RUNNER_TEMP/xp1208-installed.zip" | sha256sum -c
           test "$(unzip -Z1 "$RUNNER_TEMP/xp1208-installed.zip")" = xp1208-install.jsonl
           unzip -p "$RUNNER_TEMP/xp1208-installed.zip" xp1208-install.jsonl | jq -es '
             last | .stage == "PASS_STAGING_INSTALL_PILOT_DISABLED" and .project == "sandman-combat-staging"
