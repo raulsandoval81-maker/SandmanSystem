@@ -49,12 +49,16 @@ def source_slot(upload):
 
 def capture_archive(tokens, name, source):
     url = pre.function_url(name)
+    return capture_archive_at(tokens, url, source)
+
+
+def capture_archive_at(tokens, url, source):
     for principal in tokens:
         if not api.permission_probe(principal, url+":testIamPermissions", {"cloudfunctions.functions.sourceCodeGet"}):
             continue
         signed = api.request(principal, url+":generateDownloadUrl", "POST", {})["downloadUrl"]
         return ready.source_download.download_resolved_source(signed, source, require_generation=True)
-    raise RuntimeError("Source archive unavailable: "+name)
+    raise RuntimeError("Source archive unavailable: "+url)
 
 def patch(token, name, expected, payload, log):
     path = pre.function_url(name)

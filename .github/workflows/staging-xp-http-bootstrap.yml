@@ -38,7 +38,7 @@ on:
           - daily-habits-signed-in
           - teen-plus-read-only
           - session-xp-1208-read-only
-          - session-xp-1208-install
+          - session-xp-1208-recover
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -1909,7 +1909,7 @@ jobs:
       github.repository == 'raulsandoval81-maker/SandmanSystem' &&
       github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
-      github.run_attempt == 1 && inputs.action == 'session-xp-1208-install' &&
+      github.run_attempt == 1 && inputs.action == 'session-xp-1208-recover' &&
       inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'SESSION_XP_1208_STAGE_INSTALL'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -1956,7 +1956,7 @@ jobs:
       github.repository == 'raulsandoval81-maker/SandmanSystem' &&
       github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
-      github.run_attempt == 1 && inputs.action == 'session-xp-1208-install' &&
+      github.run_attempt == 1 && inputs.action == 'session-xp-1208-recover' &&
       inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'SESSION_XP_1208_STAGE_INSTALL'
     needs: session-xp-1208-install-package
     environment: staging
@@ -2029,7 +2029,7 @@ jobs:
       github.repository == 'raulsandoval81-maker/SandmanSystem' &&
       github.workflow_ref == 'raulsandoval81-maker/SandmanSystem/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
-      github.run_attempt == 1 && inputs.action == 'session-xp-1208-install' &&
+      github.run_attempt == 1 && inputs.action == 'session-xp-1208-recover' &&
       inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'SESSION_XP_1208_STAGE_INSTALL'
     needs: session-xp-1208-prepare
     environment: staging
@@ -2089,6 +2089,15 @@ jobs:
           access_token_lifetime: 1800s
           create_credentials_file: false
           export_environment_variables: false
+      - name: Verify final staging approval attests to the paused timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" | jq -e '
+            any(.[]; .state == "approved" and .comment == "PRIVATE_TIMER_VERIFIED_PAUSED"
+              and any(.environments[]; .name == "staging"))
+          ' >/dev/null
       - name: Verify rollback and install the exact staging package
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
