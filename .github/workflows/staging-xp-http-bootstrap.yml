@@ -2134,7 +2134,6 @@ jobs:
       TEST_PROJECT: sandman-combat-staging
       TEST_CONFIRMATION: SESSION_XP_1208_SYNTHETIC_ONLY
       XP1208_STAGING_WEB_KEY: AIzaSyAdUNx3-YYon4GEqGAOaLYK2N-3bfEefZI
-      XP1208_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/xp1208-acceptance.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -2171,9 +2170,13 @@ jobs:
           workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
           service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
       - name: Check the deployed timer with synthetic staging athletes
+        env:
+          XP1208_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/xp1208-acceptance.json
         run: node functions/scripts/session-xp-1208-live-acceptance.mjs
       - name: Verify and clear only this run's pilot allowlist
         if: always() && steps.xp1208_auth.outcome == 'success'
+        env:
+          XP1208_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/xp1208-acceptance.json
         run: node functions/scripts/session-xp-1208-live-acceptance.mjs --pilot-off
       - uses: actions/upload-artifact@v4
         if: always()
