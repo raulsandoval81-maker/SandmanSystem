@@ -3,7 +3,11 @@ const test = require('node:test');
 const { SESSION_REVIEW_MS, pendingSessionAutoAward } = require('../lib/services/sessionAutoAwardPolicy.js');
 
 const submittedAtMs = 1_795_000_000_000;
-const due = submittedAtMs + SESSION_REVIEW_MS;
+const due = submittedAtMs + 20 * 60 * 60 * 1000;
+
+test('the review window is exactly 20 hours', () => {
+  assert.equal(SESSION_REVIEW_MS, 20 * 60 * 60 * 1000);
+});
 const fixture = {
   complete: true, flagged: false, alreadyAwarded: false,
   submittedAtMs, enabledSinceMs: submittedAtMs, nowMs: due,
@@ -11,7 +15,7 @@ const fixture = {
 for (const [program, status, amount] of [
   ['spartan', 'submitted', 5], ['iron', 'pending', 10], ['honor', 'pending', 5],
 ]) {
-  test(program + ': no award before 24 hours, correct amount at deadline', () => {
+  test(program + ': no award before 20 hours, correct amount at deadline', () => {
     assert.equal(pendingSessionAutoAward({ ...fixture, program, status, nowMs: due - 1 }), null);
     assert.deepEqual(pendingSessionAutoAward({ ...fixture, program, status }), { amount, dueAtMs: due });
   });

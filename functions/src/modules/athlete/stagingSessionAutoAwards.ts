@@ -1,5 +1,5 @@
 import { getApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { autoAwardStagingHonor, autoAwardStagingIron, autoAwardStagingSpartan } from "../../services/authoritativeXpService";
 import { honorSessionIdentity } from "../../services/honorSessionIdentity";
@@ -7,14 +7,14 @@ import { SESSION_REVIEW_MS } from "../../services/sessionAutoAwardPolicy";
 import { spartanRefs } from "../../services/spartanSessions";
 
 /** Bounded, disabled-by-default staging pilot. Never scans production or a real roster. */
-export const stagingSessionAutoAwards = onSchedule({ schedule: "every 5 minutes", maxInstances: 1 }, async () => {
+export const stagingSessionAutoAwards = onSchedule({ schedule: "0 */4 * * *", timeZone: "Etc/UTC", maxInstances: 1 }, async () => {
   if ((getApp().options.projectId ?? process.env.GCLOUD_PROJECT) !== "sandman-combat-staging") return;
   const db = getFirestore();
   const settings = (await db.doc("sessionAutoAwardSettings/staging").get()).data();
   const enabledSinceMs = settings?.enabledSince?.toMillis?.();
   if (settings?.enabled !== true || !Number.isSafeInteger(enabledSinceMs)
       || !Array.isArray(settings.syntheticAthleteIds) || settings.syntheticAthleteIds.length > 12) return;
-  const now = Date.now();
+  const now = Timestamp.now().toMillis();
   const due = (row: FirebaseFirestore.DocumentData, status: string) => {
     const ms = row.submittedAt?.toMillis?.();
     return row.status === status && Number.isSafeInteger(ms) && ms >= enabledSinceMs

@@ -11,10 +11,14 @@ const {
 } = require("../lib/services/authoritativeXpService.js");
 const { spartanSessionCall } = require("../lib/modules/athlete/spartanSessionCall.js");
 const { stagingSessionAutoAwards } = require("../lib/modules/athlete/stagingSessionAutoAwards.js");
-const submitted = Date.now() - 25 * 3600000;
+const hour = 60 * 60 * 1000;
+const submitted = Date.UTC(2026, 11, 15, 0, 1);
+const cutoff = submitted + 20 * hour;
+const previousCheck = Date.UTC(2026, 11, 15, 20);
+const nextCheck = previousCheck + 4 * hour;
 const coach = "xp24-coach";
 const programs = ["spartan", "iron", "honor"];
-const scenarios = ["untouched", "revision", "race"];
+const scenarios = ["untouched", "revision", "race", "immediate"];
 const idFor = (program, scenario) => `F4_XP24_${program}_${scenario}`;
 const honorKey = "HON-001";
 const ironKey = "2026-12-15_1100";
@@ -58,17 +62,34 @@ const manual = (program, id) => program === "spartan" ? verifySpartanStrengthXp(
       meta:{source:program === "honor" ? "honor_lane_review" : "lane-review",
         key:program === "honor" ? honorKey : `iron-log-${ironKey}`}});
 
-test("all three programs: due timer, revision hold and coach race use one receipt", async () => {
+test("all three programs: four-hour timer, revision hold and cutoff race use one receipt", async (t) => {
+  assert.equal(stagingSessionAutoAwards.__endpoint.scheduleTrigger.schedule, "0 */4 * * *");
+  assert.equal(stagingSessionAutoAwards.__endpoint.scheduleTrigger.timeZone, "Etc/UTC");
+  let clock = previousCheck;
+  t.mock.method(Timestamp, "now", () => Timestamp.fromMillis(clock));
   await db.doc(`staff/${coach}`).set({role:"coach",status:"active",locationIds:["north"]});
   const ids = programs.flatMap(program => scenarios.map(scenario => idFor(program, scenario)));
   await db.doc("sessionAutoAwardSettings/staging").set({enabled:true, syntheticAthleteIds:ids,
     enabledSince:Timestamp.fromMillis(submitted - 1)});
   for (const program of programs) for (const scenario of scenarios) await fixture(program, scenario);
+  await stagingSessionAutoAwards.run({});
+  for (const program of programs) {
+    await assert.rejects(timer(program, idFor(program, "untouched")), { code: "failed-precondition" });
+  }
+  assert.equal((await db.collection("xpAwardReceipts").get()).size, 0);
+
+  for (const program of programs) {
+    const immediate = await manual(program, idFor(program, "immediate"));
+    assert.equal(immediate.delta, program === "spartan" ? 5 : 10);
+  }
+
+  clock = cutoff;
   for (const program of programs) {
     const id = idFor(program, "race");
     const results = await Promise.all([timer(program,id), manual(program,id)]);
     assert.equal(results.filter(result => result.delta > 0).length, 1);
   }
+  clock = nextCheck;
   await stagingSessionAutoAwards.run({});
   await stagingSessionAutoAwards.run({});
   for (const program of programs) for (const scenario of scenarios) {
@@ -80,7 +101,11 @@ test("all three programs: due timer, revision hold and coach race use one receip
     assert.ok(["automatic","coach"].includes(sessionAwardMode));
     const amount = program === "iron" || (program === "honor" && sessionAwardMode === "coach") ? 10 : 5;
     assert.equal(result.delta, amount);
-    if (scenario === "untouched") assert.equal(sessionAwardMode, "automatic");
+    if (scenario === "untouched") {
+      assert.equal(sessionAwardMode, "automatic");
+      assert.equal(receipts[0].createdAt.toMillis(), nextCheck);
+    }
+    if (scenario === "immediate") assert.equal(sessionAwardMode, "coach");
   }
   assert.equal((await db.doc(`laneSubmissions/${idFor("honor","untouched")}`).get()).get(honorKey).body,
     "I helped a teammate today.");

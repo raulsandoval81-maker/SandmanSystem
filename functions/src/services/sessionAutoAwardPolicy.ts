@@ -1,5 +1,5 @@
 /** A session is due based on the server-recorded submission time, not its drop. */
-export const SESSION_REVIEW_MS = 24 * 60 * 60 * 1000;
+export const SESSION_REVIEW_MS = 20 * 60 * 60 * 1000;
 
 export type SessionAwardProgram = "spartan" | "iron" | "honor";
 const AUTO_XP = { spartan: 5, iron: 10, honor: 5 } as const;
