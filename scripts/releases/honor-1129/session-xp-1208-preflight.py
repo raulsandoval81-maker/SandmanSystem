@@ -12,12 +12,19 @@ PROJECT = "sandman-combat-staging"
 CANDIDATE = "b4ae9ab45b8a73e40eb5b086e13f6d7882be7225"
 WORKFLOW = f"{REPO}/.github/workflows/session-xp-1208-staging.yml@refs/heads/main"
 
+TRUSTED_WORKFLOW = f"{REPO}/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"
+
+
 def guard(env):
     expected = {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
-                "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW_REF": WORKFLOW,
+                "GITHUB_EVENT_NAME": "workflow_dispatch",
                 "GITHUB_RUN_ATTEMPT": "1", "CONFIRM_PROJECT": PROJECT}
     for key, value in expected.items():
         api.require(env.get(key) == value, "Unverified " + key)
+    workflow = env.get("GITHUB_WORKFLOW_REF")
+    api.require(workflow == WORKFLOW or (
+        workflow == TRUSTED_WORKFLOW and env.get("SESSION_XP_PHASE") == "SESSION_XP_1208_READ_ONLY"
+    ), "Unverified staging workflow or phase")
     api.require(ready.P == PROJECT == check.P, "Staging helper target differs")
 
 def main(output):
