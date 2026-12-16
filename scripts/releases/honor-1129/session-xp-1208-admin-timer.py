@@ -7,7 +7,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import time
 from urllib.request import Request, urlopen
 import zipfile
 
@@ -22,8 +21,7 @@ PARENT = ready.CF + ready.PARENT
 TIMER_URL = PARENT + "/functions/" + TIMER
 JOB_URL = release.JOBROOT + "/" + JOB
 REQUIRED = {
-    "cloudfunctions.functions.create", "cloudfunctions.functions.get", "cloudfunctions.functions.delete",
-    "cloudfunctions.functions.sourceCodeSet", "cloudfunctions.operations.get",
+    "cloudfunctions.functions.get",
     "cloudscheduler.jobs.create", "cloudscheduler.jobs.get",
     "cloudscheduler.jobs.pause", "cloudscheduler.jobs.delete",
     "run.services.get", "run.services.getIamPolicy", "run.services.setIamPolicy",
@@ -40,6 +38,7 @@ def protected_timer_payload(run_id):
     run = json.loads(gh(f"actions/runs/{run_id}"))
     require(run["workflow_id"] == 393367802 and run["head_branch"] == "main"
             and run["event"] == "workflow_dispatch" and run["run_attempt"] == 1, "Wrong release run")
+    require(run_id != "49717269116", "Run #64 is source evidence only")
     pr = json.loads(gh("pulls/1208"))
     require(pr["state"] == "open" and not pr["merged"] and not pr["draft"]
             and pr["base"]["ref"] == "main" and pr["head"]["sha"] == APP
@@ -132,35 +131,44 @@ def verify_live_baseline(token, evidence, baseline):
             and release.install.rules_ptr(token) == evidence["rules"], "Staging Hosting or Rules drift")
 
 
+def verify_run64(payload):
+    raw = gh("actions/artifacts/16963055100/zip")
+    require(api.sha(raw) == "e71d9f3da428a6da6d657414df953b4f8c8866d705a01eb225007389011f2208",
+            "Run #64 bundle digest differs")
+    name = f"functions/{TIMER}.zip"
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        require(archive.namelist().count(name) == 1, "Missing unique run #64 timer package")
+        require(release.install.archive_files(archive.read(name)) == release.install.archive_files(payload),
+                "Fresh timer package differs from run #64")
+
+
+def reconcile_existing(token, payload, evidence, baseline):
+    verify_live_baseline(token, evidence, baseline)
+    timer = release.read_recovery_timer(token)
+    require(timer == evidence["timer"], "Timer drift since preparation")
+    release.verify_timer_archive((token,), payload)
+    policy = release.timer_policy(token, [])
+    require(policy.get("etag"), "Missing timer IAM etag")
+    require(release.optional(token, JOB_URL) is None, "Unexpected existing Scheduler job")
+    for name in release.OLD:
+        archive = release.install.capture_archive((token,), name, baseline["functions"][name]["source"])
+        require(api.sha(archive) == evidence["archiveHashes"][name], "Rollback archive differs: " + name)
+    return timer, policy
+
+
 def install_timer(token, payload, evidence, baseline, journal):
     ready.require_permissions(token, ready.PROJECT_IAM, REQUIRED)
     ready.require_permissions(token, f"https://iam.googleapis.com/v1/projects/-/serviceAccounts/{INVOKER}:testIamPermissions",
                               {"iam.serviceAccounts.actAs"})
-    verify_live_baseline(token, evidence, baseline)
-    require(release.optional(token, TIMER_URL) is None and release.optional(token, JOB_URL) is None,
-            "Staging timer or job already exists; reconcile before retry")
+    verify_run64(payload)
+    timer, policy = reconcile_existing(token, payload, evidence, baseline)
     with journal.open("x") as handle:
-        handle.write(json.dumps({"stage": "STOP_RECONCILE_IF_INTERRUPTED", "project": P, "candidate": APP}) + "\n")
-    upload = api.request(token, PARENT + "/functions:generateUploadUrl", "POST", {"environment": "GEN_2"})
-    slot = release.install.source_slot(upload)
-    api.upload_gen2_source(upload, payload)
+        handle.write(json.dumps({"stage": "STOP_RECONCILE_IF_INTERRUPTED", "project": P,
+                                 "candidate": APP, "run": evidence["run"], "timer": timer}) + "\n")
+    release.validate_prepared(evidence)
     release.verify_idle(token)
-    require(release.optional(token, TIMER_URL) is None and release.optional(token, JOB_URL) is None,
-            "Timer precondition changed after upload")
-    op = api.request(token, PARENT + "/functions?functionId=" + TIMER, "POST", {
-        "name": ready.PARENT + "/functions/" + TIMER, "environment": "GEN_2",
-        "buildConfig": {"runtime": "nodejs22", "entryPoint": TIMER, "source": {"storageSource": slot}},
-        "serviceConfig": {"serviceAccountEmail": INVOKER, "maxInstanceCount": 1, "timeoutSeconds": 60},
-    })
-    api.wait_operation(token, op["name"], ready.PARENT + "/functions/" + TIMER)
-    timer = api.request(token, TIMER_URL)
-    service = timer["serviceConfig"]["service"]
-    require(re.fullmatch(re.escape(ready.PARENT) + "/services/[a-z0-9-]+", service), "Unexpected timer service")
-    target = "https://run.googleapis.com/v2/" + service
-    source = timer["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
-    require(release.install.archive_files(release.install.capture_archive((token,), TIMER, source))
-            == release.install.archive_files(payload), "Installed timer archive differs")
-    release.verify_idle(token)
+    require(release.read_recovery_timer(token) == timer and release.timer_policy(token, []) == policy
+            and release.optional(token, JOB_URL) is None, "Recovery state changed before Scheduler creation")
     uri = timer["serviceConfig"]["uri"]
     scheduler_request(token, "POST", release.JOBROOT, {
         "name": ready.PARENT + "/jobs/" + JOB, "schedule": SCHEDULE, "timeZone": TIME_ZONE,
@@ -170,55 +178,49 @@ def install_timer(token, payload, evidence, baseline, journal):
     scheduler_request(token, "POST", JOB_URL + ":pause", {})
     job = verify_job(token, timer)
     release.verify_idle(token)
-    policy = api.request(token, target + ":getIamPolicy")
-    require(not any(binding["role"] == "roles/run.invoker" for binding in policy.get("bindings", [])),
-            "New service already has an invoker binding")
-    require(policy.get("etag"), "Cannot constrain timer IAM write to the read policy")
-    policy["bindings"] = policy.get("bindings", []) + [
-        {"role": "roles/run.invoker", "members": ["serviceAccount:" + INVOKER]},
-    ]
-    api.request(token, target + ":setIamPolicy", "POST", {"policy": policy})
+    require(release.read_recovery_timer(token) == timer and release.timer_policy(token, []) == policy,
+            "Timer or IAM drift before invoker grant")
+    policy["bindings"] = policy.get("bindings", []) + [release.TIMER_BINDING]
+    api.request(token, release.TIMER_RUN_URL + ":setIamPolicy", "POST", {"policy": policy})
+    require(verify_job(token, timer) == job, "Private Scheduler job changed during invoker setup")
     require(release.verify_private_timer(token) == timer, "Timer changed during invoker setup")
     with journal.open("a") as handle:
         handle.write(json.dumps({"stage": "PRIVATE_TIMER_VERIFIED_PAUSED", "project": P,
-                                 "candidate": APP, "timer": timer, "job": job}, sort_keys=True) + "\n")
+                                 "candidate": APP, "run": evidence["run"], "timer": timer, "job": job}, sort_keys=True) + "\n")
     print("PRIVATE_TIMER_VERIFIED_PAUSED", flush=True)
 
 
 def rollback_timer(token, journal):
     rows = [json.loads(line) for line in journal.read_text().splitlines()]
-    require(len(rows) == 2 and rows[-1]["stage"] == "PRIVATE_TIMER_VERIFIED_PAUSED"
+    require(len(rows) == 2 and rows[0].get("stage") == "STOP_RECONCILE_IF_INTERRUPTED"
+            and rows[0].get("run") and rows[0]["run"] == rows[-1].get("run")
+            and rows[0].get("timer") == rows[-1].get("timer")
+            and rows[-1]["stage"] == "PRIVATE_TIMER_VERIFIED_PAUSED"
             and rows[-1]["project"] == P and rows[-1]["candidate"] == APP,
             "Rollback requires an unambiguous verified timer install")
     release.verify_idle(token)
     timer = release.verify_private_timer(token)
     require(timer == rows[-1]["timer"] and verify_job(token, timer) == rows[-1]["job"],
             "Private timer or job drift; reconcile before rollback")
+    policy = release.timer_policy(token, [release.TIMER_BINDING])
+    require(policy.get("etag"), "Missing rollback IAM etag")
     with journal.open("a") as handle:
         handle.write(json.dumps({"stage": "STOP_RECONCILE_ROLLBACK_IF_INTERRUPTED"}) + "\n")
+    policy["bindings"].remove(release.TIMER_BINDING)
+    api.request(token, release.TIMER_RUN_URL + ":setIamPolicy", "POST", {"policy": policy})
+    release.timer_policy(token, [])
+    require(verify_job(token, timer) == rows[-1]["job"], "Scheduler drift before rollback deletion")
     scheduler_request(token, "DELETE", JOB_URL)
     require(release.optional(token, JOB_URL) is None, "Scheduler deletion is uncertain")
-    op = api.request(token, TIMER_URL, "DELETE")
-    name = op["name"]
-    require(name.startswith(ready.PARENT + "/operations/"), "Unexpected timer deletion operation")
-    for _ in range(120):
-        status = api.request(token, ready.CF + name)
-        if status.get("done"):
-            require("error" not in status, "Timer deletion failed")
-            break
-        time.sleep(5)
-    else:
-        raise RuntimeError("Timer deletion timed out")
-    require(release.optional(token, TIMER_URL) is None, "Function deletion is uncertain")
     with journal.open("a") as handle:
         handle.write(json.dumps({"stage": "PRIVATE_TIMER_ROLLED_BACK"}) + "\n")
 
 
 if __name__ == "__main__":
-    require(len(sys.argv) == 5 and sys.argv[2] == P, "Usage: install|rollback sandman-combat-staging RUN_ID JOURNAL")
+    require(len(sys.argv) == 5 and sys.argv[2] == P, "Usage: recover|rollback sandman-combat-staging RUN_ID JOURNAL")
     operation, _, run_id, path = sys.argv[1:]
     journal = Path(path)
-    if operation == "install":
+    if operation == "recover":
         payload, evidence, baseline = protected_timer_payload(run_id)
         install_timer(owner_token(), payload, evidence, baseline, journal)
     elif operation == "rollback":

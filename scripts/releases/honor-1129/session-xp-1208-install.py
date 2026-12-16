@@ -106,19 +106,47 @@ def validate_prepared(evidence):
             and set(evidence["archiveHashes"]) == set(OLD), "Wrong rollback evidence")
 
 
-def verify_private_timer(token):
-    timer = api.request(token, ready.CF + ready.PARENT + "/functions/" + TIMER)
-    require(timer.get("state") == "ACTIVE" and timer.get("environment") == "GEN_2"
-            and timer["buildConfig"]["entryPoint"] == TIMER
-            and not timer.get("eventTrigger"), "Unexpected staging timer")
-    service = timer["serviceConfig"]["service"]
-    require(service.startswith(f"projects/{P}/locations/us-central1/services/"), "Unexpected timer service")
-    policy = api.request(token, "https://run.googleapis.com/v2/" + service + ":getIamPolicy")
-    invokers = [binding for binding in policy.get("bindings", []) if binding.get("role") == "roles/run.invoker"]
-    require(invokers == [{"role": "roles/run.invoker", "members": ["serviceAccount:" + INVOKER]}],
-            "Unexpected private timer invoker")
-    require(not api.request(token, "https://run.googleapis.com/v2/" + service).get("invokerIamDisabled", False),
+TIMER_URL = ready.CF + ready.PARENT + "/functions/" + TIMER
+TIMER_SERVICE = ready.PARENT + "/services/stagingsessionautoawards"
+TIMER_RUN_URL = "https://run.googleapis.com/v2/" + TIMER_SERVICE
+TIMER_REVISION = "stagingsessionautoawards-00001-vex"
+TIMER_SOURCE = {
+    "bucket": "gcf-v2-sources-991554514268-us-central1",
+    "object": "stagingSessionAutoAwards/function-source.zip",
+    "generation": "1797394990535584",
+}
+TIMER_BINDING = {"role": "roles/run.invoker", "members": ["serviceAccount:" + INVOKER]}
+
+
+def read_recovery_timer(token):
+    timer = api.request(token, TIMER_URL)
+    build, service = timer["buildConfig"], timer["serviceConfig"]
+    require(timer.get("name") == ready.PARENT + "/functions/" + TIMER
+            and timer.get("state") == "ACTIVE" and timer.get("environment") == "GEN_2"
+            and build.get("entryPoint") == TIMER and build.get("runtime") == "nodejs22"
+            and not timer.get("eventTrigger") and service.get("service") == TIMER_SERVICE
+            and service.get("revision") == TIMER_REVISION, "Unexpected staging timer revision or configuration")
+    require(build["sourceProvenance"]["resolvedStorageSource"] == TIMER_SOURCE, "Unexpected timer source generation")
+    require(not api.request(token, TIMER_RUN_URL).get("invokerIamDisabled", False),
             "Timer invoker IAM check is disabled")
+    return timer
+
+
+def verify_timer_archive(tokens, payload):
+    live = install.capture_archive_at(tokens, TIMER_URL, TIMER_SOURCE)
+    require(install.archive_files(live) == install.archive_files(payload), "Installed timer source differs")
+
+
+def timer_policy(token, expected):
+    policy = api.request(token, TIMER_RUN_URL + ":getIamPolicy?options.requestedPolicyVersion=3")
+    invokers = [binding for binding in policy.get("bindings", []) if binding.get("role") == "roles/run.invoker"]
+    require(invokers == expected, "Unexpected private timer invoker")
+    return policy
+
+
+def verify_private_timer(token):
+    timer = read_recovery_timer(token)
+    timer_policy(token, [TIMER_BINDING])
     return timer
 
 
@@ -154,8 +182,10 @@ def run(root, receipt, journal, prepared=None):
     rules = lambda: install.rules_ptr(publisher)
     before_rules = rules()
     verify_idle(publisher)
+    timer = read_recovery_timer(deployer)
     if prepared is None:
-        require(optional(deployer, f_url(TIMER)) is None, "Staging timer already exists")
+        timer_policy(deployer, [])
+    verify_timer_archive((deployer, publisher), (root / "functions" / f"{TIMER}.zip").read_bytes())
     old, archives, payloads = {}, {}, {}
     for name in OLD:
         row, seen = api.request(deployer, f_url(name)), saved["functions"][name]
@@ -182,6 +212,7 @@ def run(root, receipt, journal, prepared=None):
         "run": env["GITHUB_RUN_ID"], "commit": env["GITHUB_SHA"], "project": P, "candidate": APP,
         "baselineSha256": api.sha(receipt.read_bytes()), "manifest": actual, "rules": before_rules,
         "archiveHashes": {name: api.sha(archives[name]) for name in OLD},
+        "timer": timer,
     }
     if prepared is None:
         with journal.open("x") as handle:
@@ -191,11 +222,7 @@ def run(root, receipt, journal, prepared=None):
     approved = json.loads(prepared.read_text())
     validate_prepared(approved)
     require({key: approved.get(key) for key in evidence} == evidence, "Protected preparation drift")
-    timer = verify_private_timer(deployer)
-    timer_source = timer["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]
-    require(install.archive_files(install.capture_archive((deployer, publisher), TIMER, timer_source))
-            == install.archive_files((root / "functions" / f"{TIMER}.zip").read_bytes()),
-            "Installed timer source differs")
+    require(verify_private_timer(deployer) == timer, "Staging timer drift")
     log("ROLLBACK_ARCHIVES_VERIFIED", archiveHashes=evidence["archiveHashes"],
         timerRevision=timer["serviceConfig"]["revision"])
     log("STOP_RECONCILE_IF_HOSTING_VERSION_PREPARATION_INTERRUPTED")
