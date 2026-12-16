@@ -40,9 +40,12 @@ def protected_timer_payload(run_id):
             and run["event"] == "workflow_dispatch" and run["run_attempt"] == 1, "Wrong release run")
     require(run_id != "49717269116", "Run #64 is source evidence only")
     pr = json.loads(gh("pulls/1208"))
-    require(pr["state"] == "open" and not pr["merged"] and not pr["draft"]
-            and pr["base"]["ref"] == "main" and pr["head"]["sha"] == APP
-            and pr["head"]["repo"]["full_name"] == REPO, "Candidate is no longer pinned and unmerged")
+    require(pr["number"] == 1208 and pr["state"] == "closed"
+            and pr["merged"] is True and pr["draft"] is False
+            and pr["merge_commit_sha"] == "02ec78bf697f58269cbb9b6e7de78b477313de70"
+            and pr["base"]["ref"] == "main" and pr["base"]["repo"]["full_name"] == REPO
+            and pr["head"]["sha"] == APP and pr["head"]["repo"]["full_name"] == REPO,
+            "Candidate is not the approved #1208 merge and pinned head")
     jobs = json.loads(gh(f"actions/runs/{run_id}/jobs?per_page=100"))["jobs"]
     require(any(job["name"] == "session-xp-1208-prepare" and job["conclusion"] == "success" for job in jobs)
             and any(job["name"] == "session-xp-1208-install" and job["status"] == "waiting" for job in jobs),
