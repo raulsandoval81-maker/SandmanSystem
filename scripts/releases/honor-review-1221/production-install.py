@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import sys
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
@@ -20,6 +21,9 @@ PIN = json.loads((HERE / "production-baseline.json").read_text())
 FP = PIN["function"]
 HP = PIN["hostingRollback"]
 INSTALL = "HONOR_1221_PRODUCTION_INSTALL_ONLY"
+RESUME = "HONOR_1221_PRODUCTION_RESUME_ONLY"
+ORIGINAL_APPROVAL = "37f31c9cdad58e37cc47fe5966eda531ce33abd8"
+PREPARED_HOSTING = "sites/sandman-main/versions/75ac48e1e9bdb5dc"
 ROLLBACK = "HONOR_1221_PRODUCTION_ROLLBACK_ONLY"
 CDNS = (HOST, "sandmancombat.com")
 ASSETS = PIN["hostingPackageSha256"]
@@ -27,7 +31,7 @@ ROOT = HERE.parents[2]
 
 
 def check_scope(project, phase, review_sha, env):
-    plan.require(project == P and phase in {INSTALL, ROLLBACK}, "Exact Honor production authorization required")
+    plan.require(project == P and phase in {INSTALL, RESUME, ROLLBACK}, "Exact Honor production authorization required")
     plan.require(re.fullmatch(r"[a-f0-9]{40}", review_sha), "Exact reviewed tooling merge required")
     blocked = {
         "CI", "GITHUB_ACTIONS", "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_AUTH_ACCESS_TOKEN",
@@ -213,35 +217,104 @@ def current_hosting(mod, api):
     return mod.p.base.latest(api.get)
 
 
-def deploy(mod, api, write, row, runtime, prior, config, inventory, candidate, assets, log):
-    stable = mod.config_invariants(row)
-    rules = mod.rules_live(api)
-    target, blobs = hosting_overlay(inventory, assets)
-    previous_log = mod.old_apply.save
+def bounded_check(label, action, *, seconds=45, log=None):
+    """Use elapsed wall time, not just the HTTP transport's idle timeout."""
+    def deadline(_signum, _frame):
+        raise TimeoutError(label)
+
+    plan.require(signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0), "Another read deadline is active")
+    if log:
+        log("START_READ_CHECK", check=label, maxSeconds=seconds)
+    else:
+        print("CHECK: " + label, flush=True)
+    prior_handler = signal.signal(signal.SIGALRM, deadline)
     try:
-        mod.old_apply.save = log
-        version = mod.old_apply.prepare_hosting(api.get, write, config, target, blobs)
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        result = action()
+    except TimeoutError as error:
+        raise ValueError("Timed out during read-only check: " + label) from error
+    except Exception as error:
+        # Transport exceptions can contain URLs. Do not dump them to the operator.
+        if type(error) is ValueError:
+            raise ValueError(label + ": " + str(error)) from error
+        raise ValueError(label + " failed (" + type(error).__name__ + ")") from error
     finally:
-        mod.old_apply.save = previous_log
-    config_sha, config_inventory = HP["configSha256"], plan.sha(plan.canonical(target))
-    hosting_snapshot(mod, api, version, config_sha, config_inventory)
-    plan.require(current_hosting(mod, api) == prior and mod.p.function(api, "xpHttp") == row and
-                 mod.rules_live(api) == rules, "Production drift before xpHttp update")
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, prior_handler)
+    if log:
+        log("PASS_READ_CHECK", check=label)
+    else:
+        print("PASS CHECK: " + label, flush=True)
+    return result
+
+
+def previous_stop(original):
+    plan.require(original.is_file() and not original.is_symlink(), "Preserve the original install journal")
+    base = {"candidate": PIN["reviewedCandidate"], "project": P}
+    expected = [
+        dict(base, stage="START_HONOR_PRODUCTION_INSTALL", approvalMerge=ORIGINAL_APPROVAL,
+             previousHosting=HP["version"], previousRevision=FP["revision"]),
+        dict(base, stage="hosting-candidate-created", version=PREPARED_HOSTING),
+        dict(base, stage="hosting-candidate-verified", version=PREPARED_HOSTING),
+    ]
+    plan.require([json.loads(line) for line in original.read_text().splitlines()] == expected,
+                 "Prior journal is not the exact pre-update stop; do not resume")
+    # Any matching old invocation in this Cloud Shell may still write. Do not start.
+    processes = plan.cmd("ps", "-eo", "pid=,args=").decode().splitlines()
+    for process in processes:
+        fields = process.strip().split(maxsplit=1)
+        if len(fields) == 2 and fields[0].isdigit() and int(fields[0]) != os.getpid():
+            plan.require(not re.search(r"(?:^|/|\s)production-install\.py\s+sandmandashboard\s+", fields[1]),
+                         "Another Honor production installer is still running")
+    return PREPARED_HOSTING
+
+
+def deploy(mod, api, write, row, runtime, prior, config, inventory, candidate, assets, log, *, prepared=None):
+    def check(label, action, seconds=45):
+        return bounded_check(label, action, seconds=seconds, log=log)
+
+    stable = mod.config_invariants(row)
+    rules = check("read active Firestore Rules pointer", lambda: mod.rules_live(api))
+    target, blobs = hosting_overlay(inventory, assets)
+    if prepared:
+        plan.require(prepared == PREPARED_HOSTING, "Unexpected recovery Hosting version")
+        version = prepared
+    else:
+        previous_log = mod.old_apply.save
+        try:
+            mod.old_apply.save = log
+            version = mod.old_apply.prepare_hosting(api.get, write, config, target, blobs)
+        finally:
+            mod.old_apply.save = previous_log
+    config_inventory = plan.sha(plan.canonical(target))
+    check("verify finalized Honor candidate config and complete inventory",
+          lambda: hosting_snapshot(mod, api, version, HP["configSha256"], config_inventory), 120)
+    live_hosting = check("read active Hosting release before function update", lambda: current_hosting(mod, api))
+    plan.require(live_hosting == prior, "Hosting drift before xpHttp update")
+    live_function = check("read active xpHttp before function update", lambda: mod.p.function(api, "xpHttp"))
+    plan.require(live_function == row, "Function drift before xpHttp update")
+    live_rules = check("recheck active Rules before function update", lambda: mod.rules_live(api))
+    plan.require(live_rules == rules, "Rules drift before xpHttp update")
     log("START_XP_HTTP_SOURCE_UPDATE", candidateVersion=version)
     updated = mod.patch(api, write, "xpHttp", row, candidate, log)
-    revision = verify_revision(mod, api, updated, stable, runtime, FP["packageSha256"])
+    revision = check("verify serving xpHttp revision and source",
+                     lambda: verify_revision(mod, api, updated, stable, runtime, FP["packageSha256"]), 120)
     log("XP_HTTP_SOURCE_VERIFIED", revision=revision, metadataSha256=plan.sha(plan.canonical(updated)),
         candidateVersion=version, inventorySha256=config_inventory, rules=rules)
-    signed_out(api)
-    plan.require(current_hosting(mod, api) == prior and mod.p.function(api, "xpHttp") == updated and
-                 mod.rules_live(api) == rules, "Production drift before Honor Hosting publish")
+    check("verify signed-out xpHttp denial", lambda: signed_out(api))
+    plan.require(check("read active Hosting before publish", lambda: current_hosting(mod, api)) == prior and
+                 check("read verified xpHttp before publish", lambda: mod.p.function(api, "xpHttp")) == updated and
+                 check("read active Rules before publish", lambda: mod.rules_live(api)) == rules,
+                 "Production drift before Honor Hosting publish")
     log("START_HONOR_HOSTING_PUBLISH", candidateVersion=version)
     live = mod.publish_hosting(api, write, prior[0], version)
     log("HONOR_HOSTING_PUBLISHED", release=live)
     for origin in CDNS:
-        read_cdn(origin, ASSETS)
-    plan.require(current_hosting(mod, api) == (live, version) and mod.p.function(api, "xpHttp") == updated and
-                 mod.rules_live(api) == rules, "Production changed during final readback")
+        check("verify published Honor files at " + origin, lambda: read_cdn(origin, ASSETS), 70)
+    plan.require(check("verify active Hosting after publish", lambda: current_hosting(mod, api)) == (live, version) and
+                 check("verify active xpHttp after publish", lambda: mod.p.function(api, "xpHttp")) == updated and
+                 check("verify active Rules after publish", lambda: mod.rules_live(api)) == rules,
+                 "Production changed during final readback")
     log("PASS_HONOR_1221_PRODUCTION_RELEASE_ONLY", revision=revision, release=live, version=version)
 
 
@@ -305,26 +378,36 @@ def execute(project, phase, review_sha, root):
     plan.require(root == Path("/tmp/honor1221-prod.xVrroG/output"), "Use the exact passed preflight output")
     before, candidate, assets = package_at(root)
     original = root.parent / "honor-production-install.jsonl"
-    journal = original if phase == INSTALL else root.parent / "honor-production-rollback.jsonl"
+    resume = root.parent / "honor-production-resume.jsonl"
+    journal = {INSTALL: original, RESUME: resume, ROLLBACK: root.parent / "honor-production-rollback.jsonl"}[phase]
     plan.require(not os.path.lexists(journal), "Existing release journal; reconcile before taking further action")
-    states = None if phase == INSTALL else rollback_state([json.loads(line) for line in original.read_text().splitlines()])
+    prepared = bounded_check("verify the prior pre-update stop and no running installer",
+                             lambda: previous_stop(original)) if phase == RESUME else None
+    states = None
+    if phase == ROLLBACK:
+        proof = resume if resume.exists() else original
+        states = rollback_state([json.loads(line) for line in proof.read_text().splitlines()])
     import requests
     mod = legacy()
-    api = mod.p.API(requests.Session(), owner_token())
+    api = mod.p.API(requests.Session(), bounded_check("verify existing operator identity", owner_token))
     api.session.trust_env = False
     write = scoped_writer(mod, api)
-    if phase == INSTALL:
-        row = baseline_function(mod, api)
+    if phase in (INSTALL, RESUME):
+        row = bounded_check("verify live xpHttp and rollback source", lambda: baseline_function(mod, api), seconds=120)
         prior = HP["release"], HP["version"]
-        plan.require(current_hosting(mod, api) == prior, "Production Hosting version drift")
-        cfg, inv = hosting_snapshot(mod, api, prior[1], HP["configSha256"], HP["inventorySha256"])
+        plan.require(bounded_check("read active Hosting release", lambda: current_hosting(mod, api)) ==
+                     prior, "Production Hosting version drift")
+        cfg, inv = bounded_check("verify active Hosting config and rollback inventory",
+                                lambda: hosting_snapshot(mod, api, prior[1], HP["configSha256"], HP["inventorySha256"]),
+                                seconds=120)
         plan.require({k: inv[k] for k in ASSETS} == HP["priorTargetHashes"], "Live Honor Hosting hashes drift")
         for origin in CDNS:
-            read_cdn(origin, HP["priorRawSha256"])
+            bounded_check("verify existing Honor CDN files at " + origin,
+                          lambda: read_cdn(origin, HP["priorRawSha256"]), seconds=70)
     else:
-        row = mod.p.function(api, "xpHttp")
-    runtime = mod.run_invariants(api, "xpHttp", row)
-    permissions(mod, api, row)
+        row = bounded_check("read installed xpHttp", lambda: mod.p.function(api, "xpHttp"))
+    runtime = bounded_check("read xpHttp runtime settings", lambda: mod.run_invariants(api, "xpHttp", row), seconds=80)
+    bounded_check("verify existing operator permissions", lambda: permissions(mod, api, row), seconds=80)
     os.umask(0o077)
     with journal.open("x") as output:
         def log(stage, **fields):
@@ -332,11 +415,11 @@ def execute(project, phase, review_sha, root):
             output.flush()
             os.fsync(output.fileno())
             print(stage, flush=True)
-        log("START_HONOR_PRODUCTION_INSTALL" if phase == INSTALL else "START_HONOR_PRODUCTION_ROLLBACK",
+        log("START_HONOR_PRODUCTION_INSTALL" if phase in (INSTALL, RESUME) else "START_HONOR_PRODUCTION_ROLLBACK",
             approvalMerge=review_sha, previousHosting=HP["version"], previousRevision=FP["revision"])
         try:
-            if phase == INSTALL:
-                deploy(mod, api, write, row, runtime, prior, cfg, inv, candidate, assets, log)
+            if phase in (INSTALL, RESUME):
+                deploy(mod, api, write, row, runtime, prior, cfg, inv, candidate, assets, log, prepared=prepared)
             else:
                 restore(mod, api, write, row, runtime, before, *states, log)
         except Exception:
