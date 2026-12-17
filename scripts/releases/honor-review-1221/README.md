@@ -95,3 +95,14 @@ python3 -B scripts/releases/honor-review-1221/production-install.py sandmandashb
 ```
 
 The resume checks the exact prior journal and refuses another running installer. It reuses the inactive version only if its config and complete inventory match the overlay calculated from the currently active, pinned rollback version and the two reviewed files. Read-only checkpoints have named start/pass lines and elapsed deadlines; the candidate inventory has a 120-second deadline. Neither live write starts until the preceding checks pass. The new journal is `honor-production-resume.jsonl`; keep both journals. Any unexpected result means stop, do not retry. A rollback remains a separate authorization and reads the resume journal if one exists.
+
+### Read-only Hosting connection probe
+
+The first resume stopped at the active Hosting inventory with a connection error, before any write or resume journal. Use the original output and exact reviewed checkout. To verify both Hosting versions using the same read-only HTTP transport that passed preflight:
+
+```bash
+python3 -B scripts/releases/honor-review-1221/production-install.py sandmandashboard \
+  HONOR_1221_PRODUCTION_HOSTING_READ_ONLY REVIEWED_TOOLING_MERGE /tmp/honor1221-prod.xVrroG/output
+```
+
+Look for `PASS_HONOR_PRODUCTION_HOSTING_READ_ONLY`. The probe checks the active pointer twice, the complete rollback inventory, and the complete expected candidate inventory, and names each page before requesting it. It cannot initialize a release writer or open a journal. A connection failure or mismatch is a stop, not a reason to deploy or loosen checks. A passed read-only probe is not permission to resume.
