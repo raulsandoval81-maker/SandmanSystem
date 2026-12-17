@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 import { guardCleanup, interruptedRuns, runInterruptedCleanup } from "./session-xp-1208-cleanup-plan.mjs";
+import { assertQuietWindow, runSchedulerWindow, windowConfirmation, windowPermissions }
+  from "./session-xp-1208-scheduler-window.mjs";
 
 const project = "sandman-combat-staging";
 const repo = "raulsandoval81-maker/SandmanSystem";
@@ -132,11 +134,12 @@ async function ownerAccessToken() {
   return token;
 }
 
-export function checkJob(job, uri) {
+export function checkJob(job, uri, state = "PAUSED") {
   assert.equal(new URL(uri).hostname, "stagingsessionautoawards-kvzwhz57qq-uc.a.run.app");
   assert.equal(uri, "https://stagingsessionautoawards-kvzwhz57qq-uc.a.run.app");
   assert.equal(job.name, jobName);
-  assert.equal(job.state, "PAUSED");
+  assert(["PAUSED", "ENABLED"].includes(state));
+  assert.equal(job.state, state);
   assert.equal(job.schedule, "0 */4 * * *");
   assert.equal(job.timeZone, "Etc/UTC");
   assert.equal(job.httpTarget?.httpMethod, "POST");
@@ -154,12 +157,24 @@ export function checkAward(scenario, lane, rows) {
   assert.equal(row.result?.delta, lane === "iron" || lane === "honor" && row.sessionAwardMode === "coach" ? 10 : 5);
 }
 
+export function checkWindowAuthorization(env, receipt) {
+  assert.equal(env.XP1208_SCHEDULER_WINDOW_CONFIRMATION, windowConfirmation);
+  assert.equal(receipt.project, project);
+  assert.equal(receipt.status, "PASS_STAGING_CLEANUP_VERIFIED");
+  assert.equal(receipt.digest, "ed0765c2345db1ad4b02df9357f9bba05375a9b4ceb48be14be7fae31950607a");
+  assert.deepEqual(receipt.reconciles, interruptedRuns);
+  assert.equal(receipt.documents?.length, 96);
+  assert.equal(receipt.authUsers?.length, 0);
+}
+
 async function main() {
   const reconcileApply = process.argv[2] === "--staging-owner-cleanup-apply";
   const reconcile = reconcileApply || process.argv[2] === "--staging-owner-cleanup-preview";
-  const ownerMode = reconcile || process.argv[2] === "--staging-owner";
+  const schedulerWindow = process.argv[2] === "--staging-owner-scheduler-window";
+  const ownerMode = reconcile || schedulerWindow;
   const cleanupOnly = process.argv[2] === "--pilot-off";
   assert(process.argv.length === (ownerMode || cleanupOnly ? 3 : 2));
+  assert(ownerMode || cleanupOnly, "Live acceptance requires the separately approved staging owner window");
   const out = process.env.XP1208_ACCEPTANCE_RECEIPT;
   assert(out);
   const run = ownerMode ? String(Date.now()) + String(randomInt(100000, 1000000)) : process.env.GITHUB_RUN_ID;
@@ -167,6 +182,10 @@ async function main() {
   if (ownerMode) {
     guardOwner(process.env);
     if (reconcile) guardCleanup(process.env, reconcileApply);
+    if (schedulerWindow) {
+      checkWindowAuthorization(process.env, JSON.parse(readFileSync("/tmp/xp1208-refresh.js6bjo/apply.json", "utf8")));
+      assertQuietWindow(Date.now());
+    }
     // Refuse any previous receipt before fetching credentials or touching staging.
     writeFileSync(out, JSON.stringify({ project, run, status: "STOP_NO_RETRY", phase: "owner checkout and install evidence" }) + "\n",
       { flag: "wx", mode: 0o600 });
@@ -228,9 +247,32 @@ async function main() {
     { action: "POST", body: { permissions } });
 
   let runUnreconciled = false;
-  function dispatchOnce() {
-    runUnreconciled = true;
-    return call(jobUrl + ":run", { action: "POST", body: {} });
+  async function schedulerAction(action) {
+    assert(["resume", "run", "pause"].includes(action));
+    if (action === "run") runUnreconciled = true;
+    const response = await fetch(jobUrl + ":" + action, {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(18000),
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!response.ok) {
+      const status = (await response.json().catch(() => null))?.error?.status;
+      phase.schedulerFailure = { action, http: response.status,
+        rpc: typeof status === "string" && /^[A-Z_]{1,45}$/.test(status) ? status : "UNKNOWN" };
+      save();
+      assert.fail("Staging scheduler operation rejected; see sanitized receipt");
+    }
+    return response.json();
+  }
+  function withSchedulerWindow(name, execute) {
+    phase.phase = name;
+    return runSchedulerWindow({
+      readJob: schedulerJob, checkJob: (job, state) => {
+        checkJob(job, timerUri, state);
+        assert.equal(job.retryConfig?.retryCount ?? 0, 0, "Manual dispatch must not use retry attempts");
+      },
+      resume: () => schedulerAction("resume"), pause: () => schedulerAction("pause"), execute,
+      saveCheckpoint: checkpoint => { phase.schedulerWindow = checkpoint; save(); console.log(checkpoint); },
+    });
   }
   async function finishedSince(start) {
     const filter = [
@@ -381,7 +423,7 @@ async function main() {
     const marker = await call(origin + "/staging-environment.json", { token: null });
     assert(marker.projectId === project && marker.syntheticDataOnly === true);
     const required = ["cloudscheduler.jobs.get", "cloudscheduler.jobs.run", "cloudfunctions.functions.get",
-      "run.services.getIamPolicy", "logging.logEntries.list", "datastore.entities.get", "datastore.entities.list",
+      ...windowPermissions, "run.services.getIamPolicy", "logging.logEntries.list", "datastore.entities.get", "datastore.entities.list",
       "datastore.entities.create", "datastore.entities.update", "datastore.entities.delete",
       "firebaseauth.users.get", "firebaseauth.users.create", "firebaseauth.users.update", "firebaseauth.users.delete"];
     const {permissions=[]} = await getPermissions(required);
@@ -392,6 +434,8 @@ async function main() {
     assert.equal(timer.buildConfig.sourceProvenance.resolvedStorageSource.generation, "1797394990535584");
     timerUri = timer.serviceConfig.uri;
     checkJob(job, timerUri);
+    assert.equal(job.retryConfig?.retryCount ?? 0, 0, "Manual dispatch must not use retry attempts");
+    assertQuietWindow(Date.now());
     checkInvite(policy);
     assert(!preexisting.exists, "Pilot must start disabled");
     await checkSharedIdle();
@@ -462,8 +506,6 @@ async function main() {
     pilotAttempted = true;
     await pilot.create({ ...fix, enabled:true, enabledSince:Timestamp.fromMillis(cutoff-60001),
       syntheticAthleteIds:ids.map(x => x.uid) });
-    phase.phase = "run paused schedule once with concurrent coach approvals"; save();
-    const start = Date.now();
     const approval = ({uid,lane}) => {
       if (lane === "spartan") return call(functions+"spartanSessionCall", { token:creds.idToken,action:"POST",
         body:{ data:{ action:"approve",athleteId:uid,sessionN:1,revision:1 } } });
@@ -472,9 +514,13 @@ async function main() {
         body:{ uid,kind:lane==="iron"?"STRENGTH":"HONOR",amount:10,
           meta:{source,key:lane==="iron"?"iron-log-"+iron:honor} } });
     };
-    const attempts = await Promise.allSettled([dispatchOnce(),...ids.filter(x => x.scenario === "race").map(approval)]);
-    assert.equal(attempts[0].status,"fulfilled","Scheduler dispatch uncertain");
-    let last = await finishedSince(start);
+    const first = await withSchedulerWindow("one enabled dispatch with concurrent coach approvals", async () => {
+      const start = Date.now();
+      const attempts = await Promise.allSettled([schedulerAction("run"), ...ids.filter(x => x.scenario === "race").map(approval)]);
+      assert.equal(attempts[0].status, "fulfilled", "Scheduler dispatch uncertain");
+      return { attempts, last: await finishedSince(start) };
+    });
+    const { attempts } = first;
     // The scheduler and coach requests were sent concurrently. Verify one
     // durable receipt after both handlers settle; ordering need not be fixed.
     await checkReceipts();
@@ -488,9 +534,11 @@ async function main() {
     await Promise.allSettled(ids.filter(x => x.scenario === "race" || x.scenario === "due").map(approval));
     phase.coachResponses = attempts.slice(1).map((x,i) => ({lane:lanes[i],accepted:x.status==="fulfilled"}));
     checkJob(await schedulerJob(),timerUri);
-    const replayStart = Math.max(Date.now(),Date.parse(last)+1);
-    await dispatchOnce();
-    last = await finishedSince(replayStart);
+    await withSchedulerWindow("one enabled replay dispatch", async () => {
+      const replayStart = Math.max(Date.now(), Date.parse(first.last) + 1);
+      await schedulerAction("run");
+      await finishedSince(replayStart);
+    });
     await checkReceipts(true);
     mark("PASS_TIMER_AND_COACH_REPLAY_NO_DUPLICATE_XP");
     phase.status = "PASS_TESTS";
