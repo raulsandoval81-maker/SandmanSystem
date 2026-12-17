@@ -7,7 +7,8 @@ from pathlib import Path
 import re
 import signal
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
 import preflight as plan
@@ -22,6 +23,7 @@ FP = PIN["function"]
 HP = PIN["hostingRollback"]
 INSTALL = "HONOR_1221_PRODUCTION_INSTALL_ONLY"
 RESUME = "HONOR_1221_PRODUCTION_RESUME_ONLY"
+READ_ONLY = "HONOR_1221_PRODUCTION_HOSTING_READ_ONLY"
 ORIGINAL_APPROVAL = "37f31c9cdad58e37cc47fe5966eda531ce33abd8"
 PREPARED_HOSTING = "sites/sandman-main/versions/75ac48e1e9bdb5dc"
 ROLLBACK = "HONOR_1221_PRODUCTION_ROLLBACK_ONLY"
@@ -31,7 +33,7 @@ ROOT = HERE.parents[2]
 
 
 def check_scope(project, phase, review_sha, env):
-    plan.require(project == P and phase in {INSTALL, RESUME, ROLLBACK}, "Exact Honor production authorization required")
+    plan.require(project == P and phase in {INSTALL, RESUME, ROLLBACK, READ_ONLY}, "Exact Honor production authorization required")
     plan.require(re.fullmatch(r"[a-f0-9]{40}", review_sha), "Exact reviewed tooling merge required")
     blocked = {
         "CI", "GITHUB_ACTIONS", "GOOGLE_APPLICATION_CREDENTIALS", "CLOUDSDK_AUTH_ACCESS_TOKEN",
@@ -158,9 +160,59 @@ def signed_out(api):
                      {"ok": False, "error": "Authentication required"}, "xpHttp signed-out response differs")
 
 
+def hosting_read(token, url, label):
+    # Exact same read-only urllib transport as the successful production preflight.
+    allowed = re.escape(plan.HOSTING_API + SITE)
+    plan.require(re.fullmatch(allowed + r"/(?:releases\?pageSize=1|versions/[A-Za-z0-9_-]+(?:/files\?[^#]+)?)", url),
+                 "Unexpected Honor Hosting read path")
+    try:
+        return json.loads(plan.http_get(url, token))
+    except HTTPError as error:
+        raise ValueError(label + " returned HTTP " + str(error.code)) from None
+    except TimeoutError:
+        raise
+    except Exception as error:
+        # Only print the requested checkpoint and exception class, never headers or tokens.
+        raise ValueError(label + " failed (" + type(error).__name__ + ")") from None
+
+
+def production_api(mod, session, token):
+    class HonorProductionAPI(mod.p.API):
+        def get(self, url, label):
+            if url.startswith(plan.HOSTING_API):
+                return hosting_read(token, url, label)
+            return super().get(url, label)
+    return HonorProductionAPI(session, token)
+
+
+def hosting_inventory(api, version):
+    files, seen, cursor = {}, set(), ""
+    while True:
+        plan.require(cursor not in seen and len(seen) < 100, "Invalid Hosting inventory pagination")
+        seen.add(cursor)
+        query = {"pageSize": 1000}
+        if cursor:
+            query["pageToken"] = cursor
+        label = "read Hosting inventory page " + str(len(seen)) + " for " + version
+        print("CHECK: " + label, flush=True)
+        page = api.get(plan.HOSTING_API + version + "/files?" + urlencode(query), label)
+        for entry in page.get("files", []):
+            path, digest = entry["path"], entry["hash"]
+            plan.require(path.startswith("/") and path not in files and
+                         re.fullmatch(r"[a-f0-9]{64}", digest), "Invalid Hosting inventory entry")
+            files[path] = digest
+        print("PASS CHECK: " + label, flush=True)
+        cursor = page.get("nextPageToken")
+        if not cursor:
+            return files
+
+
 def hosting_snapshot(mod, api, version, config_sha, inventory_sha=None):
-    meta = api.get(mod.p.base.HOSTING + version, "Read pinned Hosting version")
-    files = mod.p.base.inventory(api.get, version)
+    label = "read finalized Hosting config for " + version
+    print("CHECK: " + label, flush=True)
+    meta = api.get(plan.HOSTING_API + version, label)
+    print("PASS CHECK: " + label, flush=True)
+    files = hosting_inventory(api, version)
     plan.require(meta["name"] == version and meta["status"] == "FINALIZED" and
                  int(meta["fileCount"]) == len(files) == HP["count"] and
                  plan.sha(plan.canonical(meta["config"])) == config_sha and
@@ -373,10 +425,35 @@ def restore(mod, api, write, row, runtime, old_source, installed, live_release, 
     log("PASS_HONOR_1221_PRODUCTION_ROLLBACK", revision=rev, release=active[0], version=active[1])
 
 
+def probe_hosting(api, assets):
+    """Read-only Hosting probe: no deploy transport, journal, Auth or Firestore."""
+    def latest():
+        rs = api.get(plan.HOSTING_API + SITE + "/releases?pageSize=1",
+                     "read active Hosting release")["releases"]
+        plan.require(len(rs) == 1 and rs[0].get("type") in ("DEPLOY", "ROLLBACK"), "Unexpected Hosting release")
+        return rs[0]["name"], rs[0]["version"]["name"]
+
+    prior = HP["release"], HP["version"]
+    plan.require(bounded_check("read existing active Hosting release", latest) == prior, "Live Hosting release moved")
+    _, files = bounded_check("read active Honor rollback version",
+        lambda: hosting_snapshot(None, api, HP["version"], HP["configSha256"], HP["inventorySha256"]), seconds=120)
+    plan.require({path:files[path] for path in ASSETS} == HP["priorTargetHashes"], "Live Honor Hosting hashes drift")
+    target, _ = hosting_overlay(files, assets)
+    bounded_check("read inactive Honor candidate version", lambda: hosting_snapshot(
+        None, api, PREPARED_HOSTING, HP["configSha256"], plan.sha(plan.canonical(target))), seconds=120)
+    plan.require(bounded_check("recheck existing active Hosting release", latest) == prior, "Live Hosting release moved")
+    print("PASS_HONOR_PRODUCTION_HOSTING_READ_ONLY", flush=True)
+
+
 def execute(project, phase, review_sha, root):
     check_scope(project, phase, review_sha, os.environ)
     plan.require(root == Path("/tmp/honor1221-prod.xVrroG/output"), "Use the exact passed preflight output")
     before, candidate, assets = package_at(root)
+    if phase == READ_ONLY:
+        from types import SimpleNamespace
+        token = bounded_check("verify existing operator identity", owner_token)
+        probe_hosting(SimpleNamespace(get=lambda url, label: hosting_read(token, url, label)), assets)
+        return
     original = root.parent / "honor-production-install.jsonl"
     resume = root.parent / "honor-production-resume.jsonl"
     journal = {INSTALL: original, RESUME: resume, ROLLBACK: root.parent / "honor-production-rollback.jsonl"}[phase]
@@ -389,7 +466,7 @@ def execute(project, phase, review_sha, root):
         states = rollback_state([json.loads(line) for line in proof.read_text().splitlines()])
     import requests
     mod = legacy()
-    api = mod.p.API(requests.Session(), bounded_check("verify existing operator identity", owner_token))
+    api = production_api(mod, requests.Session(), bounded_check("verify existing operator identity", owner_token))
     api.session.trust_env = False
     write = scoped_writer(mod, api)
     if phase in (INSTALL, RESUME):
