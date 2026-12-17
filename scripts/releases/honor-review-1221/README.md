@@ -84,3 +84,14 @@ python3 -B scripts/releases/honor-review-1221/production-install.py sandmandashb
 The installer checks the local package, permissions, active revision, prior source bytes, Hosting inventory and CDN on both domains. It stages an inactive Hosting version, replaces only the source of the existing `xpHttp` function, verifies its serving bytes and settings, and verifies signed-out denial before publishing exactly the two Honor files. It verifies both CDN readbacks and reports `PASS_HONOR_1221_PRODUCTION_RELEASE_ONLY`. This is not a signed-in production acceptance test; that is separate. No scheduler, IAM, Firebase Rules, Auth, Firestore, XP engine, athlete record, or other function write is in scope.
 
 On a stop, preserve the install journal next to `output` and reconcile current state read-only. **Do not rerun and do not automatically roll back.** The separate rollback command (same arguments except `HONOR_1221_PRODUCTION_ROLLBACK_ONLY`) is for the exact verified installer-created revision and, if published, that exact Hosting release. It refuses unknown or newer live state and an uncertain Hosting switch. It restores the pinned prior Hosting version first if needed, then restores the pinned source using a new Functions revision. Both are verified; uncertain outcomes require read-only reconciliation.
+
+### One exact pre-update resume
+
+The interrupted production attempt recorded only the install start and creation/verification of inactive Hosting version `75ac48e1e9bdb5dc`. The operator stopped it; the active function and Hosting versions matched the original preflight. Preserve that original journal. After the recovery tooling is reviewed, merged, and separately authorized for one attempt, use the existing Cloud Shell checkout updated to the reviewed merge and the **same** preflight output. Do not rerun the original install mode.
+
+```bash
+python3 -B scripts/releases/honor-review-1221/production-install.py sandmandashboard \
+  HONOR_1221_PRODUCTION_RESUME_ONLY REVIEWED_RECOVERY_MERGE /tmp/honor1221-prod.xVrroG/output
+```
+
+The resume checks the exact prior journal and refuses another running installer. It reuses the inactive version only if its config and complete inventory match the overlay calculated from the currently active, pinned rollback version and the two reviewed files. Read-only checkpoints have named start/pass lines and elapsed deadlines; the candidate inventory has a 120-second deadline. Neither live write starts until the preceding checks pass. The new journal is `honor-production-resume.jsonl`; keep both journals. Any unexpected result means stop, do not retry. A rollback remains a separate authorization and reads the resume journal if one exists.
