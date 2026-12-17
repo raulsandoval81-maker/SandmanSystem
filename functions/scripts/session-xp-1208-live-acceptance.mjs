@@ -147,14 +147,56 @@ export function checkJob(job, uri, state = "PAUSED") {
   assert.deepEqual(job.httpTarget?.oidcToken, { audience: uri, serviceAccountEmail: scheduler });
 }
 
+function expectedAward(scenario, lane) {
+  assert(["early", "due", "hold", "race", "immediate"].includes(scenario) && lanes.includes(lane));
+  return {
+    count: ["early", "hold"].includes(scenario) ? 0 : 1,
+    modes: scenario === "due" ? ["automatic"] : scenario === "immediate" ? ["coach"] :
+      scenario === "race" ? ["automatic", "coach"] : [],
+    xpByMode: { automatic: lane === "iron" ? 10 : 5, coach: lane === "spartan" ? 5 : 10 },
+  };
+}
+
+export function awardDiagnostic(scenario, lane, rows, honorReflectionPreserved = null) {
+  const expected = expectedAward(scenario, lane);
+  const awards = rows.slice(0, 3).map(row => ({
+    mode: ["automatic", "coach"].includes(row?.sessionAwardMode) ? row.sessionAwardMode : "unknown",
+    xp: typeof row?.result?.delta === "number" && Number.isFinite(row.result.delta) ? row.result.delta : null,
+  }));
+  const observed = { count: rows.length, awards, ...(lane === "honor" ? { honorReflectionPreserved } : {}) };
+  let issue = null;
+  if (expected.count === 0 && observed.count > 0) issue = "unexpected_award";
+  else if (observed.count < expected.count) issue = "missing_award";
+  else if (observed.count > expected.count) issue = "duplicate_awards";
+  else if (expected.count && !expected.modes.includes(awards[0].mode)) issue = "wrong_award_mode";
+  else if (expected.count && awards[0].xp !== expected.xpByMode[awards[0].mode]) issue = "wrong_xp_amount";
+  else if (lane === "honor" && honorReflectionPreserved === false) issue = "honor_reflection_changed";
+  return { lane, scenario, expected, observed, issue };
+}
+
 export function checkAward(scenario, lane, rows) {
-  assert.equal(rows.length, ["early", "hold"].includes(scenario) ? 0 : 1);
-  if (!rows.length) return;
-  const [row] = rows;
-  assert(["coach", "automatic"].includes(row.sessionAwardMode));
-  if (scenario === "due") assert.equal(row.sessionAwardMode, "automatic");
-  if (scenario === "immediate") assert.equal(row.sessionAwardMode, "coach");
-  assert.equal(row.result?.delta, lane === "iron" || lane === "honor" && row.sessionAwardMode === "coach" ? 10 : 5);
+  assert.equal(awardDiagnostic(scenario, lane, rows).issue, null);
+}
+
+// Keep the report bounded and independent of Firestore document paths or data.
+export async function collectAwardDiagnostics(casesToCheck, readCase, persist) {
+  assert(casesToCheck.length <= 12);
+  const evidence = [];
+  for (const item of casesToCheck) {
+    const { scenario, lane } = item;
+    const expected = expectedAward(scenario, lane);
+    let itemEvidence;
+    try {
+      const { rows, reflectionPreserved } = await readCase(item);
+      assert(lane !== "honor" || typeof reflectionPreserved === "boolean");
+      itemEvidence = awardDiagnostic(scenario, lane, rows, reflectionPreserved);
+    } catch {
+      itemEvidence = { lane, scenario, expected, observed: null, issue: "could_not_read_case" };
+    }
+    evidence.push(itemEvidence);
+    persist(evidence.slice());
+  }
+  return evidence;
 }
 
 export function checkWindowAuthorization(env, receipt) {
@@ -492,12 +534,23 @@ async function main() {
     fixtureAttempted = true;
     await batch.commit();
 
-    const checkReceipts = async (afterImmediate = false) => {
-      for (const {uid,lane,scenario} of ids) {
+    const checkReceipts = async (checkpoint, afterImmediate = false) => {
+      phase.phase = "read synthetic XP cases: " + checkpoint;
+      phase.awardDiagnostics ??= {};
+      save();
+      const toCheck = ids.map(x => ({ ...x, scenario: afterImmediate && x.scenario === "early" ? "immediate" : x.scenario }));
+      const evidence = await collectAwardDiagnostics(toCheck, async ({uid, lane}) => {
         const docs = (await uidQuery("xpAwardReceipts", uid).get()).docs;
-        checkAward(afterImmediate && scenario === "early" ? "immediate" : scenario,lane,docs.map(d => d.data()));
-        if (lane === "honor") assert.equal((await laneRef(uid).get()).get(honor + ".body"),reflection);
-      }
+        const reflectionPreserved = lane === "honor" ?
+          (await laneRef(uid).get()).get(honor + ".body") === reflection : null;
+        return { rows: docs.map(d => d.data()), reflectionPreserved };
+      }, report => {
+        phase.awardDiagnostics[checkpoint] = report;
+        save(); // Persist each result before teardown can remove its fixtures.
+      });
+      const issues = evidence.filter(x => x.issue !== null);
+      for (const result of issues) console.error("XP1208 synthetic case:", result.lane, result.scenario, result.issue);
+      assert.equal(issues.length, 0, "See synthetic per-case diagnostics");
     };
     for (const {uid} of ids) assert((await uidQuery("xpAwardReceipts",uid).get()).empty);
     checkJob(await schedulerJob(),timerUri);
@@ -523,30 +576,33 @@ async function main() {
     const { attempts } = first;
     // The scheduler and coach requests were sent concurrently. Verify one
     // durable receipt after both handlers settle; ordering need not be fixed.
-    await checkReceipts();
+    phase.coachResponses = attempts.slice(1).map((x,i) => ({lane:lanes[i],accepted:x.status==="fulfilled"}));
+    save();
+    await checkReceipts("after_first_scheduler_dispatch");
     mark("PASS_BEFORE_CUTOFF_REVISION_HOLD_AND_CONCURRENT_APPROVAL_ONE_RECEIPT");
     // The early fixtures also prove authenticated coach approval still awards
     // immediately. A rejected race by itself cannot count as a working Coach path.
     const immediate = await Promise.allSettled(ids.filter(x => x.scenario === "early").map(approval));
+    phase.immediateCoachResponses = immediate.map((x,i) => ({lane:lanes[i],accepted:x.status==="fulfilled"}));
+    save();
+    await checkReceipts("after_immediate_coach_approval", true);
     assert(immediate.every(x => x.status === "fulfilled"), "Immediate Coach approval did not pass in all lanes");
-    await checkReceipts(true);
     mark("PASS_IMMEDIATE_COACH_APPROVAL_ALL_LANES");
     await Promise.allSettled(ids.filter(x => x.scenario === "race" || x.scenario === "due").map(approval));
-    phase.coachResponses = attempts.slice(1).map((x,i) => ({lane:lanes[i],accepted:x.status==="fulfilled"}));
     checkJob(await schedulerJob(),timerUri);
     await withSchedulerWindow("one enabled replay dispatch", async () => {
       const replayStart = Math.max(Date.now(), Date.parse(first.last) + 1);
       await schedulerAction("run");
       await finishedSince(replayStart);
     });
-    await checkReceipts(true);
+    await checkReceipts("after_scheduler_replay", true);
     mark("PASS_TIMER_AND_COACH_REPLAY_NO_DUPLICATE_XP");
     phase.status = "PASS_TESTS";
   } finally {
     // Remove the allowlist before touching fixtures, even if dispatch was uncertain.
     try {
-      if (pilotAttempted) await disableOwnedPilot();
-      if (fixtureAttempted && !runUnreconciled) await removeFixtures();
+      if (pilotAttempted) { await disableOwnedPilot(); phase.pilotAbsentVerified = true; save(); }
+      if (fixtureAttempted && !runUnreconciled) { await removeFixtures(); phase.fixturesRemovedVerified = true; save(); }
       if (grantAttempted) {
         let existing;
         try { existing=await auth.getUser(coach); } catch (e) { if (e?.code!=="auth/user-not-found") throw e; }
@@ -556,6 +612,7 @@ async function main() {
           await auth.deleteUser(coach);
         }
         await assert.rejects(auth.getUser(coach), {code:"auth/user-not-found"});
+        phase.coachAuthRemovedVerified = true; save();
       }
       if (timerUri) { checkJob(await schedulerJob(),timerUri);checkInvite(await readInvokers());await checkSharedIdle(); }
       assert(!runUnreconciled,"Pilot off; fixture cleanup needs reconciliation");
