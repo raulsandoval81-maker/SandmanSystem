@@ -69,3 +69,18 @@ python3 scripts/releases/honor-review-1221/stage-install.py \
 ```
 
 It verifies the exact previous journal, missing previous test receipt, present deployed source bytes, original rollback ZIP, unchanged Hosting, and paused scheduler. It cannot upload or patch the function on this path. It writes a new journal, runs only the isolated signed-in test, and publishes the two page files only after the test and fixture cleanup succeed. Run `node --test functions/tests/honor-1221-staging-journal.test.mjs` in addition to the Python tests. Any stop or drift requires reconciliation; do not replace or delete existing journals.
+
+## Production Honor install and rollback, each separately authorized
+
+Production preflight passed for `sandmandashboard`, prior `xphttp-00156-can`, and Hosting version `ecc817a809d69347`. Preserve the original private package at `/tmp/honor1221-prod.xVrroG/output` and the Cloud Shell session. The exact pins are in `production-baseline.json`. A different receipt or a changed live baseline requires review, not repinning or bypassing the guard. These scripts do not create test athletes or edit live reviews.
+
+Use the existing production-authorized owner Cloud Shell with `gh`, `gcloud`, and Python 3 with `requests`. Use a clean checkout of the exact separately reviewed and merged tooling commit, which must still be current `main`. After separate authorization for one install, run from that checkout:
+
+```bash
+python3 -B scripts/releases/honor-review-1221/production-install.py sandmandashboard \
+  HONOR_1221_PRODUCTION_INSTALL_ONLY REVIEWED_TOOLING_MERGE /tmp/honor1221-prod.xVrroG/output
+```
+
+The installer checks the local package, permissions, active revision, prior source bytes, Hosting inventory and CDN on both domains. It stages an inactive Hosting version, replaces only the source of the existing `xpHttp` function, verifies its serving bytes and settings, and verifies signed-out denial before publishing exactly the two Honor files. It verifies both CDN readbacks and reports `PASS_HONOR_1221_PRODUCTION_RELEASE_ONLY`. This is not a signed-in production acceptance test; that is separate. No scheduler, IAM, Firebase Rules, Auth, Firestore, XP engine, athlete record, or other function write is in scope.
+
+On a stop, preserve the install journal next to `output` and reconcile current state read-only. **Do not rerun and do not automatically roll back.** The separate rollback command (same arguments except `HONOR_1221_PRODUCTION_ROLLBACK_ONLY`) is for the exact verified installer-created revision and, if published, that exact Hosting release. It refuses unknown or newer live state and an uncertain Hosting switch. It restores the pinned prior Hosting version first if needed, then restores the pinned source using a new Functions revision. Both are verified; uncertain outcomes require read-only reconciliation.
