@@ -1,0 +1,37 @@
+{
+  "status": "PASS_READ_ONLY_BASELINE_AND_LOCAL_HONOR_PACKAGE",
+  "project": "sandmandashboard",
+  "reviewedCandidate": "91987c097e527c7c56e9010136fc2230b32ce410",
+  "function": {
+    "target": "projects/sandmandashboard/locations/us-central1/functions/xpHttp",
+    "revision": "xphttp-00156-can",
+    "metadataSha256": "0b2024cb867f2256479a9f1199822d38ebfff53b6a4f00e6bab7b3ff7b6efbed",
+    "rollbackSource": "gs://gcf-v2-sources-889326401061-us-central1/xpHttp/function-source.zip#1796861567396578",
+    "rollbackSha256": "dfe9d578bbe0a8e99feef77718f9161b4b9d61ecb806955d5762f8f2b44bd095",
+    "packageSha256": "cb19ff6990bf1a36ea96847ad5bfd8aac91ab05de32f2354d8ae25f9304458e5",
+    "changedFiles": [
+      "lib/modules/xpHttp.js",
+      "lib/services/honorReviewReconciliationPolicy.js"
+    ]
+  },
+  "hostingRollback": {
+    "release": "sites/sandman-main/releases/1797295715601000",
+    "version": "sites/sandman-main/versions/ecc817a809d69347",
+    "count": 3149,
+    "configSha256": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+    "inventorySha256": "de04ea962f716f33facdb209336d622f125bb761a0dc4f44bacd4a93145cba90",
+    "priorTargetHashes": {
+      "/coaches/lanes/honor/index.html": "2268515d0e3deefbf63b5bc09c787763a596cfad0f72718e42fbcb703653a0d3",
+      "/coaches/lanes/honor/review.js": "1149b9012e796f97f509664fdcaad89ad3e2c8dbf5ff6d66bd95b284a3039828"
+    },
+    "priorRawSha256": {
+      "/coaches/lanes/honor/index.html": "e50ba9c97f3fcaba40f5f9ff26a074f159b9310a49414be0368cc66178d395cc",
+      "/coaches/lanes/honor/review.js": "aadf596f9e0b01b00074125e0c36fbd9d9354ed81fe2d8d4f4fc60fb0fef7f89"
+    }
+  },
+  "hostingPackageSha256": {
+    "/coaches/lanes/honor/index.html": "78787833d2b1fb51060c5515076cf370b96abf952f6b7bc7aff0c142b5a5ebcc",
+    "/coaches/lanes/honor/review.js": "1b286b424b5ecf5cb81c45ba16f98fc14d2b98db9a3a2e33097e575721cc5098"
+  },
+  "productionHostingBaseRef": "f0443bfa8a585b3ca8e1389f61501ea7902c1c06"
+}
