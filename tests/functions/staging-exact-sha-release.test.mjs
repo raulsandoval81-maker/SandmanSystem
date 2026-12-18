@@ -36,6 +36,26 @@ import {
   verifyPermissionChecks,
 } from "../../scripts/staging/verify-release-permissions.mjs";
 
+// Inspect the extracted shell body only when the protected validation step sources it.
+async function workflowWithHybridValidation() {
+  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const validationJob = workflow.match(/^  validate-source:\n[\s\S]*?(?=^  preflight:)/m)?.[0];
+  assert.ok(validationJob, "Missing trusted source validation job");
+  const invocation = "        run: . trusted-tooling/scripts/staging/validate-hybrid-source.sh\n";
+  const expectedStep = [
+    "      - name: Compile and run blocking HYBRID regression tests",
+    "        env:",
+    '          RELEASE_ID: ${{ inputs.release_id }}',
+    invocation,
+  ].join("\n");
+  assert.ok(validationJob.includes(expectedStep), "HYBRID validation must source the script from trusted tooling");
+  assert.equal(workflow.split(invocation).length, 2, "Expected exactly one trusted HYBRID script invocation");
+  const shell = await readFile(new URL("../../scripts/staging/validate-hybrid-source.sh", import.meta.url), "utf8");
+  return workflow.replace(invocation, () =>
+    "        run: |\n" + shell.trimEnd().split("\n").map(line => `          ${line}\n`).join("")
+  );
+}
+
 test("attendance release accepts correctly configured environment variables regardless of manifest key order", async () => {
   const attendance = await loadRelease("cross-academy-pr253-e9980457");
   const cfg = attendance.expectedFunctionConfiguration;
@@ -1037,7 +1057,7 @@ test("PR305 Coach Companion remote control is pinned to seven files and one call
     marker,
     runtimeByFunction: { savePracticeSessionMemory: result.functionRuntime },
   }), true);
-  const workflow = await readFile(".github/workflows/staging-exact-sha-release.yml", "utf8");
+  const workflow = await workflowWithHybridValidation();
   assert.match(workflow, /coach-companion-remote-pr305-11539235/);
   assert.match(workflow, /tests\/functions\/coach-companion-remote-control\.test\.mjs/);
 });
@@ -1061,7 +1081,7 @@ test("PR305 rejects a second callable or unrelated Hosting file", async () => {
 });
 
 test("PR305 validation uses Clipboard-first routing and four-group safeguards", async () => {
-  const workflow = await readFile(".github/workflows/staging-exact-sha-release.yml", "utf8");
+  const workflow = await workflowWithHybridValidation();
   const lines = workflow.split("\n");
   const conditionBefore = pattern => {
     const assertionIndex = lines.findIndex(line => line.includes(pattern));
@@ -1147,7 +1167,7 @@ test("PR325 final Winter Wrestling release is immutable and five-file Hosting-on
     ...result,
     inheritedHostingFiles: [...result.inheritedHostingFiles, "public/index.html"],
   }, approved), /Unapproved inherited Hosting source/);
-  const workflow = await readFile(".github/workflows/staging-exact-sha-release.yml", "utf8");
+  const workflow = await workflowWithHybridValidation();
   assert.match(workflow, /promotions-final-pr325-c4df1254/);
   assert.match(workflow, /node --test application-source\/tests\/functions\/promotions-routing-contract\.test\.mjs/);
 });
@@ -1199,7 +1219,7 @@ test("existing callable runtime settings are exact and runtime migration is reje
 });
 
 test("workflow keeps trusted tooling separate from application source and exact targets", async () => {
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   assert.match(workflow, /path: trusted-tooling/);
   assert.match(workflow, /path: application-source/);
   assert.match(workflow, /ref: \$\{\{ steps\.release\.outputs\.application_sha \}\}/);
@@ -1243,7 +1263,7 @@ test("workflow keeps trusted tooling separate from application source and exact 
 });
 
 test("PR240 validation selects direct Clipboard routing and four-group safeguards", async () => {
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const lines = workflow.split("\n");
   const conditionBefore = assertion => {
     const assertionIndex = lines.findIndex(line => line.includes(assertion));
@@ -1266,7 +1286,7 @@ test("PR240 validation selects direct Clipboard routing and four-group safeguard
 });
 
 test("PR253 validation uses modern Attendance branches and manifest-driven callable safeguards", async () => {
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const lines = workflow.split("\n");
   const conditionBefore = assertion => {
     const assertionIndex = lines.findIndex(line => line.includes(assertion));
@@ -1855,14 +1875,14 @@ test("PR394 Billing validation checkpoint is immutable and cannot turn into a de
   assert.throws(() => validateRelease({ ...release, hosting: true }, check), /deployment-disabled/);
   assert.throws(() => validateRelease({ ...release, functions: ["createProposalCheckout"] }, check), /deployment-disabled/);
   assert.throws(() => validateRelease({ ...release, applicationSha: "a".repeat(40) }, check), /Application checkout does not match the approved SHA|deployment-disabled/);
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   assert.match(workflow, /billing-pr394-7befb7f2/);
   assert.match(workflow, /Validation-only release: deployment is prohibited/);
   assert.match(workflow, /tests\/functions\/historical-cash-stripe-execution\.test\.mjs/);
 });
 
 test("PR394 validation uses current Clipboard and four-group source gates, not retired HYBRID", async () => {
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const conditions = workflow.split("\n").filter(line =>
     line.includes('if test "${RELEASE_ID}" =') &&
     line.includes('billing-pr394-7befb7f2') &&
@@ -1881,7 +1901,7 @@ test("PR394 Hosting-only release takes the modern Clipboard and four-group sourc
   assert.equal(release.hosting, true);
   assert.deepEqual(release.functions, []);
   assert.deepEqual(release.newFunctions, []);
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const conditions = workflow.split("\n").filter(line =>
     line.includes('if test "${RELEASE_ID}" =') &&
     line.includes(id) &&
@@ -1929,7 +1949,7 @@ test("PR410 two-callable staging checkpoint is exact and never deployable", asyn
 });
 
 test("PR410 staging validation uses current Clipboard and four-group gates", async () => {
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const modernBranches = workflow.split("\n").filter(line =>
     line.includes('if test "${RELEASE_ID}" =') &&
     line.includes('clipboard-notes-pr372-e445688c') &&
@@ -2007,7 +2027,7 @@ test("PR410 staging deployment plan cannot target Hosting, webhook, other functi
   for (const fn of ["stripeBillingWebhook", "getProposalClientReview", "recordHistoricalCashDisposition"]) {
     assert.throws(() => deploymentPlan(release, fn, "/tmp/approved-staging-functions"), /exact release allowlist/);
   }
-  const workflow = await readFile(new URL("../../.github/workflows/staging-exact-sha-release.yml", import.meta.url), "utf8");
+  const workflow = await workflowWithHybridValidation();
   const packageTool = await readFile(new URL("../../scripts/staging/prepare-exact-sha-release.mjs", import.meta.url), "utf8");
   const deployTool = await readFile(new URL("../../scripts/staging/gcloud-function-release.mjs", import.meta.url), "utf8");
   assert.match(workflow, /confirm_two_billing_functions/);
