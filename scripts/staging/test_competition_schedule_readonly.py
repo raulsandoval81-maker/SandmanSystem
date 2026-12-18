@@ -71,6 +71,36 @@ class CompetitionSchedulePreflightTests(unittest.TestCase):
                 preflight.function_evidence("mock-token", name, row)
             archive.assert_not_called()
 
+    def test_traffic_uses_the_exact_ready_revision_and_full_allocation(self):
+        name = preflight.SAVE
+        service = preflight.PARENT + "/services/upsertcompetitionevent"
+        short = "upsertcompetitionevent-00002-taj"
+        revision = service + "/revisions/" + short
+        row = {
+            "name": f"{preflight.PARENT}/functions/{name}", "environment": "GEN_2", "state": "ACTIVE",
+            "buildConfig": {"entryPoint": name, "build": preflight.PARENT + "/builds/mock-id"},
+            "serviceConfig": {"revision": short, "service": service},
+        }
+        for target_revision, percent, ready, exact, accepted in (
+            (short, 100, revision, revision, True),
+            (revision, 100, revision, revision, True),
+            (short, 99, revision, revision, False),
+            ("a-different-revision", 100, revision, revision, False),
+            (preflight.PARENT + "/services/unrelated/revisions/" + short, 100, revision, revision, False),
+            (short, 100, "a-different-ready-revision", revision, False),
+            (short, 100, revision, "a-different-exact-revision", False),
+        ):
+            with self.subTest(target_revision=target_revision, percent=percent, ready=ready, exact=exact):
+                with patch.object(preflight, "read_json", side_effect=[
+                    {"latestReadyRevision": ready, "trafficStatuses": [{"revision": target_revision, "percent": percent}]},
+                    {"name": exact}, {"id": "mock-id", "status": "SUCCESS"},
+                ]) as read, patch.object(preflight, "verify_archive") as archive:
+                    expected = "Missing rollback source reference" if accepted else "Function traffic does not match"
+                    with self.assertRaisesRegex(preflight.Blocked, expected):
+                        preflight.function_evidence("mock-token", name, row)
+                    self.assertEqual(read.call_count, 3 if accepted else 2)
+                    archive.assert_not_called()
+
     def test_missing_fixtures_stop_before_cloud_inventory(self):
         self.env["P0_STAGING_FIXTURES"] = "{}"
         with patch.object(preflight, "read_json", return_value=self.config()), patch.object(preflight, "active_hosting") as hosting:

@@ -148,7 +148,8 @@ def function_evidence(token, name, row):
     live_revision = read_json("Revision configuration for " + name, run + revision_ref, token)
     traffic = live_service.get("trafficStatuses", [])
     require(live_service.get("latestReadyRevision") == revision_ref and live_revision.get("name") == revision_ref
-            and any(target.get("revision") == revision_ref and target.get("percent") == 100 for target in traffic),
+            and any(target.get("revision") in (revision, revision_ref)
+                    and target.get("percent") == 100 for target in traffic),
             "Function traffic does not match its ready revision: " + name)
     build_ref = build.get("build", "")
     require(re.fullmatch(rf"projects/(?:{PROJECT}|{NUMBER})/locations/us-central1/builds/[A-Za-z0-9-]+", build_ref),
