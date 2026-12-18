@@ -38,6 +38,20 @@ export const upsertCompetitionEvent = onCall(async (req) => {
     if (snap.exists && existing.eventType && existing.eventType !== "competition") {
       throw new HttpsError("failed-precondition", "This eventId belongs to another event type.");
     }
+    if (!snap.exists && owner.role === "management") {
+      if (!Array.isArray(req.data?.locationIds) || req.data.locationIds.length !== 1 || event.locationIds.length !== 1) {
+        throw new HttpsError("invalid-argument", "Select one academy location for this draft.");
+      }
+      if (!staffHasLocation(owner.staff, event.locationIds[0])) {
+        throw new HttpsError("permission-denied", "Draft location is outside staff scope.");
+      }
+    }
+    if (snap.exists && owner.role === "management"
+      && !(Array.isArray(existing.locationIds) && existing.locationIds.some((id: string) => staffHasLocation(owner.staff, id)))) {
+      throw new HttpsError("permission-denied", "Event outside staff ownership.");
+    }
+    if (snap.exists && (owner.role === "management" || req.data?.locationIds === undefined)) event.locationIds = existing.locationIds || [];
+    if (snap.exists && req.data?.teamIds === undefined) event.teamIds = existing.teamIds || [];
     const format = existing.competitionFormat || event.competitionFormat;
     if (format === "dual-meet" || format === "league-round-robin" || event.competitionFormat === "dual-meet" || event.competitionFormat === "league-round-robin") {
       if (existing.competitionFormat && event.competitionFormat && existing.competitionFormat !== event.competitionFormat) {

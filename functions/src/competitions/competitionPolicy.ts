@@ -33,6 +33,7 @@ export type CompetitionEventInput = {
   programScopes?: unknown;
   seasonYear?: unknown;
   startDate?: unknown;
+  dateTentative?: unknown;
   startAt?: unknown;
   endDate?: unknown;
   endAt?: unknown;
@@ -141,6 +142,7 @@ export function normalizeCompetitionEvent(input: CompetitionEventInput) {
     programScopes,
     seasonYear,
     startDate,
+    ...(typeof input.dateTentative === "boolean" ? { dateTentative: input.dateTentative } : {}),
     startAt: timePrecision === "date" ? null : input.startAt,
     endDate,
     endAt: timePrecision === "date" ? null : input.endAt || null,

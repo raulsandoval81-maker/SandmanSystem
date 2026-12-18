@@ -334,7 +334,7 @@ export function renderMemberCompetitionEvents(
                 <h3>${escapeHtml(event.name)}</h3>
 
                 <p>
-                  ${escapeHtml(event.startDate)}
+                  ${event.dateTentative === true ? "Tentative date: " : ""}${escapeHtml(event.startDate)}
                   ${
                     event.endDate
                       ? `–${escapeHtml(
@@ -685,10 +685,8 @@ function buildCompetitionScheduleAccordion(
       date.className =
         "sandman-competition-preview__date";
 
-      date.textContent =
-        competitionPreviewDate(
-          event
-        );
+      const dateLabel = competitionPreviewDate(event);
+      date.textContent = event.dateTentative === true ? `Tentative: ${dateLabel}` : dateLabel;
 
       preview.append(
         identity,
