@@ -55,7 +55,7 @@ class CompetitionSchedulePreflightTests(unittest.TestCase):
                 preflight.verify_assets(preflight.SITE + "/versions/base")
 
     def test_missing_rollback_source_stops_before_archive_access(self):
-        name = preflight.TARGETS[0]
+        name = preflight.SAVE
         service = preflight.PARENT + "/services/upsertcompetitionevent"
         revision = service + "/revisions/upsertcompetitionevent-00001"
         row = {
@@ -158,12 +158,46 @@ class CompetitionSchedulePreflightTests(unittest.TestCase):
             self.assertNotIn("token", json.dumps(result))
             self.assertNotIn("an-independent-document-id", json.dumps(result))
 
+    def test_existing_publish_callable_in_a_later_page_blocks(self):
+        name = f"projects/{preflight.PROJECT}/locations/us-east1/functions/{preflight.PUBLISH}"
+        with patch.object(preflight, "read_json", side_effect=[
+            {"nextPageToken": "second"}, {"functions": [{"name": name}]}
+        ]) as reads:
+            with self.assertRaisesRegex(preflight.Blocked, "Publish Function already exists"):
+                preflight.verify_publish_absent("mock-token")
+            self.assertTrue(reads.call_args.args[1].endswith("?pageToken=second"))
+
+    def test_incomplete_inventory_or_service_conflict_blocks(self):
+        for pages, message in (
+            ([{"unreachable": ["us-east1"]}], "unreachable"),
+            ([{}, {}, {"services": [{"name": preflight.PUBLISH_SERVICE}]}], "Conflicting Cloud Run"),
+        ):
+            with patch.object(preflight, "read_json", side_effect=pages):
+                with self.assertRaisesRegex(preflight.Blocked, message):
+                    preflight.verify_publish_absent("mock-token")
+
+    def test_plan_is_create_first_with_exact_scope_and_auth_gate(self):
+        create, update, hosting = preflight.future_release_plan()
+        self.assertEqual([(row["operation"], row["resource"]) for row in (create, update, hosting)], [
+            ("create", preflight.PUBLISH_RESOURCE), ("update", f"{preflight.PARENT}/functions/upsertCompetitionEvent"),
+            ("overlay", "sites/sandman-combat-staging"),
+        ])
+        self.assertIn("callable-auth-verified", create["gateAfter"])
+        self.assertEqual(create["rollback"], "delete-only-if-resource-and-revision-match-run-receipt")
+        self.assertEqual(hosting["paths"], [
+            "/assets/js/competition-events.js", "/coaches/competition-schedule/competition-schedule.css",
+            "/coaches/competition-schedule/competition-schedule.js", "/coaches/competition-schedule/index.html",
+            "/management/competition/index.html",
+        ])
+
     def test_changed_hosting_release_stops_without_evidence(self):
         version = preflight.SITE + "/versions/base"
         with patch.object(preflight, "read_json", side_effect=[
             self.config(), self.config(), {"name": version, "status": "FINALIZED", "config": {}}
         ]), patch.object(preflight, "active_hosting", side_effect=[("first", version), ("second", version)]), patch.object(
             preflight, "verify_assets", return_value=preflight.BASELINE
+        ), patch.object(preflight, "hosting_inventory", return_value="manifest-digest"), patch.object(
+            preflight, "verify_publish_absent"
         ), patch.object(preflight, "read_function", return_value={}), patch.object(
             preflight, "function_evidence", return_value={}
         ), patch.object(preflight, "verify_fixtures", return_value={}):

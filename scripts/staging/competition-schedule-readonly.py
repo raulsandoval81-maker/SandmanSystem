@@ -23,7 +23,10 @@ HOST = "https://firebasehosting.googleapis.com/v1beta1/"
 PARENT = f"projects/{PROJECT}/locations/us-central1"
 FUNCTIONS = "https://cloudfunctions.googleapis.com/v2/"
 DOCUMENTS = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents/"
-TARGETS = ("upsertCompetitionEvent", "setCompetitionPublication")
+SAVE = "upsertCompetitionEvent"
+PUBLISH = "setCompetitionPublication"
+PUBLISH_RESOURCE = f"{PARENT}/functions/{PUBLISH}"
+PUBLISH_SERVICE = f"{PARENT}/services/{PUBLISH.lower()}"
 ACADEMY = "santa-ynez-valley"
 BASELINE = {
     "/management/competition/": "0143c60a67979a39980fc24551e368dc5bf5af893092a3cfa2bab66e66e7a810",
@@ -278,6 +281,70 @@ def verify_fixtures(token, config, inputs):
             "academy": ACADEMY, "signedIn": True}
 
 
+def inventory(label, url, token, item_key):
+    page_token = ""
+    seen = set()
+    while True:
+        params = {"pageToken": page_token} if page_token else {}
+        page = read_json(label, url + ("?" + urlencode(params) if params else ""), token)
+        require(not page.get("unreachable") and not page.get("unreachableLocations"),
+                label + ": unreachable locations")
+        # An empty list is omitted by these APIs. Reject an unrelated response shape.
+        require(isinstance(page, dict) and set(page) <= {item_key, "nextPageToken", "unreachable", "unreachableLocations"}
+                and isinstance(page.get(item_key, []), list), label + ": unexpected inventory response")
+        yield from page.get(item_key, [])
+        page_token = page.get("nextPageToken", "")
+        if not page_token:
+            return
+        require(isinstance(page_token, str) and page_token not in seen, label + ": invalid pagination")
+        seen.add(page_token)
+
+
+def verify_publish_absent(token):
+    for generation in ("v1", "v2"):
+        url = f"https://cloudfunctions.googleapis.com/{generation}/projects/{PROJECT}/locations/-/functions"
+        label = f"Cloud Functions {generation} inventory"
+        for row in inventory(label, url, token, "functions"):
+            name = row.get("name", "")
+            require(re.fullmatch(rf"projects/(?:{PROJECT}|{NUMBER})/locations/[a-z0-9-]+/functions/[^/]+", name),
+                    label + ": unexpected Function resource")
+            require(name.rsplit("/", 1)[-1].lower() != PUBLISH.lower(), "Publish Function already exists: " + name)
+
+    for row in inventory("Cloud Run service inventory",
+                         f"https://run.googleapis.com/v2/{PARENT}/services", token, "services"):
+        name = row.get("name", "")
+        require(re.fullmatch(rf"projects/(?:{PROJECT}|{NUMBER})/locations/us-central1/services/[a-z0-9-]+", name),
+                "Unexpected Cloud Run service resource")
+        require(name.rsplit("/", 1)[-1] != PUBLISH.lower(), "Conflicting Cloud Run service already exists")
+
+
+def hosting_inventory(token, version):
+    files = {}
+    for row in inventory("Hosting version file inventory", HOST + version + "/files", token, "files"):
+        path, digest = row.get("path", ""), row.get("hash", "")
+        require(path.startswith("/") and path not in files and re.fullmatch(r"[0-9a-f]{64}", digest)
+                and row.get("status") == "ACTIVE", "Invalid Hosting file inventory entry")
+        files[path] = digest
+    paths = {path + "index.html" if path.endswith("/") else path for path in BASELINE}
+    require(paths <= files.keys(), "Hosting inventory is missing a reviewed asset")
+    return sha_json(files)
+
+
+def future_release_plan():
+    return [
+        {"operation": "create", "resource": PUBLISH_RESOURCE,
+         "gateAfter": ["active", "candidate-source-verified", "callable-auth-verified"],
+         "rollback": "delete-only-if-resource-and-revision-match-run-receipt"},
+        {"operation": "update", "resource": f"{PARENT}/functions/{SAVE}",
+         "gateAfter": ["active", "candidate-source-verified", "configuration-preserved"],
+         "rollback": "restore-verified-source-and-configuration"},
+        {"operation": "overlay", "resource": SITE,
+         "paths": sorted(path + "index.html" if path.endswith("/") else path for path in BASELINE),
+         "gateAfter": ["exact-five-file-delta", "inherited-files-and-config-preserved"],
+         "rollback": "restore-verified-hosting-version"},
+    ]
+
+
 def preflight(env):
     guard(env)
     token = env.get("STAGING_TOKEN")
@@ -293,16 +360,23 @@ def preflight(env):
     require(metadata.get("name") == version and metadata.get("status") == "FINALIZED"
             and isinstance(metadata.get("config"), dict), "Missing restorable Hosting configuration reference")
     assets = verify_assets(version)
-    rows = {name: read_function(token, name) for name in TARGETS}
-    functions = {name: function_evidence(token, name, row) for name, row in rows.items()}
+    manifest = hosting_inventory(token, version)
+    verify_publish_absent(token)
+    save = read_function(token, SAVE)
+    rollback = function_evidence(token, SAVE, save)
     fixtures = verify_fixtures(token, config, inputs)
     require(active_hosting(token) == (release, version), "Hosting release changed during preflight")
-    for name, row in rows.items():
-        require(read_function(token, name) == row, "Function changed during preflight: " + name)
+    require(read_function(token, SAVE) == save, "Save Function changed during preflight")
+    verify_publish_absent(token)
     return {"project": PROJECT, "candidate": CANDIDATE,
             "hosting": {"release": release, "version": version, "configurationSha256": sha_json(metadata["config"]),
-                        "servedAssetSha256": assets},
-            "functions": functions, "fixtures": fixtures, "readOnly": True}
+                        "fileManifestSha256": manifest, "servedAssetSha256": assets},
+            "updateRollback": rollback,
+            "createAbsence": {"resource": PUBLISH_RESOURCE, "service": PUBLISH_SERVICE,
+                              "checkedCloudFunctions": ["v1-all-regions", "v2-all-regions"],
+                              "checkedCloudRunRegion": "us-central1"},
+            "futureReleasePlan": future_release_plan(), "fixtures": fixtures, "readOnly": True,
+            "deploymentAuthorized": False}
 
 
 if __name__ == "__main__":

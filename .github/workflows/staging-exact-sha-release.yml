@@ -397,6 +397,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Check out the reviewed application source
+        uses: actions/checkout@v5
+        with:
+          ref: 2b2562cfcfce2d85ca972b8bef23b6376a446806
+          path: competition-candidate
+          persist-credentials: false
       - name: Check exact read-only input and mocked preflight contract
         env:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
@@ -404,6 +410,7 @@ jobs:
           APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
         run: |
           python3 scripts/staging/competition-schedule-readonly.py --guard-only
+          test "$(git -C competition-candidate rev-parse HEAD)" = "$CANDIDATE"
           python3 -m unittest discover -s scripts/staging -p 'test_competition_schedule_readonly.py' -v
       - id: staging
         uses: google-github-actions/auth@v3
