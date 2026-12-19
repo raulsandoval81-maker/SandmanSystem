@@ -126,7 +126,7 @@ def upload(token, data):
     url, source = result.get("uploadUrl", ""), result.get("storageSource", {})
     parsed = urlparse(url)
     p.require(parsed.scheme == "https" and parsed.netloc == "storage.googleapis.com"
-              and re.fullmatch(rf"gcf-v2-uploads-{NUMBER}-us-central1(?:\.cloudfunctions\.appspot\.com)?", source.get("bucket", ""))
+              and source.get("bucket") == f"gcf-v2-uploads-{NUMBER}.us-central1.cloudfunctions.appspot.com"
               and re.fullmatch(r"[A-Za-z0-9_./-]+", source.get("object", "")) and ".." not in source["object"].split("/"),
               "Unexpected signed staging source destination")
     try:
