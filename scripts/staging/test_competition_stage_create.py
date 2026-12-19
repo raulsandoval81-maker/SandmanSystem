@@ -116,11 +116,79 @@ class CreateTests(unittest.TestCase):
         with patch.multiple(m, record=lambda state: None, package=lambda *a: b"zip",
             verify_absent=lambda *a: None, staging_accounts=lambda *a: ("runtime","builder"),
             require_permissions=lambda *a: None, upload=lambda *a: source, wait_create=lambda *a: None,
-            snapshot=lambda *a: (status, {}), enable_transport=lambda *a: status, reject=deny), patch.multiple(
+            snapshot=lambda *a: (status, {}), verify_source_archive=lambda *a: source, enable_transport=lambda *a: status, reject=deny), patch.multiple(
             m.p, fixture_inputs=lambda *a: ({}, "", ""), read_json=json_response, read_function=lambda *a: save):
             with self.assertRaisesRegex(m.p.Blocked, "mock auth failure"):
                 m.release(self.env(), "/candidate")
         self.assertEqual(order, ["create", "app-denial"])
+
+    def test_archive_checks_pinned_generation_and_hash(self):
+        from hashlib import sha256
+        source = {"bucket": f"gcf-v2-sources-{m.NUMBER}-us-central1",
+                  "object": "fixture/archive.zip", "generation": "123"}
+        for src, data, expect in (
+            (source, b"zip", True),
+            (source, b"not zip", False),
+            ({**source, "generation": "0"}, b"zip", False),
+            ({**source, "bucket": source["bucket"].replace("central1", "east1")}, b"zip", False),
+        ):
+            row = {"buildConfig": {"sourceProvenance": {"resolvedStorageSource": src}}}
+            with self.subTest(src=src, data=data), patch.object(m, "build_opener") as opener:
+                response = opener.return_value.open.return_value.__enter__.return_value
+                response.status = 200
+                response.read.side_effect = [data, b""]
+                if expect:
+                    self.assertEqual(m.verify_source_archive("test", row, sha256(b"zip").hexdigest()), source)
+                    self.assertTrue(opener.return_value.open.call_args.args[0].full_url.endswith("generation=123"))
+                else:
+                    with self.assertRaises(m.p.Blocked):
+                        m.verify_source_archive("test", row, sha256(b"zip").hexdigest())
+                    if src != source:
+                        opener.assert_not_called()
+
+    def test_reader_refuses_drift_or_wrong_source_before_transport(self):
+        for rev, hash_failure in (("wrong", False), (m.READER_REVISION, True)):
+            with patch.object(m, "snapshot", return_value=({"serviceConfig": {"revision": rev}}, {})), \
+                 patch.object(m, "verify_source_archive", side_effect=m.p.Blocked("hash mismatch") if hash_failure else None), \
+                 patch.object(m, "enable_transport") as transport:
+                with self.assertRaises(m.p.Blocked):
+                    m.resume_reader("mock", {}, (), {})
+                transport.assert_not_called()
+
+    def test_resume_never_creates_reader_and_stops_on_guardian_failure(self):
+        for guardian_pass in (False, True):
+            calls = []
+            status = {"serviceConfig": {"revision": "mock-publish"}}
+            def request(label, url, token=None, body=None):
+                if "init.json" in url:
+                    return {"projectId": m.PROJECT, "authDomain": m.PROJECT+".firebaseapp.com", "apiKey": "mock"}
+                if "staging-environment.json" in url:
+                    return {"projectId": m.PROJECT, "syntheticDataOnly": True}
+                self.assertTrue(url.endswith("functionId=" + m.p.PUBLISH))
+                calls.append("create publish")
+                return {"name": "operation"}
+            def reader(*args):
+                calls.append("guardian")
+                if not guardian_pass:
+                    raise m.p.Blocked("guardian blocked")
+            fixture = ({"parent": {}, "management": {}}, "", "")
+            state = []
+            with patch.multiple(m, resume_reader=reader, record=lambda r: state.append(r.copy()),
+                    package=lambda source, entry: b"zip", verify_absent=lambda token, targets: self.assertEqual(targets, (m.p.PUBLISH,)),
+                    staging_accounts=lambda *a: ("runtime", "builder"), require_permissions=lambda *a: None,
+                    upload=lambda *a: {}, wait_create=lambda *a: None, snapshot=lambda *a: (status, {}),
+                    verify_source_archive=lambda *a: {}, enable_transport=lambda *a: status, reject=lambda *a: None), \
+                 patch.multiple(m.p, fixture_inputs=lambda *a: fixture, sign_in=lambda *a: "mock",
+                    read_json=request, read_function=lambda *a: {"state":"ACTIVE"}):
+                env = {**self.env(), "CREATE_APPROVAL": m.RESUME_APPROVAL}
+                if guardian_pass:
+                    m.release(env, "/candidate")
+                    self.assertEqual(calls, ["guardian", "create publish"])
+                    self.assertEqual([i["entry"] for i in state[-1]["created"]], [m.p.PUBLISH])
+                else:
+                    with self.assertRaisesRegex(m.p.Blocked, "guardian blocked"):
+                        m.release(env, "/candidate")
+                    self.assertEqual(calls, ["guardian"])
 
 if __name__ == "__main__":
     unittest.main()
