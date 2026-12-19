@@ -1,5 +1,6 @@
 """Protected staging create-only phase. Never updates Save, Hosting, IAM roles or events."""
 import hashlib
+from http.client import HTTPException
 import importlib
 import io
 import json
@@ -227,20 +228,64 @@ def verify_source_archive(token, row, expected_sha):
               "Missing or unexpected generation-pinned staging source")
     url = (f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{quote(obj, safe='')}?"
            + urlencode({"alt": "media", "generation": generation}))
+    try:
+        actual_sha = archive_digest(url, {"Authorization": "Bearer " + token})
+    except HTTPError as error:
+        if error.code != 403:
+            raise p.Blocked(f"Generation-pinned staging source read: HTTP {error.code}") from None
+        actual_sha = signed_source_digest(token, row)
+    except (URLError, OSError, HTTPException):
+        raise p.Blocked("Generation-pinned staging source read: network or I/O error") from None
+    p.require(actual_sha == expected_sha, "Staging source archive hash mismatch")
+    return {"bucket": bucket, "object": obj, "generation": generation}
+
+
+def archive_digest(url, headers):
     digest = hashlib.sha256()
     size = 0
+    with build_opener(p.NoRedirect()).open(Request(url, headers=headers), timeout=30) as response:
+        p.require(response.status == 200, "Staging source archive response was not a complete download")
+        for chunk in iter(lambda: response.read(65536), b""):
+            size += len(chunk)
+            p.require(size <= 10_000_000, "Staging source exceeds bundle size limit")
+            digest.update(chunk)
+    p.require(size > 0, "Staging source archive is empty")
+    return digest.hexdigest()
+
+
+def signed_source_digest(token, row):
+    entry = row.get("buildConfig", {}).get("entryPoint")
+    name = resource(entry)
+    p.require(row.get("name") == name and row.get("environment") == "GEN_2" and row.get("state") == "ACTIVE",
+              "Unexpected Function for signed staging source read")
+    endpoint = f"https://cloudfunctions.googleapis.com/v2alpha/{name}:generateDownloadUrl"
+    result = p.read_json("Generate signed staging source URL after direct HTTP 403", endpoint, token, {})
+    url = result.get("downloadUrl")
+    p.require(isinstance(url, str), "Missing signed staging source URL")
     try:
-        with build_opener(p.NoRedirect()).open(
-                Request(url, headers={"Authorization": "Bearer " + token}), timeout=30) as response:
-            p.require(response.status == 200, "Staging source archive response was not a complete download")
-            for chunk in iter(lambda: response.read(65536), b""):
-                size += len(chunk)
-                p.require(size <= 10_000_000, "Staging source exceeds bundle size limit")
-                digest.update(chunk)
-    except (HTTPError, URLError, OSError):
-        raise p.Blocked("Cannot read generation-pinned staging source with the protected identity") from None
-    p.require(size > 0 and digest.hexdigest() == expected_sha, "Staging source archive hash mismatch")
-    return {"bucket": bucket, "object": obj, "generation": generation}
+        parsed = urlparse(url)
+    except ValueError:
+        raise p.Blocked("Malformed signed staging source URL") from None
+    buckets = (f"gcf-v2-sources-{NUMBER}-us-central1",
+               f"gcf-v2-uploads-{NUMBER}.us-central1.cloudfunctions.appspot.com")
+    storage = "storage.googleapis.com"
+    path_bucket = parsed.path.split("/", 2)[1] if parsed.path.startswith("/") else ""
+    p.require(parsed.scheme == "https" and bool(parsed.query) and not parsed.fragment
+              and ((parsed.netloc == storage and path_bucket in buckets)
+                   or parsed.netloc in {f"{bucket}.{storage}" for bucket in buckets}),
+              "Unexpected signed staging source destination")
+    try:
+        actual_sha = archive_digest(url, {})
+    except HTTPError as error:
+        raise p.Blocked(f"Signed staging source read after direct HTTP 403: HTTP {error.code}") from None
+    except (URLError, OSError, HTTPException, ValueError):
+        raise p.Blocked("Signed staging source read after direct HTTP 403: invalid URL or network error") from None
+    # Gen 2 signs the currently deployed archive. Reject a racing update as well as
+    # a byte mismatch, even when the signed download succeeds.
+    p.require(fingerprint(p.read_function(token, entry)) == fingerprint(row),
+              "Staging Function changed during signed source verification")
+    return actual_sha
+
 
 def resume_reader(token, config, fixture, state):
     row, service = snapshot(token, READER, READER_RUN)
