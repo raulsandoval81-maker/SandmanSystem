@@ -1,3 +1,4 @@
+from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 import unittest
@@ -19,12 +20,17 @@ class ReaderRevisionTests(unittest.TestCase):
             }}},
             "serviceConfig": {"service": reader.SERVICE, "revision": reader.BASELINE},
         }
+        config = {
+            "containers": [{"image": self.image, "env": [{"name": "FIXTURE", "value": "test-only-value"}],
+                            "ports": [{"containerPort": 8080}], "resources": {"limits": {"memory": "256Mi"}}}],
+            "labels": {"team": "staging"}, "timeout": "30s",
+        }
         self.baseline_service = {
             "name": reader.SERVICE, "generation": "1", "observedGeneration": "1", "etag": "baseline",
             "latestCreatedRevision": reader.BASELINE_RESOURCE, "latestReadyRevision": reader.BASELINE_RESOURCE,
-            "template": {"revision": reader.BASELINE}, "trafficStatuses": [{"revision": reader.BASELINE, "percent": 100}],
+            "template": {"revision": reader.BASELINE, **deepcopy(config)}, "trafficStatuses": [{"revision": reader.BASELINE, "percent": 100}],
         }
-        self.baseline_revision = {"name": reader.BASELINE_RESOURCE, "containers": [{"image": self.image}]}
+        self.baseline_revision = {"name": reader.BASELINE_RESOURCE, **deepcopy(config)}
         self.hash = patch.object(self.create, "READER_SHA256", sha256(self.archive).hexdigest())
         self.hash.start()
         self.addCleanup(self.hash.stop)
@@ -42,6 +48,40 @@ class ReaderRevisionTests(unittest.TestCase):
         self.assertIn("--revision-suffix=repair-1234", plan.private_deploy_args())
         self.assertIn("--no-traffic", plan.private_deploy_args())
         self.assertFalse(any("invoker" in a or "unauthenticated" in a for a in plan.private_deploy_args()))
+
+    def test_allows_documented_provider_metadata_differences(self):
+        self.baseline_service["template"]["client"] = "template-client"
+        self.baseline_revision.update(client="revision-client", uid="cloud-run-uid", launchStage="GA",
+                                      observedGeneration="1", conditions=[{"state": "CONDITION_SUCCEEDED"}])
+        self.baseline_revision["containers"][0]["buildInfo"] = {"sourceLocation": "metadata-only"}
+        self.assertIn("--no-traffic", self.prepare().private_deploy_args())
+
+    def test_material_container_mismatch_blocks_before_returning_plan(self):
+        self.baseline_service["template"]["containers"][0]["env"][0]["value"] = "changed-test-value"
+        with patch.object(reader, "RevisionPlan") as plan, self.assertRaises(self.create.p.Blocked) as error:
+            self.prepare()
+        plan.assert_not_called()
+        self.assertEqual(str(error.exception), "Reader runtime equivalence unproven: container configuration differs")
+
+    def test_ambiguous_runtime_differences_block_before_returning_plan(self):
+        template = self.baseline_service["template"]
+        for delta in (
+            {"labels": {"team": "staging", "unknown-label": "unknown-value"}},
+            {"containers": [{**template["containers"][0], "providerField": "unknown-value"}]},
+            {"healthCheckDisabled": False},
+            {"timeout": None},
+        ):
+            with self.subTest(fields=tuple(delta)), patch.dict(template, delta), \
+                 patch.object(reader, "RevisionPlan") as plan, self.assertRaises(self.create.p.Blocked) as error:
+                self.prepare()
+            plan.assert_not_called()
+            self.assertNotIn("unknown-value", str(error.exception))
+            self.assertIn("Reader runtime equivalence unproven", str(error.exception))
+
+    def test_automatic_updates_block_the_image_only_plan(self):
+        with patch.dict(self.baseline_service, {"buildConfig": {"enableAutomaticUpdates": True}}):
+            with self.assertRaisesRegex(self.create.p.Blocked, "image-only deployment"):
+                self.prepare()
 
     def test_requires_complete_inventory_and_refuses_revision_collisions(self):
         candidate = f"{reader.SERVICE}/revisions/listmycompetitionevents-repair-1234"

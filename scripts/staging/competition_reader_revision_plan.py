@@ -41,14 +41,41 @@ def revision_image(revision):
     return image
 
 
-def runtime_fingerprint(revision):
-    # Cloud Run supplies independent metadata for each revision. Compare runtime settings.
-    fields = (
-        "containers", "serviceAccount", "timeout", "maxInstanceRequestConcurrency",
-        "scaling", "executionEnvironment", "volumes", "vpcAccess", "encryptionKey",
-        "sessionAffinity", "serviceMesh", "nodeSelector", "gpuZonalRedundancyDisabled",
-    )
-    return create.fingerprint({key: revision[key] for key in fields if key in revision})
+# Revision resource identity, status, and API client provenance, as documented
+# by the Cloud Run v2 Revision and RevisionTemplate references. Labels and
+# annotations can carry user configuration and are intentionally compared.
+REVISION_METADATA = {
+    "name", "uid", "generation", "createTime", "updateTime", "deleteTime", "expireTime",
+    "launchStage", "service", "reconciling", "conditions", "observedGeneration", "logUri",
+    "satisfiesPzs", "scalingStatus", "creator", "etag",
+}
+CLIENT_METADATA = {"client", "clientVersion"}
+
+
+def runtime_configuration(snapshot, *, template=False):
+    containers = snapshot.get("containers")
+    require(isinstance(containers, list) and len(containers) == 1
+            and isinstance(containers[0], dict), "Unexpected reader container layout")
+    container = containers[0].copy()
+    ignored = CLIENT_METADATA | ({"revision"} if template else REVISION_METADATA)
+    if not template:
+        # The Cloud Run Container schema marks buildInfo as output only.
+        container.pop("buildInfo", None)
+    return {**{key: value for key, value in snapshot.items() if key not in ignored},
+            "containers": [container]}
+
+
+def pre_deploy_fingerprint(template, revision):
+    proposed = runtime_configuration(template, template=True)
+    current = runtime_configuration(revision)
+    require(create.fingerprint(proposed["containers"]) == create.fingerprint(current["containers"]),
+            "Reader runtime equivalence unproven: container configuration differs")
+    require(create.fingerprint(proposed.get("labels")) == create.fingerprint(current.get("labels")),
+            "Reader runtime equivalence unproven: labels differ")
+    fingerprint = create.fingerprint(current)
+    require(create.fingerprint(proposed) == fingerprint,
+            "Reader runtime equivalence unproven: revision configuration differs")
+    return fingerprint
 
 
 def assert_private_service(service, latest, serving):
@@ -87,15 +114,22 @@ def prepare(function, service, revision, archive, run_id, existing_revisions):
     require(isinstance(archive, bytes) and 0 < len(archive) <= 10_000_000
             and sha256(archive).hexdigest() == create.READER_SHA256, "Reader archive does not match run #730")
     assert_private_service(service, BASELINE, BASELINE)
-    require(service.get("template", {}).get("revision") == BASELINE and revision.get("name") == BASELINE_RESOURCE,
+    template = service.get("template")
+    require(isinstance(template, dict) and template.get("revision") == BASELINE
+            and revision.get("name") == BASELINE_RESOURCE and revision.get("service", SERVICE) == SERVICE,
             "Reader rollback revision drifted")
     require(isinstance(service.get("etag"), str) and bool(service["etag"]), "Missing reader service ETag")
     require(isinstance(run_id, str) and re.fullmatch(r"[1-9][0-9]{0,19}", run_id), "Invalid rollout run ID")
     name = f"{SERVICE.rsplit('/', 1)[-1]}-repair-{run_id}"
     require(isinstance(existing_revisions, set) and BASELINE_RESOURCE in existing_revisions
             and f"{SERVICE}/revisions/{name}" not in existing_revisions, "Reader revision inventory missing or name already exists")
-    return RevisionPlan(name, revision_image(revision), service["etag"], runtime_fingerprint(revision),
-                        (f"{BASELINE}=100",))
+    image = revision_image(revision)
+    fingerprint = pre_deploy_fingerprint(template, revision)
+    container = template["containers"][0]
+    require(not container.get("sourceCode") and not container.get("baseImageUri")
+            and service.get("buildConfig", {}).get("enableAutomaticUpdates", False) is False,
+            "Reader runtime equivalence unproven: image-only deployment may change source or update settings")
+    return RevisionPlan(name, image, service["etag"], fingerprint, (f"{BASELINE}=100",))
 
 
 def verify_private_canary(plan, service, revision):
@@ -103,4 +137,5 @@ def verify_private_canary(plan, service, revision):
     assert_private_service(service, plan.revision, BASELINE)
     require(revision.get("name") == f"{SERVICE}/revisions/{plan.revision}"
             and revision_image(revision) == plan.image, "Unexpected canary revision or image")
-    require(runtime_fingerprint(revision) == plan.runtime_fingerprint, "Reader canary runtime changed")
+    require(create.fingerprint(runtime_configuration(revision)) == plan.runtime_fingerprint,
+            "Reader canary runtime changed")
