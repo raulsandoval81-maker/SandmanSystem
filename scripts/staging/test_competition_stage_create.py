@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 import zipfile
 
 m = importlib.import_module("competition-stage-create")
@@ -145,6 +146,48 @@ class CreateTests(unittest.TestCase):
                         m.verify_source_archive("test", row, sha256(b"zip").hexdigest())
                     if src != source:
                         opener.assert_not_called()
+
+    def test_signed_source_fallback_requires_exact_bytes_and_unchanged_staging_function(self):
+        from hashlib import sha256
+        bucket = f"gcf-v2-sources-{m.NUMBER}-us-central1"
+        source = {"bucket": bucket, "object": "fixture/archive.zip", "generation": "123"}
+        row = {"name": m.resource(m.READER), "state": "ACTIVE", "environment": "GEN_2",
+               "serviceConfig": {"revision": m.READER_REVISION},
+               "buildConfig": {"entryPoint": m.READER, "sourceProvenance": {"resolvedStorageSource": source}}}
+        signed = f"https://storage.googleapis.com/{bucket}/fixture/archive.zip?signature=private"
+        for url, data, after, code, failure in (
+            (signed, b"zip", row, 403, None),
+            (signed, b"substitution", row, 403, "hash mismatch"),
+            (signed, b"zip", {**row, "serviceConfig": {"revision": "changed"}}, 403, "changed during"),
+            (signed.replace(m.NUMBER, "1234"), b"zip", row, 403, "Unexpected signed"),
+            (signed.replace("us-central1", "us-east1"), b"zip", row, 403, "Unexpected signed"),
+            (signed.replace("storage.googleapis.com", "unexpected.invalid"), b"zip", row, 403, "Unexpected signed"),
+            (signed, b"zip", row, 404, "HTTP 404"),
+        ):
+            with self.subTest(code=code, failure=failure), patch.object(m, "build_opener") as opener, \
+                 patch.object(m.p, "read_json", return_value={"downloadUrl": url}) as sign, \
+                 patch.object(m.p, "read_function", return_value=after):
+                response = opener.return_value.open.return_value.__enter__.return_value
+                response.status = 200
+                response.read.side_effect = [data, b""]
+                opener.return_value.open.side_effect = [HTTPError("fixture", code, "", {}, None),
+                                                        opener.return_value.open.return_value]
+                invoke = lambda: m.verify_source_archive("test", row, sha256(b"zip").hexdigest())
+                if failure:
+                    with self.assertRaisesRegex(m.p.Blocked, failure):
+                        invoke()
+                else:
+                    self.assertEqual(invoke(), source)
+                if code == 403:
+                    sign.assert_called_once_with("Generate signed staging source URL after direct HTTP 403",
+                                                 f"https://cloudfunctions.googleapis.com/v2alpha/{row['name']}:generateDownloadUrl",
+                                                 "test", {})
+                else:
+                    sign.assert_not_called()
+                if opener.return_value.open.call_count == 2:
+                    self.assertIsNone(opener.return_value.open.call_args.args[0].get_header("Authorization"))
+                else:
+                    self.assertEqual(opener.return_value.open.call_count, 1)
 
     def test_reader_refuses_drift_or_wrong_source_before_transport(self):
         for rev, hash_failure in (("wrong", False), (m.READER_REVISION, True)):
