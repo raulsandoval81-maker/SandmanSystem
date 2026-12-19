@@ -263,7 +263,7 @@ def verify_fixtures(token, config, inputs):
             and ACADEMY in locations, "Synthetic manager lacks active Santa Ynez Valley scope")
     guardian = sign_in(config["apiKey"], roles["parent"], password, "parent")
     verify_guardian_link(token, guardian_uid, athlete_id)
-    athlete = document("Signed-in guardian athlete read", "athletes/" + athlete_id, guardian)
+    athlete = document("Protected identity synthetic athlete read", "athletes/" + athlete_id, token)
     require(athlete.get("synthetic") is True, "Missing linked athlete synthetic marker")
     disciplines = athlete.get("disciplines") or []
     program_ids = list(disciplines) if isinstance(disciplines, (list, dict)) else []
