@@ -171,7 +171,8 @@ class CompetitionSchedulePreflightTests(unittest.TestCase):
             result = preflight.verify_fixtures("staging-token", self.config(), preflight.fixture_inputs(self.env))
             self.assertTrue(result["signedIn"])
             self.assertEqual(login.call_count, 2)
-            self.assertEqual(documents.call_args_list[1].args[2], "guardian-id-token")
+            documents.assert_any_call("Protected identity synthetic athlete read", "athletes/STAGING-ATHLETE", "staging-token")
+            self.assertEqual(documents.call_args_list[0].args[2], "manager-id-token")
             _, query_url, query_token, payload = reads.call_args_list[0].args
             self.assertEqual(query_url, preflight.DOCUMENTS.rstrip("/") + ":runQuery")
             self.assertEqual(query_token, "staging-token")
@@ -183,7 +184,11 @@ class CompetitionSchedulePreflightTests(unittest.TestCase):
                 {"field": {"fieldPath": "parentUid"}, "op": "EQUAL", "value": {"stringValue": "staging-guardian"}},
                 {"field": {"fieldPath": "athleteUid"}, "op": "EQUAL", "value": {"stringValue": "STAGING-ATHLETE"}},
             ])
-            self.assertEqual(reads.call_args.args[2], "guardian-id-token")
+            self.assertEqual(reads.call_args.args, (
+                "Signed-in guardian competition read",
+                f"https://us-central1-{preflight.PROJECT}.cloudfunctions.net/listMyCompetitionEvents",
+                "guardian-id-token", {"data": {"athleteId": "STAGING-ATHLETE"}},
+            ))
             self.assertNotIn("password", json.dumps(result))
             self.assertNotIn("token", json.dumps(result))
             self.assertNotIn("an-independent-document-id", json.dumps(result))
