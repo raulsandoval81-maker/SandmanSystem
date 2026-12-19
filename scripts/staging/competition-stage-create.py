@@ -294,8 +294,8 @@ def resume_reader(token, config, fixture, state):
     state["resumedReader"] = {"ownerRun": READER_RUN, "revision": READER_REVISION,
                               "source": source, "sourceArchiveSha256": READER_SHA256}
     record(state)
-    if service.get("invokerIamDisabled") is not True:
-        enable_transport(token, READER, READER_RUN, READER_REVISION)
+    p.require(service.get("invokerIamDisabled") is True,
+              "Reader transport still private; run #732 revision collision requires a separately reviewed rollout")
     row, service = snapshot(token, READER, READER_RUN)
     p.require(row["serviceConfig"]["revision"] == READER_REVISION and
               service.get("invokerIamDisabled") is True and
