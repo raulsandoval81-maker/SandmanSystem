@@ -29,6 +29,12 @@ class RevisionPlan:
     patch_url: str = field(init=False, default=PATCH_URL)
 
 
+def require_revision_target(revision, expected_revision):
+    require(revision.get("name") == f"{SERVICE}/revisions/{expected_revision}"
+            and revision.get("service") in (SERVICE, "listmycompetitionevents"),
+            "Unexpected reader revision target: name, service")
+
+
 def revision_image(revision):
     containers = revision.get("containers")
     require(isinstance(containers, list) and len(containers) == 1
@@ -125,9 +131,9 @@ def prepare(function, service, revision, archive, run_id, existing_revisions):
             and sha256(archive).hexdigest() == create.READER_SHA256, "Reader archive does not match run #730")
     assert_private_service(service, BASELINE, BASELINE)
     template = service.get("template")
-    require(isinstance(template, dict) and template.get("revision") == BASELINE
-            and revision.get("name") == BASELINE_RESOURCE and revision.get("service", SERVICE) == SERVICE,
+    require(isinstance(template, dict) and template.get("revision") == BASELINE,
             "Reader rollback revision drifted")
+    require_revision_target(revision, BASELINE)
     require(isinstance(service.get("etag"), str) and bool(service["etag"]), "Missing reader service ETag")
     require(isinstance(run_id, str) and re.fullmatch(r"[1-9][0-9]{0,19}", run_id), "Invalid rollout run ID")
     name = f"{SERVICE.rsplit('/', 1)[-1]}-repair-{run_id}"
@@ -155,7 +161,7 @@ def prepare(function, service, revision, archive, run_id, existing_revisions):
 def verify_private_canary(plan, service, revision):
     """Stop on an unexpected response before any access or traffic change."""
     assert_private_service(service, plan.revision, BASELINE)
-    require(revision.get("name") == f"{SERVICE}/revisions/{plan.revision}"
-            and revision_image(revision) == plan.image, "Unexpected canary revision or image")
+    require_revision_target(revision, plan.revision)
+    require(revision_image(revision) == plan.image, "Unexpected canary revision or image")
     require(create.fingerprint(runtime_configuration(revision)) == plan.runtime_fingerprint,
             "Reader canary runtime changed")

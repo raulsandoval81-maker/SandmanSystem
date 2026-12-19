@@ -31,7 +31,7 @@ class ReaderRevisionTests(unittest.TestCase):
             "latestCreatedRevision": reader.BASELINE_RESOURCE, "latestReadyRevision": reader.BASELINE_RESOURCE,
             "template": {"revision": reader.BASELINE, **deepcopy(config)}, "trafficStatuses": [{"revision": reader.BASELINE, "percent": 100}],
         }
-        self.baseline_revision = {"name": reader.BASELINE_RESOURCE, **deepcopy(config)}
+        self.baseline_revision = {"name": reader.BASELINE_RESOURCE, "service": reader.SERVICE, **deepcopy(config)}
         self.hash = patch.object(self.create, "READER_SHA256", sha256(self.archive).hexdigest())
         self.hash.start()
         self.addCleanup(self.hash.stop)
@@ -150,12 +150,41 @@ class ReaderRevisionTests(unittest.TestCase):
             with self.assertRaisesRegex(self.create.p.Blocked, "immutable staging digest unverified"):
                 self.prepare()
 
+    def test_observed_short_service_name_requires_the_exact_revision_path(self):
+        self.baseline_revision["service"] = "listmycompetitionevents"
+        self.assertEqual(self.prepare().image, self.image)
+        for wrong_path in (
+            reader.BASELINE_RESOURCE.replace(reader.PROJECT, "sandman-combat-prod"),
+            reader.BASELINE_RESOURCE.replace("us-central1", "us-east1"),
+            reader.BASELINE_RESOURCE.replace("/services/listmycompetitionevents/", "/services/other/"),
+            reader.BASELINE_RESOURCE.replace(reader.BASELINE, "listmycompetitionevents-00002"),
+            reader.BASELINE,
+        ):
+            with self.subTest(path=wrong_path), patch.dict(self.baseline_revision, {"name": wrong_path}), \
+                 self.assertRaisesRegex(self.create.p.Blocked, "revision target"):
+                self.prepare()
+
+    def test_rejects_wrong_or_missing_service_on_the_exact_revision(self):
+        for service_name in (
+            "other", reader.SERVICE.replace(reader.PROJECT, "sandman-combat-prod"),
+            "listMyCompetitionEvents", "listmycompetitionevents ", None, "",
+        ):
+            with self.subTest(service=service_name), patch.dict(self.baseline_revision, {"service": service_name}), \
+                 self.assertRaisesRegex(self.create.p.Blocked, "revision target"):
+                self.prepare()
+        del self.baseline_revision["service"]
+        with self.assertRaisesRegex(self.create.p.Blocked, "revision target"):
+            self.prepare()
+
     def test_stops_on_unexpected_provider_response(self):
         plan = self.prepare()
         resource = f"{reader.SERVICE}/revisions/{plan.revision}"
         service = {**self.baseline_service, "latestCreatedRevision": resource, "latestReadyRevision": resource}
         revision = {**self.baseline_revision, "name": resource}
         reader.verify_private_canary(plan, service, revision)
+        reader.verify_private_canary(plan, service, {**revision, "service": "listmycompetitionevents"})
+        with self.assertRaisesRegex(self.create.p.Blocked, "revision target"):
+            reader.verify_private_canary(plan, service, {**revision, "service": "other"})
         for delta in (
             {"reconciling": True}, {"invokerIamDisabled": True}, {"observedGeneration": "0"},
             {"latestReadyRevision": reader.BASELINE_RESOURCE}, {"trafficStatuses": None},
