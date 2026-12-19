@@ -20,6 +20,10 @@ TARGETS = (READER, p.PUBLISH)
 ACTION = "competition-schedule-stage-create"
 RELEASE = "competition-schedule-2b2562cf"
 APPROVAL = "APPROVE_COMPETITION_SCHEDULE_CREATE_TWO_STAGING_ONLY"
+RESUME_APPROVAL = "APPROVE_COMPETITION_SCHEDULE_RESUME_730_STAGING_ONLY"
+READER_RUN = "50423994726"
+READER_REVISION = "listmycompetitionevents-00001-yoj"
+READER_SHA256 = "0dc5f9ecd588306f081790423567ddf3365b45f0e770380c7dce521732a05613"
 TRANSPORT = "APPROVE_EXISTING_COMPETITION_CALLABLE_TRANSPORT_STAGING_ONLY"
 RUN = "https://run.googleapis.com/v2/"
 FUNCTIONS = p.FUNCTIONS
@@ -31,8 +35,9 @@ def guard(env):
         "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
         "GITHUB_WORKFLOW_REF": p.REPO + "/.github/workflows/staging-exact-sha-release.yml@refs/heads/main",
         "CONFIRM_PROJECT": PROJECT, "RELEASE_ID": RELEASE, "ACTION": ACTION,
-        "CANDIDATE": p.CANDIDATE, "CREATE_APPROVAL": APPROVAL, "TRANSPORT_APPROVAL": TRANSPORT,
+        "CANDIDATE": p.CANDIDATE, "TRANSPORT_APPROVAL": TRANSPORT,
     }
+    p.require(env.get("CREATE_APPROVAL") in (APPROVAL, RESUME_APPROVAL), "Create-only guard mismatch: CREATE_APPROVAL")
     for key, value in expected.items():
         p.require(env.get(key) == value, "Create-only guard mismatch: " + key)
     p.require(re.fullmatch("[1-9][0-9]*", env.get("GITHUB_RUN_ID", "")), "Missing protected run ID")
@@ -210,6 +215,52 @@ def record(state):
     temp.write_text(json.dumps(state, indent=2) + "\n")
     temp.replace(RECEIPT)
 
+def verify_source_archive(token, row, expected_sha):
+    source = row.get("buildConfig", {}).get("sourceProvenance", {}).get("resolvedStorageSource") or {}
+    bucket, obj = source.get("bucket", ""), source.get("object", "")
+    generation = str(source.get("generation", ""))
+    p.require(bucket in (f"gcf-v2-sources-{NUMBER}-us-central1",
+                         f"gcf-v2-uploads-{NUMBER}.us-central1.cloudfunctions.appspot.com")
+              and re.fullmatch(r"[A-Za-z0-9_./-]+", obj)
+              and not {"", ".", ".."}.intersection(obj.split("/"))
+              and re.fullmatch(r"[1-9][0-9]*", generation),
+              "Missing or unexpected generation-pinned staging source")
+    url = (f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{quote(obj, safe='')}?"
+           + urlencode({"alt": "media", "generation": generation}))
+    digest = hashlib.sha256()
+    size = 0
+    try:
+        with build_opener(p.NoRedirect()).open(
+                Request(url, headers={"Authorization": "Bearer " + token}), timeout=30) as response:
+            p.require(response.status == 200, "Staging source archive response was not a complete download")
+            for chunk in iter(lambda: response.read(65536), b""):
+                size += len(chunk)
+                p.require(size <= 10_000_000, "Staging source exceeds bundle size limit")
+                digest.update(chunk)
+    except (HTTPError, URLError, OSError):
+        raise p.Blocked("Cannot read generation-pinned staging source with the protected identity") from None
+    p.require(size > 0 and digest.hexdigest() == expected_sha, "Staging source archive hash mismatch")
+    return {"bucket": bucket, "object": obj, "generation": generation}
+
+def resume_reader(token, config, fixture, state):
+    row, service = snapshot(token, READER, READER_RUN)
+    p.require(row["serviceConfig"]["revision"] == READER_REVISION, "Run #730 reader revision changed")
+    source = verify_source_archive(token, row, READER_SHA256)
+    state["resumedReader"] = {"ownerRun": READER_RUN, "revision": READER_REVISION,
+                              "source": source, "sourceArchiveSha256": READER_SHA256}
+    record(state)
+    if service.get("invokerIamDisabled") is not True:
+        enable_transport(token, READER, READER_RUN, READER_REVISION)
+    row, service = snapshot(token, READER, READER_RUN)
+    p.require(row["serviceConfig"]["revision"] == READER_REVISION and
+              service.get("invokerIamDisabled") is True and
+              verify_source_archive(token, row, READER_SHA256) == source,
+              "Run #730 reader changed before guardian verification")
+    reject(READER, None, {}, 401)
+    state["familyFixture"] = p.verify_fixtures(token, config, fixture)
+    state["resumedReader"]["phase"] = "verified"
+    record(state)
+
 def release(env, source):
     guard(env)
     token = env.get("STAGING_TOKEN", "")
@@ -224,14 +275,18 @@ def release(env, source):
     p.require(config.get("projectId") == PROJECT and config.get("authDomain") == PROJECT + ".firebaseapp.com"
               and bool(config.get("apiKey")) and marker.get("projectId") == PROJECT
               and marker.get("syntheticDataOnly") is True, "Unexpected staging Firebase configuration")
-    archives = {target: package(source, target) for target in TARGETS}
-    verify_absent(token, TARGETS)
+    resume = env["CREATE_APPROVAL"] == RESUME_APPROVAL
+    targets = (p.PUBLISH,) if resume else TARGETS
+    archives = {target: package(source, target) for target in targets}
+    verify_absent(token, targets)
     save = p.read_function(token, p.SAVE)
     p.require(save.get("state") == "ACTIVE", "Staging Save baseline is not active")
     runtime, builder = staging_accounts(save)
     require_permissions(token, runtime, builder)
     state["saveBaseline"] = fingerprint(save)
-    for entry in TARGETS:
+    if resume:
+        resume_reader(token, config, fixture, state)
+    for entry in targets:
         verify_absent(token, (entry,))
         p.require(fingerprint(p.read_function(token, p.SAVE)) == state["saveBaseline"], "Save baseline changed")
         data = archives[entry]
@@ -255,9 +310,7 @@ def release(env, source):
         record(state)
         wait_create(token, response["name"], resource(entry))
         row, _ = snapshot(token, entry, run_id)
-        observed_source = row.get("buildConfig", {}).get("source", {}).get("storageSource", {})
-        p.require(all(str(observed_source.get(k, "")) == str(v) for k, v in storage.items()),
-                  "Active Function source does not match the uploaded source")
+        item["verifiedSource"] = verify_source_archive(token, row, item["sourceArchiveSha256"])
         item.update(phase="transport", revision=row["serviceConfig"]["revision"])
         record(state)
         row = enable_transport(token, entry, run_id, item["revision"])
@@ -277,7 +330,8 @@ def release(env, source):
         item["phase"] = "verified"
         record(state)
     p.require(fingerprint(p.read_function(token, p.SAVE)) == state["saveBaseline"], "Existing Save baseline changed")
-    state["status"] = "PASS_TWO_STAGING_CREATES_ONLY"
+    state["status"] = ("PASS_RESUME_730_PUBLISH_CREATED_STAGING_ONLY" if resume
+                       else "PASS_TWO_STAGING_CREATES_ONLY")
     record(state)
 
 if __name__ == "__main__":
