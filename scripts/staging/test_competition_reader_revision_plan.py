@@ -1,6 +1,7 @@
 from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
+import json
 import unittest
 from unittest.mock import patch
 
@@ -15,7 +16,7 @@ class ReaderRevisionTests(unittest.TestCase):
         self.function = {
             "name": self.create.resource(self.create.READER), "state": "ACTIVE", "environment": "GEN_2",
             "labels": {"sandman-create-run": self.create.READER_RUN, "sandman-source-sha": self.create.p.CANDIDATE},
-            "buildConfig": {"entryPoint": self.create.READER, "sourceProvenance": {"resolvedStorageSource": {
+            "buildConfig": {"entryPoint": self.create.READER, "runtime": reader.RUNTIME, "sourceProvenance": {"resolvedStorageSource": {
                 "bucket": f"gcf-v2-sources-{self.create.NUMBER}-us-central1", "object": "source.zip", "generation": "1",
             }}},
             "serviceConfig": {"service": reader.SERVICE, "revision": reader.BASELINE},
@@ -39,29 +40,67 @@ class ReaderRevisionTests(unittest.TestCase):
         return reader.prepare(self.function, self.baseline_service, self.baseline_revision, self.archive,
                               run_id, {reader.BASELINE_RESOURCE} if existing is None else existing)
 
-    def test_private_candidate_has_fresh_name_exact_digest_and_no_traffic(self):
+    def test_exact_request_pins_running_digest_with_runtime_and_no_traffic(self):
+        template = self.baseline_service["template"]
+        template["containers"][0]["image"] = self.image.split("@")[0] + ":mutable"
         plan = self.prepare()
+        body = json.loads(plan.patch_body)
         self.assertEqual(plan.revision, "listmycompetitionevents-repair-1234")
         self.assertEqual(plan.baseline_etag, "baseline")
         self.assertEqual(plan.baseline_traffic, (f"{reader.BASELINE}=100",))
-        self.assertIn(f"--image={self.image}", plan.private_deploy_args())
-        self.assertIn("--revision-suffix=repair-1234", plan.private_deploy_args())
-        self.assertIn("--no-traffic", plan.private_deploy_args())
-        self.assertFalse(any("invoker" in a or "unauthenticated" in a for a in plan.private_deploy_args()))
+        self.assertEqual(plan.patch_url, f"https://run.googleapis.com/v2/{reader.SERVICE}?updateMask=template,traffic")
+        self.assertEqual(body["name"], reader.SERVICE)
+        self.assertEqual(body["etag"], "baseline")
+        self.assertEqual(body["template"], {
+            "revision": plan.revision,
+            "containers": self.baseline_revision["containers"],
+            "timeout": "30s", "labels": {"team": "staging"},
+        })
+        self.assertEqual(body["traffic"], [{
+            "type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION", "revision": reader.BASELINE, "percent": 100,
+        }])
+        self.assertNotIn("invokerIamDisabled", body)
+        self.assertNotIn("test-only-value", repr(plan))
+        self.assertTrue(template["containers"][0]["image"].endswith(":mutable"))
 
-    def test_allows_documented_provider_metadata_differences(self):
+    def test_excludes_documented_provider_metadata_from_exact_request(self):
         self.baseline_service["template"]["client"] = "template-client"
         self.baseline_revision.update(client="revision-client", uid="cloud-run-uid", launchStage="GA",
                                       observedGeneration="1", conditions=[{"state": "CONDITION_SUCCEEDED"}])
         self.baseline_revision["containers"][0]["buildInfo"] = {"sourceLocation": "metadata-only"}
-        self.assertIn("--no-traffic", self.prepare().private_deploy_args())
+        self.baseline_revision["labels"].update({
+            "goog-managed-by": "cloudfunctions", "goog-cloudfunctions-runtime": reader.RUNTIME,
+        })
+        template = json.loads(self.prepare().patch_body)["template"]
+        self.assertNotIn("client", template)
+        self.assertNotIn("buildInfo", template["containers"][0])
+        self.assertEqual(template["labels"], {"team": "staging"})
+
+    def test_different_proposed_digest_blocks_and_tagged_baseline_yields_no_plan(self):
+        proposed = json.loads(self.prepare().patch_body)["template"]
+        proposed["containers"][0]["image"] = self.image[:-1] + "b"
+        with self.assertRaisesRegex(self.create.p.Blocked, r"proposed digest mismatch: containers.image"):
+            reader.pre_deploy_fingerprint(proposed, self.baseline_revision, self.image)
+        self.baseline_revision["containers"][0]["image"] = self.image.split("@")[0] + ":only-tag"
+        with patch.object(reader, "RevisionPlan") as plan, self.assertRaisesRegex(self.create.p.Blocked, "digest unverified"):
+            self.prepare()
+        plan.assert_not_called()
+
+    def test_unknown_or_unverified_provider_labels_block(self):
+        for label in ("goog-unknown-label", "goog-managed-by", "goog-cloudfunctions-runtime"):
+            with self.subTest(label=label), patch.dict(self.baseline_revision["labels"], {label: "unverified-value"}), \
+                 patch.object(reader, "RevisionPlan") as plan, self.assertRaises(self.create.p.Blocked) as error:
+                self.prepare()
+            plan.assert_not_called()
+            self.assertNotIn("unverified-value", str(error.exception))
+            self.assertIn("labels", str(error.exception))
 
     def test_material_container_mismatch_blocks_before_returning_plan(self):
         self.baseline_service["template"]["containers"][0]["env"][0]["value"] = "changed-test-value"
         with patch.object(reader, "RevisionPlan") as plan, self.assertRaises(self.create.p.Blocked) as error:
             self.prepare()
         plan.assert_not_called()
-        self.assertEqual(str(error.exception), "Reader runtime equivalence unproven: container configuration differs")
+        self.assertEqual(str(error.exception), "Reader runtime equivalence unproven: containers")
 
     def test_ambiguous_runtime_differences_block_before_returning_plan(self):
         template = self.baseline_service["template"]
@@ -80,7 +119,7 @@ class ReaderRevisionTests(unittest.TestCase):
 
     def test_automatic_updates_block_the_image_only_plan(self):
         with patch.dict(self.baseline_service, {"buildConfig": {"enableAutomaticUpdates": True}}):
-            with self.assertRaisesRegex(self.create.p.Blocked, "image-only deployment"):
+            with self.assertRaisesRegex(self.create.p.Blocked, "containers.sourceCode"):
                 self.prepare()
 
     def test_requires_complete_inventory_and_refuses_revision_collisions(self):
@@ -108,7 +147,7 @@ class ReaderRevisionTests(unittest.TestCase):
             self.prepare()
         self.archive = original
         with patch.dict(self.baseline_revision, {"containers": [{"image": self.image.split("@")[0] + ":latest"}]}):
-            with self.assertRaisesRegex(self.create.p.Blocked, "immutable staging image"):
+            with self.assertRaisesRegex(self.create.p.Blocked, "immutable staging digest unverified"):
                 self.prepare()
 
     def test_stops_on_unexpected_provider_response(self):

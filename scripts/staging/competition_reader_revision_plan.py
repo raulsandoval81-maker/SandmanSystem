@@ -1,7 +1,8 @@
 """Offline staging reader release checks. This module never calls a cloud API."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 import importlib
+import json
 import re
 
 create = importlib.import_module("competition-stage-create")
@@ -10,7 +11,8 @@ SERVICE = create.run_service(create.READER)
 BASELINE = create.READER_REVISION
 BASELINE_RESOURCE = f"{SERVICE}/revisions/{BASELINE}"
 PROJECT = create.PROJECT
-REGION = "us-central1"
+PATCH_URL = f"https://run.googleapis.com/v2/{SERVICE}?updateMask=template,traffic"
+RUNTIME = "nodejs22"
 
 
 @dataclass(frozen=True)
@@ -21,13 +23,10 @@ class RevisionPlan:
     runtime_fingerprint: str
     baseline_traffic: tuple[str, ...]
 
-    def private_deploy_args(self):
-        return (
-            "gcloud", "run", "deploy", SERVICE.rsplit("/", 1)[-1],
-            f"--project={PROJECT}", f"--region={REGION}", f"--image={self.image}",
-            f"--revision-suffix={self.revision.removeprefix(SERVICE.rsplit('/', 1)[-1] + '-')}",
-            "--no-traffic",
-        )
+    # Keep the exact checked request in memory without exposing its environment
+    # or secret references through the plan representation.
+    patch_body: bytes = field(repr=False)
+    patch_url: str = field(init=False, default=PATCH_URL)
 
 
 def revision_image(revision):
@@ -37,7 +36,7 @@ def revision_image(revision):
     image = containers[0].get("image", "")
     require(isinstance(image, str) and re.fullmatch(
         rf"us-central1-docker\.pkg\.dev/{PROJECT}/[a-zA-Z0-9_./-]+@sha256:[0-9a-f]{{64}}", image
-    ), "Reader revision must identify an immutable staging image")
+    ), "Reader immutable staging digest unverified: containers.image")
     return image
 
 
@@ -56,25 +55,35 @@ def runtime_configuration(snapshot, *, template=False):
     containers = snapshot.get("containers")
     require(isinstance(containers, list) and len(containers) == 1
             and isinstance(containers[0], dict), "Unexpected reader container layout")
-    container = containers[0].copy()
+    # Cloud Run marks buildInfo as output only.
+    container = {key: value for key, value in containers[0].items() if key != "buildInfo"}
     ignored = CLIENT_METADATA | ({"revision"} if template else REVISION_METADATA)
-    if not template:
-        # The Cloud Run Container schema marks buildInfo as output only.
-        container.pop("buildInfo", None)
-    return {**{key: value for key, value in snapshot.items() if key not in ignored},
-            "containers": [container]}
+    config = {key: value for key, value in snapshot.items() if key not in ignored}
+    labels = config.pop("labels", {})
+    require(isinstance(labels, dict), "Reader runtime equivalence unproven: labels")
+    labels = labels.copy()
+    # Cloud Logging lists these as Cloud Run platform labels. Exclude only the
+    # exact Functions pair, with values tied to the verified reader runtime.
+    for label, expected in (("goog-managed-by", "cloudfunctions"), ("goog-cloudfunctions-runtime", RUNTIME)):
+        if label in labels:
+            require(labels.pop(label) == expected, f"Reader provider label unverified: labels.{label}")
+    if labels:
+        config["labels"] = labels
+    return {**config, "containers": [container]}
 
 
-def pre_deploy_fingerprint(template, revision):
-    proposed = runtime_configuration(template, template=True)
+def pre_deploy_fingerprint(proposed_template, revision, image):
+    proposed = {key: value for key, value in proposed_template.items() if key != "revision"}
     current = runtime_configuration(revision)
+    require(proposed["containers"][0].get("image") == image == revision_image(revision),
+            "Reader proposed digest mismatch: containers.image")
     require(create.fingerprint(proposed["containers"]) == create.fingerprint(current["containers"]),
-            "Reader runtime equivalence unproven: container configuration differs")
+            "Reader runtime equivalence unproven: containers")
     require(create.fingerprint(proposed.get("labels")) == create.fingerprint(current.get("labels")),
-            "Reader runtime equivalence unproven: labels differ")
+            "Reader runtime equivalence unproven: labels")
     fingerprint = create.fingerprint(current)
     require(create.fingerprint(proposed) == fingerprint,
-            "Reader runtime equivalence unproven: revision configuration differs")
+            "Reader runtime equivalence unproven: revision template")
     return fingerprint
 
 
@@ -100,6 +109,7 @@ def prepare(function, service, revision, archive, run_id, existing_revisions):
     require(function.get("name") == create.resource(create.READER) and function.get("state") == "ACTIVE"
             and function.get("environment") == "GEN_2" and config.get("service") == SERVICE
             and config.get("revision") == BASELINE and build.get("entryPoint") == create.READER
+            and build.get("runtime") == RUNTIME
             and labels.get("sandman-create-run") == create.READER_RUN
             and labels.get("sandman-source-sha") == create.p.CANDIDATE,
             "Unexpected reader Function or reviewed candidate")
@@ -124,12 +134,22 @@ def prepare(function, service, revision, archive, run_id, existing_revisions):
     require(isinstance(existing_revisions, set) and BASELINE_RESOURCE in existing_revisions
             and f"{SERVICE}/revisions/{name}" not in existing_revisions, "Reader revision inventory missing or name already exists")
     image = revision_image(revision)
-    fingerprint = pre_deploy_fingerprint(template, revision)
-    container = template["containers"][0]
+    proposed = runtime_configuration(template, template=True)
+    container = proposed["containers"][0]
     require(not container.get("sourceCode") and not container.get("baseImageUri")
             and service.get("buildConfig", {}).get("enableAutomaticUpdates", False) is False,
-            "Reader runtime equivalence unproven: image-only deployment may change source or update settings")
-    return RevisionPlan(name, image, service["etag"], fingerprint, (f"{BASELINE}=100",))
+            "Reader runtime equivalence unproven: containers.sourceCode, containers.baseImageUri, buildConfig.enableAutomaticUpdates")
+    proposed["revision"] = name
+    # Replace the saved image reference explicitly. Never resolve or trust its tag.
+    container["image"] = image
+    body = json.dumps({
+        "name": SERVICE,
+        "etag": service["etag"],
+        "template": proposed,
+        "traffic": [{"type": "TRAFFIC_TARGET_ALLOCATION_TYPE_REVISION", "revision": BASELINE, "percent": 100}],
+    }, sort_keys=True, allow_nan=False).encode("utf-8")
+    fingerprint = pre_deploy_fingerprint(json.loads(body)["template"], revision, image)
+    return RevisionPlan(name, image, service["etag"], fingerprint, (f"{BASELINE}=100",), body)
 
 
 def verify_private_canary(plan, service, revision):
