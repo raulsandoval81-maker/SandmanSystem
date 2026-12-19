@@ -61,6 +61,32 @@ class CreateTests(unittest.TestCase):
             with self.assertRaises(m.p.Blocked):
                 m.package(root, m.p.SAVE)
 
+    def test_google_verified_staging_upload_destination_only(self):
+        bucket = f"gcf-v2-uploads-{m.NUMBER}.us-central1.cloudfunctions.appspot.com"
+        base_url = "https://storage.googleapis.com/upload-only?mock-signature=fixture"
+        for url, name, ok in (
+            (base_url, bucket, True),
+            (base_url, bucket.replace(m.NUMBER, "123456789012"), False),
+            (base_url, bucket.replace("us-central1", "us-east1"), False),
+            (base_url, bucket + ".example.invalid", False),
+            (base_url.replace("storage.googleapis.com", "storage.example.invalid"), bucket, False),
+            (base_url.replace("https:", "http:"), bucket, False),
+        ):
+            with self.subTest(name=name, url=url):
+                with patch.object(m.p, "read_json", return_value={
+                    "uploadUrl": url, "storageSource": {"bucket": name, "object": "fixture.zip"},
+                }), patch.object(m, "build_opener") as opener:
+                    if ok:
+                        opener.return_value.open.return_value.__enter__.return_value.status = 200
+                        self.assertEqual(m.upload("mock", b"zip"), {"bucket": bucket, "object": "fixture.zip"})
+                        request = opener.return_value.open.call_args.args[0]
+                        self.assertEqual(request.get_method(), "PUT")
+                        self.assertNotIn("Authorization", request.headers)
+                    else:
+                        with self.assertRaisesRegex(m.p.Blocked, "Unexpected signed staging source destination"):
+                            m.upload("mock", b"zip")
+                        opener.assert_not_called()
+
     def test_transport_will_not_patch_if_revision_or_etag_drifted(self):
         with patch.object(m, "snapshot", return_value=(
             {"serviceConfig": {"service": m.run_service(m.READER), "revision":"r2"}},
