@@ -1,0 +1,57 @@
+name: Competition disciplines production Hosting
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the three reviewed production Hosting files
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: scripts/production/competition-disciplines
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 release.py verify
+          python3 test-release.py
+          node test-local.mjs
+  hosting-only:
+    needs: verify
+    if: inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Verify and promote exactly three files
+        shell: bash
+        run: python3 -u release.py publish | tee release.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: competition-disciplines-release-log
+          path: scripts/production/competition-disciplines/release.log
+          if-no-files-found: ignore
+          retention-days: 14
