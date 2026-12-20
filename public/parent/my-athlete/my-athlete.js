@@ -470,6 +470,33 @@ function showParentGarden(src = "") {
   else img.removeAttribute("src");
 }
 
+function renderSummaryStripeBoxes(count, total, beltColorClass = "", gardenArt = "") {
+  const row = $("summary-stripe-boxes");
+  if (!row) return;
+  row.className = "summary-stripe-boxes";
+  row.style.removeProperty("--summary-stripe-color");
+  row.replaceChildren();
+  if (!Number.isInteger(total) || total < 1 || total > 4) return;
+  if (beltColorClass) row.classList.add(beltColorClass);
+
+  // Youth garden art uses the current palette, independent of the legacy belt colors.
+  const youthColor = {
+    "shadow-white": "#f4f4f4",
+    "shadow-gray": "#9ca3af",
+    prospect: "#e4d2b4",
+    competitor: "#fdd835",
+    contender: "#fb8c00",
+    champion: "#388e3c",
+  }[gardenArt.match(/\/youth-([a-z-]+)\.png$/)?.[1]];
+  if (youthColor) row.style.setProperty("--summary-stripe-color", youthColor);
+
+  for (let i = 0; i < total; i++) {
+    const box = document.createElement("span");
+    box.className = i < Math.floor(count) ? "summary-stripe-box is-earned" : "summary-stripe-box";
+    row.append(box);
+  }
+}
+
 function renderAthlete(a = {}) {
   const context = getParentCombatContext(a);
   const {
@@ -581,12 +608,13 @@ const storedStripes = Number(
   setText("athlete-tier", tierName);
   setText("athlete-tag", virtueTag);
 
-  setText("summary-xp", `${xpNow} / ${xpCap} XP`);
+  setText("summary-xp", `${xpNow} / ${xpCap} XP · ${xpPercent}%`);
   setText("summary-stripe", `${stripeCount}/${stripeMax}`);
   setText("summary-grind", summaryThird);
 
   setText("athlete-tier-line", tierName);
-  showParentGarden(parentGardenArt(a, context, tierName));
+  const gardenArt = parentGardenArt(a, context, tierName);
+  showParentGarden(gardenArt);
 
   const mappedColor = getColorClass(
     combat,
@@ -594,6 +622,7 @@ const storedStripes = Number(
     activeDiscipline
   );
 
+  renderSummaryStripeBoxes(stripeCount, stripeMax, mappedColor, gardenArt);
   setHTML(
     "rankBar",
     renderDigitalBelt({
@@ -601,13 +630,6 @@ const storedStripes = Number(
       stripes: stripeCount,
       size: "small"
     })
-  );
-
-  setText("stripeText", `Stripes: ${stripeCount}/${stripeMax}`);
-
-  setText(
-    "xpText",
-    `${xpNow} / ${xpCap} XP · ${xpPercent}%`
   );
 
   setHTML(
@@ -628,7 +650,6 @@ const storedStripes = Number(
          <span class="es">Todas las franjas actuales están completas.</span>`
   );
 
-  setText("stripe-target", "");
 
 const coachNote =
   a.latestCoachNote?.note ||
@@ -800,9 +821,7 @@ function renderNoAccess() {
   setText("summary-grind", "—");
 
   setText("athlete-tier-line", "—");
-  setText("stripeText", "—");
-  setText("xpText", "—");
-  setText("stripe-target", "");
+  renderSummaryStripeBoxes(0, 0);
 
   setHTML("rankBar", "");
 
