@@ -6,7 +6,7 @@
   <title>Parent | My Athletes</title>
   <link rel="stylesheet" href="/parent/parent.css"/>
   <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/parent/my-athlete/my-athlete.css?v=parent-progress-1"/>
+<link rel="stylesheet" href="/parent/my-athlete/my-athlete.css?v=parent-progress-2"/>
 <link rel="stylesheet" href="/assets/css/belts.css">
 </head>
 <body class="auth-pending">
@@ -71,7 +71,10 @@
               <span class="en">Stripe</span>
               <span class="es">Franja</span>
             </span>
-            <span class="summary-value" id="summary-stripe">—</span>
+            <div class="summary-stripe-value">
+              <span class="summary-value" id="summary-stripe">—</span>
+              <span class="summary-stripe-boxes" id="summary-stripe-boxes" aria-hidden="true"></span>
+            </div>
           </div>
 
           <div class="summary-item">
@@ -126,12 +129,6 @@
 
         <div id="rankBar" class="mini-belt-slot"></div>
 
-        <div class="rank-stats">
-          <span id="stripeText">—</span>
-          <span id="xpText">—</span>
-        </div>
-
-        <div class="stripe-target" id="stripe-target">—</div>
       </section>
 
       <section class="card">
@@ -285,6 +282,6 @@
     </main>
   </div>
   <script src="/assets/js/parent-shell.js"></script>
-  <script type="module" src="/parent/my-athlete/my-athlete.js?v=parent-progress-1"></script>
+  <script type="module" src="/parent/my-athlete/my-athlete.js?v=parent-progress-2"></script>
 </body>
 </html>

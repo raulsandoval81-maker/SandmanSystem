@@ -138,30 +138,10 @@
   font-weight:900;
 }
 
-.rank-stats{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.rank-stats span,
-#stripeText,
-#xpText,
-#stripe-target,
 #athlete-tier-line{
   min-width:0;
   overflow-wrap:anywhere;
   word-break:break-word;
-}
-
-.stripe-target{
-  margin-top:8px;
-  line-height:1.35;
-  color:var(--muted);
-  font-size:.9rem;
-  font-weight:700;
 }
 
 /* ================================
@@ -316,11 +296,6 @@
     grid-template-columns:1fr;
   }
 
-  .rank-stats{
-    flex-direction:column;
-    align-items:flex-start;
-    gap:6px;
-  }
 }
 
 @media (max-width:640px){
@@ -402,4 +377,22 @@ body.auth-ready main {
 @media (min-width:701px){
   .mini-belt-slot .sm-belt.small{max-width:none}
   .mini-belt-slot .sm-belt.small .sm-belt-patch{width:210px}
+}
+
+.summary-stripe-value,
+.summary-stripe-boxes{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.summary-stripe-box{
+  width:13px;
+  height:13px;
+  box-sizing:border-box;
+  border-radius:3px;
+  border:1px solid var(--muted, #747482);
+}
+.summary-stripe-box.is-earned{
+  background:var(--summary-stripe-color, var(--belt-color, currentColor));
 }
