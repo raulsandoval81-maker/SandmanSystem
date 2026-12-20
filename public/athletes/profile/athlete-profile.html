@@ -256,6 +256,23 @@
 
 
 
+<style>
+#combatLane .combat-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-journey-rank-badge{display:block;flex:0 0 auto;width:44px;height:44px;object-fit:contain}
+.profile-journey-rank-badge[hidden],#profile-xp-summary[hidden]{display:none}
+.profile-combat-banner{margin-bottom:12px}
+.profile-combat-banner img{display:block;width:100%;height:auto;border-radius:12px}
+#combatLane #combat-collections{margin-top:12px}
+#rankBar .sm-belt--combat-wordmark .sm-belt-patch{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;padding:0 8px;
+}
+#rankBar .sm-belt--combat-wordmark .sm-belt-text{display:flex;flex-direction:column;gap:2px;font-size:clamp(7px,1.4vw,10px);letter-spacing:.15px}
+#rankBar .sm-belt--combat-wordmark .sm-belt-stripes{gap:4px}
+#rankBar .sm-belt--combat-wordmark .sm-stripe{width:6px}
+@media(max-width:640px){
+  #rankBar .sm-belt--combat-wordmark .sm-belt-patch{width:clamp(124px,38%,170px);min-width:0;max-width:calc(100% - 12px)}
+}
+</style>
 </head>
 
 
@@ -278,11 +295,16 @@
   <!-- ===================== COMBAT (ALWAYS OPEN) ===================== -->
   <section id="combatLane" class="card">
 
+    <div class="profile-combat-banner">
+      <img src="/assets/img/pillars/combat-hero-en-v1.png" alt="Combat — The Study of Pressure">
+    </div>
+
     <!-- Combat Header -->
     <div class="row" style="margin-bottom:8px">
       <div class="stat" style="flex:1 1 100%">
         <div class="combat-header">
           <span id="combatArcTitle" class="title">Wrestling · Path2Legend</span>
+          <img id="profileJourneyRankBadge" class="profile-journey-rank-badge" alt="" width="44" height="44" hidden>
         </div>
       </div>
     </div>
@@ -339,6 +361,12 @@
     <div class="value" id="out-uid">—</div>
   </div>
 </div>
+<div class="row" id="profile-xp-summary" hidden>
+  <div class="stat">
+    <div class="label">Lifetime XP</div>
+    <div class="value" id="profileLifetimeXp">—</div>
+  </div>
+</div>
 
 <div class="row">
   <!-- Rank + Belt -->
@@ -354,30 +382,16 @@
     </div>
   </div>
 </div>
-  </section>
-
-  <section id="combat-collections" class="card progress-pillar" aria-labelledby="combatCollectionsTitle">
+  <section id="combat-collections" aria-labelledby="combatCollectionsTitle">
     <h2 id="combatCollectionsTitle" class="progress-pillar__accessible-title">Combat</h2>
-    <div class="development-pillar-body">
-      <div class="development-pillar-art">
-        <img
-          src="/assets/img/pillars/combat-hero-en-v1.png"
-          loading="lazy"
-          alt=""
-        >
-      </div>
-    </div>
-    <div id="profile-xp-summary" class="card" hidden>
-      <strong>XP record</strong>
-      <p data-lifetime-xp></p>
-      <p data-last-award></p>
-    </div>
     <div id="combatCollectedBadges"></div>
     <details id="collectedBelts" data-collected-belts>
       <summary><span>Collected Belts</span><span class="collected-badges__count" id="collectedBeltsCount">0 earned</span></summary>
       <p id="collectedBeltsStatus" class="collected-badges__context">No verified belt award is available to display.</p>
       <ul id="collectedBeltsList" hidden></ul>
     </details>
+  </section>
+
   </section>
 
   <!-- ===================== STRENGTH ===================== -->
@@ -527,7 +541,7 @@
 
 </main>
 
-<script type="module" src="/athletes/profile/profile.js?v=garden-1"></script>
+<script type="module" src="/athletes/profile/profile.js?v=athlete-polish-1"></script>
 <script type="module" src="/athletes/profile/path2legend-skills.js"></script>
 </body>
 </html>

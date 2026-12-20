@@ -2,7 +2,8 @@ export function renderDigitalBelt({
   colorClass = "belt-white",
   stripes = 0,
   size = "medium",
-  percent = 0
+  percent = 0,
+  stackedCombatBrand = false
 }) {
   const safeStripes = Math.max(0, Math.min(4, Number(stripes || 0)));
 
@@ -22,12 +23,12 @@ export function renderDigitalBelt({
     : "";
 
   return `
-    <div class="sm-belt ${size}${masterClass}">
+    <div class="sm-belt ${size}${masterClass}${stackedCombatBrand ? " sm-belt--combat-wordmark" : ""}">
       <div class="sm-belt-body ${colorClass}"></div>
 
       <div class="sm-belt-patch">
         <div class="sm-belt-text">
-          SANDMAN SYSTEM
+          ${stackedCombatBrand ? "<span>SANDMAN</span><span>COMBAT</span>" : "SANDMAN SYSTEM"}
         </div>
 
         <div class="sm-belt-stripes">

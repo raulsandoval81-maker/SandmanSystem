@@ -19,8 +19,8 @@ import {
   db,
   collection, query, where, orderBy, limit, getDocs
 } from "/assets/js/firebase-init.js";
-import { renderDigitalBelt } from "/assets/js/digital-belt.js";
-import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
+import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
+import { renderAthleteRankPortrait, portraitAwardArt } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
 import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
 
 import { canonicalPath2LegendRankName, LADDER_F4 } from "/assets/js/ladder.service.js";
@@ -816,6 +816,13 @@ if (
 
   const displayMintTag = mintTag || deriveMintTagFromUid(a, athleteId);
   safeHTML("out-uid", `<div>${displayMintTag}</div>`);
+  const lifetimeValue = a.lifetimeXp ?? a.xpLifetime;
+  const lifetimeTotal = Number(lifetimeValue);
+  if (lifetimeValue !== undefined && lifetimeValue !== null && lifetimeValue !== "" &&
+      Number.isFinite(lifetimeTotal) && lifetimeTotal >= 0 && $("profile-xp-summary") && $("profileLifetimeXp")) {
+    safeText("profileLifetimeXp", lifetimeTotal.toLocaleString());
+    $("profile-xp-summary").hidden = false;
+  }
 
   // -----------------------------
   // Ladder + tierNum
@@ -879,6 +886,19 @@ const storedStripes = Number(combat.stripeCount ?? combat.stripesEarned ?? comba
     ${rankName}
     `
   );
+
+const journeyBadge = $("profileJourneyRankBadge");
+const verifiedJourneyArt = disciplineIds.includes(activeDiscipline) && gardenTrack(a, combat, athleteId) === "teen"
+  ? gardenArtForRecord({track:"teen", discipline:activeDiscipline, combat, displayRank:rankName})
+  : "";
+const journeyBadgeFile = verifiedJourneyArt
+  ? portraitAwardArt("teen", rankName, "", activeDiscipline).badgeFile
+  : "";
+if (journeyBadge && journeyBadgeFile) {
+  journeyBadge.src = "/assets/images/badges/ranks-v2/" + journeyBadgeFile;
+  journeyBadge.alt = rankName + " · " + formatDisciplineLabel(activeDiscipline) + " rank badge";
+  journeyBadge.hidden = false;
+}
 
 const badgeRow = $("ath-badge-history");
 let portraitBadgeFile = "";
@@ -952,7 +972,8 @@ safeHTML(
   renderDigitalBelt({
     colorClass: beltClass,
     stripes: displayStripes,
-    size: "medium"
+    size: "medium",
+    stackedCombatBrand: true
   })
 );
 const portraitRoot = document.getElementById("rank-portrait");
@@ -1071,7 +1092,6 @@ const canSeeHonor =
 await renderAthleteActivity({
   athleteId,
   targetId: "activityFeed",
-    lifetimeXp: a.lifetimeXp ?? a.xpLifetime,
   max: 5,
 });
 
