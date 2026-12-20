@@ -389,3 +389,13 @@ body.auth-ready main {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Shared rank artwork, separate from the earned progress display. */
+.parent-garden[hidden]{display:none}
+.parent-garden{
+  display:flex;align-items:center;gap:12px;
+  min-width:0;margin:12px 0 0;padding-top:10px;
+  border-top:1px solid var(--line,#34343a);
+}
+.parent-garden img{object-fit:contain;flex:0 0 72px}
+.parent-garden figcaption{min-width:0;overflow-wrap:anywhere;font-weight:700}

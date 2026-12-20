@@ -346,10 +346,15 @@ export function renderAthleteRankPortrait(element, input) {
   art.append(belt);
   const caption = dom.createElement("div");
   caption.className = "rank-portrait__caption";
-  if (model.bonsaiFile) {
+  // Callers may supply a verified gym garden, or an empty value to hide it.
+  // An omitted value keeps the existing portrait art (including Quest).
+  const gardenSrc = input.gardenSrc === undefined
+    ? (model.bonsaiFile ? `/assets/images/badges/bonsai-portrait/${model.bonsaiFile}.webp` : "")
+    : (/^\/assets\/images\/garden-ranks\/(?:youth|teen)-[a-z-]+\.png$/.test(input.gardenSrc) ? input.gardenSrc : "");
+  if (gardenSrc) {
     const bonsai = dom.createElement("img");
     bonsai.className = "rank-portrait__bonsai";
-    bonsai.src = `/assets/images/badges/bonsai-portrait/${model.bonsaiFile}.webp`;
+    bonsai.src = gardenSrc;
     bonsai.alt = "";
     caption.append(bonsai);
   }

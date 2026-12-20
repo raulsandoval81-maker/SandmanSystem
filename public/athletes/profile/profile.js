@@ -20,7 +20,8 @@ import {
   collection, query, where, orderBy, limit, getDocs
 } from "/assets/js/firebase-init.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
-import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js";
+import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
+import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
 
 import { canonicalPath2LegendRankName, LADDER_F4 } from "/assets/js/ladder.service.js";
 import {
@@ -958,6 +959,10 @@ const portraitRoot = document.getElementById("rank-portrait");
 const portraitArt = renderAthleteRankPortrait(portraitRoot, {
   rank: rankName, shirtColor: rankColor, beltClass: beltClass, stripes: displayStripes, badgeFile: portraitBadgeFile,
   track: "teen",
+  gardenSrc: gardenTrack(a, combat, athleteId) === "teen" && disciplineIds.includes(activeDiscipline)
+    && ["wrestling", "boxing", "muay-thai", "kickboxing"].includes(activeDiscipline)
+    ? gardenArtForRecord({ track: "teen", discipline: activeDiscipline, combat, displayRank: rankName })
+    : undefined,
   discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
 });
 const portraitControls = {
