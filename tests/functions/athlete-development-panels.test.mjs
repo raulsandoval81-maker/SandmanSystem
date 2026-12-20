@@ -15,7 +15,8 @@ for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-prof
       assert.match(section,new RegExp('class="card progress-pillar" aria-labelledby="'+lane+'Title"'));
       assert.match(section,new RegExp('<h2 id="'+lane+'Title"'));
       assert.match(section,new RegExp('id="'+lane+'Body" class="development-pillar-body"'));
-      assert.match(section,new RegExp('/'+lane+'-hero[^"]+\\.png'));
+      if (lane === "strength") assert.match(section, /\/strength-hero[^"]+\.png/);
+      else assert.match(section, /data-progress-banner="honor" hidden>/);
       assert.match(section,new RegExp('id="'+lane+'Decal"'));
       assert.match(section,new RegExp('id="'+lane+'MetaRight"'));
       assert.equal((html.match(new RegExp('id="'+lane+'Body"','g'))??[]).length,1);

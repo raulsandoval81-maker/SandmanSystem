@@ -1052,6 +1052,7 @@ html[data-athlete-theme="day"] body.f4-athlete .rank-box{
 /* Keep each illustration and its current XP unit in the same disclosure body. */
 .development-pillar-body .development-pillar-art{display:grid;justify-items:center;margin:4px 0 12px}
 .development-pillar-body .development-pillar-art img{display:block;width:min(100%,360px);height:auto;border-radius:12px}
+[data-progress-banner][hidden]{display:none}
 .development-pillar-body .lane-row{flex-wrap:wrap;justify-content:center;gap:10px}
 .development-pillar-body .lane-left[hidden]{display:none}
 .development-pillar-body .active-slot.lane-right{

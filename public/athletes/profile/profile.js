@@ -28,6 +28,7 @@ import {
   renderAthleteAchievements,
   renderAthleteActivity
 } from "/athletes/profile/profile-core.js";
+import { renderSportBanners } from "/athletes/profile/sport-banners.js";
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -572,6 +573,7 @@ const activeDiscipline =
               );
 
 const combat = selectProfileCombatLane(a, activeDiscipline, normalizeDiscipline);
+renderSportBanners(document, disciplineIds.includes(activeDiscipline) ? activeDiscipline : "");
 
 function formatDisciplineLabel(value) {
   const labels = {

@@ -29,6 +29,7 @@ import {
   renderAthleteAchievements,
   renderAthleteActivity
 } from "/athletes/profile/profile-core.js";
+import { renderSportBanners } from "/athletes/profile/sport-banners.js";
 
 
 // call once on load
@@ -614,6 +615,7 @@ if (reviewMode) setAllDrops(true);
   const combat =
     a.disciplines?.[activeDiscipline] ||
     a;
+  renderSportBanners(document, disciplineIds.includes(activeDiscipline) ? activeDiscipline : "");
 
   localStorage.setItem(
     "currentAthleteId",
