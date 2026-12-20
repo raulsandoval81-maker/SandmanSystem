@@ -5,7 +5,8 @@ import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/ath
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
-import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js";
+import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
+import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
 import {
   LADDER_F8
 } from "/assets/js/ladder.service.js";
@@ -496,6 +497,10 @@ const portraitRoot = document.getElementById("rank-portrait");
 const portraitArt = renderAthleteRankPortrait(portraitRoot, {
   rank: rankName, shirtColor: rankColor, beltClass: mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
   track: "youth",
+  gardenSrc: gardenTrack(A, combat, id) === "youth" && disciplineIds.includes(activeDiscipline)
+    && ["wrestling", "boxing", "muay-thai", "kickboxing"].includes(activeDiscipline)
+    ? gardenArtForRecord({ track: "youth", discipline: activeDiscipline, combat, displayRank: rankName })
+    : undefined,
   discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
 });
 const portraitControls = {

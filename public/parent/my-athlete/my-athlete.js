@@ -19,6 +19,7 @@ import {
 } from "/assets/js/ladder.service.js";
 
 import { renderDigitalBelt } from "/assets/js/digital-belt.js";
+import { parentGardenArt } from "/assets/js/garden-rank-art.js";
 import {
   formatCombatDisciplineLabel,
   normalizeParentDiscipline,
@@ -459,6 +460,15 @@ function renderParentDisciplineSelector({
   });
 }
 
+function showParentGarden(src = "") {
+  const figure = $("parentGarden");
+  const img = $("parentGardenImage");
+  if (!figure || !img) return;
+  figure.hidden = !src;
+  if (src) img.src = src;
+  else img.removeAttribute("src");
+}
+
 function renderAthlete(a = {}) {
   const context = getParentCombatContext(a);
   const {
@@ -575,6 +585,7 @@ const storedStripes = Number(
   setText("summary-grind", summaryThird);
 
   setText("athlete-tier-line", tierName);
+  showParentGarden(parentGardenArt(a, context, tierName));
 
   const mappedColor = getColorClass(
     combat,
@@ -777,6 +788,7 @@ async function getAthleteByUid(athleteUid) {
 }
 
 function renderNoAccess() {
+  showParentGarden();
   setText("athlete-avatar", "A");
   setText("athlete-name", "No Athlete Linked");
   setText("athlete-tier", "—");
@@ -1036,6 +1048,7 @@ console.log(
       athlete
     );
 
+    if (auth.currentUser?.uid !== userUid) return;
     renderAthlete(athlete);
     void renderParentSpartan(athleteUid);
     void mountTeenPlan(document.getElementById("parent-teen-nutrition-plan"), athleteUid, "guardian");
@@ -1114,6 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
   wireParentTabs();
 
   onAuthStateChanged(auth, async (user) => {
+    showParentGarden();
     hideTeenPlan(document.getElementById("parent-teen-nutrition-plan"));
     if (!user || !user.uid) {
       redirectToAuth();
