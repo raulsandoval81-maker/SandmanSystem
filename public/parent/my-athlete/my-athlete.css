@@ -390,12 +390,16 @@ body.auth-ready main {
   clip-path: inset(50%);
 }
 
-/* Shared rank artwork, separate from the earned progress display. */
-.parent-garden[hidden]{display:none}
-.parent-garden{
-  display:flex;align-items:center;gap:12px;
-  min-width:0;margin:12px 0 0;padding-top:10px;
-  border-top:1px solid var(--line,#34343a);
+/* The selected discipline's rank art is decorative; the tier is named beside it. */
+.athlete-garden-stamp[hidden]{display:none}
+.athlete-garden-stamp{
+  width:100%;
+  height:100%;
+  object-fit:contain;
 }
-.parent-garden img{object-fit:contain;flex:0 0 72px}
-.parent-garden figcaption{min-width:0;overflow-wrap:anywhere;font-weight:700}
+
+/* Override the shared small belt's desktop cap, without scaling the patch or stripes. */
+@media (min-width:701px){
+  .mini-belt-slot .sm-belt.small{max-width:none}
+  .mini-belt-slot .sm-belt.small .sm-belt-patch{width:210px}
+}

@@ -461,10 +461,11 @@ function renderParentDisciplineSelector({
 }
 
 function showParentGarden(src = "") {
-  const figure = $("parentGarden");
+  const initial = $("athlete-avatar");
   const img = $("parentGardenImage");
-  if (!figure || !img) return;
-  figure.hidden = !src;
+  if (!initial || !img) return;
+  initial.hidden = Boolean(src);
+  img.hidden = !src;
   if (src) img.src = src;
   else img.removeAttribute("src");
 }
@@ -604,10 +605,10 @@ const storedStripes = Number(
 
   setText("stripeText", `Stripes: ${stripeCount}/${stripeMax}`);
 
-setText(
-  "xpText",
-  `${xpNow} / ${xpCap} XP`
-);
+  setText(
+    "xpText",
+    `${xpNow} / ${xpCap} XP · ${xpPercent}%`
+  );
 
   setHTML(
     "milestone-xp",
