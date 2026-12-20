@@ -18,8 +18,9 @@ import {
   LADDER_F8,
 } from "/assets/js/ladder.service.js";
 
-import { renderDigitalBelt } from "/assets/js/digital-belt.js";
-import { parentGardenArt } from "/assets/js/garden-rank-art.js";
+import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
+import { youthCurrentBeltClass } from "/assets/js/youth-current-belt.js";
+import { parentGardenArt, gardenTrack } from "/assets/js/garden-rank-art.js";
 import {
   formatCombatDisciplineLabel,
   normalizeParentDiscipline,
@@ -470,25 +471,14 @@ function showParentGarden(src = "") {
   else img.removeAttribute("src");
 }
 
-function renderSummaryStripeBoxes(count, total, beltColorClass = "", gardenArt = "") {
+function renderSummaryStripeBoxes(count, total, beltColorClass = "", youth = false) {
   const row = $("summary-stripe-boxes");
   if (!row) return;
   row.className = "summary-stripe-boxes";
-  row.style.removeProperty("--summary-stripe-color");
+  if (youth) row.classList.add("is-youth-stripe-summary");
   row.replaceChildren();
   if (!Number.isInteger(total) || total < 1 || total > 4) return;
   if (beltColorClass) row.classList.add(beltColorClass);
-
-  // Youth garden art uses the current palette, independent of the legacy belt colors.
-  const youthColor = {
-    "shadow-white": "#f4f4f4",
-    "shadow-gray": "#9ca3af",
-    prospect: "#e4d2b4",
-    competitor: "#fdd835",
-    contender: "#fb8c00",
-    champion: "#388e3c",
-  }[gardenArt.match(/\/youth-([a-z-]+)\.png$/)?.[1]];
-  if (youthColor) row.style.setProperty("--summary-stripe-color", youthColor);
 
   for (let i = 0; i < total; i++) {
     const box = document.createElement("span");
@@ -617,19 +607,18 @@ const storedStripes = Number(
   const gardenArt = parentGardenArt(a, context, tierName);
   showParentGarden(gardenArt);
 
-  const mappedColor = getColorClass(
-    combat,
-    tierName,
-    activeDiscipline
-  );
+  const isYouth = gardenTrack(a, combat, athleteUid) === "youth";
+  const mappedColor = (isYouth && youthCurrentBeltClass(tierName, activeDiscipline))
+    || getColorClass(combat, tierName, activeDiscipline);
 
-  renderSummaryStripeBoxes(stripeCount, stripeMax, mappedColor, gardenArt);
+  renderSummaryStripeBoxes(stripeCount, stripeMax, mappedColor, isYouth);
   setHTML(
     "rankBar",
     renderDigitalBelt({
       colorClass: mappedColor,
       stripes: stripeCount,
-      size: "small"
+      size: "small",
+      stackedCombatBrand: true
     })
   );
 
