@@ -4,7 +4,8 @@ import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
-import { renderDigitalBelt } from "/assets/js/digital-belt.js";
+import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
+import { youthCurrentBeltClass } from "/assets/js/youth-current-belt.js";
 import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
 import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
 import {
@@ -488,9 +489,10 @@ let portraitBadgeFile = "";
   safeHTML(
     "rankBar",
     renderDigitalBelt({
-      colorClass: mappedColor,
+      colorClass: youthCurrentBeltClass(rankName, activeDiscipline) || mappedColor,
       stripes: displayStripes,
-      size: "small"
+      size: "small",
+      stackedCombatBrand: true
     })
   );
 const portraitRoot = document.getElementById("rank-portrait");

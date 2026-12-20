@@ -1,0 +1,26 @@
+/* Opt-in current belts only; the shared legacy artwork is unchanged. */
+.belt-youth-shadow-white{--belt-color:#f4f4f4;--belt-center:transparent}
+.belt-youth-shadow-gray{--belt-color:#9ca3af;--belt-center:transparent}
+.belt-youth-prospect{--belt-color:#e4d2b4;--belt-center:transparent}
+.belt-youth-competitor{--belt-color:#fdd835;--belt-center:transparent}
+.belt-youth-contender{--belt-color:#fb8c00;--belt-center:transparent}
+.belt-youth-champion{--belt-color:#388e3c;--belt-center:transparent;--stripe-tick-ink:#fff}
+#rankBar .sm-belt--combat-wordmark .sm-belt-patch{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;padding:0 8px;
+}
+#rankBar .sm-belt--combat-wordmark .sm-belt-text{
+  display:flex;flex-direction:column;gap:2px;font-size:clamp(7px,1.4vw,10px);letter-spacing:.15px;
+}
+#rankBar .sm-belt--combat-wordmark .sm-belt-stripes{gap:4px}
+#rankBar .sm-belt--combat-wordmark .sm-stripe{width:6px}
+@media(max-width:640px){
+  #rankBar .sm-belt--combat-wordmark .sm-belt-patch{width:clamp(124px,38%,170px);min-width:0;max-width:calc(100% - 12px)}
+}
+/* White Shadow fill needs a shape cue on a light Parent card. */
+.summary-stripe-boxes.is-youth-stripe-summary .summary-stripe-box.is-earned{
+  display:grid;place-items:center;border-color:#55565e;
+}
+.summary-stripe-boxes.is-youth-stripe-summary .summary-stripe-box.is-earned::after{
+  content:"";width:5px;height:3px;border:solid var(--stripe-tick-ink,#202126);
+  border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);
+}
