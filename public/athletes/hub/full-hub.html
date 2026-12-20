@@ -794,6 +794,13 @@
         content="Athlete">
   <!-- /Sandman Home Screen / PWA -->
 
+<style>
+.f4-athlete .athlete-shell-header__inner::after{content:"";display:block;flex:0 0 34px;height:38px;margin-inline-start:auto;background:url('/assets/img/brand/sandman-combat-shield-transparent.png') center/contain no-repeat}
+.athlete-home-greeting{display:flex;align-items:center;justify-content:center;gap:16px}
+.athlete-home-garden{display:block;flex:0 0 auto;width:72px;height:72px;object-fit:contain}
+.athlete-home-garden[hidden]{display:none}
+@media(max-width:640px){.athlete-home-greeting{flex-direction:column;gap:8px}}
+</style>
 </head>
 
 <body class="athlete-app f4-athlete">
@@ -821,7 +828,10 @@
   <main class="wrap">
 
     <section class="athlete-home-welcome" aria-labelledby="homeWelcomeTitle">
-      <h1 id="homeWelcomeTitle">Athlete Home Base</h1>
+      <div class="athlete-home-greeting">
+        <img id="homeWelcomeGarden" class="athlete-home-garden" alt="" width="72" height="72" hidden>
+        <h1 id="homeWelcomeTitle">Athlete Home Base</h1>
+      </div>
       <p id="homeWelcomeStatus" role="status" hidden></p>
     </section>
 
@@ -853,10 +863,6 @@
     </section>
     <section class="athlete-status-card" id="athlete-teen-nutrition-plan" aria-label="Nutrition plan request" hidden></section>
     <div class="hero">
-      <div class="hub-rank-identity" aria-label="Sandman Combat identity">
-        <img class="hub-house-badge" src="/assets/img/brand/sandman-combat-shield-transparent.png"
-             alt="Sandman Combat" style="width:min(360px, 78vw); height:auto;">
-      </div>
       <section class="athlete-room-standard" aria-label="Sandman athlete room standard">
         <img src="/assets/images/athletes/poster8.png"
              alt="Sandman Combat Is Life — Focus, Effort, Attitude, Respect"
@@ -870,7 +876,24 @@
     import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
     import { athleteHubPage, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
     const $ = (id) => document.getElementById(id);
+    import { normalizeDisciplineId } from "/assets/js/discipline-policy.js";
+    import { gardenTrack, gardenArtForRecord } from "/assets/js/garden-rank-art.js";
+    import { selectProfileCombatLane } from "/athletes/profile/development-progress.js?v=collection-shelves-1";
     const LAST_UID_KEY = "sandman_lastAthleteUid";
+
+    function resolveHomeGarden(athlete, id, requested, remembered) {
+      const preferred = [athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.art, athlete.sport];
+      const declared = [...new Set([
+        ...(Array.isArray(athlete.disciplineIds) ? athlete.disciplineIds : []),
+        ...Object.keys(athlete.disciplines || {}), ...preferred
+      ].map(normalizeDisciplineId).filter(Boolean))];
+      const lane = [requested || remembered, ...preferred, ...declared].map(normalizeDisciplineId).find(value => declared.includes(value));
+      if (!lane) return "";
+      const combat = selectProfileCombatLane(athlete, lane, normalizeDisciplineId);
+      const track = gardenTrack(athlete, combat, id);
+      return [combat.rankName, combat.tierName, combat.rank, combat.progressionTier, combat.tier, combat.tierCode, combat.tierNum, combat.rankNum]
+        .map(displayRank => gardenArtForRecord({track, discipline:lane, combat, displayRank})).find(Boolean) || "";
+    }
 
     function setHomeLinks(id, athlete, discipline) {
       const profilePath = athleteProfilePage(athlete, id);
@@ -943,6 +966,14 @@
       showSignIn(false);
       const discipline = params.get("discipline") || "";
       setHomeLinks(id, A, discipline);
+      let remembered = "";
+      try { remembered = localStorage.getItem(`sandman_active_discipline_${id}`) || ""; } catch {}
+      const garden = resolveHomeGarden(A, id, discipline, remembered);
+      const gardenImage = $("homeWelcomeGarden");
+      if (garden && gardenImage) {
+        gardenImage.src = garden;
+        gardenImage.hidden = false;
+      }
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
       $("homeWelcomeTitle").textContent = `Welcome back, ${displayName}.`;
     }
