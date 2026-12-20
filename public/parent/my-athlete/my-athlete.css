@@ -396,3 +396,15 @@ body.auth-ready main {
 .summary-stripe-box.is-earned{
   background:var(--summary-stripe-color, var(--belt-color, currentColor));
 }
+
+.summary-xp-values{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 12px;
+}
+#summary-xp{
+  margin-inline-start:auto;
+  text-align:end;
+}

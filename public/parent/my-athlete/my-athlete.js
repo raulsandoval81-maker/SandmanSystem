@@ -608,7 +608,8 @@ const storedStripes = Number(
   setText("athlete-tier", tierName);
   setText("athlete-tag", virtueTag);
 
-  setText("summary-xp", `${xpNow} / ${xpCap} XP · ${xpPercent}%`);
+  setText("summary-xp-percent", `${xpPercent}%`);
+  setText("summary-xp", `${xpNow} / ${xpCap} XP`);
   setText("summary-stripe", `${stripeCount}/${stripeMax}`);
   setText("summary-grind", summaryThird);
 
@@ -816,6 +817,7 @@ function renderNoAccess() {
   setText("athlete-tier", "—");
   setText("athlete-tag", "—");
 
+  setText("summary-xp-percent", "—");
   setText("summary-xp", "—");
   setText("summary-stripe", "—");
   setText("summary-grind", "—");
