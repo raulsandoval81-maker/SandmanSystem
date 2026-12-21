@@ -33,9 +33,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify exact Hosting assets and game regressions
+      - name: Verify pinned production Hosting assets
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/releases/combat-iq-mobile-polish/production.py verify . scripts/releases/combat-iq-mobile-polish/manifest.json
+      - name: Verify draft syntax
+        if: github.event_name == 'pull_request'
         run: |
-          python3 scripts/releases/combat-iq-mobile-polish/production.py verify . scripts/releases/combat-iq-mobile-polish/manifest.json
+          node --input-type=module --check < public/athletes/combat-iq/combat-iq.js
+          node --check public/assets/js/combat-iq/match-decisions-panel.mjs
+      - name: Verify game regressions
+        run: |
           node --test tests/functions/combat-iq-match-decisions.test.mjs
           node scripts/content/check-combat-iq-match-decisions-candidate.mjs
       - name: Install the browser harness
