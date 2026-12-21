@@ -26,6 +26,9 @@ WORKFLOW = ".github/workflows/collected-awards-1278-protected.yml"
 APPROVAL = "APPROVE_1278_AWARDS_PRODUCTION_INSTALL"
 RECOVERY_APPROVAL = "APPROVE_1278_FAILED_AWARDS_RECOVERY"
 RECOVERY_OPERATIONS = {"recovery-preflight","recovery-release"}
+RESUME_OPERATIONS = {"resume-preflight","resume-hosting"}
+RESUME_APPROVAL = "APPROVE_1278_AWARDS_HOSTING_RESUME"
+REPAIRED_UPDATE = cloud.PARENT + "/operations/operation-1797868754211-66326f07293ad-08f2b186-3bd160cf"
 FAILED_CREATE = cloud.PARENT + "/operations/operation-1797837607453-6631faff4c191-6bc960d8-6f3d20fc"
 FAILED_BUILD = "fc2ab2d0-b926-4561-b82c-7779bdd1a1b0"
 ENDPOINT = "collectedAthleteAwards"
@@ -75,12 +78,12 @@ def guard(env, operation):
         "CONFIRM_PROJECT": read.PROJECT, "CONFIRM_TARGET": TARGET,
     }
     head = env.get("GITHUB_SHA", "")
-    require(operation in ({"preflight","release"} | RECOVERY_OPERATIONS) and all(env.get(k) == v for k, v in required.items())
+    require(operation in ({"preflight","release"} | RECOVERY_OPERATIONS | RESUME_OPERATIONS) and all(env.get(k) == v for k, v in required.items())
             and re.fullmatch(r"[a-f0-9]{40}", head) and env.get("CONFIRM_HEAD") == head,
             "Protected workflow, repository, commit or target mismatch")
-    if operation in {"release","recovery-release"}:
-        approval = RECOVERY_APPROVAL if operation=="recovery-release" else APPROVAL
-        require(env.get("AWARDS_APPROVAL") == approval
+    approvals = {"release":APPROVAL,"recovery-release":RECOVERY_APPROVAL,"resume-hosting":RESUME_APPROVAL}
+    if operation in approvals:
+        require(env.get("AWARDS_APPROVAL") == approvals[operation]
                 and re.fullmatch(r"[a-f0-9]{64}", env.get("REVIEWED_RECEIPT", "")),
                 "Exact production approval and reviewed receipt required")
     else:
@@ -149,7 +152,7 @@ def overlay_asset(path, before, after, live):
 def request(token, method, url, payload=None):
     # Restrict the exact function, fixed failed operation and recovery field mask.
     allowed = {
-        "GET": {read.CF + FN, cloud.RUN + SERVICE, read.CF + FAILED_CREATE},
+        "GET": {read.CF + FN, cloud.RUN + SERVICE, read.CF + FAILED_CREATE, read.CF + REPAIRED_UPDATE},
         "PATCH": {RECOVERY_URL},
         "POST": {read.CF + cloud.PARENT + "/functions?" + urlencode({"functionId": ENDPOINT}),
                  read.CF + FN + ":generateDownloadUrl"},
@@ -253,6 +256,16 @@ def permissions(token, recovery=False):
     require(not any(read.missing_permissions(token, cloud.ACCOUNT, cloud.ACCOUNT).values()),
             "Existing runtime or builder lacks permissions; no grants performed")
 
+def hosting_baseline(token, before, after):
+    prior = hosting.latest(token)
+    config = read.request(token,read.HOST+prior[1])["config"]
+    inventory = hosting.inventory(token,prior[1])
+    require(set(inventory) & set(PAGES) == set(before), "Production asset existence differs from the reviewed release")
+    live = {p:served(p) for p in before}
+    assets = {p:overlay_asset(p,before[p],after[p],live[p]) if p in before else after[p] for p in PAGES}
+    require(hosting.latest(token)==prior,"Hosting changed during preflight")
+    return prior,config,inventory,live,assets
+
 def preflight(token, inputs, recovery_head=None):
     before, after, archive, members = inputs
     read.project_identity(token)
@@ -261,13 +274,7 @@ def preflight(token, inputs, recovery_head=None):
     else:
         absent(token)
     permissions(token, recovery=bool(recovery_head))
-    prior = hosting.latest(token)
-    config = read.request(token,read.HOST+prior[1])["config"]
-    inventory = hosting.inventory(token,prior[1])
-    require(set(inventory) & set(PAGES) == set(before), "Production asset existence differs from the reviewed release")
-    live = {p:served(p) for p in before}
-    assets = {p:overlay_asset(p,before[p],after[p],live[p]) if p in before else after[p] for p in PAGES}
-    require(hosting.latest(token)==prior,"Hosting changed during preflight")
+    prior,config,inventory,live,assets = hosting_baseline(token,before,after)
     if recovery_head:
         require(failed_target(token)==failed,"Failed function changed during preflight")
     else:
@@ -355,6 +362,73 @@ def verify_callable(token, members):
         require({p:sha(archive.read(p)) for p in members}==members,"Installed source archive digest mismatch")
     return source
 
+def resume_target(token, members):
+    op = request(token,"GET",read.CF+REPAIRED_UPDATE)
+    expected_ops = {REPAIRED_UPDATE,REPAIRED_UPDATE.replace("/"+read.PROJECT+"/","/"+read.NUMBER+"/")}
+    completed = op.get("response",{})
+    require(op.get("name") in expected_ops and op.get("done") is True and not op.get("error")
+            and completed.get("name") in FUNCTION_NAMES,
+            "Reviewed in-place repair did not prove success")
+    repaired_source = completed.get("buildConfig",{}).get("sourceProvenance",{}).get("resolvedStorageSource")
+    require(isinstance(repaired_source,dict) and repaired_source.get("generation"),
+            "Repair response did not pin the installed source")
+    source = verify_callable(token,members)
+    require(source==repaired_source,"Installed source differs from the reviewed repair operation")
+    service = request(token,"GET",cloud.RUN+SERVICE)
+    condition = service.get("terminalCondition",{})
+    ready = service.get("latestReadyRevision","")
+    require(service.get("name") in SERVICE_NAMES and service.get("ingress")=="INGRESS_TRAFFIC_ALL"
+            and service.get("reconciling") is not True and condition.get("state")=="CONDITION_SUCCEEDED"
+            and service.get("uid") and ready and ready==service.get("latestCreatedRevision"),
+            "Awards Cloud Run service is not fully ready")
+    # The runner does not change transport settings in either resume mode.
+    return {"repairOperation":REPAIRED_UPDATE,"source":source,"serviceUid":service["uid"],"readyRevision":ready,
+            "serviceSnapshotSha256":read.digest(service),"transportReady":service.get("invokerIamDisabled") is True}
+
+def resume_preflight(token,inputs,head,publish=False):
+    before,after,archive,members = inputs
+    read.project_identity(token)
+    needed = {"cloudfunctions.functions.sourceCodeGet","cloudfunctions.operations.get","run.services.get",
+              "firebasehosting.sites.get","firebasehosting.sites.update"}
+    actual = read.request(token,read.CRM + f"projects/{read.PROJECT}:testIamPermissions", sorted(needed))
+    require(needed <= set(actual.get("permissions",[])),"Protected identity lacks Hosting resume permissions")
+    target = resume_target(token,members)
+    prior,config,inventory,live,assets = hosting_baseline(token,before,after)
+    require(resume_target(token,members)==target,"Installed function or Cloud Run changed during resume preflight")
+    if not target["transportReady"]:
+        require(not publish,"Operator access setup is still pending; no writes")
+        journal("RESUME_ACCESS_PENDING_1278",function=ENDPOINT,hostingRollback=prior[1])
+        return None
+    signed_out()
+    receipt = {"operation":"hosting-only-resume","target":TARGET,"reviewedHead":head,"existingFunction":target,
+               "hostingRelease":prior[0],"hostingRollback":prior[1],"hostingConfigSha256":read.digest(config),
+               "liveInventorySha256":read.digest(inventory),"oldAssets":{p:sha(v) for p,v in live.items()},
+               "candidateAssets":{p:sha(v) for p,v in assets.items()},"sourceArchive":sha(archive)}
+    EVIDENCE.mkdir(mode=0o700,exist_ok=True)
+    (EVIDENCE/"resume-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+    journal("PASS_READ_ONLY_RESUME_1278",reviewedReceipt=read.digest(receipt),function=ENDPOINT,
+            hostingRollback=prior[1],hostingPaths=sorted(PAGES))
+    return receipt,prior,config,inventory,assets,archive,members
+
+def resume_hosting(token,prepared,reviewed):
+    require(prepared is not None,"Resume preflight is incomplete; no writes")
+    receipt,prior,config,inventory,assets,_,members = prepared
+    require(receipt.get("operation")=="hosting-only-resume" and read.digest(receipt)==reviewed,
+            "Exact Hosting resume receipt required; no writes")
+    target = receipt["existingFunction"]
+    require(target["transportReady"] and resume_target(token,members)==target,
+            "Installed function or access changed before Hosting staging")
+    signed_out()
+    version = stage_hosting(token,prior,config,inventory,assets)
+    require(resume_target(token,members)==target,"Installed function or access changed before publication")
+    signed_out()
+    published = publish_hosting(token,prior,assets,version)
+    require(resume_target(token,members)==target and hosting.latest(token)==published,
+            "Installed function or Hosting drifted")
+    signed_out()
+    journal("PASS_LIVE_AWARDS_1278",function=ENDPOINT,pages=len(PAGES),version=version,hostingRollback=prior[1],
+            awardRecordsWritten=False,signedInProductionAcceptance=False)
+
 def create_callable(token, archive, members):
     absent(token)
     storage = cloud.upload(token,archive)
@@ -427,6 +501,13 @@ def release(token, prepared, reviewed, recovery=False):
     version = stage_hosting(token,prior,config,inventory,assets)
     require(hosting.latest(token)==prior,"Hosting changed before callable install")
     pin = repair_callable(token,archive,members,failed) if recovery else create_callable(token,archive,members)
+    published = publish_hosting(token,prior,assets,version)
+    require(verify_callable(token,members)==pin and hosting.latest(token)==published,"Function or Hosting drifted")
+    signed_out()
+    journal("PASS_LIVE_AWARDS_1278",function=ENDPOINT,pages=len(PAGES),version=version,hostingRollback=prior[1],
+            awardRecordsWritten=False,signedInProductionAcceptance=False)
+
+def publish_hosting(token,prior,assets,version):
     require(hosting.latest(token)==prior,"Hosting changed before publication")
     journal("HOSTING_PUBLISH_ATTEMPT",version=version,rollback=prior[1])
     row = hosting.post_host(token,hosting.CHANNEL+"/releases?"+urlencode({"versionName":version}),{})
@@ -442,10 +523,7 @@ def release(token, prepared, reviewed, recovery=False):
             if attempt==5:
                 raise
             time.sleep(4)
-    require(verify_callable(token,members)==pin and hosting.latest(token)==(release_id,version),"Function or Hosting drifted")
-    signed_out()
-    journal("PASS_LIVE_AWARDS_1278",function=ENDPOINT,pages=len(PAGES),version=version,hostingRollback=prior[1],
-            awardRecordsWritten=False,signedInProductionAcceptance=False)
+    return release_id,version
 
 def main(argv):
     operation, root = argv
@@ -460,6 +538,12 @@ def main(argv):
             "Wrong protected Production service account")
     token = subprocess.check_output(["gcloud","auth","print-access-token","--quiet"],text=True).strip()
     require(bool(token),"Protected credential unavailable")
+    if operation in RESUME_OPERATIONS:
+        publish = operation=="resume-hosting"
+        prepared = resume_preflight(token,inputs,os.environ["GITHUB_SHA"],publish=publish)
+        if publish:
+            resume_hosting(token,prepared,os.environ["REVIEWED_RECEIPT"])
+        return
     recovery = operation in RECOVERY_OPERATIONS
     prepared = preflight(token,inputs,recovery_head=os.environ["GITHUB_SHA"] if recovery else None)
     if operation in {"release","recovery-release"}:
