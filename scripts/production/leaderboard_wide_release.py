@@ -47,7 +47,7 @@ EVIDENCE = Path("leaderboard-wide-evidence")
 sha, require = original.sha, read.require
 FLAG = "SANDMAN_WIDE_LEADERBOARD_ENABLED"
 ENTRY_BEFORE = b'module.exports={getAthleteLeaderboard:require("./lib/modules/athlete/getAthleteLeaderboard").getAthleteLeaderboard};'
-ENTRY_AFTER = b'module.exports={...require("./lib/modules/athlete/getAthleteLeaderboard"),...require("./lib/modules/athlete/sandmanWideConsent")};'
+ENTRY_AFTER = b'module.exports={getAthleteLeaderboard:require("./lib/modules/athlete/getAthleteLeaderboard").getAthleteLeaderboard,manageSandmanWideConsent:require("./lib/modules/athlete/sandmanWideConsent").manageSandmanWideConsent};'
 
 def guard(env, mode):
     head = env.get("GITHUB_SHA", "")
