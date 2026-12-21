@@ -1,3 +1,5 @@
+import { athleteBeltArt } from "./athlete-collection-belt-art.js";
+
 const FAMILY_STATE_LABELS = Object.freeze({ LEARNED: "Learned", APPLIED: "Applied", MASTERED: "Mastered", REFINED: "Refined" });
 
 export function escapeSkillTreeText(value) {
@@ -33,13 +35,7 @@ export function groupFiveTierPlacements(manifest) {
   }));
 }
 
-const youthBelts = ["whitegraybelt", "yellowgraybelt", "orangegraybelt", "greengraybelt", "blackgraybelt"];
-const olderBelts = ["T0.1-whitebelt", "T1-bluebelt", "T2-purplebelt", "T3-brownbelt", "T4-blackbelt"];
-
 export function rankHeading(name, count, tier, current, youth, discipline) {
-  const index = /^T[0-4]$/.test(tier) ? Number(tier.slice(1)) : -1;
-  const belt = youth ? youthBelts[index] :
-    index === 0 && discipline !== "wrestling" ? "T0-graybelt" : olderBelts[index];
-  const art = belt ? `<img class="rank-belt" alt="" src="/assets/img/belts/${belt}.png">` : "";
+  const art = athleteBeltArt(tier, { youth, discipline });
   return `<h2>${art}<span class="rank-title">${escapeSkillTreeText(name)}</span><span>${current ? "Current Rank · " : ""}${count} skills</span></h2>`;
 }

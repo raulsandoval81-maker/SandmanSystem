@@ -1,3 +1,5 @@
+import { athleteBeltArt } from "../../assets/js/athlete-collection-belt-art.js";
+
 // Presentation only. The profile still owns earned XP, unit thresholds and access.
 export function renderDevelopmentProgress(target, {kind, unitXP, step}) {
   if (!target) return;
@@ -84,6 +86,9 @@ export function renderCombatCollection(doc, athlete) {
       award.fromCycleId === award.toCycleId || !rank) return;
   const item = doc.createElement("li");
   item.textContent = rank + " belt";
+  item.insertAdjacentHTML?.("afterbegin", athleteBeltArt(promotedTo, {
+    youth: /^F8[_-]/i.test(String(athlete?.id || athlete?.athleteId || ""))
+  }));
   list.append(item);
   list.hidden = false;
   if (count) count.textContent = "1 earned";
