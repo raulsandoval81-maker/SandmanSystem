@@ -32,6 +32,55 @@ const athleteId = String(
 
 const loadBoard = httpsCallable(functions, "getAthleteLeaderboard", { timeout: 20000 });
 let requestSequence = 0;
+let pickerOwner = null;
+let enrollmentRequest = null;
+
+const rankOption = (discipline) => "rank:" + discipline;
+
+function rankingRequest(value, requestedDiscipline) {
+  return value?.startsWith("rank:")
+    ? {mode: "progression", discipline: value.slice(5)}
+    : {mode: value || "progression", discipline: requestedDiscipline};
+}
+
+function pickerOptions(boardDiscipline, breakdown) {
+  const sports = new Set([boardDiscipline, ...(breakdown?.disciplines ?? []).map(row => row.discipline)]
+    .map(normalizeDiscipline).filter(Boolean));
+  return [
+    ...Array.from(sports, sport => [rankOption(sport), disciplineLabel(sport) + " · Rank XP"]),
+    ["lifetime", "Lifetime XP"],
+    ["strength", "Strength"],
+    ["honor", "Honor"],
+  ];
+}
+
+function renderPicker(boardDiscipline, breakdown, selection) {
+  if (!rankModeEl) return;
+  const entries = pickerOptions(boardDiscipline, breakdown);
+  rankModeEl.replaceChildren(...entries.map(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  rankModeEl.value = entries.some(([value]) => value === selection) ? selection : entries[0][0];
+  rankModeEl.disabled = false;
+}
+
+function getEnrollment(view, discipline) {
+  if (!enrollmentRequest) {
+    // The existing ownership-checked lifetime response exposes the athlete’s
+    // own sport labels. Ignore its ranking rows for picker discovery.
+    const request = loadBoard({athleteId, mode: "lifetime", view, privateView: true, discipline})
+      .then(({data}) => data.ownLifetime)
+      .catch(() => {
+        if (enrollmentRequest === request) enrollmentRequest = null;
+        return null;
+      });
+    enrollmentRequest = request;
+  }
+  return enrollmentRequest;
+}
 
 function esc(value = "") {
   return String(value)
@@ -189,7 +238,7 @@ function lifetimeBreakdownHtml(breakdown) {
 function boardTitle(board, mode, view) {
   if (isLifetimeRankMode(mode)) return `${RANK_MODE_LABELS[mode]} · Top 8`;
   const discipline = disciplineLabel(board.discipline);
-  return `${labelPath(board.programTrack)} · ${discipline} · ${view === "tier"
+  return `${labelPath(board.programTrack)} · ${discipline} · Rank XP · ${view === "tier"
     ? `${board.tier.toUpperCase()} ${titleCase(board.rank)}` : "Overall"} Top 8`;
 }
 
@@ -202,7 +251,7 @@ function showMessage(message) {
 
 async function refresh() {
   const sequence = ++requestSequence;
-  const mode = rankModeEl?.value || "progression";
+  let selection = rankModeEl?.value || "progression";
   const view = viewModeEl?.value || "tier";
   const privateView = modeToggleEl?.value !== "public";
   if (privateZonePanel) privateZonePanel.hidden = !privateView;
@@ -215,6 +264,9 @@ async function refresh() {
     await auth.authStateReady();
     if (sequence !== requestSequence) return;
     if (!auth.currentUser || auth.currentUser.isAnonymous) {
+      pickerOwner = null;
+      enrollmentRequest = null;
+      if (rankModeEl) rankModeEl.disabled = true;
       showMessage("Sign in to see the Leaderboard.");
       return;
     }
@@ -222,10 +274,20 @@ async function refresh() {
       showMessage("Open Leaderboard from your Athlete Home Base.");
       return;
     }
-    const { data } = await loadBoard({
-      athleteId, mode, view, privateView, discipline: params.get("discipline") || "",
-    });
-    if (sequence !== requestSequence) return;
+    const uid = auth.currentUser.uid;
+    if (pickerOwner !== uid) {
+      pickerOwner = uid;
+      enrollmentRequest = null;
+      selection = "progression";
+    }
+    const {mode, discipline} = rankingRequest(selection, params.get("discipline") || "");
+    const [{data}, breakdown] = await Promise.all([
+      loadBoard({athleteId, mode, view, privateView, discipline}),
+      getEnrollment(view, discipline),
+    ]);
+    if (sequence !== requestSequence || auth.currentUser?.uid !== uid) return;
+    renderPicker(data.board.discipline, breakdown,
+      mode === "progression" && data.board.discipline ? rankOption(data.board.discipline) : selection);
     if (boardTitleEl) boardTitleEl.textContent = boardTitle(data.board, mode, view);
     if (data.top.length) top8ListEl.innerHTML = data.top.map(row => rowHtml(row, mode)).join("");
     else showMessage("No rankings yet.");
