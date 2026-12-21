@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
+import { renderDevelopmentProgress } from "../../public/athletes/profile/development-progress.js";
 
 const read=(path)=>readFileSync(path,"utf8");
 const files="public/athletes/profile/";
-const {renderDevelopmentProgress}=await import("data:text/javascript;base64,"+Buffer.from(read(files+"development-progress.js")).toString("base64"));
 
 for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","adult-profile.js"]]) {
   test(page + " keeps both development panels visible and read-only",()=>{

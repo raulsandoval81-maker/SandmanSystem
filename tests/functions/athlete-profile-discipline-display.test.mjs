@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt, formatCombatXp } from "../../public/athletes/profile/development-progress.js";
 
-const {selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt, formatCombatXp}=await import(
-  "data:text/javascript;base64,"+readFileSync("public/athletes/profile/development-progress.js").toString("base64"));
 const normalize=(value)=>String(value||"").trim().toLowerCase();
 const athlete={
   id:"F4_fixture",primaryDiscipline:"Wrestling",activeDiscipline:"boxing",
