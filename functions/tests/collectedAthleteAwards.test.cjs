@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {normalizeCollectedAward,legacyCollectedBadges,collectedAwardTransition} =
+const {normalizeCollectedAward,legacyCollectedBadges,collectedAwardTransition,verifiedBeltStripeCount,collectedBeltStripeTransition} =
   require("../lib/modules/athlete/collectedAthleteAwards.js");
 
 const white = {kind:"belt",track:"teen",sport:"wrestling",tier:"T0"};
@@ -32,4 +32,24 @@ test("earning and presenting are separate and repeated requests are idempotent",
   assert.equal(collectedAwardTransition("earned","present","belt"),"present");
   assert.equal(collectedAwardTransition("presented","present","belt"),"same");
   assert.equal(collectedAwardTransition("presented","earn","belt"),"same");
+});
+
+test("stripe evidence accepts only numbers 0 through 4 and never defaults", () => {
+  for (const value of [0,1,2,3,4]) assert.equal(verifiedBeltStripeCount(value),value);
+  for (const value of [null,undefined,"4",true,-1,4.5,5,NaN,Infinity]) assert.equal(verifiedBeltStripeCount(value),null);
+});
+
+test("stripe evidence updates an exact existing belt once without changing presentation", () => {
+  const id = normalizeCollectedAward(white).id;
+  for (const state of ["earned","presented"]) {
+    const row = {...white,state};
+    assert.equal(collectedBeltStripeTransition(row,id,4),"save");
+    assert.equal(collectedBeltStripeTransition({...row,earnedStripes:4},id,4),"same");
+    assert.equal(collectedBeltStripeTransition({...row,earnedStripes:2},id,4),"conflict");
+    assert.equal(collectedBeltStripeTransition({...row,earnedStripes:0},id,4),"conflict");
+  }
+  for (const row of [null,{...white,state:"pending"},{...white,state:"earned",sport:"boxing"},{...white,state:"earned",kind:"badge"}]) {
+    assert.equal(collectedBeltStripeTransition(row,id,4),"reject");
+  }
+  assert.equal(collectedBeltStripeTransition({...white,state:"earned"},id,"4"),"reject");
 });
