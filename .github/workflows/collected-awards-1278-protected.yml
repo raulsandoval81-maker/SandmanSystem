@@ -1,0 +1,171 @@
+name: Collected awards 1278 protected release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/collected-awards-1278-protected.yml'
+      - 'scripts/production/collected_awards_1278_release.py'
+      - 'tests/production/test_collected_awards_1278_release.py'
+  workflow_dispatch:
+    inputs:
+      operation:
+        required: true
+        type: choice
+        options: [preflight, release]
+      confirm_project:
+        required: true
+        type: string
+        description: Type sandmandashboard
+      confirm_head:
+        required: true
+        type: string
+        description: Exact reviewed main SHA
+      confirm_target:
+        required: true
+        type: string
+        description: Exact reviewed #1278 merge SHA
+      reviewed_receipt:
+        required: false
+        type: string
+        description: SHA-256 from the successful separate preflight
+      approval:
+        required: false
+        type: string
+        description: Type APPROVE_1278_AWARDS_PRODUCTION_INSTALL for release only
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/collected_awards_1278_release.py
+            /scripts/production/leaderboard_1092_readiness.py
+            /scripts/production/leaderboard_1092_publish.py
+            /scripts/production/leaderboard_1092_create.py
+            /tests/production/test_collected_awards_1278_release.py
+      - uses: actions/checkout@v5
+        with:
+          ref: ee4a480933b69f955c60bf0943ac70bffb3cb465
+          path: reviewed-awards
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/profile/adult-profile.html
+            /public/athletes/profile/adult-profile.js
+            /public/athletes/profile/athlete-profile.html
+            /public/athletes/profile/earned-collections.js
+            /public/athletes/profile/profile.js
+            /public/coaches/ceremonies/awards.html
+            /public/coaches/ceremonies/collected-awards.js
+            /functions/package.json
+            /functions/package-lock.json
+            /functions/src/modules/athlete/collectedAthleteAwards.ts
+            /functions/src/services/athleteProfileReadAuthorization.ts
+            /functions/src/services/guardianRelationship.ts
+            /functions/src/services/staffAuthorization.ts
+            /functions/tsconfig.json
+            /functions/tests/collectedAthleteAwards.test.cjs
+      - uses: actions/checkout@v5
+        with:
+          ref: c81c06d0cf5f83012860fae8f4607c1314d4a033
+          path: previous-awards
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/profile/adult-profile.html
+            /public/athletes/profile/adult-profile.js
+            /public/athletes/profile/athlete-profile.html
+            /public/athletes/profile/profile.js
+            /public/coaches/ceremonies/awards.html
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Package only the reviewed award callable and seven web assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C reviewed-awards rev-parse HEAD)" = ee4a480933b69f955c60bf0943ac70bffb3cb465
+          test "$(git -C previous-awards rev-parse HEAD)" = c81c06d0cf5f83012860fae8f4607c1314d4a033
+          mkdir -p awards-package/{inputs,function,before,after}
+          (
+            cd reviewed-awards/functions
+            cp --parents package.json package-lock.json \
+              src/modules/athlete/collectedAthleteAwards.ts \
+              src/services/{athleteProfileReadAuthorization,guardianRelationship,staffAuthorization}.ts \
+              ../../awards-package/inputs/
+            cat > src/index.ts <<'TS'
+          import { initializeApp } from "firebase-admin/app";
+          initializeApp();
+          export { collectedAthleteAwards } from "./modules/athlete/collectedAthleteAwards";
+          TS
+            npm ci --ignore-scripts --no-audit --no-fund
+            npm run build
+          )
+          node --test reviewed-awards/functions/tests/collectedAthleteAwards.test.cjs
+          cp reviewed-awards/functions/{package.json,package-lock.json} awards-package/function/
+          cp -r reviewed-awards/functions/lib awards-package/function/lib
+          for p in athletes/profile/adult-profile.html athletes/profile/adult-profile.js athletes/profile/athlete-profile.html athletes/profile/earned-collections.js athletes/profile/profile.js coaches/ceremonies/awards.html coaches/ceremonies/collected-awards.js; do
+            mkdir -p "awards-package/after/$(dirname "$p")"
+            cp "reviewed-awards/public/$p" "awards-package/after/$p"
+            if [[ "$p" == *.js ]]; then node --input-type=module --check < "awards-package/after/$p"; fi
+          done
+          for p in athletes/profile/adult-profile.html athletes/profile/adult-profile.js athletes/profile/athlete-profile.html athletes/profile/profile.js coaches/ceremonies/awards.html; do
+            mkdir -p "awards-package/before/$(dirname "$p")"
+            cp "previous-awards/public/$p" "awards-package/before/$p"
+          done
+          python3 scripts/production/collected_awards_1278_release.py verify awards-package
+          python3 tests/production/test_collected_awards_1278_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awards-1278-reviewed-package
+          path: awards-package/
+          if-no-files-found: error
+          retention-days: 7
+  protected:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.confirm_target == 'ee4a480933b69f955c60bf0943ac70bffb3cb465'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AWARDS_OPERATION: ${{ inputs.operation }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+      REVIEWED_RECEIPT: ${{ inputs.reviewed_receipt }}
+      AWARDS_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/collected_awards_1278_release.py
+            /scripts/production/leaderboard_1092_readiness.py
+            /scripts/production/leaderboard_1092_publish.py
+            /scripts/production/leaderboard_1092_create.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: awards-1278-reviewed-package
+          path: awards-package
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/collected_awards_1278_release.py "$AWARDS_OPERATION" awards-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: awards-1278-release-evidence
+          path: awards-release-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
