@@ -82,6 +82,7 @@ export { testProgressionEngine }
 
 export { markStripeCertificateIssued }
   from "./modules/markStripeCertificateIssued";
+export { collectedAthleteAwards } from "./modules/athlete/collectedAthleteAwards";
 
 
 export { coachAction } from "./modules/coachAction";
