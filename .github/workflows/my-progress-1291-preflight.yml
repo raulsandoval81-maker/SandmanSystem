@@ -52,6 +52,17 @@ jobs:
         working-directory: reviewed
       - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
         working-directory: reviewed/functions
+      - uses: actions/checkout@v5
+        with:
+          ref: 5fdca6b5124d70752787b468ae9dbcd6a5a868f2
+          path: rollback-reviewed
+          persist-credentials: false
+          sparse-checkout: functions
+      - name: Independently rebuild the reviewed rollback source
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+        working-directory: rollback-reviewed/functions
+      - name: Require the rebuilt module to match the observed production bytes
+        run: python3 scripts/production/my_progress_1291_preflight.py compiled-baseline rollback-reviewed
   protected-read-only:
     needs: verify
     if: >-
