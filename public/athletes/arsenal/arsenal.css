@@ -276,3 +276,30 @@ body {
 .athlete-app .grid .pillar-card[href]:focus-visible { outline: 3px solid #ffd84f; outline-offset: 3px; }
 .athlete-app .grid .pillar-card.pillar-status-only { opacity: 1; filter: none; }
 .athlete-app #arsenal-access-status[hidden], .athlete-app #arsenalModePanel[hidden] { display: none; }
+
+/* Arsenal carries the text-and-symbols half of each My Progress poster. */
+.athlete-app .grid .pillar-card:has(> .arsenal-companion-panel){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(88px,22vw,138px);
+  align-items:center;
+  gap:clamp(10px,2vw,24px);
+}
+.arsenal-pillar-copy{min-width:0;overflow-wrap:anywhere}
+.arsenal-companion-panel{
+  display:block;
+  width:100%;
+  max-width:138px;
+  height:auto;
+  justify-self:end;
+  border:1px solid #3c321b;
+  border-radius:9px;
+  background:#000;
+  pointer-events:none;
+}
+@media(max-width:520px){
+  .athlete-app .grid .pillar-card:has(> .arsenal-companion-panel){
+    padding:14px;
+    grid-template-columns:minmax(0,1fr) clamp(80px,24vw,106px);
+    gap:10px;
+  }
+}
