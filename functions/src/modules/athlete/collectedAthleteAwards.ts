@@ -26,7 +26,7 @@ function tier(raw: unknown) {
 }
 export function normalizeCollectedAward(raw: unknown) {
   const x = object(raw);
-  const kind = x.kind === "badge" || x.kind === "belt" ? x.kind : "";
+  const kind: "badge" | "belt" | "" = x.kind === "badge" || x.kind === "belt" ? x.kind : "";
   const track = x.track === "youth" || x.track === "teen" || x.track === "adult" ? x.track : "";
   const discipline = sport(x.sport), level = tier(x.tier);
   if (!kind || !track || !discipline || !level) return null;
