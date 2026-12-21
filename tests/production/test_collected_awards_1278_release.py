@@ -105,7 +105,30 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     release.failed_target("fake")
 
-    def test_recovery_rechecks_target_and_patches_only_build_settings(self):
+    def test_missing_runtime_account_requires_the_exact_failed_build_and_no_service(self):
+        op={"name":release.FAILED_CREATE,"done":True,"metadata":{"target":release.FN,"verb":"create"},
+            "error":{"code":3,"message":"Build "+release.FAILED_BUILD+" failed: TS5057"}}
+        row={"name":release.FN,"state":"FAILED","environment":"GEN_2","labels":{"sandman-release":"awards-1278"},
+             "buildConfig":{"runtime":"nodejs22","entryPoint":release.ENDPOINT,"serviceAccount":release.cloud.BUILDER,
+                            "build":f"projects/{release.read.NUMBER}/locations/{release.read.REGION}/builds/{release.FAILED_BUILD}"},
+             "stateMessages":[{"type":"CloudRunServiceNotFound","severity":"ERROR"}]}
+        missing=HTTPError("https://example.invalid",404,"not found",None,
+                          io.BytesIO(b'{"error":{"status":"NOT_FOUND"}}'))
+        with patch.object(release,"request",side_effect=[op,row,missing]) as request:
+            self.assertEqual(release.failed_target("fake")["functionSnapshotSha256"],release.read.digest(row))
+            self.assertEqual(request.call_count,3)
+        for unexpected in (row|{"serviceConfig":{"serviceAccountEmail":"wrong@example.invalid"}},
+                           row|{"buildConfig":row["buildConfig"]|{"build":""}},
+                           row|{"buildConfig":row["buildConfig"]|{"build":"projects/wrong/locations/us-central1/builds/"+release.FAILED_BUILD}}):
+            with patch.object(release,"request",side_effect=[op,unexpected]) as request:
+                with self.assertRaisesRegex(RuntimeError,"runtime account differs or lacks exact build evidence"):
+                    release.failed_target("fake")
+                self.assertEqual(request.call_count,2)
+        with patch.object(release,"request",side_effect=[op,row,{}]):
+            with self.assertRaisesRegex(RuntimeError,"Cloud Run service exists"):
+                release.failed_target("fake")
+
+    def test_recovery_rechecks_target_and_patches_only_build_settings_and_pinned_runtime_account(self):
         failed={"functionSnapshotSha256":"a"*64}
         storage={"bucket":"fixture","object":"awards.zip","generation":"1"}
         with patch.object(release,"failed_target",side_effect=[failed,failed]) as target, \
@@ -117,7 +140,10 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(target.call_count,2)
             request.assert_called_once_with("fake","PATCH",release.RECOVERY_URL,
                 {"name":release.FN,"buildConfig":{"source":{"storageSource":storage},
-                                                 "environmentVariables":release.BUILD_ENV}})
+                                                 "environmentVariables":release.BUILD_ENV},
+                 "serviceConfig":{"serviceAccountEmail":release.cloud.ACCOUNT}})
+            self.assertTrue(release.RECOVERY_URL.endswith(
+                "updateMask=buildConfig.source%2CbuildConfig.environmentVariables%2CserviceConfig.serviceAccountEmail"))
             finish.assert_called_once_with("fake","fixture-op",{})
         with patch.object(release,"failed_target",side_effect=[failed,{}]), \
              patch.object(release.cloud,"upload",return_value=storage), \
