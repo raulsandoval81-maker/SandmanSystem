@@ -71,14 +71,15 @@ export function paintEarnedCollections(doc, data, failure = false) {
   for (const belt of belts) {
     const state = belt.state === "presented" ? "Presented" : "Earned · awaiting presentation";
     const item = text(doc,"li",belt.rank + " · " + (sports.get(belt.sport) || "Sport not recorded") + " · " + state);
-    const sport = belt.sport === "mma" ? "boxing" : belt.sport;
-    const art = athleteBeltArt(belt.tier,{youth:belt.track === "youth",discipline:sport});
+    const sport = belt.sport === "mma" ? "boxing" : (belt.sport || "");
+    const art = athleteBeltArt(belt.tier,{
+      youth:belt.track === "youth", discipline:sport, presentation:true,
+      earnedStripes:belt.earnedStripes,
+    });
     if (art) {
       const decoration = doc.createElement("span");
-      decoration.style.cssText = "display:block;width:160px;max-width:100%";
+      decoration.style.display = "block";
       decoration.innerHTML = art;
-      const svg = decoration.querySelector("svg");
-      if (svg) { svg.style.width = "100%"; svg.style.height = "auto"; }
       item.prepend(decoration);
     }
     beltList.append(item);
