@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
+from urllib.request import Request, build_opener
 
 import collected_awards_1278_release as awards
 
@@ -99,6 +100,40 @@ def target_state(token,members):
     return {"source":source,"serviceUid":service["uid"],"readyRevision":ready,
             "cloudRunSha256":read.digest(service),"functionUpdateTime":row.get("updateTime","")}
 
+def served(path):
+    require(path in PAGES, "Unexpected public path")
+    copies = []
+    for origin in awards.ORIGINS:
+        url = origin + path + "?beltStripes1287=" + str(time.time_ns())
+        with build_opener(awards.AssetRedirect(origin, path)).open(
+                Request(url, headers={"Cache-Control":"no-cache"}),timeout=30) as response:
+            data = response.read(2_000_001)
+        require(0 < len(data) <= 2_000_000, "Unexpected public asset length")
+        copies.append(data)
+    require(copies[0] == copies[1], "Production origins disagree: " + path)
+    return copies[0]
+
+
+def publish_hosting(token,prior,assets,version):
+    require(set(assets)==set(PAGES),"Only the four reviewed assets may publish")
+    require(hosting.latest(token)==prior,"Hosting changed before publication")
+    awards.journal("HOSTING_PUBLISH_ATTEMPT",version=version,rollback=prior[1])
+    row = hosting.post_host(token,hosting.CHANNEL+"/releases?"+urlencode({"versionName":version}),{})
+    release_id,published = hosting.live_identity(row)
+    require(published==version,"Unexpected Hosting response")
+    hosting.reconcile(token,prior,release_id,published)
+    for attempt in range(6):
+        try:
+            require(all(served(p)==v for p,v in assets.items()),"Published Hosting bytes differ")
+            break
+        except (HTTPError,RuntimeError):
+            require(hosting.latest(token)==(release_id,version),"Unexpected concurrent Hosting publication")
+            if attempt==5:
+                raise
+            time.sleep(4)
+    return release_id,version
+
+
 def exact_assets(inventory, live, before):
     require(set(before)==set(PAGES) and set(live)==set(PAGES) and set(PAGES)<=set(inventory)
             and all(live[p]==before[p] for p in PAGES),
@@ -124,7 +159,7 @@ def preflight(token, inputs, head):
     prior = hosting.latest(token)
     config = read.request(token,read.HOST+prior[1])["config"]
     inventory = hosting.inventory(token,prior[1])
-    live = {path:awards.served(path) for path in PAGES}
+    live = {path:served(path) for path in PAGES}
     exact_assets(inventory,live,before)
     require(hosting.latest(token)==prior and target_state(token,rollback_members)==old,
             "Live baseline changed during preflight")
@@ -174,7 +209,7 @@ def stage_hosting(token, prior, config, inventory, assets):
 def update_source(token, archive, old, rollback_members, prior, before_hashes):
     def still_current():
         return (hosting.latest(token)==prior and target_state(token,rollback_members)==old
-                and all(sha(awards.served(p))==digest for p,digest in before_hashes.items()))
+                and all(sha(served(p))==digest for p,digest in before_hashes.items()))
     require(still_current(),"Baseline changed before source upload")
     storage = cloud.upload(token,archive)
     require(still_current(),"Baseline changed before source update")
@@ -207,7 +242,7 @@ def release(token, prepared, reviewed):
     awards.signed_out()
     require(hosting.latest(token)==prior and target_state(token,members)==new,
             "Function or Hosting drifted before publication")
-    published = awards.publish_hosting(token,prior,after,version)
+    published = publish_hosting(token,prior,after,version)
     require(hosting.latest(token)==published and target_state(token,members)==new,
             "Function or Hosting drifted after publication")
     awards.signed_out()
