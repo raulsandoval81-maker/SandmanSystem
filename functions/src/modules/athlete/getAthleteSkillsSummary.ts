@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import {
   onCall,
   HttpsError,
@@ -145,6 +146,7 @@ export const getAthleteSkillsSummary =
                 familyId
               ),
             state,
+            assessedAt: data.updatedAt instanceof Timestamp ? data.updatedAt.toDate().toISOString() : null,
           });
         }
 
@@ -153,6 +155,7 @@ export const getAthleteSkillsSummary =
         familyId: string;
         name: string;
         state: string;
+        assessedAt: string | null;
       }>());
 
     const skills =

@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <title>Quest2Mastery · Athlete Profile</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-desktop-1"/>
+  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-preview-1"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
   <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css?v=collection-shelves-1"/>
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
@@ -216,20 +216,17 @@
           alt=""
         >
       </div>
-      <div class="lane-row">
-        <div class="lane-left">
-          <div id="strengthRings" class="rings-row"></div>
-          <div class="muted lane-sub">
-            Units: <span id="strengthUnitsLeft">0/6</span>
-          </div>
-        </div>
-
-        <div class="active-slot lane-right">
-          <div class="development-progress" id="strengthDecal"></div>
-          <div class="development-progress__label">Rings of Fire<span class="development-progress__unit">Current unit</span></div>
-          <div class="lane-meta" id="strengthMetaRight">— XP</div>
-        </div>
-      </div>
+      <details class="development-unit-details" hidden>
+        <summary class="development-unit-summary">
+          <span class="development-progress" id="strengthDecal"></span>
+          <span class="development-unit-copy">
+            <span class="development-progress__label">Rings of Fire</span>
+            <span class="development-progress__unit">Current unit</span>
+            <span class="development-unit-xp" id="strengthMetaRight">— XP</span>
+          </span>
+        </summary>
+        <div class="development-unit-segments" data-development-segments></div>
+      </details>
     </div>
   </section>
 
@@ -245,20 +242,17 @@
           alt=""
         >
       </div>
-      <div class="lane-row">
-        <div class="lane-left">
-          <div id="honorRings" class="wisdom-row"></div>
-          <div class="muted lane-sub">
-            Units: <span id="honorUnitsLeft">0/6</span>
-          </div>
-        </div>
-
-        <div class="active-slot lane-right">
-          <div class="development-progress" id="honorDecal"></div>
-          <div class="development-progress__label">Rings of Knowledge<span class="development-progress__unit">Current unit</span></div>
-          <div class="lane-meta" id="honorMetaRight">— XP</div>
-        </div>
-      </div>
+      <details class="development-unit-details" hidden>
+        <summary class="development-unit-summary">
+          <span class="development-progress" id="honorDecal"></span>
+          <span class="development-unit-copy">
+            <span class="development-progress__label">Rings of Knowledge</span>
+            <span class="development-progress__unit">Current unit</span>
+            <span class="development-unit-xp" id="honorMetaRight">— XP</span>
+          </span>
+        </summary>
+        <div class="development-unit-segments" data-development-segments></div>
+      </details>
     </div>
   </section>
 
@@ -267,63 +261,18 @@
   <!-- ===================== SKILLS TRACKER ===================== -->
   <section id="skillsLane" class="card">
     <details class="profile-accordion">
-      <summary>Skills Tracker</summary>
+      <summary>
+        <strong>Skills Development</strong>
+        <span class="muted profile-latest" id="latestSkill">Loading skills…</span>
+      </summary>
 
-      <div class="skills-tracker">
-        <div class="skills-tracker__key">
-          <span>□ Learn</span>
-          <span>▧ Practice</span>
-          <span>☒ Show</span>
-        </div>
-
-        <div class="skill-progress-row">
-          <span class="skill-progress-name">Striking</span>
-          <span class="skill-progress-markers">
-            <span class="skill-marker skill-marker--learn">□</span>
-            <span class="skill-marker skill-marker--practice skill-marker--inactive">▧</span>
-            <span class="skill-marker skill-marker--show skill-marker--inactive">☒</span>
-          </span>
-        </div>
-
-        <div class="skill-progress-row">
-          <span class="skill-progress-name">Takedowns</span>
-          <span class="skill-progress-markers">
-            <span class="skill-marker skill-marker--learn">□</span>
-            <span class="skill-marker skill-marker--practice skill-marker--inactive">▧</span>
-            <span class="skill-marker skill-marker--show skill-marker--inactive">☒</span>
-          </span>
-        </div>
-
-        <div class="skill-progress-row">
-          <span class="skill-progress-name">Clinch</span>
-          <span class="skill-progress-markers">
-            <span class="skill-marker skill-marker--learn">□</span>
-            <span class="skill-marker skill-marker--practice skill-marker--inactive">▧</span>
-            <span class="skill-marker skill-marker--show skill-marker--inactive">☒</span>
-          </span>
-        </div>
-
-        <div class="skill-progress-row">
-          <span class="skill-progress-name">Ground Control</span>
-          <span class="skill-progress-markers">
-            <span class="skill-marker skill-marker--learn">□</span>
-            <span class="skill-marker skill-marker--practice skill-marker--inactive">▧</span>
-            <span class="skill-marker skill-marker--show skill-marker--inactive">☒</span>
-          </span>
-        </div>
-
-        <div class="skill-progress-row">
-          <span class="skill-progress-name">Submissions</span>
-          <span class="skill-progress-markers">
-            <span class="skill-marker skill-marker--learn">□</span>
-            <span class="skill-marker skill-marker--practice skill-marker--inactive">▧</span>
-            <span class="skill-marker skill-marker--show skill-marker--inactive">☒</span>
-          </span>
+      <div class="profile-accordion-body">
+        <div id="canonicalSkills" class="athlete-skill-list">
+          <p class="muted">Loading skills...</p>
         </div>
       </div>
     </details>
   </section>
-
 
   <!-- ===================== COMPETITION / STATS ===================== -->
   <section id="statsLane" class="card">
@@ -338,7 +287,7 @@
   <!-- ===================== RECENT ACHIEVEMENTS ===================== -->
   <section id="achievementLane" class="card">
     <details class="profile-accordion recent-feed-accordion">
-      <summary><strong>Recent Achievements</strong><span class="muted">Latest</span></summary>
+      <summary><strong>Recent Achievements</strong><span class="muted profile-latest" id="latestAchievement">Loading…</span></summary>
       <div id="achievementFeed" class="achievement-feed">
         <p class="muted">Loading achievements...</p>
       </div>
@@ -348,7 +297,7 @@
 
   <section id="activityLane" class="card">
     <details class="profile-accordion recent-feed-accordion">
-      <summary><strong>Recent Activity</strong><span class="muted">Latest</span></summary>
+      <summary><strong>Recent Activity</strong><span class="muted profile-latest" id="latestActivity">Loading…</span></summary>
       <div id="activityFeed" class="activity-feed">
         <p class="muted">Loading activity...</p>
       </div>
@@ -359,7 +308,8 @@
 
 </main>
 
-<script type="module" src="/athletes/profile/adult-profile.js?v=earned-awards-1"></script>
+<script type="module" src="/athletes/profile/adult-profile.js?v=progress-preview-1"></script>
+<script type="module" src="/athletes/profile/path2legend-skills.js?v=progress-preview-1"></script>
 </body>
 </html>
 
