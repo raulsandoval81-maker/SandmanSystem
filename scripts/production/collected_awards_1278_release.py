@@ -35,7 +35,9 @@ SERVICE = cloud.PARENT + "/services/" + SERVICE_ID
 SERVICE_NAMES = {SERVICE, SERVICE.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
 FUNCTION_NAMES = {FN, FN.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
 FAILED_CREATE_NAMES = {FAILED_CREATE, FAILED_CREATE.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
-RECOVERY_URL = read.CF + FN + "?" + urlencode({"updateMask":"buildConfig.source,buildConfig.environmentVariables"})
+RECOVERY_URL = read.CF + FN + "?" + urlencode({
+    "updateMask":"buildConfig.source,buildConfig.environmentVariables,serviceConfig.serviceAccountEmail"
+})
 BUILD_ENV = {"GOOGLE_NODE_RUN_SCRIPTS":""}
 PAGES = {
     "/athletes/profile/adult-profile.html": ("77d82f8400dc6341b381b61976e89eb8868a925b", "b7d0e244f04da135e7fc6c46cb1dad4fe1de909b"),
@@ -183,12 +185,16 @@ def failed_target(token):
             and row.get("environment")=="GEN_2" and row.get("labels",{}).get("sandman-release")=="awards-1278"
             and build.get("runtime")=="nodejs22" and build.get("entryPoint")==ENDPOINT
             and build.get("serviceAccount") in {cloud.BUILDER,f"projects/{read.NUMBER}/serviceAccounts/{cloud.ACCOUNT}"}
-            and service.get("serviceAccountEmail")==cloud.ACCOUNT
             and any(m.get("type")=="CloudRunServiceNotFound" and m.get("severity")=="ERROR"
                     for m in row.get("stateMessages",[])), "Target is not the reviewed failed awards function")
+    expected_builds = {f"projects/{project}/locations/{read.REGION}/builds/{FAILED_BUILD}"
+                       for project in (read.PROJECT,read.NUMBER)}
+    # Google can omit the runtime account when the build never created a service.
+    # Only the exact failed build can use that exception; a different value is never accepted.
+    require(service.get("serviceAccountEmail")==cloud.ACCOUNT
+            or ("serviceAccountEmail" not in service and build.get("build") in expected_builds),
+            "Failed function runtime account differs or lacks exact build evidence")
     if build.get("build"):
-        expected_builds = {f"projects/{project}/locations/{read.REGION}/builds/{FAILED_BUILD}"
-                           for project in (read.PROJECT,read.NUMBER)}
         require(build["build"] in expected_builds,"Failed function build changed")
     else:
         # A failed build can omit buildConfig.build; bind its record to the original operation window.
@@ -371,7 +377,8 @@ def repair_callable(token, archive, members, expected):
     require(failed_target(token)==expected,"Failed function changed before recovery upload")
     storage = cloud.upload(token,archive)
     require(failed_target(token)==expected,"Failed function changed before recovery update")
-    body = {"name":FN,"buildConfig":{"source":{"storageSource":storage},"environmentVariables":BUILD_ENV}}
+    body = {"name":FN,"buildConfig":{"source":{"storageSource":storage},"environmentVariables":BUILD_ENV},
+            "serviceConfig":{"serviceAccountEmail":cloud.ACCOUNT}}
     journal("AWARDS_RECOVERY_UPDATE_ATTEMPT",function=FN)
     operation = request(token,"PATCH",RECOVERY_URL,body)["name"]
     journal("AWARDS_RECOVERY_UPDATE_SUBMITTED",operation=operation)
