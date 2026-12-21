@@ -228,6 +228,7 @@ function renderQuestion() {
   elements.meta.textContent = `${style ? style + " · " : ""}${question.division} · ${question.category} · Difficulty ${question.difficulty}/5`;
   elements.question.textContent = question.prompt;
   elements.feedback.hidden = true; elements.feedback.replaceChildren(); elements.next.hidden = true;
+  elements.next.textContent = "Next question";
   elements.answers.replaceChildren(...question.answerOptions.map((option) => {
     const button = document.createElement("button"); button.type = "button"; button.textContent = option.label;
     button.addEventListener("click", () => answer(question, option.id)); return button;
@@ -244,8 +245,17 @@ function answer(question, optionId) {
     source.append("Source: ", link);
     const heading = document.createElement("strong"); heading.textContent = `${label}: +${result.xp} IQ XP${result.bonusXp ? ` · streak bonus +${result.bonusXp}` : ""}`;
     const explanation = document.createElement("span"); explanation.textContent = result.explanation;
-    elements.feedback.replaceChildren(heading, explanation, source); elements.feedback.hidden = false;
     const snapshot = run.snapshot(); elements.xp.textContent = String(snapshot.totalXp);
+    const correctOption = snapshot.mode === "qualifying" ? question.answerOptions.find((option) => option.xp === 5) : null;
+    const correctAnswer = correctOption ? document.createElement("span") : null;
+    if (correctAnswer) correctAnswer.textContent = "Correct answer: " + correctOption.label;
+    elements.feedback.replaceChildren(heading, ...(correctAnswer ? [correctAnswer] : []), explanation, source);
+    elements.feedback.hidden = false;
+    if (snapshot.mode === "qualifying") {
+      elements.next.textContent = snapshot.finished ? "Continue to results" : "Continue";
+      elements.next.hidden = false;
+      return;
+    }
     if (snapshot.finished) { window.setTimeout(() => showSummary(snapshot), 450); return; }
     if (snapshot.mode === "learn") elements.next.hidden = false; else window.setTimeout(renderQuestion, 550);
   } catch (error) {
@@ -278,7 +288,11 @@ elements.cancelQualifying.addEventListener("click", () => {
   elements.qualifyingIntro.hidden = true; elements.picker.hidden = false;
   document.querySelector('[data-mode="qualifying"]').focus();
 });
-elements.next.addEventListener("click", renderQuestion);
+elements.next.addEventListener("click", () => {
+  if (!run || elements.next.hidden) return;
+  elements.next.hidden = true;
+  renderQuestion();
+});
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => start(button.dataset.mode)));
 elements.pack.addEventListener("change", () => loadPack().catch(showError));
 elements.difficulty.addEventListener("change", refreshModes);
