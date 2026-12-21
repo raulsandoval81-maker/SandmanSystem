@@ -20,14 +20,21 @@ for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-prof
       assert.match(section,new RegExp('id="'+lane+'Decal"'));
       assert.match(section,new RegExp('id="'+lane+'MetaRight"'));
       assert.equal((html.match(new RegExp('id="'+lane+'Body"','g'))??[]).length,1);
-      assert.doesNotMatch(section,/<button\b|<a\b|<details\b|data-block=|unlock-hint|lock-icon|\bcollapsed\b/);
+      // The meter and XP live in the always-visible summary; only segments are disclosed.
+      assert.equal((section.match(/<details\b/g)??[]).length,1);
+      assert.doesNotMatch(section,/<details[^>]*\sopen\b/);
+      const details=section.match(/<details class="development-unit-details" hidden>\s*<summary class="development-unit-summary">([\s\S]*?)<\/summary>\s*<div class="development-unit-segments" data-development-segments><\/div>\s*<\/details>/);
+      assert.ok(details);
+      assert.match(details[1],new RegExp('id="'+lane+'Decal"'));
+      assert.match(details[1],new RegExp('id="'+lane+'MetaRight"'));
+      assert.doesNotMatch(section,/<button\b|<a\b|data-block=|unlock-hint|lock-icon|\bcollapsed\b/);
       assert.doesNotMatch(section,new RegExp(lane==="strength"?"/honor-hero":"/strength-hero"));
     }
     // Legacy display-lock helpers don't select these static cards. Leave training logic untouched.
     assert.match(read(files+source),/querySelector\(\x60\.drop\[data-block=/);
   });
 
-  test(page + " keeps only supporting rows as native, closed disclosures",()=>{
+  test(page + " keeps supporting rows as native, closed disclosures",()=>{
     const html=read(files+page);
     for (const id of ["skillsLane","statsLane","achievementLane","activityLane"]) {
       const section=html.match(new RegExp('<section id="'+id+'"[\\s\\S]+?</section>'))?.[0];
@@ -62,6 +69,31 @@ test("the ring has no stray fill at zero and accurately reads partial and comple
   }
 });
 
+test("each Rings summary becomes visible after rendering, with six segments based on existing XP",()=>{
+  for (const [kind,unitXP,capXP,fill,complete] of [
+    ["strength",60,60,[15,0,0,0,0,0],0],
+    ["honor",50,450,[100,13,0,0,0,0],1],
+  ]) {
+    const ringAttrs={}, stripAttrs={};
+    const strip={setAttribute:(key,value)=>stripAttrs[key]=value};
+    const details={hidden:true,open:false,querySelector:selector=>{
+      assert.equal(selector,"[data-development-segments]");
+      return strip;
+    }};
+    const el={setAttribute:(key,value)=>ringAttrs[key]=value,closest:selector=>{
+      assert.equal(selector,".development-unit-details");
+      return details;
+    }};
+    assert.equal(renderDevelopmentProgress(el,{kind,unitXP,step:400,capXP,slots:6}),unitXP+" / 400 XP");
+    assert.equal(details.hidden,false);
+    assert.equal(details.open,false);
+    assert.equal(ringAttrs["aria-valuenow"],String(unitXP));
+    assert.equal(ringAttrs["aria-valuemax"],"400");
+    assert.match(stripAttrs["aria-label"],new RegExp(complete+" of 6 units complete$"));
+    assert.deepEqual([...strip.innerHTML.matchAll(/--unit-fill:(\d+)%/g)].map(match=>Number(match[1])),fill);
+  }
+});
+
 test("Collected Badges uses explicit high contrast in both themes",()=>{
   const css=read("public/assets/css/athlete-rank-portrait.css");
   assert.match(css,/\[data-collected-badges\] summary\{[^}]+color:#f6f8fc/);
@@ -78,8 +110,14 @@ test("the shared chevron points down closed and up open, with a visible focus ri
 test("Strength and Honor use distinct names and art around the unchanged XP readout",()=>{
   for (const page of ["athlete-profile.html","adult-profile.html"]) {
     const html=read(files+page);
-    assert.match(html,/id="strengthDecal"[\s\S]{0,110}Rings of Fire<span class="development-progress__unit">Current unit/);
-    assert.match(html,/id="honorDecal"[\s\S]{0,110}Rings of Knowledge<span class="development-progress__unit">Current unit/);
+    for (const [lane, label] of [["strength","Rings of Fire"],["honor","Rings of Knowledge"]]) {
+      const section=html.match(new RegExp('<section id="'+lane+'Lane"[\\s\\S]+?</section>'))?.[0];
+      assert.ok(section);
+      const summary=section.match(/<summary class="development-unit-summary">([\s\S]*?)<\/summary>/)?.[1];
+      assert.ok(summary);
+      assert.match(summary,new RegExp('<span class="development-progress__label">'+label+'</span>'));
+      assert.match(summary,/<span class="development-progress__unit">Current unit<\/span>/);
+    }
   }
   const css=read(files+"profile.css");
   assert.match(css,/#strengthDecal \.development-progress__fill\{[^}]+drop-shadow/);
