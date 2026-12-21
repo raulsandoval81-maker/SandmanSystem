@@ -9,7 +9,8 @@ import sys
 import time
 import zipfile
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import Request, build_opener
 
 import leaderboard_1092_readiness as read
@@ -76,10 +77,8 @@ def candidate(root):
     return files, raw
 
 
-def get_bytes(url, cap, token=None):
+def get_bytes(url, cap):
     headers = {"Accept-Encoding": "identity", "Cache-Control": "no-cache"}
-    if token:
-        headers["Authorization"] = "Bearer " + token
     with build_opener(read.NoRedirect()).open(Request(url, headers=headers, method="GET"), timeout=45) as res:
         data = res.read(cap + 1)
         require(0 < len(data) <= cap, "Unexpected response length")
@@ -101,6 +100,57 @@ def source_locator(row):
             and "\\" not in key and not any(part in {"", ".", ".."} for part in key.split("/"))
             and re.fullmatch(r"[1-9][0-9]{0,20}", generation), "Unverified rollback source generation")
     return key, generation
+
+
+def signed_generation(url, key, generation):
+    require(isinstance(url, str) and 0 < len(url) <= 16_384, "Missing or oversized signed rollback URL")
+    try:
+        parsed = urlsplit(url)
+        fields = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=32)
+    except ValueError:
+        raise RuntimeError("Invalid signed rollback URL") from None
+    def present_once(field):
+        values = fields.get(field, [])
+        return len(values) == 1 and bool(values[0])
+
+    signed = (
+        all(present_once(field) for field in ("X-Goog-Signature", "X-Goog-Credential", "X-Goog-Expires"))
+        or all(present_once(field) for field in ("Signature", "GoogleAccessId", "Expires"))
+    )
+    require(parsed.scheme == "https" and parsed.netloc == "storage.googleapis.com" and not parsed.fragment
+            and unquote(parsed.path) == f"/{BUCKET}/{key}" and signed, "Unverified signed rollback URL")
+    pinned = fields.get("generation")
+    require(pinned is None or pinned == [generation], "Signed rollback URL names an unexpected generation")
+    return pinned == [generation]
+
+
+def download_rollback(token, key, generation):
+    # Ask Cloud Functions for its standard read-only download URL. This is the only POST,
+    # it carries no body, and the bearer token is never used on the resulting Storage URL.
+    request = Request(read.CF + FUNCTION + ":generateDownloadUrl",
+                      headers={"Authorization": "Bearer " + token}, method="POST")
+    try:
+        with build_opener(read.NoRedirect()).open(request, timeout=35) as res:
+            payload = res.read(32_769)
+            require(len(payload) <= 32_768, "Unexpected source-download response size")
+            url = json.loads(payload).get("downloadUrl")
+    except HTTPError as error:
+        raise RuntimeError(f"Cloud Functions source-download request rejected (HTTP {error.code})") from None
+    except (URLError, ValueError, AttributeError, TimeoutError):
+        raise RuntimeError("Cloud Functions did not return a valid source-download response") from None
+
+    pinned = signed_generation(url, key, generation)
+    try:
+        archive, headers = get_bytes(url, MAX_ARCHIVE)
+    except HTTPError as error:
+        # The short-lived signed URL is a credential: never print it or attach it.
+        raise RuntimeError(f"Signed rollback archive download rejected (HTTP {error.code})") from None
+    except (URLError, TimeoutError, ValueError):
+        raise RuntimeError("Could not download the signed rollback archive") from None
+    got = headers.get("x-goog-generation")
+    require((got is None or got == generation) and (pinned or got == generation),
+            "Rollback download generation was not verified")
+    return archive
 
 
 def archive_baseline(data):
@@ -130,10 +180,7 @@ def preflight(token, root, head):
         before[path] = sha(copies[0])
     row = read.request(token, read.CF + FUNCTION)
     key, generation = source_locator(row)
-    url = f"https://storage.googleapis.com/storage/v1/b/{BUCKET}/o/{quote(key, safe='')}"
-    archive, headers = get_bytes(url + "?" + urlencode({"generation": generation, "alt": "media"}), MAX_ARCHIVE, token)
-    require(not headers.get("x-goog-generation") or headers["x-goog-generation"] == generation,
-            "Rollback download generation is inconsistent")
+    archive = download_rollback(token, key, generation)
     archive_baseline(archive)
     require(hosting.latest(token) == prior and read.request(token, read.CF + FUNCTION) == row,
             "Hosting or callable changed during preflight")
@@ -174,6 +221,38 @@ def selftest():
             row["buildConfig"]["sourceProvenance"]["resolvedStorageSource"]["generation"] = ""
             with self.assertRaises(RuntimeError):
                 source_locator(row)
+
+        def test_signed_url_is_validated_before_download(self):
+            root = f"https://storage.googleapis.com/{BUCKET}/function/source.zip"
+            sig = "?GoogleAccessId=service&Expires=123&Signature=mock"
+            self.assertFalse(signed_generation(root + sig, "function/source.zip", "123"))
+            self.assertTrue(signed_generation(root + sig + "&generation=123", "function/source.zip", "123"))
+            for wrong in (root + sig + "&generation=999", root + sig + "&generation=123&generation=123",
+                          root + sig + "#fragment", root.replace("source.zip", "other.zip") + sig,
+                          root.replace("storage.googleapis.com", "not-google.test") + sig, root):
+                with self.subTest(wrong=wrong), self.assertRaises(RuntimeError):
+                    signed_generation(wrong, "function/source.zip", "123")
+
+        def test_rollback_does_not_forward_token_and_requires_generation(self):
+            from unittest.mock import MagicMock
+            url = (f"https://storage.googleapis.com/{BUCKET}/function/source.zip"
+                   "?GoogleAccessId=service&Expires=123&Signature=mock")
+            opener = MagicMock()
+            opener.open.return_value.__enter__.return_value.read.return_value = json.dumps(
+                {"downloadUrl": url}).encode()
+            with patch(__name__ + ".build_opener", return_value=opener), \
+                 patch(__name__ + ".get_bytes", return_value=(b"archive", {"x-goog-generation": "123"})) as fetch:
+                self.assertEqual(download_rollback("fake-token", "function/source.zip", "123"), b"archive")
+                fetch.assert_called_once_with(url, MAX_ARCHIVE)
+                sent = opener.open.call_args.args[0]
+                self.assertEqual(sent.full_url, read.CF + FUNCTION + ":generateDownloadUrl")
+                self.assertEqual(sent.get_method(), "POST")
+                self.assertIsNone(sent.data)
+                self.assertEqual(sent.get_header("Authorization"), "Bearer fake-token")
+                for headers in ({}, {"x-goog-generation": "999"}):
+                    fetch.return_value = (b"archive", headers)
+                    with self.assertRaisesRegex(RuntimeError, "generation was not verified"):
+                        download_rollback("fake-token", "function/source.zip", "123")
 
         def test_archive_fails_closed_on_drift(self):
             def make(data):
