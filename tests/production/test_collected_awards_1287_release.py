@@ -1,4 +1,5 @@
 import io
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -87,6 +88,70 @@ class ProtectedStripeRelease(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 release.update_source("fake",b"archive",old,{},("before","version"),{})
             upload.assert_not_called()
+
+    def test_source_patch_sends_exact_route_and_polls_only_returned_operation(self):
+        name=release.cloud.PARENT+"/operations/operation-verified"
+        source={"bucket":release.cloud.BUCKET,"object":"upload/verified.zip"}
+        opener=MagicMock()
+        opener.open.return_value.__enter__.return_value=io.BytesIO(json.dumps({"name":name}).encode())
+        with patch.object(release,"build_opener",return_value=opener), \
+             patch.object(release.awards,"request",side_effect=AssertionError("older route helper is not for this PATCH")), \
+             patch.object(release.read,"request",return_value={"name":name,"done":True}) as read:
+            self.assertEqual(release.send_source_patch("fake",source),name)
+            req=opener.open.call_args.args[0]
+            self.assertEqual(req.full_url,release.FUNCTION_UPDATE)
+            self.assertEqual(req.get_method(),"PATCH")
+            self.assertEqual(json.loads(req.data),{"name":release.awards.FN,"buildConfig":{"source":{"storageSource":source}}})
+            self.assertTrue(release.read_source_operation("fake",name)["done"])
+            read.assert_called_once_with("fake",release.read.CF+name)
+
+    def test_rejects_invalid_upload_slot_and_operation(self):
+        with patch.object(release,"build_opener") as opener:
+            for slot in ({"bucket":"other","object":"file"},{"bucket":release.cloud.BUCKET,"object":"../x"},
+                         {"bucket":release.cloud.BUCKET,"object":"x","updateMask":"serviceConfig"}):
+                with self.assertRaises(RuntimeError):
+                    release.send_source_patch("fake",slot)
+            opener.assert_not_called()
+        with patch.object(release.read,"request",return_value={"name":release.cloud.PARENT+"/operations/unrelated"}) as read:
+            with self.assertRaises(RuntimeError):
+                release.read_source_operation("fake","projects/other/locations/us-central1/operations/valid")
+            read.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError,"identity changed"):
+                release.read_source_operation("fake",release.cloud.PARENT+"/operations/intended")
+
+    def test_release_runs_source_patch_then_verifies_before_publishing(self):
+        prior=("release","version")
+        target={"source":{"generation":"222"},"serviceUid":"same"}
+        old={"source":{"generation":"111"},"serviceUid":"same"}
+        assets={p:b"candidate" for p in release.PAGES}
+        baseline={p:release.sha(b"old") for p in release.PAGES}
+        receipt={"release":"verified-belt-stripes","before":baseline}
+        prep=(receipt,prior,{}, {},old,assets,b"archive",{"candidate":"hash"},{"old":"hash"})
+        seq=[]
+        operation=release.cloud.PARENT+"/operations/operation-verified"
+        def stage(*args):
+            seq.append("stage")
+            return "inactive"
+        def rpc_patch(token,slot):
+            seq.append("patch")
+            return operation
+        def rpc_get(token,name):
+            self.assertEqual(name,operation)
+            seq.append("poll")
+            return {"done":True,"response":{"name":release.awards.FN,"buildConfig":{
+                "sourceProvenance":{"resolvedStorageSource":target["source"]}}}}
+        def publish(*args):
+            seq.append("publish")
+            return "new-release","inactive"
+        states=[old,old,old,target,target,target]
+        with patch.object(release,"target_state",side_effect=states), \
+             patch.object(release.hosting,"latest",side_effect=[prior,prior,prior,prior,("new-release","inactive")]), \
+             patch.object(release,"served",return_value=b"old"), patch.object(release,"stage_hosting",side_effect=stage), \
+             patch.object(release.cloud,"upload",return_value={"bucket":release.cloud.BUCKET,"object":"slot.zip"}), \
+             patch.object(release,"send_source_patch",side_effect=rpc_patch), patch.object(release,"read_source_operation",side_effect=rpc_get), \
+             patch.object(release,"publish_hosting",side_effect=publish), patch.object(release.awards,"signed_out",side_effect=lambda:seq.append("signed-out")):
+            release.release("fake",prep,release.read.digest(receipt))
+        self.assertEqual(seq,["stage","patch","poll","signed-out","publish","signed-out"])
 
     def test_wrong_updated_service_never_publishes(self):
         prior=("release","version")

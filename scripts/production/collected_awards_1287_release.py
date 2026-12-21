@@ -206,6 +206,34 @@ def stage_hosting(token, prior, config, inventory, assets):
             and hosting.inventory(token,version)==target,"Hosting candidate verification failed")
     return version
 
+def operation_name(name):
+    numeric = cloud.PARENT.replace("/"+read.PROJECT+"/","/"+read.NUMBER+"/")
+    require(isinstance(name,str) and any(re.fullmatch(re.escape(parent)+r"/operations/[A-Za-z0-9_-]+",name)
+                                        for parent in (cloud.PARENT,numeric)),
+            "Unexpected operation name; inspect before retrying")
+    return name
+
+def send_source_patch(token, storage):
+    # Only use the already verified upload slot for this exact function.
+    obj = storage.get("object","") if isinstance(storage,dict) else ""
+    require(isinstance(storage,dict) and set(storage)<={"bucket","object","generation"}
+            and storage.get("bucket")==cloud.BUCKET and isinstance(obj,str)
+            and re.fullmatch(r"[A-Za-z0-9_./-]+",obj) and not obj.startswith("/") and ".." not in obj.split("/")
+            and ("generation" not in storage or re.fullmatch(r"[0-9]+",str(storage["generation"]))),
+            "Unexpected function source upload slot")
+    body = {"name":awards.FN,"buildConfig":{"source":{"storageSource":storage}}}
+    req = Request(FUNCTION_UPDATE,method="PATCH",data=json.dumps(body).encode(),
+                  headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+    with build_opener(read.NoRedirect()).open(req,timeout=45) as response:
+        return operation_name(json.load(response).get("name"))
+
+def read_source_operation(token, operation):
+    name = operation_name(operation)
+    row = read.request(token,read.CF+name)
+    reported = operation_name(row.get("name"))
+    require(reported.rsplit("/",1)[-1]==name.rsplit("/",1)[-1],"Function update operation identity changed")
+    return row
+
 def update_source(token, archive, old, rollback_members, prior, before_hashes):
     def still_current():
         return (hosting.latest(token)==prior and target_state(token,rollback_members)==old
@@ -213,14 +241,11 @@ def update_source(token, archive, old, rollback_members, prior, before_hashes):
     require(still_current(),"Baseline changed before source upload")
     storage = cloud.upload(token,archive)
     require(still_current(),"Baseline changed before source update")
-    body = {"name":awards.FN,"buildConfig":{"source":{"storageSource":storage}}}
     awards.journal("BELT_STRIPES_FUNCTION_UPDATE_ATTEMPT",function=awards.ENDPOINT)
-    operation = awards.request(token,"PATCH",FUNCTION_UPDATE,body)["name"]
-    require(re.fullmatch(re.escape(cloud.PARENT)+r"/operations/[A-Za-z0-9_-]+",operation),
-            "Unexpected operation name; inspect before retrying")
+    operation = send_source_patch(token,storage)
     awards.journal("BELT_STRIPES_FUNCTION_UPDATE_SUBMITTED",operation=operation)
     for _ in range(110):
-        job = awards.request(token,"GET",read.CF+operation)
+        job = read_source_operation(token,operation)
         if job.get("done"):
             require(not job.get("error") and job.get("response",{}).get("name") in awards.FUNCTION_NAMES,
                     "Function update stopped; inspect before retrying")
