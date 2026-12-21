@@ -1172,6 +1172,18 @@ html body.f4-athlete .development-pillar-body .lane-meta{
 #combatLane .rank-stats{gap:1rem;align-items:baseline}
 #combatLane #xpPercent{margin-inline-start:auto;text-align:end}
 #combat-collections > .profile-accordion{margin-top:12px}
+#collectedBeltsList .athlete-belt-art {
+  display: block;
+  width: 185px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 4px;
+}
+@media (min-width: 768px) {
+  #collectedBeltsList .athlete-belt-art {
+    width: min(42vw, 444px);
+  }
+}
 #combat-collections > #profile-xp-summary{margin-bottom:12px}
 
 /* The illustrated card titles stay available in the heading outline. */
