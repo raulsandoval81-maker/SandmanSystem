@@ -70,3 +70,22 @@ html[data-athlete-theme="night"] body.f4-athlete .combat-iq-mode-play:not(:disab
   #qualifyingIntro .combat-iq-primary,#game .combat-iq-primary{width:100%;max-width:none}
   .combat-iq-ladder{gap:6px}
 }
+
+/* Paint the settled full-Athlete hero color while the profile is being resolved.
+   The authenticated Youth palette still takes over immediately on resolution. */
+body.combat-iq-profile-pending .combat-iq-hero{
+  background:linear-gradient(135deg,#080808,#242424);
+}
+.combat-iq-foundations-difficulty{
+  margin-block:20px;
+  padding-block:12px;
+  border-block:1px solid var(--athlete-line);
+}
+.combat-iq-foundations-difficulty label{margin-top:0}
+.combat-iq-foundations-difficulty select{max-width:26rem}
+.combat-iq-match-difficulty{margin-block:8px 22px}
+#iqModeNotice:not([hidden]){margin-block:0 16px}
+@media(max-width:700px){
+  .combat-iq-foundations-difficulty{margin-block:16px 20px}
+  .combat-iq-foundations-difficulty select{max-width:none}
+}

@@ -125,6 +125,7 @@ function rulesChallengeFor(difficulty) {
   return [];
 }
 function refreshModes() {
+  if (packLoading || !selectedPack) return;
   const access = difficultyAccess();
   for (const option of elements.difficulty.options) option.disabled = !access[option.value];
   if (!access[elements.difficulty.value]) elements.difficulty.value = "beginner";
@@ -149,21 +150,40 @@ function refreshModes() {
     ? "Qualifying opens once there are 20 reviewed test questions separate from Classic for this difficulty."
     : "There are no reviewed questions for this difficulty yet.";
 }
-async function loadPack() {
+async function loadPack({initial = false} = {}) {
   refreshPackDetails();
   if (!selectedPack) throw new Error("No reviewed rules pack is eligible for this athlete profile.");
   const pack = selectedPack;
   const generation = ++packLoadId;
+  const grid = elements.picker.querySelector(".combat-iq-mode-grid");
   packLoading = true;
+  questions = [];
   matchScenarios = [];
-  const [loaded, decisions] = await Promise.all([
-    loadCombatIqBank(pack.url, { sport: pack.sport, audience: "Athlete IQ", age: athleteAge, ownerAuthorizedFoundationsBankId:pack.id }),
-    earnedTier >= 1 ? loadMatchDecisionsBank(pack.id, athleteAge).catch(() => []) : [],
-  ]);
-  if (generation !== packLoadId) return;
-  packLoading = false;
-  questions = [...loaded.questions];
-  matchScenarios = decisions;
+  elements.difficulty.disabled = true;
+  grid?.setAttribute("aria-busy", "true");
+  for (const button of elements.picker.querySelectorAll("[data-mode]")) button.disabled = true;
+  elements.notice.textContent = "Loading rules pack…";
+  elements.notice.hidden = false;
+  try {
+    const [loaded, decisions] = await Promise.all([
+      loadCombatIqBank(pack.url, { sport: pack.sport, audience: "Athlete IQ", age: athleteAge, ownerAuthorizedFoundationsBankId:pack.id }),
+      earnedTier >= 1 ? loadMatchDecisionsBank(pack.id, athleteAge).catch(() => []) : [],
+    ]);
+    if (generation !== packLoadId) return;
+    questions = [...loaded.questions];
+    matchScenarios = decisions;
+  } catch (error) {
+    if (generation !== packLoadId) return;
+    if (initial) throw error;
+    elements.notice.textContent = "Couldn’t load this rules pack. Choose another pack or reload to try again.";
+    return;
+  } finally {
+    if (generation === packLoadId) {
+      packLoading = false;
+      grid?.removeAttribute("aria-busy");
+    }
+  }
+  elements.difficulty.disabled = false;
   elements.difficulty.value = "beginner";
   refreshModes();
 }
@@ -270,6 +290,7 @@ try {
   athleteId = self.athleteId; athleteAge = combatIqAthleteAge(self.athlete);
   const experience = athleteExperience(self.athlete, athleteId);
   document.body.classList.toggle("f4-athlete", experience === "full");
+  document.body.classList.remove("combat-iq-profile-pending");
   if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
   let profileSelection = "";
   try { profileSelection = localStorage.getItem(`sandman_active_discipline_${athleteId}`) || ""; } catch { /* Use the profile default. */ }
@@ -301,7 +322,7 @@ try {
   elements.pack.replaceChildren(...packs.map((pack) => {
     const option = document.createElement("option"); option.value = pack.id; option.textContent = `${pack.label} · ${pack.division}`; return option;
   }));
-  progress = loadCombatIqProgress(localStorage, athleteId); renderLadder(); await loadPack(); elements.picker.hidden = false;
+  progress = loadCombatIqProgress(localStorage, athleteId); renderLadder(); await loadPack({initial: true}); elements.picker.hidden = false;
   const requestedMode = new URLSearchParams(location.search).get("mode");
   if (["learn", "classic", "qualifying", "rules-challenge"].includes(requestedMode)) start(requestedMode);
 } catch (error) { showError(error); }
