@@ -340,3 +340,10 @@
     gap:4px;
   }
 }
+
+/* Day Mode: Athlete Schedule summaries only. Parent and Night keep their palette. */
+html[data-athlete-theme="day"] .athlete-comms-page .sandman-weekly-summary__next,
+html[data-athlete-theme="day"] .athlete-comms-page #competition-events-list .sandman-competition-summary__text > span{
+  color:#334155;
+  opacity:1;
+}
