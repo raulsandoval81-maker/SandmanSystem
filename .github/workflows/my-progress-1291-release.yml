@@ -1,0 +1,137 @@
+name: My Progress 1291 protected production release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/my-progress-1291-release.yml'
+      - 'scripts/production/my_progress_1291_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        description: Exact target project (sandmandashboard)
+        type: string
+      confirm_head:
+        required: true
+        description: Exact reviewed workflow commit on main
+        type: string
+      confirm_target:
+        required: true
+        description: Exact My Progress candidate commit from #1291
+        type: string
+      reviewed_receipt:
+        required: true
+        description: Exact approved read-only rollback receipt SHA-256
+        type: string
+      approval:
+        required: true
+        description: Exact approval phrase for this production release
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    outputs:
+      compiled_sha: ${{ steps.compiled.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 118bd41ea98e2d457adf988df096255ddf699e96
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout: |
+            functions
+            public/athletes/profile
+            public/assets/js
+            public/assets/css
+            tests/functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/production/my_progress_1291_release.py selftest
+      - run: python3 scripts/production/my_progress_1291_preflight.py selftest
+      - run: python3 scripts/production/my_progress_1291_preflight.py candidate reviewed
+      - run: node --test tests/functions/athlete-development-panels.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs
+        working-directory: reviewed
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+        working-directory: reviewed/functions
+      - id: compiled
+        name: Record the exact compiled candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-module
+          cp reviewed/functions/lib/modules/athlete/getAthleteSkillsSummary.js release-module/
+          echo "sha=$(sha256sum release-module/getAthleteSkillsSummary.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-progress-1291-compiled-module
+          path: release-module/getAthleteSkillsSummary.js
+          if-no-files-found: error
+          retention-days: 7
+  protected-production-release:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha &&
+      inputs.confirm_target == '118bd41ea98e2d457adf988df096255ddf699e96' &&
+      inputs.reviewed_receipt == '1b93d0291dca77149036e626031da106334dba21c01fbf53be0d48ba0a5d7250' &&
+      inputs.approval == 'APPROVE_MY_PROGRESS_1291_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+      REVIEWED_RECEIPT: ${{ inputs.reviewed_receipt }}
+      RELEASE_APPROVAL: ${{ inputs.approval }}
+      CANDIDATE_COMPILED_SHA: ${{ needs.verify.outputs.compiled_sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 118bd41ea98e2d457adf988df096255ddf699e96
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/profile/adult-profile.html
+            /public/athletes/profile/adult-profile.js
+            /public/athletes/profile/athlete-profile.html
+            /public/athletes/profile/development-progress.js
+            /public/athletes/profile/path2legend-skills.js
+            /public/athletes/profile/profile-core.js
+            /public/athletes/profile/profile.css
+            /public/athletes/profile/profile.js
+            /functions/src/modules/athlete/getAthleteSkillsSummary.ts
+      - uses: actions/download-artifact@v4
+        with:
+          name: my-progress-1291-compiled-module
+          path: release-module
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/my_progress_1291_release.py release release-module
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: my-progress-1291-release-journal
+          path: my-progress-1291-release.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
