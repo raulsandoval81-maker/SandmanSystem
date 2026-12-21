@@ -158,14 +158,19 @@
   min-height: 48px;
 }
 .simplified-tree .rank-tree > h2:has(> .athlete-belt-art) {
-  display: grid;
-  justify-content: stretch;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px clamp(8px, 2vw, 20px);
 }
 .simplified-tree .rank-tree-meta {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
+  flex: 1 1 88px;
+  min-width: min(88px, 100%);
+  overflow-wrap: anywhere;
   gap: 4px 12px;
 }
 .simplified-tree .athlete-belt-art {
