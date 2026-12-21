@@ -64,6 +64,19 @@ export function collectedAwardTransition(state: unknown, action: "earn" | "prese
   return state === "presented" ? "same" : "present";
 }
 
+export function verifiedBeltStripeCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 4 ? value : null;
+}
+
+export function collectedBeltStripeTransition(existing: unknown, awardId: string, earnedStripes: unknown) {
+  const row = object(existing), award = normalizeCollectedAward(row);
+  const count = verifiedBeltStripeCount(earnedStripes);
+  if (count === null || !award || award.kind !== "belt" || award.id !== awardId ||
+      row.state !== "earned" && row.state !== "presented") return "reject";
+  if (row.earnedStripes == null) return "save";
+  return row.earnedStripes === count ? "same" : "conflict";
+}
+
 export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
   if (!auth?.uid || auth.token.firebase?.sign_in_provider === "anonymous") {
     throw new HttpsError("unauthenticated","Sign-in required.");
@@ -71,7 +84,7 @@ export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
   if (!getApps().length) initializeApp();
   const data = object(input);
   const action = data.action;
-  if (action !== "read" && action !== "earn" && action !== "present") {
+  if (action !== "read" && action !== "earn" && action !== "present" && action !== "set-belt-stripes") {
     throw new HttpsError("invalid-argument","Invalid award action.");
   }
   const {db,athleteId,athlete} = await requireAthleteProfileRead(auth,data.athleteId);
@@ -85,13 +98,18 @@ export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
       const value = doc.data(), award = normalizeCollectedAward(value);
       if (!award || award.id !== doc.id || value.state !== "earned" && value.state !== "presented") return [];
       if (typeof value.legacyBadgeId === "string") linked.add(value.legacyBadgeId);
-      return [{...award,state:value.state}];
+      const earnedStripes = award.kind === "belt" ? verifiedBeltStripeCount(value.earnedStripes) : null;
+      return [{...award,state:value.state,...(earnedStripes === null ? {} : {earnedStripes})}];
     });
     return {records,legacyBadges:legacyCollectedBadges(athlete).filter((b) => !linked.has(b.id))};
   }
   const award = normalizeCollectedAward(data);
-  if (!award || action === "present" && award.kind !== "belt") {
+  if (!award || (action === "present" || action === "set-belt-stripes") && award.kind !== "belt") {
     throw new HttpsError("invalid-argument","Choose a valid sport, track, rank and award.");
+  }
+  const earnedStripes = action === "set-belt-stripes" ? verifiedBeltStripeCount(data.earnedStripes) : null;
+  if (action === "set-belt-stripes" && (earnedStripes === null || data.confirmVerifiedStripes !== true)) {
+    throw new HttpsError("invalid-argument","Confirm a verified belt stripe count from 0 through 4.");
   }
   const actor = await requireActiveStaff(auth.uid,COACH_STAFF_ROLES,"Active Coach or Admin required.");
   return db.runTransaction(async (tx) => {
@@ -101,6 +119,15 @@ export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
     const ref = awards.doc(award.id), existing = (await tx.get(ref)).data();
     if (existing && existing.state !== "earned" && existing.state !== "presented") {
       throw new HttpsError("failed-precondition","Existing award needs review.");
+    }
+    if (action === "set-belt-stripes") {
+      const stripeTransition = collectedBeltStripeTransition(existing,award.id,earnedStripes);
+      if (stripeTransition === "reject") throw new HttpsError("failed-precondition","Check and select the existing earned belt first.");
+      if (stripeTransition === "conflict") throw new HttpsError("failed-precondition","A different stripe count is already recorded. Review it before changing anything.");
+      if (stripeTransition === "save") {
+        tx.update(ref,{earnedStripes,stripesVerifiedAt:FieldValue.serverTimestamp(),stripesVerifiedBy:actor.uid});
+      }
+      return {changed:stripeTransition === "save",state:existing?.state,earnedStripes};
     }
     const transition = collectedAwardTransition(existing?.state,action,award.kind);
     if (transition === "reject") throw new HttpsError("failed-precondition","Record the belt as earned first.");
