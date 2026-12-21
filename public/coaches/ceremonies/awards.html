@@ -147,9 +147,14 @@ Final coach checklist before the quarterly ceremony begins.
       <option value="badge">Badge</option><option value="belt">Belt</option>
     </select></label>
     <label><input type="checkbox" name="linkLegacy"> I verified the sport of the matching older badge; link it instead of adding another.</label>
+    <label>Verified stripes on this belt <select name="earnedStripes">
+      <option value="">Choose only if verified</option><option value="0">0</option><option value="1">1</option>
+      <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+    </select></label>
     <div class="actions">
       <button class="btn" type="submit" value="read" formnovalidate>Check recorded awards</button>
       <button class="btn" type="submit" value="earn">Record as earned</button>
+      <button class="btn" type="submit" value="set-belt-stripes">Save verified belt stripes</button>
       <button class="btn" type="submit" value="present">Mark earned belt as presented</button>
     </div>
   </fieldset>
@@ -162,7 +167,7 @@ Final coach checklist before the quarterly ceremony begins.
 #record-award-form select, #record-award-form input:not([type=checkbox]) { font:inherit; max-width:100%; }
 @media print { #recorded-awards { display:none; } }
 </style>
-<script type="module" src="./collected-awards.js"></script>
+<script type="module" src="./collected-awards.js?v=verified-belt-stripes-1"></script>
 
 
 <div class="card">
