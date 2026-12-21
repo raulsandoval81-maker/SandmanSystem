@@ -294,6 +294,8 @@ def create_callable(token, archive, members):
     url = read.CF + cloud.PARENT + "/functions?" + urlencode({"functionId":ENDPOINT})
     body={"name":FN,"environment":"GEN_2","labels":{"sandman-release":"awards-1278"},
           "buildConfig":{"runtime":"nodejs22","entryPoint":ENDPOINT,"serviceAccount":cloud.BUILDER,
+                         # GitHub compiled this archive; it intentionally has no tsconfig.json.
+                         "environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},
                          "source":{"storageSource":storage}},
           "serviceConfig":{"serviceAccountEmail":cloud.ACCOUNT,"availableMemory":"256Mi","availableCpu":"1",
                            "timeoutSeconds":60,"maxInstanceCount":5,"maxInstanceRequestConcurrency":20,
