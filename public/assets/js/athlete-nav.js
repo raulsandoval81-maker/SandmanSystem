@@ -30,7 +30,6 @@ const fullItems = [
   ["Arsenal", "/athletes/arsenal/"],
   ["Combat_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
-  ["Communications", "/communications/athlete/"],
   ["Announcements", "/athletes/bulletin/announcements.html", "child"],
   ["Leaderboard", "/athletes/leaderboard/"]
 ];
@@ -59,7 +58,10 @@ const spanish = {
   "On":"Sí","Off":"No","Language":"Idioma"
 };
 function language(){return document.documentElement.dataset.athleteLanguage==="es"?"es":"en"}
-function t(value){return language()==="es"?(spanish[value]||value):value}
+function t(value){
+  if(value==="Combat_IQ") return "Combat IQ";
+  return language()==="es"?(spanish[value]||value):value;
+}
 function applyLanguage(value){
   const chosen=value==="es"?"es":"en";
   document.documentElement.dataset.athleteLanguage=chosen;

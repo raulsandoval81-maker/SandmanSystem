@@ -84,9 +84,9 @@ body.athlete-app{
 .athlete-nav__signout{margin-top:14px!important;border-color:rgba(255,255,255,.2)!important}
 
 .athlete-preferences{margin-top:10px;border-top:1px solid rgba(255,255,255,.2);padding-top:8px}
-.athlete-preferences > summary{cursor:pointer;padding:12px;min-height:44px;border:1px solid transparent;border-radius:11px;font-weight:800;display:flex;align-items:center;justify-content:space-between;list-style:none}
+.athlete-preferences > summary{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:inherit;font:inherit;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
 .athlete-preferences > summary::-webkit-details-marker{display:none}
-.athlete-preferences > summary::after{content:"+";font-size:1.1rem}
+.athlete-preferences > summary::after{content:"+";flex:none;color:var(--athlete-gold);font-size:1.1rem;line-height:1}
 .athlete-preferences[open] > summary::after{content:"−"}
 .athlete-preferences > summary:hover,.athlete-preferences > summary:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
 .athlete-preferences > summary:focus-visible{outline:3px solid var(--athlete-gold);outline-offset:2px}
