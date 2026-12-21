@@ -1,7 +1,7 @@
 import { loadEarnedCollections } from "./earned-collections.js";
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-import { renderDevelopmentProgress, formatCombatXp } from "/athletes/profile/development-progress.js?v=collection-shelves-1";
+import { renderDevelopmentProgress, formatCombatXp } from "/athletes/profile/development-progress.js?v=progress-preview-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
@@ -29,7 +29,7 @@ import {
 import {
   renderAthleteAchievements,
   renderAthleteActivity
-} from "/athletes/profile/profile-core.js";
+} from "/athletes/profile/profile-core.js?v=progress-preview-1";
 import { renderSportBanners } from "/athletes/profile/sport-banners.js";
 
 
@@ -440,7 +440,7 @@ function paintLane({
 
   if (unitsLeftEl) unitsLeftEl.textContent = `${earned}/${slots}`;
 
-  const caption = renderDevelopmentProgress(decalEl, {kind, unitXP, step});
+  const caption = renderDevelopmentProgress(decalEl, {kind, unitXP, step, capXP, slots});
   if (metaRightEl && caption) metaRightEl.textContent = caption;
 }
 // ---------- drop lock helpers ----------
