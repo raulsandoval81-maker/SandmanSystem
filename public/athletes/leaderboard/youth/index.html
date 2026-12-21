@@ -67,6 +67,12 @@
 
   <div class="controls">
 
+    <section id="board-scope" style="flex-basis:100%;grid-column:1/-1" hidden aria-label="Who appears on the leaderboard">
+      <button type="button" id="board-in-house" aria-pressed="true">In-house</button>
+      <button type="button" id="board-sandman-wide" aria-pressed="false">Sandman-wide</button>
+      <p id="board-scope-status" role="status"></p>
+      <button type="button" id="board-consent-action" hidden></button>
+    </section>
     <select
       id="mode-toggle"
       aria-label="Leaderboard visibility"
@@ -156,7 +162,7 @@
 
 <script
   type="module"
-  src="/athletes/leaderboard/leaderboard.app.js?v=rank-picker-v1"
+  src="/athletes/leaderboard/leaderboard.app.js?v=sandman-wide-consent-v1"
 ></script>
 
 </body>
