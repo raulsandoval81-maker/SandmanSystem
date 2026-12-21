@@ -157,12 +157,27 @@
   flex-wrap: wrap;
   min-height: 48px;
 }
+.simplified-tree .rank-tree > h2:has(> .athlete-belt-art) {
+  display: grid;
+  justify-content: stretch;
+  gap: 4px;
+}
+.simplified-tree .rank-tree-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
 .simplified-tree .athlete-belt-art {
   display: block;
-  width: clamp(118px, 36vw, 172px);
+  width: clamp(147.5px, 45vw, 215px);
   max-width: 100%;
   height: auto;
-  flex: 0 0 auto;
+}
+@media (min-width: 768px) {
+  .simplified-tree .athlete-belt-art {
+    width: min(48vw, 516px);
+  }
 }
 .simplified-tree .rank-title { color: inherit; font-size: inherit; }
 .simplified-tree .current-rank { border: 2px solid #efca58; }

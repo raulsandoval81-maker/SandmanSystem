@@ -37,5 +37,5 @@ export function groupFiveTierPlacements(manifest) {
 
 export function rankHeading(name, count, tier, current, youth, discipline) {
   const art = athleteBeltArt(tier, { youth, discipline });
-  return `<h2>${art}<span class="rank-title">${escapeSkillTreeText(name)}</span><span>${current ? "Current Rank · " : ""}${count} skills</span></h2>`;
+  return `<h2>${art}<span class="rank-tree-meta"><span class="rank-title">${escapeSkillTreeText(name)}</span><span>${current ? "Current Rank · " : ""}${count} skills</span></span></h2>`;
 }
