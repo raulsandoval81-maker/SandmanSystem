@@ -379,6 +379,9 @@ export function addCollectedBadges(portrait) {
   if (!old) return;
   const header = old.closest(".identity-box");
   if (!header) return;
+  header.dataset.avatarReplaced = "";
+  // Full My Progress renders verified awards in its own collection panel.
+  if (doc.getElementById("combatCollectedBadges")) return;
   const host = portrait.parentElement;
   let details = host.querySelector("[data-collected-badges]");
   if (!details) {
@@ -416,5 +419,4 @@ export function addCollectedBadges(portrait) {
     }
     details.append(list);
   }
-  header.dataset.avatarReplaced = "";
 }
