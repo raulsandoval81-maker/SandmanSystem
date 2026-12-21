@@ -1,7 +1,9 @@
+import io
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"scripts"/"production"))
 import collected_awards_1278_release as release
@@ -75,6 +77,77 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(body["buildConfig"]["environmentVariables"],{"GOOGLE_NODE_RUN_SCRIPTS":""})
             self.assertEqual(body["buildConfig"]["source"],{"storageSource":storage})
             self.assertNotIn("environmentVariables",body["serviceConfig"])
+
+    def test_recovery_requires_its_own_approval_and_receipt(self):
+        env=context()
+        release.guard(env,"recovery-preflight")
+        for approval in (None,release.APPROVAL):
+            with self.assertRaisesRegex(RuntimeError,"approval and reviewed receipt"):
+                release.guard(env|{"AWARDS_APPROVAL":approval,"REVIEWED_RECEIPT":"b"*64},"recovery-release")
+        release.guard(env|{"AWARDS_APPROVAL":release.RECOVERY_APPROVAL,"REVIEWED_RECEIPT":"b"*64},
+                      "recovery-release")
+
+    def test_failed_target_is_bound_to_original_operation_and_service_absence(self):
+        op={"name":release.FAILED_CREATE,"done":True,"metadata":{"target":release.FN,"verb":"create"},
+            "error":{"code":3,"message":"Build "+release.FAILED_BUILD+" failed: TS5057"}}
+        row={"name":release.FN,"state":"FAILED","environment":"GEN_2","labels":{"sandman-release":"awards-1278"},
+             "buildConfig":{"runtime":"nodejs22","entryPoint":release.ENDPOINT,"serviceAccount":release.cloud.BUILDER,
+                            "build":f"projects/{release.read.NUMBER}/locations/{release.read.REGION}/builds/{release.FAILED_BUILD}"},
+             "serviceConfig":{"serviceAccountEmail":release.cloud.ACCOUNT},
+             "stateMessages":[{"type":"CloudRunServiceNotFound","severity":"ERROR"}]}
+        missing=HTTPError("https://example.invalid",404,"not found",None,
+                          io.BytesIO(b'{"error":{"status":"NOT_FOUND"}}'))
+        with patch.object(release,"request",side_effect=[op,row,missing]):
+            self.assertEqual(release.failed_target("fake")["functionSnapshotSha256"],release.read.digest(row))
+        for evidence in ([op|{"metadata":{"target":"another","verb":"create"}},row,missing],
+                         [op,row|{"state":"ACTIVE"},missing],[op,row,{}]):
+            with self.subTest(evidence=evidence), patch.object(release,"request",side_effect=evidence):
+                with self.assertRaises(RuntimeError):
+                    release.failed_target("fake")
+
+    def test_recovery_rechecks_target_and_patches_only_build_settings(self):
+        failed={"functionSnapshotSha256":"a"*64}
+        storage={"bucket":"fixture","object":"awards.zip","generation":"1"}
+        with patch.object(release,"failed_target",side_effect=[failed,failed]) as target, \
+             patch.object(release.cloud,"upload",return_value=storage), \
+             patch.object(release,"journal"), \
+             patch.object(release,"request",return_value={"name":"fixture-op"}) as request, \
+             patch.object(release,"finish_callable",return_value="verified") as finish:
+            self.assertEqual(release.repair_callable("fake",b"archive",{},failed),"verified")
+            self.assertEqual(target.call_count,2)
+            request.assert_called_once_with("fake","PATCH",release.RECOVERY_URL,
+                {"name":release.FN,"buildConfig":{"source":{"storageSource":storage},
+                                                 "environmentVariables":release.BUILD_ENV}})
+            finish.assert_called_once_with("fake","fixture-op",{})
+        with patch.object(release,"failed_target",side_effect=[failed,{}]), \
+             patch.object(release.cloud,"upload",return_value=storage), \
+             patch.object(release,"request") as request:
+            with self.assertRaisesRegex(RuntimeError,"changed before recovery update"):
+                release.repair_callable("fake",b"archive",{},failed)
+            request.assert_not_called()
+
+    def test_recovery_cannot_use_create_receipt_or_stage_after_failed_target_drift(self):
+        normal={"target":release.TARGET,"existingFunction":None}
+        expected={"target":release.TARGET,"existingFunction":{"state":"FAILED"},
+                  "operation":"failed-function-recovery"}
+        with patch.object(release,"failed_target",return_value={}) as target, \
+             patch.object(release,"stage_hosting") as stage:
+            with self.assertRaisesRegex(RuntimeError,"different operation"):
+                release.release("fake",(normal,None,None,None,None,None,None),
+                                release.read.digest(normal),recovery=True)
+            target.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError,"changed before Hosting staging"):
+                release.release("fake",(expected,None,None,None,None,None,None),
+                                release.read.digest(expected),recovery=True)
+            stage.assert_not_called()
+
+    def test_unrelated_patch_routes_are_denied_before_network(self):
+        with patch.object(release,"build_opener") as opener:
+            for url in (release.read.CF+release.FN, release.RECOVERY_URL.replace(release.ENDPOINT,"otherFunction"),
+                        release.RECOVERY_URL.replace("buildConfig.source","serviceConfig")):
+                with self.assertRaisesRegex(RuntimeError,"Unexpected awards API route"):
+                    release.request("fake","PATCH",url,{})
+            opener.assert_not_called()
 
     def test_unrelated_function_transport_route_is_denied_before_network(self):
         with patch.object(release,"build_opener") as opener:

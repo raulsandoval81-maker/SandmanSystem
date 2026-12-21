@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import zipfile
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -23,11 +24,19 @@ REPO = "raulsandoval81-maker/SandmanSystem"
 TARGET = "ee4a480933b69f955c60bf0943ac70bffb3cb465"
 WORKFLOW = ".github/workflows/collected-awards-1278-protected.yml"
 APPROVAL = "APPROVE_1278_AWARDS_PRODUCTION_INSTALL"
+RECOVERY_APPROVAL = "APPROVE_1278_FAILED_AWARDS_RECOVERY"
+RECOVERY_OPERATIONS = {"recovery-preflight","recovery-release"}
+FAILED_CREATE = cloud.PARENT + "/operations/operation-1797837607453-6631faff4c191-6bc960d8-6f3d20fc"
+FAILED_BUILD = "fc2ab2d0-b926-4561-b82c-7779bdd1a1b0"
 ENDPOINT = "collectedAthleteAwards"
 SERVICE_ID = "collectedathleteawards"
 FN = cloud.PARENT + "/functions/" + ENDPOINT
 SERVICE = cloud.PARENT + "/services/" + SERVICE_ID
 SERVICE_NAMES = {SERVICE, SERVICE.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
+FUNCTION_NAMES = {FN, FN.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
+FAILED_CREATE_NAMES = {FAILED_CREATE, FAILED_CREATE.replace("/" + read.PROJECT + "/", "/" + read.NUMBER + "/")}
+RECOVERY_URL = read.CF + FN + "?" + urlencode({"updateMask":"buildConfig.source,buildConfig.environmentVariables"})
+BUILD_ENV = {"GOOGLE_NODE_RUN_SCRIPTS":""}
 PAGES = {
     "/athletes/profile/adult-profile.html": ("77d82f8400dc6341b381b61976e89eb8868a925b", "b7d0e244f04da135e7fc6c46cb1dad4fe1de909b"),
     "/athletes/profile/adult-profile.js": ("8554e25616b6403791e03087822dccc64000e40b", "e4d4cb753f2a232772f37f27d72576c36886eb40"),
@@ -64,11 +73,12 @@ def guard(env, operation):
         "CONFIRM_PROJECT": read.PROJECT, "CONFIRM_TARGET": TARGET,
     }
     head = env.get("GITHUB_SHA", "")
-    require(operation in {"preflight", "release"} and all(env.get(k) == v for k, v in required.items())
+    require(operation in ({"preflight","release"} | RECOVERY_OPERATIONS) and all(env.get(k) == v for k, v in required.items())
             and re.fullmatch(r"[a-f0-9]{40}", head) and env.get("CONFIRM_HEAD") == head,
             "Protected workflow, repository, commit or target mismatch")
-    if operation == "release":
-        require(env.get("AWARDS_APPROVAL") == APPROVAL
+    if operation in {"release","recovery-release"}:
+        approval = RECOVERY_APPROVAL if operation=="recovery-release" else APPROVAL
+        require(env.get("AWARDS_APPROVAL") == approval
                 and re.fullmatch(r"[a-f0-9]{64}", env.get("REVIEWED_RECEIPT", "")),
                 "Exact production approval and reviewed receipt required")
     else:
@@ -135,9 +145,10 @@ def overlay_asset(path, before, after, live):
     return result
 
 def request(token, method, url, payload=None):
-    # Constrain callable writes to this function's creation and source inspection.
+    # Restrict the exact function, fixed failed operation and recovery field mask.
     allowed = {
-        "GET": {read.CF + FN, cloud.RUN + SERVICE},
+        "GET": {read.CF + FN, cloud.RUN + SERVICE, read.CF + FAILED_CREATE},
+        "PATCH": {RECOVERY_URL},
         "POST": {read.CF + cloud.PARENT + "/functions?" + urlencode({"functionId": ENDPOINT}),
                  read.CF + FN + ":generateDownloadUrl"},
     }
@@ -156,6 +167,45 @@ def absent(token):
                     "Could not prove the awards function and service absent")
         else:
             raise RuntimeError("The awards endpoint already exists; do not update or retry")
+
+def failed_target(token):
+    op = request(token,"GET",read.CF + FAILED_CREATE)
+    meta, error = op.get("metadata",{}), op.get("error",{})
+    message = error.get("message","")
+    require(op.get("name") in FAILED_CREATE_NAMES and op.get("done") is True
+            and meta.get("target") in FUNCTION_NAMES
+            and str(meta.get("verb","")).lower() in {"create","createfunction"}
+            and error.get("code")==3 and "TS5057" in message and FAILED_BUILD in message,
+            "Could not tie the failed build to the reviewed create operation")
+    row = request(token,"GET",read.CF + FN)
+    build, service = row.get("buildConfig",{}), row.get("serviceConfig",{})
+    require(row.get("name") in FUNCTION_NAMES and row.get("state")=="FAILED"
+            and row.get("environment")=="GEN_2" and row.get("labels",{}).get("sandman-release")=="awards-1278"
+            and build.get("runtime")=="nodejs22" and build.get("entryPoint")==ENDPOINT
+            and build.get("serviceAccount") in {cloud.BUILDER,f"projects/{read.NUMBER}/serviceAccounts/{cloud.ACCOUNT}"}
+            and service.get("serviceAccountEmail")==cloud.ACCOUNT
+            and any(m.get("type")=="CloudRunServiceNotFound" and m.get("severity")=="ERROR"
+                    for m in row.get("stateMessages",[])), "Target is not the reviewed failed awards function")
+    if build.get("build"):
+        expected_builds = {f"projects/{project}/locations/{read.REGION}/builds/{FAILED_BUILD}"
+                           for project in (read.PROJECT,read.NUMBER)}
+        require(build["build"] in expected_builds,"Failed function build changed")
+    else:
+        # A failed build can omit buildConfig.build; bind its record to the original operation window.
+        start = datetime.fromisoformat(meta["createTime"].replace("Z","+00:00"))
+        end = datetime.fromisoformat(meta["endTime"].replace("Z","+00:00"))
+        updated = datetime.fromisoformat(row["updateTime"].replace("Z","+00:00"))
+        require(all(v.tzinfo is not None for v in (start,end,updated))
+                and start <= updated <= end + timedelta(seconds=5),
+                "Failed function timestamp is outside the original create operation")
+    try:
+        request(token,"GET",cloud.RUN + SERVICE)
+    except HTTPError as error:
+        require(error.code==404 and json.load(error).get("error",{}).get("status")=="NOT_FOUND",
+                "Could not prove the awards Cloud Run service absent")
+    else:
+        raise RuntimeError("Awards Cloud Run service exists; stop and reconcile")
+    return {"operation":FAILED_CREATE,"failedBuild":FAILED_BUILD,"functionSnapshotSha256":read.digest(row)}
 
 class AssetRedirect(HTTPRedirectHandler):
     def __init__(self, origin, path):
@@ -187,8 +237,9 @@ def journal(stage, **fields):
         stream.write(line + "\n")
     print(line, flush=True)
 
-def permissions(token):
-    needed = {"cloudfunctions.functions.create","cloudfunctions.functions.sourceCodeSet",
+def permissions(token, recovery=False):
+    write_permission = "cloudfunctions.functions.update" if recovery else "cloudfunctions.functions.create"
+    needed = {write_permission,"cloudfunctions.functions.sourceCodeSet",
               "cloudfunctions.functions.sourceCodeGet","cloudfunctions.operations.get",
               "run.services.get","run.services.update","firebasehosting.sites.get","firebasehosting.sites.update"}
     actual = read.request(token,read.CRM + f"projects/{read.PROJECT}:testIamPermissions", sorted(needed))
@@ -196,11 +247,14 @@ def permissions(token):
     require(not any(read.missing_permissions(token, cloud.ACCOUNT, cloud.ACCOUNT).values()),
             "Existing runtime or builder lacks permissions; no grants performed")
 
-def preflight(token, inputs):
+def preflight(token, inputs, recovery_head=None):
     before, after, archive, members = inputs
     read.project_identity(token)
-    absent(token)
-    permissions(token)
+    if recovery_head:
+        failed = failed_target(token)
+    else:
+        absent(token)
+    permissions(token, recovery=bool(recovery_head))
     prior = hosting.latest(token)
     config = read.request(token,read.HOST+prior[1])["config"]
     inventory = hosting.inventory(token,prior[1])
@@ -208,14 +262,22 @@ def preflight(token, inputs):
     live = {p:served(p) for p in before}
     assets = {p:overlay_asset(p,before[p],after[p],live[p]) if p in before else after[p] for p in PAGES}
     require(hosting.latest(token)==prior,"Hosting changed during preflight")
-    absent(token)
-    receipt = {"target":TARGET, "existingFunction":None, "hostingRelease":prior[0], "hostingRollback":prior[1],
+    if recovery_head:
+        require(failed_target(token)==failed,"Failed function changed during preflight")
+    else:
+        absent(token)
+    receipt = {"target":TARGET, "existingFunction":failed if recovery_head else None,
+               "hostingRelease":prior[0], "hostingRollback":prior[1],
                "hostingConfigSha256":read.digest(config),"liveInventorySha256":read.digest(inventory),
                "oldAssets":{p:sha(v) for p,v in live.items()}, "candidateAssets":{p:sha(v) for p,v in assets.items()},
                "sourceArchive":sha(archive)}
+    if recovery_head:
+        receipt.update({"operation":"failed-function-recovery","reviewedHead":recovery_head,
+                        "buildEnvironment":BUILD_ENV})
     EVIDENCE.mkdir(mode=0o700, exist_ok=True)
     (EVIDENCE/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
-    journal("PASS_READ_ONLY", reviewedReceipt=read.digest(receipt), function=ENDPOINT,
+    journal("PASS_READ_ONLY_RECOVERY_1278" if recovery_head else "PASS_READ_ONLY",
+            reviewedReceipt=read.digest(receipt), function=ENDPOINT,
             hostingRollback=prior[1], hostingPaths=sorted(PAGES))
     return receipt, prior, config, inventory, assets, archive, members
 
@@ -295,23 +357,37 @@ def create_callable(token, archive, members):
     body={"name":FN,"environment":"GEN_2","labels":{"sandman-release":"awards-1278"},
           "buildConfig":{"runtime":"nodejs22","entryPoint":ENDPOINT,"serviceAccount":cloud.BUILDER,
                          # GitHub compiled this archive; it intentionally has no tsconfig.json.
-                         "environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},
+                         "environmentVariables":BUILD_ENV,
                          "source":{"storageSource":storage}},
           "serviceConfig":{"serviceAccountEmail":cloud.ACCOUNT,"availableMemory":"256Mi","availableCpu":"1",
                            "timeoutSeconds":60,"maxInstanceCount":5,"maxInstanceRequestConcurrency":20,
                            "ingressSettings":"ALLOW_ALL"}}
     journal("AWARDS_CREATE_ATTEMPT", function=FN)
     operation = request(token,"POST",url,body)["name"]
+    journal("AWARDS_CREATE_SUBMITTED",operation=operation)
+    return finish_callable(token,operation,members)
+
+def repair_callable(token, archive, members, expected):
+    require(failed_target(token)==expected,"Failed function changed before recovery upload")
+    storage = cloud.upload(token,archive)
+    require(failed_target(token)==expected,"Failed function changed before recovery update")
+    body = {"name":FN,"buildConfig":{"source":{"storageSource":storage},"environmentVariables":BUILD_ENV}}
+    journal("AWARDS_RECOVERY_UPDATE_ATTEMPT",function=FN)
+    operation = request(token,"PATCH",RECOVERY_URL,body)["name"]
+    journal("AWARDS_RECOVERY_UPDATE_SUBMITTED",operation=operation)
+    return finish_callable(token,operation,members)
+
+def finish_callable(token, operation, members):
     require(re.fullmatch(re.escape(cloud.PARENT)+r"/operations/[A-Za-z0-9_-]+",operation),"Unexpected operation")
-    journal("AWARDS_CREATE_SUBMITTED", operation=operation)
     for _ in range(110):
         row = read.request(token,read.CF+operation)
         if row.get("done"):
-            require(not row.get("error") and row.get("response",{}).get("name")==FN,"Awards create failed")
+            require(not row.get("error") and row.get("response",{}).get("name") in FUNCTION_NAMES,
+                    "Awards function operation failed; inspect the operation before retrying")
             break
         time.sleep(5)
     else:
-        raise RuntimeError("Awards create unsettled; reconcile before any retry")
+        raise RuntimeError("Awards function operation unsettled; reconcile before any retry")
     pin = verify_callable(token,members)
     service = request(token,"GET",cloud.RUN+SERVICE)
     require(service.get("name") in SERVICE_NAMES and service.get("ingress")=="INGRESS_TRAFFIC_ALL",
@@ -331,13 +407,19 @@ def create_callable(token, archive, members):
     journal("AWARDS_CALLABLE_VERIFIED", function=FN, source=pin)
     return pin
 
-def release(token, prepared, reviewed):
+def release(token, prepared, reviewed, recovery=False):
     receipt,prior,config,inventory,assets,archive,members = prepared
     require(read.digest(receipt)==reviewed,"Reviewed receipt changed; no writes")
-    absent(token)
+    require((receipt.get("operation")=="failed-function-recovery")==recovery,
+            "Reviewed receipt is for a different operation; no writes")
+    if recovery:
+        failed = receipt["existingFunction"]
+        require(failed_target(token)==failed,"Failed function changed before Hosting staging")
+    else:
+        absent(token)
     version = stage_hosting(token,prior,config,inventory,assets)
-    require(hosting.latest(token)==prior,"Hosting changed before callable creation")
-    pin = create_callable(token,archive,members)
+    require(hosting.latest(token)==prior,"Hosting changed before callable install")
+    pin = repair_callable(token,archive,members,failed) if recovery else create_callable(token,archive,members)
     require(hosting.latest(token)==prior,"Hosting changed before publication")
     journal("HOSTING_PUBLISH_ATTEMPT",version=version,rollback=prior[1])
     row = hosting.post_host(token,hosting.CHANNEL+"/releases?"+urlencode({"versionName":version}),{})
@@ -371,9 +453,10 @@ def main(argv):
             "Wrong protected Production service account")
     token = subprocess.check_output(["gcloud","auth","print-access-token","--quiet"],text=True).strip()
     require(bool(token),"Protected credential unavailable")
-    prepared = preflight(token,inputs)
-    if operation=="release":
-        release(token,prepared,os.environ["REVIEWED_RECEIPT"])
+    recovery = operation in RECOVERY_OPERATIONS
+    prepared = preflight(token,inputs,recovery_head=os.environ["GITHUB_SHA"] if recovery else None)
+    if operation in {"release","recovery-release"}:
+        release(token,prepared,os.environ["REVIEWED_RECEIPT"],recovery=recovery)
 
 if __name__=="__main__":
     try:
