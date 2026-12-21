@@ -163,6 +163,37 @@ def archive_baseline(data):
         require(blob(z.read(entry)) == CALLABLE_BLOBS[0], "Live skills callable differs from reviewed baseline")
 
 
+def archive_diagnostic(data):
+    # Only allowlisted member paths and digests: never list unrelated files,
+    # emit source, print signed URLs, or write any archive contents to disk.
+    names = {ENDPOINT + suffix for suffix in (".ts", ".js", ".cjs", ".mjs")}
+    entrypoints = {"index.js", "index.cjs", "index.mjs", "lib/index.js", "dist/index.js",
+                   "functions/index.js", "functions/lib/index.js", "functions/dist/index.js"}
+    members = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        relevant = []
+        for info in z.infolist():
+            name = info.filename.removeprefix("./")
+            parts = name.split("/")
+            if (info.is_dir() or len(name) > 180 or len(parts) > 12
+                    or not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", piece) for piece in parts)):
+                continue
+            if parts[-1] in names or name in entrypoints:
+                relevant.append((name, info))
+        for name, info in relevant[:12]:
+            item = {"file": name}
+            # Bound the maximum diagnostic read even for a malformed archive.
+            if not 0 < info.file_size <= 2_000_000:
+                item["status"] = "not_hashed_size_limit"
+            else:
+                try:
+                    item["sha256"] = sha(z.read(info))
+                except (RuntimeError, ValueError, zipfile.BadZipFile, NotImplementedError, OSError):
+                    item["status"] = "not_hashed_unreadable"
+            members.append(item)
+    return {"archiveSha256": sha(data), "relevantCount": len(relevant), "members": members}
+
+
 def preflight(token, root, head):
     files, source = candidate(root)
     read.project_identity(token)
@@ -181,7 +212,15 @@ def preflight(token, root, head):
     row = read.request(token, read.CF + FUNCTION)
     key, generation = source_locator(row)
     archive = download_rollback(token, key, generation)
-    archive_baseline(archive)
+    try:
+        archive_baseline(archive)
+    except (RuntimeError, zipfile.BadZipFile):
+        try:
+            diagnostic = archive_diagnostic(archive)
+        except (RuntimeError, ValueError, zipfile.BadZipFile, OSError):
+            diagnostic = {"archiveSha256": sha(archive), "status": "cannot_inspect_archive"}
+        print("MY_PROGRESS_1291_ARCHIVE_DIAGNOSTIC " + json.dumps(diagnostic, sort_keys=True), flush=True)
+        raise
     require(hosting.latest(token) == prior and read.request(token, read.CF + FUNCTION) == row,
             "Hosting or callable changed during preflight")
     return {
@@ -253,6 +292,22 @@ def selftest():
                     fetch.return_value = (b"archive", headers)
                     with self.assertRaisesRegex(RuntimeError, "generation was not verified"):
                         download_rollback("fake-token", "function/source.zip", "123")
+
+        def test_diagnostic_reports_only_allowlisted_paths_and_digests(self):
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w") as f:
+                f.writestr("functions/lib/modules/athlete/getAthleteSkillsSummary.js", b"compiled module")
+                f.writestr("lib/index.js", b"entrypoint")
+                f.writestr("private-configuration.json", b"sensitive contents")
+                f.writestr("../getAthleteSkillsSummary.js", b"unsafe path")
+            raw = stream.getvalue()
+            result = archive_diagnostic(raw)
+            self.assertEqual(result, {"archiveSha256": sha(raw), "relevantCount": 2, "members": [
+                {"file": "functions/lib/modules/athlete/getAthleteSkillsSummary.js", "sha256": sha(b"compiled module")},
+                {"file": "lib/index.js", "sha256": sha(b"entrypoint")},
+            ]})
+            with self.assertRaisesRegex(RuntimeError, "Cannot prove the deployed callable"):
+                archive_baseline(raw)
 
         def test_archive_fails_closed_on_drift(self):
             def make(data):
