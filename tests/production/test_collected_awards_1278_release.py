@@ -58,6 +58,24 @@ class ReleaseTests(unittest.TestCase):
             absent.assert_not_called()
             stage.assert_not_called()
 
+    def test_precompiled_callable_create_disables_buildpack_npm_scripts(self):
+        storage = {"bucket":"test-bucket","object":"awards.zip","generation":"1"}
+        with patch.object(release,"absent") as absent, \
+             patch.object(release.cloud,"upload",return_value=storage) as upload, \
+             patch.object(release,"journal"), \
+             patch.object(release,"request",side_effect=RuntimeError("stop before network")) as request:
+            with self.assertRaisesRegex(RuntimeError,"stop before network"):
+                release.create_callable("fake",b"archive",{})
+            self.assertEqual(absent.call_count,2)
+            upload.assert_called_once_with("fake",b"archive")
+            request.assert_called_once()
+            _, method, url, body = request.call_args.args
+            self.assertEqual(method,"POST")
+            self.assertEqual(url,release.read.CF+release.cloud.PARENT+"/functions?functionId="+release.ENDPOINT)
+            self.assertEqual(body["buildConfig"]["environmentVariables"],{"GOOGLE_NODE_RUN_SCRIPTS":""})
+            self.assertEqual(body["buildConfig"]["source"],{"storageSource":storage})
+            self.assertNotIn("environmentVariables",body["serviceConfig"])
+
     def test_unrelated_function_transport_route_is_denied_before_network(self):
         with patch.object(release,"build_opener") as opener:
             with self.assertRaises(RuntimeError):
