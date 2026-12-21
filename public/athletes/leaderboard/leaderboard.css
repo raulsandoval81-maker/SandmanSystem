@@ -461,3 +461,30 @@ hr{
     color:#333;
   }
 }
+
+/* Match the Athlete theme, not the operating system's preferred color scheme. */
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown,
+html[data-athlete-theme="day"] .athlete-app #coach-challenge-block > section:not([hidden]){
+  background:#fffdf8;
+  color:#14213b;
+  border-color:#aeb9cb;
+}
+
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown{
+  padding:12px;
+  border:1px solid #aeb9cb;
+  border-radius:10px;
+}
+
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown .lifetime-breakdown-row,
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown .lifetime-breakdown-row strong,
+html[data-athlete-theme="day"] .athlete-app #coach-challenge-block > section:not([hidden]) > p{
+  color:#334155;
+  opacity:1;
+}
+
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown .lifetime-breakdown-total,
+html[data-athlete-theme="day"] .athlete-app .lifetime-breakdown .lifetime-breakdown-combat,
+html[data-athlete-theme="day"] .athlete-app #coach-challenge-block > section:not([hidden]) > strong{
+  color:#14213b;
+}
