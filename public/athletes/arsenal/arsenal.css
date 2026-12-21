@@ -280,7 +280,7 @@ body {
 /* Arsenal carries the text-and-symbols half of each My Progress poster. */
 .athlete-app .grid .pillar-card:has(> .arsenal-companion-panel){
   display:grid;
-  grid-template-columns:minmax(0,1fr) clamp(88px,22vw,138px);
+  grid-template-columns:minmax(0,1fr) min(42%,clamp(110px,27.5vw,172.5px));
   align-items:center;
   gap:clamp(10px,2vw,24px);
 }
@@ -288,7 +288,7 @@ body {
 .arsenal-companion-panel{
   display:block;
   width:100%;
-  max-width:138px;
+  max-width:172.5px;
   height:auto;
   justify-self:end;
   border:1px solid #3c321b;
@@ -299,7 +299,7 @@ body {
 @media(max-width:520px){
   .athlete-app .grid .pillar-card:has(> .arsenal-companion-panel){
     padding:14px;
-    grid-template-columns:minmax(0,1fr) clamp(80px,24vw,106px);
+    grid-template-columns:minmax(0,1fr) min(36%,clamp(88px,30vw,132.5px));
     gap:10px;
   }
 }
