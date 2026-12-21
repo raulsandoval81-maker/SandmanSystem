@@ -58,14 +58,8 @@
         <option value="tier">Tier</option>
       </select>
 
-      <select id="rank-mode">
-        <option value="progression">Combat Progression</option>
-        <option value="lifetime">Lifetime XP</option>
-        <option value="wrestling">Wrestling</option>
-        <option value="boxing">Boxing</option>
-        <option value="muay-thai">Muay Thai</option>
-        <option value="strength">Strength</option>
-        <option value="honor">Honor</option>
+      <select id="rank-mode" disabled>
+        <option value="progression">Loading ranking options…</option>
       </select>
     </div>
 
@@ -162,7 +156,7 @@
     }
   });
 </script>
-<script type="module" src="/athletes/leaderboard/leaderboard.app.js"></script>
+<script type="module" src="/athletes/leaderboard/leaderboard.app.js?v=rank-picker-v1"></script>
 <script type="module">
   import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
   import { renderChallengeBlock } from "/assets/js/challenge-block-client.js?v=coach-leaderboard-1";
