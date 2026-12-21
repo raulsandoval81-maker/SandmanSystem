@@ -1,0 +1,118 @@
+name: Sandman-wide protected dark install
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/leaderboard-wide-protected.yml'
+      - 'scripts/production/leaderboard_wide_release.py'
+      - 'tests/production/test_leaderboard_wide_release.py'
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        options: [preflight, release]
+      confirm_project:
+        type: string
+        required: true
+        description: Type sandmandashboard
+      confirm_head:
+        type: string
+        required: true
+        description: Exact reviewed main SHA
+      confirm_target:
+        type: string
+        required: true
+        description: Exact reviewed Leaderboard source SHA
+      reviewed_receipt:
+        type: string
+        required: false
+        description: SHA-256 from the separate production preflight (release only)
+      approval:
+        type: string
+        required: false
+        description: Type APPROVE_SANDMAN_WIDE_DARK_INSTALL for release only
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ed832f70b69cbc9698d5651955487ac75cef0f27
+          path: reviewed-wide
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 64c0943cad1eceea0b8cb472a990d69f41609f4d
+          path: picker-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          npm ci --prefix reviewed-wide/functions --ignore-scripts --no-audit --no-fund
+          (
+            cd reviewed-wide/functions
+            node node_modules/typescript/bin/tsc --target es2020 --module commonjs --moduleResolution node --strict --skipLibCheck --esModuleInterop --rootDir src --outDir "$root/wide-package/compiled/lib" src/modules/athlete/getAthleteLeaderboard.ts src/modules/athlete/sandmanWideConsent.ts
+          )
+          node --test reviewed-wide/tests/functions/sandman-wide-leaderboard.test.cjs
+          for p in athletes/leaderboard/{leaderboard.app.js,teen/index.html,youth/index.html} parent/my-athlete/{index.html,my-athlete.js}; do
+            mkdir -p "wide-package/previous/$(dirname "$p")" "wide-package/reviewed/$(dirname "$p")"
+            cp "picker-baseline/public/$p" "wide-package/previous/$p"
+            cp "reviewed-wide/public/$p" "wide-package/reviewed/$p"
+          done
+          node --input-type=module --check < wide-package/reviewed/athletes/leaderboard/leaderboard.app.js
+          node --input-type=module --check < wide-package/reviewed/parent/my-athlete/my-athlete.js
+          python3 scripts/production/leaderboard_wide_release.py verify wide-package
+          python3 tests/production/test_leaderboard_wide_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leaderboard-wide-reviewed-inputs
+          path: wide-package/
+          if-no-files-found: error
+          retention-days: 7
+  protected:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.confirm_target == 'ed832f70b69cbc9698d5651955487ac75cef0f27'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      WIDE_OPERATION: ${{ inputs.operation }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+      REVIEWED_RECEIPT: ${{ inputs.reviewed_receipt }}
+      WIDE_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: leaderboard-wide-reviewed-inputs
+          path: wide-package
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/leaderboard_wide_release.py "$WIDE_OPERATION" wide-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leaderboard-wide-release-evidence
+          path: leaderboard-wide-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
