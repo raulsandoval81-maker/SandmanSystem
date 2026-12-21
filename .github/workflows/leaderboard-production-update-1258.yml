@@ -1,0 +1,107 @@
+name: Update production Leaderboard scoring only
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/leaderboard-production-update-1258.yml'
+      - 'scripts/production/leaderboard_1258_update.py'
+      - 'tests/production/test_leaderboard_1258_update.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Type sandmandashboard
+        required: true
+        type: string
+      confirm_head:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_1258_PRODUCTION_LEADERBOARD_UPDATE
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-leaderboard-production' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 6a2149a8977e88967a75de1930c09e1e8af79d40
+          path: leaderboard-reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tests/production/test_leaderboard_1258_update.py
+      - shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix leaderboard-reviewed/functions --ignore-scripts --no-audit --no-fund
+          repo="$PWD/leaderboard-reviewed"
+          p="$(mktemp -d)"
+          cp "$repo/functions/src/services/athleteLeaderboard.ts" "$p/"
+          (
+            cd "$p"
+            node "$repo/functions/node_modules/typescript/bin/tsc" --target ES2020 --module commonjs --strict --esModuleInterop --noEmitOnError athleteLeaderboard.ts
+          )
+          mkdir candidate
+          cp "$p/athleteLeaderboard.js" candidate/
+          node --check candidate/athleteLeaderboard.js
+          python3 scripts/production/leaderboard_1258_update.py verify candidate/athleteLeaderboard.js
+          cp candidate/athleteLeaderboard.js "$p/athleteLeaderboard.cjs"
+          node - "$repo/tests/functions/athlete-leaderboard-primary-xp.test.mjs" "$p/scorer.test.mjs" <<'NODE'
+          const fs = require("node:fs");
+          const [source, target] = process.argv.slice(2);
+          const original = 'import { buildAthleteLeaderboard } from "../../functions/src/services/athleteLeaderboard.ts";';
+          const compiled = 'import scorer from "./athleteLeaderboard.cjs";\nconst { buildAthleteLeaderboard } = scorer;';
+          const test = fs.readFileSync(source, "utf8");
+          if (test.split(original).length !== 2) throw new Error("Unexpected scorer test import");
+          fs.writeFileSync(target, test.replace(original, compiled));
+          NODE
+          node --test "$p/scorer.test.mjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leaderboard-1258-scoring
+          path: candidate/athleteLeaderboard.js
+          if-no-files-found: error
+          retention-days: 7
+  update-existing:
+    needs: package
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_1258_PRODUCTION_LEADERBOARD_UPDATE'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      LB_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: leaderboard-1258-scoring
+          path: candidate
+      - run: python3 scripts/production/leaderboard_1258_update.py verify candidate/athleteLeaderboard.js
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/leaderboard_1258_update.py update candidate/athleteLeaderboard.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leaderboard-1258-release-and-rollback
+          path: leaderboard-1258-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
