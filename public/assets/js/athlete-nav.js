@@ -166,6 +166,15 @@ async function hydrateNavigation(){
       drawer.querySelector("[data-athlete-links]").textContent="Journey unavailable";
       return;
     }
+    const crest = document.createElement("img");
+    crest.className = "athlete-shell-footer__crest";
+    crest.src = "/assets/img/brand/sandman-combat-shield-transparent.png";
+    crest.alt = "";
+    crest.width = 28;
+    crest.height = 32;
+    crest.loading = "lazy";
+    footer.prepend(crest);
+    footer.classList.add("athlete-shell-footer--branded");
     items=experience==="mini"?youthItems:fullItems;
     const sport = params.get("discipline") || resolved.athlete.activeDiscipline ||
       localStorage.getItem(`sandman_active_discipline_${id}`) || "";
