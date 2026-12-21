@@ -176,6 +176,12 @@
 .simplified-tree .rank-tree-skills {
   white-space: nowrap;
 }
+@media (min-width: 1024px) {
+  .simplified-tree .rank-tree > h2:has(> .athlete-belt-art) .rank-tree-meta {
+    justify-content: flex-end;
+    text-align: end;
+  }
+}
 .simplified-tree .rank-tree-current {
   display: flex;
   flex: 0 0 100%;
