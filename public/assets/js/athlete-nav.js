@@ -30,7 +30,7 @@ const fullItems = [
   ["Arsenal", "/athletes/arsenal/"],
   ["Combat_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
-  ["Announcements", "/athletes/bulletin/announcements.html", "child"],
+  ["Announcements", "/athletes/bulletin/announcements.html"],
   ["Leaderboard", "/athletes/leaderboard/"]
 ];
 
