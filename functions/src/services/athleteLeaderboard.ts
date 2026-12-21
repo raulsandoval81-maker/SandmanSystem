@@ -427,6 +427,23 @@ export function eligible({id,data}: Athlete, stageFixture = false) {
     && !key.includes("_TEST_") && !key.includes("GHOST") && !rawName.includes("dev") && !rawName.includes("ghost");
 }
 
+function progressionXp(data: Data, discipline: string) {
+  const selected = normalizeDiscipline(discipline);
+  const assigned = disciplineIdsOf(data);
+  // A preferred/active sport is not necessarily the primary sport.
+  const primary = normalizeDiscipline(data.primaryDiscipline) ||
+    (assigned.length === 1 ? assigned[0] : "");
+  const lane = data.disciplines?.[selected];
+  if (selected && selected === primary) {
+    for (const raw of [data.xp, data.currentTierXP]) {
+      if (typeof raw !== "number" && (typeof raw !== "string" || !raw.trim())) continue;
+      const value = Number(raw);
+      if (Number.isFinite(value) && value >= 0) return value;
+    }
+  }
+  return xp(lane?.xp ?? lane?.currentTierXP);
+}
+
 function entry(row: Athlete, discipline: string, lifetime = false): Entry {
   const data = row.data;
   const combat = combatForDiscipline(data, discipline);
@@ -440,7 +457,7 @@ function entry(row: Athlete, discipline: string, lifetime = false): Entry {
     programTrack: normalizeProgramTrack(combat.programTrack || combat.journey || data.programTrack || data.journey, track),
     tier: normalizeTier(group(row.id) === "F8" ? combat.progressionTier ?? data.progressionTier ?? combat.tier : combat.tier, rank),
     stripe: normalizeXp(combat.stripeCount ?? combat.stripes),
-    xp: normalizeXp(lifetime ? combat.xp : combat.xp ?? combat.currentTierXP),
+    xp: lifetime ? normalizeXp(combat.xp) : progressionXp(data, discipline),
     lifetimeXp: normalizeXp(data.lifetimeXp ?? data.xpLifetime ?? data.totalLifetimeXp ?? 0),
     lifetimeHonorXp: normalizeXp(data.lifetimeHonorXp), lifetimeStrengthXp: normalizeXp(data.lifetimeStrengthXp),
     lifetimeCombatByDiscipline: data.lifetimeCombatByDiscipline && typeof data.lifetimeCombatByDiscipline === "object" &&
