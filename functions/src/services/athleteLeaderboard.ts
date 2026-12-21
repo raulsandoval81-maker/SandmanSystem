@@ -135,7 +135,7 @@ function normalizeDiscipline(value = "") {
   return raw;
 }
 
-function disciplineIdsOf(data: Data = {}) {
+export function disciplineIdsOf(data: Data = {}) {
   return Array.from(
     new Set(
       [
@@ -381,7 +381,7 @@ function getTierIndex(
 ========================= */
 
 export type Athlete = { id: string; data: Data };
-export type Options = { mode: string; view: "tier" | "overall"; privateView: boolean; discipline: string };
+export type Options = { mode: string; view: "tier" | "overall"; privateView: boolean; discipline: string; sandmanWide?: true };
 type Entry = {
   id: string; track: string; programTrack: string; discipline: string; tier: string;
   rank: string; stripe: number; xp: number; lifetimeXp: number;
@@ -475,7 +475,14 @@ export function buildAthleteLeaderboard(owner: Athlete, candidates: Athlete[], o
   const {mode, view, privateView} = options;
   const discipline = resolveActiveDiscipline(owner.data, options.discipline);
   const current = entry(owner, discipline);
-  const rows = candidates.filter(row => cohort(owner, row) && eligible(row, stageFixture && row.id === owner.id));
+  const wide = options.sandmanWide === true;
+  // Server-only flag. The callable has already verified participation for every wide candidate.
+  const rows = candidates.filter(row =>
+    (wide ? Boolean(group(owner.id) && group(owner.id) === group(row.id)) : cohort(owner, row))
+    && eligible(row, stageFixture && row.id === owner.id));
+  if (wide && (mode !== "progression" || !options.privateView || !discipline)) {
+    throw new Error("Sandman-wide requires signed-in sport Rank XP");
+  }
   const names = new Map(rows.map(row => [row.id, displayName(row.data)]));
   let entries: Entry[];
   if (isLifetimeRankMode(mode)) {
@@ -499,7 +506,7 @@ export function buildAthleteLeaderboard(owner: Athlete, candidates: Athlete[], o
     position: index + 1, displayName: names.get(row.id) || "Athlete",
     tier: isLifetimeRankMode(mode) ? null : row.tier,
     rank: isLifetimeRankMode(mode) ? null : row.rank,
-    stripe: isLifetimeRankMode(mode) ? null : row.stripe,
+    stripe: wide || isLifetimeRankMode(mode) ? null : row.stripe,
     score: leaderboardScore(row, mode), isSelf: row.id === owner.id,
   });
   const start = Math.max(0, position - 2);
