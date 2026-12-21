@@ -30,7 +30,8 @@ BLOBS = {
     "/athletes/profile/adult-profile.js": ("e4d4cb753f2a232772f37f27d72576c36886eb40", "296833f8b172ea8e40b44c47cdb89fc663ad220f"),
     "/athletes/profile/athlete-profile.html": ("b73aa3a71f455e5ee05f55924b0fa91e196e0dec", "ee0054cc32b4f84a3230814bd24a8c2f13e31cad"),
     "/athletes/profile/development-progress.js": ("9f2610ba2dec96449e166e5b51edf98ef5edbf78", "8b4a36182adc458efbaa503c139be9a4ecc77e17"),
-    "/athletes/profile/path2legend-skills.js": ("43a1fedbd4cf165c72b4e9dd6bcb770eaf548e29", "0f9e559b827a643a3789a012bcf64e890159ab68"),
+    # Both production origins serve this exact older script; keep the reviewed target unchanged.
+    "/athletes/profile/path2legend-skills.js": ("7afcbe6e910d96b38da292a9ba37938efa113b3f", "0f9e559b827a643a3789a012bcf64e890159ab68"),
     "/athletes/profile/profile-core.js": ("a12bf22cd2850526ef70444487756ca79778a568", "6100e48917e917bf27e14fb9f4dfddb087111878"),
     "/athletes/profile/profile.css": ("b8dab09e6b9f941d3bcf64998b8aea03a28d90ad", "ce9a1ebded67333c600661148a0642053d11cec5"),
     "/athletes/profile/profile.js": ("5c1078e28429c6da79fe2c0b654d02df51356bbd", "7de330a72a22970d7483ea4267d55efed672a38a"),
