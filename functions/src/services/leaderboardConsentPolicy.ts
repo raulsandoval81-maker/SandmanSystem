@@ -35,3 +35,20 @@ export function consentView(record: Consent | undefined, ownerUid: string) {
   }
   return {state: record.state, alias: record.alias, requestId: record.state === "pending" ? record.requestId : ""};
 }
+
+// An ID prefix alone is not proof of age. Callers must pass only activated
+// enrollments from the server-approved intake collection, never client DOBs.
+export function ageVerifiedForSandmanWide(athleteId: string, approvedBirthDates: unknown[],
+  verifiedAdult: boolean, today: string) {
+  if (!/^F4_[A-Za-z0-9_-]{1,124}$/i.test(athleteId)) return false;
+  if (verifiedAdult) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(today) || !approvedBirthDates.length) return false;
+  const dates = new Set(approvedBirthDates);
+  if (dates.size !== 1) return false;
+  const dob = approvedBirthDates[0];
+  if (typeof dob !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return false;
+  const value = new Date(dob + "T00:00:00Z");
+  if (!Number.isFinite(value.getTime()) || value.toISOString().slice(0, 10) !== dob) return false;
+  const threshold = String(Number(today.slice(0, 4)) - 14).padStart(4, "0") + today.slice(4);
+  return dob <= threshold;
+}
