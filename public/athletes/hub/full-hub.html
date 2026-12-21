@@ -796,9 +796,13 @@
 
 <style>
 .athlete-home-greeting{display:flex;align-items:center;justify-content:center;gap:16px}
-.athlete-home-garden{display:block;flex:0 0 auto;width:96px;height:96px;object-fit:contain}
+.athlete-home-garden{display:block;flex:0 0 auto;width:192px;height:192px;max-width:100%;object-fit:contain}
 .athlete-home-garden[hidden]{display:none}
-@media(max-width:640px){.athlete-home-greeting{flex-direction:column;gap:8px}}
+@media(max-width:640px){
+  .athlete-home-greeting{flex-direction:column;gap:8px}
+  .athlete-home-greeting__intro,.athlete-home-greeting__name{display:block;overflow-wrap:anywhere}
+  .athlete-home-greeting__desktop-mark{display:none}
+}
 </style>
 </head>
 
@@ -828,7 +832,7 @@
 
     <section class="athlete-home-welcome" aria-labelledby="homeWelcomeTitle">
       <div class="athlete-home-greeting">
-        <img id="homeWelcomeGarden" class="athlete-home-garden" alt="" width="96" height="96" hidden>
+        <img id="homeWelcomeGarden" class="athlete-home-garden" alt="" width="192" height="192" hidden>
         <h1 id="homeWelcomeTitle">Athlete Home Base</h1>
       </div>
       <p id="homeWelcomeStatus" role="status" hidden></p>
@@ -974,7 +978,19 @@
         gardenImage.hidden = false;
       }
       const displayName = A.fullName || A.publicName || A.name || "Athlete";
-      $("homeWelcomeTitle").textContent = `Welcome back, ${displayName}.`;
+      const welcome = $("homeWelcomeTitle");
+      const intro = document.createElement("span");
+      intro.className = "athlete-home-greeting__intro";
+      const name = document.createElement("span");
+      name.className = "athlete-home-greeting__name";
+      const comma = document.createElement("span");
+      const period = document.createElement("span");
+      period.className = "athlete-home-greeting__desktop-mark";
+      comma.textContent = ",";
+      period.textContent = ".";
+      intro.append("Welcome back", comma);
+      name.append(displayName, period);
+      welcome.replaceChildren(intro, " ", name);
     }
 
     $("btnSignIn")?.addEventListener("click", () => {

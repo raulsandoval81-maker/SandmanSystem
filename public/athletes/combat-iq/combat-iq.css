@@ -89,3 +89,11 @@ body.combat-iq-profile-pending .combat-iq-hero{
   .combat-iq-foundations-difficulty{margin-block:16px 20px}
   .combat-iq-foundations-difficulty select{max-width:none}
 }
+
+/* The shared shell mounts before Combat IQ resolves the Athlete profile.
+   Keep only this page's pending header visually identical to the full shell. */
+body.combat-iq-profile-pending .athlete-shell-header{
+  background:linear-gradient(110deg,#050505,#181818);
+  border-bottom-color:#d4af37;
+}
+body.combat-iq-profile-pending .athlete-shell-brand span{color:#f0cf67}

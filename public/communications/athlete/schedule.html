@@ -249,6 +249,24 @@
 </head>
 
 <body class="athlete-app athlete-comms-page">
+<script>
+  // Apply the existing presentation class before the shared header can paint.
+  // This hint only affects colors; sign-in still owns routing and access.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    let athleteId = params.get("id") || params.get("athleteId") || params.get("uid") || "";
+    try {
+      athleteId ||= localStorage.getItem("sandman_lastAthleteUid")
+        || localStorage.getItem("currentAthleteId")
+        || sessionStorage.getItem("currentAthleteId") || "";
+      document.documentElement.dataset.athleteTheme =
+        localStorage.getItem("sandman-athlete-theme") === "night" ? "night" : "day";
+    } catch { /* The shared shell still handles normal theme setup. */ }
+    if (String(athleteId).trim().toUpperCase().startsWith("F4_")) {
+      document.body.classList.add("f4-athlete");
+    }
+  })();
+</script>
 <main class="wrap athlete-comms">
 
   <!-- HEADER -->
@@ -287,6 +305,5 @@
 </main>
 
 <script type="module" src="/communications/athlete/schedule-feed.js"></script>
-<script src="/communications/athlete/f4-communications.js"></script>
 </body>
 </html>

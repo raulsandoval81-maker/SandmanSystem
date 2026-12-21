@@ -26,20 +26,36 @@ try {
     const page = await browser.newPage({viewport:{width,height:844},isMobile:width<700,hasTouch:width<700});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    const headerColors = () => page.locator('.athlete-shell-header').evaluate(node => {
+      const colors = getComputedStyle(node);
+      return [colors.backgroundImage, colors.borderBottomColor,
+        getComputedStyle(node.querySelector('.athlete-shell-brand span')).color];
+    });
     await page.route('**/assets/js/athlete-dashboard-data.js', route => route.fulfill({
       contentType:'text/javascript',
-      body:'export async function resolveSignedInSelfAthlete(){return '+JSON.stringify({
-        athleteId:'F4_MOBILE_FIXTURE',athlete:{profileType:'teen',age:16,discipline:'boxing',tier}})+'}',
+      body:`export async function resolveSignedInSelfAthlete(){
+        await new Promise(resolve => { window.__iqResolveProfile = resolve; });
+        return ${JSON.stringify({athleteId:'F4_MOBILE_FIXTURE',
+          athlete:{profileType:'teen',age:16,discipline:'boxing',tier}})};
+      }`,
     }));
     await page.route('**/assets/js/athlete-nav.js', route => route.fulfill({
       contentType:'text/javascript',
       body:`document.documentElement.dataset.athleteTheme = '${theme}';
         document.body.classList.add('athlete-app');
         const header = document.createElement('header');
-        header.className = 'athlete-shell-header'; document.body.prepend(header);`,
+        header.className = 'athlete-shell-header';
+        header.innerHTML = '<div class="athlete-shell-brand"><span>Combat · Strength · Honor</span></div>';
+        document.body.prepend(header);`,
     }));
-    await page.goto(url);
+    await page.goto(url, {waitUntil:'commit'});
+    await page.waitForFunction(() => typeof window.__iqResolveProfile === 'function');
+    await page.locator('body.combat-iq-profile-pending .athlete-shell-header').waitFor();
+    const initialHeader = await headerColors();
+    assert.match(initialHeader[0], /rgb\(5, 5, 5\)/, 'No blue on the initial header');
+    await page.evaluate(() => window.__iqResolveProfile());
     await page.locator('#modePicker').waitFor();
+    assert.deepEqual(await headerColors(), initialHeader, 'Header palette does not change during Athlete authentication');
     const play = page.getByRole('button',{name:/Play Match Decisions/});
     assert.equal(await play.count(), tier);
     if (!tier) {
