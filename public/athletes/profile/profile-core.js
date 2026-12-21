@@ -149,6 +149,11 @@ const amount =
   `;
 }
 
+function previewText(id, text) {
+  const preview = document.getElementById(id);
+  if (preview) preview.textContent = text;
+}
+
 export async function renderAthleteAchievements({
   athleteId,
   targetId = "achievementFeed",
@@ -166,9 +171,11 @@ export async function renderAthleteAchievements({
     const data =
       await getFeed(athleteId);
 
-    const items =
-      (data.achievements || [])
-        .slice(0, max);
+    const items = (data.achievements || []).slice(0, max);
+    const latest = (data.achievements || []).find(item => item.type !== "COACH_NOTE");
+    previewText("latestAchievement", latest
+      ? [latest.label || "Achievement", latest.message || latest.title || latest.note].filter(Boolean).join(" · ")
+      : "No achievements yet");
 
     if (!items.length) {
       target.innerHTML =
@@ -215,6 +222,7 @@ export async function renderAthleteAchievements({
 
     target.innerHTML =
       `<p class="muted">Achievements unavailable.</p>`;
+    previewText("latestAchievement", "Achievements unavailable");
   }
 }
 
@@ -249,9 +257,12 @@ export async function renderAthleteActivity({
       stats.hidden = false;
     }
 
-    const items =
-      (data.activity || [])
-        .slice(0, max);
+    const items = (data.activity || []).slice(0, max);
+    const latest = items[0];
+    const amount = latest && Number(latest.amount ?? latest.delta ?? latest.xp ?? 0);
+    previewText("latestActivity", latest
+      ? `${activityLaneLabel(latest)} ${Number.isFinite(amount) && amount > 0 ? "+" : ""}${Number.isFinite(amount) ? amount + " XP" : "activity"}`
+      : "No activity yet");
 
     if (!items.length) {
       target.innerHTML =
@@ -298,5 +309,6 @@ export async function renderAthleteActivity({
 
     target.innerHTML =
       `<p class="muted">Activity unavailable.</p>`;
+    previewText("latestActivity", "Activity unavailable");
   }
 }
