@@ -207,6 +207,12 @@
     width: min(48vw, 516px);
   }
 }
+@media (min-width: 1024px) {
+  .simplified-tree .athlete-belt-art {
+    /* Grow into free space while reserving room for the right-aligned label. */
+    width: min(640px, max(min(48vw, 516px), calc(100% - 192px)));
+  }
+}
 .simplified-tree .rank-title { color: inherit; font-size: inherit; }
 .simplified-tree .current-rank { border: 2px solid #efca58; }
 .simplified-tree .locked-rank { background: #0e1525; }
