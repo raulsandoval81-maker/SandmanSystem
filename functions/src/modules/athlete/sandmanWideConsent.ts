@@ -4,11 +4,11 @@ import {FieldValue, getFirestore, type Firestore, type Transaction} from "fireba
 import {HttpsError, onCall} from "firebase-functions/v2/https";
 import {guardianLinkDecision, guardianRelationshipQuery} from "../../services/guardianRelationship";
 import {belongsToCaller, disciplineIdsOf, eligible} from "../../services/athleteLeaderboard";
-import {allowedConsentAction, consentView, CONSENT_VERSION, SPORTS, validApproval,
+import {ageVerifiedForSandmanWide, allowedConsentAction, consentView, CONSENT_VERSION, SPORTS, validApproval,
   type Consent, type ConsentAction} from "../../services/leaderboardConsentPolicy";
 
 const POOL_LIMIT = 200;
-const ID = /^F[48]_[A-Za-z0-9_-]{1,124}$/i;
+const ID = /^F4_[A-Za-z0-9_-]{1,124}$/i;
 const sportSet = new Set<string>(SPORTS);
 const actions = new Set(["status", "request", "approve", "revoke"]);
 const denied = () => new HttpsError("permission-denied", "Sandman-wide access denied.");
@@ -22,9 +22,28 @@ async function linked(db: Firestore, parentUid: string, athleteId: string, tx?: 
   return guardianLinkDecision(result.docs.map(d => d.data())) === true;
 }
 
+const localDay = new Intl.DateTimeFormat("en-CA", {timeZone: "America/Los_Angeles",
+  year: "numeric", month: "2-digit", day: "2-digit"});
+
+async function ageEligible(db: Firestore, id: string, verifiedAdult = false, tx?: Transaction) {
+  if (!ID.test(id)) return false;
+  if (verifiedAdult) return true;
+  const query = db.collection("intakes").where("approvedUid", "==", id).where("minted", "==", true)
+    .select("status", "approved", "approvedAt", "dob").limit(6);
+  const snapshot = await (tx ? tx.get(query) : query.get());
+  if (snapshot.size > 5) return false;
+  const birthDates = snapshot.docs.map(doc => doc.data())
+    .filter(row => row.status === "approved" && row.approved === true && row.approvedAt != null)
+    .map(row => row.dob);
+  const calendar = Object.fromEntries(localDay.formatToParts().map(part => [part.type, part.value]));
+  return ageVerifiedForSandmanWide(id, birthDates, false, `${calendar.year}-${calendar.month}-${calendar.day}`);
+}
+
 async function approved(db: Firestore, id: string, ownerUid: unknown, record?: Consent) {
   if (!record || !validApproval(record, ownerUid) || !record.approvedBy) return false;
-  if (record.approvalKind === "guardian") return linked(db, record.approvedBy, id);
+  if (record.approvalKind === "guardian") {
+    return await ageEligible(db, id) && linked(db, record.approvedBy, id);
+  }
   try {
     const user = await getAuth().getUser(record.approvedBy);
     return !user.disabled && user.customClaims?.sandmanVerifiedAdult === true;
@@ -41,6 +60,7 @@ export const manageSandmanWideConsent = onCall(async ({auth, data}) => {
   const athleteId = typeof data?.athleteId === "string" ? data.athleteId : "";
   const action = data?.action as ConsentAction;
   const sport = typeof data?.discipline === "string" ? data.discipline : "";
+  if (/^F8_[A-Za-z0-9_-]{1,124}$/i.test(athleteId) && action === "status") return {enabled: false};
   const guardianList = action === "status" && data?.guardian === true && sport === "";
   if (!ID.test(athleteId) || !actions.has(action) || (!guardianList && !sportSet.has(sport))) {
     throw new HttpsError("invalid-argument", "Invalid Sandman-wide request.");
@@ -51,6 +71,7 @@ export const manageSandmanWideConsent = onCall(async ({auth, data}) => {
   if (guardianList) {
     const athlete = await athleteRef.get();
     if (!athlete.exists || !await linked(db, uid, athleteId)) throw denied();
+    if (!await ageEligible(db, athleteId)) return {enabled: false};
     const row = athlete.data() ?? {};
     const ownerUid = typeof row.authUid === "string" ? row.authUid : athleteId;
     const sports = disciplineIdsOf(row).filter(s => sportSet.has(s));
@@ -69,6 +90,7 @@ export const manageSandmanWideConsent = onCall(async ({auth, data}) => {
     const athlete = await athleteRef.get();
     const row = athlete.data() ?? {};
     if (!athlete.exists || !belongsToCaller({id: athleteId, data: row}, uid) || !disciplineIdsOf(row).includes(sport)) throw denied();
+    if (!await ageEligible(db, athleteId, auth.token.sandmanVerifiedAdult === true)) return {enabled: false};
     const record = (await recordRef.get()).data() as Consent | undefined;
     const view = consentView(record, uid);
     const state = view.state === "approved" && !await approved(db, athleteId, uid, record) ? "revoked" : view.state;
@@ -85,7 +107,8 @@ export const manageSandmanWideConsent = onCall(async ({auth, data}) => {
     const record = (await tx.get(recordRef)).data() as Consent | undefined;
     const current = record?.ownerUid === ownerUid ? record : undefined;
     if (!athlete.exists || !allowedConsentAction(action, current, {owner, linked: guardian, adult}, data?.requestId)
-      || (action !== "revoke" && (!eligible(row) || !disciplineIdsOf(row.data).includes(sport)))) throw denied();
+      || (action !== "revoke" && (!eligible(row) || !disciplineIdsOf(row.data).includes(sport)
+        || !await ageEligible(db, athleteId, adult, tx)))) throw denied();
 
     if (action === "revoke") {
       if (current && current.state !== "revoked") {
@@ -118,7 +141,7 @@ export const manageSandmanWideConsent = onCall(async ({auth, data}) => {
 });
 
 export async function sandmanWideRoster(db: Firestore, athleteId: string, callerUid: string, sport: string, fields: string[]) {
-  if (!wideAvailable() || !sportSet.has(sport)) throw denied();
+  if (!wideAvailable() || !ID.test(athleteId) || !sportSet.has(sport)) throw denied();
   const entries = consentEntries(db, sport);
   const owner = (await entries.doc(athleteId).get()).data() as Consent | undefined;
   if (!await approved(db, athleteId, callerUid, owner)) throw denied();
