@@ -1200,6 +1200,16 @@ html body.f4-athlete .development-pillar-body .lane-meta{
 }
 
 @media (min-width: 1024px) {
+  .full-progress #rankBar > .sm-belt.medium {
+    height: 76px;
+  }
+
+  .full-progress :is(#strengthLane, #honorLane) .development-pillar-body .active-slot.lane-right {
+    /* Widen the tile, not its fixed-size circular meter. */
+    width: 100%;
+    flex: 1 1 min(100%, 480px);
+  }
+
   .full-progress .development-pillar-body .development-pillar-art img {
     width: 100%;
   }
