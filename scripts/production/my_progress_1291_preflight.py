@@ -39,6 +39,12 @@ BLOBS = {
 }
 CALLABLE_BLOBS = ("cb16a27f1fd0b3f226c913c6f6788bc016eb4734", "e1f1385def6dbe481673fccf67f36418a9e534bc")
 MAX_ARCHIVE = 80_000_000
+# The exact archive and member digests observed in protected diagnostic run 50918776100.
+# A separate unprivileged build must independently recreate the callable digest.
+LIVE_ARCHIVE_SHA = "ebc7634442cc8825cc1d4842ac7c6913d43e2e7ec24e8da1c0cdad7cbdf78e26"
+COMPILED_MEMBER = "lib/modules/athlete/getAthleteSkillsSummary.js"
+LIVE_COMPILED_SHA = "55f3341cf27c9f0204fdd329190a37d8f8812821d17d29ad760fd763db66e8f2"
+LIVE_ENTRY_SHA = "7b73aca9d2f7d8b07172f3e7d0756db493819074bfda87a725edd521c0a757b9"
 
 
 def require(ok, message):
@@ -153,14 +159,29 @@ def download_rollback(token, key, generation):
     return archive
 
 
+def compiled_baseline(root):
+    head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    require(head == BASE, "Rollback build must use the exact reviewed baseline commit")
+    require(blob((root / "functions" / SOURCE_PATH).read_bytes()) == CALLABLE_BLOBS[0],
+            "Rollback build input differs from reviewed TypeScript")
+    compiled_hash = sha((root / "functions" / COMPILED_MEMBER).read_bytes())
+    require(compiled_hash == LIVE_COMPILED_SHA,
+            f"Reviewed rollback build does not match the observed live JavaScript (rebuilt SHA-256 {compiled_hash})")
+    print("PASS_REBUILT_MY_PROGRESS_1291_BASELINE", compiled_hash, flush=True)
+
+
 def archive_baseline(data):
-    # Never extract or upload production source. Read only the expected source member.
+    # Source is only read in memory. Bind the receipt to the full observed source
+    # archive as well as its entrypoint and the independently rebuilt callable.
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        matches = [name for name in z.namelist() if name in {SOURCE_PATH, "./" + SOURCE_PATH}]
-        require(len(matches) == 1, "Cannot prove the deployed callable against reviewed source")
-        entry = z.getinfo(matches[0])
-        require(0 < entry.file_size <= 1_000_000, "Unexpected skills callable source size")
-        require(blob(z.read(entry)) == CALLABLE_BLOBS[0], "Live skills callable differs from reviewed baseline")
+        for name, expected in ((COMPILED_MEMBER, LIVE_COMPILED_SHA), ("index.cjs", LIVE_ENTRY_SHA)):
+            matches = [info for info in z.infolist() if info.filename.removeprefix("./") == name]
+            require(len(matches) == 1 and not matches[0].is_dir(),
+                    "Cannot prove the deployed callable against reviewed source")
+            entry = matches[0]
+            require(0 < entry.file_size <= 1_000_000, "Unexpected rollback source member size")
+            require(sha(z.read(entry)) == expected, "Live skills callable archive member differs: " + name)
+    require(sha(data) == LIVE_ARCHIVE_SHA, "Live rollback archive changed after the reviewed diagnostic")
 
 
 def archive_diagnostic(data):
@@ -309,18 +330,51 @@ def selftest():
             with self.assertRaisesRegex(RuntimeError, "Cannot prove the deployed callable"):
                 archive_baseline(raw)
 
-        def test_archive_fails_closed_on_drift(self):
-            def make(data):
+        def test_archive_passes_only_with_exact_compiled_bytes_and_archive(self):
+            def make(module, entry=b"wrapper", extra=False, duplicate=False):
                 stream = io.BytesIO()
                 with zipfile.ZipFile(stream, "w") as file:
-                    file.writestr(SOURCE_PATH, data)
+                    file.writestr(COMPILED_MEMBER, module)
+                    file.writestr("index.cjs", entry)
+                    if extra:
+                        file.writestr("other.js", b"drift")
+                    if duplicate:
+                        file.writestr("./" + COMPILED_MEMBER, module)
                 return stream.getvalue()
-            baseline = b"reviewed source"
-            with patch(__name__ + ".CALLABLE_BLOBS", (blob(baseline), "unused")):
-                archive_baseline(make(baseline))
-                with self.assertRaises(RuntimeError):
-                    archive_baseline(make(b"wrong"))
+            code = b"reviewed compiled baseline"
+            expected = make(code)
+            with patch(__name__ + ".LIVE_COMPILED_SHA", sha(code)), \
+                 patch(__name__ + ".LIVE_ENTRY_SHA", sha(b"wrapper")), \
+                 patch(__name__ + ".LIVE_ARCHIVE_SHA", sha(expected)):
+                archive_baseline(expected)
+                for bad in [make(b"wrong"), make(code, entry=b"wrong"), make(code, extra=True), make(code, duplicate=True)]:
+                    with self.subTest(size=len(bad)), self.assertRaises(RuntimeError):
+                        archive_baseline(bad)
             self.assertEqual(len(BLOBS), 8)
+
+        def test_rebuild_requires_reviewed_source_and_exact_compiled_bytes(self):
+            from tempfile import TemporaryDirectory
+            with TemporaryDirectory() as temp:
+                root = Path(temp)
+                source = root / "functions" / SOURCE_PATH
+                compiled = root / "functions" / COMPILED_MEMBER
+                for path in (source, compiled):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                source.write_bytes(b"baseline source")
+                compiled.write_bytes(b"baseline code")
+                with patch(__name__ + ".subprocess.check_output", return_value=BASE + "\n") as rev, \
+                     patch(__name__ + ".CALLABLE_BLOBS", (blob(b"baseline source"), "unused")), \
+                     patch(__name__ + ".LIVE_COMPILED_SHA", sha(b"baseline code")):
+                    compiled_baseline(root)
+                    compiled.write_bytes(b"other code")
+                    with self.assertRaisesRegex(RuntimeError, "does not match"):
+                        compiled_baseline(root)
+                    source.write_bytes(b"other source")
+                    with self.assertRaisesRegex(RuntimeError, "differs from reviewed TypeScript"):
+                        compiled_baseline(root)
+                    rev.return_value = "unreviewed\n"
+                    with self.assertRaisesRegex(RuntimeError, "exact reviewed baseline"):
+                        compiled_baseline(root)
 
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Tests)
     require(unittest.TextTestRunner().run(suite).wasSuccessful(), "Offline preflight tests failed")
@@ -331,6 +385,8 @@ def main():
         selftest()
     elif len(sys.argv) == 3 and sys.argv[1] == "candidate":
         candidate(Path(sys.argv[2]))
+    elif len(sys.argv) == 3 and sys.argv[1] == "compiled-baseline":
+        compiled_baseline(Path(sys.argv[2]))
     elif len(sys.argv) == 3 and sys.argv[1] == "preflight":
         guard(os.environ)
         token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
