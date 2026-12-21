@@ -1,7 +1,8 @@
+import { loadEarnedCollections } from "./earned-collections.js";
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
-  renderDevelopmentProgress, formatCombatXp, renderCombatCollection, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
+  renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
 } from "/athletes/profile/development-progress.js?v=collection-shelves-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
@@ -918,30 +919,6 @@ if (badgeRow) {
 
   const currentTier = `T${storedTierNum}`;
 
-  const badges =
-    Array.isArray(combat.badges) && combat.badges.length
-      ? combat.badges
-      : [{ tier: currentTier, rankName }];
-
-  // Past badges only
-  const pastBadges = badges.filter(
-    (b) => String(b.tier || "").toUpperCase() !== currentTier
-  );
-
-  // Render past badges small
-  pastBadges.forEach((b) => {
-    const histTierNum = Number(String(b.tier || "T0").replace("T", "")) || 0;
-    const file = P2L_V3_BADGES[`t${histTierNum}`];
-    if (!file) return;
-
-    const img = document.createElement("img");
-    img.src = `/assets/images/badges/ranks-v2/${file}`;
-    img.className = "badge-history-small";
-    img.alt = `${b.rankName || "Badge"} badge`;
-
-    badgeRow.appendChild(img);
-  });
-
   // Render current badge big
   const currentFile = P2L_V3_BADGES[`t${storedTierNum}`] || P2L_V3_BADGES.t0;
 
@@ -1003,7 +980,7 @@ addPortraitEditor(portraitRoot, portraitArt, portraitControls);
   const [xpLabel, xpPercent = ""] = formatCombatXp(xpNow, xpCap).split(" · ");
   if (xpEl) xpEl.textContent = xpLabel;
   if (xpPercentEl) xpPercentEl.textContent = xpPercent;
-  renderCombatCollection(document, a);
+  void loadEarnedCollections(document, athleteId);
   // LANE LOCKS
 // Keep existing Strength/Honor entitlement inputs while correcting Combat display.
 const strengthHonorLegacyTier = getStoredTierNum(a);
