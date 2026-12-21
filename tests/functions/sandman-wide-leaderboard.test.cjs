@@ -17,6 +17,8 @@ function fixture() {
     ["athletes/" + owner, teen(1, "santa-ynez", 1270)],
     ["athletes/" + other, teen(2, "lompoc", 855)],
     ["athletes/" + nonparticipant, teen(3, "lompoc", 1800)],
+    ["intakes/one", {approvedUid:owner, minted:true, status:"approved", approved:true, approvedAt:"fixture", dob:"2000-01-01"}],
+    ["intakes/two", {approvedUid:other, minted:true, status:"approved", approved:true, approvedAt:"fixture", dob:"2000-02-01"}],
     ["parentAthleteLinks/one", {parentUid: "guardian1", athleteUid: owner, status: "active"}],
     ["parentAthleteLinks/two", {parentUid: "guardian2", athleteUid: other, status: "active"}],
   ]);
@@ -76,7 +78,8 @@ function fixture() {
     await consent("guardian"+n,"approve",id,{requestId:pending.requestId});
     return pending;
   };
-  return {owner,other,nonparticipant,docs,writes,consent,view,join,fakeProcess};
+  const ageCheck = load(resolve(base,"services/leaderboardConsentPolicy.ts")).ageVerifiedForSandmanWide;
+  return {owner,other,nonparticipant,docs,writes,consent,view,join,fakeProcess,ageCheck};
 }
 const denied = {code:"permission-denied"};
 
@@ -135,6 +138,7 @@ test("guardian-link revocation and athlete withdrawal remove the entry; stale ap
 
 test("verified adult still needs a separate explicit approve action", async () => {
   const f=fixture();
+  f.docs.delete("intakes/one");
   const pending = await f.consent("athlete1","request",f.owner,{},true);
   assert.equal(pending.state,"pending");
   await assert.rejects(f.view("athlete1",{scope:"sandman-wide"}),denied);
@@ -149,4 +153,42 @@ test("same sport but different journey is excluded; Overall never crosses journe
   other.disciplines.wrestling.journey = "quest2mastery";
   other.programTrack = "quest2mastery";
   assert.deepEqual((await f.view("athlete1",{scope:"sandman-wide"})).top.map(r=>r.score),[1270]);
+});
+
+test("14th birthday boundary, conflicting or invalid DOB, and youth track", () => {
+  const {ageCheck, owner} = fixture();
+  assert.equal(ageCheck(owner,["2012-12-20"],false,"2026-12-19"),false);
+  assert.equal(ageCheck(owner,["2012-12-20"],false,"2026-12-20"),true);
+  assert.equal(ageCheck(owner,["2012-12-20","2013-12-20"],false,"2026-12-20"),false);
+  assert.equal(ageCheck(owner,["2010-02-31"],false,"2026-12-20"),false);
+  assert.equal(ageCheck(owner,[],false,"2026-12-20"),false);
+  assert.equal(ageCheck("F8_SYNTHETIC",["2000-01-01"],true,"2026-12-20"),false);
+});
+
+test("missing verified intake never borrows a profile DOB; approval and direct wide requests are blocked", async () => {
+  const f=fixture();
+  const pending = await f.consent("athlete1","request");
+  f.docs.get("athletes/" + f.owner).dob = "1980-01-01";
+  f.docs.delete("intakes/one");
+  assert.deepEqual(await f.consent("athlete1","status"),{enabled:false});
+  await assert.rejects(f.consent("athlete1","request"),denied);
+  await assert.rejects(f.consent("guardian1","approve",f.owner,{requestId:pending.requestId}),denied);
+  await assert.rejects(f.view("athlete1",{scope:"sandman-wide"}),denied);
+  assert.equal((await f.view()).top[0].score,1270);
+});
+
+test("a corrected age removes a previously approved peer from cross-location rankings", async () => {
+  const f=fixture();
+  await f.join(1); await f.join(2,f.other);
+  f.docs.get("intakes/two").dob = "2020-09-01";
+  assert.deepEqual((await f.view("athlete1",{scope:"sandman-wide"})).top.map(r=>r.score),[1270]);
+});
+
+test("youth receives no wide status, cannot request, and keeps existing In-house access", async () => {
+  const f=fixture(), youth="F8_SYNTHETIC1";
+  f.docs.set("athletes/" + youth,{...f.docs.get("athletes/" + f.owner),authUid:"youth1"});
+  assert.deepEqual(await f.consent("youth1","status",youth),{enabled:false});
+  await assert.rejects(f.consent("youth1","request",youth),{code:"invalid-argument"});
+  await assert.rejects(f.view("youth1",{athleteId:youth,scope:"sandman-wide"}),denied);
+  await assert.doesNotReject(f.view("youth1",{athleteId:youth}));
 });
