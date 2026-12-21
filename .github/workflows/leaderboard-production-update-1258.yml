@@ -56,7 +56,17 @@ jobs:
           cp "$p/athleteLeaderboard.js" candidate/
           node --check candidate/athleteLeaderboard.js
           python3 scripts/production/leaderboard_1258_update.py verify candidate/athleteLeaderboard.js
-          node --experimental-strip-types --test leaderboard-reviewed/tests/functions/athlete-leaderboard-primary-xp.test.mjs
+          cp candidate/athleteLeaderboard.js "$p/athleteLeaderboard.cjs"
+          node - "$repo/tests/functions/athlete-leaderboard-primary-xp.test.mjs" "$p/scorer.test.mjs" <<'NODE'
+          const fs = require("node:fs");
+          const [source, target] = process.argv.slice(2);
+          const original = 'import { buildAthleteLeaderboard } from "../../functions/src/services/athleteLeaderboard.ts";';
+          const compiled = 'import scorer from "./athleteLeaderboard.cjs";\nconst { buildAthleteLeaderboard } = scorer;';
+          const test = fs.readFileSync(source, "utf8");
+          if (test.split(original).length !== 2) throw new Error("Unexpected scorer test import");
+          fs.writeFileSync(target, test.replace(original, compiled));
+          NODE
+          node --test "$p/scorer.test.mjs"
       - uses: actions/upload-artifact@v4
         with:
           name: leaderboard-1258-scoring
