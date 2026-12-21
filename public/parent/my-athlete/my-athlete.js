@@ -884,6 +884,76 @@ url.searchParams.set("athleteUid", nextUid);
       url.pathname + url.search;
   };
 }
+let consentRenderRequest = 0;
+let consentSaveBusy = false;
+
+async function renderSandmanWideConsent(athleteId) {
+  const current = ++consentRenderRequest;
+  const card = document.getElementById("sandman-wide-parent-card");
+  const list = document.getElementById("sandman-wide-parent-entries");
+  const feedback = document.getElementById("sandman-wide-parent-feedback");
+  if (!card || !list || !feedback) return;
+  card.hidden = true;
+  list.replaceChildren();
+  feedback.textContent = "";
+  const consent = httpsCallable(functions, "manageSandmanWideConsent", {timeout: 10000});
+  let state;
+  try {
+    state = (await consent({athleteId, action: "status", guardian: true})).data;
+  } catch {
+    return; // Existing Parent page still works when the feature is off or the link is unavailable.
+  }
+  if (current !== consentRenderRequest || !state?.enabled || !state.entries?.length) return;
+  const labels = {wrestling: "Wrestling", boxing: "Boxing", "muay-thai": "Muay Thai",
+    "submission-grappling": "Submission Grappling", mma: "MMA"};
+  for (const entry of state.entries) {
+    const label = labels[entry.discipline];
+    if (!label || !["pending", "approved"].includes(entry.state)) continue;
+    const row = document.createElement("div");
+    const heading = document.createElement("h4");
+    const description = document.createElement("p");
+    const confirmation = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const button = document.createElement("button");
+    const pending = entry.state === "pending";
+    heading.textContent = label + (pending ? " · Approval requested" : " · Approved");
+    description.textContent = "Shared with opted-in athletes: " + entry.alias
+      + ", rank, Rank XP, and placement. Full name and home location aren’t shown.";
+    checkbox.type = "checkbox";
+    confirmation.append(checkbox, " I approve sharing this athlete’s entry for " + label + ".");
+    button.type = "button";
+    button.textContent = pending ? "Approve " + label : "Withdraw " + label + " approval";
+    button.disabled = pending;
+    checkbox.addEventListener("change", () => { button.disabled = !checkbox.checked; });
+    button.addEventListener("click", async () => {
+      if (current !== consentRenderRequest || consentSaveBusy || (pending && !checkbox.checked)) return;
+      consentSaveBusy = true;
+      button.disabled = true;
+      try {
+        await consent({athleteId, discipline: entry.discipline, action: pending ? "approve" : "revoke",
+          requestId: entry.requestId});
+        if (current !== consentRenderRequest) return;
+        const next = consentRenderRequest + 1;
+        await renderSandmanWideConsent(athleteId);
+        if (next === consentRenderRequest && feedback.isConnected) {
+          card.hidden = false;
+          feedback.textContent = pending ? "Approval saved." : "Approval withdrawn.";
+        }
+      } catch {
+        if (current === consentRenderRequest) feedback.textContent = "Couldn’t save the choice. Reload and try again.";
+      } finally {
+        consentSaveBusy = false;
+        button.disabled = pending && !checkbox.checked;
+      }
+    });
+    row.append(heading, description);
+    if (pending) row.append(confirmation);
+    row.append(button);
+    list.append(row);
+  }
+  card.hidden = !list.childElementCount;
+}
+
 let spartanRenderRequest = 0;
 
 async function renderParentSpartan(athleteId) {
@@ -1036,6 +1106,7 @@ console.log(
     );
 
     renderAthlete(athlete);
+    void renderSandmanWideConsent(athleteUid);
     void renderParentSpartan(athleteUid);
 
     try {
