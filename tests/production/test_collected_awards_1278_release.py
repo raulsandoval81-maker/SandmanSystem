@@ -175,6 +175,92 @@ class ReleaseTests(unittest.TestCase):
                     release.request("fake","PATCH",url,{})
             opener.assert_not_called()
 
+    def test_hosting_resume_has_separate_approval(self):
+        env=context()
+        release.guard(env,"resume-preflight")
+        for approval in (release.APPROVAL,release.RECOVERY_APPROVAL):
+            with self.assertRaisesRegex(RuntimeError,"approval and reviewed receipt"):
+                release.guard(env|{"AWARDS_APPROVAL":approval,"REVIEWED_RECEIPT":"c"*64},"resume-hosting")
+        release.guard(env|{"AWARDS_APPROVAL":release.RESUME_APPROVAL,"REVIEWED_RECEIPT":"c"*64},
+                      "resume-hosting")
+
+    def test_resume_target_verifies_successful_operation_source_and_ready_service(self):
+        source={"bucket":"fixture","object":"awards.zip","generation":"123"}
+        op={"done":True,"name":release.REPAIRED_UPDATE,"response":{"name":release.FN,
+            "buildConfig":{"sourceProvenance":{"resolvedStorageSource":source}}}}
+        service={"name":release.SERVICE,"uid":"fixture","ingress":"INGRESS_TRAFFIC_ALL",
+                 "terminalCondition":{"state":"CONDITION_SUCCEEDED"},"latestReadyRevision":"rev-1",
+                 "latestCreatedRevision":"rev-1"}
+        with patch.object(release,"request",side_effect=[op,service]) as request, \
+             patch.object(release,"verify_callable",return_value=source):
+            self.assertFalse(release.resume_target("fake",{})["transportReady"])
+            self.assertEqual([c.args[1] for c in request.call_args_list],["GET","GET"])
+        with patch.object(release,"request",side_effect=[op]) as request, \
+             patch.object(release,"verify_callable",return_value=source|{"generation":"124"}):
+            with self.assertRaisesRegex(RuntimeError,"differs from the reviewed repair"):
+                release.resume_target("fake",{})
+            request.assert_called_once()
+        with patch.object(release,"request",side_effect=[op,service|{"latestCreatedRevision":"rev-2"}]), \
+             patch.object(release,"verify_callable",return_value=source):
+            with self.assertRaisesRegex(RuntimeError,"not fully ready"):
+                release.resume_target("fake",{})
+
+    def test_preflight_waits_for_operator_without_publishing_or_creating_a_receipt(self):
+        target={"transportReady":False}
+        with patch.object(release.read,"project_identity"), \
+             patch.object(release.read,"request",side_effect=lambda token,url,need:{"permissions":need}), \
+             patch.object(release,"resume_target",return_value=target), \
+             patch.object(release,"hosting_baseline",return_value=(("r","v"),{},{},{},{})), \
+             patch.object(release,"signed_out") as signed_out, patch.object(release,"journal") as journal, \
+             patch.object(release,"stage_hosting") as stage:
+            inputs=({},{},b"archive",{})
+            self.assertIsNone(release.resume_preflight("fake",inputs,"a"*40))
+            self.assertEqual(journal.call_args.args,("RESUME_ACCESS_PENDING_1278",))
+            with self.assertRaisesRegex(RuntimeError,"access setup is still pending"):
+                release.resume_preflight("fake",inputs,"a"*40,publish=True)
+            signed_out.assert_not_called()
+            stage.assert_not_called()
+
+    def test_resume_cannot_reuse_create_or_recovery_receipt_and_never_recreates(self):
+        target={"transportReady":True}
+        receipt={"operation":"hosting-only-resume","existingFunction":target}
+        prior=("old","rollback")
+        args=(receipt,prior,{},{},{},b"archive",{})
+        with patch.object(release,"resume_target",side_effect=[target,{}]) as check, \
+             patch.object(release,"stage_hosting",return_value="candidate") as stage, \
+             patch.object(release,"publish_hosting") as publish, \
+             patch.object(release,"signed_out"), patch.object(release,"create_callable") as create, \
+             patch.object(release,"repair_callable") as repair:
+            with self.assertRaisesRegex(RuntimeError,"Exact Hosting resume receipt"):
+                release.resume_hosting("fake",args,"x"*64)
+            check.assert_not_called()
+            stage.assert_not_called()
+            with self.assertRaisesRegex(RuntimeError,"access changed before publication"):
+                release.resume_hosting("fake",args,release.read.digest(receipt))
+            stage.assert_called_once()
+            publish.assert_not_called()
+            create.assert_not_called()
+            repair.assert_not_called()
+
+    def test_resume_success_publishes_only_hosting_after_callable_checks(self):
+        target={"transportReady":True}
+        receipt={"operation":"hosting-only-resume","existingFunction":target}
+        prior=("old","rollback")
+        published=("new","candidate")
+        with patch.object(release,"resume_target",return_value=target) as check, \
+             patch.object(release,"stage_hosting",return_value="candidate"), \
+             patch.object(release,"publish_hosting",return_value=published) as publish, \
+             patch.object(release.hosting,"latest",return_value=published), \
+             patch.object(release,"signed_out") as signed_out, patch.object(release,"journal") as journal, \
+             patch.object(release,"create_callable") as create, patch.object(release,"repair_callable") as repair:
+            release.resume_hosting("fake",(receipt,prior,{},{},{},b"archive",{}),release.read.digest(receipt))
+            self.assertEqual(check.call_count,3)
+            self.assertEqual(signed_out.call_count,3)
+            publish.assert_called_once_with("fake",prior,{},"candidate")
+            self.assertEqual(journal.call_args.args,("PASS_LIVE_AWARDS_1278",))
+            create.assert_not_called()
+            repair.assert_not_called()
+
     def test_unrelated_function_transport_route_is_denied_before_network(self):
         with patch.object(release,"build_opener") as opener:
             with self.assertRaises(RuntimeError):
