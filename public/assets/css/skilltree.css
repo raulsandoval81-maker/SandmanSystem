@@ -158,15 +158,37 @@
   min-height: 48px;
 }
 .simplified-tree .rank-tree > h2:has(> .athlete-belt-art) {
-  display: grid;
-  justify-content: stretch;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px clamp(8px, 2vw, 20px);
 }
 .simplified-tree .rank-tree-meta {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  flex: 1 1 88px;
+  min-width: min(88px, 100%);
+  overflow-wrap: anywhere;
+  gap: 2px .3em;
+}
+.simplified-tree .rank-tree-skills {
+  white-space: nowrap;
+}
+.simplified-tree .rank-tree-current {
+  display: flex;
+  flex: 0 0 100%;
+  justify-content: center;
+  min-width: 0;
+}
+.simplified-tree .rank-tree > h2 .rank-tree-current-badge {
+  padding: 2px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: #f0cf73;
+  font-size: .75rem;
+  line-height: 1.4;
 }
 .simplified-tree .athlete-belt-art {
   display: block;
