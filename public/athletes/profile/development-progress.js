@@ -1,7 +1,13 @@
 import { athleteBeltArt } from "../../assets/js/athlete-collection-belt-art.js";
 
+export function developmentSegments(xp, step, slots) {
+  if (!(step > 0) || !Number.isFinite(step) || !Number.isInteger(slots) || slots < 1 || slots > 24) return [];
+  const earned = Number.isFinite(xp) ? Math.max(0, xp) : 0;
+  return Array.from({length: slots}, (_, index) => Math.round(100 * Math.min(1, Math.max(0, earned / step - index))));
+}
+
 // Presentation only. The profile still owns earned XP, unit thresholds and access.
-export function renderDevelopmentProgress(target, {kind, unitXP, step}) {
+export function renderDevelopmentProgress(target, {kind, unitXP, step, capXP, slots}) {
   if (!target) return;
   const cap = Number.isFinite(step) && step > 0 ? Math.max(1, Math.round(step)) : 1;
   const xp = Number.isFinite(unitXP) ? Math.max(0, Math.min(cap, Math.round(unitXP))) : 0;
@@ -19,6 +25,18 @@ export function renderDevelopmentProgress(target, {kind, unitXP, step}) {
     ${xp > 0 ? `<circle class="development-progress__fill" cx="50" cy="50" r="43" fill="none" pathLength="100"
       stroke-dasharray="${portion * 100} 100" transform="rotate(-90 50 50)"/>` : ""}
   </svg><span class="development-progress__percent" aria-hidden="true">${percent}%</span>`;
+  const details = target.closest?.(".development-unit-details");
+  const strip = details?.querySelector("[data-development-segments]");
+  if (strip) {
+    const segments = developmentSegments(capXP, step, slots);
+    const complete = segments.filter(fill => fill === 100).length;
+    strip.setAttribute("role", "img");
+    strip.setAttribute("aria-label", `${lane}: ${complete} of ${segments.length} units complete`);
+    strip.innerHTML = segments.map((fill, i) =>
+      `<span class="development-unit-segment" aria-hidden="true" style="--unit-fill:${fill}%"><span>${i + 1}</span></span>`
+    ).join("");
+    details.hidden = false;
+  }
   return `${xp} / ${cap} XP`;
 }
 
