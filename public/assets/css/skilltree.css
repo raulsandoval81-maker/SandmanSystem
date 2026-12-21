@@ -213,6 +213,28 @@
     width: min(640px, max(min(48vw, 516px), calc(100% - 192px)));
   }
 }
+/* Use the card's available width on pointer-driven desktop layouts. */
+@media (min-width: 540px) and (hover: hover) and (pointer: fine) {
+  .simplified-tree .rank-tree { container: skill-rank-card / inline-size; }
+  @container skill-rank-card (min-width: 440px) {
+    .simplified-tree .rank-tree > h2:has(> .athlete-belt-art) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      align-items: center;
+    }
+    .simplified-tree .rank-tree > h2 > .athlete-belt-art {
+      width: 100%;
+    }
+    .simplified-tree .rank-tree > h2:has(> .athlete-belt-art) .rank-tree-meta {
+      justify-content: flex-end;
+      text-align: end;
+      white-space: nowrap;
+    }
+    .simplified-tree .rank-tree > h2 > .rank-tree-current {
+      grid-column: 1 / -1;
+    }
+  }
+}
 .simplified-tree .rank-title { color: inherit; font-size: inherit; }
 .simplified-tree .current-rank { border: 2px solid #efca58; }
 .simplified-tree .locked-rank { background: #0e1525; }
