@@ -1206,6 +1206,10 @@ html body.f4-athlete .development-pillar-body .lane-meta{
   .full-progress #rankBar > .sm-belt.medium .sm-belt-stripes > .sm-stripe {
     width: 10px;
   }
+  .full-progress #rankBar > .sm-belt.medium.sm-belt--combat-wordmark .sm-belt-text {
+    font-size: 16px;
+    gap: 3px;
+  }
 
   .full-progress :is(#strengthLane, #honorLane) .development-pillar-body .active-slot.lane-right {
     /* Widen the tile, not its fixed-size circular meter. */
