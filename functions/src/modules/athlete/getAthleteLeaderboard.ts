@@ -1,6 +1,8 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { BOARD_MODES, belongsToCaller, buildAthleteLeaderboard, eligible, scopeValue } from "../../services/athleteLeaderboard";
+import { BOARD_MODES, belongsToCaller, buildAthleteLeaderboard, disciplineIdsOf, eligible, scopeValue } from "../../services/athleteLeaderboard";
+
+import {sandmanWideRoster} from "./sandmanWideConsent";
 
 const boardFields = [
   "locationId", "academyId", "active", "rosterStatus", "isDev", "isTest", "devMode", "synthetic",
@@ -21,7 +23,8 @@ export const getAthleteLeaderboard = onCall(async request => {
   if (!/^F[48]_[A-Za-z0-9_-]{1,124}$/i.test(athleteId) || !BOARD_MODES.has(input.mode)
     || (input.view !== "tier" && input.view !== "overall")
     || typeof input.privateView !== "boolean"
-    || typeof input.discipline !== "string" || input.discipline.length > 40) {
+    || typeof input.discipline !== "string" || input.discipline.length > 40
+    || (input.scope !== undefined && input.scope !== "in-house" && input.scope !== "sandman-wide")) {
     throw new HttpsError("invalid-argument", "Invalid Leaderboard request.");
   }
   const db = getFirestore();
@@ -34,6 +37,17 @@ export const getAthleteLeaderboard = onCall(async request => {
     auth.token.environment === "staging" && auth.uid === athleteId;
   if (!data || !belongsToCaller(owner, auth.uid) || !eligible(owner, stageFixture)) {
     throw new HttpsError("permission-denied", "Leaderboard athlete access denied.");
+  }
+
+  if (input.scope === "sandman-wide") {
+    if (stageFixture || input.mode !== "progression" || !input.privateView
+      || !disciplineIdsOf(data).includes(input.discipline)) {
+      throw new HttpsError("permission-denied", "Sandman-wide is available only for opted-in sport Rank XP.");
+    }
+    const candidates = await sandmanWideRoster(db, athleteId, auth.uid, input.discipline, boardFields);
+    return buildAthleteLeaderboard(owner, candidates, {
+      mode: "progression", view: input.view, privateView: true, discipline: input.discipline, sandmanWide: true,
+    });
   }
 
   const location = scopeValue(data.locationId);
