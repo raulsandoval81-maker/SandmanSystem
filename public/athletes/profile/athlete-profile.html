@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <title>Athlete · Profile</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-desktop-1"/>
+  <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-preview-1"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
   <link rel="stylesheet" href="/assets/css/athlete-rank-portrait.css?v=collection-shelves-1"/>
   <link rel="stylesheet" href="/assets/css/athlete-ui.css"/>
@@ -406,17 +406,17 @@
           alt=""
         >
       </div>
-      <div class="lane-row">
-        <div class="lane-left completed-unit-history" hidden>
-          <div id="strengthRings" class="rings-row"></div>
-        </div>
-
-        <div class="active-slot lane-right">
-          <div class="development-progress" id="strengthDecal"></div>
-          <div class="development-progress__label">Rings of Fire<span class="development-progress__unit">Current unit</span></div>
-          <div class="lane-meta" id="strengthMetaRight">— XP</div>
-        </div>
-      </div>
+      <details class="development-unit-details" hidden>
+        <summary class="development-unit-summary">
+          <span class="development-progress" id="strengthDecal"></span>
+          <span class="development-unit-copy">
+            <span class="development-progress__label">Rings of Fire</span>
+            <span class="development-progress__unit">Current unit</span>
+            <span class="development-unit-xp" id="strengthMetaRight">— XP</span>
+          </span>
+        </summary>
+        <div class="development-unit-segments" data-development-segments></div>
+      </details>
     </div>
   </section>
 
@@ -432,17 +432,17 @@
           alt=""
         >
       </div>
-      <div class="lane-row">
-        <div class="lane-left completed-unit-history" hidden>
-          <div id="honorRings" class="wisdom-row"></div>
-        </div>
-
-        <div class="active-slot lane-right">
-          <div class="development-progress" id="honorDecal"></div>
-          <div class="development-progress__label">Rings of Knowledge<span class="development-progress__unit">Current unit</span></div>
-          <div class="lane-meta" id="honorMetaRight">— XP</div>
-        </div>
-      </div>
+      <details class="development-unit-details" hidden>
+        <summary class="development-unit-summary">
+          <span class="development-progress" id="honorDecal"></span>
+          <span class="development-unit-copy">
+            <span class="development-progress__label">Rings of Knowledge</span>
+            <span class="development-progress__unit">Current unit</span>
+            <span class="development-unit-xp" id="honorMetaRight">— XP</span>
+          </span>
+        </summary>
+        <div class="development-unit-segments" data-development-segments></div>
+      </details>
     </div>
   </section>
 
@@ -483,7 +483,7 @@
     <details class="profile-accordion">
       <summary>
         <strong>Skills Development</strong>
-        <span class="muted">Technical progress</span>
+        <span class="muted profile-latest" id="latestSkill">Loading skills…</span>
       </summary>
 
       <div class="profile-accordion-body">
@@ -515,7 +515,7 @@
     <details class="profile-accordion recent-feed-accordion">
       <summary>
         <strong>Recent Achievements</strong>
-        <span class="muted">Latest</span>
+        <span class="muted profile-latest" id="latestAchievement">Loading…</span>
       </summary>
 
       <div id="achievementFeed" class="achievement-feed">
@@ -529,7 +529,7 @@
     <details class="profile-accordion recent-feed-accordion">
       <summary>
         <strong>Recent Activity</strong>
-        <span class="muted">Latest</span>
+        <span class="muted profile-latest" id="latestActivity">Loading…</span>
       </summary>
 
       <div id="activityFeed" class="activity-feed">
@@ -540,8 +540,8 @@
 
 </main>
 
-<script type="module" src="/athletes/profile/profile.js?v=earned-awards-1"></script>
-<script type="module" src="/athletes/profile/path2legend-skills.js"></script>
+<script type="module" src="/athletes/profile/profile.js?v=progress-preview-1"></script>
+<script type="module" src="/athletes/profile/path2legend-skills.js?v=progress-preview-1"></script>
 </body>
 </html>
 
