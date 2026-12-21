@@ -12,11 +12,11 @@ function renderSkill(entry, familyProgress) {
   return `<li class="simple-skill" data-card-id="${esc(entry.cardId)}"><strong>${esc(entry.skillTitle)}</strong><span class="skill-progress exact-progress">${esc(progress.exactState)}</span>${progress.relatedState ? `<span class="skill-progress family-progress">${esc(progress.relatedState)}</span>` : ""}</li>`;
 }
 
-function renderRank(group, athlete, familyProgress) {
+function renderRank(group, athlete, familyProgress, discipline) {
   const unlocked = canViewPlacement(group.placement, athlete.progressionTier, athlete.curriculumTier);
   const extension = group.placement === "CHAMPION_EXTENDED_DEVELOPMENT";
   const current = group.placement === athlete.progressionTier;
-  const heading = rankHeading(group.name, group.skills.length, group.placement, current, true);
+  const heading = rankHeading(group.name, group.skills.length, group.placement, current, true, discipline);
   if (!unlocked) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}">${heading}<p>${extension ? "Coach-directed development remains available through the existing legacy T7 access path." : "Continue progressing to view this rank's skill titles."}</p></section>`;
   const families = new Map();
   group.skills.forEach((entry) => { if (!families.has(entry.familyId)) families.set(entry.familyId, []); families.get(entry.familyId).push(entry); });
@@ -49,7 +49,7 @@ export async function loadYouthSimplifiedSkillTree(config) {
   } catch (error) {
     console.warn(`${config.label} family progress unavailable`, error);
   }
-  tree.innerHTML = groupPlacements(manifest.placements).map((group) => renderRank(group, athlete, familyProgress)).join("");
+  tree.innerHTML = groupPlacements(manifest.placements).map((group) => renderRank(group, athlete, familyProgress, config.evidenceDiscipline)).join("");
   tree.hidden = false;
   message.hidden = true;
 }

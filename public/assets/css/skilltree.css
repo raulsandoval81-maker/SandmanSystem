@@ -153,18 +153,22 @@
 .simplified-tree .skilltree-header .skilltree-sub { color: #d0d6dd; }
 
 .simplified-tree .rank-tree > h2 {
-  position: relative;
   align-items: center;
   flex-wrap: wrap;
   min-height: 48px;
-  padding-inline-start: 78px;
 }
-.rank-belt { position: absolute; inset-inline-start: 0; width: 68px; height: 46px; object-fit: contain; }
+.simplified-tree .athlete-belt-art {
+  display: block;
+  width: clamp(118px, 36vw, 172px);
+  max-width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+}
 .simplified-tree .rank-title { color: inherit; font-size: inherit; }
 .simplified-tree .current-rank { border: 2px solid #efca58; }
 .simplified-tree .locked-rank { background: #0e1525; }
 .simplified-tree .locked-rank > h2 { color: #adb7c6; }
-.simplified-tree .locked-rank .rank-belt { opacity: .55; }
+.simplified-tree .locked-rank .athlete-belt-art { opacity: .55; }
 .simplified-tree .family-progress {
   width: fit-content;
   padding: 2px 8px;
@@ -188,12 +192,7 @@
   text-underline-offset: .24em;
 }
 .athlete-skilltree-page .rank-tree > h2 {
-  padding-inline-start: clamp(106px, 34vw, 144px);
   min-height: 58px;
-}
-.athlete-skilltree-page .rank-belt {
-  width: clamp(96px, 31vw, 132px);
-  height: 56px;
 }
 
 /* Path2Legend uses the same palette as the older Athlete Profile. */
