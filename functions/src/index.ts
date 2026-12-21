@@ -95,6 +95,7 @@ export {
 } from "./modules/athlete/getAthleteProfileFeed";
 
 export { getAthleteLeaderboard } from "./modules/athlete/getAthleteLeaderboard";
+export { manageSandmanWideConsent } from "./modules/athlete/sandmanWideConsent";
 
 export {
   getAthleteSkillsSummary,
