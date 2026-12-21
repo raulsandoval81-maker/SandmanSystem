@@ -26,6 +26,10 @@ export async function renderChallengeBlock(container, athleteId, { coachTitle = 
       card.append(title, status);
     }
     const setClosed = (missing = []) => {
+      if (coachTitle) {
+        status.textContent = spanish ? "Requiere verificación del entrenador." : "Needs coach verification.";
+        return;
+      }
       const names = missing.map(lane => lane === "strength" ? "Spartan" :
         lane === "honor" ? (spanish ? "Carácter" : "Character") : null).filter(Boolean);
       status.textContent = names.length
