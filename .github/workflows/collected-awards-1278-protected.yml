@@ -10,7 +10,7 @@ on:
       operation:
         required: true
         type: choice
-        options: [preflight, release, recovery-preflight, recovery-release]
+        options: [preflight, release, recovery-preflight, recovery-release, resume-preflight, resume-hosting]
       confirm_project:
         required: true
         type: string
@@ -30,7 +30,7 @@ on:
       approval:
         required: false
         type: string
-        description: APPROVE_1278_AWARDS_PRODUCTION_INSTALL for release, or APPROVE_1278_FAILED_AWARDS_RECOVERY for recovery-release
+        description: Exact operation-specific approval for a write mode; blank for preflight
 permissions:
   contents: read
 concurrency:
