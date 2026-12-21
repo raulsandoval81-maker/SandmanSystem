@@ -1,0 +1,71 @@
+name: Collected awards signed-in verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/collected-awards-1278-emulator.yml'
+      - 'functions/tests/collected-awards-1278-emulator.cjs'
+permissions:
+  contents: read
+jobs:
+  awards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      GCLOUD_PROJECT: demo-sandman-awards-1278
+    steps:
+      - name: Check out only the proposed test harness
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /functions/tests/collected-awards-1278-emulator.cjs
+      - name: Check out the exact reviewed award code and Firestore rules
+        uses: actions/checkout@v4
+        with:
+          ref: ee4a480933b69f955c60bf0943ac70bffb3cb465
+          path: awards-candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /functions/package.json
+            /functions/package-lock.json
+            /functions/tsconfig.json
+            /functions/src/modules/athlete/collectedAthleteAwards.ts
+            /functions/src/services/athleteProfileReadAuthorization.ts
+            /functions/src/services/guardianRelationship.ts
+            /functions/src/services/staffAuthorization.ts
+            /functions/tests/collectedAthleteAwards.test.cjs
+            /firestore.rules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build just the one callable and run the model checks
+        working-directory: awards-candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ee4a480933b69f955c60bf0943ac70bffb3cb465
+          cat > functions/src/index.ts <<'TS'
+          import { initializeApp } from "firebase-admin/app";
+          initializeApp();
+          export { collectedAthleteAwards } from "./modules/athlete/collectedAthleteAwards";
+          TS
+          npm ci --prefix functions --no-audit --no-fund
+          npm run build --prefix functions
+          node --test functions/tests/collectedAthleteAwards.test.cjs
+      - name: Run signed-in synthetic cases against localhost only
+        working-directory: awards-candidate
+        run: |
+          set -euo pipefail
+          unset GOOGLE_APPLICATION_CREDENTIALS FIREBASE_CONFIG GOOGLE_CLOUD_PROJECT
+          test "$GCLOUD_PROJECT" = demo-sandman-awards-1278
+          cp ../functions/tests/collected-awards-1278-emulator.cjs functions/awards-preflight.cjs
+          cat > firebase.awards-preflight.json <<'JSON'
+          {"functions":{"source":"functions","runtime":"nodejs22"},"firestore":{"rules":"firestore.rules"},"emulators":{"auth":{"host":"127.0.0.1","port":19099},"firestore":{"host":"127.0.0.1","port":18080},"functions":{"host":"127.0.0.1","port":15001},"ui":{"enabled":false},"singleProjectMode":true}}
+          JSON
+          npx --yes firebase-tools@15.11.0 emulators:exec --project "$GCLOUD_PROJECT" --config firebase.awards-preflight.json --only auth,firestore,functions 'node functions/awards-preflight.cjs'
