@@ -1,0 +1,82 @@
+name: Youth age-first protected read-only inventory
+description: Verify exact workflow inputs and staging source inventory without cloud writes.
+runs:
+  using: composite
+  steps:
+      - name: Validate exact read-only staging guard before authentication
+        shell: bash
+        env:
+          CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+          CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+          STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+          STAGING_ACTION: ${{ github.event.inputs.action }}
+          RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+          REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+        run: |
+          python3 -m py_compile scripts/staging/youth_age_1340_preflight.py
+          python3 scripts/staging/youth_age_1340_preflight.py --guard-only
+      - uses: actions/checkout@v5
+        with:
+          ref: c27460d46639515c183650bdc482e590619ec066
+          path: youth-candidate
+          persist-credentials: false
+          sparse-checkout: |
+            public
+            functions
+            tests/functions
+      - uses: actions/checkout@v5
+        with:
+          ref: d6aa764c96028e6bf01e3ac8c1f47072d68e1b7a
+          path: youth-prior
+          persist-credentials: false
+          sparse-checkout: |
+            public
+            functions
+      - uses: actions/checkout@v5
+        with:
+          ref: 0c58194b26ab0d4f4c4253a5f218d5d50d5a3e0d
+          path: youth-before
+          persist-credentials: false
+          sparse-checkout: |
+            public
+            functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fresh candidate build and focused policy tests without cloud access
+        working-directory: youth-candidate
+        shell: bash
+        run: |
+          npm ci --prefix functions --ignore-scripts
+          npm --prefix functions run build
+          node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs tests/functions/combat-iq-route.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
+      - id: reader
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+          export_environment_variables: false
+          access_token_lifetime: 1800s
+      - name: Inventory exact Hosting paths and existing Function archives (read-only)
+        shell: bash
+        env:
+          CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+          CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+          STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+          STAGING_ACTION: ${{ github.event.inputs.action }}
+          RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+          REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+          STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
+        run: python3 scripts/staging/youth_age_1340_preflight.py youth-candidate youth-prior youth-before
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-age-1340-staging-inventory
+          path: youth-age-1340-staging-inventory.json
+          if-no-files-found: warn
+          retention-days: 7
