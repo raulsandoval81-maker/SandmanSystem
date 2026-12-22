@@ -5,12 +5,13 @@ on:
       - '.github/workflows/adult-quest-1325-staging-preflight.yml'
       - 'scripts/staging/adult_quest_1325_preflight.py'
       - 'scripts/staging/adult_quest_1325_preflight.json'
+      - 'scripts/staging/adult_quest_awards_package.py'
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -73,3 +74,23 @@ jobs:
             /public/assets/img/pillars/arsenal-strength-panel-v1.png
             /public/assets/img/pillars/arsenal-honor-panel-v1.png
       - run: python3 scripts/staging/adult_quest_1325_preflight.py selftest reviewed
+      - uses: actions/checkout@v5
+        with:
+          ref: 11dd8bf0e47171060744b9db1ffdf7fd91f09578
+          path: reviewed-backend
+          persist-credentials: false
+          sparse-checkout: functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && node --test tests/collectedAthleteAwards.test.cjs
+        working-directory: reviewed-backend/functions
+      - run: python3 scripts/staging/adult_quest_awards_package.py reviewed-backend reviewed-awards-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adult-quest-1325-awards-offline-package
+          path: |
+            reviewed-awards-package/collectedAthleteAwards.zip
+            reviewed-awards-package/package-receipt.json
+          if-no-files-found: error
+          retention-days: 7

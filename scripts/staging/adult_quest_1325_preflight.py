@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 from urllib.error import HTTPError
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 PROJECT = "sandman-combat-staging"
@@ -20,6 +20,7 @@ HOST = "https://firebasehosting.googleapis.com/v1beta1/"
 CF = "https://cloudfunctions.googleapis.com/v2/"
 STORAGE = "https://storage.googleapis.com/storage/v1/"
 ORIGIN = "https://" + PROJECT + ".web.app"
+RUN = "https://run.googleapis.com/v2/"
 OUT = Path("adult-quest-1325-preflight.json")
 PLAN = json.loads(Path(__file__).with_suffix(".json").read_text())
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -85,7 +86,7 @@ class NoRedirect(HTTPRedirectHandler):
 OPENER = build_opener(NoRedirect())
 
 def get(url, token=None, cap=12_000_000, hash_only=False):
-    require(url.startswith((HOST, CF, STORAGE, ORIGIN + "/")), "Unexpected URL")
+    require(url.startswith((HOST, CF, STORAGE, RUN, ORIGIN + "/")), "Unexpected URL")
     require(not token or not url.startswith(ORIGIN), "Never attach token to public Hosting")
     headers = {"Accept-Encoding": "identity", "Cache-Control": "no-cache"}
     if token:
@@ -143,11 +144,72 @@ def hosting(token):
     return {"release":r["name"],"version":version,"configDigest":digest(meta["config"]),
             "inventoryDigest":digest(files),"fileCount":len(files),"files":files}
 
+def safe_reason(error):
+    if isinstance(error, RuntimeError):
+        return str(error)[:250]
+    if isinstance(error, KeyError):
+        return "Required metadata field missing"
+    return type(error).__name__
+
+def signed_archive(token, path, bucket, key, generation):
+    # Official Cloud Functions read-only source download operation. No writes
+    # or permission changes. Never log or persist a signed URL.
+    req = Request(CF + path + ":generateDownloadUrl",
+                  headers={"Authorization":"Bearer "+token}, method="POST")
+    try:
+        with OPENER.open(req, timeout=35) as res:
+            payload = res.read(32769)
+            require(len(payload) <= 32768, "Oversized source download response")
+            url = json.loads(payload).get("downloadUrl")
+    except HTTPError as e:
+        raise RuntimeError("Function source-download read denied HTTP "+str(e.code)) from None
+    except Exception:
+        raise RuntimeError("Function source-download response unavailable") from None
+    require(isinstance(url,str) and 0<len(url)<=16384, "Invalid source download response")
+    parsed = urlsplit(url)
+    fields = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=32)
+    require(parsed.scheme=="https" and parsed.netloc=="storage.googleapis.com"
+            and not parsed.fragment and unquote(parsed.path)=="/"+bucket+"/"+key
+            and (("X-Goog-Signature" in fields and "X-Goog-Credential" in fields)
+                 or ("Signature" in fields and "GoogleAccessId" in fields)),
+            "Source download URL did not name the verified archive")
+    pinned = fields.get("generation")
+    require(pinned is None or pinned==[generation], "Source download names wrong generation")
+    try:
+        with OPENER.open(Request(url,headers={"Accept-Encoding":"identity"},method="GET"),timeout=40) as res:
+            actual = res.headers.get("x-goog-generation")
+            require((actual is None or actual==generation) and (pinned==[generation] or actual==generation),
+                    "Downloaded source generation was not verified")
+            h,n=hashlib.sha256(),0
+            while True:
+                data=res.read(1024*1024)
+                if not data: break
+                n+=len(data)
+                require(n<=100_000_000, "Archive exceeds approved byte limit")
+                h.update(data)
+            require(n>0,"Empty source archive")
+            return h.hexdigest()
+    except HTTPError as e:
+        raise RuntimeError("Signed source download denied HTTP "+str(e.code)) from None
+    except RuntimeError:
+        raise
+    except Exception:
+        raise RuntimeError("Signed source download unavailable") from None
+
 def callable_info(name, token, needs_archive):
     path = "projects/" + PROJECT + "/locations/us-central1/functions/" + name
+    run_path = "projects/" + PROJECT + "/locations/us-central1/services/" + name.lower()
     row = get(CF + path, token)
     if row is None:
-        return {"name":name,"state":"ABSENT","requiresSeparateCreateApproval":True}
+        # A missing Functions resource alone does not permit creating over
+        # an existing Cloud Run service. Check both resources independently.
+        receipt={"name":name,"state":"ABSENT","requiresSeparateCreateApproval":True}
+        try:
+            receipt["cloudRunAbsent"]=get(RUN + run_path,token) is None
+        except Exception as e:
+            receipt["cloudRunAbsent"]=None
+            receipt["cloudRunReadError"]=safe_reason(e)
+        return receipt
     require(row["name"] in (path, path.replace(PROJECT, NUMBER, 1))
             and row["state"] == "ACTIVE" and row["environment"] == "GEN_2",
             "Unexpected callable health or identity: " + name)
@@ -161,17 +223,45 @@ def callable_info(name, token, needs_archive):
                "sourceGeneration":str(locator.get("generation",""))}
     if not needs_archive:
         return receipt
-    bucket, key, gen = locator.get("bucket",""), locator.get("object",""), str(locator.get("generation",""))
-    require(bucket == "gcf-v2-sources-" + NUMBER + "-us-central1"
-            and isinstance(key,str) and 0 < len(key) < 1025
-            and re.fullmatch(r"[0-9]{1,20}", gen), "Unverified staging archive locator: " + name)
-    receipt["sourceBucket"], receipt["sourceObject"] = bucket, key
-    url = STORAGE + "b/" + quote(bucket,safe="") + "/o/" + quote(key,safe="") + "?" + urlencode({"alt":"media","generation":gen})
-    receipt["sourceArchiveSha256"] = get(url, token, cap=100_000_000, hash_only=True)
-    require(receipt["sourceArchiveSha256"], "Prior archived source does not exist")
-    policy = get(CF + path + ":getIamPolicy", token)
-    require(policy is not None, "Callable IAM unavailable")
-    receipt["iamDigest"] = digest(policy)
+    errors={}
+    try:
+        bucket, key, gen = locator.get("bucket",""), locator.get("object",""), str(locator.get("generation",""))
+        require(bucket == "gcf-v2-sources-" + NUMBER + "-us-central1"
+                and isinstance(key,str) and 0 < len(key) < 1025
+                and not any(x in ("", ".", "..") for x in key.split("/"))
+                and re.fullmatch(r"[0-9]{1,20}", gen), "Unverified staging archive locator: " + name)
+        receipt["sourceBucket"],receipt["sourceObject"]=bucket,key
+        url=STORAGE+"b/"+quote(bucket,safe="")+"/o/"+quote(key,safe="")+"?"+urlencode({"alt":"media","generation":gen})
+        try:
+            archive=get(url,token,cap=100_000_000,hash_only=True)
+            require(archive,"Prior archived source does not exist")
+            receipt["sourceArchiveSha256"]=archive
+            receipt["archiveReadMethod"]="generation-pinned-storage-GET"
+        except Exception as e:
+            receipt["directArchiveReadError"]=safe_reason(e)
+            receipt["sourceArchiveSha256"]=signed_archive(token,path,bucket,key,gen)
+            receipt["archiveReadMethod"]="verified-function-source-download"
+    except Exception as e:
+        errors["archive"]=safe_reason(e)
+    try:
+        policy=get(CF+path+":getIamPolicy",token)
+        require(policy is not None,"Callable IAM unavailable")
+        receipt["iamDigest"]=digest(policy)
+    except Exception as e:
+        errors["functionIam"]=safe_reason(e)
+    try:
+        run=get(RUN+run_path,token)
+        require(run and run.get("name") in (run_path,run_path.replace(PROJECT,NUMBER,1)),
+                "Cloud Run service absent or wrong identity")
+        receipt["cloudRunConfigDigest"]=digest(run)
+        policy=get(RUN+run_path+":getIamPolicy",token)
+        require(policy is not None,"Cloud Run IAM unavailable")
+        receipt["cloudRunIamDigest"]=digest(policy)
+    except Exception as e:
+        errors["cloudRun"]=safe_reason(e)
+    receipt["rollbackVerified"]=not errors
+    if errors:
+        receipt["verificationErrors"]=errors
     return receipt
 
 def preflight():
@@ -204,9 +294,11 @@ def preflight():
             receipt["functions"].append(record)
             if record["state"] != "ACTIVE":
                 receipt["blockers"].append("Missing callable: " + n)
+            elif n in PLAN["functions"] and not record.get("rollbackVerified"):
+                receipt["blockers"].append("Rollback evidence incomplete: " + n + " " + json.dumps(record.get("verificationErrors",{}),sort_keys=True))
         except Exception as e:
-            receipt["functions"].append({"name":n,"state":"UNVERIFIED","reason":type(e).__name__})
-            receipt["blockers"].append("Cannot verify callable or rollback source: " + n)
+            receipt["functions"].append({"name":n,"state":"UNVERIFIED","reason":safe_reason(e)})
+            receipt["blockers"].append("Cannot verify callable or rollback source: " + n + ": " + safe_reason(e))
     OUT.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
     print(json.dumps({"status":"BASELINE_CAPTURED" if not receipt["blockers"] else "BASELINE_BLOCKED",
         "compared":len(receipt["comparisons"]),"blockers":receipt["blockers"],
