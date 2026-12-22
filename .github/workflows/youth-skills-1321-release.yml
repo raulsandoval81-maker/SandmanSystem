@@ -1,0 +1,105 @@
+name: Youth Skills 1321 protected Hosting release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/youth-skills-1321-release.yml'
+      - 'scripts/production/youth_skills_1321_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        description: Exact production project
+        type: string
+      confirm_head:
+        required: true
+        description: Exact protected workflow commit on main
+        type: string
+      confirm_target:
+        required: true
+        description: Exact Youth Skill Tree candidate commit
+        type: string
+      approval:
+        required: true
+        description: Exact Youth Skill Tree release approval phrase
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 307cff68659b95c96fb9aefb7ee530ad5ddb2201
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/production/youth_skills_1321_release.py selftest
+      - run: python3 scripts/production/youth_skills_1321_release.py verify reviewed
+      - run: npm ci --prefix functions --ignore-scripts
+        working-directory: reviewed
+      - run: npm --prefix functions run build
+        working-directory: reviewed
+      - run: node scripts/generate-youth-wrestling-browser-manifest.mjs && git diff --exit-code -- public/assets/data/youth-wrestling-placement-manifest.json
+        working-directory: reviewed
+      - run: node --test tests/functions/youth-wrestling-placement-manifest.test.mjs tests/functions/youth-wrestling-simplified-skill-tree.test.mjs tests/functions/road2champion-wrestling-tier-waves.test.mjs tests/functions/road2champion-coach-placement-index.test.mjs
+        working-directory: reviewed
+  protected-production-release:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha &&
+      inputs.confirm_target == '307cff68659b95c96fb9aefb7ee530ad5ddb2201' &&
+      inputs.approval == 'APPROVE_YOUTH_SKILLS_1321_HOSTING'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+      RELEASE_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 307cff68659b95c96fb9aefb7ee530ad5ddb2201
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/data/youth-wrestling-placement-manifest.json
+            /public/assets/js/hybrid/youth/road2champion-wrestling-tier-wave-crosswalk.js
+            /public/athletes/arsenal/combat/z2h/wrestling/study/skilltree.html
+            /public/athletes/arsenal/combat/z2h/kickboxing/study/skilltree.html
+            /public/athletes/arsenal/combat/z2h/boxing/study/skilltree.html
+            /public/athletes/arsenal/combat/z2h/wrestling/study/youth-wrestling-skill-tree.js
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/youth_skills_1321_release.py release reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-skills-1321-release-journal
+          path: youth-skills-1321-release.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
