@@ -1,0 +1,45 @@
+name: Athlete profile production public baseline audit
+on:
+  pull_request:
+    paths:
+      - .github/workflows/athlete-profile-production-readonly-diff.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: a908dde4534e6db036365d27a398eb9329579490
+          persist-credentials: false
+      - name: Report fixed public route baselines without athlete access
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          import hashlib, json, re, urllib.request, urllib.error, uuid
+          paths = ["athletes/hub/index.html","athletes/hub/full-hub.html","athletes/hub/mini-hub.html",
+                   "athletes/arsenal/index.html","athletes/arsenal/arsenal.linker.js","athletes/arsenal/arsenal.app.js",
+                   "athletes/arsenal/mini-arsenal.app.js","athletes/arsenal/strength/index.html"]
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *_): return None
+          def read(path):
+              req=urllib.request.Request("https://sandmancombat.com/"+path+"?route_audit="+uuid.uuid4().hex,
+                                         headers={"Accept-Encoding":"identity","Cache-Control":"no-cache"},method="GET")
+              try:
+                  with urllib.request.build_opener(NoRedirect).open(req,timeout=15) as res:
+                      content=res.read(200001)
+                      code=res.status
+              except urllib.error.HTTPError as err:
+                  return {"path":path,"status":err.code}
+              if len(content)>200000: return {"path":path,"status":code,"sizeLimit":True}
+              source=Path("public")/path
+              lines=content.decode("utf-8",errors="replace").splitlines()
+              relevant=[l.strip() for l in lines if re.search(r"mini-arsenal|mini-hub|athleteJourney|athleteExperience|resolveSignedInSelf|F8_|F4_|strengthRequired|strengthUnlocked|localStorage.getItem|window.location.replace",l)]
+              return {"path":path,"status":code,"matchesMain":source.is_file() and content==source.read_bytes(),
+                      "sha256":hashlib.sha256(content).hexdigest(),"routeEvidence":relevant[:22]}
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              for result in pool.map(read,paths): print("PUBLIC ATHLETE ROUTE "+json.dumps(result))
+          PY
