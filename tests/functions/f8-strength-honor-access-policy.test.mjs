@@ -35,9 +35,15 @@ test("verified existing unlocks survive, but stale Shadow flags cannot skip stri
  const shadow=server.resolveF8RemoteAccess({age:9,tier:"T0",stripeCount:0,unlocks:u},now);
  assert.equal(shadow.strength,false);assert.equal(shadow.honor,false);
 });
-test("legacy coach-led recognition remains intact; merit rule is separate from old Combat gate",()=>{
- assert.deepEqual(server.resolveF8ShadowActs({tier:"T0",stripeCount:2}),{combat:true,strength:true,honor:false});
- assert.deepEqual(server.F8_COMBAT_MERIT_RULE,{durationMinutes:30,xp:5,maxDaysPerWeek:2});
+test("coach-led Acts mirror stripe sequence, never become remote awards, and stop being default at nine",()=>{
+ for(const age of [7,8,9,13]) for(let stripes=0;stripes<=4;stripes++){
+   const athlete={age,tier:"T0",stripeCount:stripes};
+   const acts=server.resolveF8ShadowActs(athlete);
+   assert.deepEqual(acts,browser.resolveF8ShadowActs(athlete));
+   assert.deepEqual(acts,{combat:age<9&&stripes>=3,strength:age<9&&stripes>=1,honor:age<9&&stripes>=2});
+   if(age<9) assert.equal(server.resolveF8RemoteAccess(athlete,now).combatMeritEligible,false);
+ }
+ assert.deepEqual(server.F8_COMBAT_MERIT_RULE,{durationMinutes:30,xp:5,maxDaysPerWeek:1});
  const a=server.resolveF8RemoteAccess({age:9,tier:"T0",stripeCount:3},now);
  assert.equal(a.combat,false);assert.equal(a.combatMeritEligible,true);
 });
