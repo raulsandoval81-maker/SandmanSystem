@@ -5,20 +5,6 @@ on:
       - '.github/workflows/adult-quest-1325-staging-preflight.yml'
       - 'scripts/staging/adult_quest_1325_preflight.py'
       - 'scripts/staging/adult_quest_1325_preflight.json'
-  workflow_dispatch:
-    inputs:
-      confirm_project:
-        description: Exact staging project
-        required: true
-        type: string
-      confirm_head:
-        description: Exact workflow commit on main
-        required: true
-        type: string
-      confirm_target:
-        description: Approved Adult 1325 merge SHA
-        required: true
-        type: string
 permissions:
   contents: read
 jobs:
@@ -87,41 +73,3 @@ jobs:
             /public/assets/img/pillars/arsenal-strength-panel-v1.png
             /public/assets/img/pillars/arsenal-honor-panel-v1.png
       - run: python3 scripts/staging/adult_quest_1325_preflight.py selftest reviewed
-  protected-read-only:
-    needs: verify
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
-      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
-      inputs.confirm_project == 'sandman-combat-staging' &&
-      inputs.confirm_head == github.sha &&
-      inputs.confirm_target == '11dd8bf0e47171060744b9db1ffdf7fd91f09578'
-    environment: staging
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-      CONFIRM_HEAD: ${{ inputs.confirm_head }}
-      CONFIRM_TARGET: ${{ inputs.confirm_target }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts/staging
-      - uses: google-github-actions/auth@v2
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-      - uses: google-github-actions/setup-gcloud@v2
-      - run: python3 scripts/staging/adult_quest_1325_preflight.py preflight
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: adult-quest-1325-staging-readonly
-          path: adult-quest-1325-preflight.json
-          if-no-files-found: error
-          retention-days: 7
