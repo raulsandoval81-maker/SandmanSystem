@@ -2,8 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 
 /** Youth age gates: no early remote privileges when age is missing or invalid. */
-const F8_COMBAT_MERIT_RULE = Object.freeze({ durationMinutes: 30, xp: 5, maxDaysPerWeek: 2 });
-const F8_SHADOW_ACTS_GATEWAY = Object.freeze({ combat: 1, strength: 2, honor: 3 });
+const F8_COMBAT_MERIT_RULE = Object.freeze({ durationMinutes: 30, xp: 5, maxDaysPerWeek: 1 });
+const F8_SHADOW_ACTS_GATEWAY = Object.freeze({ combat: 3, strength: 1, honor: 2 });
 const F8_REMOTE_ACCESS_GATEWAY = Object.freeze({ progressionTier: "T1", stripeCount: 1 });
 
 function tierIndex(value) {
@@ -41,14 +41,17 @@ function hasReachedF8RemoteAccessGateway(progressionTier, stripeCount) {
   return reached(tierIndex(progressionTier), Number(stripeCount ?? 0), 1, 1);
 }
 
-// Preserve historical coach-led recognition rules. These are not remote assignments.
+// Coach-led recognition for the youngest athletes, not remote authorization or awards.
 function resolveF8ShadowActs(athlete = {}) {
   const tier = tierIndex(athlete.progressionTier ?? athlete.tier);
-  const stripes = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
+  const rawStripes = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
+  const stripes = Number.isInteger(rawStripes) && rawStripes >= 0 && rawStripes <= 4 ? rawStripes : 0;
+  const age = resolveF8Age(athlete);
+  const coachLed = age === null || age <= 8;
   return Object.freeze({
-    combat: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.combat,
-    strength: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.strength,
-    honor: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.honor,
+    combat: coachLed && reached(tier,stripes,0,F8_SHADOW_ACTS_GATEWAY.combat),
+    strength: coachLed && reached(tier,stripes,0,F8_SHADOW_ACTS_GATEWAY.strength),
+    honor: coachLed && reached(tier,stripes,0,F8_SHADOW_ACTS_GATEWAY.honor),
   });
 }
 
