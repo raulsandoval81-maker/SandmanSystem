@@ -310,3 +310,9 @@ body {
 .athlete-app .arsenal-intro-header p{margin:0;color:var(--athlete-muted);line-height:1.5}
 .athlete-app .arsenal-intro-header + .doctrine-card{margin-bottom:24px;padding:20px}
 .athlete-app .arsenal-pillars{margin:10px 0 0;padding-inline-start:22px;line-height:1.65;color:var(--athlete-ink)}
+
+/* Match Youth's icon scale, title casing and readable theme ink without altering session state. */
+body.f4-athlete .grid .pillar-card .card-head .card-icon{font-size:28px;line-height:1.2;margin:0;flex:0 0 auto}
+body.f4-athlete .grid .pillar-card .lane-heading h2{font-size:1.2rem;color:var(--athlete-ink);text-transform:none;letter-spacing:normal}
+body.f4-athlete .grid .pillar-card .pillar-description{font-size:.9rem;color:var(--athlete-muted);line-height:1.45}
+body.f4-athlete .grid .pillar-card .pillar-status{margin-top:12px;font-weight:800;color:var(--athlete-ink)}
