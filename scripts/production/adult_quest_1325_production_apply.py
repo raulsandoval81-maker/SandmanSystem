@@ -109,8 +109,12 @@ def anonymous(name):
         if name!="promoteTier":require(e.code==401 and status=="UNAUTHENTICATED","Callable application auth not verified: "+name)
         return {"http":e.code,"status":status}
 
+def prior_host_identity():
+    # The shared Hosting helper returns the numeric release ID, not resource path.
+    return hosting.live_identity({"name":review.RELEASE,"version":{"name":review.VERSION}})
+
 def current_host(token):
-    require(hosting.latest(token)==(review.RELEASE,review.VERSION),"Live Hosting changed before release")
+    require(hosting.latest(token)==prior_host_identity(),"Live Hosting changed before release")
 
 def stage_host(token,receipt,payload):
     current_host(token);config=review.get(review.pre.HOST+review.VERSION,token)["config"]
@@ -167,7 +171,7 @@ def publish(token,version,payload,receipt):
     rid,v=hosting.live_identity(row)
     require(v==version,"Unexpected Hosting publish result")
     event("HOSTING_PUBLISHED",release=rid,version=v)
-    hosting.reconcile(token,(review.RELEASE,review.VERSION),rid,version)
+    hosting.reconcile(token,prior_host_identity(),rid,version)
     require(hosting.latest(token)==(rid,version) and hosting.inventory(token,version)==payload["target"],"Published Hosting inventory mismatch")
     expected={x["path"]:x["observed"][0] for x in receipt["hosting"]["comparisons"]}
     for p,raw in payload["assets"].items():expected[p]=sha(raw) if raw is not None else None
@@ -229,7 +233,9 @@ if __name__=="__main__":
         if sys.argv[1:]==["verify"]:
             require(len(CHANGED)==28 and set(ARCHIVES)==set(ORDER) and all(re.fullmatch(r"[a-f0-9]{64}",h) for p in ARCHIVES.values() for h in p),"Unexpected release scope")
             require(operation_name("projects/"+PROJECT+"/locations/us-central1/operations/test").endswith("/test"),"operation guard")
-            print("PASS: offline exact Adult production release scope")
+            require(prior_host_identity()==("1797928520054000",review.VERSION),"Hosting release identity normalization")
+            require(hosting.live_identity({"name":"sites/sandman-main/releases/1797928520054000","version":{"name":review.VERSION}})==prior_host_identity(),"Hosting ID alias normalization")
+            print("PASS: offline exact Adult production release scope and Hosting release identity normalization")
         else:
             require(sys.argv[1:]==["apply"],"Unexpected mode")
             apply()
