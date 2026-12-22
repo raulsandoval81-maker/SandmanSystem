@@ -1,4 +1,4 @@
-import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
+import { resolveF8RemoteAccess, resolveF8ShadowActs } from "/assets/js/f8-strength-honor-access.js";
 import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js?v=pillar-cards-1";
 import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
@@ -365,7 +365,7 @@ function openStrength() {
     window.location.href = "/athletes/lanes/f8-conditioning/?spartan=assigned";
     return;
   }
-  if (remoteAccess.coachLedActs) showStrengthActs();
+  if (resolveF8ShadowActs(athlete).strength) showStrengthActs();
 }
 function openHonor() {
   if (!athleteId || !remoteAccess) return;
@@ -373,7 +373,7 @@ function openHonor() {
     window.location.href = "/athletes/lanes/honor/";
     return;
   }
-  if (remoteAccess.coachLedActs) showHonorActs();
+  if (resolveF8ShadowActs(athlete).honor) showHonorActs();
 }
 function wireCards() {
   $("viewStrengthActs")?.addEventListener("click", showStrengthActs);
@@ -490,10 +490,11 @@ async function loadAthlete() {
       card.disabled = !enabled;
     };
     cardState("combat", openTrainer ? "Shadow Trainer · Practice" : "No verified trainer available. Check with Coach.", openTrainer ? "Open Combat ›" : "", openTrainer);
-    cardState("strength", remoteAccess.strength ? "Checking Spartan session…" : remoteAccess.coachLedActs ? "Coach-led Acts of Strength · " + remoteAccess.strengthRequirement : "Unlocks at " + remoteAccess.strengthRequirement,
-      remoteAccess.strength ? "" : remoteAccess.coachLedActs ? "View Acts ›" : "", !remoteAccess.strength && remoteAccess.coachLedActs);
-    cardState("honor", remoteAccess.honor ? "Checking Character session…" : remoteAccess.coachLedActs ? "Coach-led Acts of Honor · " + remoteAccess.honorRequirement : "Unlocks at " + remoteAccess.honorRequirement,
-      remoteAccess.honor ? "" : remoteAccess.coachLedActs ? "View Acts ›" : "", !remoteAccess.honor && remoteAccess.coachLedActs);
+    const acts = resolveF8ShadowActs(athlete);
+    cardState("strength", remoteAccess.strength ? "Checking Spartan session…" : acts.strength ? "Coach-led Acts of Strength · Remote: " + remoteAccess.strengthRequirement : remoteAccess.coachLedActs ? "Coach-led Acts unlock at Shadow Stripe 1" : "Unlocks at " + remoteAccess.strengthRequirement,
+      remoteAccess.strength ? "" : acts.strength ? "View Acts ›" : "", !remoteAccess.strength && acts.strength);
+    cardState("honor", remoteAccess.honor ? "Checking Character session…" : acts.honor ? "Coach-led Acts of Honor · Remote: " + remoteAccess.honorRequirement : remoteAccess.coachLedActs ? "Coach-led Acts unlock at Shadow Stripe 2" : "Unlocks at " + remoteAccess.honorRequirement,
+      remoteAccess.honor ? "" : acts.honor ? "View Acts ›" : "", !remoteAccess.honor && acts.honor);
     if (remoteAccess.strength) {
       void loadSpartanDelivery(athleteId).then(state => {
         if (state?.revisionSession?.track === "f8") {
