@@ -9043,79 +9043,16 @@ jobs:
           retention-days: 7
 
   youth-age-1340-readonly:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.release_id == 'youth-age-1340' && inputs.action == 'youth-age-1340-readonly' && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == 'c27460d46639515c183650bdc482e590619ec066' && inputs.protected_2c_expected_hosting_version == github.sha && inputs.protected_2c_deployment_approval == '' && inputs.protected_2c_expected_hosting_release == ''
+    if: inputs.release_id == 'youth-age-1340' && inputs.action == 'youth-age-1340-readonly' && inputs.confirm_project == 'sandman-combat-staging' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions: {contents: read, id-token: write}
-    env:
-      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-      CONFIRM_HEAD: ${{ inputs.protected_2c_expected_hosting_version }}
-      CONFIRM_TARGET: ${{ inputs.protected_2c_exact_merge_sha }}
-      STAGING_RELEASE: ${{ inputs.release_id }}
-      STAGING_ACTION: ${{ inputs.action }}
-      RELEASE_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
-      REVIEWED_RECEIPT: ${{ inputs.protected_2c_expected_hosting_release }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          sparse-checkout: scripts/staging
-      - run: |
-          python3 -m py_compile scripts/staging/youth_age_1340_preflight.py
-          python3 scripts/staging/youth_age_1340_preflight.py --guard-only
-      - uses: actions/checkout@v5
-        with:
-          ref: c27460d46639515c183650bdc482e590619ec066
-          path: youth-candidate
-          persist-credentials: false
           sparse-checkout: |
-            public
-            functions
-            tests/functions
-      - uses: actions/checkout@v5
-        with:
-          ref: d6aa764c96028e6bf01e3ac8c1f47072d68e1b7a
-          path: youth-prior
-          persist-credentials: false
-          sparse-checkout: |
-            public
-            functions
-      - uses: actions/checkout@v5
-        with:
-          ref: 0c58194b26ab0d4f4c4253a5f218d5d50d5a3e0d
-          path: youth-before
-          persist-credentials: false
-          sparse-checkout: |
-            public
-            functions
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Fresh candidate build and focused policy tests without cloud access
-        working-directory: youth-candidate
-        run: |
-          npm ci --prefix functions --ignore-scripts
-          npm --prefix functions run build
-          node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs tests/functions/combat-iq-route.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
-      - id: reader
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          create_credentials_file: false
-          export_environment_variables: false
-          access_token_lifetime: 1800s
-      - name: Inventory exact Hosting paths and existing Function archives (read-only)
-        env:
-          STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
-        run: python3 scripts/staging/youth_age_1340_preflight.py youth-candidate youth-prior youth-before
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: youth-age-1340-staging-inventory
-          path: youth-age-1340-staging-inventory.json
-          if-no-files-found: warn
-          retention-days: 7
+            scripts/staging
+            .github/actions/youth-age-1340-readonly
+      - uses: ./.github/actions/youth-age-1340-readonly
