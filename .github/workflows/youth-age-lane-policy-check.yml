@@ -10,6 +10,7 @@ on:
       - 'public/athletes/lanes/**'
       - 'tests/functions/f8-strength-honor-access-policy.test.mjs'
       - '.github/workflows/youth-age-lane-policy-check.yml'
+      - 'scripts/staging/youth_age_1340_preflight.py'
 permissions:
   contents: read
 jobs:
@@ -26,3 +27,21 @@ jobs:
       - run: npm ci --prefix functions --ignore-scripts
       - run: npm --prefix functions run build
       - run: node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/youth-arsenal-alignment.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
+
+      - name: Verify read-only staging inventory guard without cloud access
+        run: |
+          python3 -m py_compile scripts/staging/youth_age_1340_preflight.py
+          PYTHONPATH=scripts/staging python3 - <<'PY'
+          import youth_age_1340_preflight as plan
+          env = dict(GITHUB_REPOSITORY=plan.pre.REPO,GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",GITHUB_WORKFLOW_REF=plan.pre.REPO+"/.github/workflows/"+plan.pre.WORKFLOW+"@refs/heads/main",CONFIRM_PROJECT=plan.PROJECT,CONFIRM_TARGET=plan.TARGET,STAGING_RELEASE="youth-age-1340",STAGING_ACTION="youth-age-1340-readonly",GITHUB_SHA="a"*40,CONFIRM_HEAD="a"*40)
+          plan.guard(env)
+          for change in ({"CONFIRM_PROJECT":"sandmandashboard"},{"GITHUB_REF":"refs/heads/other"},{"RELEASE_APPROVAL":"apply"},{"REVIEWED_RECEIPT":"any"},{"CONFIRM_HEAD":"b"*40},{"GITHUB_RUN_ATTEMPT":"2"}):
+              try:
+                  plan.guard({**env,**change})
+              except RuntimeError:
+                  continue
+              raise AssertionError("Guard accepted wrong inputs")
+          assert len(set(plan.HOST_PATHS)) == len(plan.HOST_PATHS) == 15
+          assert len(set(plan.FUNCTIONS)) == len(plan.FUNCTIONS) == 15
+          print("Read-only guard checks passed.")
+          PY
