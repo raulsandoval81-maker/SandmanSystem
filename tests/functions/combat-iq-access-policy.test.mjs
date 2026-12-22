@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { combatIqActiveDiscipline, combatIqAthleteAge, combatIqModeAccess, eligiblePacks, IQ_TIERS } from "../../public/assets/js/combat-iq/access-policy.js";
+import { combatIqActiveDiscipline, combatIqAthleteAge, combatIqAgeAccess, combatIqModeAccess, eligiblePacks, IQ_TIERS } from "../../public/assets/js/combat-iq/access-policy.js";
 import { loadCombatIqProgress, recordCombatIqRound } from "../../public/assets/js/combat-iq/progress.js";
 
 const root = (path) => new URL(`../../${path}`, import.meta.url);
@@ -90,4 +90,17 @@ test("Combat IQ follows the enrolled profile selection and never borrows another
   const alternate = { ...first, id: "synthetic-wrestling-ruleset", style: "Freestyle",
     label: "Synthetic second ruleset" };
   assert.equal(eligiblePacks({ packs: [...catalog.packs, alternate] }, athlete, "wrestling").length, 2);
+});
+
+test("Combat IQ minimum age is nine regardless of rank; birthday and invalid age fail closed", () => {
+  const now = new Date("2026-12-22T12:00:00Z");
+  for (const age of [7, 8, 9, 13, 14, 16, 35]) {
+    const profile = { age, sport: "wrestling", rank: "T0" };
+    assert.equal(combatIqAgeAccess(profile, now).allowed, age >= 9);
+    if (age < 9) assert.deepEqual(eligiblePacks(catalog, profile), []);
+  }
+  assert.equal(combatIqAgeAccess({ dob: "2017-12-23", age: 9 }, now).allowed, false);
+  assert.equal(combatIqAgeAccess({ dob: "2017-12-22", age: 8 }, now).allowed, true);
+  assert.equal(combatIqAgeAccess({}, now).allowed, false);
+  assert.equal(combatIqAgeAccess({ dob: "invalid", age: 13 }, now).allowed, false);
 });
