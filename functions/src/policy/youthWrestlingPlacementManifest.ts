@@ -6,7 +6,7 @@ import type { F8Tier } from "./f8ProgressionPolicy";
  * does not issue certificates, mutate evidence, change XP, or authorize AUTO.
  */
 export const R2C_YOUTH_WRESTLING_PLACEMENT_VERSION =
-  "r2c-youth-wrestling-placement-v1" as const;
+  "r2c-youth-wrestling-placement-v2" as const;
 
 export const CHAMPION_EXTENDED_DEVELOPMENT =
   "CHAMPION_EXTENDED_DEVELOPMENT" as const;
@@ -34,8 +34,8 @@ export type YouthWrestlingPlacementEntry = Readonly<{
 
 export const R2C_YOUTH_WRESTLING_APPROVED_COUNTS = Object.freeze({
   T0: 14,
-  T1: 14,
-  T2: 23,
+  T1: 17,
+  T2: 20,
   T3: 26,
   T4: 30,
   CHAMPION_EXTENDED_DEVELOPMENT: 14,
@@ -71,7 +71,7 @@ export const R2C_YOUTH_WRESTLING_PLACEMENTS = Object.freeze([
   Object.freeze({ cardId: "youth-t2-double-leg-drive", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-03-double-leg-drive.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Double Leg (Drive)", familyId: "double_leg", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t2-single-leg-run-corner", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-04-single-leg-run-corner.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Single Leg (Run Corner)", familyId: "single_leg", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t2-snap-to-score", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-05-snap-to-score.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Snap to Score", familyId: "snap_go_behind", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
-  Object.freeze({ cardId: "youth-t2-down-block", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-06-down-block.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Down Block", familyId: "down_block", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
+  Object.freeze({ cardId: "youth-t2-down-block", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-06-down-block.html", originalCurriculumTier: "T2", placement: "T1", skillTitle: "Down Block", familyId: "down_block", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t2-sprawl-to-spin", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-07-sprawl-to-spin.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Sprawl to Spin", familyId: "shot_defense", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t2-crossface", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-08-crossface.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Crossface", familyId: "crossface", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t2-return-to-mat", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t2/skill-09-return-to-mat.html", originalCurriculumTier: "T2", placement: "T2", skillTitle: "Return to Mat", familyId: "return", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
@@ -88,11 +88,11 @@ export const R2C_YOUTH_WRESTLING_PLACEMENTS = Object.freeze([
   Object.freeze({ cardId: "youth-t3-counter-defense", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-08-counter-defense.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Counter-Defense", familyId: "counter_offense", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t3-down-block-reattack", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-09-down-block-reattack.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Down Block to Re-Attack", familyId: "down_block", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t3-crossface", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-10-crossface.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Crossface", familyId: "crossface", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
-  Object.freeze({ cardId: "youth-t3-cradle", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-11-cradle.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Cradle", familyId: "turn_system", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
+  Object.freeze({ cardId: "youth-t3-cradle", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-11-cradle.html", originalCurriculumTier: "T3", placement: "T1", skillTitle: "Cradle", familyId: "turn_system", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t3-ride-control", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-12-ride-control.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Ride Control", familyId: "ride_control", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t3-escape", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-13-escape.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Escape", familyId: "escape", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t3-bottom-movement", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-14-bottom-movement.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Bottom Movement", familyId: "bottom_integration", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
-  Object.freeze({ cardId: "youth-t3-switch", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-15-switch.html", originalCurriculumTier: "T3", placement: "T2", skillTitle: "Switch", familyId: "reversal", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
+  Object.freeze({ cardId: "youth-t3-switch", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t3/skill-15-switch.html", originalCurriculumTier: "T3", placement: "T1", skillTitle: "Switch", familyId: "reversal", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t4-head-position", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t4/skill-01-head-position.html", originalCurriculumTier: "T4", placement: "T3", skillTitle: "Head Position", familyId: "head_position", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t4-distance-control", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t4/skill-02-distance-control.html", originalCurriculumTier: "T4", placement: "T3", skillTitle: "Distance Control", familyId: "distance", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),
   Object.freeze({ cardId: "youth-t4-tempo-change", originalCardPath: "public/coaches/cards/youth/z2h-wrestling/t4/skill-03-tempo-change.html", originalCurriculumTier: "T4", placement: "T3", skillTitle: "Tempo Change", familyId: "tempo", familyMappingStatus: "AUTHORITATIVE_EXISTING", curriculumStatus: "REQUIRED" }),

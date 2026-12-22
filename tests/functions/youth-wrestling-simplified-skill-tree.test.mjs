@@ -84,3 +84,11 @@ test("Phase 2 browser files do not mutate progression, evidence, execution mode,
   assert.doesNotMatch(sources, /updateDoc|setDoc|runTransaction|promoteTier|issueCertificate|eligibleForAuto|executionMode\s*=/);
   assert.doesNotMatch(sources, /A\s+—|B\s+—|C\s+—/);
 });
+
+test("all Youth athlete Skill Trees use the same athlete-facing introduction",()=>{
+ for (const sport of ["wrestling","boxing","kickboxing"]) {
+  const html=readFileSync("public/athletes/arsenal/combat/z2h/"+sport+"/study/skilltree.html","utf8");
+  assert.match(html,/Find your rank\. Pick one skill to sharpen at your next practice\./);
+  assert.doesNotMatch(html,/Coaches continue to use the full Skill Cards/);
+ }
+});

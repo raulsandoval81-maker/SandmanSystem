@@ -15,7 +15,7 @@ import {
 
 const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const rankTiers = ["T0", "T1", "T2", "T3", "T4"];
-const expectedWaveCounts = { T0: 9, T1: 10, T2: 21, T3: 18, T4: 24 };
+const expectedWaveCounts = { T0: 9, T1: 13, T2: 18, T3: 18, T4: 24 };
 
 function allTierCards(tier) {
   const placement = R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.tiers[tier];
@@ -26,8 +26,8 @@ function allTierCards(tier) {
 }
 
 test("generated crosswalk is versioned from the approved placement authority", () => {
-  assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.version, "r2c-youth-wrestling-tier-waves-v1");
-  assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.placementVersion, "r2c-youth-wrestling-placement-v1");
+  assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.version, "r2c-youth-wrestling-tier-waves-v2");
+  assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.placementVersion, "r2c-youth-wrestling-placement-v2");
   assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.journey, "road2champion");
   assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.discipline, "wrestling");
   assert.equal(R2C_YOUTH_WRESTLING_TIER_WAVE_CROSSWALK.evidenceEffect, "none");

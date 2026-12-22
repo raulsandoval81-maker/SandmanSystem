@@ -19,8 +19,8 @@ import {
 
 const expectedCounts = {
   T0: 14,
-  T1: 14,
-  T2: 23,
+  T1: 17,
+  T2: 20,
   T3: 26,
   T4: 30,
   CHAMPION_EXTENDED_DEVELOPMENT: 14,
@@ -29,7 +29,7 @@ const expectedCounts = {
 test("Youth Wrestling placement manifest is versioned and immutable", () => {
   assert.equal(
     R2C_YOUTH_WRESTLING_PLACEMENT_VERSION,
-    "r2c-youth-wrestling-placement-v1"
+    "r2c-youth-wrestling-placement-v2"
   );
   assert.equal(
     R2C_YOUTH_WRESTLING_PLACEMENT_MANIFEST.version,
@@ -169,4 +169,11 @@ test("Phase 1 manifest remains metadata-only with no athlete, certification, XP,
     /firebase|firestore|runTransaction|\.update\(|\.set\(|promoteTier|issueCertificate|eligibleForAuto\s*:\s*true/
   );
   assert.doesNotMatch(source, /athlete\??\.|verifiedSkills|progressionTier\s*:/);
+});
+
+test("only the three approved skills are placed at Prospect without renaming cards",()=>{
+ for (const [cardId, originalCurriculumTier] of [["youth-t2-down-block","T2"],["youth-t3-cradle","T3"],["youth-t3-switch","T3"]]) {
+  const row=R2C_YOUTH_WRESTLING_PLACEMENTS.find(entry=>entry.cardId===cardId);
+  assert.equal(row.placement,"T1"); assert.equal(row.originalCurriculumTier,originalCurriculumTier); assert.equal(row.curriculumStatus,"REQUIRED");
+ }
 });

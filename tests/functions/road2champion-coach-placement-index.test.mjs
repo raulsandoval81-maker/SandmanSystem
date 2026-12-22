@@ -12,7 +12,7 @@ const disciplines = [
 test("Coach placement indexes use all manifest entries and original Coach Card URLs", () => {
   for (const discipline of disciplines) {
     const manifest = JSON.parse(readFileSync(`public/assets/data/${discipline.manifest}`, "utf8"));
-    assert.deepEqual(manifest.approvedCounts, counts);
+    assert.deepEqual(manifest.approvedCounts, discipline.slug === "z2h-wrestling" ? { ...counts, T1: 17, T2: 20 } : counts);
     assert.equal(manifest.placements.length, 121);
     assert.equal(new Set(manifest.placements.map(({ cardId }) => cardId)).size, 121);
     for (const entry of manifest.placements) {
