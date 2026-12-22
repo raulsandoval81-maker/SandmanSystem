@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 const project="sandman-combat-staging", origin="https://"+project+".web.app";
 const repo="raulsandoval81-maker/SandmanSystem", target="11dd8bf0e47171060744b9db1ffdf7fd91f09578";
 const version="sites/"+project+"/versions/2d7d8a94a8121728";
@@ -74,6 +76,13 @@ async function browserTest(){
       const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
       await ctx.route("**/*",r=>allowed(r.request(),key,[f.id,other])?r.continue():r.abort());
       const p=await ctx.newPage();p.setDefaultTimeout(10000);
+      // Only the disposable Apprentice profile, after owner/progression checks passed.
+      async function preview(page){
+        if(i!==0)return;
+        need(!!process.env.RUNNER_TEMP);
+        const dir=join(process.env.RUNNER_TEMP,"adult-quest-preview"); mkdirSync(dir,{recursive:true});
+        await p.screenshot({path:join(dir,`${width}-${page}.png`),fullPage:true,animations:"disabled",timeout:15000});
+      }
       const path=(s,d="mma",id=f.id)=>origin+s+"?id="+encodeURIComponent(id)+"&discipline="+d;
       const go=async(s,d="mma",id=f.id)=>p.goto(path(s,d,id),{waitUntil:"domcontentloaded"});
       const tree="/athletes/arsenal/combat/q2m/mma/study/skilltree.html";
@@ -97,6 +106,7 @@ async function browserTest(){
           await p.waitForFunction(rank=>{const el=document.querySelector("#homeWelcomeGarden");return el?.complete&&el.naturalWidth>0&&el.src.includes("older-"+rank);},ranks[i].toLowerCase());
           need((await p.locator("#homeWelcomeTitle").textContent()).includes(f.name));
           need(await p.locator(".athlete-journey-grid .athlete-journey-card").count()===4);
+          await preview("01-home-base");
         });
         await test(width+" My Progress rank, belt, XP",async()=>{
           await go("/athletes/profile/adult-profile.html");
@@ -106,6 +116,7 @@ async function browserTest(){
           const xp=(await p.locator("#xpText").textContent()).replaceAll(",","");
           need(xp.includes(String(f.xp))&&xp.includes(String(caps[i])));
           need((await p.locator("#xpPercent").textContent()).includes("50"));
+          await preview("02-my-progress");
         });
         await test(width+" secondary explicit zero XP",async()=>{
           await go("/athletes/profile/adult-profile.html","boxing");
@@ -119,6 +130,7 @@ async function browserTest(){
           await p.waitForFunction(t=>document.querySelector("#combat-card")?.getAttribute("href")?.includes(t),tree);
           const href=new URL(await p.locator("#combat-card").getAttribute("href"),origin);
           need(href.origin===origin&&href.pathname===tree&&href.searchParams.get("id")===f.id);
+          await preview("03-arsenal");
         });
         await test(width+" MMA rank study and locked tiers",async()=>{
           await go(tree);await p.locator("#mmaTree").waitFor({state:"visible"});
@@ -130,6 +142,7 @@ async function browserTest(){
           }
           const paths=await p.locator(".simple-skill").evaluateAll(els=>els.map(el=>el.dataset.cardPath));
           need(new Set(paths).size===paths.length);
+          await preview("04-mma-skill-tree");
         });
         if(width===390){
           await test("cross-athlete tree denied",async()=>{
