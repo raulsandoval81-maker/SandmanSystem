@@ -10,7 +10,7 @@
 
   <link
     rel="stylesheet"
-    href="/athletes/arsenal/mini-arsenal.css"
+    href="/athletes/arsenal/mini-arsenal.css?v=youth-alignment-1"
   />
   <link rel="stylesheet" href="/assets/css/athlete-ui.css" />
   <script type="module" src="/assets/js/athlete-nav.js"></script>
@@ -18,7 +18,7 @@
   <link rel="icon" href="data:," />
 </head>
 
-<body class="athlete-app">
+<body class="athlete-app youth-arsenal">
 
 <main class="mini-arsenal-page">
 
@@ -54,120 +54,35 @@
   </header>
 
   <!-- =========================
-       Youth Doctrine
-  ========================== -->
-
-  <section class="card doctrine-card">
-
-    <p class="eyebrow">
-      Youth Development
-    </p>
-
-    <h2>
-      Build the Athlete Before the Assignment
-    </h2>
-
-    <p class="subtext">
-      Before Tier 3, Strength and Honor are
-      coach-guided experiences focused on
-      movement fundamentals, biomechanics,
-      physical literacy, and character
-      development.
-
-      Independent remote assignments unlock
-      at Tier 3 as athletes demonstrate
-      increased maturity and responsibility.
-    </p>
-
-  </section>
-
-  <!-- =========================
        Arsenal Cards
   ========================== -->
 
-  <section class="arsenal-grid">
-
-    <button
-      class="arsenal-card card"
-      id="combatCard"
-      type="button"
-      data-panel="combat"
-    >
-
-      <div class="card-icon">
-        🥋
-      </div>
-
-      <div class="card-copy">
-        <h2>
-          Combat
-        </h2>
-
-        <p>
-          Skills, development, and progression
-          in your combat discipline.
-        </p>
-      </div>
-
+  <section class="arsenal-grid" aria-label="Arsenal pillars">
+    <button class="arsenal-card card" id="combatCard" type="button" data-panel="combat" disabled>
+      <div class="card-copy"><div class="card-icon" aria-hidden="true">🥋</div><h2>Combat</h2><p class="pillar-description">Skills, development, and progression in your combat discipline.</p><p class="pillar-status" id="combatStatus">Checking access…</p><span class="pillar-action" id="combatAction"></span></div>
+      <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-combat-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
-
-    <button
-      class="arsenal-card card"
-      id="strengthCard"
-      type="button"
-      data-panel="strength"
-    >
-
-      <div class="card-icon">
-        💪
-      </div>
-
-      <div class="card-copy">
-        <h2>
-          Strength
-        </h2>
-
-        <p>
-          Coach-guided movement,
-          biomechanics, physical literacy,
-          and Acts of Strength.
-        </p>
-      </div>
-
+    <button class="arsenal-card card" id="strengthCard" type="button" data-panel="strength" disabled>
+      <div class="card-copy"><div class="card-icon" aria-hidden="true">💪</div><h2>Strength</h2><p class="pillar-description">Physical development, conditioning, and movement quality.</p><p class="pillar-status" id="strengthStatus">Checking access…</p><span class="pillar-action" id="strengthAction"></span></div>
+      <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-strength-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
-
-    <button
-      class="arsenal-card card"
-      id="honorCard"
-      type="button"
-      data-panel="honor"
-    >
-
-      <div class="card-icon">
-        🛡️
-      </div>
-
-      <div class="card-copy">
-        <h2>
-          Honor
-        </h2>
-
-        <p>
-          Coach-guided character development,
-          reflection, leadership,
-          and Acts of Honor.
-        </p>
-      </div>
-
+    <button class="arsenal-card card" id="honorCard" type="button" data-panel="honor" disabled>
+      <div class="card-copy"><div class="card-icon" aria-hidden="true">🛡️</div><h2>Honor</h2><p class="pillar-description">Character development, reflection, leadership, and accountability.</p><p class="pillar-status" id="honorStatus">Checking access…</p><span class="pillar-action" id="honorAction"></span></div>
+      <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-honor-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
-
   </section>
+  <p id="youthArsenalStatus" role="status" class="subtext">Checking athlete access…</p>
+  <details id="recognitionHistory" class="card recognition-history" hidden>
+    <summary>Coach-led recognition</summary>
+    <button type="button" class="btn btn-ghost" id="viewStrengthActs">Acts of Strength</button>
+    <button type="button" class="btn btn-ghost" id="viewHonorActs">Acts of Honor</button>
+  </details>
 
   <!-- =========================
        Detail Panel
   ========================== -->
 
-  <section class="card badge-panel">
+  <section class="card badge-panel" id="badgePanel" hidden aria-live="polite">
 
     <div class="badge-panel-header">
 
@@ -179,17 +94,14 @@
       </p>
 
       <h2 id="panelTitle">
-        Arsenal Overview
+        Coach-led recognition
       </h2>
 
       <p
         class="subtext"
         id="panelText"
       >
-        Select Combat, Strength,
-        or Honor to view your
-        progress, recognition,
-        and development.
+        Coach-recognized efforts and achievements.
       </p>
 
     </div>
@@ -204,8 +116,7 @@
         id="emptyState"
       >
         <p>
-          Select a development area
-          to begin.
+          Select a recognition area.
         </p>
       </div>
 
@@ -217,7 +128,7 @@
 
 <script
   type="module"
-  src="/athletes/arsenal/mini-arsenal.app.js"
+  src="/athletes/arsenal/mini-arsenal.app.js?v=youth-alignment-1"
 ></script>
 
 </body>

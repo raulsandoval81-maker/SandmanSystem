@@ -1,4 +1,4 @@
-import { athleteSkillTreePage } from "/assets/js/athlete-shadow-route.js";
+import { athleteSkillTreePage, youthSkillTreeLink } from "/assets/js/athlete-shadow-route.js";
 import { auth } from "/assets/js/firebase-init.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteExperience, athleteProfilePage, canonicalAthleteHref, persistVerifiedAthleteId, clearUnverifiedAthleteId } from "/assets/js/athlete-journey-routes.js";
@@ -13,8 +13,8 @@ const params = new URLSearchParams(location.search);
 
 let id = "";
 
-function route(path){
-  return id ? canonicalAthleteHref(path, id) : path;
+function route(path, discipline = ""){
+  return id ? canonicalAthleteHref(path, id, discipline) : path;
 }
 
 const youthItems = [
@@ -60,6 +60,7 @@ const spanish = {
 function language(){return document.documentElement.dataset.athleteLanguage==="es"?"es":"en"}
 function t(value){
   if(value==="Combat_IQ") return "Combat IQ";
+  if(value.startsWith("Skill Tree · ")) return (language()==="es"?spanish["Skill Tree"]:"Skill Tree")+value.slice("Skill Tree".length);
   return language()==="es"?(spanish[value]||value):value;
 }
 function applyLanguage(value){
@@ -180,10 +181,20 @@ async function hydrateNavigation(){
     items=experience==="mini"?youthItems:fullItems;
     const sport = params.get("discipline") || resolved.athlete.activeDiscipline ||
       localStorage.getItem(`sandman_active_discipline_${id}`) || "";
-    const tree = athleteSkillTreePage(resolved, sport, experience);
-    if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
+    if (experience === "mini") {
+      const selected = params.get("discipline") || localStorage.getItem(`sandman_active_discipline_${id}`) || resolved.athlete.activeDiscipline || "";
+      const tree = youthSkillTreeLink(resolved, selected);
+      if (tree) {
+        const sportLabel = tree.sport === "muay-thai" ? "Muay Thai" : "Wrestling";
+        const label = tree.alternate ? "Skill Tree · " + sportLabel : "Skill Tree";
+        items = [...items.slice(0, 3), [label, tree.path, "", tree.sport], ...items.slice(3)];
+      }
+    } else {
+      const tree = athleteSkillTreePage(resolved, sport, experience);
+      if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
+    }
     const links=drawer.querySelector("[data-athlete-links]");
-    links.innerHTML=items.map(([label,path,kind])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path)}" ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}>${t(label)}</a>`).join("");
+    links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}>${t(label)}</a>`).join("");
     const profileLink=drawer.querySelector("[data-athlete-profile-link]");
     const profilePage=athleteProfilePage(resolved.athlete,id);
     const discipline=location.pathname===profilePage ? params.get("discipline") : "";
