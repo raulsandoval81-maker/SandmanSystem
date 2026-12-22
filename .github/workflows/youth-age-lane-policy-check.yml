@@ -11,6 +11,7 @@ on:
       - 'tests/functions/f8-strength-honor-access-policy.test.mjs'
       - '.github/workflows/youth-age-lane-policy-check.yml'
       - 'scripts/staging/youth_age_1340_preflight.py'
+      - '.github/actions/youth-age-1340-readonly/action.yml'
 permissions:
   contents: read
 jobs:
@@ -32,7 +33,13 @@ jobs:
         run: |
           python3 -m py_compile scripts/staging/youth_age_1340_preflight.py
           PYTHONPATH=scripts/staging python3 - <<'PY'
+          from pathlib import Path
           import youth_age_1340_preflight as plan
+          wf=Path('.github/workflows/staging-exact-sha-release.yml').read_bytes()
+          assert len(wf) <= 512000, 'Shared workflow exceeds 500 KiB'
+          helper=Path('.github/actions/youth-age-1340-readonly/action.yml').read_text()
+          assert helper.index('--guard-only') < helper.index('google-github-actions/auth@v3')
+          assert b'./.github/actions/youth-age-1340-readonly' in wf
           env = dict(GITHUB_REPOSITORY=plan.pre.REPO,GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",GITHUB_WORKFLOW_REF=plan.pre.REPO+"/.github/workflows/"+plan.pre.WORKFLOW+"@refs/heads/main",CONFIRM_PROJECT=plan.PROJECT,CONFIRM_TARGET=plan.TARGET,STAGING_RELEASE="youth-age-1340",STAGING_ACTION="youth-age-1340-readonly",GITHUB_SHA="a"*40,CONFIRM_HEAD="a"*40)
           plan.guard(env)
           for change in ({"CONFIRM_PROJECT":"sandmandashboard"},{"GITHUB_REF":"refs/heads/other"},{"RELEASE_APPROVAL":"apply"},{"REVIEWED_RECEIPT":"any"},{"CONFIRM_HEAD":"b"*40},{"GITHUB_RUN_ATTEMPT":"2"}):
