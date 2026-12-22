@@ -20,16 +20,20 @@ function statusBlocks(row) {
 function explicitValues(row, fields) {
   return fields.map(k => row[k]).filter(v => v !== null && v !== undefined && norm(v) !== "");
 }
-function journeyFor(row, sport) {
+function journeyFor(row, sport, allowLegacyYouthStudy = false) {
   let values = explicitValues(row, trackValues);
   // Older Wrestling records also carry a discipline-qualified trackCode.
   // Treat it as corroborating metadata only when the plain journey agrees.
   const legacyWrestlingJourney = new Map([
     ["path2legend-wrestling", "path2legend"], ["zero2hero-wrestling", "road2champion"],
   ]).get(norm(row.trackCode));
-  if (sport === "wrestling" && legacyWrestlingJourney) {
+  const legacyStudyJourney = allowLegacyYouthStudy && sport === "muay-thai" &&
+    ["zero2hero-kickboxing", "zero2hero-muay-thai", "road2champion-kickboxing", "road2champion-muay-thai"].includes(norm(row.trackCode))
+    ? "road2champion" : null;
+  const corroborated = (sport === "wrestling" && legacyWrestlingJourney) || legacyStudyJourney;
+  if (corroborated) {
     const plain = explicitValues(row, trackValues.filter(key => key !== "trackCode"));
-    if (plain.length && plain.every(value => journeyAliases.get(journeyCode(value)) === legacyWrestlingJourney)) {
+    if (plain.length && plain.every(value => journeyAliases.get(journeyCode(value)) === corroborated)) {
       values = plain;
     }
   }
@@ -44,7 +48,7 @@ function tierFor(row) {
 
 // This helper consumes a record already obtained from the existing signed-in self resolver.
 // A URL sport can select only a documented assignment; URL IDs, tier and track are never used.
-function resolveSportAssignment({ athlete, athleteId } = {}, requestedSport = "") {
+function resolveSportAssignment({ athlete, athleteId } = {}, requestedSport = "", allowLegacyYouthStudy = false) {
   if (!athleteId || !object(athlete) || statusBlocks(athlete)) return null;
   const primary = normalizeDisciplineId(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport);
   const requested = String(requestedSport ?? "").trim();
@@ -63,7 +67,7 @@ function resolveSportAssignment({ athlete, athleteId } = {}, requestedSport = ""
   // A secondary sport never reads the root tier or another sport's progression.
   const tier = tierFor(sport === primary ? athlete : record);
   const journey = object(record) && explicitValues(record, trackValues).length
-    ? journeyFor(record, sport) : journeyFor(athlete, sport);
+    ? journeyFor(record, sport, allowLegacyYouthStudy) : journeyFor(athlete, sport, allowLegacyYouthStudy);
   if (!journey) return null;
   return Object.freeze({ discipline: sport, journey, tier });
 }
@@ -79,7 +83,7 @@ export function resolveAthleteShadowRoute(verified, sport) {
 }
 
 export function athleteSkillTreePage(verified, sport, experience) {
-  const assignment = resolveSportAssignment(verified, sport);
+  const assignment = resolveSportAssignment(verified, sport, experience === "mini");
   if (!assignment) return "";
   // Study pages currently uppercase their document key. Only link a matching key.
   const id = verified.athleteId;
@@ -90,4 +94,22 @@ export function athleteSkillTreePage(verified, sport, experience) {
   if (youth && assignment.discipline === "boxing") return "";
   const folder = assignment.discipline === "muay-thai" ? "kickboxing" : assignment.discipline;
   return `/athletes/arsenal/combat/${youth ? "z2h" : "p2l"}/${folder}/study/skilltree.html`;
+}
+
+/** Explicitly label the verified alternate Youth study link if the selected sport has no tree.
+ * This does not grant access to any sport or change Shadow Trainer eligibility.
+ */
+export function youthSkillTreeLink(verified, selectedSport) {
+  const athlete = verified?.athlete;
+  if (!athlete) return null;
+  const preferred = normalizeDisciplineId(selectedSport || athlete.activeDiscipline ||
+    athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport);
+  const primary = normalizeDisciplineId(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport);
+  const candidates = [...new Set([preferred, primary, ...(
+    Array.isArray(athlete.disciplineIds) ? athlete.disciplineIds.map(normalizeDisciplineId) : [])])].filter(Boolean);
+  for (const sport of candidates) {
+    const path = athleteSkillTreePage(verified, sport, "mini");
+    if (path) return { path, sport, alternate: Boolean(preferred && sport !== preferred) };
+  }
+  return null;
 }

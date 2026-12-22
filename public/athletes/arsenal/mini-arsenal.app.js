@@ -11,6 +11,9 @@ const panelEyebrow = $("panelEyebrow");
 const panelTitle = $("panelTitle");
 const panelText = $("panelText");
 const badgeWall = $("badgeWall");
+const badgePanel = $("badgePanel");
+const accessStatus = $("youthArsenalStatus");
+let remoteAccess = null;
 
 const params =
   new URLSearchParams(window.location.search);
@@ -163,6 +166,8 @@ function resolveActiveDiscipline(
 
 function renderEmpty(message) {
   if (!badgeWall) return;
+  if (accessStatus) { accessStatus.hidden = false; accessStatus.textContent = message; }
+  if (badgePanel) badgePanel.hidden = false;
 
   badgeWall.innerHTML = `
     <div class="empty-state">
@@ -209,6 +214,8 @@ function renderBadges(
     return;
   }
 
+  if (badgePanel) badgePanel.hidden = false;
+  if (accessStatus) accessStatus.hidden = true;
   badgeWall.innerHTML =
     items
       .slice(0, 24)
@@ -286,7 +293,7 @@ function showCombatPanel() {
 }
 
 function openCombat() {
-  if (!athleteId) return;
+  if (!athleteId || !remoteAccess) return;
 
   const route =
     getYouthCombatRoute(
@@ -327,7 +334,7 @@ function openCombat() {
     `${route}?${query.toString()}`;
 }
 
-function openStrength() {
+function showStrengthActs() {
   if (
     !panelEyebrow ||
     !panelTitle ||
@@ -354,7 +361,7 @@ function openStrength() {
   );
 }
 
-function openHonor() {
+function showHonorActs() {
   if (
     !panelEyebrow ||
     !panelTitle ||
@@ -381,7 +388,25 @@ function openHonor() {
   );
 }
 
+function openStrength() {
+  if (!athleteId || !remoteAccess) return;
+  if (remoteAccess.strength) {
+    window.location.href = canonicalAthleteHref("/athletes/arsenal/strength/", athleteId, activeDiscipline);
+    return;
+  }
+  showStrengthActs();
+}
+function openHonor() {
+  if (!athleteId || !remoteAccess) return;
+  if (remoteAccess.honor) {
+    window.location.href = canonicalAthleteHref("/athletes/arsenal/honor/", athleteId, activeDiscipline);
+    return;
+  }
+  showHonorActs();
+}
 function wireCards() {
+  $("viewStrengthActs")?.addEventListener("click", showStrengthActs);
+  $("viewHonorActs")?.addEventListener("click", showHonorActs);
   $("combatCard")
     ?.addEventListener(
       "click",
@@ -481,33 +506,27 @@ async function loadAthlete() {
         `&discipline=${encodeURIComponent(activeDiscipline)}`;
     }
 
-    const combatCard =
-      $("combatCard");
-
-    const combatTitle =
-      combatCard?.querySelector("h2");
-
-    const combatText =
-      combatCard?.querySelector("p");
-
-    const label =
-      disciplineLabel(
-        activeDiscipline
-      );
-
-    if (combatTitle) {
-      combatTitle.textContent =
-        label;
-    }
-
-    if (combatText) {
-      combatText.textContent =
-        `${label} Combat Arsenal`;
-    }
-
-    // Stay on the Arsenal landing page.
-    // Do not automatically redirect to Combat.
-    showCombatPanel();
+    // Existing server-side gates remain authoritative. This page does not
+    // create assignments or change eligibility, award records, or XP.
+    remoteAccess = resolveF8RemoteAccess(athlete);
+    const trainer = resolveAthleteShadowRoute({ athleteId, athlete }, activeDiscipline);
+    const route = getYouthCombatRoute(activeDiscipline);
+    const label = disciplineLabel(activeDiscipline);
+    const openTrainer = trainer?.journey === "road2champion" && remoteAccess.combat;
+    const cardState = (name, status, action, enabled) => {
+      const card = $(name + "Card");
+      $(name + "Status").textContent = status;
+      $(name + "Action").textContent = action;
+      card.disabled = !enabled;
+    };
+    cardState("combat", label + " · Road to Champion", openTrainer ? "Open Combat →" : route ? "Open Combat →" : "Unavailable", Boolean(route));
+    cardState("strength", remoteAccess.strength ? "Spartan Training" : "Coach-led Acts of Strength",
+      remoteAccess.strength ? "Open Strength →" : "View Acts →", true);
+    cardState("honor", remoteAccess.honor ? "Character Development" : "Coach-led Acts of Honor",
+      remoteAccess.honor ? "Open Honor →" : "View Acts →", true);
+    $("recognitionHistory").hidden = !([athlete.actsOfStrength, athlete.actsOfHonor].some(items => Array.isArray(items) && items.length));
+    if (accessStatus) accessStatus.hidden = true;
+    if (badgePanel) badgePanel.hidden = true;
 
   } catch (err) {
     console.error(
