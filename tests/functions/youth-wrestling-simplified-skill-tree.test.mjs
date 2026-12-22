@@ -92,3 +92,11 @@ test("all Youth athlete Skill Trees use the same athlete-facing introduction",()
   assert.doesNotMatch(html,/Coaches continue to use the full Skill Cards/);
  }
 });
+
+test("Youth extended-development copy is athlete-facing without changing rank access",()=>{
+ const source=readFileSync("public/assets/js/youth-simplified-skill-tree.js","utf8");
+ assert.match(source,/Champion · Extended Development/);
+ assert.match(source,/Continue refining your skills with guidance from your coach\./);
+ assert.doesNotMatch(source,/legacy T7 access path|This list does not create a new unlock/);
+ assert.match(source,/canViewPlacement\(group\.placement, athlete\.progressionTier, athlete\.curriculumTier\)/);
+});

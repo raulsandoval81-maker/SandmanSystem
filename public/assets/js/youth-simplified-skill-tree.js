@@ -16,12 +16,12 @@ function renderRank(group, athlete, familyProgress, discipline) {
   const unlocked = canViewPlacement(group.placement, athlete.progressionTier, athlete.curriculumTier);
   const extension = group.placement === "CHAMPION_EXTENDED_DEVELOPMENT";
   const current = group.placement === athlete.progressionTier;
-  const heading = rankHeading(group.name, group.skills.length, group.placement, current, true, discipline);
-  if (!unlocked) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}">${heading}<p>${extension ? "Coach-directed development remains available through the existing legacy T7 access path." : "Continue progressing to view this rank's skill titles."}</p></section>`;
+  const heading = rankHeading(extension ? "Champion · Extended Development" : group.name, group.skills.length, group.placement, current, true, discipline);
+  if (!unlocked) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}">${heading}<p>${extension ? "Continue refining your skills with guidance from your coach." : "Continue progressing to view this rank's skill titles."}</p></section>`;
   const families = new Map();
   group.skills.forEach((entry) => { if (!families.has(entry.familyId)) families.set(entry.familyId, []); families.get(entry.familyId).push(entry); });
   const sections = [...families.entries()].map(([familyId, skills]) => `<div class="skill-family"><h3>${esc(familyLabel(familyId))}</h3><ul>${skills.map((entry) => renderSkill(entry, familyProgress)).join("")}</ul></div>`).join("");
-  return `<section class="rank-tree${current ? " current-rank" : ""}" data-placement="${esc(group.placement)}">${heading}${extension ? '<p class="coach-directed">Coach-directed extension. This list does not create a new unlock or certification path.</p>' : ""}${sections}</section>`;
+  return `<section class="rank-tree${current ? " current-rank" : ""}" data-placement="${esc(group.placement)}">${heading}${extension ? '<p class="coach-directed">Continue refining your skills with guidance from your coach.</p>' : ""}${sections}</section>`;
 }
 
 export async function loadYouthSimplifiedSkillTree(config) {
