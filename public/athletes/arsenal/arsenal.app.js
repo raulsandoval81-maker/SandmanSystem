@@ -9,8 +9,7 @@ import { resolveArsenalAccess, isArsenalAccessUnavailable } from "/athletes/arse
 import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js?v=pillar-cards-1";
 import { athleteArsenalPage, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
-  resolveF8RemoteAccess,
-  resolveF8ShadowActs
+  resolveF8RemoteAccess
 } from "/assets/js/f8-strength-honor-access.js";
 
 import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
@@ -615,33 +614,10 @@ async function loadUnlocks() {
 
     const { strengthRequired, honorRequired } = olderAccess;
 
-    const r2cShadowAccess =
-      isR2C
-        ? resolveF8ShadowActs(athlete)
-        : null;
-
-    const f8RemoteAccess =
-      isF8
-        ? resolveF8RemoteAccess(athlete)
-        : null;
-
-    const strengthUnlocked = isR2C
-      ? (
-          athlete.unlocks?.strength === true ||
-          r2cShadowAccess.strength
-        )
-      : isF8
-        ? f8RemoteAccess.strength
-        : olderAccess.strength;
-
-    const honorUnlocked = isR2C
-      ? (
-          athlete.unlocks?.honor === true ||
-          r2cShadowAccess.honor
-        )
-      : isF8
-        ? f8RemoteAccess.honor
-        : olderAccess.honor;
+    // Legacy Road to Champion entry must never interpret coach-led Acts as remote access.
+    const f8RemoteAccess = isR2C || isF8 ? resolveF8RemoteAccess(athlete) : null;
+    const strengthUnlocked = f8RemoteAccess ? f8RemoteAccess.strength : olderAccess.strength;
+    const honorUnlocked = f8RemoteAccess ? f8RemoteAccess.honor : olderAccess.honor;
 
     const disciplineName =
       disciplineLabel(
@@ -740,11 +716,9 @@ async function loadUnlocks() {
       setLocked(
         strengthCard,
         "Strength 🔒",
-        isR2C
-          ? "Earn Stripe 2 to unlock Strength."
-          : isF8
-            ? "Remote Strength unlocks at Prospect Stripe 1."
-            : `Earn Stripe ${strengthRequired} in ${disciplineName}, or ask Coach about shared Strength access.`
+        f8RemoteAccess
+          ? "Remote Strength: " + f8RemoteAccess.strengthRequirement
+          : `Earn Stripe ${strengthRequired} in ${disciplineName}, or ask Coach about shared Strength access.`
       );
     }
 
@@ -777,11 +751,9 @@ async function loadUnlocks() {
       setLocked(
         honorCard,
         "Honor 🔒",
-        isR2C
-          ? "Earn Stripe 3 to unlock Honor."
-          : isF8
-            ? "Remote Honor unlocks at Prospect Stripe 1."
-            : `Earn Stripe ${honorRequired} in ${disciplineName}, or ask Coach about shared Honor access.`
+        f8RemoteAccess
+          ? "Remote Honor: " + f8RemoteAccess.honorRequirement
+          : `Earn Stripe ${honorRequired} in ${disciplineName}, or ask Coach about shared Honor access.`
       );
     }
 
