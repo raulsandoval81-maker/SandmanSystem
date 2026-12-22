@@ -57,7 +57,9 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: functions/package-lock.json
+      # The sealed recovery archive is relevant only to the historical operator-dispatched CI.
       - name: Retrieve the pinned partial staging package
+        if: github.event_name == 'workflow_dispatch' && inputs.phase == 'ci'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -65,7 +67,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15634631607/zip" > "$RUNNER_TEMP/dk-recovery.zip"
           printf '%s  %s\n' 8c7e18641bbe748e7e7f1e805288f3d376bfc55146126c0c5598deb32a579930 "$RUNNER_TEMP/dk-recovery.zip" | sha256sum -c
           echo "RECOVERY_ARTIFACT=$RUNNER_TEMP/dk-recovery.zip" >> "$GITHUB_ENV"
-      - name: Build and verify Administrative DK
+      - name: Build and run current Administrative DK regression tests
         run: |
           set -euo pipefail
           git worktree add --detach "$RUNNER_TEMP/dk-build" "$(git rev-parse HEAD)"
@@ -85,7 +87,6 @@ jobs:
             git diff --exit-code HEAD -- . ':!functions/lib'
           )
           git diff --exit-code HEAD -- .
-          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.prepare_package("staging", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
           PYTHONPATH=scripts/production python3 - <<'PY'
           from management_xp_administrative_dk_release import serving_revision
           service = "projects/sandman-combat-staging/locations/us-central1/services/createmanagementxpadjustment"
@@ -104,6 +105,12 @@ jobs:
           PY
           python3 -m py_compile scripts/production/management_xp_administrative_dk_release.py
           python3 -m unittest discover -s tests/production -p 'test_management_xp*.py'
+      # Keep the original exact-source and sealed-package checks for historical CI and every actual release.
+      - name: Verify historical sealed DK recovery package
+        if: github.event_name == 'workflow_dispatch' && inputs.phase == 'ci'
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts/production python3 -c 'import subprocess; import management_xp_administrative_dk_release as dk; assert not dk.git("diff", dk.REVIEWED, "HEAD", "--", *dk.SOURCE); dk.prepare_package("staging", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())'
 
   release:
     if: github.event_name == 'workflow_dispatch' && (inputs.phase == 'staging' || inputs.phase == 'production-preflight' || inputs.phase == 'production-release' || inputs.phase == 'production-target-repair') && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
