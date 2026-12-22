@@ -221,7 +221,7 @@ def selftest(root):
         "CONFIRM_PROJECT":PROJECT,"CONFIRM_TARGET":TARGET,"GITHUB_SHA":"a"*40,"CONFIRM_HEAD":"a"*40}
     guard(env)
     for k,v in [("CONFIRM_PROJECT","sandmandashboard"),("GITHUB_REF","refs/heads/elsewhere"),
-                ("CONFIRM_TARGET","b"*40),("GITHUB_RUN_ATTEMPT","2"),("CONFIRM_HEAD","b"*40")]:
+                ("CONFIRM_TARGET","b"*40),("GITHUB_RUN_ATTEMPT","2"),("CONFIRM_HEAD","b"*40)]:
         try:
             guard({**env,k:v})
         except RuntimeError:
