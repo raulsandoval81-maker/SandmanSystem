@@ -1,5 +1,5 @@
 import { createCombatIqRun, CombatIqRunError } from "/assets/js/combat-iq/engine.js";
-import { combatIqActiveDiscipline, combatIqAthleteAge, eligiblePacks } from "/assets/js/combat-iq/access-policy.js";
+import { combatIqActiveDiscipline, combatIqAgeAccess, eligiblePacks } from "/assets/js/combat-iq/access-policy.js";
 import { loadCombatIqBank, loadCombatIqCatalog } from "/assets/js/combat-iq/question-bank.js";
 import { loadCombatIqProgress, recordCombatIqRound } from "/assets/js/combat-iq/progress.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -296,16 +296,24 @@ elements.next.addEventListener("click", () => {
 document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => start(button.dataset.mode)));
 elements.pack.addEventListener("change", () => loadPack().catch(showError));
 elements.difficulty.addEventListener("change", refreshModes);
-function showError(error) { elements.picker.hidden = true; elements.error.textContent = `COMBAT_IQ could not load: ${error.message}`; elements.error.hidden = false; }
+class CombatIqAgeGateError extends Error {}
+function showError(error) { elements.picker.hidden = true; elements.error.textContent = error instanceof CombatIqAgeGateError ? error.message : `COMBAT_IQ could not load: ${error.message}`; elements.error.hidden = false; }
 
 try {
   const self = await resolveSignedInSelfAthlete();
   if (!self.athlete || !self.athleteId) throw new Error("Sign in with your Athlete account to play.");
-  athleteId = self.athleteId; athleteAge = combatIqAthleteAge(self.athlete);
+  const ageAccess = combatIqAgeAccess(self.athlete);
+  athleteId = self.athleteId; athleteAge = ageAccess.age;
   const experience = athleteExperience(self.athlete, athleteId);
   document.body.classList.toggle("f4-athlete", experience === "full");
   document.body.classList.remove("combat-iq-profile-pending");
-  if (athleteAge === null) throw new Error("Your athlete profile needs a valid age before rules packs can be selected.");
+  if (experience === "mini") {
+    const quote = document.querySelector(".combat-iq-hero blockquote");
+    if (quote) quote.textContent = "To be the best, learn the rules. Then be the best at them.";
+  }
+  if (!ageAccess.allowed) throw new CombatIqAgeGateError(athleteAge === null
+    ? "Ask your coach to confirm your age before opening Combat IQ."
+    : "Combat IQ opens at age 9. Learn the rules with your coach on the mat for now.");
   let profileSelection = "";
   try { profileSelection = localStorage.getItem(`sandman_active_discipline_${athleteId}`) || ""; } catch { /* Use the profile default. */ }
   activeDiscipline = combatIqActiveDiscipline(self.athlete, profileSelection);

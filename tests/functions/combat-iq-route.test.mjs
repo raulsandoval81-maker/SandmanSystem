@@ -9,10 +9,13 @@ test("Athlete Drawer exposes the guarded Combat IQ route for both journeys", asy
   const nav = await read("public/assets/js/athlete-nav.js");
   assert.equal((nav.match(/\["Combat_IQ", "\/athletes\/combat-iq\/"\]/g) || []).length, 2);
   assert.match(nav, /resolveSignedInSelfAthlete/);
+  assert.match(nav, /combatIqAgeAccess\(resolved\.athlete\)\.allowed/);
   assert.match(nav, /here\.startsWith\("\/athletes\/combat-iq\/"\)/);
   const controller = await read("public/athletes/combat-iq/combat-iq.js");
   assert.ok(controller.indexOf("await resolveSignedInSelfAthlete()") < controller.indexOf("await loadCombatIqCatalog()"));
   assert.match(controller, /Sign in with your Athlete account to play/);
+  assert.ok(controller.indexOf("if (!ageAccess.allowed)") < controller.indexOf("await loadCombatIqCatalog()"));
+  assert.match(controller, /Combat IQ opens at age 9/);
 });
 
 test("route carries brand, modes, accessible feedback, responsive and Day/Night tokens", async () => {
