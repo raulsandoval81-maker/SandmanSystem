@@ -12,6 +12,7 @@ on:
       - 'tests/functions/combat-iq-access-policy.test.mjs'
       - '.github/workflows/youth-age-lane-policy-check.yml'
       - 'scripts/staging/youth_age_1340_preflight.py'
+      - 'scripts/staging/youth_age_1340_reconcile.py'
       - '.github/actions/youth-age-1340-readonly/action.yml'
 permissions:
   contents: read
@@ -52,4 +53,23 @@ jobs:
           assert len(set(plan.HOST_PATHS)) == len(plan.HOST_PATHS) == 15
           assert len(set(plan.FUNCTIONS)) == len(plan.FUNCTIONS) == 15
           print("Read-only guard checks passed.")
+          PY
+
+      - name: Validate reconciliation guard and conflict behavior
+        run: |
+          python3 -m py_compile scripts/staging/youth_age_1340_reconcile.py
+          PYTHONPATH=scripts/staging python3 - <<'PY'
+          import youth_age_1340_reconcile as r
+          env = dict(GITHUB_REPOSITORY=r.pre.REPO,GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",GITHUB_WORKFLOW_REF=r.pre.REPO+"/.github/workflows/"+r.pre.WORKFLOW+"@refs/heads/main",CONFIRM_PROJECT=r.scan.PROJECT,CONFIRM_TARGET=r.scan.TARGET,STAGING_RELEASE="youth-age-1340",STAGING_ACTION="youth-age-1340-readonly",GITHUB_SHA="a"*40,CONFIRM_HEAD="a"*40,REVIEWED_RECEIPT=r.RECEIPT)
+          r.guard(env)
+          for change in ({"CONFIRM_PROJECT":"sandmandashboard"},{"REVIEWED_RECEIPT":"bad"},{"RELEASE_APPROVAL":"apply"},{"GITHUB_RUN_ATTEMPT":"2"}):
+              try: r.guard({**env,**change})
+              except RuntimeError: continue
+              raise AssertionError("Reconciliation guard accepted invalid input")
+          assert r.delta(b"a\nb\nc\n",b"a\nb\nc\n",b"a\nB\nc\n")==b"a\nB\nc\n"
+          assert r.delta(b"A\nb\nc\nd\n",b"a\nb\nc\nd\n",b"a\nb\nc\nD\n")==b"A\nb\nc\nD\n"
+          try: r.delta(b"a\nX\nc\n",b"a\nb\nc\n",b"a\nY\nc\n")
+          except RuntimeError: pass
+          else: raise AssertionError("Conflict was silently accepted")
+          print("Read-only receipt and three-way delta guards passed.")
           PY

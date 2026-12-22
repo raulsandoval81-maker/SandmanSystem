@@ -15,7 +15,12 @@ runs:
           REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
         run: |
           python3 -m py_compile scripts/staging/youth_age_1340_preflight.py
-          python3 scripts/staging/youth_age_1340_preflight.py --guard-only
+          if [ -n "$REVIEWED_RECEIPT" ]; then
+            python3 -m py_compile scripts/staging/youth_age_1340_reconcile.py
+            python3 scripts/staging/youth_age_1340_reconcile.py --guard-only
+          else
+            python3 scripts/staging/youth_age_1340_preflight.py --guard-only
+          fi
       - uses: actions/checkout@v5
         with:
           ref: c27460d46639515c183650bdc482e590619ec066
@@ -63,6 +68,32 @@ runs:
           test "$(git diff --name-only HEAD -- tests)" = "tests/functions/combat-iq-access-policy.test.mjs"
           git diff --exit-code HEAD -- public
           node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs tests/functions/combat-iq-route.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
+      - uses: actions/checkout@v5
+        if: github.event.inputs.protected_2c_expected_hosting_release != ''
+        with:
+          ref: 3437df88887ef286caebc35db74f66b28c684965
+          path: youth-age-1318
+          persist-credentials: false
+          sparse-checkout: |
+            public
+            functions
+      - name: Rebuild exact earlier policy source for semantic delta (offline)
+        if: github.event.inputs.protected_2c_expected_hosting_release != ''
+        shell: bash
+        run: |
+          for repo in youth-prior youth-age-1318; do
+            npm ci --prefix "$repo/functions" --ignore-scripts
+            npm --prefix "$repo/functions" run build
+            git -C "$repo" diff --exit-code HEAD -- public
+          done
+      - name: Retrieve sealed read-only inventory receipt
+        if: github.event.inputs.protected_2c_expected_hosting_release != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17605532529/zip" > "$RUNNER_TEMP/youth-inventory.zip"
+          printf '%s  %s\n' ae8e93b32f87b80921ee9937c12f1d55ec71b2f24ef58680d07b4dc93ce183d8 "$RUNNER_TEMP/youth-inventory.zip" | sha256sum -c
       - id: reader
         uses: google-github-actions/auth@v3
         with:
@@ -84,11 +115,18 @@ runs:
           RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
           REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
           STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
-        run: python3 scripts/staging/youth_age_1340_preflight.py youth-candidate youth-prior youth-before
+        run: |
+          if [ -n "$REVIEWED_RECEIPT" ]; then
+            python3 scripts/staging/youth_age_1340_reconcile.py youth-prior youth-age-1318 youth-before youth-candidate "$RUNNER_TEMP/youth-inventory.zip"
+          else
+            python3 scripts/staging/youth_age_1340_preflight.py youth-candidate youth-prior youth-before
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: youth-age-1340-staging-inventory
-          path: youth-age-1340-staging-inventory.json
+          path: |
+            youth-age-1340-staging-inventory.json
+            youth-age-1340-reconciliation.json
           if-no-files-found: warn
           retention-days: 7
