@@ -216,3 +216,24 @@ html:not([data-athlete-theme="night"]) .athlete-app #progressLabel{
   color:var(--athlete-muted);
   flex:0 0 auto;
 }
+
+/* Match Teen My Progress structure without adding Strength/Honor progression. */
+body.youth-progress .profile-combat-banner img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:12px}
+body.youth-progress .profile-combat-banner[hidden],body.youth-progress .profile-journey-rank-badge[hidden]{display:none}
+body.youth-progress .combat-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+body.youth-progress .profile-journey-rank-badge{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
+body.youth-progress .rank-stats{flex-wrap:wrap;justify-content:space-between}
+body.youth-progress .profile-accordion{border:1px solid var(--athlete-line);border-radius:12px;padding:12px;margin:0;overflow:hidden}
+body.youth-progress .profile-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;cursor:pointer;list-style:none;font-weight:800}
+body.youth-progress .profile-accordion summary::-webkit-details-marker{display:none}
+body.youth-progress .profile-accordion summary::after{content:"›";font-size:1.3rem;flex-shrink:0;color:var(--athlete-gold)}
+body.youth-progress .profile-accordion[open] summary::after{content:"⌄"}
+body.youth-progress .profile-latest{margin-left:auto;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:.88rem}
+body.youth-progress .recent-feed-accordion[open] summary{margin-bottom:12px}
+body.youth-progress #combat-collections{display:grid;gap:12px;margin-top:16px}
+body.youth-progress .profile-accordion ul{padding-left:20px;overflow-wrap:anywhere}
+@media(max-width:520px){
+  body.youth-progress .combat-header{gap:10px}
+  body.youth-progress .profile-journey-rank-badge{width:48px;height:48px}
+  body.youth-progress .profile-accordion summary{gap:8px}
+}
