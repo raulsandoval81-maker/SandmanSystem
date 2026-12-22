@@ -115,10 +115,10 @@ async function load() {
     requested || athlete.activeDiscipline || athlete.primaryDiscipline || athlete.discipline || athlete.sport || ""
   ));
   const combat = context.progression || {};
-  const discipline = context.activeDiscipline;
+  const discipline = context.discipline;
   const track = gardenTrack(athlete, combat, athleteId);
   const candidates = [combat.rankName, combat.tierName, combat.rank, combat.progressionTier, combat.tier, combat.tierCode, combat.tierNum, combat.rankNum];
-  const art = track === "youth" && discipline && (context.disciplineRecordKey || context.usesTopLevelXp)
+  const art = track === "youth" && discipline && (context.recordKey || context.usesTopLevelXp)
     ? candidates.map(displayRank => gardenArtForRecord({ track, discipline, combat, displayRank })).find(Boolean)
     : "";
   if (art) {
