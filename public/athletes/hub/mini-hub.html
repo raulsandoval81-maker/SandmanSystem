@@ -41,7 +41,13 @@
     }
     .youth-home-competition-card strong { font-size: 1rem; line-height: 1.3; }
     .youth-home-competition-card span { color: var(--athlete-muted); font-size: .95rem; line-height: 1.45; }
-    .youth-home-standard { display: block; width: min(100%, 980px); height: auto; margin: 0 auto; border-radius: 14px; }
+    .youth-home-standard-frame {
+      box-sizing: border-box; width: 100%; margin: 0; padding: clamp(14px, 2.6vw, 28px);
+      display: grid; place-items: center; border: 1px solid rgba(212,175,55,.52); border-radius: 18px;
+      background: linear-gradient(145deg, #f2ead8 0%, #e5dbc4 62%, #c7b993 100%);
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+    }
+    .youth-home-standard { display: block; width: min(100%, 720px); height: auto; margin: 0 auto; border-radius: 14px; }
     @media (max-width: 560px) {
       body.youth-home-base .wrap { padding: 16px; gap: 16px; }
       body.youth-home-base .athlete-journey-grid, .youth-home-competition-grid { grid-template-columns: minmax(0,1fr); }
@@ -95,8 +101,10 @@
           <div class="youth-home-competition-card"><strong>Team</strong><span>We compete together.</span></div>
         </div>
       </section>
-      <img class="youth-home-standard" src="/assets/images/brand/combat-is-life-youth.webp"
-           alt="Combat Is Life. These are the rules of life: Focus, Effort, Attitude, Respect. Character. Sandman Combat. Winners for life." width="1122" height="1402" loading="lazy" />
+      <figure class="youth-home-standard-frame" aria-label="Sandman Combat daily standard poster">
+        <img class="youth-home-standard" src="/assets/images/brand/combat-is-life-youth.webp"
+             alt="Combat Is Life. These are the rules of life: Focus, Effort, Attitude, Respect. Character. Sandman Combat. Winners for life." width="1122" height="1402" loading="lazy" />
+      </figure>
     </section>
   </main>
 <script type="module">
