@@ -156,6 +156,7 @@ on:
           - adult-quest-1325-awards-create
           - adult-quest-1325-full-verify
           - adult-quest-1325-full-apply
+          - adult-quest-1325-resume-promotion-hosting
           - leaderboard-staging-deploy
           - shadow-pilot-temp-fixture
           - home-arsenal-signed-in
@@ -8934,3 +8935,50 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: adult-quest-full-staging-receipt, path: adult-quest-full-staging-receipt.json, if-no-files-found: error, retention-days: 7}
+
+  adult-quest-1325-resume-promotion-hosting:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.release_id == 'adult-quest-1325' && inputs.action == 'adult-quest-1325-resume-promotion-hosting' && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == '11dd8bf0e47171060744b9db1ffdf7fd91f09578' && inputs.protected_2c_expected_hosting_version == github.sha && inputs.protected_2c_expected_hosting_release == '6c6f9c2d86405e1d71502e705f1d6e014bdca2a757bfd6bf83d189b69f8dbd3d' && inputs.protected_2c_deployment_approval == 'APPROVE_ADULT_1325_RESUME_PROMOTION_AND_HOSTING'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions: {contents: read, id-token: write}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/staging
+            .github/actions/adult-quest-staging-package
+      - uses: ./.github/actions/adult-quest-staging-package
+      - id: reader
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - id: creator
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+      - run: python3 scripts/staging/adult_quest_full_resume.py resume adult-candidate adult-prior
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ inputs.protected_2c_expected_hosting_version }}
+          CONFIRM_TARGET: ${{ inputs.protected_2c_exact_merge_sha }}
+          STAGING_RELEASE: ${{ inputs.release_id }}
+          STAGING_ACTION: ${{ inputs.action }}
+          RELEASE_APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
+          REVIEWED_RECEIPT: ${{ inputs.protected_2c_expected_hosting_release }}
+          STAGING_BASELINE_TOKEN: ${{ steps.reader.outputs.access_token }}
+          STAGING_CREATE_TOKEN: ${{ steps.creator.outputs.access_token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: adult-quest-resume-receipt, path: adult-quest-resume-receipt.json, if-no-files-found: error, retention-days: 7}
