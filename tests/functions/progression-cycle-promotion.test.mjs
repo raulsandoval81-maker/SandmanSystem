@@ -106,7 +106,7 @@ test("active promotion metadata keeps Road2Champion Champion and uses Path2Legen
   for (const discipline of ["wrestling", "submission-grappling", "boxing", "kickboxing"]) {
     assert.deepEqual(RANK_META[discipline].F4.T2, { rankName: "Hero", rankColor: "purple" });
   }
-  assert.deepEqual(RANK_META.mma.F4.T1, { rankName: "Champion", rankColor: "purple" });
+  assert.deepEqual(RANK_META.mma.F4.T1, { rankName: "Warrior", rankColor: "blue" });
 });
 
 test("legacy athletes get a deterministic non-destructive cycle fallback", () => {
@@ -190,7 +190,7 @@ test("only the narrowed promotion action is exported live", () => {
 
 test("athlete profile renders intentional active XP zero before historical buckets", () => {
   const profileSource = readFileSync("public/athletes/profile/profile.js", "utf8");
-  const activeIndex = profileSource.indexOf("a.xp ??");
+  const activeIndex = profileSource.indexOf("combat.xp ??");
   const bucketIndex = profileSource.indexOf("xpDaily + xpArena + xpFightIQ");
   assert.ok(activeIndex >= 0 && bucketIndex > activeIndex);
 });

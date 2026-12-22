@@ -19,22 +19,12 @@ export const LADDER = Object.freeze({
     },
   },
 
-  // ✅ ADD THIS
   foundry4Adult: {
     order: ["T0", "T1", "T2", "T3", "T4"],
-    names: {
-      T0: "Foundation",
-      T1: "Development",
-      T2: "Integration",
-      T3: "Refinement",
-      T4: "Mastery",
-    },
+    names: { T0: "Apprentice", T1: "Warrior", T2: "Hero", T3: "Veteran", T4: "Master" },
     colors: {
-      Foundation:  "#ffffff", // White
-      Development: "#007aff", // Blue
-      Integration: "#af52de", // Purple
-      Refinement:  "#8e6b3a", // Brown
-      Mastery:     "#111111", // Black
+      Apprentice: "#9ca3af", Warrior: "#2196f3", Hero: "#9c27b0",
+      Veteran: "#6d2b24", Master: "#000000",
     },
   },
 

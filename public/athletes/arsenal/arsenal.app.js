@@ -1,3 +1,4 @@
+import { isAdult, adultQuest, adultStudy, mmaTree } from "/assets/js/adult-quest.js";
 import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { combatDashboardModel } from "/assets/js/lane-dashboard-state.js";
@@ -489,6 +490,8 @@ async function loadUnlocks() {
         "wrestling";
     }
 
+    const adult = isAdult(athlete) ? adultQuest(athlete, urlDiscipline || storedDiscipline) : null;
+
     console.log(
       "Arsenal discipline resolved:",
       {
@@ -593,7 +596,12 @@ async function loadUnlocks() {
         combat
       );
 
-    const olderAccess = olderPillarAvailability(athlete, combat);
+    // A stale Adult selection cannot borrow primary stripes. Explicit Coach
+    // unlocks and the original session/preview eligibility checks still apply.
+    const olderAccess = olderPillarAvailability(athlete,
+      adult && (!adult.ids.includes(activeDiscipline) ||
+        (combat === athlete && activeDiscipline !== normalizeDiscipline(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport)))
+        ? {} : combat);
 
     /*
       New teen/adult / F4
@@ -649,7 +657,21 @@ async function loadUnlocks() {
       );
 
     const trainer = resolveAthleteShadowRoute(resolved, activeDiscipline);
-    setOpen(
+    if (adult) {
+      const study = adultStudy(athlete, athleteId);
+      if (study) {
+        setOpen(combatCard, "Combat", "MMA Skill Tree · Trainer unavailable",
+          canonicalAthleteHref(mmaTree, athleteId, "mma"));
+        pillarDetail(combatCard, {
+          progress: study.xp === null ? study.rank : study.rank + " · " + rankProgressCopy(study.xp, study.cap).amount,
+          action: "Open MMA Skill Tree",
+        });
+      } else {
+        setLocked(combatCard, "Combat", adult.message || "MMA training unavailable");
+      }
+    } else if (activeDiscipline === "mma") {
+      setLocked(combatCard, "Combat", "Unable to verify your Adult MMA assignment.");
+    } else setOpen(
       combatCard,
       "Combat",
       `Stripe ${Math.max(1, stripe + 1)} · Current lane`,
@@ -659,8 +681,8 @@ async function loadUnlocks() {
       `&discipline=${encodedDiscipline}`
     );
 
-    const directWork = athleteId.startsWith("F4_") && !isR2C && !isF8;
-    if (directWork) {
+    const directWork = (athleteId.startsWith("F4_") || Boolean(adult?.discipline)) && !isR2C && !isF8;
+    if (directWork && !adult) {
       const rank = combatDashboardModel(athlete, activeDiscipline);
       const progress = rankProgressCopy(rank.xp, rank.cap).status;
       const percent = /^(\d+%) to next rank$/.exec(progress)?.[1];

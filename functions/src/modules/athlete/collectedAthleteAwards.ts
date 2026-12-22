@@ -7,7 +7,7 @@ import { COACH_STAFF_ROLES, requireActiveStaff, requireCoachAthleteAccess } from
 const RANKS = {
   youth: ["Shadow", "Prospect", "Competitor", "Contender", "Champion"],
   teen: ["Apprentice", "Warrior", "Hero", "Veteran", "Legend"],
-  adult: ["Apprentice", "Warrior", "Champion", "Veteran", "Mastery"],
+  adult: ["Apprentice", "Warrior", "Hero", "Veteran", "Master"],
 };
 const SPORTS = new Set(["wrestling","boxing","muay-thai","mma","jiu-jitsu","judo","karate","taekwondo"]);
 
@@ -58,6 +58,16 @@ export function legacyCollectedBadges(athlete: Record<string, unknown>): Badge[]
   return [...rows.values()];
 }
 
+export function adultAwardConflict(award: NonNullable<ReturnType<typeof normalizeCollectedAward>>,
+    existing: unknown, athlete: Record<string, unknown>) {
+  if (award.track !== "adult") return false;
+  const stored = object(existing).rank;
+  if (stored && stored !== award.rank) return true;
+  return award.kind === "badge" && legacyCollectedBadges(athlete).some(b =>
+    (!b.sport || b.sport === award.sport) && b.tier === award.tier &&
+    b.rank.toLowerCase() !== award.rank.toLowerCase());
+}
+
 export function collectedAwardTransition(state: unknown, action: "earn" | "present", kind: "badge" | "belt") {
   if (action === "earn") return state == null ? "create" : "same";
   if (kind !== "belt" || state !== "earned" && state !== "presented") return "reject";
@@ -99,7 +109,11 @@ export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
       if (!award || award.id !== doc.id || value.state !== "earned" && value.state !== "presented") return [];
       if (typeof value.legacyBadgeId === "string") linked.add(value.legacyBadgeId);
       const earnedStripes = award.kind === "belt" ? verifiedBeltStripeCount(value.earnedStripes) : null;
-      return [{...award,state:value.state,...(earnedStripes === null ? {} : {earnedStripes})}];
+      // Keep the recorded title of historical awards, even when metadata changed.
+      const stored = typeof value.rank === "string" ? value.rank.trim() : "";
+      const legacy = award.track === "adult" && stored && stored !== award.rank
+        ? { rank: stored, needsRankReview: true } : {};
+      return [{...award,...legacy,state:value.state,...(earnedStripes === null ? {} : {earnedStripes})}];
     });
     return {records,legacyBadges:legacyCollectedBadges(athlete).filter((b) => !linked.has(b.id))};
   }
@@ -117,6 +131,9 @@ export const collectedAthleteAwards = onCall(async ({auth, data: input}) => {
     if (!live) throw new HttpsError("not-found","Athlete not found.");
     requireCoachAthleteAccess(actor,live);
     const ref = awards.doc(award.id), existing = (await tx.get(ref)).data();
+    if (adultAwardConflict(award, existing, live)) {
+      throw new HttpsError("failed-precondition","Existing Adult rank award needs Coach review.");
+    }
     if (existing && existing.state !== "earned" && existing.state !== "presented") {
       throw new HttpsError("failed-precondition","Existing award needs review.");
     }

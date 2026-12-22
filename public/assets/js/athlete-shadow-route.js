@@ -1,5 +1,7 @@
 import { normalizeDisciplineId, findCanonicalDisciplineRecord } from "./discipline-policy.js";
 
+import { adultStudy, isAdult, mmaTree } from "./adult-quest.js";
+
 const pilotSports = new Set(["boxing", "muay-thai", "wrestling"]);
 const inactive = new Set(["archived", "cancelled", "canceled", "disabled", "dropped", "frozen", "inactive",
   "paused", "removed", "revoked", "suspended", "withdrawn"]);
@@ -83,6 +85,9 @@ export function resolveAthleteShadowRoute(verified, sport) {
 }
 
 export function athleteSkillTreePage(verified, sport, experience) {
+  if (verified?.athlete && isAdult(verified.athlete)) {
+    return experience === "full" && adultStudy(verified.athlete, verified.athleteId) ? mmaTree : "";
+  }
   const assignment = resolveSportAssignment(verified, sport, experience === "mini");
   if (!assignment) return "";
   // Study pages currently uppercase their document key. Only link a matching key.

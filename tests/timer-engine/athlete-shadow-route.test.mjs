@@ -1,12 +1,8 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
-const code = text => "data:text/javascript;base64," + Buffer.from(text).toString("base64");
 const root = "public/";
-const shared = root + "assets/js/";
-const policy = code(readFileSync(shared + "discipline-policy.js", "utf8"));
-const {resolveAthleteShadowRoute, athleteShadowHref} = await import(code(
-  readFileSync(shared + "athlete-shadow-route.js", "utf8").replace("./discipline-policy.js", policy)));
+import { resolveAthleteShadowRoute, athleteShadowHref } from "../../public/assets/js/athlete-shadow-route.js";
 const data = () => ({athleteId:"F4_TEST",athlete:{
   primaryDiscipline:"boxing", activeDiscipline:"boxing", disciplineIds:["boxing","muay-thai"],
   programTrack:"path2legend", tier:"T2", disciplines:{

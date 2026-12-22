@@ -64,6 +64,17 @@ export const promoteTier = onCall(async (req) => {
     }
 
     const programKind = normalizeProgramKind(athlete);
+    // Some legacy MMA records classify as F4. Never promote through a
+    // historical four-rank title, inconsistent cap, or conflicting tier.
+    if (programKind === "mma" && base === "F4") {
+      const expected = RANK_META.mma.F4?.[tier];
+      const labels = [athlete.rankName, athlete.tierName, athlete.rank].filter(Boolean);
+      if (!expected || labels.some(v => String(v).trim().toLowerCase() !== expected.rankName.toLowerCase()) ||
+          (athlete.xpCap != null && Number(athlete.xpCap) !== transition.current.xpCap) ||
+          [athlete.progressionTier, athlete.tierCode].some(v => v && String(v).toUpperCase() !== tier)) {
+        throw new HttpsError("failed-precondition", "MMA_RANK_REQUIRES_COACH_REVIEW");
+      }
+    }
     const nextCycle = nextProgressionCycle(athlete, transition.next.tier, logRef.id);
     const rankMeta = RANK_META[programKind]?.[base]?.[transition.next.tier];
     const rankName = base === "F8" ? transition.next.rankName

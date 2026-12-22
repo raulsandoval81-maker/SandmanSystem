@@ -10,7 +10,8 @@ const code = value => {
 export function athleteJourney(athlete = {}) {
   const values = [athlete.programTrack, athlete.journey, athlete.track, athlete.trackCode, athlete.program];
   const known = new Set(["road2champion", "r2c", "z2h", "zero2hero", "path2legend", "p2l", "quest2mastery", "q2m"]);
-  return values.map(code).find(value => known.has(value)) || "";
+  return values.map(code).map(value => /^(questtomastery|quest2mastery|q2m)(mma|submissiongrappling)?$/.test(value)
+    ? "quest2mastery" : value).find(value => known.has(value)) || "";
 }
 
 export function athleteExperience(athlete = {}, verifiedId = "") {

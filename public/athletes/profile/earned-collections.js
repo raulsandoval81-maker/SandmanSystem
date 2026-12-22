@@ -55,7 +55,7 @@ export function paintEarnedCollections(doc, data, failure = false) {
     } else {
       const list = doc.createElement("ul");
       for (const badge of badges) {
-        const row = text(doc,"li",badge.rank + " · " + (sports.get(badge.sport) || "Sport not recorded"));
+        const row = text(doc,"li",badge.rank + (badge.needsRankReview ? " (Coach review)" : "") + " · " + (sports.get(badge.sport) || "Sport not recorded"));
         const img = badgeArt(doc,badge);
         if (img) row.prepend(img);
         list.append(row);
@@ -70,13 +70,13 @@ export function paintEarnedCollections(doc, data, failure = false) {
   beltList.hidden = !belts.length;
   for (const belt of belts) {
     const state = belt.state === "presented" ? "Presented" : "Earned · awaiting presentation";
-    const item = text(doc,"li",belt.rank + " · " + (sports.get(belt.sport) || "Sport not recorded") + " · " + state);
+    const item = text(doc,"li",belt.rank + (belt.needsRankReview ? " (Coach review)" : "") + " · " + (sports.get(belt.sport) || "Sport not recorded") + " · " + state);
     const sport = belt.sport === "mma" ? "boxing" : (belt.sport || "");
     const art = athleteBeltArt(belt.tier,{
       youth:belt.track === "youth", discipline:sport, presentation:true,
       earnedStripes:belt.earnedStripes,
     });
-    if (art) {
+    if (art && !belt.needsRankReview) {
       const decoration = doc.createElement("span");
       decoration.style.display = "block";
       decoration.innerHTML = art;

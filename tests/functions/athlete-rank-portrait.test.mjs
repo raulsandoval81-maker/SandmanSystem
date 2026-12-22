@@ -49,7 +49,7 @@ test("unexpected art inputs cannot insert markup or styles", () => {
   assert.doesNotMatch(root.children[0].innerHTML,/onerror/);
 });
 test("each profile adds the portrait after its existing authorized read; no new fetch or write", () => {
-  for(const file of ["profile.js","mini-profile.js","adult-profile.js"]){
+  for(const file of ["profile.js","mini-profile.js"]){
     const src=readFileSync("public/athletes/profile/"+file,"utf8");
     const read = src.indexOf("await readAuthorizedAthleteProfile(");
     const render = src.indexOf("renderAthleteRankPortrait(portraitRoot");

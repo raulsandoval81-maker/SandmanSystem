@@ -33,9 +33,9 @@ quest2mastery: {
   tiers: [
     { tier: "T0", name: "Apprentice", xpCap: 1000, stripeCount: 4, stripeXP: 250, badge: "f4-adult-gray-apprentice.png" },
     { tier: "T1", name: "Warrior",    xpCap: 1600, stripeCount: 4, stripeXP: 400, badge: "f4-adult-warrior.png" },
-    { tier: "T2", name: "Champion", xpCap: 2200, stripeCount: 4, stripeXP: 550, badge: "f4-adult-champion.png" },
+    { tier: "T2", name: "Hero", xpCap: 2200, stripeCount: 4, stripeXP: 550, badge: "/assets/images/badges/ranks-v2/hero-purple-v3.png" },
     { tier: "T3", name: "Veteran",  xpCap: 2800, stripeCount: 4, stripeXP: 700, badge: "f4-adult-veteran.png" },
-    { tier: "T4", name: "Mastery",   xpCap: 3200, stripeCount: 4, stripeXP: 800, badge: "f4-adult-master.png" }
+    { tier: "T4", name: "Master",   xpCap: 3200, stripeCount: 4, stripeXP: 800, badge: "f4-adult-master.png" }
 
 ]
 }

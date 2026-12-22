@@ -254,10 +254,14 @@ function displayRankName(id = "", data = {}) {
     q2m: ["Apprentice", "Warrior", "Hero", "Veteran", "Master"]
   };
 
+  if (journeyKey === "q2m" && hasTierIdentity && storedRank &&
+      storedRank.toLowerCase() !== displayLadders.q2m[tierNum]?.toLowerCase()) {
+    return storedRank + " (Coach review)";
+  }
   if (!hasTierIdentity && storedRank) {
     if (journeyKey === "z2h" && storedRank === "Hero") return "Champion";
     if (journeyKey === "p2l" && storedRank === "Champion") return "Hero";
-    if (journeyKey === "q2m" && storedRank === "Mastery") return "Master";
+    if (journeyKey === "q2m" && !displayLadders.q2m.includes(storedRank)) return storedRank + " (Coach review)";
     return storedRank;
   }
 

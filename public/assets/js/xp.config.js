@@ -180,9 +180,9 @@ prestigeYearly: { state: 3, regional: 1, national: 1 },
 ranks: {
   T0: "Apprentice",
   T1: "Warrior",
-  T2: "Champion",
+  T2: "Hero",
   T3: "Veteran",
-  T4: "Mastery"
+  T4: "Master"
 }
 
 

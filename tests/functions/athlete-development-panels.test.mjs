@@ -6,7 +6,7 @@ import { renderDevelopmentProgress } from "../../public/athletes/profile/develop
 const read=(path)=>readFileSync(path,"utf8");
 const files="public/athletes/profile/";
 
-for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","adult-profile.js"]]) {
+for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","profile.js"]]) {
   test(page + " keeps both development panels visible and read-only",()=>{
     const html=read(files+page);
     for (const lane of ["strength","honor"]) {

@@ -2,11 +2,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 const read = path => readFileSync(new URL("../public" + path, import.meta.url), "utf8");
-const moduleURL = src => "data:text/javascript;base64," + Buffer.from(src).toString("base64");
-const policy = moduleURL(read("/assets/js/discipline-policy.js"));
-const { resolveAthleteShadowRoute: resolve, athleteShadowHref: href } = await import(moduleURL(
-  read("/assets/js/athlete-shadow-route.js").replace("./discipline-policy.js", policy)
-));
+import { resolveAthleteShadowRoute as resolve, athleteShadowHref as href } from "../public/assets/js/athlete-shadow-route.js";
 const route = (overrides = {}, sport = "wrestling") => resolve({ athleteId: "STAGING_ONLY",
   athlete: { primaryDiscipline: "wrestling", programTrack: "f4", tier: "T1", ...overrides }
 }, sport);

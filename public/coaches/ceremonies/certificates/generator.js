@@ -189,9 +189,9 @@ q2m: {
   tiers: {
     0: { rank: "Apprentice", quote: "The forge reveals character.", stripes: ["I", "II", "III", "IV"] },
     1: { rank: "Warrior", quote: "Courage grows through challenge.", stripes: ["I", "II", "III", "IV"] },
-    2: { rank: "Champion", quote: "Victory belongs to the prepared.", stripes: ["I", "II", "III", "IV"] },
+    2: { rank: "Hero", quote: "Victory belongs to the prepared.", stripes: ["I", "II", "III", "IV"] },
     3: { rank: "Veteran", quote: "Experience sharpens the blade.", stripes: ["I", "II", "III", "IV"] },
-    4: { rank: "Mastery", quote: "Mastery is earned through pressure, patience, and purpose.", stripes: ["I", "II", "III", "IV"] }
+    4: { rank: "Master", quote: "Mastery is earned through pressure, patience, and purpose.", stripes: ["I", "II", "III", "IV"] }
   }
 },
 

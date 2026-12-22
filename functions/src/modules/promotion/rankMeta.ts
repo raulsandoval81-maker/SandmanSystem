@@ -76,28 +76,10 @@ const PATH2LEGEND_STRIKING: RankLadder = {
   },
 };
 
-/**
- * Quest2Mastery is MMA only.
- *
- * Apprentice → Champion → Veteran → Master
- */
+// Same five colors and caps as F4 striking, with Master at T4.
 const QUEST2MASTERY: RankLadder = {
-  T0: {
-    rankName: "Apprentice",
-    rankColor: "gray",
-  },
-  T1: {
-    rankName: "Champion",
-    rankColor: "purple",
-  },
-  T2: {
-    rankName: "Veteran",
-    rankColor: "brown",
-  },
-  T3: {
-    rankName: "Master",
-    rankColor: "black",
-  },
+  ...PATH2LEGEND_STRIKING,
+  T4: { rankName: "Master", rankColor: "black" },
 };
 
 /**
