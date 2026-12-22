@@ -41,28 +41,7 @@
     }
     .youth-home-competition-card strong { font-size: 1rem; line-height: 1.3; }
     .youth-home-competition-card span { color: var(--athlete-muted); font-size: .95rem; line-height: 1.45; }
-    .youth-home-standard { display: block; width: min(100%,600px); max-height: 360px; height: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
-    .youth-home-desktop-standard { display: none; }
-    @media (min-width: 1024px) {
-      .youth-home-standard { display: none; }
-      .youth-home-desktop-standard {
-        display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
-        gap: clamp(16px,3vw,34px); padding: 20px clamp(16px,3vw,30px);
-        border-radius: 14px; border: 1px solid #a88843; background: #101721; color: #fff8e9;
-      }
-      .youth-home-desktop-standard h2 {
-        margin: 0; color: #eed38a; font-size: clamp(1.25rem,2.25vw,2rem);
-        font-weight: 900; text-transform: uppercase; letter-spacing: .035em;
-      }
-      .youth-home-desktop-standard p { margin: 4px 0 0; font-size: .9rem; }
-      .youth-home-values {
-        display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 0; padding: 0; list-style: none;
-      }
-      .youth-home-values li {
-        border-inline-start: 1px solid #a88843; padding: 8px 4px; text-align: center;
-        font-size: clamp(.8rem,1.5vw,1.05rem); font-weight: 700; overflow-wrap: anywhere;
-      }
-    }
+    .youth-home-standard { display: block; width: min(100%, 360px); height: auto; margin: 0 auto; border-radius: 14px; }
     @media (max-width: 560px) {
       body.youth-home-base .wrap { padding: 16px; gap: 16px; }
       body.youth-home-base .athlete-journey-grid, .youth-home-competition-grid { grid-template-columns: minmax(0,1fr); }
@@ -116,20 +95,8 @@
           <div class="youth-home-competition-card"><strong>Team</strong><span>We compete together.</span></div>
         </div>
       </section>
-      <img class="youth-home-standard" src="/assets/images/brand/combat-is-life-mini.png"
-           alt="Sandman Combat Is Life: Focus, Effort, Attitude, Respect" loading="lazy" />
-      <section class="youth-home-desktop-standard" aria-labelledby="youthCombatStandard">
-        <div>
-          <h2 id="youthCombatStandard">Combat Is Life</h2>
-          <p>These are the rules of life.</p>
-        </div>
-        <ul class="youth-home-values" aria-label="F.E.A.R.">
-          <li>Focus</li>
-          <li>Effort</li>
-          <li>Attitude</li>
-          <li>Respect</li>
-        </ul>
-      </section>
+      <img class="youth-home-standard" src="/assets/images/brand/combat-is-life-youth.webp"
+           alt="Combat Is Life. These are the rules of life: Focus, Effort, Attitude, Respect. Character. Sandman Combat. Winners for life." width="1122" height="1402" loading="lazy" />
     </section>
   </main>
 <script type="module">
