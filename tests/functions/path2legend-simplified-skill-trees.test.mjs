@@ -69,7 +69,7 @@ test("legacy P2L Champion strings display as Hero without changing tier or Quest
   assert.equal(getLadderForAthlete({ ...legacy, rankName: "Hero" }), LADDER_F4);
   assert.equal(getLadderForAthlete({ uid: "F8_100", tier: "T4", rankName: "Hero" }), LADDER_F8);
   assert.equal(canonicalPath2LegendRankName({ programTrack: "Quest2Mastery", tier: "T1" }, "Champion"), "Champion");
-  assert.equal(LADDER_Q2M[2].name, "Champion");
+  assert.equal(LADDER_Q2M[2].name, "Hero");
 });
 
 test("family-level progress remains distinct from exact-card status", () => {
@@ -87,7 +87,7 @@ test("verified Path2Legend routes use the simplified tree and all legacy routes 
     assert.equal((index.match(/\/study\/skilltree\.html/g) || []).length, 5);
     for (let tier = 0; tier <= 4; tier += 1) assert.match(readFileSync(`public/athletes/arsenal/combat/p2l/${discipline}/study/skilltree-${tier}.html`, "utf8"), new RegExp(`T${tier}`));
   }
-  assert.doesNotMatch(readFileSync("public/athletes/arsenal/combat/q2m/mma/index.html", "utf8"), /\/study\/skilltree\.html/);
+  assert.match(readFileSync("public/athletes/arsenal/combat/q2m/mma/index.html", "utf8"), /\/study\/skilltree\.html/);
 });
 
 test("Boxing uses all authoritative Coach Cards without importing divergent historical athlete titles", () => {
@@ -114,12 +114,12 @@ test("Boxing uses all authoritative Coach Cards without importing divergent hist
   assert.equal(manifest.placements.some(({ skillTitle }) => skillTitle === "Distance Traps"), false);
 });
 
-test("Quest2Mastery remains blocked on its documented source conflicts", () => {
+test("Quest2Mastery resolves five ranks while retaining duplicate source IDs", () => {
   const serverRanks = readFileSync("functions/src/modules/promotion/rankMeta.ts", "utf8")
     .match(/const QUEST2MASTERY:[\s\S]*?\n};/)?.[0] || "";
   const browserRanks = readFileSync("public/assets/js/ladder.service.js", "utf8")
     .match(/export const LADDER_Q2M =[\s\S]*?\n];/)?.[0] || "";
-  assert.doesNotMatch(serverRanks, /T4:/);
+  assert.match(serverRanks, /T4: .*"Master"/);
   assert.match(browserRanks, /R4/);
 
   const q2mIds = [];

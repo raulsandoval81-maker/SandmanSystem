@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Quest2Mastery · Athlete Profile</title>
+  <title>Quest to Mastery · My Progress</title>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <link rel="stylesheet" href="/athletes/profile/profile.css?v=progress-preview-1"/>
   <link rel="stylesheet" href="/assets/css/belts.css"/>
@@ -14,92 +14,267 @@
 
 <style>
 
-.skills-tracker{
-  margin-top:14px;
-}
+  .profile-accordion-body{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.10);
+  }
 
-.skills-tracker__key{
-  display:flex;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:14px;
-  font-size:.78rem;
-  opacity:.78;
-}
+  .skills-preview-list{
+    display:grid;
+    gap:10px;
+  }
 
-.skill-progress-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  padding:10px 0;
-  border-top:1px solid rgba(255,255,255,.08);
-}
+  .skill-key{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:12px;
+    font-size:.74rem;
+    font-weight:800;
+    opacity:.72;
+  }
 
-.skill-progress-name{
-  font-weight:700;
-}
+  .skills-preview-row{
+    justify-content:flex-start;
+  }
 
-.skill-progress-markers{
-  display:flex;
-  gap:12px;
-  flex-shrink:0;
-}
+  .skill-status{
+    width:24px;
+    flex:0 0 24px;
+    text-align:center;
+    font-size:1rem;
+    font-weight:900;
+  }
 
-.skill-marker{
-  font-size:1.1rem;
-}
+  .skill-status--learn{
+    color:#f2f2f2;
+  }
 
-.skill-marker--learn{
-  color:#fff;
-}
+  .skill-status--practice{
+    color:#e3be42;
+  }
 
-.skill-marker--practice{
-  color:#ffd84a;
-}
+  .skill-status--show{
+    color:#73b77e;
+  }
 
-.skill-marker--show{
-  color:#58d68d;
-}
+  .athlete-skill-list{
+    display:grid;
+    gap:8px;
+  }
 
-.skill-marker--inactive{
-  opacity:.2;
-}
+  .athlete-skill-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:9px 0;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
 
-.competition-stats-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin-top:14px;
-}
+  .athlete-skill-row:last-child{
+    border-bottom:0;
+  }
 
-.competition-stat{
-  padding:12px;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:10px;
-}
+  .athlete-skill-name{
+    font-weight:800;
+  }
 
-.competition-stat span{
-  display:block;
-  font-size:.75rem;
-  opacity:.7;
-}
+  .athlete-skill-state{
+    flex:0 0 auto;
+    font-size:.76rem;
+    font-weight:900;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    opacity:.82;
+  }
 
-.competition-stat strong{
-  display:block;
-  margin-top:3px;
-  font-size:1.05rem;
-}
 
-.competition-note{
-  margin-top:12px;
-  font-size:.8rem;
-}
+  .skills-preview-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:13px 14px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+  }
+
+  .skills-preview-row strong{
+    display:block;
+    margin-bottom:4px;
+  }
+
+  .skills-preview-row .muted{
+    display:block;
+    font-size:.76rem;
+  }
+
+  .skill-flag{
+    flex:0 0 auto;
+    padding:6px 9px;
+    border-radius:999px;
+    font-size:.72rem;
+    font-weight:900;
+    border:1px solid rgba(255,255,255,.18);
+  }
+
+  .skill-flag--white{
+    background:#f2f2f2;
+    color:#111;
+  }
+
+  .skill-flag--yellow{
+    background:#e3be42;
+    color:#111;
+  }
+
+  .skill-flag--green{
+    background:#4b9b5a;
+    color:#fff;
+  }
+
+  .skills-preview-note{
+    margin:12px 0 0;
+    font-size:.72rem;
+  }
+
+
+  .competition-stats-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:10px;
+  }
+
+  .competition-stat{
+    padding:14px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+  }
+
+  .competition-stat span{
+    display:block;
+    margin-bottom:5px;
+    font-size:.76rem;
+    opacity:.65;
+  }
+
+  .competition-stat strong{
+    display:block;
+    font-size:1.35rem;
+  }
+
+  .competition-recent{
+    display:flex;
+    justify-content:space-between;
+    gap:14px;
+    margin-top:14px;
+    padding:14px;
+    border-top:1px solid rgba(255,255,255,.10);
+  }
+
+  .competition-note{
+    margin:12px 0 0;
+    font-size:.72rem;
+  }
+
+  @media (max-width:520px){
+    .competition-stats-grid{
+      grid-template-columns:1fr 1fr;
+    }
+  }
+
+
+  .skill-key{
+    display:flex;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:12px;
+    font-size:.74rem;
+    font-weight:800;
+    opacity:.75;
+  }
+
+  .skill-progress-list{
+    display:grid;
+    gap:9px;
+  }
+
+  .skill-progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    padding:13px 14px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:12px;
+    background:rgba(255,255,255,.035);
+  }
+
+  .skill-progress-name{
+    min-width:0;
+  }
+
+  .skill-progress-markers{
+    flex:0 0 auto;
+    display:grid;
+    grid-template-columns:repeat(3, 24px);
+    gap:9px;
+    align-items:center;
+    justify-content:end;
+  }
+
+  .skill-marker{
+    display:block;
+    width:24px;
+    text-align:center;
+    font-size:1.05rem;
+    font-weight:900;
+  }
+
+  .skill-marker--learn{
+    color:#f2f2f2;
+  }
+
+  .skill-marker--practice{
+    color:#e3be42;
+  }
+
+  .skill-marker--show{
+    color:#73b77e;
+  }
+
+  .skill-marker--inactive{
+    color:rgba(255,255,255,.18);
+  }
+
 </style>
 
 
 
+<style>
+#combatLane .combat-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-journey-rank-badge{display:block;flex:0 0 auto;width:44px;height:44px;object-fit:contain}
+.profile-journey-rank-badge[hidden],#profile-xp-summary[hidden]{display:none}
+.profile-combat-banner{margin-bottom:12px}
+.profile-combat-banner img{display:block;width:100%;height:auto;border-radius:12px}
+#combatLane #combat-collections{margin-top:12px}
+#rankBar .sm-belt--combat-wordmark .sm-belt-patch{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;padding:0 8px;
+}
+#rankBar .sm-belt--combat-wordmark .sm-belt-text{display:flex;flex-direction:column;gap:2px;font-size:clamp(7px,1.4vw,10px);letter-spacing:.15px}
+#rankBar .sm-belt--combat-wordmark .sm-belt-stripes{gap:4px}
+#rankBar .sm-belt--combat-wordmark .sm-stripe{width:6px}
+@media(max-width:640px){
+  #rankBar .sm-belt--combat-wordmark .sm-belt-patch{width:clamp(124px,38%,170px);min-width:0;max-width:calc(100% - 12px)}
+}
+</style>
 </head>
+
 
 <body class="athlete-app f4-athlete">
   <header class="athlete-sub-header">
@@ -112,7 +287,6 @@
   </div>
 </header>
 
-
 <main class="wrap full-progress">
 
   <header class="profile-header"></header>
@@ -121,19 +295,41 @@
   <!-- ===================== COMBAT (ALWAYS OPEN) ===================== -->
   <section id="combatLane" class="card">
 
+    <div class="profile-combat-banner" data-progress-banner="combat" hidden>
+      <img alt="Combat — The Study of Pressure">
+    </div>
+
+    <!-- Combat Header -->
     <div class="row" style="margin-bottom:8px">
       <div class="stat" style="flex:1 1 100%">
         <div class="combat-header">
-          <span id="combatArcTitle" class="title">🥋 MMA · Quest2Mastery</span>
+          <span id="combatArcTitle" class="title">Quest to Mastery</span>
+          <img id="profileJourneyRankBadge" class="profile-journey-rank-badge" alt="" width="44" height="44" hidden>
         </div>
       </div>
     </div>
 
-    <div class="row">
+<!-- Discipline Selector -->
+<div id="disciplineSelectorWrap" class="row" style="display:none; margin-bottom:10px;">
+  <div class="stat" style="flex:1 1 100%;">
+    <div class="label">Combat Discipline</div>
+
+    <div
+      id="disciplineSelector"
+      class="discipline-selector"
+      role="group"
+      aria-label="Combat discipline"
+    ></div>
+  </div>
+</div>
+
+<!-- Avatar / Badge -->
+<div class="row">
       <div class="stat identity-box" style="flex:1 1 100%">
         <div class="avatar-badge">
           <div id="ath-avatar" class="avatar-box"></div>
-          <div id="ath-badge-history" class="badge-history"></div>
+
+ <div id="ath-badge-history" class="badge-history"></div>
         </div>
       </div>
 
@@ -148,60 +344,54 @@
       </div>
     </div>
 
-    <div class="row">
-      <div class="stat">
-        <div class="label">Team </div>
-        <div class="value" id="out-team">—</div>
-      </div>
+<!-- Identity Details -->
+<div class="row">
+  <div class="stat">
+    <div class="label">Team</div>
+    <div class="value" id="out-team">—</div>
+  </div>
 
-      <div class="stat">
-        <div class="label">City · State</div>
-        <div class="value" id="out-citystate">—</div>
-      </div>
+  <div class="stat">
+    <div class="label">City · State</div>
+    <div class="value" id="out-citystate">—</div>
+  </div>
 
-      <div class="stat">
-        <div class="label">Dog Tag #</div>
-        <div class="value" id="out-uid">—</div>
-      </div>
-    </div>
+  <div class="stat">
+    <div class="label">Dog Tag #</div>
+    <div class="value" id="out-uid">—</div>
+  </div>
+</div>
+<div class="row" id="profile-xp-summary" hidden>
+  <div class="stat">
+    <div class="label">Lifetime XP</div>
+    <div class="value" id="profileLifetimeXp">—</div>
+  </div>
+</div>
 
-    <div class="row">
-      <div class="stat rank-box" style="flex:1 1 100%">
-        <div class="label">Color · Rank</div>
-        <div class="value" id="out-rank">—</div>
+<div class="row">
+  <!-- Rank + Belt -->
+  <div class="stat rank-box" style="flex:1 1 100%">
+    <div class="label">Color · Rank</div>
+    <div class="value" id="out-rank">—</div>
 
-        <section id="rank-portrait" class="rank-portrait" aria-label="Athlete rank portrait" hidden></section>
+<section id="rank-portrait" class="rank-portrait" aria-label="Athlete rank portrait" hidden></section>
 <div id="rankBar" class="mini-belt-slot"></div>
-
-        <div class="rank-stats">
-          <span id="xpText"></span>
-          <span id="xpPercent"></span>
-        </div>
-      </div>
+    <div class="rank-stats">
+      <span id="xpText"></span>
+      <span id="xpPercent"></span>
     </div>
-
-  </section>
-  <section id="combat-collections" class="card progress-pillar" aria-labelledby="combatCollectionsTitle">
+  </div>
+</div>
+  <section id="combat-collections" aria-labelledby="combatCollectionsTitle">
     <h2 id="combatCollectionsTitle" class="progress-pillar__accessible-title">Combat</h2>
-    <div class="development-pillar-body">
-      <div class="development-pillar-art" data-progress-banner="combat" hidden>
-        <img
-          loading="lazy"
-          alt=""
-        >
-      </div>
-    </div>
-    <div id="profile-xp-summary" class="card" hidden>
-      <strong>XP record</strong>
-      <p data-lifetime-xp></p>
-      <p data-last-award></p>
-    </div>
     <div id="combatCollectedBadges"></div>
     <details id="collectedBelts" data-collected-belts>
       <summary><span>Collected Belts</span><span class="collected-badges__count" id="collectedBeltsCount">0 earned</span></summary>
       <p id="collectedBeltsStatus" class="collected-badges__context">No verified belt award is available to display.</p>
       <ul id="collectedBeltsList" hidden></ul>
     </details>
+  </section>
+
   </section>
 
   <!-- ===================== STRENGTH ===================== -->
@@ -257,8 +447,38 @@
   </section>
 
 
+  </section>
+  <!-- ===================== SKILLS TRACKER ===================== -->
+
+
+  <!-- ===================== COMPETITION / STATS ===================== -->
+
+
+  <!-- ===================== RECENT ACHIEVEMENTS ===================== -->
+
+
+
+
+
+
+
+
+
+  <!-- ===================== RECENT ACHIEVEMENTS ===================== -->
+
+
+  <!-- ===================== RECENT ACTIVITY ===================== -->
+
 
   <!-- ===================== SKILLS TRACKER ===================== -->
+
+
+  <!-- ===================== COMPETITION / STATS ===================== -->
+
+
+
+
+  <!-- ===================== SKILLS DEVELOPMENT ===================== -->
   <section id="skillsLane" class="card">
     <details class="profile-accordion">
       <summary>
@@ -277,39 +497,69 @@
   <!-- ===================== COMPETITION / STATS ===================== -->
   <section id="statsLane" class="card">
     <details class="profile-accordion">
-      <summary>Competition / Stats</summary>
+      <summary>
+        <strong>Competition / Stats</strong>
+        <span class="muted">Performance record</span>
+      </summary>
 
-      <p class="muted competition-note">No verified competition results to display here yet.</p>
+      <div class="profile-accordion-body">
+
+        <p class="muted competition-note">No verified competition results to display here yet.</p>
+
+      </div>
     </details>
   </section>
-
 
   <!-- ===================== RECENT ACHIEVEMENTS ===================== -->
   <section id="achievementLane" class="card">
     <details class="profile-accordion recent-feed-accordion">
-      <summary><strong>Recent Achievements</strong><span class="muted profile-latest" id="latestAchievement">Loading…</span></summary>
+      <summary>
+        <strong>Recent Achievements</strong>
+        <span class="muted profile-latest" id="latestAchievement">Loading…</span>
+      </summary>
+
       <div id="achievementFeed" class="achievement-feed">
         <p class="muted">Loading achievements...</p>
       </div>
     </details>
   </section>
 
-
+  <!-- ===================== RECENT ACTIVITY ===================== -->
   <section id="activityLane" class="card">
     <details class="profile-accordion recent-feed-accordion">
-      <summary><strong>Recent Activity</strong><span class="muted profile-latest" id="latestActivity">Loading…</span></summary>
+      <summary>
+        <strong>Recent Activity</strong>
+        <span class="muted profile-latest" id="latestActivity">Loading…</span>
+      </summary>
+
       <div id="activityFeed" class="activity-feed">
         <p class="muted">Loading activity...</p>
       </div>
     </details>
   </section>
 
-
-
 </main>
 
-<script type="module" src="/athletes/profile/adult-profile.js?v=progress-preview-1"></script>
+<script type="module" src="/athletes/profile/profile.js?v=progress-preview-1"></script>
 <script type="module" src="/athletes/profile/path2legend-skills.js?v=progress-preview-1"></script>
 </body>
 </html>
 
+<style>
+/* Profile visual hierarchy:
+   Strength / Honor lead.
+   Skills / Competition support. */
+
+
+#skillsLane .profile-accordion summary,
+#statsLane .profile-accordion summary{
+  font-size:.94rem;
+  font-weight:750;
+  letter-spacing:.01em;
+}
+
+#skillsLane,
+#statsLane{
+  font-size:.96rem;
+}
+</style>

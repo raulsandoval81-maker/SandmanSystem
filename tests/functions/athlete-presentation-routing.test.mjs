@@ -50,7 +50,7 @@ test("both direct hubs and the Arsenal entry resolve the signed-in owner before 
 });
 
 test("all three direct Profile pages decide presentation after server-authorized record lookup",()=>{
-  for (const path of ["profile/profile.js","profile/mini-profile.js","profile/adult-profile.js"]) {
+  for (const path of ["profile/profile.js","profile/mini-profile.js"]) {
     const s=read(path);
     assert.ok(s.indexOf("await readAuthorizedAthleteProfile(") < s.indexOf("const alternateProfile = verifiedProfileRedirect("),path);
     assert.match(s,/if \(alternateProfile !== null\)/);

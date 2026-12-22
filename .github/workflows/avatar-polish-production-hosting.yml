@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test tests/functions/athlete-portrait-{edit-entry,style}.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-development-panels.test.mjs
-          for f in public/assets/js/athlete-nav.js public/athletes/profile/{profile,mini-profile,adult-profile,development-progress}.js; do
+          for f in public/assets/js/athlete-nav.js public/athletes/profile/{profile,mini-profile,development-progress}.js; do
             node --input-type=module --check < "$f"
           done
   release:

@@ -8,7 +8,7 @@ const request = httpsCallable(functions,"collectedAthleteAwards");
 const ranks = {
   youth:["Shadow","Prospect","Competitor","Contender","Champion"],
   teen:["Apprentice","Warrior","Hero","Veteran","Legend"],
-  adult:["Apprentice","Warrior","Champion","Veteran","Mastery"],
+  adult: ["Apprentice", "Warrior", "Hero", "Veteran", "Master"],
 };
 const track = form.elements.namedItem("track");
 const tier = form.elements.namedItem("tier");
@@ -32,7 +32,7 @@ async function show(athleteId) {
     const state = row.state === "presented" ? "Presented" : row.kind === "belt" ? "Earned · awaiting presentation" : "Earned";
     const stripes = row.kind === "belt" && Number.isInteger(row.earnedStripes) &&
       row.earnedStripes >= 0 && row.earnedStripes <= 4 ? [row.earnedStripes + " verified " + (row.earnedStripes === 1 ? "stripe" : "stripes")] : [];
-    li.textContent = [row.rank,row.kind,row.sport || "Sport not recorded",state,...stripes].join(" · ");
+    li.textContent = [row.needsRankReview ? row.rank + " (Coach review)" : row.rank,row.kind,row.sport || "Sport not recorded",state,...stripes].join(" · ");
     list.append(li);
   }
   return rows.length;

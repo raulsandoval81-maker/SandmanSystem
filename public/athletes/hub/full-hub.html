@@ -884,7 +884,9 @@
     import { selectProfileCombatLane } from "/athletes/profile/development-progress.js?v=collection-shelves-1";
     const LAST_UID_KEY = "sandman_lastAthleteUid";
 
+    import { adultQuest, isAdult } from "/assets/js/adult-quest.js";
     function resolveHomeGarden(athlete, id, requested, remembered) {
+      if (isAdult(athlete)) return adultQuest(athlete, requested || remembered).garden || "";
       const preferred = [athlete.activeDiscipline, athlete.primaryDiscipline, athlete.discipline, athlete.art, athlete.sport];
       const declared = [...new Set([
         ...(Array.isArray(athlete.disciplineIds) ? athlete.disciplineIds : []),

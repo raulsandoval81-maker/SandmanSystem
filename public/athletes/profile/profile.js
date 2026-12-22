@@ -1,3 +1,4 @@
+import { adultQuest } from "/assets/js/adult-quest.js";
 import { loadEarnedCollections } from "./earned-collections.js";
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
@@ -24,7 +25,7 @@ import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-
 import { renderAthleteRankPortrait, portraitAwardArt } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
 import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
 
-import { canonicalPath2LegendRankName, LADDER_F4 } from "/assets/js/ladder.service.js";
+import { canonicalPath2LegendRankName, LADDER_F4, LADDER_Q2M } from "/assets/js/ladder.service.js";
 import {
   renderAthleteAchievements,
   renderAthleteActivity
@@ -516,7 +517,10 @@ if (reviewMode) setAllDrops(true);
 
 // Multi-discipline Combat resolver.
 // Shared athlete data continues to come from `a`.
-const disciplineIds = Array.from(
+const adult = location.pathname.endsWith("/adult-profile.html")
+  ? adultQuest(a, params.get("discipline") || localStorage.getItem("sandman_active_discipline_" + athleteId))
+  : null;
+const disciplineIds = adult ? adult.ids : Array.from(
   new Set(
     [
       ...(Array.isArray(a.disciplineIds)
@@ -555,7 +559,7 @@ const preferredDiscipline =
     ""
   );
 
-const activeDiscipline =
+const activeDiscipline = adult ? adult.discipline :
   disciplineIds.length === 1
     ? disciplineIds[0]
     : (
@@ -573,7 +577,7 @@ const activeDiscipline =
                 "wrestling"
               );
 
-const combat = selectProfileCombatLane(a, activeDiscipline, normalizeDiscipline);
+const combat = adult ? adult.combat : selectProfileCombatLane(a, activeDiscipline, normalizeDiscipline);
 renderSportBanners(document, disciplineIds.includes(activeDiscipline) ? activeDiscipline : "");
 
 function formatDisciplineLabel(value) {
@@ -758,7 +762,9 @@ if (
     path2LegendTitle = "🥋 MMA · Path2Legend";
   }
 
-  safeText("combatArcTitle", path2LegendTitle);
+  safeText("combatArcTitle", adult
+    ? [formatDisciplineLabel(activeDiscipline), "Quest to Mastery"].filter(Boolean).join(" · ")
+    : path2LegendTitle);
 
   safeText("out-name", fullName);
   safeText("out-public", a.publicName || fullName);
@@ -818,9 +824,10 @@ if (
   }
 
   const displayMintTag = mintTag || deriveMintTagFromUid(a, athleteId);
-  safeHTML("out-uid", `<div>${displayMintTag}</div>`);
+  if (adult) safeText("out-uid", mintTag || athleteId);
+  else safeHTML("out-uid", `<div>${displayMintTag}</div>`);
   const lifetimeValue = a.lifetimeXp ?? a.xpLifetime;
-  const lifetimeTotal = Number(lifetimeValue);
+  const lifetimeTotal = adult && !validLaneXp(lifetimeValue) ? NaN : Number(lifetimeValue);
   if (lifetimeValue !== undefined && lifetimeValue !== null && lifetimeValue !== "" &&
       Number.isFinite(lifetimeTotal) && lifetimeTotal >= 0 && $("profile-xp-summary") && $("profileLifetimeXp")) {
     safeText("profileLifetimeXp", lifetimeTotal.toLocaleString());
@@ -830,7 +837,7 @@ if (
   // -----------------------------
   // Ladder + tierNum
   // -----------------------------
-  const ladder = LADDER_F4;
+  const ladder = adult ? LADDER_Q2M : LADDER_F4;
 
 
   // Rank, stripes and Combat XP are display data from the same discipline record.
@@ -852,7 +859,7 @@ if (
   // -----------------------------
   // Stripe info
   // -----------------------------
-const storedTierNum = profileCombatTier(combat);
+const storedTierNum = adult ? adult.index : profileCombatTier(combat);
 const storedStripes = Number(combat.stripeCount ?? combat.stripesEarned ?? combat.stripes ?? 0);
 
   const storedXpCap = getStoredXpCap(combat, ladder, storedTierNum);
@@ -863,18 +870,21 @@ const storedStripes = Number(combat.stripeCount ?? combat.stripesEarned ?? comba
   // -----------------------------
   // Rank / Color display
   // -----------------------------
-  const rankName = canonicalPath2LegendRankName(
+  const rankName = adult ? adult.rank : canonicalPath2LegendRankName(
     { ...combat, id: a.id, progressionTier: `T${storedTierNum}` },
     combat.rankName || combat.tierName || tierInfo?.name || "Apprentice",
   ) || tierInfo?.name || "Apprentice";
-  const beltClass = profilePath2LegendBelt(storedTierNum, activeDiscipline);
+  const beltClass = adult && rankName && activeDiscipline === "mma"
+    ? "belt-q2m-" + rankName.toLowerCase()
+    : profilePath2LegendBelt(storedTierNum, activeDiscipline);
   const rankColor =
-    combat.rankColor ||
-    (storedTierNum === 0 && beltClass.endsWith("-gray") ? "#9ca3af" :
+    (!adult && combat.rankColor) ||
+    (storedTierNum === 0 && (beltClass.endsWith("-gray") || beltClass === "belt-q2m-apprentice") ? "#9ca3af" :
       ["#f4f4f4","#2196f3","#9c27b0","#6d2b24","#000000"][storedTierNum]) ||
     "#ffffff";
 
-  safeHTML(
+  if (adult && !rankName) safeText("out-rank", adult.message);
+  else safeHTML(
     "out-rank",
     `
     <span style="
@@ -891,14 +901,14 @@ const storedStripes = Number(combat.stripeCount ?? combat.stripesEarned ?? comba
   );
 
 const journeyBadge = $("profileJourneyRankBadge");
-const verifiedJourneyArt = disciplineIds.includes(activeDiscipline) && gardenTrack(a, combat, athleteId) === "teen"
+const verifiedJourneyArt = adult ? adult.garden : disciplineIds.includes(activeDiscipline) && gardenTrack(a, combat, athleteId) === "teen"
   ? gardenArtForRecord({track:"teen", discipline:activeDiscipline, combat, displayRank:rankName})
   : "";
 const journeyBadgeFile = verifiedJourneyArt
-  ? portraitAwardArt("teen", rankName, "", activeDiscipline).badgeFile
+  ? portraitAwardArt(adult ? "adult" : "teen", rankName, "", activeDiscipline).badgeFile
   : "";
 if (journeyBadge && journeyBadgeFile) {
-  journeyBadge.src = "/assets/images/badges/ranks-v2/" + journeyBadgeFile;
+  journeyBadge.src = adult ? adult.garden : "/assets/images/badges/ranks-v2/" + journeyBadgeFile;
   journeyBadge.alt = rankName + " · " + formatDisciplineLabel(activeDiscipline) + " rank badge";
   journeyBadge.hidden = false;
 }
@@ -906,7 +916,7 @@ if (journeyBadge && journeyBadgeFile) {
 const badgeRow = $("ath-badge-history");
 let portraitBadgeFile = "";
 
-if (badgeRow) {
+if (badgeRow && rankName) {
   badgeRow.innerHTML = "";
 
   const P2L_V3_BADGES = {
@@ -920,7 +930,7 @@ if (badgeRow) {
   const currentTier = `T${storedTierNum}`;
 
   // Render current badge big
-  const currentFile = P2L_V3_BADGES[`t${storedTierNum}`] || P2L_V3_BADGES.t0;
+  const currentFile = adult ? journeyBadgeFile : P2L_V3_BADGES[`t${storedTierNum}`] || P2L_V3_BADGES.t0;
 
   portraitBadgeFile = currentFile;
   const currentImg = document.createElement("img");
@@ -939,14 +949,14 @@ if (badgeRow) {
   const xpCap = Math.max(0, Math.round(Number(storedXpCap || 0)));
   const isAtCap = xpCap && xpNow >= xpCap;
 
-  const displayStripes = getEffectiveStripes({
+  const displayStripes = adult ? adult.stripes : getEffectiveStripes({
     xpNow,
     xpCap,
     storedStripes,
     stripeMax
   });
 
-safeHTML(
+if (rankName) safeHTML(
   "rankBar",
   renderDigitalBelt({
     colorClass: beltClass,
@@ -958,8 +968,8 @@ safeHTML(
 const portraitRoot = document.getElementById("rank-portrait");
 const portraitArt = renderAthleteRankPortrait(portraitRoot, {
   rank: rankName, shirtColor: rankColor, beltClass: beltClass, stripes: displayStripes, badgeFile: portraitBadgeFile,
-  track: "teen",
-  gardenSrc: gardenTrack(a, combat, athleteId) === "teen" && disciplineIds.includes(activeDiscipline)
+  track: adult ? "adult" : "teen",
+  gardenSrc: !adult && gardenTrack(a, combat, athleteId) === "teen" && disciplineIds.includes(activeDiscipline)
     && ["wrestling", "boxing", "muay-thai", "kickboxing"].includes(activeDiscipline)
     ? gardenArtForRecord({ track: "teen", discipline: activeDiscipline, combat, displayRank: rankName })
     : undefined,
@@ -977,7 +987,10 @@ addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const xpEl = document.getElementById("xpText");
   const xpPercentEl = document.getElementById("xpPercent");
-  const [xpLabel, xpPercent = ""] = formatCombatXp(xpNow, xpCap).split(" · ");
+  const xpDisplay = adult
+    ? adult.xp === null ? "— XP" : formatCombatXp(adult.xp, adult.cap)
+    : formatCombatXp(xpNow, xpCap);
+  const [xpLabel, xpPercent = ""] = xpDisplay.split(" · ");
   if (xpEl) xpEl.textContent = xpLabel;
   if (xpPercentEl) xpPercentEl.textContent = xpPercent;
   void loadEarnedCollections(document, athleteId);
@@ -997,6 +1010,9 @@ applyLaneLocks({
   // -----------------------------
   // Strength / Honor
   // -----------------------------
+  function validLaneXp(value) {
+    return value != null && /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value));
+  }
   const strengthXP = Number(a.xpStrength ?? a.strengthXP ?? 0);
   const honorXP = Number(a.xpHonor ?? a.honorXP ?? 0);
 
@@ -1024,7 +1040,7 @@ const canSeeHonor =
   // The visual itself should remain present so the athlete can see
   // the Strength / Honor progression waiting ahead.
 
-  if (!strengthBlocked) {
+  if (!strengthBlocked && (!adult || validLaneXp(a.xpStrength ?? a.strengthXP))) {
     paintLane({
       kind: "strength",
       athleteId,
@@ -1038,7 +1054,7 @@ const canSeeHonor =
     });
   }
 
-  if (!honorBlocked) {
+  if (!honorBlocked && (!adult || validLaneXp(a.xpHonor ?? a.honorXP))) {
     paintLane({
       kind: "honor",
       athleteId,
@@ -1075,6 +1091,7 @@ await renderAthleteActivity({
 });
 
   // -----------------------------
+  if (adult) return; // Shared authorized feeds above. No legacy direct log reads.
   // XP logs
   // -----------------------------
   async function loadLogs() {

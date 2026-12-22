@@ -92,7 +92,7 @@ for (const [athleteId, journey, track, minutes, award] of [
     const lane = db.doc(`laneSubmissions/${athleteId}`);
     const record = lane.collection("spartanSessions").doc("1");
     await profile.set({authUid: athlete, parentUid: parent, locationId: "north",
-      journey, tier: "T2", progressionTier: "T2", activeRankXp: 50, xp: 50, xpStrength: 0});
+      ...(track === "f8" ? {age: 9} : {}), journey, tier: "T2", progressionTier: "T2", activeRankXp: 50, xp: 50, xpStrength: 0});
     await lane.set(old);
     await db.doc(`staff/${coach}`).set({role: "coach", status: "active", locationIds: ["north"]});
     await db.doc("staff/unassigned-spartan-coach").set({role: "coach", status: "active", locationIds: ["south"]});
@@ -146,7 +146,11 @@ test("youth stripe gate and session 40 to 41 transition use server state", async
   const athlete = id + "-auth";
   const profile = db.doc(`athletes/${id}`);
   await profile.set({authUid: athlete, locationId: "north", journey: "ROAD2CHAMPION",
-    tier: "T1", progressionTier: "T1", stripeCount: 0, xp: 100, activeRankXp: 100});
+    tier: "T1", progressionTier: "T1", stripeCount: 1, xp: 400, activeRankXp: 400});
+  await assert.rejects(call(coach, id, "assign", {sessionN: 1}), {
+    code: "failed-precondition", message: "Remote Strength: Confirm age with Coach.",
+  });
+  await profile.update({age: 8, stripeCount: 0, xp: 100, activeRankXp: 100});
   await assert.rejects(call(coach, id, "assign", {sessionN: 1}), {code: "failed-precondition"});
   await profile.update({stripeCount: 1, xp: 400, activeRankXp: 400});
   const records = db.doc(`laneSubmissions/${id}`).collection("spartanSessions");
@@ -173,7 +177,7 @@ for (const [track, journey, prefix] of [
     const records = db.doc(`laneSubmissions/${athleteId}`).collection("spartanSessions");
     const policy = db.doc("spartanDeliverySettings/system");
     await profile.set({ authUid: athlete, locationId: "north", journey, tier: "T2", progressionTier: "T2",
-      primaryDiscipline: "wrestling", stripeCount: 2, activeRankXp: 50, xp: 50, xpStrength: 0 });
+      ...(track === "f8" ? {age: 9} : {}), primaryDiscipline: "wrestling", stripeCount: 2, activeRankXp: 50, xp: 50, xpStrength: 0 });
     await db.doc(`staff/${coach}`).set({ role: "coach", status: "active", locationIds: ["north"] });
     await policy.set({ enabled: true, enabledAt: Date.now() - 14 * 86400000 });
     try {

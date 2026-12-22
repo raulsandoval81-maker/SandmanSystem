@@ -36,8 +36,8 @@ test("zero XP, no cap and over-cap retain honest displayed counts",()=>{
 
 test("presentation uses selected Combat record without reassigning Strength/Honor entitlement inputs",()=>{
   const s=readFileSync("public/athletes/profile/profile.js","utf8");
-  assert.match(s,/const combat = selectProfileCombatLane\(a, activeDiscipline, normalizeDiscipline\)/);
-  assert.match(s,/const storedTierNum = profileCombatTier\(combat\)/);
+  assert.match(s,/const combat = adult \? adult.combat : selectProfileCombatLane\(a, activeDiscipline, normalizeDiscipline\)/);
+  assert.match(s,/const storedTierNum = adult \? adult.index : profileCombatTier\(combat\)/);
   assert.match(s,/combat.stripeCount \?\? combat.stripesEarned \?\? combat.stripes/);
   assert.match(s,/getStoredXpCap\(combat, ladder, storedTierNum\)/);
   assert.match(s,/stripesEarned: strengthHonorLegacyStripes/);

@@ -112,15 +112,15 @@
     const params =
       new URLSearchParams(window.location.search);
 
-    const athleteId = String(
+    const originalId = String(
       params.get("athleteId") ||
       params.get("id") ||
       localStorage.getItem("currentAthleteId") ||
       sessionStorage.getItem("currentAthleteId") ||
       ""
     )
-      .trim()
-      .toUpperCase();
+      .trim();
+    const athleteId = originalId.toUpperCase();
 
     const discipline =
       params.get("discipline") ||
@@ -167,6 +167,9 @@
     if (!athleteId) {
       statusEl.textContent =
         "Missing athlete ID.";
+    } else if (discipline.toLowerCase() === "mma") {
+      // Preserve case. The destination verifies self, assignment and rank.
+      window.location.replace("/athletes/arsenal/combat/q2m/mma/study/skilltree.html?id=" + encodeURIComponent(originalId));
     } else if (
       athleteId.startsWith("F4_")
     ) {
@@ -176,8 +179,6 @@
           ? "/athletes/arsenal/combat/p2l/boxing/index.html"
           : /^(?:muay[-_ ]?thai|kick[-_ ]?boxing)$/i.test(discipline)
             ? "/athletes/arsenal/combat/p2l/kickboxing/index.html"
-            : discipline === "mma"
-              ? "/athletes/arsenal/combat/q2m/mma/index.html"
             : "/athletes/arsenal/combat/p2l/wrestling/index.html"
         )
       );

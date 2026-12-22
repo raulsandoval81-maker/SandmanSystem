@@ -1,3 +1,4 @@
+import { adultQuest, isAdult } from "/assets/js/adult-quest.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import {
   functions,
@@ -114,11 +115,13 @@ if (container && lane) {
       const athlete = await readAuthorizedAthleteProfile(athleteId);
       if (!athlete) return;
 
-      const activeDiscipline =
-        resolveActiveDiscipline(athlete);
+      const adult = isAdult(athlete);
+      const activeDiscipline = adult
+        ? adultQuest(athlete, params.get("discipline") || localStorage.getItem("sandman_active_discipline_" + athleteId)).discipline
+        : resolveActiveDiscipline(athlete);
 
       if (
-        !["wrestling", "boxing", "muay-thai"].includes(
+        !(adult ? ["mma"] : ["wrestling", "boxing", "muay-thai"]).includes(
           activeDiscipline
         )
       ) {

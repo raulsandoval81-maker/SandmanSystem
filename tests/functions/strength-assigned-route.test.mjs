@@ -1,3 +1,4 @@
+import { isAdult, adultQuest, adultStudy, mmaTree } from "../../public/assets/js/adult-quest.js";
 import { SPARTAN_CLOCK } from "../../public/assets/js/spartan-workout-clock.js";
 import { athleteShadowHref, resolveAthleteShadowRoute } from "../../public/assets/js/athlete-shadow-route.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "../../public/assets/js/spartan-first-session.js";
@@ -105,7 +106,7 @@ async function fullStrength(discipline, unlocked=false, state=assignedSpartan, h
     querySelector:sel=>({'p':honorDescription,'.pillar-action':honorAction,'.pillar-progress':honorProgress})[sel]||null};
   await runInNewContext(fullArsenal,{
     console:{log(){},error(_message,e){throw e;} },
-    athleteShadowHref, resolveAthleteShadowRoute, ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
+    isAdult, adultQuest, adultStudy, mmaTree, athleteShadowHref, resolveAthleteShadowRoute, ...retryModule, olderPillarAvailability, rankProgressCopy, spartanCardLabel, characterCardLabel,
     canPreviewFirstSpartan, isUnstartedSpartan,
     loadFirstSpartanWorkout:()=>loadFirstSpartanWorkout(async path=>({ok:true,
       json:async()=>JSON.parse(readFileSync(new URL("../../public"+path,import.meta.url),"utf8"))})) ,

@@ -39,7 +39,7 @@ test("Mini Profile checks the authorized athlete's presentation before rendering
 });
 
 test("direct Profile and Skills reads require a same-ID server grant before reading Firestore", async () => {
-  for (const file of ["mini-profile.js", "profile.js", "adult-profile.js",
+  for (const file of ["mini-profile.js", "profile.js",
     "road2champion-skills.js", "path2legend-skills.js"]) {
     const source = readFileSync("public/athletes/profile/" + file, "utf8");
     assert.match(source, /await readAuthorizedAthleteProfile\(/);

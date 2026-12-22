@@ -49,9 +49,12 @@ test("Youth Honor uses its established gate and keeps a pending prior session ac
     auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
     data: { action, athleteId, key, ...fields },
   });
-  await athlete.set({ authUid: uid, tier: "T1", stripeCount: 0, profileType: "youth" });
+  await athlete.set({ authUid: uid, tier: "T1", stripeCount: 2, profileType: "youth" });
   await assert.rejects(call("honor-open", "HON-001"), { code: "permission-denied" });
-  await athlete.update({ stripeCount: 1 });
+  // Missing age stays denied. At age eight, Honor starts at Prospect Stripe 2.
+  await athlete.update({ age: 8, stripeCount: 1 });
+  await assert.rejects(call("honor-open", "HON-001"), { code: "permission-denied" });
+  await athlete.update({ stripeCount: 2 });
   await db.doc("spartanDeliverySettings/system").set({ enabled: true, enabledAt: Date.now() - 8 * 86400000 });
   await assert.rejects(call("honor-open", "HON-002"), { code: "failed-precondition" });
   await root.set({ "HON-001": {

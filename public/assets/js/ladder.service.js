@@ -46,9 +46,9 @@ export const LADDER_F4 = [
 export const LADDER_Q2M = [
   { key: "R0", name: "Apprentice", cap: 1000, stripe: 250, stripes: 4 },
   { key: "R1", name: "Warrior",    cap: 1600, stripe: 400, stripes: 4 },
-  { key: "R2", name: "Champion",   cap: 2200, stripe: 550, stripes: 4 },
+  { key: "R2", name: "Hero",       cap: 2200, stripe: 550, stripes: 4 },
   { key: "R3", name: "Veteran",    cap: 2800, stripe: 700, stripes: 4 },
-  { key: "R4", name: "Mastery",    cap: 3200, stripe: 800, stripes: 4 }
+  { key: "R4", name: "Master",     cap: 3200, stripe: 800, stripes: 4 }
 ];
 
 // Optional alias (if you ever prefer “teen” naming)
@@ -119,7 +119,7 @@ export function getLadderForAthlete(a = {}) {
 
   // Quest2Mastery / Adult
   if (
-    track.includes("quest2mastery") ||
+    [track, a.journey, a.profileType, a.ladderKey].some(v => /^(quest2mastery|questtomastery|q2m|adult)(mma)?$/.test(String(v).toLowerCase().replace(/[^a-z0-9]/g,""))) ||
     track.includes("adult")
   ) {
     return LADDER_Q2M;

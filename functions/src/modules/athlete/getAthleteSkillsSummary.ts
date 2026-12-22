@@ -70,9 +70,31 @@ function skillDocFamilyId(
     : docId;
 }
 
+// The existing profile authorization is mandatory before this additional
+// enrollment check. This is a read filter only, never assessment authority.
+export function canReadMmaSummary(athlete: Record<string, any>, athleteId: string): boolean {
+  const key = (v: unknown) => clean(v).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const markers = (row: Record<string, unknown>) =>
+    ["profileType","programTrack","journey","track","trackCode","program","ladderKey"].map(k => key(row[k]));
+  const blocked = (row: Record<string, unknown>) => row.active === false || row.enabled === false ||
+    markers(row).some(v => /^(teen|youth|path2legend|p2l|f8|foundry8|road2champion|zero2hero|z2h|r2c|road2greatness|r2g)/.test(v)) ||
+    [row.state,row.status,row.rosterStatus,row.enrollmentStatus].some(v =>
+      /^(archived|cancelled|canceled|disabled|dropped|frozen|inactive|paused|removed|revoked|suspended|withdrawn)$/.test(key(v)));
+  if (/^F8_/i.test(athleteId) || blocked(athlete) ||
+      !markers(athlete).some(v => /^(adult|quest2mastery|questtomastery|q2m)(mma|submissiongrappling)?$/.test(v))) return false;
+  const primary = normalizeDiscipline(athlete.primaryDiscipline || athlete.discipline || athlete.art || athlete.sport);
+  if (Array.isArray(athlete.disciplineIds)
+    ? !athlete.disciplineIds.map(normalizeDiscipline).includes("mma") : primary !== "mma") return false;
+  const matches = Object.keys(athlete.disciplines || {}).filter(k => normalizeDiscipline(k) === "mma");
+  if (!matches.length) return primary === "mma";
+  const lane = athlete.disciplines[matches[0]];
+  return matches.length === 1 && !!lane && typeof lane === "object" && !Array.isArray(lane) &&
+    !blocked(lane) && (!lane.discipline || normalizeDiscipline(lane.discipline) === "mma");
+}
+
 export const getAthleteSkillsSummary =
   onCall(async (req) => {
-    const { db, athleteId } = await requireAthleteProfileRead(
+    const { db, athleteId, athlete } = await requireAthleteProfileRead(
       req.auth, req.data?.athleteId || req.data?.uid,
     );
 
@@ -81,7 +103,11 @@ export const getAthleteSkillsSummary =
         req.data?.discipline || "wrestling"
       );
 
-    if (!["wrestling", "boxing", "muay-thai"].includes(
+    if (discipline === "mma") {
+      if (!canReadMmaSummary(athlete, athleteId)) {
+        throw new HttpsError("permission-denied", "Active adult MMA assignment required.");
+      }
+    } else if (!["wrestling", "boxing", "muay-thai"].includes(
       discipline
     )) {
       throw new HttpsError(

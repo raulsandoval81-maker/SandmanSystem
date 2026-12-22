@@ -4,7 +4,7 @@ const PALETTES = {
   older: ["#f4f1e8", "#4779d1", "#8558aa", "#805342", "#262626"],
 };
 const GRAY = "#9ca3af";
-const STRIKING = new Set(["boxing", "kickboxing", "muay-thai", "muaythai", "karate", "taekwondo"]);
+const STRIKING = new Set(["mma", "boxing", "kickboxing", "muay-thai", "muaythai", "karate", "taekwondo"]);
 
 export function athleteBeltArt(tier, { youth = false, discipline = "", presentation = false, earnedStripes = null } = {}) {
   if (!/^T[0-4]$/.test(tier)) return "";

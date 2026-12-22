@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {normalizeCollectedAward,legacyCollectedBadges,collectedAwardTransition,verifiedBeltStripeCount,collectedBeltStripeTransition} =
+const {adultAwardConflict,normalizeCollectedAward,legacyCollectedBadges,collectedAwardTransition,verifiedBeltStripeCount,collectedBeltStripeTransition} =
   require("../lib/modules/athlete/collectedAthleteAwards.js");
 
 const white = {kind:"belt",track:"teen",sport:"wrestling",tier:"T0"};
@@ -10,7 +10,7 @@ test("award keys separate rank, sport, track, and kind", () => {
   for (const variant of [{tier:"T1"},{sport:"boxing"},{track:"adult"},{kind:"badge"}]) {
     assert.notEqual(normalizeCollectedAward({...white,...variant}).id,normalizeCollectedAward(white).id);
   }
-  assert.equal(normalizeCollectedAward({...white,track:"adult",tier:"T2"}).rank,"Champion");
+  assert.equal(normalizeCollectedAward({...white,track:"adult",tier:"T2"}).rank,"Hero");
   assert.equal(normalizeCollectedAward({...white,sport:"kickboxing"}).sport,"muay-thai");
   for (const variant of [{tier:"T9"},{sport:"../athletes"},{track:"__proto__"},{kind:"stripe"}]) {
     assert.equal(normalizeCollectedAward({...white,...variant}),null);
@@ -52,4 +52,11 @@ test("stripe evidence updates an exact existing belt once without changing prese
     assert.equal(collectedBeltStripeTransition(row,id,4),"reject");
   }
   assert.equal(collectedBeltStripeTransition({...white,state:"earned"},id,"4"),"reject");
+});
+
+test("Adult rank label changes cannot overwrite or duplicate a conflicting legacy award", () => {
+  const award = normalizeCollectedAward({kind:"badge",sport:"mma",track:"adult",tier:"T2"});
+  assert.equal(adultAwardConflict(award,{rank:"Champion"},{}),true);
+  assert.equal(adultAwardConflict(award,null,{badges:[{sport:"mma",tier:"T2",rankName:"Champion"}]}),true);
+  assert.equal(adultAwardConflict(award,{rank:"Hero"},{}),false);
 });

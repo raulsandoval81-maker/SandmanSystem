@@ -6,7 +6,17 @@ import { renderDevelopmentProgress } from "../../public/athletes/profile/develop
 const read=(path)=>readFileSync(path,"utf8");
 const files="public/athletes/profile/";
 
-for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","adult-profile.js"]]) {
+for (const [page, source] of [["athlete-profile.html","profile.js"],["adult-profile.html","profile.js"]]) {
+  test(page + " loads the shared full profile renderer exactly once", () => {
+    const html = read(files + page).replace(/<!--[\s\S]*?-->/g, "");
+    const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => ({
+      src: tag.match(/\bsrc=["']([^"']+)["']/i)?.[1]?.split(/[?#]/)[0],
+      module: /\btype=["']module["']/i.test(tag),
+    }));
+    assert.deepEqual(scripts.filter(({src}) => /(?:^|\/)(?:adult-)?profile\.js$/.test(src)),
+      [{src: "/athletes/profile/profile.js", module: true}]);
+  });
+
   test(page + " keeps both development panels visible and read-only",()=>{
     const html=read(files+page);
     for (const lane of ["strength","honor"]) {

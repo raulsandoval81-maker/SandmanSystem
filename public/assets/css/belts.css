@@ -121,6 +121,7 @@
 /* MMA / Quest2Mastery — gray then solid */
 .belt-q2m-apprentice { --belt-color:#9CA3AF; }
 .belt-q2m-warrior    { --belt-color:#2196F3; }
+.belt-q2m-hero,
 .belt-q2m-champion   { --belt-color:#9C27B0; }
 .belt-q2m-veteran    { --belt-color:#6D2B24; }
 .belt-q2m-master     { --belt-color:#000000; }
