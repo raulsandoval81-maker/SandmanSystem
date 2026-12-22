@@ -46,6 +46,10 @@ export function combatIqAthleteAge(athlete = {}, now = new Date()) {
   const age = Number(recordedAge);
   return Number.isInteger(age) && age >= 0 && age <= maximum ? age : null;
 }
+export function combatIqAgeAccess(athlete = {}, now = new Date()) {
+  const age = combatIqAthleteAge(athlete, now);
+  return Object.freeze({ age, allowed: age !== null && age >= 9 });
+}
 export function athleteSportSuggestions(athlete = {}) {
   const records = athlete.disciplines && typeof athlete.disciplines === "object"
     ? Object.keys(athlete.disciplines) : [];
@@ -69,7 +73,7 @@ export function eligiblePacks(catalog, athlete = {}, profileSelection = "") {
   const age = Number(athlete.age ?? athlete.athleteAge ?? athlete.currentAge);
   return Object.freeze((catalog?.packs || []).filter((pack) => pack.publicationStatus === "published"
     && pack.reviewStatus === "source-verified"
-    && Number.isFinite(age) && age >= pack.ageEligibility.minimum && age <= pack.ageEligibility.maximum
+    && Number.isInteger(age) && age >= 9 && age >= pack.ageEligibility.minimum && age <= pack.ageEligibility.maximum
     && (!pack.athleteExperience || pack.athleteExperience === athlete.experience)
     && normalizeDisciplineId(pack.sport) === sport)
     .map((pack) => Object.freeze({ ...pack, suggested: true }))
