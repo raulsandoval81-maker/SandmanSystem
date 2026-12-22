@@ -479,7 +479,7 @@ if (isFoundry8(athleteId)) {
   if (!strengthUnlocked) {
     container.innerHTML = `
       <div class="lane-card">
-        Remote Strength unlocks at Prospect Stripe 1.
+        Remote Strength is not available yet. Check your Arsenal eligibility.
       </div>
     `;
     return;

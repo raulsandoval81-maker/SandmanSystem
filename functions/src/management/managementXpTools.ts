@@ -684,17 +684,8 @@ export const finalizeExperienceValidation =
                 stripeCount
               });
 
-            if (
-              remoteAccess.gatewayReached
-            ) {
-              athletePatch[
-                "unlocks.strength"
-              ] = true;
-
-              athletePatch[
-                "unlocks.honor"
-              ] = true;
-            }
+            if (remoteAccess.strengthReached) athletePatch["unlocks.strength"] = true;
+            if (remoteAccess.honorReached) athletePatch["unlocks.honor"] = true;
           }
 
           const ratio =
@@ -1529,23 +1520,15 @@ export const createManagementXpAdjustment =
         if (base === "F8") {
           const remoteAccess =
             resolveF8RemoteAccess({
+              ...athlete,
               ...progression,
               progressionTier:
                 tier,
               stripeCount
             });
 
-          if (
-            remoteAccess.gatewayReached
-          ) {
-            athletePatch[
-              `${progressionPrefix}unlocks.strength`
-            ] = true;
-
-            athletePatch[
-              `${progressionPrefix}unlocks.honor`
-            ] = true;
-          }
+          if (remoteAccess.strengthReached) athletePatch[`${progressionPrefix}unlocks.strength`] = true;
+          if (remoteAccess.honorReached) athletePatch[`${progressionPrefix}unlocks.honor`] = true;
         }
 
         const ratio =

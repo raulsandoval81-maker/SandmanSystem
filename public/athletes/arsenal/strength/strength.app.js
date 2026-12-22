@@ -22,7 +22,7 @@ async function load() {
     : ["quest2mastery", "q2m"].includes(athleteJourney(athlete)) ? "f4" : "";
   if (!track) { note.textContent = "Training is not available for this track."; return; }
   if (track === "f8" && !resolveF8RemoteAccess(athlete).strength) {
-    note.textContent = "Remote Strength opens at Prospect Stripe 1.";
+    note.textContent = "Remote Strength is not available yet. Check your Arsenal eligibility.";
     return;
   }
 

@@ -93,7 +93,7 @@ if (isFoundry8(athleteId)) {
   if (!honorUnlocked) {
     container.innerHTML = `
       <div class="lane-card">
-        Remote Honor unlocks at Prospect Stripe 1.
+        Remote Honor is not available yet. Check your Arsenal eligibility.
       </div>
     `;
     return;

@@ -1,4 +1,6 @@
 import { resolveF8RemoteAccess } from "/assets/js/f8-strength-honor-access.js";
+import { loadSpartanDelivery } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
+import { loadHonorCardContext } from "/assets/js/athlete-honor-card-context.js?v=pillar-cards-1";
 import { athleteShadowHref, resolveAthleteShadowRoute } from "/assets/js/athlete-shadow-route.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { athleteExperience, canonicalAthleteHref } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
@@ -360,18 +362,18 @@ function showHonorActs() {
 function openStrength() {
   if (!athleteId || !remoteAccess) return;
   if (remoteAccess.strength) {
-    window.location.href = canonicalAthleteHref("/athletes/arsenal/strength/", athleteId, activeDiscipline);
+    window.location.href = "/athletes/lanes/f8-conditioning/?spartan=assigned";
     return;
   }
-  showStrengthActs();
+  if (remoteAccess.coachLedActs) showStrengthActs();
 }
 function openHonor() {
   if (!athleteId || !remoteAccess) return;
   if (remoteAccess.honor) {
-    window.location.href = canonicalAthleteHref("/athletes/arsenal/honor/", athleteId, activeDiscipline);
+    window.location.href = "/athletes/lanes/honor/";
     return;
   }
-  showHonorActs();
+  if (remoteAccess.coachLedActs) showHonorActs();
 }
 function wireCards() {
   $("viewStrengthActs")?.addEventListener("click", showStrengthActs);
@@ -488,10 +490,32 @@ async function loadAthlete() {
       card.disabled = !enabled;
     };
     cardState("combat", openTrainer ? "Shadow Trainer · Practice" : "No verified trainer available. Check with Coach.", openTrainer ? "Open Combat ›" : "", openTrainer);
-    cardState("strength", remoteAccess.strength ? "Spartan Training" : "Coach-led Acts of Strength",
-      remoteAccess.strength ? "Open Strength ›" : "View Acts ›", true);
-    cardState("honor", remoteAccess.honor ? "Character Development" : "Coach-led Acts of Honor",
-      remoteAccess.honor ? "Open Honor ›" : "View Acts ›", true);
+    cardState("strength", remoteAccess.strength ? "Checking Spartan session…" : remoteAccess.coachLedActs ? "Coach-led Acts of Strength · " + remoteAccess.strengthRequirement : "Unlocks at " + remoteAccess.strengthRequirement,
+      remoteAccess.strength ? "" : remoteAccess.coachLedActs ? "View Acts ›" : "", !remoteAccess.strength && remoteAccess.coachLedActs);
+    cardState("honor", remoteAccess.honor ? "Checking Character session…" : remoteAccess.coachLedActs ? "Coach-led Acts of Honor · " + remoteAccess.honorRequirement : "Unlocks at " + remoteAccess.honorRequirement,
+      remoteAccess.honor ? "" : remoteAccess.coachLedActs ? "View Acts ›" : "", !remoteAccess.honor && remoteAccess.coachLedActs);
+    if (remoteAccess.strength) {
+      void loadSpartanDelivery(athleteId).then(state => {
+        if (state?.revisionSession?.track === "f8") {
+          cardState("strength", "Spartan · Coach requested revision", "Revise Session " + state.revisionSession.sessionN + " ›", true);
+        } else if (state?.complete) {
+          cardState("strength", "Spartan Levels 1–3 complete", "", false);
+        } else if (state?.delivery?.state === "ready" || (state?.session?.track === "f8" && ["assigned","needs_revision"].includes(state.session.status))) {
+          cardState("strength", "Spartan · Session " + state.nextSessionN + " · Coach-reviewed", "Open Session " + state.nextSessionN + " ›", true);
+        } else {
+          cardState("strength", "Spartan · Waiting for your next session", "", false);
+        }
+      }).catch(() => cardState("strength", "Could not load Spartan. Reload to try again.", "", false));
+    }
+    if (remoteAccess.honor) {
+      void loadHonorCardContext({ athleteId, athlete, includeProgress:true }).then(context => {
+        if (context?.missionN && ["active","incomplete","revision"].includes(context.status)) {
+          cardState("honor", "Character · Session " + context.missionN + " · Coach-reviewed", "Open Session " + context.missionN + " ›", true);
+        } else {
+          cardState("honor", context?.status === "pending" ? "Awaiting Coach review" : "Character · Waiting for your next session", "", false);
+        }
+      }).catch(() => cardState("honor", "Could not load Character. Reload to try again.", "", false));
+    }
     $("recognitionHistory").hidden = !([athlete.actsOfStrength, athlete.actsOfHonor].some(items => Array.isArray(items) && items.length));
     if (accessStatus) accessStatus.hidden = true;
     if (badgePanel) badgePanel.hidden = true;

@@ -1,6 +1,8 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { isAuthorizedStaffRecord, normalizeStaffRecord, requireCoachAthleteAccess } from "./staffAuthorization";
 
+import { resolveF8RemoteAccess } from "../policy/f8StrengthHonorAccessPolicy";
+
 export const SPARTAN_SOURCE = "spartan-coach-verification";
 export const SPARTAN_SESSION_COUNT = 120;
 
@@ -16,12 +18,8 @@ export function spartanLevel(sessionN: number): number {
 }
 
 export function requireSpartanYouthEligibility(athlete: Record<string, any>) {
-  const match = /^T([0-4])$/.exec(String(athlete.progressionTier ?? athlete.tier ?? "").trim().toUpperCase());
-  const tier = match ? Number(match[1]) : -1;
-  const stripes = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
-  if (tier < 1 || (tier === 1 && !(stripes >= 1))) {
-    throw new HttpsError("failed-precondition", "Youth Spartan Training requires Prospect Stripe 1.");
-  }
+  const policy = resolveF8RemoteAccess(athlete);
+  if (!policy.strength) throw new HttpsError("failed-precondition", "Remote Strength: " + policy.strengthRequirement + ".");
 }
 
 export function spartanAward(): number {

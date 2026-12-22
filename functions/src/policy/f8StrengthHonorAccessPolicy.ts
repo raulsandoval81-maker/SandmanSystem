@@ -1,67 +1,78 @@
-export const F8_REMOTE_ACCESS_GATEWAY = Object.freeze({
-  progressionTier: "T1",
-  stripeCount: 1,
-} as const);
 
-export const F8_SHADOW_ACTS_GATEWAY = Object.freeze({
-  combat: 1,
-  strength: 2,
-  honor: 3,
-} as const);
+/** Youth age gates: no early remote privileges when age is missing or invalid. */
+export const F8_COMBAT_MERIT_RULE = Object.freeze({ durationMinutes: 30, xp: 5, maxDaysPerWeek: 2 });
+export const F8_SHADOW_ACTS_GATEWAY = Object.freeze({ combat: 1, strength: 2, honor: 3 });
+export const F8_REMOTE_ACCESS_GATEWAY = Object.freeze({ progressionTier: "T1", stripeCount: 1 });
 
-function tierIndex(value: unknown): number | null {
+function tierIndex(value: unknown) {
   const match = String(value ?? "").trim().toUpperCase().match(/^T([0-4])$/);
   return match ? Number(match[1]) : null;
 }
 
-export function hasReachedF8RemoteAccessGateway(
-  progressionTier: unknown,
-  stripeCount: unknown
-): boolean {
-  const tier = tierIndex(progressionTier);
-  if (tier === null) return false;
-  return tier > 1 || (tier === 1 && Number(stripeCount ?? 0) >= 1);
+export function resolveF8Age(athlete: any = {}, now = new Date()) {
+  const raw = [athlete.dateOfBirth, athlete.dob, athlete.birthDate, athlete.profile?.dob, athlete.profile?.dateOfBirth]
+    .find((value: any) => value != null && (typeof value !== "string" || value.trim() !== ""));
+  if (raw != null) {
+    let date;
+    try { date = typeof raw?.toDate === "function" ? raw.toDate().toISOString() : raw instanceof Date ? raw.toISOString() : String(raw).trim(); }
+    catch { return null; }
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z)?$/.exec(date);
+    if (!m || (date.length > 10 && !Number.isFinite(Date.parse(date)))) return null;
+    const [year,month,day] = m.slice(1).map(Number);
+    const birth = new Date(Date.UTC(year,month-1,day));
+    if (birth.getUTCFullYear() !== year || birth.getUTCMonth() !== month-1 || birth.getUTCDate() !== day) return null;
+    let age = now.getUTCFullYear()-year;
+    if (now.getUTCMonth()+1 < month || (now.getUTCMonth()+1 === month && now.getUTCDate() < day)) age--;
+    return age >= 7 && age <= 13 ? age : null;
+  }
+  const ageValue = athlete.age ?? athlete.athleteAge ?? athlete.currentAge;
+  if (ageValue == null || !["string","number"].includes(typeof ageValue) || !String(ageValue).trim()) return null;
+  const age = Number(ageValue);
+  return Number.isInteger(age) && age >= 7 && age <= 13 ? age : null;
 }
 
-export function resolveF8ShadowActs(athlete: any): {
-  combat: boolean;
-  strength: boolean;
-  honor: boolean;
-} {
-  const tier = tierIndex(athlete?.progressionTier ?? athlete?.tier);
-  const stripes = Number(athlete?.stripeCount ?? athlete?.stripesEarned ?? 0);
+function reached(tier: number | null, stripes: number, requiredTier: number, requiredStripe: number) {
+  return tier !== null && (tier > requiredTier || (tier === requiredTier && stripes >= requiredStripe));
+}
 
-  if (tier !== 0) {
-    return Object.freeze({
-      combat: false,
-      strength: false,
-      honor: false,
-    });
-  }
+export function hasReachedF8RemoteAccessGateway(progressionTier: unknown, stripeCount: unknown) {
+  return reached(tierIndex(progressionTier), Number(stripeCount ?? 0), 1, 1);
+}
 
+// Preserve historical coach-led recognition rules. These are not remote assignments.
+export function resolveF8ShadowActs(athlete: any = {}) {
+  const tier = tierIndex(athlete.progressionTier ?? athlete.tier);
+  const stripes = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
   return Object.freeze({
-    combat: stripes >= F8_SHADOW_ACTS_GATEWAY.combat,
-    strength: stripes >= F8_SHADOW_ACTS_GATEWAY.strength,
-    honor: stripes >= F8_SHADOW_ACTS_GATEWAY.honor,
+    combat: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.combat,
+    strength: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.strength,
+    honor: tier === 0 && stripes >= F8_SHADOW_ACTS_GATEWAY.honor,
   });
 }
 
-export function resolveF8RemoteAccess(athlete: any): {
-  combat: boolean;
-  strength: boolean;
-  honor: boolean;
-  gatewayReached: boolean;
-} {
-  const tier = tierIndex(athlete?.progressionTier ?? athlete?.tier);
-  const gatewayReached = hasReachedF8RemoteAccessGateway(
-    athlete?.progressionTier ?? athlete?.tier,
-    athlete?.stripeCount ?? athlete?.stripesEarned
-  );
-  const athleteAssignmentsAllowed = tier !== null && tier > 0;
+export function resolveF8RemoteAccess(athlete: any = {}, now = new Date()) {
+  const tier = tierIndex(athlete.progressionTier ?? athlete.tier);
+  const rawStripes = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
+  const stripes = Number.isInteger(rawStripes) && rawStripes >= 0 && rawStripes <= 4 ? rawStripes : 0;
+  const age = resolveF8Age(athlete, now);
+  const requiredTier = age === null ? null : age <= 8 ? 1 : 0;
+  const strengthReached = requiredTier !== null && reached(tier,stripes,requiredTier,1);
+  const honorReached = requiredTier !== null && reached(tier,stripes,requiredTier,2);
+  const combatMeritEligible = requiredTier !== null && reached(tier,stripes,requiredTier,3);
+  // Grandfather explicit prior remote unlocks only beyond Shadow; stale T0 flags do not grant access.
+  const grandfathered = tier !== null && tier >= 1;
+  const rankLabel = requiredTier === 0 ? "Shadow" : "Prospect";
   return Object.freeze({
-    combat: athleteAssignmentsAllowed && gatewayReached,
-    strength: athleteAssignmentsAllowed && (athlete?.unlocks?.strength === true || gatewayReached),
-    honor: athleteAssignmentsAllowed && (athlete?.unlocks?.honor === true || gatewayReached),
-    gatewayReached,
+    age,
+    coachLedActs: age === null || age <= 8,
+    strength: strengthReached || (grandfathered && athlete.unlocks?.strength === true),
+    honor: honorReached || (grandfathered && athlete.unlocks?.honor === true),
+    strengthReached, honorReached,
+    strengthRequirement: requiredTier === null ? "Confirm age with Coach" : `${rankLabel} Stripe 1`,
+    honorRequirement: requiredTier === null ? "Confirm age with Coach" : `${rankLabel} Stripe 2`,
+    combatMeritEligible,
+    // Old remote Combat gate remains unchanged until a verified merit award path exists.
+    combat: hasReachedF8RemoteAccessGateway(athlete.progressionTier ?? athlete.tier, stripes),
+    gatewayReached: hasReachedF8RemoteAccessGateway(athlete.progressionTier ?? athlete.tier, stripes),
   });
 }

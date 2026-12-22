@@ -3,6 +3,7 @@ import { HttpsError } from "firebase-functions/v2/https";
 import { classifyAthlete } from "./authoritativeXpService";
 import { resolveScheduledSpartanDelivery } from "./spartanDeliverySchedule";
 import { honorSessionIdentity } from "./honorSessionIdentity";
+import { resolveF8RemoteAccess } from "../policy/f8StrengthHonorAccessPolicy";
 import { spartanRefs } from "./spartanSessions";
 
 /** Caller has already authenticated the athlete and verified the open session. */
@@ -61,11 +62,9 @@ export async function runHonorSubmission(
     }
     const track: "f8" | "f4" = classifyAthlete(athlete, athleteId) === "F8" ? "f8" : "f4";
     const stripe = Number(athlete.stripeCount ?? athlete.stripesEarned ?? 0);
-    const tier = /^T([0-4])$/.exec(String(athlete.progressionTier ?? athlete.tier ?? "").trim().toUpperCase());
-    const tierN = Number(tier?.[1] ?? -1);
     const unlock = athlete.unlocks?.honor === true;
     const eligible = track === "f8"
-      ? tierN > 0 && (unlock || tierN > 1 || stripe >= 1)
+      ? resolveF8RemoteAccess(athlete).honor
       : unlock || stripe >= 2;
     if (!eligible || [athlete.status, athlete.state].some(value => String(value).toLowerCase() === "suspended")) {
       throw new HttpsError("permission-denied", "Honor is unavailable for this athlete.");
