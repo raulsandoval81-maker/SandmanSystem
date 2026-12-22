@@ -1,0 +1,99 @@
+name: Youth Home 1312 protected Hosting release
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/youth-home-1312-release.yml'
+      - 'scripts/production/youth_home_1312_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        description: Exact production project
+        type: string
+      confirm_head:
+        required: true
+        description: Exact protected workflow commit on main
+        type: string
+      confirm_target:
+        required: true
+        description: Exact Youth Home Base poster-width candidate commit
+        type: string
+      approval:
+        required: true
+        description: Exact Youth Home Base release approval phrase
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 005bf8a835948a9974da3ab04450dc73c98ebc20
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout: |
+            public/athletes/hub
+            public/assets/images/brand
+            public/assets/js
+            tests/functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/production/youth_home_1312_release.py selftest
+      - run: python3 scripts/production/youth_home_1312_release.py verify reviewed
+      - run: node --test tests/functions/youth-home-alignment.test.mjs
+        working-directory: reviewed
+  protected-production-release:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha &&
+      inputs.confirm_target == '005bf8a835948a9974da3ab04450dc73c98ebc20' &&
+      inputs.approval == 'APPROVE_YOUTH_HOME_1312_HOSTING'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+      RELEASE_APPROVAL: ${{ inputs.approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - uses: actions/checkout@v5
+        with:
+          ref: 005bf8a835948a9974da3ab04450dc73c98ebc20
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/hub/mini-hub.html
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/youth_home_1312_release.py release reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-home-1312-release-journal
+          path: youth-home-1312-release.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
