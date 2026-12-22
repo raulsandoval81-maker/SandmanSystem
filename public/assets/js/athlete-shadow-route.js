@@ -24,9 +24,12 @@ function journeyFor(row, sport) {
   let values = explicitValues(row, trackValues);
   // Older Wrestling records also carry a discipline-qualified trackCode.
   // Treat it as corroborating metadata only when the plain journey agrees.
-  if (sport === "wrestling" && norm(row.trackCode) === "path2legend-wrestling") {
+  const legacyWrestlingJourney = new Map([
+    ["path2legend-wrestling", "path2legend"], ["zero2hero-wrestling", "road2champion"],
+  ]).get(norm(row.trackCode));
+  if (sport === "wrestling" && legacyWrestlingJourney) {
     const plain = explicitValues(row, trackValues.filter(key => key !== "trackCode"));
-    if (plain.length && plain.every(value => journeyAliases.get(journeyCode(value)) === "path2legend")) {
+    if (plain.length && plain.every(value => journeyAliases.get(journeyCode(value)) === legacyWrestlingJourney)) {
       values = plain;
     }
   }
