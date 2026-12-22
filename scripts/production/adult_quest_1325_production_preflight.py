@@ -140,7 +140,7 @@ def merge_adult_delta(live,before,after):
         require(b"<<<<<<<" not in merged.stdout and b">>>>>>>" not in merged.stdout,"Unresolved merge")
         return merged.stdout
 
-def prepare_function(token,name,candidate,baseline):
+def prepare_function(token,name,candidate,baseline,payloads=None):
     identity=source_identity(token,name); path=PARENT+"/functions/"+name
     raw=read_archive(token,path,identity["bucket"],identity["object"],identity["generation"])
     if name in ARCHIVE_PINS:require(sha(raw)==ARCHIVE_PINS[name],"Archived production source changed: "+name)
@@ -170,6 +170,7 @@ def prepare_function(token,name,candidate,baseline):
         proposed=sha(rebuilt)
         require(full.unpack(rebuilt).keys()==files.keys(),"Archive membership changed")
     require(source_identity(token,name)==identity,"Function moved during preflight: "+name)
+    if payloads is not None and proposed is not None:payloads[name]={"prior":raw,"candidate":rebuilt}
     return {**identity,"archiveSha256":sha(raw),"archiveMembers":len(files),"rollbackVerified":True,
             "proposedArchiveSha256":proposed,"moduleChecks":checks,"blockers":blockers,
             "sourceBearing":has_ts,"hasBuildScript":bool(pkg.get("scripts",{}).get("build")),"hasGcpBuildScript":"gcp-build" in pkg.get("scripts",{}),
@@ -177,8 +178,8 @@ def prepare_function(token,name,candidate,baseline):
             "priorPackageLockSha":sha((baseline/"functions/package-lock.json").read_bytes()),
             "candidatePackageLockSha":sha((candidate/"functions/package-lock.json").read_bytes())}
 
-def prepare_host(token,candidate,prior):
-    base,config=host_inventory(token); out=dict(base); checks=[]; blockers=[]
+def prepare_host(token,candidate,prior,payloads=None):
+    base,config=host_inventory(token); out=dict(base); checks=[]; blockers=[]; assets={}
     for row in pre.PLAN["compare"]:
         p=row["path"]
         a=candidate/"public"/p.lstrip("/"); b=prior/"public"/p.lstrip("/")
@@ -212,6 +213,7 @@ def prepare_host(token,candidate,prior):
             except Exception as e:
                 blockers.append("Adult delta needs explicit reconciliation: "+p+" ("+safe(e)+")");continue
         if selected==live:continue
+        assets[p]=selected
         if selected is None:out.pop(p,None)
         else:
             if p.endswith(".js"):
@@ -220,6 +222,7 @@ def prepare_host(token,candidate,prior):
             out[p]=sha(gzip.compress(selected,compresslevel=9,mtime=0))
         check["proposed"]=sha(selected) if selected is not None else None
     latest(token)
+    if payloads is not None:payloads["hosting"]={"base":base,"target":out,"assets":assets}
     return {"release":RELEASE,"version":VERSION,"fileCount":len(base),"configDigest":config,"priorInventory":digest(base),
             "proposedInventory":digest(out),"changedPaths":sorted(p for p in set(base)|set(out) if base.get(p)!=out.get(p)),
             "comparisons":checks,"blockers":blockers}
@@ -244,7 +247,7 @@ def permission_report(token):
             result.update({p:None for p in permissions})
     return result
 
-def preflight():
+def preflight(payloads=None):
     guard(os.environ); candidate=Path("adult-candidate"); prior=Path("adult-prior"); baseline=prior
     pre.validate_plan();pre.candidate(candidate)
     require(full.head(baseline)==PRIOR and full.head(prior)==PRIOR,"Wrong prior checkout")
@@ -257,17 +260,18 @@ def preflight():
     require(site["name"] in ("projects/"+PROJECT+"/sites/sandman-main","projects/"+NUMBER+"/sites/sandman-main"),"Wrong Hosting site")
     receipt={"project":PROJECT,"target":TARGET,"mode":"read-only","functions":{},"blockers":[],"existingPermissions":permission_report(token)}
     try:
-        receipt["hosting"]=prepare_host(token,candidate,prior);receipt["blockers"]+=receipt["hosting"]["blockers"]
+        receipt["hosting"]=prepare_host(token,candidate,prior,payloads);receipt["blockers"]+=receipt["hosting"]["blockers"]
     except Exception as e:receipt["blockers"].append("Hosting: "+safe(e))
     for name in FUNCTIONS:
         try:
-            row=prepare_function(token,name,candidate,baseline);receipt["functions"][name]=row;receipt["blockers"]+=row["blockers"]
+            row=prepare_function(token,name,candidate,baseline,payloads);receipt["functions"][name]=row;receipt["blockers"]+=row["blockers"]
         except Exception as e:receipt["blockers"].append(name+": "+safe(e))
     receipt["status"]="PASS_PRODUCTION_READONLY_PREPARATION" if not receipt["blockers"] else "STOP_NO_RETRY"
     receipt["receiptSha256"]=digest(receipt)
     OUT.write_text(json.dumps(receipt,indent=2,sort_keys=True))
     print(json.dumps({"status":receipt["status"],"blockers":receipt["blockers"],"receiptSha256":receipt["receiptSha256"]}))
     require(not receipt["blockers"],"Production preparation blocked; inspect receipt")
+    return receipt,token
 
 def safe(e):
     if isinstance(e,HTTPError):return "HTTP "+str(e.code)
