@@ -9,6 +9,7 @@ on:
       - 'public/athletes/arsenal/**'
       - 'public/athletes/lanes/**'
       - 'tests/functions/f8-strength-honor-access-policy.test.mjs'
+      - 'tests/functions/combat-iq-access-policy.test.mjs'
       - '.github/workflows/youth-age-lane-policy-check.yml'
       - 'scripts/staging/youth_age_1340_preflight.py'
       - '.github/actions/youth-age-1340-readonly/action.yml'
@@ -27,7 +28,7 @@ jobs:
           node-version: '22'
       - run: npm ci --prefix functions --ignore-scripts
       - run: npm --prefix functions run build
-      - run: node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/youth-arsenal-alignment.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
+      - run: node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs tests/functions/youth-arsenal-alignment.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
 
       - name: Verify read-only staging inventory guard without cloud access
         run: |

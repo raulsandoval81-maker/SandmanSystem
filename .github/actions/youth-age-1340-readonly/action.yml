@@ -41,6 +41,15 @@ runs:
           sparse-checkout: |
             public
             functions
+      # Application remains pinned at #1340. Only the individually reviewed
+      # regression assertion file is taken from the exact protected tooling SHA.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: youth-test-harness
+          persist-credentials: false
+          sparse-checkout: tests/functions/combat-iq-access-policy.test.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,6 +59,9 @@ runs:
         run: |
           npm ci --prefix functions --ignore-scripts
           npm --prefix functions run build
+          cp ../youth-test-harness/tests/functions/combat-iq-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs
+          test "$(git diff --name-only HEAD -- tests)" = "tests/functions/combat-iq-access-policy.test.mjs"
+          git diff --exit-code HEAD -- public
           node --test tests/functions/f8-strength-honor-access-policy.test.mjs tests/functions/combat-iq-access-policy.test.mjs tests/functions/combat-iq-route.test.mjs tests/functions/mini-arsenal-legacy-route.test.mjs tests/functions/strength-assigned-route.test.mjs tests/functions/honor-direct-session-entry.test.mjs
       - id: reader
         uses: google-github-actions/auth@v3
