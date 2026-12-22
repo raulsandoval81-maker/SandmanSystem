@@ -9032,3 +9032,10 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/adult-quest-browser/node_modules/playwright/index.mjs
         run: node functions/scripts/adult-quest-staging-acceptance.mjs
+      - name: Upload verified synthetic Apprentice preview (no credentials)
+        uses: actions/upload-artifact@v4
+        with:
+          name: adult-quest-synthetic-apprentice-preview
+          path: ${{ runner.temp }}/adult-quest-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
