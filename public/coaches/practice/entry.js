@@ -1,221 +1,145 @@
-import {
-  functions,
-  httpsCallable
-} from "/assets/js/firebase-init.js";
-
-import {
-  coachLoginUrl,
-  requireCoach
-} from "/assets/js/coach-guard.js";
-
-import {
-  resolvePreferredPracticeRoom
-} from "/coaches/execution/session-builder/session-entry-policy.js";
+import { functions, httpsCallable } from "/assets/js/firebase-init.js";
+import { coachLoginUrl, requireCoach } from "/assets/js/coach-guard.js";
+import { authorizedPracticeRooms, programsForLocation } from "/coaches/execution/session-builder/session-entry-policy.js";
 
 const $ = (id) => document.getElementById(id);
-const PRACTICE_ENTRY_KEY = "sandman_practice_entry_v1";
+const rooms = new Map();
+let lookingUp = false;
+let lookedUp = "";
 
-let activeRoom = null;
-
-function todayKey() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+function status(message, error = false) {
+  const notice = $("entryStatus");
+  notice.hidden = false;
+  notice.textContent = message;
+  notice.classList.toggle("is-error", error);
 }
 
-function requestedMode() {
-  const mode = String(
-    new URLSearchParams(location.search).get("mode") || ""
-  ).trim().toLowerCase();
-
-  return ["planned", "quick-start", "after-the-fact"].includes(mode) ? mode : "planned";
+function readyPrograms() {
+  const room = rooms.get($("practiceRoom").value);
+  const programs = programsForLocation(room?.locationId).filter((p) => p.programId !== "manual-build");
+  $("practiceProgram").replaceChildren(new Option("Choose a program", ""), ...programs.map((p) => new Option(p.label, p.programId)));
 }
 
-function coachDisplayName(coach = {}) {
-  const staff = coach?.staff || {};
-  const user = coach?.user || {};
-  const explicit = [
-    staff.displayName,
-    staff.name,
-    [staff.firstName, staff.lastName].filter(Boolean).join(" "),
-    user.displayName,
-    coach.email
-  ].map((value) => String(value || "").trim()).find(Boolean);
-  return explicit || "Signed-in Coach";
-}
-
-function updateEntryUI() {
-  const mode = requestedMode();
-  const historical = mode === "after-the-fact";
-
+function scope() {
+  const room = rooms.get($("practiceRoom").value);
+  const program = programsForLocation(room?.locationId).find((p) => p.programId === $("practiceProgram").value && p.programId !== "manual-build");
   const date = $("sessionDateKey");
-  if (date) {
-    date.disabled = mode !== "after-the-fact";
-    if (!historical) date.value = todayKey();
-  }
-
-  const button = $("createPractice");
-  if (button) {
-    button.textContent = mode === "planned"
-      ? "Continue to Session Builder"
-      : mode === "quick-start"
-        ? "Continue to Quick Start"
-        : "Continue to Past Practice";
-  }
-
-  const title = $("entryTitle");
-  if (title) {
-    title.textContent = mode === "quick-start"
-      ? "Quick Start"
-      : historical
-        ? "Record Past Practice"
-        : "Start Practice";
-  }
-
-  const description = $("entryDescription");
-  if (description) {
-    description.textContent = mode === "planned"
-      ? "Confirm the practice date and Coach, then continue to Session Builder."
-      : mode === "quick-start"
-        ? "Confirm the Coach, then continue the quick-start practice flow."
-        : "Choose the real practice date and confirm the Coach before recovering the practice.";
-  }
-}
-
-function setStatus(message, isError = false) {
-  const status = $("entryStatus");
-  if (!status) return;
-  status.hidden = false;
-  status.textContent = message;
-  status.classList.toggle("is-error", isError);
-}
-
-function persistSession(practiceId, room, mode) {
-  const session = {
-    practiceId,
-    sessionId: room.value,
-    roomValue: room.value,
-    locationId: room.locationId,
-    academyId: room.locationId,
-    roomId: room.roomId,
-    discipline: "unassigned",
-    journey: "",
-    program: "",
-    track: "",
-    schema: mode === "quick-start" ? "fast-practice" : "academy-60",
-    executionMode: mode === "quick-start" ? "manual" : "hybrid",
-    durationMinutes: 60,
-    source: mode === "quick-start" ? "session-builder-fast-pass" : "attendance-first",
-    createdAt: new Date().toISOString()
+  if (!room || !program || !date.value || !date.checkValidity()) throw new Error("Choose the actual date, location, and program.");
+  return {
+    entryMode: "after-the-fact", sessionDateKey: date.value,
+    program: program.programId, discipline: program.discipline, locationId: room.locationId, roomId: room.roomId,
   };
-  localStorage.setItem("sandman_session_builder_v1", JSON.stringify(session));
-  return session;
 }
 
-async function submit() {
-  const mode = requestedMode();
-  const historical = mode === "after-the-fact";
-  const room = activeRoom;
-  const sessionDateKey = historical ? ($("sessionDateKey")?.value || "") : todayKey();
+function resetLookup() {
+  lookedUp = "";
+  $("matchingPractices").replaceChildren();
+  $("matchingPractices").hidden = true;
+  $("newPractice").hidden = true;
+  $("entryStatus").hidden = true;
+}
 
-  if (!room) {
-    setStatus("No permitted practice location is available for this Coach.", true);
-    return;
-  }
+function rosterHref(practiceId) {
+  if (!practiceId || !/^[^/]{1,160}$/.test(practiceId)) throw new Error("A valid practice record was not returned.");
+  return "/coaches/attendance/?session=" + encodeURIComponent(practiceId) + "&past=1";
+}
 
-  if (!sessionDateKey) {
-    setStatus("Choose the practice date.", true);
-    return;
-  }
-
+async function findPractice() {
+  if (lookingUp) return;
+  resetLookup();
   const button = $("createPractice");
-  if (button) button.disabled = true;
-
   try {
-    if (mode === "planned") {
-      sessionStorage.setItem(PRACTICE_ENTRY_KEY, JSON.stringify({
-        mode,
-        sessionDateKey,
-        coachName: $("coachOnHand")?.value || "",
-        roomValue: room.value,
-        roomId: room.roomId,
-        locationId: room.locationId,
-        createdAt: new Date().toISOString()
-      }));
-      location.href = "/coaches/execution/session-builder/?from=practice-entry";
+    const input = scope();
+    const identity = JSON.stringify(input);
+    lookingUp = true;
+    button.disabled = true;
+    status("Checking for a practice on that date…");
+    const lookup = httpsCallable(functions, "recordCompletedPractice");
+    const response = await lookup({ ...input, lookupOnly: true, practiceKey: "daily-grind" });
+    if (JSON.stringify(scope()) !== identity) return;
+    // Older releases do not understand lookupOnly. Never treat a missing list
+    // as permission to create a second session.
+    const candidates = response.data?.candidates;
+    if (!Array.isArray(candidates)) throw new Error("This attendance entry requires the matching server release.");
+    lookedUp = identity;
+    if (!candidates.length) {
+      $("newPractice").hidden = false;
+      status("No matching practice was found.");
       return;
     }
-
-    if (historical) {
-      sessionStorage.setItem(PRACTICE_ENTRY_KEY, JSON.stringify({
-        mode: "after-the-fact",
-        sessionDateKey,
-        coachName: $("coachOnHand")?.value || "",
-        roomValue: room.value,
-        roomId: room.roomId,
-        locationId: room.locationId,
-        createdAt: new Date().toISOString()
-      }));
-      location.href = "/coaches/execution/session-builder/?from=practice-entry&historical=1";
-      return;
+    const list = $("matchingPractices");
+    for (const item of candidates) {
+      const description = [item.program || item.discipline || "Unassigned discipline", item.roomId,
+        item.durationMinutes > 0 ? item.durationMinutes + " minutes" : "", item.key || "",
+        item.openedAtLabel || "", item.status === "closed" ? "Closed · review only" : ""].filter(Boolean).join(" · ");
+      const row = document.createElement(item.usable ? "a" : "p");
+      row.textContent = item.usable ? description : description + " · Open the original Practice Operations record to confirm its discipline.";
+      if (item.usable) row.href = rosterHref(item.practiceId);
+      list.append(row);
     }
-
-    throw new Error("Unsupported Practice Entry mode.");
+    list.hidden = false;
+    status("Choose the existing practice. This avoids creating duplicate attendance.");
   } catch (error) {
-    console.error("[practice-entry] failed", error);
-    setStatus(error?.message || "Practice entry failed.", true);
+    status(error?.message || "Could not look up the practice.", true);
   } finally {
-    if (button) button.disabled = false;
+    button.disabled = false;
+    lookingUp = false;
+  }
+}
+
+async function createRecord() {
+  const button = $("createAttendanceRecord");
+  if (button.disabled) return;
+  try {
+    const input = scope();
+    if (JSON.stringify(input) !== lookedUp) throw new Error("Check for an existing practice first.");
+    const duration = $("pastDuration");
+    const key = $("pastPracticeKey").value.trim().toLowerCase();
+    if (!duration.value || !duration.checkValidity()) throw new Error("Enter the real duration in minutes.");
+    if (!/^[a-z0-9][a-z0-9._:-]{0,79}$/.test(key)) throw new Error("Enter the same valid practice key used for any earlier XP.");
+    button.disabled = true;
+    status("Preparing the practice attendance roster…");
+    const create = httpsCallable(functions, "recordCompletedPractice");
+    const response = await create({ ...input, practiceKey: key, durationMinutes: Number(duration.value) });
+    location.assign(rosterHref(response.data?.practiceId));
+  } catch (error) {
+    status(error?.message || "Could not open attendance. Check for the practice before trying again.", true);
+  } finally {
+    button.disabled = false;
   }
 }
 
 async function initialize() {
-  if (requestedMode() === "planned" || requestedMode() === "quick-start") {
+  if (new URLSearchParams(location.search).get("mode") !== "after-the-fact") {
     location.replace("/coaches/practice/");
     return;
   }
-
-  const panel = $("entryPanel");
-
   try {
     const coach = await requireCoach();
-
-    activeRoom = resolvePreferredPracticeRoom(
-      coach?.scope?.locationIds || [],
-      coach?.isSystemAdmin === true
-    );
-
-    if (!activeRoom) {
-      throw new Error("No permitted practice location is available for this Coach.");
+    const allowed = authorizedPracticeRooms(coach?.scope?.locationIds || [], coach?.isSystemAdmin === true);
+    for (const room of allowed) {
+      if (programsForLocation(room.locationId).some((p) => p.programId !== "manual-build")) rooms.set(room.value, room);
     }
-
-    if ($("coachOnHand")) $("coachOnHand").value = coachDisplayName(coach);
-    $("sessionDateKey").value = todayKey();
-
-    updateEntryUI();
-
-    $("createPractice")?.addEventListener("click", submit);
-
-    if (panel) panel.hidden = false;
+    if (!rooms.size) return status("No authorized program is available for this Coach’s practice location.", true);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" });
+    const now = Object.fromEntries(date.formatToParts(new Date()).map((part) => [part.type, part.value]));
+    $("sessionDateKey").value = $("sessionDateKey").max = [now.year, now.month, now.day].join("-");
+    $("coachOnHand").value = coach?.staff?.displayName || coach?.user?.displayName || coach?.email || "Signed-in Coach";
+    $("practiceRoom").replaceChildren(...Array.from(rooms.values()).map((room) => new Option(room.locationId + " · " + room.label, room.value)));
+    readyPrograms();
+    $("practiceRoom").addEventListener("change", () => { readyPrograms(); resetLookup(); });
+    $("practiceProgram").addEventListener("change", resetLookup);
+    $("sessionDateKey").addEventListener("change", resetLookup);
+    $("createPractice").addEventListener("click", findPractice);
+    $("createAttendanceRecord").addEventListener("click", createRecord);
+    $("entryPanel").hidden = false;
     $("entryStatus").hidden = true;
-  } catch (error) {
-    console.error("[practice-entry] access failed", error);
-
-    const status = $("entryStatus");
-    if (status) {
-      status.hidden = false;
-      status.classList.add("is-error");
-      status.replaceChildren();
-
-      const text = document.createElement("span");
-      text.textContent = (error?.message || "Coach access is required.") + " ";
-
-      const link = document.createElement("a");
-      link.href = coachLoginUrl();
-      link.textContent = "Sign in as Coach";
-
-      status.append(text, link);
-    }
+  } catch {
+    status("Coach access is required. ", true);
+    const link = document.createElement("a");
+    link.href = coachLoginUrl();
+    link.textContent = "Sign in as Coach";
+    $("entryStatus").append(link);
   }
 }
 
