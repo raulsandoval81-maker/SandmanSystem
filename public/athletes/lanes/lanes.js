@@ -63,7 +63,7 @@ const honorOpen = isF8
     if (isF8) {
       status.textContent =
         !strengthOpen || !honorOpen
-          ? "Remote Strength + Honor unlock at Prospect Stripe 1."
+          ? "Check Arsenal for your individual Strength and Honor unlock requirements."
           : "Strength + Honor unlocked.";
     } else {
       status.textContent =

@@ -1114,6 +1114,9 @@ async function awardWithEvidence(
         request.meta.primaryLane = String(assignment?.primaryLane ?? "");
         request.meta.assignmentId = String(assignment?.assignmentId ?? "");
       } else if (request.kind === "STRENGTH") {
+        if (provisionalBase === "F8" && !resolveF8RemoteAccess(athlete).strength && entry.status !== "closed" && entry.status !== "approved") {
+          throw new HttpsError("failed-precondition", "Youth remote Strength eligibility required.");
+        }
         if (ironLog) {
           if (entry.kind !== "iron" || entry.lane !== "strength" || entry.completedPrescribedWork !== true
               || ![entry.day, entry.setsCompleted, entry.repsCompleted, entry.topSetReps, entry.topSetWeight]
@@ -1155,6 +1158,9 @@ async function awardWithEvidence(
       } else if (String(entry.lane ?? "").toLowerCase() !== "honor" || !honorSessionIdentity(key)) {
         throw new HttpsError("failed-precondition", "TRUSTED_HONOR_SUBMISSION_REQUIRED");
       } else {
+        if (provisionalBase === "F8" && !resolveF8RemoteAccess(athlete).honor && entry.status !== "closed" && entry.status !== "approved") {
+          throw new HttpsError("failed-precondition", "Youth remote Honor eligibility required.");
+        }
         request.meta.sessionAwardMode = autoHonor ? "automatic" : "coach";
         if (autoHonor && entry.status !== "closed") {
           const settings = (await tx.get(db.doc("sessionAutoAwardSettings/staging"))).data();
@@ -1352,10 +1358,8 @@ async function awardWithEvidence(
         progressionTier: plan.tier,
         stripeCount: plan.stripeCount,
       });
-      if (remoteAccess.gatewayReached) {
-        athletePatch["unlocks.strength"] = true;
-        athletePatch["unlocks.honor"] = true;
-      }
+      if (remoteAccess.strengthReached) athletePatch["unlocks.strength"] = true;
+      if (remoteAccess.honorReached) athletePatch["unlocks.honor"] = true;
     }
     Object.assign(athletePatch, lifetimeAward.patch);
     if (plan.monthlyField && plan.monthlyAfter !== null) {

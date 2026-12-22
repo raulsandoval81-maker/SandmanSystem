@@ -9,7 +9,7 @@ const js=read("/athletes/lanes/honor/honor.js");
 const isolated=js.replace(/^import [\s\S]*?from "[^"]+";\n/gm,"").replace(/loadHonorSession\(\);\s*$/,"await loadHonorSession();");
 
 test("Honor HTML loads the versioned, signed-in-self session module",()=>{
-  assert.match(entry,/honor\.js\?v=signed-in-session-1/);
+  assert.match(entry,/honor\.js\?v=age-lanes-1/);
   assert.match(js,/const \{ athleteId, athlete \} = await resolveSignedInSelfAthlete\(\)/);
   assert.doesNotMatch(js,/Missing athlete id|params\.get\("id"\)/);
 });

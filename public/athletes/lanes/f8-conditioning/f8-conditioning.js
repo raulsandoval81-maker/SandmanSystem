@@ -214,10 +214,10 @@ async function loadConditioningSession() {
 
     const athlete = athleteSnap.data() || {};
     const remoteAccess = resolveF8RemoteAccess(athlete);
-    if (!remoteAccess.strength || !remoteAccess.honor) {
+    if (!remoteAccess.strength || (!assignedSpartan && !remoteAccess.honor)) {
       container.innerHTML = `
         <div class="lane-card">
-          Strength and Honor assignments unlock together at Prospect Stripe 1.
+          Remote assignment is not available yet. Check your Arsenal eligibility.
         </div>
       `;
       return;
