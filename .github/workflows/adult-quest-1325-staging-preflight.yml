@@ -1,0 +1,127 @@
+name: Adult Quest 1325 staging read-only preflight
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/adult-quest-1325-staging-preflight.yml'
+      - 'scripts/staging/adult_quest_1325_preflight.py'
+      - 'scripts/staging/adult_quest_1325_preflight.json'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: Exact staging project
+        required: true
+        type: string
+      confirm_head:
+        description: Exact workflow commit on main
+        required: true
+        type: string
+      confirm_target:
+        description: Approved Adult 1325 merge SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/staging
+      - uses: actions/checkout@v5
+        with:
+          ref: 11dd8bf0e47171060744b9db1ffdf7fd91f09578
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/css/belts.css
+            /public/assets/data/quest2mastery-mma-skill-tree.json
+            /public/assets/js/adult-quest.js
+            /public/assets/js/athlete-collection-belt-art.js
+            /public/assets/js/athlete-journey-routes.js
+            /public/assets/js/athlete-shadow-route.js
+            /public/assets/js/ladder.service.js
+            /public/assets/js/xp-ladder.js
+            /public/assets/js/xp-visual.config.js
+            /public/assets/js/xp.config.js
+            /public/athletes/arsenal/arsenal.app.js
+            /public/athletes/arsenal/combat/index.html
+            /public/athletes/arsenal/combat/q2m/mma/index.html
+            /public/athletes/arsenal/combat/q2m/mma/study/mma-tree.js
+            /public/athletes/arsenal/combat/q2m/mma/study/skilltree-2.html
+            /public/athletes/arsenal/combat/q2m/mma/study/skilltree.html
+            /public/athletes/hub/full-hub.html
+            /public/athletes/profile/adult-profile.html
+            /public/athletes/profile/adult-profile.js
+            /public/athletes/profile/earned-collections.js
+            /public/athletes/profile/path2legend-skills.js
+            /public/athletes/profile/profile.js
+            /public/coaches/cards/adult/q2m-mma/index.html
+            /public/coaches/ceremonies/certificates/generator.js
+            /public/coaches/ceremonies/collected-awards.js
+            /public/coaches/roster/roster.js
+            /public/assets/css/athlete-ui.css
+            /public/assets/css/skilltree.css
+            /public/assets/img/pillars/combat-mma-en-v1.png
+            /public/assets/img/pillars/honor-mma-en-v1.png
+            /public/assets/js/athlete-nav.js
+            /public/assets/js/athlete-rank-portrait.js
+            /public/assets/js/athlete-teen-nutrition-plan.js
+            /public/assets/js/challenge-block-client.js
+            /public/assets/js/digital-belt.js
+            /public/assets/js/f8-strength-honor-access.js
+            /public/assets/js/garden-rank-art.js
+            /public/assets/js/runtime-environment.js
+            /public/assets/js/simplified-skill-tree-presentation.js
+            /public/assets/js/teen-nutrition-plan-pane.js
+            /public/athletes/profile/development-progress.js
+            /public/athletes/profile/profile-core.js
+            /public/athletes/profile/profile.css
+            /public/athletes/profile/sport-banners.js
+            /public/athletes/arsenal/arsenal.html
+            /public/athletes/arsenal/arsenal.css
+            /public/assets/img/pillars/arsenal-combat-panel-v1.png
+            /public/assets/img/pillars/arsenal-strength-panel-v1.png
+            /public/assets/img/pillars/arsenal-honor-panel-v1.png
+      - run: python3 scripts/staging/adult_quest_1325_preflight.py selftest reviewed
+  protected-read-only:
+    needs: verify
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandman-combat-staging' &&
+      inputs.confirm_head == github.sha &&
+      inputs.confirm_target == '11dd8bf0e47171060744b9db1ffdf7fd91f09578'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_TARGET: ${{ inputs.confirm_target }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/staging
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/staging/adult_quest_1325_preflight.py preflight
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adult-quest-1325-staging-readonly
+          path: adult-quest-1325-preflight.json
+          if-no-files-found: error
+          retention-days: 7
