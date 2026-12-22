@@ -5,6 +5,7 @@ on:
       - '.github/workflows/adult-quest-full-staging-checks.yml'
       - '.github/actions/adult-quest-staging-package/**'
       - 'scripts/staging/adult_quest_full_staging.py'
+      - 'scripts/staging/adult_quest_full_resume.py'
 permissions:
   contents: read
 jobs:
@@ -19,3 +20,4 @@ jobs:
             scripts/staging
             .github/actions/adult-quest-staging-package
       - uses: ./.github/actions/adult-quest-staging-package
+      - run: python3 scripts/staging/adult_quest_full_resume.py selftest
