@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-athlete-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Daily Habits · Sandman Athlete</title>
+  <link rel="stylesheet" href="/assets/css/athlete-ui.css">
+  <link rel="stylesheet" href="/assets/css/f4-athlete.css">
+  <link rel="stylesheet" href="./habits.css">
+</head>
+<body>
+  <main class="habits">
+    <header class="habits-hero">
+      <p>ATHLETE OS · CORE</p>
+      <h1>Daily Habits</h1>
+      <div>Log as you go. See what you’ve done this week.</div>
+    </header>
+    <p id="loading" role="status">Opening your private log…</p>
+    <p id="auth-error" role="alert" hidden></p>
+    <div id="daily-habits-app" hidden>
+      <section class="habits-card" aria-labelledby="log-title">
+        <h2 id="log-title">Log today</h2>
+        <div class="habits-actions">
+          <button type="button" data-kind="food">+ Food</button>
+          <button type="button" data-kind="water">+ Water</button>
+          <button type="button" data-kind="training">+ Training</button>
+          <button type="button" data-kind="sleep">+ Sleep</button>
+        </div>
+        <form id="entry-form" hidden>
+          <h3 id="entry-title"></h3>
+          <div id="entry-fields"></div>
+          <div class="habits-actions">
+            <button type="submit" id="save-entry">Save entry</button>
+            <button type="button" class="habits-secondary" id="cancel-entry">Cancel</button>
+          </div>
+        </form>
+        <p id="log-status" role="status"></p>
+      </section>
+      <section class="habits-card" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Today’s timeline</h2>
+        <p id="timeline-note"></p>
+        <ul id="entries"></ul>
+        <button type="button" class="habits-secondary" id="reload-entries" hidden>Try loading again</button>
+      </section>
+      <section class="habits-card" aria-labelledby="week-title">
+        <h2 id="week-title">Last 7 days</h2>
+        <p id="week-summary"></p>
+        <div id="week"></div>
+        <small>Tap a day to see its log. Dates use Pacific time.</small>
+      </section>
+      <p class="habits-private">Private to your athlete account. Habit logs don’t count toward attendance, rank, or XP.</p>
+    </div>
+  </main>
+  <script type="module" src="/assets/js/athlete-nav.js"></script>
+  <script type="module" src="./habits.js"></script>
+</body>
+</html>
