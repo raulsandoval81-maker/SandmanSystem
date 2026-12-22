@@ -1,0 +1,29 @@
+name: Youth Wrestling placement checks
+on:
+  pull_request:
+    paths:
+      - 'functions/src/policy/youthWrestlingPlacementManifest.ts'
+      - 'public/assets/data/youth-wrestling-placement-manifest.json'
+      - 'public/assets/js/hybrid/youth/road2champion-wrestling-tier-wave-crosswalk.js'
+      - 'public/athletes/arsenal/combat/z2h/**/study/skilltree.html'
+      - 'tests/functions/youth-wrestling*.test.mjs'
+      - 'tests/functions/road2champion-wrestling-tier-waves.test.mjs'
+      - '.github/workflows/youth-wrestling-placement-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix functions --ignore-scripts
+      - run: npm --prefix functions run build
+      - run: node scripts/generate-youth-wrestling-browser-manifest.mjs
+      - run: git diff --exit-code -- public/assets/data/youth-wrestling-placement-manifest.json
+      - run: node --test tests/functions/youth-wrestling-placement-manifest.test.mjs tests/functions/youth-wrestling-simplified-skill-tree.test.mjs tests/functions/road2champion-wrestling-tier-waves.test.mjs tests/functions/road2champion-coach-placement-index.test.mjs
