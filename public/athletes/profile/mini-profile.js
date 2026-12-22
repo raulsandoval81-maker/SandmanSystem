@@ -438,12 +438,15 @@ let portraitBadgeFile = "";
     })
   );
 const portraitRoot = document.getElementById("rank-portrait");
-const portraitArt = renderAthleteRankPortrait(portraitRoot, {
-  rank: rankName, shirtColor: rankColor, beltClass: youthCurrentBeltClass(rankName, activeDiscipline) || mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
+// The portrait renderer uses the legacy rank palette, independently of the digital belt.
+// Keep the fallback visible when this discipline has no verified rank.
+const portraitArt = current.rankVerified ? renderAthleteRankPortrait(portraitRoot, {
+  rank: rankName, shirtColor: rankColor, beltClass: mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
   track: "youth",
   gardenSrc: verifiedGarden || undefined,
   discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
-});
+}) : undefined;
+if (portraitArt && !portraitRoot.hidden) portraitRoot.closest(".rank-box")?.setAttribute("data-portrait-ready", "");
 const portraitControls = {
   key: selfPortraitKey(portraitUser, A),
   isCurrent: () => portraitAuth.currentUser === portraitUser,

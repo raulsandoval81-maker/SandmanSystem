@@ -226,8 +226,10 @@ body.youth-progress .rank-stats{flex-wrap:wrap;justify-content:space-between}
 body.youth-progress .profile-accordion{border:1px solid var(--athlete-line);border-radius:12px;padding:12px;margin:0;overflow:hidden}
 body.youth-progress .profile-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;cursor:pointer;list-style:none;font-weight:800}
 body.youth-progress .profile-accordion summary::-webkit-details-marker{display:none}
-body.youth-progress .profile-accordion summary::after{content:"›";font-size:1.3rem;flex-shrink:0;color:var(--athlete-gold)}
-body.youth-progress .profile-accordion[open] summary::after{content:"⌄"}
+body.youth-progress .profile-accordion > summary{padding:7px 28px 7px 0}
+/* One CSS chevron, matching Teen; no extra text glyph on top of its border. */
+body.youth-progress .profile-accordion > summary::after{content:"";position:absolute;inset-inline-end:5px;top:50%;width:9px;height:9px;border:0;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:translateY(-67%) rotate(45deg);margin:0;pointer-events:none}
+body.youth-progress .profile-accordion[open] > summary::after{transform:translateY(-33%) rotate(225deg)}
 body.youth-progress .profile-latest{margin-left:auto;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:.88rem}
 body.youth-progress .recent-feed-accordion[open] summary{margin-bottom:12px}
 body.youth-progress #combat-collections{display:grid;gap:12px;margin-top:16px}
@@ -236,4 +238,16 @@ body.youth-progress .profile-accordion ul{padding-left:20px;overflow-wrap:anywhe
   body.youth-progress .combat-header{gap:10px}
   body.youth-progress .profile-journey-rank-badge{width:48px;height:48px}
   body.youth-progress .profile-accordion summary{gap:8px}
+}
+
+/* Youth uses the same portrait frame and two-ended belt summary as Teen. */
+body.youth-progress .rank-box[data-portrait-ready] > .label,
+body.youth-progress .rank-box[data-portrait-ready] > #out-rank,
+body.youth-progress .rank-box[data-portrait-ready] #stripeText,
+body.youth-progress .rank-box[data-portrait-ready] #progressLabel{display:none}
+body.youth-progress .rank-box[data-portrait-ready] #percentText{margin-inline-end:auto}
+body.youth-progress #progressPercent{margin-inline-start:auto;text-align:end}
+@media(min-width:1024px){
+  body.youth-progress #rank-portrait{max-width:none;margin-inline:0;grid-template-columns:264px 210px;justify-content:center}
+  body.youth-progress #rank-portrait[data-fit="sport"]{grid-template-columns:340px 184px}
 }
