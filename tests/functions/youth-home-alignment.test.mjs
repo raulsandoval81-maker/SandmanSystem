@@ -43,7 +43,7 @@ test('Youth Home Base uses one proportional poster after competition at every br
   assert.match(html, /src="\/assets\/images\/brand\/combat-is-life-youth\.webp"/);
   assert.ok(html.indexOf('id="youthCompetitionTitle"') < html.indexOf('<img class="youth-home-standard"'));
   assert.doesNotMatch(html, /youth-home-desktop-standard|combat-is-life-mini\.png/);
-  assert.match(html, /\.youth-home-standard\s*\{[^}]*width: min\(100%, 360px\); height: auto/);
+  assert.match(html, /\.youth-home-standard\s*\{[^}]*width: min\(100%, 980px\); height: auto/);
   const art = await readFile(new URL('../../public/assets/images/brand/combat-is-life-youth.webp', import.meta.url));
   assert.equal(art.toString('ascii', 0, 4), 'RIFF');
   assert.equal(art.toString('ascii', 8, 12), 'WEBP');
