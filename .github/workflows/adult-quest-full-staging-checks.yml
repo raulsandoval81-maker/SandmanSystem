@@ -1,0 +1,21 @@
+name: Adult Quest coordinated staging package checks
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/adult-quest-full-staging-checks.yml'
+      - '.github/actions/adult-quest-staging-package/**'
+      - 'scripts/staging/adult_quest_full_staging.py'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/staging
+            .github/actions/adult-quest-staging-package
+      - uses: ./.github/actions/adult-quest-staging-package
