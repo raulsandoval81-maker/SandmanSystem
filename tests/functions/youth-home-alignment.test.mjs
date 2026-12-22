@@ -35,3 +35,16 @@ test('Youth Home Base leads with verified rank art and the two action cards', as
   assert.ok(html.indexOf('id="journeyArsenal"') < html.indexOf('class="youth-home-culture"'));
   assert.doesNotMatch(html, /athleteStatusGrid|data-home-spartan|hub-house-badge/);
 });
+
+
+test('Youth Home Base uses one proportional poster after competition at every breakpoint', async () => {
+  const html = await readFile(new URL('../../public/athletes/hub/mini-hub.html', import.meta.url), 'utf8');
+  assert.equal((html.match(/<img class="youth-home-standard"/g) || []).length, 1);
+  assert.match(html, /src="\/assets\/images\/brand\/combat-is-life-youth\.webp"/);
+  assert.ok(html.indexOf('id="youthCompetitionTitle"') < html.indexOf('<img class="youth-home-standard"'));
+  assert.doesNotMatch(html, /youth-home-desktop-standard|combat-is-life-mini\.png/);
+  assert.match(html, /\.youth-home-standard\s*\{[^}]*width: min\(100%, 360px\); height: auto/);
+  const art = await readFile(new URL('../../public/assets/images/brand/combat-is-life-youth.webp', import.meta.url));
+  assert.equal(art.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(art.toString('ascii', 8, 12), 'WEBP');
+});
