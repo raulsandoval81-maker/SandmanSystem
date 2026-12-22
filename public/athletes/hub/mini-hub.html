@@ -12,20 +12,35 @@
 
   <style>
     body.youth-home-base .wrap { max-width: 1140px; margin: 0 auto; padding: 24px 20px; display: grid; gap: 24px; }
-    .youth-home-welcome { text-align: center; padding: 8px 12px 4px; }
-    .youth-home-welcome h1 { margin: 0; font-size: clamp(1.55rem,3vw,2.2rem); }
-    .youth-home-welcome p { margin: 6px 0 0; }
-    .youth-home-rank { display: block; width: clamp(104px,16vw,168px); height: clamp(104px,16vw,168px); object-fit: contain; margin: 0 auto 10px; }
+    .youth-home-welcome {
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(12px, 3vw, 32px); padding: 8px 12px 4px; text-align: center;
+    }
+    .youth-home-welcome h1 { margin: 0; min-width: 0; font-size: clamp(1.55rem,3vw,2.2rem); overflow-wrap: anywhere; }
+    .youth-home-rank { display: block; flex: 0 0 auto; width: 192px; height: 192px; max-width: 100%; object-fit: contain; }
+    @media (max-width: 720px) {
+      .youth-home-welcome { flex-direction: column; gap: 8px; }
+      .youth-home-welcome__intro, .youth-home-welcome__name { display: block; }
+    }
     .youth-home-rank[hidden] { display: none; }
     body.youth-home-base .athlete-journey-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; width: 100%; margin: 0; }
     body.youth-home-base .athlete-journey-card { display: flex; flex-direction: column; gap: 8px; min-height: 128px; padding: 16px; text-decoration: none; }
     body.youth-home-base .athlete-journey-card[aria-disabled="true"] { cursor: default; }
     .youth-home-action { font-weight: 750; margin-top: auto; }
     .youth-home-culture { display: grid; gap: 16px; }
-    .youth-home-culture h2 { margin: 0 0 10px; font-size: 1rem; }
-    .youth-home-competition { border: 1px solid var(--athlete-line, #b89d51); border-radius: 14px; padding: 16px; }
+    .youth-home-competition h2 { margin: 0 0 14px; font-size: clamp(1.05rem, 2vw, 1.25rem); }
+    .youth-home-competition {
+      border: 1px solid var(--athlete-line); border-radius: 16px;
+      padding: clamp(14px, 2.5vw, 24px); color: var(--athlete-ink); background: var(--athlete-panel);
+    }
     .youth-home-competition-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-    .youth-home-competition-grid span { display: block; }
+    .youth-home-competition-card {
+      display: grid; align-content: start; gap: 6px; padding: 14px;
+      border: 1px solid var(--athlete-line); border-inline-start: 3px solid var(--athlete-gold);
+      border-radius: 12px; background: var(--athlete-bg); overflow-wrap: anywhere;
+    }
+    .youth-home-competition-card strong { font-size: 1rem; line-height: 1.3; }
+    .youth-home-competition-card span { color: var(--athlete-muted); font-size: .95rem; line-height: 1.45; }
     .youth-home-standard { display: block; width: min(100%,600px); max-height: 360px; height: auto; object-fit: contain; margin: 0 auto; border-radius: 14px; }
     @media (max-width: 560px) {
       body.youth-home-base .wrap { padding: 16px; gap: 16px; }
@@ -54,9 +69,8 @@
   </header>
   <main class="wrap">
     <section class="youth-home-welcome" aria-labelledby="heroTitle">
-      <img id="hubRankBadge" class="youth-home-rank" alt="" width="168" height="168" hidden />
+      <img id="hubRankBadge" class="youth-home-rank" alt="" width="192" height="192" hidden />
       <h1 id="heroTitle">Home Base</h1>
-      <p id="heroText">Keep showing up. Your journey is building.</p>
     </section>
     <section class="athlete-journey-grid" aria-label="Your Athlete journey">
       <a class="athlete-journey-card athlete-status-card" id="journeyProgress" aria-disabled="true">
@@ -78,9 +92,9 @@
       <section class="youth-home-competition" aria-labelledby="youthCompetitionTitle">
         <h2 id="youthCompetitionTitle">Three Types of Competition</h2>
         <div class="youth-home-competition-grid">
-          <div><strong>Myself</strong><span>Do your best. Improve every day.</span></div>
-          <div><strong>Teammates</strong><span>Help each other get better.</span></div>
-          <div><strong>Team</strong><span>We compete together.</span></div>
+          <div class="youth-home-competition-card"><strong>Myself</strong><span>Do your best. Improve every day.</span></div>
+          <div class="youth-home-competition-card"><strong>Teammates</strong><span>Help each other get better.</span></div>
+          <div class="youth-home-competition-card"><strong>Team</strong><span>We compete together.</span></div>
         </div>
       </section>
     </section>
@@ -132,8 +146,13 @@ async function load() {
   }
   const name = athlete.fullName || athlete.publicName || athlete.name || "";
   if (name) {
-    $("heroTitle").textContent = "Welcome back, " + name;
-    $("heroText").textContent = "This is your Home Base.";
+    const intro = document.createElement("span");
+    intro.className = "youth-home-welcome__intro";
+    intro.textContent = "Welcome back,";
+    const athleteName = document.createElement("span");
+    athleteName.className = "youth-home-welcome__name";
+    athleteName.textContent = name;
+    $("heroTitle").replaceChildren(intro, " ", athleteName);
   }
 }
 load().catch(error => console.error("[Youth Home Base] Could not load athlete", error?.code || "load-failed"));
