@@ -133,8 +133,24 @@ async function browserTest(){
         });
         if(width===390){
           await test("cross-athlete tree denied",async()=>{
-            await go(tree,"mma",other);await p.getByText("Unable to verify your MMA assignment and rank. Contact your coach.",{exact:true}).waitFor();
+            await go(tree,"mma",other);
+            const result=await p.waitForFunction(({own,foreign,tree})=>{
+              const u=new URL(location.href), root=document.querySelector("#mmaTree");
+              const invisible=!root||root.hidden||root.getClientRects().length===0;
+              if(u.origin!==location.origin||!invisible)return false;
+              if(u.pathname===tree&&u.searchParams.get("id")===foreign&&
+                document.querySelector("#skillTreeMessage")?.textContent==="Unable to verify your MMA assignment and rank. Contact your coach.")return "explicit denial";
+              if(["/athletes/arsenal/","/athletes/arsenal/arsenal.html"].includes(u.pathname)&&u.searchParams.get("id")===own)return "verified own Arsenal redirect";
+              return false;
+            },{own:f.id,foreign:other,tree});
+            console.log("Foreign ID outcome: "+await result.jsonValue());
             need(!(await p.locator("#mmaTree").isVisible()));
+          });
+          if(i===0)await test("anonymous collections denied at Firebase callable",async()=>{
+            const r=await fetch("https://us-central1-"+project+".cloudfunctions.net/collectedAthleteAwards",{
+              method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{action:"read",athleteId:f.id}}),
+              redirect:"error",signal:AbortSignal.timeout(15000)});
+            const body=await r.json();need(r.status===401&&body.error?.status==="UNAUTHENTICATED");
           });
           await test("MMA skills and collections callable self/other",async()=>{
             await p.goto(origin+"/staging-environment.json");
@@ -146,7 +162,7 @@ async function browserTest(){
               const otherSkills=await call("getAthleteSkillsSummary",{athleteId:other,discipline:"mma"});
               const otherAwards=await call("collectedAthleteAwards",{athleteId:other,action:"read"});
               return {skills:skills.ok&&skills.data?.athleteId===id&&Array.isArray(skills.data?.skills),
-                awards:awards.ok,skillsCode:skills.code||"ok",awardsCode:awards.code||"ok",
+                awards:awards.ok&&Array.isArray(awards.data?.records)&&Array.isArray(awards.data?.legacyBadges),skillsCode:skills.code||"ok",awardsCode:awards.code||"ok",
                 otherSkills:otherSkills.code,otherAwards:otherAwards.code};
             },{id:f.id,other});
             console.log("CALLABLE RESULT "+JSON.stringify(res));need(res.skills&&res.awards&&res.otherSkills==="functions/permission-denied"&&res.otherAwards==="functions/permission-denied");
