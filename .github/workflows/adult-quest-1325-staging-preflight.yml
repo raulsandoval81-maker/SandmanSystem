@@ -6,6 +6,7 @@ on:
       - 'scripts/staging/adult_quest_1325_preflight.py'
       - 'scripts/staging/adult_quest_1325_preflight.json'
       - 'scripts/staging/adult_quest_awards_package.py'
+      - 'scripts/staging/adult_quest_awards_install.py'
 permissions:
   contents: read
 jobs:
@@ -86,6 +87,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund && npm run build && node --test tests/collectedAthleteAwards.test.cjs
         working-directory: reviewed-backend/functions
       - run: python3 scripts/staging/adult_quest_awards_package.py reviewed-backend reviewed-awards-package
+      - run: python3 scripts/staging/adult_quest_awards_install.py selftest reviewed-awards-package
       - uses: actions/upload-artifact@v4
         with:
           name: adult-quest-1325-awards-offline-package
