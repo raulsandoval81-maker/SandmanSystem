@@ -17,11 +17,12 @@ test("IQ 0 is open without stripes while the reserved ladder stays unavailable",
 
 test("synthetic athletes receive only source-verified packs for their sport and age", () => {
   const packs = (athlete) => eligiblePacks(catalog, athlete).map(({ id }) => id);
-  assert.deepEqual(packs({ age: 10, sport: "wrestling", stripeCount: 0 }), ["usaw-kids-folkstyle-2027"]);
+  // This is the raw published-pack inventory, not an event eligibility or unlocked-mode claim.
+  assert.deepEqual(packs({ age: 10, sport: "wrestling", stripeCount: 0 }), ["usaw-freestyle-iq1-2027", "usaw-kids-folkstyle-2027"]);
   assert.deepEqual(packs({ age: 15, track: "muaythai" }), ["ifma-youth-core-2026"]);
   assert.deepEqual(packs({ age: 16, primaryDiscipline: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
   assert.deepEqual(packs({ age: 30, activeDiscipline: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
-  assert.deepEqual(packs({ age: 25, sport: "wrestling" }), ["uww-senior-freestyle-2026"]);
+  assert.deepEqual(packs({ age: 25, sport: "wrestling" }), ["cif-central-hs-folkstyle-2027", "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027", "uww-senior-freestyle-2026"]);
   assert.deepEqual(packs({ age: 13, sport: "boxing", experience: "full" }), []);
   assert.deepEqual(packs({ age: 14, sport: "boxing", experience: "mini" }), []);
   assert.deepEqual(packs({ age: 14, sport: "boxing", experience: "full" }), ["usa-boxing-core-2026"]);
@@ -65,7 +66,7 @@ test("signed-in profiles can use the verified nested birth date without opening 
   const teen = { profileType: "teen", primaryDiscipline: "wrestling", experience: "full", profile: { dob: "2012-12-10" } };
   const age = combatIqAthleteAge(teen, now);
   assert.equal(age, 14);
-  assert.deepEqual(eligiblePacks(catalog, { ...teen, age }).map(({ id }) => id), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(eligiblePacks(catalog, { ...teen, age }).map(({ id }) => id), ["cif-central-hs-folkstyle-2027", "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"]);
   assert.equal(combatIqAthleteAge({ profile: { dateOfBirth: "2012-12-11T00:00:00.000Z" } }, now), 13);
   assert.equal(combatIqAthleteAge({ dateOfBirth: " ", profile: { dob: { toDate: () => new Date("2012-12-10T00:00:00Z") } } }, now), 14);
   assert.equal(combatIqAthleteAge({ profile: { dob: "invalid" }, age: 21 }, now), null);
@@ -80,16 +81,18 @@ test("Combat IQ follows the enrolled profile selection and never borrows another
   const packs = (profileSelection) => eligiblePacks(catalog, athlete, profileSelection).map(({ id }) => id);
   assert.equal(combatIqActiveDiscipline(athlete, "Boxing"), "boxing");
   assert.deepEqual(packs("Boxing"), ["usa-boxing-core-2026"]);
-  assert.deepEqual(packs("wrestling"), ["usaw-kids-folkstyle-2027"]);
-  assert.deepEqual(packs("muay-thai"), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(packs("wrestling"), ["cif-central-hs-folkstyle-2027", "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"]);
+  assert.deepEqual(packs("muay-thai"), ["cif-central-hs-folkstyle-2027", "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"]);
   assert.deepEqual(packs("mma"), []);
-  assert.deepEqual(packs(""), ["usaw-kids-folkstyle-2027"]);
+  assert.deepEqual(packs(""), ["cif-central-hs-folkstyle-2027", "usaw-freestyle-iq1-2027", "usaw-greco-roman-iq1-2027"]);
   assert.deepEqual(eligiblePacks(catalog, { ...athlete, age: 13 }, "boxing"), []);
 
-  const first = catalog.packs.find(({ id }) => id === "usaw-kids-folkstyle-2027");
+  const first = catalog.packs.find(({ id }) => id === "cif-central-hs-folkstyle-2027");
   const alternate = { ...first, id: "synthetic-wrestling-ruleset", style: "Freestyle",
     label: "Synthetic second ruleset" };
-  assert.equal(eligiblePacks({ packs: [...catalog.packs, alternate] }, athlete, "wrestling").length, 2);
+  const expanded = eligiblePacks({ packs: [...catalog.packs, alternate] }, athlete, "wrestling").map(({ id }) => id);
+  assert.equal(expanded.length, 4);
+  assert.ok(expanded.includes("synthetic-wrestling-ruleset"));
 });
 
 test("Combat IQ minimum age is nine regardless of rank; birthday and invalid age fail closed", () => {
