@@ -1,0 +1,292 @@
+{
+  "target": "11dd8bf0e47171060744b9db1ffdf7fd91f09578",
+  "project": "sandman-combat-staging",
+  "changed": [
+    "/assets/css/belts.css",
+    "/assets/data/quest2mastery-mma-skill-tree.json",
+    "/assets/js/adult-quest.js",
+    "/assets/js/athlete-collection-belt-art.js",
+    "/assets/js/athlete-journey-routes.js",
+    "/assets/js/athlete-shadow-route.js",
+    "/assets/js/ladder.service.js",
+    "/assets/js/xp-ladder.js",
+    "/assets/js/xp-visual.config.js",
+    "/assets/js/xp.config.js",
+    "/athletes/arsenal/arsenal.app.js",
+    "/athletes/arsenal/combat/index.html",
+    "/athletes/arsenal/combat/q2m/mma/index.html",
+    "/athletes/arsenal/combat/q2m/mma/study/mma-tree.js",
+    "/athletes/arsenal/combat/q2m/mma/study/skilltree-2.html",
+    "/athletes/arsenal/combat/q2m/mma/study/skilltree.html",
+    "/athletes/hub/full-hub.html",
+    "/athletes/profile/adult-profile.html",
+    "/athletes/profile/adult-profile.js",
+    "/athletes/profile/earned-collections.js",
+    "/athletes/profile/path2legend-skills.js",
+    "/athletes/profile/profile.js",
+    "/coaches/cards/adult/q2m-mma/index.html",
+    "/coaches/ceremonies/certificates/generator.js",
+    "/coaches/ceremonies/collected-awards.js",
+    "/coaches/roster/roster.js"
+  ],
+  "compare": [
+    {
+      "path": "/assets/css/belts.css",
+      "prior": "dc8845c4c29ded123c59fb2a25ad9f1d7c69952a9b6b084d7201da0fcff5a233",
+      "candidate": "b1adb2afdacb63bb9c5dd6bcb71a86bb2e11b4bfcc391028b14cd694ae8a8592"
+    },
+    {
+      "path": "/assets/data/quest2mastery-mma-skill-tree.json",
+      "prior": null,
+      "candidate": "e736dae00532073093fe79673702e4f86d447faee97b24c864a61622488f1927"
+    },
+    {
+      "path": "/assets/js/adult-quest.js",
+      "prior": null,
+      "candidate": "37b051fbc1f7510ea4e1cb2e5322d9b4ae474b57461eddb4a9670ebe02602681"
+    },
+    {
+      "path": "/assets/js/athlete-collection-belt-art.js",
+      "prior": null,
+      "candidate": "7282ed7bbb15541157191d995abc6696df5c840cb7112b20a48739328eb69745"
+    },
+    {
+      "path": "/assets/js/athlete-journey-routes.js",
+      "prior": "eb8c7b61abc10ab733bf0d81e0e935c8b083ade57cabc138de04219bf01d0086",
+      "candidate": "7d2b2d24cace48aeb5876467109604a76998810cde404590868f5f8946208a74"
+    },
+    {
+      "path": "/assets/js/athlete-shadow-route.js",
+      "prior": "f0268ab115b7f20cbcb565874800e1488241943f2923fc3e53644e5ddc6e7bcb",
+      "candidate": "57237eaff0d7bff6e2f2c109039cb79e0589225d9a061206433a926a5f069e5e"
+    },
+    {
+      "path": "/assets/js/ladder.service.js",
+      "prior": "b3b625edeba87024e630c88c8752b79420c4ccfc0f72d211e9c8f1fd57e1c9fa",
+      "candidate": "ebbeea1b050ce0c5cb4ddc2a15e8d544d1506897d1f5abff02ba53665c339df6"
+    },
+    {
+      "path": "/assets/js/xp-ladder.js",
+      "prior": "e5306e1156841842192b0f127a94daded162e3422c3e070cd033fa8d0e7a75bb",
+      "candidate": "34e43179febe26d549d0b39f304093d12ccd8b2acf673552e5797a91f864e6b4"
+    },
+    {
+      "path": "/assets/js/xp-visual.config.js",
+      "prior": "de066a2e5e7617249165c1a472caa15c0d23eaf16a8160f2cf9d436131d26055",
+      "candidate": "8785f3b17ccdb544f5952223381992780c7ebe6494cbc0f15b8211368031586b"
+    },
+    {
+      "path": "/assets/js/xp.config.js",
+      "prior": "2fc5eaaacc5183c14fd582ece309d4ca423fe03b8def922d3eedfbc96dfa18e9",
+      "candidate": "a759cbd55d05a7947b18a4d96dfae9bb56340698a0d036728b60a1f26efe5d74"
+    },
+    {
+      "path": "/athletes/arsenal/arsenal.app.js",
+      "prior": "a8c8584eb28423a606c57a39c437c7c6943df6d4fac0710827013082f4d4ed9a",
+      "candidate": "8f364473c3fc338184a8b87f9b4f15110e45d0ff39e1d06a99485261de003138"
+    },
+    {
+      "path": "/athletes/arsenal/combat/index.html",
+      "prior": "5daf0e10bed1c2768a613ce7a463d45f0d104dc7035c844ece98572a76c2ea85",
+      "candidate": "7fb394f1d5f9fe8e2b64d3d6fc6f634063ff9c4ad1225d2d0609b02b668d615b"
+    },
+    {
+      "path": "/athletes/arsenal/combat/q2m/mma/index.html",
+      "prior": "319bd474e50683bfeebafd01a8d420b62501fe39aa4e286df05e0779dfff7a44",
+      "candidate": "1d8dbf66a10fd0321ac5bcdbe10e582832698ffb80554eaac28abc190d1276f9"
+    },
+    {
+      "path": "/athletes/arsenal/combat/q2m/mma/study/mma-tree.js",
+      "prior": null,
+      "candidate": "f21e531c74012cbdbf6ceb61999d977b71665373992727f4dbb5bbdf41c970ae"
+    },
+    {
+      "path": "/athletes/arsenal/combat/q2m/mma/study/skilltree-2.html",
+      "prior": "5b59f618dc6425baf90de17eec1a2739abc0a6261f45b1033b282a12e3249dc8",
+      "candidate": "d405959c9cde62e23c087510a32c83e97c26b5b2add42c38aeb3ed40603f045a"
+    },
+    {
+      "path": "/athletes/arsenal/combat/q2m/mma/study/skilltree.html",
+      "prior": null,
+      "candidate": "3f20293d725805181593f3739c01388633ec4a47ff02692dcbfb088cda99f5c9"
+    },
+    {
+      "path": "/athletes/hub/full-hub.html",
+      "prior": "7956186ec593503251921692d4e30cd70db650b423a717a2eb2da6769b7cd72c",
+      "candidate": "f89fa9cfa6fe10297029f7e3f26e2bbf5ebc0dfb13bd463503540bd5e9f13e20"
+    },
+    {
+      "path": "/athletes/profile/adult-profile.html",
+      "prior": "809afa8243af076cb9b4510fc4867ad3742e4362d8f51e5fb661ffe3a900f695",
+      "candidate": "aa9c18793844e432c0c466b104e3a1b63e956f559b665f520c4fac0e677467c5"
+    },
+    {
+      "path": "/athletes/profile/adult-profile.js",
+      "prior": "841e122994bd2e4ad50c0b998201f021b90a27036bb2c0d9edbf76bb8e27863e",
+      "candidate": null
+    },
+    {
+      "path": "/athletes/profile/earned-collections.js",
+      "prior": null,
+      "candidate": "e4232b8f65393174eb01a0eb594cc22ea98b2a4b79c76427d74f43a51a130ff4"
+    },
+    {
+      "path": "/athletes/profile/path2legend-skills.js",
+      "prior": "527a36baef95211f6354ed2f4364876d0c6bad7c779ac85d631dccce387edd1c",
+      "candidate": "961752708691f03757c3c2e674b85164337f390d5b415fc0918debbf008c4717"
+    },
+    {
+      "path": "/athletes/profile/profile.js",
+      "prior": "e16c80d14993381b01efc0a4ed3479921384fc449a4a4d9891c1f40cc8cc7f2b",
+      "candidate": "47155dff4c6bd81e30a2383b2c17d908189c9af4f4d371a811be53f7fb54fa97"
+    },
+    {
+      "path": "/coaches/cards/adult/q2m-mma/index.html",
+      "prior": "7350d29370d30a8bfc55391eea01f4d0bd56f726abbbee06b2301f1bd6194563",
+      "candidate": "8ca93fcae008791d52949211fb09a95376995c4f49584f913104df93c48f2413"
+    },
+    {
+      "path": "/coaches/ceremonies/certificates/generator.js",
+      "prior": "45c2b830cd86a61efd1e3b796f34f94db5dcae76dfbbf0c409a4be176d70bd91",
+      "candidate": "9a31db866445f2d3f133b53cd00a3ab0f30a0d23b7230bbef4e7292534e1312d"
+    },
+    {
+      "path": "/coaches/ceremonies/collected-awards.js",
+      "prior": null,
+      "candidate": "e947f044c16428ed660e3c238d57ae2db184b059f51b720f036fb83fc939d515"
+    },
+    {
+      "path": "/coaches/roster/roster.js",
+      "prior": "478ea128a0accb291db4ea8cde3b07dfda325bec148e8819abb81d4f5c69c83e",
+      "candidate": "0c128932b9ddb85f1cf3666b3a1d1477d3f63cd9d8e31c3a4c26199963489fdf"
+    },
+    {
+      "path": "/assets/css/athlete-ui.css",
+      "prior": "a1abbf179344a8976ac3a944bcacdafb78a7a83d443e8fb62fcf06bc439df44d",
+      "candidate": "f999be3ed9ed8e893d55ae4b2f1c9cab039b6180b16122299d171cc7d5aa46ad"
+    },
+    {
+      "path": "/assets/css/skilltree.css",
+      "prior": "05b0735fd02df34ed213385bb4632a685a3ea0fb0b99aedb0ca9191787cada01",
+      "candidate": "0c93cebf1c867d24765faa59dd93cbe0b590e536ce629234724637b511277833"
+    },
+    {
+      "path": "/assets/img/pillars/combat-mma-en-v1.png",
+      "prior": null,
+      "candidate": "937d149ecdfb032f6608bbf18e0f3e8c6b3177e6bb72f6ab4b515428b3cf257e"
+    },
+    {
+      "path": "/assets/img/pillars/honor-mma-en-v1.png",
+      "prior": null,
+      "candidate": "8a48043c1a8a7378af00750708e3254d2ebf4d9fa0004af9b05aa6433ccc6987"
+    },
+    {
+      "path": "/assets/js/athlete-nav.js",
+      "prior": "83f5456496c3480def49be7d259d12ff99e1c3eab931694887d882c5240ac9d1",
+      "candidate": "9f39dac7126de63d50c44d842bb408a155696b8ef882232ed495fbf4cab0735a"
+    },
+    {
+      "path": "/assets/js/athlete-rank-portrait.js",
+      "prior": "903b196a774b4d059cab8f666b2c41f4057dcc9914e8bbb5dda12a9e8257d41d",
+      "candidate": "15099fdc3e8bec9376cf63cbc9732a90fbb6eb2ad5e0cca9ab55737ebe955487"
+    },
+    {
+      "path": "/assets/js/athlete-teen-nutrition-plan.js",
+      "prior": null,
+      "candidate": "e16ecccb44262a62cab35186e88d0be5532559bcadb2e6d38e0caab567362b19"
+    },
+    {
+      "path": "/assets/js/challenge-block-client.js",
+      "prior": "b220c1e0c1a7bc43a3fdfee48e63ac1b3d798d264a12e94cb715eb4bcfd8be3f",
+      "candidate": "35ccc4bfa1155e9609491e49924baf530314877185790efc38c1457720d217a1"
+    },
+    {
+      "path": "/assets/js/digital-belt.js",
+      "prior": "5fd7dd9a4eca7bf6c52a902b0315f0e2409d4cedd43de31c57eece5a0c5f528e",
+      "candidate": "90263c97ee40a89d47caada080899fc99486b732b282ce12b64390a9bb1ae8dc"
+    },
+    {
+      "path": "/assets/js/f8-strength-honor-access.js",
+      "prior": "38f7dd1f0ca11eebeab7bcb95f5146c47426448d866d86c3f9ff20d1ca5b455c",
+      "candidate": "04415920aeb2576e6f816b3795e2e3cb8274d423a2217ee002752102531e59ec"
+    },
+    {
+      "path": "/assets/js/garden-rank-art.js",
+      "prior": null,
+      "candidate": "918fb79ebe38cb5e5a0b1b6d5931936d985d9549b4c5f0699a69740dcc468714"
+    },
+    {
+      "path": "/assets/js/runtime-environment.js",
+      "prior": "8d167a01b3c0451427d4f3baf3734fad731579fec7e2931abe194f374456d8bb",
+      "candidate": "a169dcf553b4c6517a23f2d342a8be5ab8fb2098aaa14d782f42ade13a2895b3"
+    },
+    {
+      "path": "/assets/js/simplified-skill-tree-presentation.js",
+      "prior": "4201580587ad02e02f453bf602ac86dae09c4b722fe1d0c8f0780123dca40aeb",
+      "candidate": "43c194ed73f4584bf2adbf4f1d0fb8cd86a678c476ba764dbd8de4ea815b1697"
+    },
+    {
+      "path": "/assets/js/teen-nutrition-plan-pane.js",
+      "prior": null,
+      "candidate": "014217e68ad1cc8da341c94aba6fea5b533407ac2e81efc37aba9202e99c401a"
+    },
+    {
+      "path": "/athletes/profile/development-progress.js",
+      "prior": "53f5aea8b14bc98f3fdb5bf6425b80a4ed2a068120d0e5b0dce26279b2120b49",
+      "candidate": "6b63ea85d6a02b43319f63f0ffdd2a8dd7d759381136a45993eb8890fe7d74b8"
+    },
+    {
+      "path": "/athletes/profile/profile-core.js",
+      "prior": "9a16d9c54d7c651e6d92f3530f158bf43db74ea1ac7d80c1339ed5f067c27fd1",
+      "candidate": "15f62bdb60f25314b704762ec3a239b6f3f33770ef1df29e31f9513f035912e1"
+    },
+    {
+      "path": "/athletes/profile/profile.css",
+      "prior": "f01bae82c842e2a1179330ba703f816e343c5bea9bc354c18f50d76228dcdabc",
+      "candidate": "b65a4f6d8b778724e22eb29a85b5939410ee11b87cd62588e70362a66971c5dc"
+    },
+    {
+      "path": "/athletes/profile/sport-banners.js",
+      "prior": null,
+      "candidate": "5ae65669b22c4e4d2ae345bd673ff102136a958727b9af5aaed42225c176a6fb"
+    },
+    {
+      "path": "/athletes/arsenal/arsenal.html",
+      "prior": "8c77882e8004cde84f427c95a81307d54e44ee5aa8c840b53f54bf55f7f7c487",
+      "candidate": "c325ee913dd98efd16511ecff2306622962e234d91bc4511eb42cbb56406a0d6"
+    },
+    {
+      "path": "/athletes/arsenal/arsenal.css",
+      "prior": "a2f0882c6408d27b8eee52264d7b867ed78065a07ed3370095937f7c581cb0e4",
+      "candidate": "d42845aac1f9068fabcad9416c8e958638f77408d71173fd9b390205307c5d3a"
+    },
+    {
+      "path": "/assets/img/pillars/arsenal-combat-panel-v1.png",
+      "prior": null,
+      "candidate": "16465bf6f68c3d250770a6e6e4f85c0f0bf56ed82476856134a39f4a3c6a0fe1"
+    },
+    {
+      "path": "/assets/img/pillars/arsenal-strength-panel-v1.png",
+      "prior": null,
+      "candidate": "980cb6c9bae5bc3e0979f04445f58a9452480e416cbac1e938a1a1ea6860fffc"
+    },
+    {
+      "path": "/assets/img/pillars/arsenal-honor-panel-v1.png",
+      "prior": null,
+      "candidate": "9e168b33d24923da5664964efa4286e9c4d5c012543684a1f26d73138f60efe7"
+    }
+  ],
+  "excludedFromFutureOverlay": [
+    "/assets/js/runtime-environment.js",
+    "/assets/js/f8-strength-honor-access.js"
+  ],
+  "functions": [
+    "getAthleteSkillsSummary",
+    "collectedAthleteAwards",
+    "promoteTier"
+  ],
+  "dependencyFunctions": [
+    "getAthleteProfileFeed",
+    "spartanSessionCall"
+  ]
+}
