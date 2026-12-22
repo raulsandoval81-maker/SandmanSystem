@@ -15,6 +15,7 @@ on:
           - athlete-lessons-1116
           - spartan-clock-1122
           - management-desktop-1202
+          - adult-quest-1325
           - competition-schedule-2b2562cf
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
@@ -151,6 +152,7 @@ on:
           - athlete-os-compare-readonly
           - athlete-os-cleanup-hosting-resume
           - management-desktop-hosting
+          - adult-quest-1325-readonly
           - leaderboard-staging-deploy
           - shadow-pilot-temp-fixture
           - home-arsenal-signed-in
@@ -8786,3 +8788,47 @@ jobs:
       - run: python3 scripts/hosting/management-desktop-1202.py staging candidate
         env:
           HOSTING_TOKEN: ${{ steps.firebase.outputs.access_token }}
+
+  adult-quest-1325-readonly:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 &&
+      inputs.release_id == 'adult-quest-1325' && inputs.action == 'adult-quest-1325-readonly' &&
+      inputs.confirm_project == 'sandman-combat-staging' &&
+      inputs.protected_2c_exact_merge_sha == '11dd8bf0e47171060744b9db1ffdf7fd91f09578' &&
+      inputs.protected_2c_expected_hosting_version == github.sha &&
+      inputs.protected_2c_deployment_approval == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/staging
+      - id: stage_auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+      - run: python3 scripts/staging/adult_quest_1325_preflight.py preflight
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ inputs.protected_2c_expected_hosting_version }}
+          CONFIRM_TARGET: ${{ inputs.protected_2c_exact_merge_sha }}
+          STAGING_RELEASE: ${{ inputs.release_id }}
+          STAGING_ACTION: ${{ inputs.action }}
+          STAGING_READ_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adult-quest-1325-staging-readonly
+          path: adult-quest-1325-preflight.json
+          if-no-files-found: error
+          retention-days: 7

@@ -13,7 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 PROJECT = "sandman-combat-staging"
 NUMBER = "991554514268"
 REPO = "raulsandoval81-maker/SandmanSystem"
-WORKFLOW = "adult-quest-1325-staging-preflight.yml"
+WORKFLOW = "staging-exact-sha-release.yml"
 TARGET = "11dd8bf0e47171060744b9db1ffdf7fd91f09578"
 SITE = "sites/" + PROJECT
 HOST = "https://firebasehosting.googleapis.com/v1beta1/"
@@ -60,7 +60,8 @@ def guard(env):
     exact = {"GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
              "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
              "GITHUB_WORKFLOW_REF": REPO + "/.github/workflows/" + WORKFLOW + "@refs/heads/main",
-             "CONFIRM_PROJECT": PROJECT, "CONFIRM_TARGET": TARGET}
+             "CONFIRM_PROJECT": PROJECT, "CONFIRM_TARGET": TARGET,
+             "STAGING_RELEASE": "adult-quest-1325", "STAGING_ACTION": "adult-quest-1325-readonly"}
     require(all(env.get(k) == v for k,v in exact.items())
             and re.fullmatch(r"[a-f0-9]{40}", env.get("GITHUB_SHA",""))
             and env.get("CONFIRM_HEAD") == env["GITHUB_SHA"],
@@ -176,7 +177,7 @@ def callable_info(name, token, needs_archive):
 def preflight():
     guard(os.environ)
     validate_plan()
-    token = subprocess.check_output(["gcloud","auth","print-access-token","--quiet"], text=True).strip()
+    token = os.environ.get("STAGING_READ_TOKEN", "").strip()
     require(bool(token), "No protected staging credential")
     receipt = {"project":PROJECT,"target":TARGET,"workflowHead":os.environ["GITHUB_SHA"],
                "mode":"read-only","comparisons":[],"functions":[],"blockers":[]}
@@ -218,10 +219,11 @@ def selftest(root):
     env={"GITHUB_REPOSITORY":REPO,"GITHUB_REF":"refs/heads/main",
         "GITHUB_EVENT_NAME":"workflow_dispatch","GITHUB_RUN_ATTEMPT":"1",
         "GITHUB_WORKFLOW_REF":REPO+"/.github/workflows/"+WORKFLOW+"@refs/heads/main",
-        "CONFIRM_PROJECT":PROJECT,"CONFIRM_TARGET":TARGET,"GITHUB_SHA":"a"*40,"CONFIRM_HEAD":"a"*40}
+        "CONFIRM_PROJECT":PROJECT,"CONFIRM_TARGET":TARGET,"GITHUB_SHA":"a"*40,"CONFIRM_HEAD":"a"*40,
+        "STAGING_RELEASE":"adult-quest-1325","STAGING_ACTION":"adult-quest-1325-readonly"}
     guard(env)
     for k,v in [("CONFIRM_PROJECT","sandmandashboard"),("GITHUB_REF","refs/heads/elsewhere"),
-                ("CONFIRM_TARGET","b"*40),("GITHUB_RUN_ATTEMPT","2"),("CONFIRM_HEAD","b"*40)]:
+                ("STAGING_ACTION","deploy"),("CONFIRM_TARGET","b"*40),("GITHUB_RUN_ATTEMPT","2"),("CONFIRM_HEAD","b"*40)]:
         try:
             guard({**env,k:v})
         except RuntimeError:
