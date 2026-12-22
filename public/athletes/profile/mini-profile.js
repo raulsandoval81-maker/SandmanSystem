@@ -6,11 +6,12 @@ import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
 import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
 import { youthCurrentBeltClass } from "/assets/js/youth-current-belt.js";
-import { renderAthleteRankPortrait } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
+import { renderAthleteRankPortrait, portraitAwardArt } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
 import { gardenArtForRecord, gardenTrack } from "/assets/js/garden-rank-art.js";
-import {
-  LADDER_F8
-} from "/assets/js/ladder.service.js";
+import { youthProgressDisplay } from "./youth-progress-display.js";
+import { renderAthleteAchievements, renderAthleteActivity } from "/athletes/profile/profile-core.js?v=progress-preview-1";
+import { renderSportBanners } from "/athletes/profile/sport-banners.js";
+import { loadEarnedCollections } from "./earned-collections.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -257,39 +258,10 @@ async function load() {
     }
   );
 
-  const disciplineEntries =
-    Object.entries(A.disciplines || {});
-
-  const matchedDisciplineEntry =
-    disciplineEntries.find(
-      ([key]) =>
-        normalizeDiscipline(key) === activeDiscipline
-    );
-
-  const combat =
-    matchedDisciplineEntry?.[1] ||
-    (
-      activeDiscipline ===
-      normalizeDiscipline(
-        A.activeDiscipline ||
-        A.primaryDiscipline ||
-        A.discipline ||
-        A.art ||
-        A.sport ||
-        ""
-      )
-        ? A
-        : {}
-    );
-
-  const art =
-    activeDiscipline ||
-    normalizeDiscipline(
-      combat.art ||
-      combat.primaryDiscipline ||
-      combat.discipline ||
-      "wrestling"
-    );
+  const current = youthProgressDisplay(A, activeDiscipline);
+  const combat = current.combat;
+  const art = activeDiscipline;
+  renderSportBanners(document, disciplineIds.includes(activeDiscipline) ? activeDiscipline : "");
 
 function formatDisciplineLabel(value) {
   const labels = {
@@ -360,30 +332,19 @@ function renderDisciplineSelector() {
 
   renderDisciplineSelector();
 
-  // Road2Champion youth only
-  let combatArcLabel = "🤼 Wrestling · Road2Champion";
-
-if (art === "muay-thai") {
-  combatArcLabel = "🥊 Muay Thai · Road2Champion";
-} else if (art === "boxing") {
-  combatArcLabel = "🥊 Boxing · Road2Champion";
-}
-  safeText("combatArcTitle", combatArcLabel);
-
-  const ladder = LADDER_F8;
-  const tierNum = getStoredTierNum(A);
-  const tierInfo = ladder?.[tierNum] || {};
-
-  const rankName =
-    tierInfo?.name ||
-    A.rankName ||
-    combat.rankName ||
-    "Shadow";
-
-  const rankColor =
-    combat.rankColor ||
-    tierInfo?.color ||
-    "#ffffff";
+  safeText("combatArcTitle", formatDisciplineLabel(art) + " · Road to Champion");
+  const rankName = current.rank.name;
+  const rankColor = combat.rankColor || (rankName === "Shadow" && ["boxing","muay-thai"].includes(activeDiscipline)
+    ? "#9ca3af" : current.rank.color);
+  const verifiedGarden = current.rankVerified && disciplineIds.includes(activeDiscipline) && gardenTrack(A, combat, id) === "youth"
+    ? gardenArtForRecord({track:"youth",discipline:activeDiscipline,combat,displayRank:rankName}) : "";
+  const verifiedBadgeFile = verifiedGarden ? portraitAwardArt("youth", rankName, "", activeDiscipline).badgeFile : "";
+  const cornerBadge = $("profileJourneyRankBadge");
+  if (cornerBadge && verifiedBadgeFile) {
+    cornerBadge.src = "/assets/images/badges/ranks-v2/" + verifiedBadgeFile;
+    cornerBadge.alt = rankName + " · " + formatDisciplineLabel(activeDiscipline) + " rank badge";
+    cornerBadge.hidden = false;
+  }
 
   // ===== Avatar =====
   const fullName =
@@ -440,38 +401,19 @@ let portraitBadgeFile = "";
   if (badgeRow) {
     badgeRow.innerHTML = "";
 
-    const ROAD2CHAMPION_V3_BADGES = {
-      Shadow: "shadow-white-v3.png",
-      Prospect: "prospect-yellow-v3.png",
-      Competitor: "competitor-orange-v3.png",
-      Contender: "contender-green-v3.png",
-      Champion: "champion-black-v3.png"
-    };
-
-    const rankBadgeFile = ROAD2CHAMPION_V3_BADGES[rankName];
-
-    if (rankBadgeFile) {
-      portraitBadgeFile = rankBadgeFile;
+    if (verifiedBadgeFile) {
+      portraitBadgeFile = verifiedBadgeFile;
       const img = document.createElement("img");
-      img.src = `/assets/images/badges/ranks-v2/${rankBadgeFile}`;
+      img.src = "/assets/images/badges/ranks-v2/" + verifiedBadgeFile;
       img.className = "tier-badge";
-      img.alt = `${rankName} rank badge`;
+      img.alt = rankName + " rank badge";
       badgeRow.appendChild(img);
     }
   }
-
-  // ===== XP / STRIPES =====
-  const xpNow = Number(A.xp ?? A.currentTierXP ?? 0);
-  const xpCap = getStoredXpCap(A, ladder, tierNum) || 800;
-  const storedStripes = getStoredStripes(A);
-  const stripeMax = Number(ladder?.[tierNum]?.stripes || 4);
-
-  const displayStripes = getEffectiveStripes({
-    xpNow,
-    xpCap,
-    storedStripes,
-    stripeMax
-  });
+  const xpNow = current.xp;
+  const xpCap = current.cap;
+  const stripeMax = current.rank.stripes;
+  const displayStripes = current.stripes;
 
   // ===== NEW BELT RENDER =====
 
@@ -497,12 +439,9 @@ let portraitBadgeFile = "";
   );
 const portraitRoot = document.getElementById("rank-portrait");
 const portraitArt = renderAthleteRankPortrait(portraitRoot, {
-  rank: rankName, shirtColor: rankColor, beltClass: mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
+  rank: rankName, shirtColor: rankColor, beltClass: youthCurrentBeltClass(rankName, activeDiscipline) || mappedColor, stripes: displayStripes, badgeFile: portraitBadgeFile,
   track: "youth",
-  gardenSrc: gardenTrack(A, combat, id) === "youth" && disciplineIds.includes(activeDiscipline)
-    && ["wrestling", "boxing", "muay-thai", "kickboxing"].includes(activeDiscipline)
-    ? gardenArtForRecord({ track: "youth", discipline: activeDiscipline, combat, displayRank: rankName })
-    : undefined,
+  gardenSrc: verifiedGarden || undefined,
   discipline: disciplineIds.includes(activeDiscipline) ? activeDiscipline : "",
 });
 const portraitControls = {
@@ -517,13 +456,18 @@ addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
   const percent = pct(xpNow, xpCap);
 
-  if ($("percentText")) $("percentText").textContent = formatCombatXp(xpNow, xpCap);
+  const [xpLabel, xpPercent = ""] = formatCombatXp(xpNow, xpCap).split(" · ");
+  safeText("percentText", xpLabel);
+  safeText("progressPercent", xpPercent);
   if ($("progressLabel")) $("progressLabel").textContent = progressLabel(percent);
 
   const stripeEl = $("stripeText");
   if (stripeEl) {
     stripeEl.textContent = `Stripes: ${displayStripes}/${stripeMax}`;
   }
+  void loadEarnedCollections(document, id);
+  await Promise.all([renderAthleteAchievements({athleteId:id,targetId:"achievementFeed",max:5}),
+    renderAthleteActivity({athleteId:id,targetId:"activityFeed",max:5})]);
 }
 
 load().catch((err) => {

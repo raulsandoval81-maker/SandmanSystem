@@ -13,6 +13,9 @@ const container =
 const lane =
   document.getElementById("skillsLane");
 
+const preview = document.getElementById("latestSkill");
+const showPreview = text => { if (preview) preview.textContent = text; };
+
 const getAthleteSkillsSummaryCall =
   httpsCallable(
     functions,
@@ -172,6 +175,10 @@ if (container && lane) {
           ? result.data.skills
           : [];
 
+      const latest = skills.filter(skill => STATE_LABELS[String(skill?.state || "").toUpperCase()] &&
+        typeof skill.assessedAt === "string" && Number.isFinite(Date.parse(skill.assessedAt)))
+        .sort((a,b) => Date.parse(b.assessedAt)-Date.parse(a.assessedAt))[0];
+      showPreview(latest ? `${latest.name || latest.familyId} · ${STATE_LABELS[String(latest.state).toUpperCase()]}` : skills.length ? "View recorded skills" : "No skills recorded yet.");
       if (!skills.length) {
         container.innerHTML =
           '<p class="muted">No skills recorded yet.</p>';
@@ -214,6 +221,7 @@ if (container && lane) {
 
       lane.hidden = false;
 
+      showPreview("Skills unavailable");
       container.innerHTML =
         '<p class="muted">Skills are unavailable right now.</p>';
     }
