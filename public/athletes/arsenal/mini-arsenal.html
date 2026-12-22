@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Youth Arsenal | Sandman Combat™</title>
+  <title>Athlete Arsenal | Sandman Combat™</title>
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1"
@@ -10,7 +10,7 @@
 
   <link
     rel="stylesheet"
-    href="/athletes/arsenal/mini-arsenal.css?v=youth-alignment-1"
+    href="/athletes/arsenal/mini-arsenal.css?v=shared-intro-2"
   />
   <link rel="stylesheet" href="/assets/css/athlete-ui.css" />
   <script type="module" src="/assets/js/athlete-nav.js"></script>
@@ -22,36 +22,19 @@
 
 <main class="mini-arsenal-page">
 
-  <header class="page-header card">
-
-    <div class="page-header-top">
-      <a
-        id="homeBtn"
-        class="btn btn-ghost"
-        href="/athletes/hub/mini-hub.html"
-      >
-        ← Home
-      </a>
-    </div>
-
-    <div class="page-header-main">
-      <p class="eyebrow">
-        Sandman Combat™
-      </p>
-
-      <h1>
-        Youth Arsenal
-      </h1>
-
-      <p
-        class="subtext"
-        id="athleteLabel"
-      >
-        Loading athlete...
-      </p>
-    </div>
-
+  <header class="arsenal-intro-header">
+    <h1>Athlete Arsenal</h1>
+    <p>Your arsenal is the set of tools you build to become a complete athlete.</p>
   </header>
+
+  <section class="card doctrine-card" aria-label="One Athlete. Three Pillars.">
+    <h2>One Athlete. Three Pillars.</h2>
+    <ul class="arsenal-pillars">
+      <li>Combat develops skill.</li>
+      <li>Strength develops the body.</li>
+      <li>Honor develops character.</li>
+    </ul>
+  </section>
 
   <!-- =========================
        Arsenal Cards
@@ -59,15 +42,15 @@
 
   <section class="arsenal-grid" aria-label="Arsenal pillars">
     <button class="arsenal-card card" id="combatCard" type="button" data-panel="combat" disabled>
-      <div class="card-copy"><div class="card-icon" aria-hidden="true">🥋</div><h2>Combat</h2><p class="pillar-description">Skills, development, and progression in your combat discipline.</p><p class="pillar-status" id="combatStatus">Checking access…</p><span class="pillar-action" id="combatAction"></span></div>
+      <div class="card-copy"><div class="card-head"><div class="card-icon" aria-hidden="true">🥋</div><h2>Combat</h2></div><p class="pillar-description">Skills, development, and progression within your combat discipline.</p><p class="pillar-status" id="combatStatus">Checking access…</p><span class="pillar-action" id="combatAction"></span></div>
       <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-combat-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
     <button class="arsenal-card card" id="strengthCard" type="button" data-panel="strength" disabled>
-      <div class="card-copy"><div class="card-icon" aria-hidden="true">💪</div><h2>Strength</h2><p class="pillar-description">Physical development, conditioning, and movement quality.</p><p class="pillar-status" id="strengthStatus">Checking access…</p><span class="pillar-action" id="strengthAction"></span></div>
+      <div class="card-copy"><div class="card-head"><div class="card-icon" aria-hidden="true">💪</div><h2>Strength</h2></div><p class="pillar-description">Shared physical development, conditioning, and movement quality.</p><p class="pillar-status" id="strengthStatus">Checking access…</p><span class="pillar-action" id="strengthAction"></span></div>
       <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-strength-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
     <button class="arsenal-card card" id="honorCard" type="button" data-panel="honor" disabled>
-      <div class="card-copy"><div class="card-icon" aria-hidden="true">🛡️</div><h2>Honor</h2><p class="pillar-description">Character development, reflection, leadership, and accountability.</p><p class="pillar-status" id="honorStatus">Checking access…</p><span class="pillar-action" id="honorAction"></span></div>
+      <div class="card-copy"><div class="card-head"><div class="card-icon" aria-hidden="true">🛡️</div><h2>Honor</h2></div><p class="pillar-description">Character development, leadership, reflection, and accountability.</p><p class="pillar-status" id="honorStatus">Checking access…</p><span class="pillar-action" id="honorAction"></span></div>
       <img class="arsenal-companion-panel" src="/assets/img/pillars/arsenal-honor-panel-v1.png" width="800" height="1024" alt="" loading="lazy" decoding="async">
     </button>
   </section>
@@ -128,7 +111,7 @@
 
 <script
   type="module"
-  src="/athletes/arsenal/mini-arsenal.app.js?v=youth-alignment-1"
+  src="/athletes/arsenal/mini-arsenal.app.js?v=shared-intro-2"
 ></script>
 
 </body>

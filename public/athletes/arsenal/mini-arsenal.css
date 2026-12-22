@@ -333,3 +333,20 @@ html[data-athlete-theme="night"] .athlete-app .badge-panel-header h2{
 @media(max-width:520px){
  .athlete-app.youth-arsenal .arsenal-card{grid-template-columns:minmax(0,1fr) min(36%,clamp(88px,30vw,132.5px));padding:14px;gap:10px}
 }
+
+/* Shared Arsenal title and three-pillar introduction. */
+.athlete-app .arsenal-intro-header{margin:0 0 20px}
+.athlete-app .arsenal-intro-header h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2rem);color:var(--athlete-ink);font-weight:900}
+.athlete-app .arsenal-intro-header p{margin:0;color:var(--athlete-muted);line-height:1.5}
+.athlete-app .arsenal-intro-header + .doctrine-card{margin-bottom:24px;padding:20px}
+.athlete-app .arsenal-pillars{margin:10px 0 0;padding-inline-start:22px;line-height:1.65;color:var(--athlete-ink)}
+
+.athlete-app.youth-arsenal .mini-arsenal-page{width:min(100%,900px);padding:24px 16px 60px}
+.athlete-app.youth-arsenal .arsenal-card{min-height:166px;padding:20px;border-radius:18px;border-top:4px solid #b39449;gap:clamp(10px,2vw,24px)}
+.athlete-app.youth-arsenal .card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.athlete-app.youth-arsenal .card-head .card-icon,.athlete-app.youth-arsenal .card-head h2{margin:0}
+.athlete-app.youth-arsenal .card-head h2{font-size:1.2rem}
+.athlete-app.youth-arsenal .arsenal-companion-panel{max-width:172.5px;justify-self:end;border:1px solid #3c321b;border-radius:9px;background:#000;pointer-events:none}
+.athlete-app.youth-arsenal .pillar-action:not(:empty){display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:8px 14px;border-radius:8px;background:#ffd84f;color:#151000;font-weight:800}
+.athlete-app.youth-arsenal .arsenal-card:disabled .pillar-action{display:none}
+@media(max-width:520px){.athlete-app.youth-arsenal .arsenal-card{padding:14px;gap:10px}}

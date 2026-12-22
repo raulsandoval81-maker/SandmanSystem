@@ -293,45 +293,14 @@ function showCombatPanel() {
 }
 
 function openCombat() {
-  if (!athleteId || !remoteAccess) return;
-
-  const route =
-    getYouthCombatRoute(
-      activeDiscipline
-    );
-
-  if (!route) {
-    console.warn(
-      "Youth Combat Arsenal unavailable:",
-      {
-        athleteId,
-        activeDiscipline
-      }
-    );
-
-    renderEmpty(
-      `${disciplineLabel(activeDiscipline)} is not available yet.`
-    );
-
-    return;
-  }
-
+  if (!athleteId || !athlete) return;
   const trainer = resolveAthleteShadowRoute({ athleteId, athlete }, activeDiscipline);
-  if (trainer?.journey === "road2champion" && resolveF8RemoteAccess(athlete).combat) {
+  // Shadow Trainer is a verified, no-merit practice experience; no legacy chooser.
+  if (trainer?.journey === "road2champion" && getYouthCombatRoute(activeDiscipline)) {
     window.location.href = athleteShadowHref(trainer);
     return;
   }
-  const query =
-    new URLSearchParams();
-
-  query.set("id", athleteId);
-  query.set(
-    "discipline",
-    activeDiscipline
-  );
-
-  window.location.href =
-    `${route}?${query.toString()}`;
+  renderEmpty("No verified Combat Trainer is available for this discipline. Check with Coach.");
 }
 
 function showStrengthActs() {
@@ -511,19 +480,18 @@ async function loadAthlete() {
     remoteAccess = resolveF8RemoteAccess(athlete);
     const trainer = resolveAthleteShadowRoute({ athleteId, athlete }, activeDiscipline);
     const route = getYouthCombatRoute(activeDiscipline);
-    const label = disciplineLabel(activeDiscipline);
-    const openTrainer = trainer?.journey === "road2champion" && remoteAccess.combat;
+    const openTrainer = trainer?.journey === "road2champion" && Boolean(route);
     const cardState = (name, status, action, enabled) => {
       const card = $(name + "Card");
       $(name + "Status").textContent = status;
       $(name + "Action").textContent = action;
       card.disabled = !enabled;
     };
-    cardState("combat", label + " · Road to Champion", openTrainer ? "Open Combat →" : route ? "Open Combat →" : "Unavailable", Boolean(route));
+    cardState("combat", openTrainer ? "Shadow Trainer · Practice" : "No verified trainer available. Check with Coach.", openTrainer ? "Open Combat ›" : "", openTrainer);
     cardState("strength", remoteAccess.strength ? "Spartan Training" : "Coach-led Acts of Strength",
-      remoteAccess.strength ? "Open Strength →" : "View Acts →", true);
+      remoteAccess.strength ? "Open Strength ›" : "View Acts ›", true);
     cardState("honor", remoteAccess.honor ? "Character Development" : "Coach-led Acts of Honor",
-      remoteAccess.honor ? "Open Honor →" : "View Acts →", true);
+      remoteAccess.honor ? "Open Honor ›" : "View Acts ›", true);
     $("recognitionHistory").hidden = !([athlete.actsOfStrength, athlete.actsOfHonor].some(items => Array.isArray(items) && items.length));
     if (accessStatus) accessStatus.hidden = true;
     if (badgePanel) badgePanel.hidden = true;
