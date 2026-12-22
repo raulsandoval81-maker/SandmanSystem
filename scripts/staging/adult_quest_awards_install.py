@@ -101,22 +101,22 @@ def host_identity(token):
     v=pre.get(pre.HOST+pre.SITE+"/channels/live/releases?pageSize=1",token)["releases"][0]["version"]["name"]
     require(v==VERSION,"Staging Hosting baseline drift")
 
-def check(token):
+def check(read_token,create_token):
     require(pre.get(pre.ORIGIN+"/staging-environment.json").get("projectId")==PROJECT,
             "Staging environment identity mismatch")
     info=pre.get(pre.ORIGIN+"/staging-environment.json")
     require(info.get("environment")=="staging" and info.get("syntheticDataOnly") is True,
             "Expected explicit synthetic-only staging")
-    host_identity(token)
-    absent(token)
+    host_identity(read_token)
+    absent(read_token)
     for name,(config,rev) in BASELINE.items():
-        item=pre.callable_info(name,token,False)
+        item=pre.callable_info(name,read_token,False)
         require(item.get("state")=="ACTIVE" and item.get("configDigest")==config
             and item.get("revision")==rev,"Verified rollback target drift: "+name)
-    permission(token,CRM+PROJECT+":testIamPermissions",
+    permission(create_token,CRM+PROJECT+":testIamPermissions",
                {"cloudfunctions.functions.create","cloudfunctions.functions.sourceCodeSet","cloudfunctions.operations.get"})
     for account in (RUNTIME,BUILDER):
-        permission(token,IAM+account+":testIamPermissions",{"iam.serviceAccounts.actAs"})
+        permission(create_token,IAM+account+":testIamPermissions",{"iam.serviceAccounts.actAs"})
 
 def upload(token, raw):
     response=post(token,pre.CF+PARENT+"/functions:generateUploadUrl",{"environment":"GEN_2"})
@@ -142,19 +142,20 @@ def create(path):
     guard(os.environ)
     raw=package(path)
     token=os.environ.get("STAGING_CREATE_TOKEN","").strip()
-    require(token,"Missing protected staging credential")
+    read_token=os.environ.get("STAGING_BASELINE_TOKEN","").strip()
+    require(token and read_token and token != read_token,"Both existing protected staging identities required")
     receipt={"project":PROJECT,"target":TARGET,"function":NAME,"archiveSha256":PACKAGE_SHA,
              "status":"STOP_NO_RETRY","phase":"preflight"}
     write(receipt)
-    check(token)
-    before=inventory(token)
+    check(read_token,token)
+    before=inventory(read_token)
     require(not any(n.endswith("/"+NAME) for n in before),"Function exists elsewhere; no create")
     receipt["beforeInventory"]=before
     receipt["phase"]="approved-and-absent"; write(receipt)
-    absent(token);host_identity(token)
+    absent(read_token);host_identity(read_token)
     storage=upload(token,raw)
     receipt["phase"]="source-uploaded";write(receipt)
-    absent(token);host_identity(token)
+    absent(read_token);host_identity(read_token)
     body={"name":FN,"environment":"GEN_2",
         "buildConfig":{"runtime":"nodejs22","entryPoint":NAME,"source":{"storageSource":storage},
                        "serviceAccount":f"projects/{PROJECT}/serviceAccounts/{BUILDER}",
@@ -175,20 +176,20 @@ def create(path):
         time.sleep(5)
     else:
         raise RuntimeError("Creation still unverified; STOP_NO_RETRY")
-    record=pre.callable_info(NAME,token,True)
+    record=pre.callable_info(NAME,read_token,True)
     require(record.get("state")=="ACTIVE" and record.get("runtime")=="nodejs22"
             and record.get("serviceAccount")==RUNTIME and record.get("rollbackVerified")
             and record.get("sourceArchiveSha256")==PACKAGE_SHA,"Created callable source/config could not be verified")
-    policy=pre.get(pre.RUN+RUN+":getIamPolicy",token)
+    policy=pre.get(pre.RUN+RUN+":getIamPolicy",read_token)
     require(policy is not None and not any(m in ("allUsers","allAuthenticatedUsers")
              for b in policy.get("bindings",[]) for m in b.get("members",[])),"New transport not verified private")
-    cloud_run=pre.get(pre.RUN+RUN,token)
+    cloud_run=pre.get(pre.RUN+RUN,read_token)
     require(cloud_run and cloud_run.get("invokerIamDisabled") is not True,"New transport not verified private")
-    after=inventory(token)
+    after=inventory(read_token)
     require(len(after)==len(before)+1 and all(after.get(n)==v for n,v in before.items())
             and set(after)-set(before) in ({FN},{FN.replace(PROJECT,NUMBER,1)}),
             "Existing Function inventory changed; STOP_NO_RETRY")
-    host_identity(token)
+    host_identity(read_token)
     receipt.update(phase="verified-private-create",status="PASS_ONE_PRIVATE_STAGING_AWARDS_FUNCTION",
                    created=record,afterCount=len(after),hostingVersion=VERSION)
     write(receipt)
@@ -205,6 +206,23 @@ def selftest(path):
         try: guard({**env,k:v})
         except RuntimeError: continue
         raise RuntimeError("Accepted wrong guard "+k)
+    # Ensure the baseline reader is never passed to the create permission probe,
+    # and the practice deployer is never passed to Hosting or callable reads.
+    from unittest.mock import patch
+    module=sys.modules[__name__]
+    with patch.object(module,"host_identity") as host, patch.object(module,"absent") as absent_mock, \
+         patch.object(module,"permission") as permissions, \
+         patch.object(pre,"get",return_value={"projectId":PROJECT,"environment":"staging","syntheticDataOnly":True}), \
+         patch.object(pre,"callable_info",side_effect=lambda name,token,archive:
+             {"state":"ACTIVE","configDigest":BASELINE[name][0],"revision":BASELINE[name][1]}) as reads:
+        check("baseline-reader","practice-creator")
+        host.assert_called_once_with("baseline-reader")
+        absent_mock.assert_called_once_with("baseline-reader")
+        require(all(call.args[1]=="baseline-reader" for call in reads.call_args_list)
+                and len(permissions.call_args_list)==3
+                and all(call.args[0]=="practice-creator" for call in permissions.call_args_list),
+                "Identity split failed")
+    print("PASS_BASELINE_READER_AND_CREATE_PERMISSION_SEPARATION")
     print("PASS_SINGLE_STAGING_AWARDS_ARCHIVE_AND_APPROVAL_GUARDS")
 
 if __name__=="__main__":
