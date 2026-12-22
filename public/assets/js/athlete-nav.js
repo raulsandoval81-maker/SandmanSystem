@@ -1,3 +1,4 @@
+import { combatIqAgeAccess } from "/assets/js/combat-iq/access-policy.js";
 import { athleteSkillTreePage, youthSkillTreeLink } from "/assets/js/athlete-shadow-route.js";
 import { auth } from "/assets/js/firebase-init.js";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -178,7 +179,9 @@ async function hydrateNavigation(){
     crest.loading = "lazy";
     footer.prepend(crest);
     footer.classList.add("athlete-shell-footer--branded");
-    items=experience==="mini"?youthItems:fullItems;
+    const iqAllowed = combatIqAgeAccess(resolved.athlete).allowed;
+    items = (experience === "mini" ? youthItems : fullItems)
+      .filter(([, path]) => path !== "/athletes/combat-iq/" || iqAllowed);
     const sport = params.get("discipline") || resolved.athlete.activeDiscipline ||
       localStorage.getItem(`sandman_active_discipline_${id}`) || "";
     if (experience === "mini") {
