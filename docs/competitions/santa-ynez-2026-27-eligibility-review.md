@@ -1,0 +1,61 @@
+# Santa Ynez Valley Wrestling competition audit
+
+Stage 1 review, December 22, 2026 Pacific time. The inventory comes from the captured Parent Competition Schedule. All 26 displayed rows are included below. The dates and places in the first two columns are the values shown in that view. The capture has no event IDs or raw status and academy fields. Bind each row to its stored ID with a read-only staff export before any later record change. Never generate IDs from these labels.
+
+**Match rules ready for review** means an organizer source provides enough information to model the stated divisions. **Qualification** means a division match alone cannot establish entry. **Review** means a required detail is missing or conflicting. **Planning** and **spectator** rows do not promote to an athlete's upcoming competitions. Leave the published records in place.
+
+| # | Published row and dates | Published location | Organization | Divisions and entry evidence | Draft disposition |
+|---|---|---|---|---|---|
+| 1 | Lumberjack Invitational · Dec 27, 2026 | Madera, CA | CVYWA | Madera South flyer lists Pre-K–K, grades 1–2, 3–4, 5–6 and 7–8, plus girls grades K–2, 3–5 and 6–8. Listed as a TOC qualifier. Current flyer does not establish a membership card or any separate CVYWA cutoff. [Lumberjack] | Grade divisions verified. Do not assume a separate age or card rule. |
+| 2 | Selma New Year’s Bash · Jan 2, 2027 | Selma High, CA | CVYWA / Team Selma | Jan 2 boys and girls grades 6–8, TOC qualifier. Flyer excludes athletes who turn 15 before June 15, 2026. DOB on or after June 15, 2011 meets that rule. The K–5 day is Jan 3 and falls outside this existing row. No card stated. [Selma] | Match on both verified grade and DOB cutoff. |
+| 3 | Roughneck Invitational · Jan 16 | Coalinga High, CA | CVYWA | Current registration index identifies the Jan 16 TOC qualifier. Current division sheet and grade/age/card restrictions not located. [Roughneck] | Keep Coalinga. Review current flyer. |
+| 4 | Junior High Superstate · Jan 31 | Tulare, CA | CVYWA series, historical evidence | 2026 results include grades 7–8, middle-school girls and novice. No current flyer confirming this date, divisions or qualifying criteria. [Superstate] | Review, historical divisions are not current rules. |
+| 5 | Cupid’s Bash · Feb 7 | Modesto, CA | SCWAY | Zone 2, Grace Davis HS, age on Dec 31, 2026. Standard groups 5–6, 7–8, 9–10, 11–12 and 13–15. Dec 31 birth-year equivalents are 2020–21, 2018–19, 2016–17, 2014–15 and 2011–13, respectively. Separate girls and beginner brackets use their posted rules. Current SCWAY card required. [SCWAY] | Match standard age groups. Card and any special bracket rules are separate entry checks. |
+| 6 | Rumble in Reno · Feb 20 | Reno, NV | RMN Events | Folkstyle K–12 with age measured Jan 1, 2027. Boys regular 6U–13U in single-age steps, then 15U and 18U. Girls 8U, 10U, 12U, 15U, 18U. Rookie 8U, 10U, 12U with separate requirements. Check the event's age/grade chart and the applicable bracket before registration. [RMN] | Match verified standard age and grade rules. No rookie inference. |
+| 7 | CIF High School State final day · Feb 27 | Bakersfield, CA | CIF | State meet Feb 25–27. School/section qualifiers only. Final-day row is a club spectator opportunity. [CIF] | Spectator for this academy schedule. |
+| 8 | CA-USAW 16U Folkstyle State · Mar 5–7 | Fresno, CA | California USA Wrestling | 2027 calendar lists Cadet and Junior boys/girls. This row is 16U, birth years 2011–2012. Check athlete membership and event registration requirements separately. [CA calendar] [USAW ages] | Match the existing 16U row only. |
+| 9 | Local freestyle + Greco opener · Mar 20–21 | Event TBA | Unverified | No identified organizer or divisions. Do not relabel it as SCWAY Kids State because the dates overlap. | Planning/TBA. |
+| 10 | Local freestyle + Greco tune-up · Apr 3–4 | Event TBA | Unverified | No identified organizer or divisions. | Planning/TBA. |
+| 11 | Prep before Freestyle State · Apr 10–11 | Home | Sandman planning | No external competition. Coach confirms training arrangements. | Planning. |
+| 12 | CA-USAW 16U Freestyle State · Apr 16–18 | Fresno, CA | California USA Wrestling | Calendar lists Cadet/Junior freestyle Fargo qualifier alongside Kids Greco. This row is 16U freestyle, 2011–2012. Qualifying at this event is separate from entry to it. [CA calendar] [USAW ages] | Match the existing 16U row only. |
+| 13 | Local Greco tune-up · Apr 24–25 | Event TBA | Unverified | No identified organizer or divisions. | Planning/TBA. |
+| 14 | Prep before Western Regionals · May 1–2 | Home | Sandman planning | No external competition. Coach confirms training arrangements. | Planning. |
+| 15 | Western Regionals · May 6–8 | Farmington, UT | USA Wrestling | Boys/girls 8U (2019–20), 10U (2017–18), 12U (2015–16), 14U (2013–14), 16U (2011–12), and Junior (born on/after Sept 1, 2007 and in grades 9–12). Organizer also lists an Open division with different rules. Top six 16U/Junior boys in each style and girls in freestyle earn Fargo qualification in that division/style. Girls Greco is a festival. [West] [West divisions] | Match verified youth divisions. Keep qualifier outcomes separate. |
+| 16 | CA-USAW Association Duals · 16U · May 14–16 | Fresno, CA | California USA Wrestling | Association team event. 16U season years 2011–2012. Verify applicable 2027 roster rules and selection with the association. No individual open-entry representation. [CA calendar] [Association Duals] [USAW ages] | Qualification/selection review. |
+| 17 | CA-USAW 16U Greco State · May 28–30 | Fresno, CA | California USA Wrestling | Calendar lists Cadet/Junior Greco Fargo qualifier with a separate Kids Freestyle event. This row is 16U Greco, 2011–2012. [CA calendar] [USAW ages] | Match the existing 16U row only. |
+| 18 | Local freestyle + Greco tune-up · Jun 5–6 | Event TBA | Unverified | No identified organizer or divisions. | Planning/TBA. |
+| 19 | USA Wrestling 16U National Duals · Jun 15–19 | Farmington, UT | USA Wrestling | Boys 16U freestyle/Greco, 2011–2012. State roster selection required. Confirm the California selection procedure and roster with CA-USAW, independent of age. [CA calendar] [USAW events] [Utah Duals] | Selection required. |
+| 20 | California Boys’ Fargo Camp · Jun 28–30 | Details TBA | California USA Wrestling | CA master calendar identifies the boys’ camp dates. National listing groups boys and girls under Jun 25 with 16U and Junior. Confirm boys’ check-in, venue, and Team California invitation/eligibility directly. [CA calendar] [USAW events] | Review conflicting listing and camp confirmation. Keep TBA. |
+| 21 | Final Fargo prep · Jul 10–11 | Home | Sandman planning | No external competition. Coach confirms training arrangements. | Planning. |
+| 22 | USA Wrestling 16U & Junior Nationals (Fargo) · Jul 13–23 | Fargo, ND | USA Wrestling | 2027 dates confirmed. Boys 16U 2011–2012 or eligible Juniors, independent of qualification. State registration pathway is documented for the prior edition, and CA lists 2027 state qualifiers. Confirm the 2027 California roster, style, and entry before showing a personal match. [CA calendar] [USAW ages] [USAW events] [Fargo registration history] [CA Fargo] | Qualification and verified team entry required. |
+| 23 | Gilroy Super 32 Early Entry · Sep 4–5 | Gilroy, CA | Unverified for 2027 | Super 32 publishes early-entry criteria. No current Gilroy tournament source tying this row to 2027 dates, organizer or grade/age divisions. [Super 32] | Tentative. |
+| 24 | California World Challenge · Oct 9–10 | Fresno, CA | Unverified for 2027 | No current flyer confirming organizer, date, site or divisions. | Tentative. |
+| 25 | Halloween Open · Oct 16–17 | Norwalk, CA | Unverified for 2027 | No current flyer confirming organizer, date, site or divisions. | Tentative. |
+| 26 | Brian Keck Preseason Nationals · Oct 29–30 | Iowa, venue TBA | USA Wrestling series, historical evidence | 2026 organizer materials verify the series, not these 2027 dates or venue. Check 2027 grade/age rules and distinguish the regular event from the separate qualifying showcase. [Brian Keck history] | Tentative. |
+
+## Existing implementation and rollout boundary
+
+- Scheduler saves through the existing competition callables. Organization is a metadata field in the proposal and is independent of membership card evidence. Keep `sanctionCard` and the existing event identity, location, date, publication and permission fields intact. A TOC qualifying event does not imply prequalification for entering that event.
+- Parent and Athlete already consume the competition schedule. Existing audience tags cannot establish division eligibility. The proposed matcher is an offline policy for review. It returns division match, review, other or spectator; it neither saves events nor changes viewer access, grading, roster selection or publication. A verified result is a schedule match and cannot certify registration, card status or weigh-ins.
+- Before activation, use server-derived enrollment and authorized intake fields. Do not guess an athlete's grade from age or a current grade for a future school year. Verify both the competition division category and entry proof where applicable. Never accept a claimed qualification from a Parent or Athlete request. Keep existing academy, team, guardian and publication checks outside and ahead of this policy.
+- Public byte comparison against main `ec9b35a4` found that Coach JavaScript matches the tracked #1348 production overlay (`d52d7427306751f9e8e3ab96c907f64126fe7641`), while the Coach and Management HTML match the tracked competition-disciplines overlays (`ff451be047ff08d0380af146b9d6a6410e1b0104` and `ecefc1af7e12fe1458c11ade550508210fb153b2`). They differ from the default copies in main. The shared competition renderer matches main (`45bddbb0be7f2198742f824092ca2ad3d3bdcca8`). Preserve #1348/#1350 files when wiring the reviewed policy and verify pinned live bytes again before packaging.
+- Review needs the authorized live event export to verify all 26 stored IDs, location scopes and publication states. Current flyers are still needed for Roughneck and Junior High Superstate, and the fall dates remain tentative. The actual signed-in Coach/Parent routes and backend release inventory/rollback are pending. No workflow change, activation, release or production write is included. The implementation must still connect vetted data and the matcher through the existing event upsert and member read paths, then verify those entry points before deployment review. Stage 2 and Stage 3 have not begun.
+
+[Lumberjack]: https://www.trackwrestling.com/tw/uploads/O-1015123132-Madera_Lumberjack_Tournament_2026_v2.png
+[Selma]: https://www.scwaywrestling.org/tournaments/o2y99f49lvlm4az
+[Roughneck]: https://www.trackwrestling.com/Login.jsp?state=8&tournamentIndex=3
+[Superstate]: https://www.flowrestling.org/events/14482497-cvywas-cr-jr-high-superstate-toc/statistics
+[SCWAY]: https://www.scwaywrestling.org/schedules
+[RMN]: https://www.rmnevents.com/events/2026-2027-rumble-in-reno
+[CIF]: https://cifss.org/wp-content/uploads/2025/09/FINAL-BOYS-WRESTLING-PREVIEW-26-27-1.pdf#page=5
+[CA calendar]: https://cdn4.sportngin.com/attachments/document/dfff-3614049/California_USA_Wrestling_2027_Master_Calendar_.pdf#page=14
+[USAW ages]: https://www.usawmembership.com/age_group_weight_chart
+[West]: https://usawrestlingevents.com/event/2700005102/details
+[West divisions]: https://usawrestlingevents.com/event/2700005102/division
+[Association Duals]: https://www.ca-usaw.org/page/show/1228705-association-duals
+[USAW events]: https://usawrestlingevents.com/events?page=47
+[Utah Duals]: https://www.wrestleutah.com/layout_container/show_layout_tab?layout_container_id=135836592&page_node_id=945720&tab_element_id=377319
+[Fargo registration history]: https://usawrestlingevents.com/event/2600005902/registration
+[CA Fargo]: https://www.ca-usaw.org/page/show/1110883-boys-fargo-team
+[Super 32]: https://www.super32.com/early
+[Brian Keck history]: https://www.themat.com/news/2026/october/23/usa-wrestling-kicks-off-folkstyle-season-with-2026-u-s-marine-corps-brian-keck-memorial-preseason-nationals
