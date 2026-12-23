@@ -21,9 +21,9 @@ APPROVAL = "APPROVE_STAGE1_PARITY_STAGING_ONLY"
 TARGETS = ("listCompetitionEvents", "upsertCompetitionEvent")
 PRESERVED = "listMyCompetitionEvents"
 PUBLICATION_RUN = "51363535561"
-PUBLICATION_REV = "setcompetitionpublication-00001-for"
+PUBLICATION_REV = "setcompetitionpublication-00003-way"
 PUBLICATION_SHA = "0de0a7364e1b7e3015842337884a8c41dfc07421f322b3af2ffac534fcee5ab6"
-PUBLICATION_SOURCE = {"bucket":"gcf-v2-sources-991554514268-us-central1","object":"setCompetitionPublication/function-source.zip","generation":"1798038280211672"}
+PUBLICATION_SOURCE = {"bucket":"gcf-v2-sources-991554514268-us-central1","object":"setCompetitionPublication/function-source.zip","generation":"1798044667894161"}
 SITE = "sites/"+PROJECT
 CHANNEL = SITE+"/channels/live"
 UPLOAD = "https://upload-firebasehosting.googleapis.com/upload/"
@@ -101,6 +101,9 @@ def publication(token):
     row,service,source=m.created_snapshot(token,PUBLICATION_RUN,PUBLICATION_SHA)
     need(row["serviceConfig"]["revision"]==PUBLICATION_REV and source==PUBLICATION_SOURCE
          and service.get("invokerIamDisabled") is True,"Recovered publication tool drifted")
+    env=row["serviceConfig"].get("environmentVariables",{})
+    need(env.get("GCLOUD_PROJECT")==PROJECT and env.get("GOOGLE_CLOUD_PROJECT",PROJECT)==PROJECT,
+         "Recovered publication tool must recognize exact staging project")
     return p.sha_json(row),policy_evidence(token,row)
 
 def call_entry(name,credential,body):
@@ -111,7 +114,9 @@ def call_entry(name,credential,body):
 def rejects(name,credential,body,expected):
     try: call_entry(name,credential,body)
     except p.Blocked as exc:
-        need(str(exc).endswith(f"HTTP {expected}"),"Unexpected denial: "+name)
+        observed=re.search(r"HTTP (\d{3})$",str(exc))
+        need(observed is not None and int(observed.group(1))==expected,
+             f"Unexpected denial: {name}; expected HTTP {expected}; observed "+(observed.group(1) if observed else "unknown"))
         return
     raise p.Blocked("Unexpectedly accepted invalid or unauthorized request: "+name)
 

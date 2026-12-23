@@ -68,6 +68,25 @@ class ParityTests(unittest.TestCase):
             upload.assert_not_called();patcher.assert_not_called();hosting.assert_not_called()
             self.assertEqual(json.loads(m.OUT.read_text())["phase"],"read-only-preflight")
 
+    def test_publication_recovery_pins_and_staging_guard(self):
+        row={"serviceConfig":{"revision":m.PUBLICATION_REV,"environmentVariables":{"GCLOUD_PROJECT":m.PROJECT}}}
+        service={"invokerIamDisabled":True}
+        with patch.object(m.m,"created_snapshot",return_value=(row,service,m.PUBLICATION_SOURCE)) as snapshot,patch.object(m,"policy_evidence",return_value=("fn","run")):
+            self.assertEqual(m.publication("mock"),(m.p.sha_json(row),("fn","run")))
+            snapshot.assert_called_once_with("mock",m.PUBLICATION_RUN,m.PUBLICATION_SHA)
+            for env in ({},{"GCLOUD_PROJECT":"sandmandashboard"},{"GCLOUD_PROJECT":m.PROJECT,"GOOGLE_CLOUD_PROJECT":"sandmandashboard"}):
+                row["serviceConfig"]["environmentVariables"]=env
+                with self.assertRaises(m.p.Blocked):m.publication("mock")
+            row["serviceConfig"]["environmentVariables"]={"GCLOUD_PROJECT":m.PROJECT}
+            row["serviceConfig"]["revision"]="setcompetitionpublication-00001-for"
+            with self.assertRaises(m.p.Blocked):m.publication("mock")
+    def test_denial_reports_only_safe_status(self):
+        with patch.object(m,"call_entry",side_effect=m.p.Blocked("private details HTTP 400")):
+            with self.assertRaisesRegex(m.p.Blocked,r"expected HTTP 403; observed 400") as found:
+                m.rejects(m.m.ENTRY,"mock",{},403)
+            self.assertNotIn("private details",str(found.exception))
+            m.rejects(m.m.ENTRY,"mock",{},400)
+
     def test_source_patch_mask_and_scope(self):
         response=io.BytesIO(b'{"name":"operation"}')
         with patch.object(m.OP,"open",return_value=response) as op:
