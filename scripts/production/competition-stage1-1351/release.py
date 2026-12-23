@@ -90,8 +90,9 @@ def host_baseline(token):
 def scope_permissions(token,states):
     checked("production project and Hosting site identity",read.project_identity,token)
     wanted={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeGet","cloudfunctions.functions.sourceCodeSet",
-            "cloudfunctions.operations.get","run.services.get","firebasehosting.sites.get","firebasehosting.sites.update",
-            "firebasehosting.versions.create","firebasehosting.versions.update","firebasehosting.releases.create"}
+            "cloudfunctions.operations.get","run.services.get","firebasehosting.sites.get","firebasehosting.sites.update"}
+    # Firebase Hosting uses site-level IAM permissions for version and release writes.
+    # https://firebase.google.com/docs/projects/iam/permissions#hosting
     got=checked("production project permissions",read.request,token,read.CRM+"projects/"+PROJECT+":testIamPermissions",sorted(wanted))
     need(wanted<=set(got.get("permissions",[])),"Protected production deploy permissions insufficient; no grants")
     accounts=set()
