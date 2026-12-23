@@ -1,0 +1,39 @@
+name: Coach curriculum 1345 release guard
+on:
+  pull_request:
+    paths:
+      - 'scripts/staging/coach_index_1345_preflight.py'
+      - '.github/actions/coach-index-1345/action.yml'
+      - '.github/workflows/coach-index-1345-guard.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify size, scope and exact read-only gate
+        run: |
+          python3 -m py_compile scripts/staging/coach_index_1345_preflight.py
+          PYTHONPATH=scripts/staging python3 - <<'PY'
+          from pathlib import Path
+          import coach_index_1345_preflight as p
+          assert len(Path('.github/workflows/staging-exact-sha-release.yml').read_bytes()) <= 512000
+          assert len(set(p.PATHS))==10 and all(x.startswith('/coaches/cards/') for x in p.PATHS)
+          helper=Path('.github/actions/coach-index-1345/action.yml').read_text()
+          assert helper.index('--guard-only') < helper.index('google-github-actions/auth@v3')
+          env=dict(GITHUB_REPOSITORY=p.pre.REPO,GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",GITHUB_WORKFLOW_REF=p.pre.REPO+"/.github/workflows/"+p.pre.WORKFLOW+"@refs/heads/main",CONFIRM_PROJECT=p.PROJECT,CONFIRM_TARGET=p.TARGET,STAGING_RELEASE="coach-index-1345",STAGING_ACTION="coach-index-1345",GITHUB_SHA="a"*40,CONFIRM_HEAD="a"*40)
+          p.guard(env)
+          for bad in ({"CONFIRM_PROJECT":"sandmandashboard"},{"RELEASE_APPROVAL":"apply"},{"CONFIRM_HEAD":"b"*40},{"GITHUB_RUN_ATTEMPT":"2"},{"REVIEWED_RECEIPT":"unreviewed"}):
+              try:p.guard({**env,**bad})
+              except RuntimeError:continue
+              raise AssertionError("Invalid release guard accepted")
+          assert p.select(b"a\nb\nc\n",b"a\nb\nc\n",b"a\nb\nC\n")==b"a\nb\nC\n"
+          try:p.select(b"a\nX\nc\n",b"a\nb\nc\n",b"a\nY\nc\n")
+          except RuntimeError:pass
+          else:raise AssertionError("Conflict was silently accepted")
+          print("Coach staging preparation checks passed")
+          PY
