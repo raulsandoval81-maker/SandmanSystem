@@ -31,6 +31,12 @@ export function parentCompetitionAudience(athlete = {}) {
   return "teen";
 }
 export function competitionAudienceStatus(event = {}, athlete = {}) {
+  const reviewed = event.stage1CompetitionReview;
+  if (reviewed) {
+    const groups = Array.isArray(reviewed.groups) ? reviewed.groups : [];
+    const match = reviewed.match;
+    return {status: match === "match" || match === "other" ? match : "review", groups};
+  }
   const groups = Array.isArray(event.ageGroups) ? event.ageGroups.map(value => String(value ?? "").trim()).filter(Boolean) : [];
   const tags = groups.map(normalize).filter(value => audienceTags.has(value));
   const audience = parentCompetitionAudience(athlete);
@@ -46,3 +52,4 @@ export function splitParentCompetitions(events = [], athlete = {}) {
   }
   return {matched,review,other};
 }
+

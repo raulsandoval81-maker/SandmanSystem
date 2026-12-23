@@ -386,6 +386,8 @@ export function renderMemberCompetitionEvents(
 /* SANDMAN-MEMBER-COMPETITION-PROMOTION */
 
 function memberCompetitionOrganization(event = {}) {
+  const reviewed = event.stage1CompetitionReview;
+  if (reviewed) return String(reviewed.organization || "ORG UNKNOWN");
   const direct =
     String(event.sanctionCard || "")
       .trim()
@@ -459,7 +461,19 @@ function addMemberCompetitionMeta(card, event, promoted = false) {
     card.prepend(badge);
   }
 
-  if (!promoted) return;
+  const review = event.stage1CompetitionReview;
+  if (review) {
+    const main = card.querySelector(".member-competition-main") || card;
+    const label = document.createElement("p");
+    label.className = "parent-competition-eligibility";
+    const groups = Array.isArray(review.groups) ? review.groups : [];
+    const prefix = review.match === "spectator" ? "Spectator only. " :
+      review.match === "planning" ? "Coach planning. " :
+      review.match === "review" ? "Eligibility needs review. " : "";
+    label.textContent = prefix + (groups.length ? "Divisions: " + groups.join(" · ") + ". " : "") + String(review.note || "");
+    main.append(label);
+  }
+  if (!promoted || (review && review.match !== "match")) return;
 
   const url =
     safeMemberCompetitionUrl(
@@ -829,4 +843,15 @@ export function renderMemberCompetitionSplit(
       promotedCount > 0 &&
       !hasRealLegacyEvent;
   }
+}
+
+
+// Keep audited uncertain and nonmatching events out of promoted competitions.
+export function splitAuditedMemberCompetitionEvents(events = []) {
+  const matched = [], review = [], other = [];
+  for (const event of events) {
+    const status = event.stage1CompetitionReview?.match;
+    (status === "other" ? other : status && status !== "match" ? review : matched).push(event);
+  }
+  return { matched, review, other };
 }
