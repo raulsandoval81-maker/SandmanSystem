@@ -253,9 +253,13 @@ def archive_digest(url, headers):
     return digest.hexdigest()
 
 
-def signed_source_digest(token, row):
+def signed_source_digest(token, row, archive_reader=None, read_targets=TARGETS):
     entry = row.get("buildConfig", {}).get("entryPoint")
-    name = resource(entry)
+    # Additional reviewed existing sources can be read, never created or
+    # modified through this helper. Keep legacy create TARGETS unchanged.
+    p.require(set(read_targets) <= set(TARGETS) | {"listCompetitionEvents", p.SAVE}
+              and entry in read_targets, "Unapproved signed source read target")
+    name = f"{PARENT}/functions/{entry}"
     p.require(row.get("name") == name and row.get("environment") == "GEN_2" and row.get("state") == "ACTIVE",
               "Unexpected Function for signed staging source read")
     endpoint = f"https://cloudfunctions.googleapis.com/v2alpha/{name}:generateDownloadUrl"
@@ -275,7 +279,7 @@ def signed_source_digest(token, row):
                    or parsed.netloc in {f"{bucket}.{storage}" for bucket in buckets}),
               "Unexpected signed staging source destination")
     try:
-        actual_sha = archive_digest(url, {})
+        actual_sha = (archive_reader or archive_digest)(url, {})
     except HTTPError as error:
         raise p.Blocked(f"Signed staging source read after direct HTTP 403: HTTP {error.code}") from None
     except (URLError, OSError, HTTPException, ValueError):

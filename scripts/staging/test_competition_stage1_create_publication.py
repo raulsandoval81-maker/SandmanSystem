@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 import zipfile
 import competition_stage1_create_publication as m
 from competition_stage1_create_publication import p
@@ -70,5 +71,46 @@ class InstallerTests(unittest.TestCase):
         with patch.object(m.OP,"open") as op:
             with self.assertRaises(p.Blocked):m.archive("mock",{"source":{"bucket":"production-bucket","object":"a","generation":"1"}})
             op.assert_not_called()
+
+    def rollback_fixture(self):
+        raw=self.make_zip({"lib/entry.js":b"fixture"})
+        src={"bucket":"gcf-v2-sources-"+m.NUMBER+"-us-central1","object":"listCompetitionEvents/function-source.zip","generation":"123"}
+        row={"name":m.PARENT+"/functions/listCompetitionEvents","environment":"GEN_2","state":"ACTIVE",
+             "buildConfig":{"entryPoint":"listCompetitionEvents","sourceProvenance":{"resolvedStorageSource":src}}}
+        return raw, {"source":src,"sourceSha256":m.sha(raw)}, row
+
+    def test_direct_archive_success_does_not_request_signed_url(self):
+        raw,expected,row=self.rollback_fixture()
+        with patch.object(m,"read_archive_bytes",return_value=raw) as read, patch.object(m.legacy,"signed_source_digest") as signed:
+            self.assertEqual(m.archive("mock",expected,row),raw)
+            self.assertIn("generation=123",read.call_args.args[0])
+            self.assertEqual(read.call_args.args[1],{"Authorization":"Bearer mock"})
+            signed.assert_not_called()
+
+    def test_signed_fallback_after_403_keeps_exact_archive_and_no_bearer(self):
+        raw,expected,row=self.rollback_fixture()
+        deny=HTTPError("https://storage.googleapis.com",403,"denied",{},None)
+        signed_url="https://storage.googleapis.com/"+expected["source"]["bucket"]+"/object?signature=mock"
+        with patch.object(m,"read_archive_bytes",side_effect=[deny,raw]) as read, patch.object(p,"read_json",return_value={"downloadUrl":signed_url}) as generate, patch.object(p,"read_function",return_value=row):
+            self.assertEqual(m.archive("mock",expected,row),raw)
+            self.assertEqual(read.call_args.args,(signed_url,{}))
+            self.assertIn(row["name"]+":generateDownloadUrl",generate.call_args.args[1])
+            self.assertEqual(generate.call_args.args[2],"mock")
+
+    def test_fallback_stops_on_changed_archive_or_function_or_invalid_url(self):
+        raw,expected,row=self.rollback_fixture()
+        signed_url="https://storage.googleapis.com/"+expected["source"]["bucket"]+"/object?signature=mock"
+        for url, returned, live in [(signed_url,self.make_zip({"other":b"x"}),row),
+                                   (signed_url,raw,{**row,"state":"DEPLOYING"}),
+                                   ("https://example.invalid/object?signature=mock",raw,row)]:
+            with self.subTest(url=url,live=live), patch.object(m,"read_archive_bytes",side_effect=[HTTPError("https://storage.googleapis.com",403,"denied",{},None),returned]), patch.object(p,"read_json",return_value={"downloadUrl":url}), patch.object(p,"read_function",return_value=live):
+                with self.assertRaises(p.Blocked):m.archive("mock",expected,row)
+
+    def test_no_fallback_on_other_error_or_unverified_source(self):
+        raw,expected,row=self.rollback_fixture()
+        for code, metadata in [(404,row),(403,None),(403,{**row,"name":m.PARENT+"/functions/other"})]:
+            with self.subTest(code=code,metadata=metadata), patch.object(m,"read_archive_bytes",side_effect=HTTPError("https://storage.googleapis.com",code,"denied",{},None)),patch.object(m.legacy,"signed_source_digest") as signed:
+                with self.assertRaises(p.Blocked):m.archive("mock",expected,metadata)
+                signed.assert_not_called()
 
 if __name__=="__main__":unittest.main()
