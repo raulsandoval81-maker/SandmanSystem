@@ -81,7 +81,10 @@ def host_baseline(token, expected):
 
 def read_baseline(token, name, expected):
     row = p.read_function(token, name)
-    evidence = p.function_evidence(token, name, row)
+    def verify_rollback(credential, pinned, entry):
+        need(entry == name and pinned == expected["source"], "Existing callable source drifted: "+name)
+        return sha(archive(credential, expected, row))
+    evidence = p.function_evidence(token, name, row, archive_verifier=verify_rollback)
     need(evidence["revision"].rsplit("/", 1)[-1] == expected["revision"]
          and evidence["build"] == expected["build"]
          and evidence["source"] == expected["source"]
@@ -94,14 +97,40 @@ def read_baseline(token, name, expected):
     need(p.sha_json(policy)==expected["functionIamDigest"] and p.sha_json(run_policy)==expected["runIamDigest"], "Existing IAM drifted: "+name)
     return row
 
-def archive(token, expected):
+def read_archive_bytes(url, headers):
+    with OP.open(Request(url, headers=headers), timeout=90) as response:
+        need(response.status == 200, "Rollback archive response was not a complete download")
+        raw = response.read(250_000_001)
+    need(0 < len(raw) <= 250_000_000, "Rollback archive is empty or too large")
+    return raw
+
+def archive(token, expected, row=None):
     src=expected["source"]
     need(src["bucket"]=="gcf-v2-sources-"+NUMBER+"-us-central1" and re.fullmatch(r"[A-Za-z0-9_./-]+",src["object"])
-         and ".." not in src["object"].split("/") and re.fullmatch("[1-9][0-9]*",src["generation"]), "Unexpected rollback source")
+         and not {"", ".", ".."}.intersection(src["object"].split("/")) and re.fullmatch("[1-9][0-9]*",src["generation"]), "Unexpected rollback source")
     url="https://storage.googleapis.com/storage/v1/b/"+src["bucket"]+"/o/"+quote(src["object"],safe="")+"?"+urlencode({"alt":"media","generation":src["generation"]})
-    with OP.open(Request(url,headers={"Authorization":"Bearer "+token}),timeout=90) as r:
-        raw=r.read(250_000_001)
-    need(len(raw)<=250_000_000 and sha(raw)==expected["sourceSha256"],"Archive hash changed")
+    try:
+        raw=read_archive_bytes(url, {"Authorization":"Bearer "+token})
+    except HTTPError as error:
+        if error.code != 403:
+            raise p.Blocked(f"Rollback source read: HTTP {error.code}") from None
+        need(row is not None, "Signed rollback source requires verified Function metadata")
+        resolved=row.get("buildConfig", {}).get("sourceProvenance", {}).get("resolvedStorageSource", {})
+        pinned={k: str(resolved.get(k, "")) for k in ("bucket", "object", "generation")}
+        entry=row.get("buildConfig", {}).get("entryPoint")
+        need(pinned==src and entry in UPDATES and row.get("name")==PARENT+"/functions/"+entry,
+             "Signed rollback source does not match reviewed Function")
+        # Use the existing generation-checked Cloud Functions signed-download
+        # method, without forwarding the bearer token to the signed URL.
+        # The helper rechecks the live Function after download; exact bytes
+        # must still match the pinned archive, even if direct GET was denied.
+        raw=legacy.signed_source_digest(token, row, archive_reader=read_archive_bytes, read_targets=UPDATES)
+    except (URLError, OSError):
+        raise p.Blocked("Rollback source read: network or I/O error") from None
+    need(sha(raw)==expected["sourceSha256"],"Archive hash changed")
+    need(zipfile.is_zipfile(io.BytesIO(raw)), "Rollback source is not a readable ZIP")
+    with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
+        need(bool(bundle.namelist()), "Rollback source archive is empty")
     return raw
 
 def safe_entries(raw):
@@ -224,7 +253,7 @@ def release(env, compiled):
     existing={name:read_baseline(token,name,baseline[name]) for name in UPDATES}
     save=existing["upsertCompetitionEvent"];runtime,builder=legacy.staging_accounts(save)
     legacy.require_permissions(token,runtime,builder)
-    raw=archive(token,baseline["upsertCompetitionEvent"])
+    raw=archive(token,baseline["upsertCompetitionEvent"],save)
     bundle=package(raw,compiled,baseline["upsertCompetitionEvent"]);digest=sha(bundle)
     # Recheck all exact targets and the Hosting baseline immediately before any write.
     host_baseline(token,data["hostingBaseline"])

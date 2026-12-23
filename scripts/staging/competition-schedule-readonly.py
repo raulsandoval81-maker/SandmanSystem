@@ -134,7 +134,7 @@ def read_function(token, name):
     return read_json("Function metadata for " + name, FUNCTIONS + resource, token)
 
 
-def function_evidence(token, name, row):
+def function_evidence(token, name, row, archive_verifier=None):
     resource = f"{PARENT}/functions/{name}"
     build, service = row.get("buildConfig", {}), row.get("serviceConfig", {})
     revision, service_name = service.get("revision", ""), service.get("service", "")
@@ -164,7 +164,7 @@ def function_evidence(token, name, row):
             and ".." not in obj.split("/") and re.fullmatch(r"[1-9]\d*", generation), "Missing rollback source reference: " + name)
     pinned = {"bucket": bucket, "object": obj, "generation": generation}
     return {"name": resource, "revision": revision_ref, "build": build_ref, "source": pinned,
-            "sourceSha256": verify_archive(token, pinned, name),
+            "sourceSha256": (archive_verifier or verify_archive)(token, pinned, name),
             "functionConfigurationSha256": sha_json(row),
             "revisionConfigurationSha256": sha_json(live_revision),
             "buildConfigurationSha256": sha_json(build_row)}
