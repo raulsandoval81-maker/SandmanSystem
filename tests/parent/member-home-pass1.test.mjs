@@ -14,6 +14,7 @@ test("Parent Home has four existing destinations without a linked-athlete list",
  for(const href of ["/parent/my-athlete/","/parent/schedule/","/parent/messages/","/parent/updates/"]) assert.ok(p.includes('href="'+href+'"'));
  assert.doesNotMatch(p,/<section class="card family-snapshot"|family-athlete-chip|parent-method-hotspot/);
  assert.match(read("public/parent/my-athlete/index.html"),/id="athleteSelector"/);
+ assert.match(p,/parent-overseer-garden\.webp/);
  assert.match(p,/parent-home-standard-frame[\s\S]*parent-creed-code-goal-mission\.webp/);
  assert.ok(p.indexOf('family-priority-grid" aria-label')<p.indexOf('<figure class="parent-home-standard-frame"'));
  assert.match(p,/parent-system-footer[\s\S]*sandman-combat-shield-transparent\.png/);

@@ -26,8 +26,7 @@ body.member-home-pass1 .parent-home-welcome > div {min-width:0;}
 body.member-home-pass1 .parent-home-welcome p {margin:8px 0 0;color:var(--muted);font-size:.94rem;line-height:1.45;}
 body.member-home-pass1 .parent-home-garden {
   display:block; flex:0 0 auto; width:192px; height:192px; max-width:100%; object-fit:contain;
-  /* Gold family silhouette; this is not an athlete rank. */
-  filter:sepia(1) saturate(2.8) hue-rotate(352deg);
+  /* Gold mountain-valley family silhouette; deliberately not an athlete rank. */
 }
 body.member-home-pass1 .athlete-journey-grid,
 body.member-home-pass1 .family-priority-grid {
