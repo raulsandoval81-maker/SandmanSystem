@@ -28,6 +28,14 @@ def note(stage,**fields):
     temp=OUT.with_suffix(".tmp");temp.write_text(json.dumps(JOURNAL,indent=2,sort_keys=True));temp.replace(OUT)
     print(json.dumps({"stage":stage,**fields},sort_keys=True),flush=True)
 
+def checked(label,fn,*args):
+    note("READ_ONLY_CHECK",check=label)
+    try:
+        return fn(*args)
+    except HTTPError as error:
+        note("READ_ONLY_HTTP_ERROR",check=label,httpStatus=error.code)
+        raise RuntimeError(f"{label}: HTTP {error.code}") from None
+
 def guard(env):
     exact={"GITHUB_REPOSITORY":REPO,"GITHUB_REF":"refs/heads/main","GITHUB_WORKFLOW_REF":WORKFLOW,
            "GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"workflow_dispatch","CONFIRM_PROJECT":PROJECT,
@@ -80,11 +88,11 @@ def host_baseline(token):
     return files,config
 
 def scope_permissions(token,states):
-    read.project_identity(token)
+    checked("production project and Hosting site identity",read.project_identity,token)
     wanted={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeGet","cloudfunctions.functions.sourceCodeSet",
             "cloudfunctions.operations.get","run.services.get","firebasehosting.sites.get","firebasehosting.sites.update",
             "firebasehosting.versions.create","firebasehosting.versions.update","firebasehosting.releases.create"}
-    got=read.request(token,read.CRM+"projects/"+PROJECT+":testIamPermissions",sorted(wanted))
+    got=checked("production project permissions",read.request,token,read.CRM+"projects/"+PROJECT+":testIamPermissions",sorted(wanted))
     need(wanted<=set(got.get("permissions",[])),"Protected production deploy permissions insufficient; no grants")
     accounts=set()
     for name in TARGETS:
@@ -94,11 +102,11 @@ def scope_permissions(token,states):
         if builder:accounts.add(builder.rsplit("/",1)[-1])
         override=row["buildConfig"].get("environmentVariables",{}).get("GOOGLE_NODE_RUN_SCRIPTS")
         need(override in (None,"","gcp-build"),"Unexpected production build override")
-    for account in accounts:
+    for account in sorted(accounts):
         if account==NUMBER+"@cloudbuild.gserviceaccount.com":
             res="https://iam.googleapis.com/v1/projects/"+PROJECT+"/serviceAccounts/"+account
         else:res=read.account_resource(account)
-        result=read.request(token,res+":testIamPermissions",("iam.serviceAccounts.actAs",))
+        result=checked("production account actAs: "+account,read.request,token,res+":testIamPermissions",("iam.serviceAccounts.actAs",))
         need("iam.serviceAccounts.actAs" in result.get("permissions",[]),"Existing runtime/build account permission unavailable")
 
 def prepare_host(token,files,config,assets):
@@ -169,18 +177,18 @@ def run(candidate):
     token=subprocess.check_output(["gcloud","auth","print-access-token","--quiet"],text=True).strip()
     need(bool(token),"Missing protected token")
     note("READ_ONLY_PREFLIGHT_STARTED",rollbackHosting=PINS["version"])
-    files,config=host_baseline(token);assets=hosting_assets(candidate)
+    files,config=checked("prior Hosting baseline",host_baseline,token);assets=hosting_assets(candidate)
     states={}; archives={}; proposed={}
     for name in (*TARGETS,PRESERVED):
-        states[name]=snapshot(token,name)
-        raw,_=archived(token,name,states[name],PINS["functions"][name]);unsigned(name)
+        states[name]=checked("callable configuration and IAM: "+name,snapshot,token,name)
+        raw,_=checked("generation-pinned rollback archive: "+name,archived,token,name,states[name],PINS["functions"][name]);checked("unsigned-in denial: "+name,unsigned,name)
         if name in TARGETS:
             archives[name]=raw; proposed[name]=bundle(name,raw,Path(candidate)/"functions")
             test_bundle(name,proposed[name])
     scope_permissions(token,states)
-    need(host_baseline(token)==(files,config),"Hosting drift before writes")
+    need(checked("final Hosting rollback recheck",host_baseline,token)==(files,config),"Hosting drift before writes")
     for n in (*TARGETS,PRESERVED):
-        current=snapshot(token,n);need(current==states[n],"Production callable drift before writes")
+        current=checked("final callable recheck: "+n,snapshot,token,n);need(current==states[n],"Production callable drift before writes")
     note("PREFLIGHT_VERIFIED",functions={n:{"revision":PINS["functions"][n]["revision"],"source":PINS["functions"][n]["source"],"archiveSha":sha(archives[n]),"candidateSha":sha(proposed[n])} for n in TARGETS},hostingPaths=sorted(assets))
     for name in TARGETS:
         backup=cloud.upload(token,archives[name]);need(backup.get("bucket")==cloud.BUCKET and backup.get("object"),"Unexpected rollback upload")
@@ -217,5 +225,5 @@ if __name__=="__main__":
             run(sys.argv[1])
     except Exception as e:
         # Avoid printing provider responses, credentials or source URLs.
-        print("STOP_NO_RETRY",str(e) if type(e) is RuntimeError else type(e).__name__,flush=True)
+        print("STOP_NO_RETRY",str(e) if type(e) is RuntimeError else ("HTTP "+str(e.code) if isinstance(e,HTTPError) else type(e).__name__),flush=True)
         sys.exit(1)
