@@ -423,3 +423,12 @@ body.day .today-box .schedule-age--teen{
 .sandman-weekly-accordion > .weekly-list{
   margin-top:14px;
 }
+
+/* Parent next-day preview: keep every session on the next day visible. */
+#next-training-day[hidden], #remaining-week[hidden], #competition-review[hidden] { display:none; }
+#next-training-date { margin:0 0 10px; }
+#remaining-week { margin-top:14px; }
+#competition-review { margin-top:14px; }
+#competition-review .member-competition-list { margin-top:12px; }
+.parent-competition-eligibility { font-size:.85rem; color:var(--muted); font-weight:700; }
+.parent-competition-eligibility.eligibility-unverified { border-left:3px solid var(--gold); padding-left:8px; }
