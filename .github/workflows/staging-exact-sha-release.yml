@@ -175,6 +175,7 @@ on:
           - competition-schedule-readonly
           - competition-schedule-stage-create
           - competition-stage1-create-publication
+          - competition-stage1-parity
           - competition-upload-destination-metadata
           - sprint4-live-readonly
           - sprint4-guardian-readonly
@@ -459,7 +460,7 @@ jobs:
           fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
   competition-stage1-create-publication:
-    if: inputs.action == 'competition-stage1-create-publication' && inputs.release_id == 'competition-stage1-prerequisites-1352' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    if: (inputs.action == 'competition-stage1-create-publication' || inputs.action == 'competition-stage1-parity') && inputs.release_id == 'competition-stage1-prerequisites-1352' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 35

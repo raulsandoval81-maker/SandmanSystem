@@ -1,0 +1,13 @@
+# Staging prerequisite parity: review-only draft
+
+The create-only action reached verified source deployment in protected run 51363535561. The owner subsequently recovered only the existing publication service's browser transport with Google's CLI; revision setcompetitionpublication-00001-for remained active, IAM was unchanged, and unauthenticated invocation returned 401. Do not rerun create-only.
+
+New action competition-stage1-parity on the same staging reviewer-protected workflow and identity:
+- Independently rechecks the recovered publication source, revision, browser transport, existing three rollback archives/configuration/IAM and exact Hosting version, five prior paths and manifest. Signs in existing synthetic Coach, Management and Parent fixtures; publication rejects unauthorized and malformed requests before any write.
+- Only listCompetitionEvents and upsertCompetitionEvent receive generation-pinned source-only updates. Each original archive is retained with precisely the existing entry module and new shared academy helper overlaid. Package, other source, runtime identities, configuration, IAM and prior browser transport are preserved. No invoker changes, creates, deletions, database writes or production paths.
+- Verifies both updated resources and exact archived source bytes. The existing member reader and recovered publication callable are unchanged. Signed-in scope/list and malformed-write denials plus Parent schedule read must pass before exact five-file Hosting overlay. No test event is inserted, edited or published.
+- Creates an inactive Hosting version, preserving every unrelated file and the full config, verifies all five changes (four replacements and one helper), then publishes that exact version to staging. Verifies served bytes, all Functions and their signed-in checks afterwards.
+- Uses exact candidate ffa65c190bc229f92f5012dfda9a5c834f91ea6c, a separately confirmed merged installer SHA, first attempt only, synthetic-only staging marker, new action and explicit APPROVE_STAGE1_PARITY_STAGING_ONLY. confirm_public_invocation must be empty. Every write phase records a receipt. A failure stops; no automatic rerun, delete, rollback, transport change or production action.
+- The original create-only route remains available for its own prior guards, but must not be dispatched now. No deployment is approved by merging this review draft.
+
+Before eligibility Stage 1 is applied, a separately authorized signed-in browser save/publish/unpublish exercise with disposable synthetic events can confirm end-to-end visible behavior. It must never edit existing real event records. No Stage 2/3 or production work is included.

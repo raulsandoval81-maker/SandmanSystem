@@ -1,5 +1,5 @@
-name: Stage 1 create missing test publication callable only
-description: Exact protected staging preflight, create and verified Firebase-auth transport for only the missing publication function.
+name: Stage 1 protected test scheduler prerequisites
+description: Exact staging preflight for the original create-only action or separately approved two-callable and five-file parity.
 inputs:
   fixtures:
     description: Existing protected synthetic fixture JSON
@@ -21,8 +21,13 @@ runs:
         CREATE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
         TRANSPORT_APPROVAL: ${{ github.event.inputs.confirm_public_invocation }}
       run: |
-        python3 scripts/staging/competition_stage1_create_publication.py --guard-only
-        python3 -m unittest discover -s scripts/staging -p test_competition_stage1_create_publication.py
+        if [ "$ACTION" = competition-stage1-parity ]; then
+          python3 scripts/staging/competition_stage1_parity.py --guard-only
+          python3 -m unittest discover -s scripts/staging -p 'test_competition*.py'
+        else
+          python3 scripts/staging/competition_stage1_create_publication.py --guard-only
+          python3 -m unittest discover -s scripts/staging -p test_competition_stage1_create_publication.py
+        fi
     - uses: actions/checkout@v5
       with:
         ref: ffa65c190bc229f92f5012dfda9a5c834f91ea6c
@@ -59,7 +64,7 @@ runs:
         token_format: access_token
         create_credentials_file: false
         export_environment_variables: false
-    - name: Create only the missing staging publication callable and verify transport
+    - name: Run the exact separately approved staging action
       shell: bash
       env:
         CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
@@ -72,11 +77,16 @@ runs:
         STAGING_TOKEN: ${{ steps.staging.outputs.access_token }}
         P0_STAGING_FIXTURES: ${{ inputs.fixtures }}
         P0_STAGING_PASSWORD: ${{ inputs.password }}
-      run: python3 scripts/staging/competition_stage1_create_publication.py "$RUNNER_TEMP/competition-stage1/functions"
+      run: |
+        if [ "$ACTION" = competition-stage1-parity ]; then
+          python3 scripts/staging/competition_stage1_parity.py "$RUNNER_TEMP/competition-stage1/functions" competition-stage1-candidate/scripts/staging/competition-stage1-prerequisites
+        else
+          python3 scripts/staging/competition_stage1_create_publication.py "$RUNNER_TEMP/competition-stage1/functions"
+        fi
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: competition-stage1-publication-create-${{ github.run_id }}
-        path: competition-stage1-publication-create-receipt.json
+        name: ${{ github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity' || 'competition-stage1-publication-create' }}-${{ github.run_id }}
+        path: ${{ github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity-receipt.json' || 'competition-stage1-publication-create-receipt.json' }}
         if-no-files-found: warn
         retention-days: 14
