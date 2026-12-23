@@ -21,6 +21,16 @@ if (!el("weighInAnchorTime")) {
 }
 if (!el("eventTimeZone")) { const label = document.createElement("label"); label.innerHTML = 'Event timezone<input id="eventTimeZone" value="America/Los_Angeles" required>'; el("weighInAnchorTime").closest("label").after(label); }
 
+
+// The canonical competition record already supports ageGroups. Coach confirms
+// program audiences and exact division labels; do not infer from the title.
+if (!el("ageGroups")) {
+  const label = document.createElement("label");
+  label.className = "wide";
+  label.innerHTML = 'Age groups / eligible divisions<input id="ageGroups" maxlength="400" placeholder="Youth, 12U, 14U"><small class="muted">Enter verified program audiences (Youth, Teen, Adult) and actual event divisions, separated by commas. Leave blank if not confirmed.</small>';
+  el("sanctionNote").closest("label").after(label);
+}
+
 function pacificToday(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
@@ -97,17 +107,17 @@ function render() {
 function toggleTime() { const known = el("timePrecision").value === "datetime"; el("startAtField").hidden = !known; el("startAt").required = known; }
 function openEditor(record = {}) {
   el("eventEditor").hidden = false; el("editorTitle").textContent = record.eventId ? "Edit Competition" : "New Competition";
-  const values = { eventId:"", eventName:"", competitionFormat:"", eventDiscipline:"wrestling", seasonYear:2026, startDate:"", endDate:"", timePrecision:"date", weighInAnchorTime:"", eventTimeZone:"America/Los_Angeles", locationName:"", sanctionCard:"", sanctionNote:"", registrationUrl:"", registrationDeadline:"", coachNotes:"", eventStatus:"active" };
+  const values = { eventId:"", eventName:"", competitionFormat:"", eventDiscipline:"wrestling", seasonYear:2026, startDate:"", endDate:"", timePrecision:"date", weighInAnchorTime:"", eventTimeZone:"America/Los_Angeles", locationName:"", sanctionCard:"", sanctionNote:"", ageGroups:"", registrationUrl:"", registrationDeadline:"", coachNotes:"", eventStatus:"active" };
   const supportedSanctions = new Set(["USAW", "SCWAY", "AAU", "RMN", "UNKNOWN"]);
   const sanctionCard = supportedSanctions.has(String(record.sanctionCard || "").toUpperCase()) ? String(record.sanctionCard).toUpperCase() : "";
-  const source = { eventId:record.eventId, eventName:record.name, competitionFormat:record.competitionFormat, eventDiscipline:record.disciplineId, seasonYear:record.seasonYear, startDate:record.startDate, endDate:record.endDate, timePrecision:record.timePrecision, weighInAnchorTime:record.weighInAnchorTime, eventTimeZone:record.timeZone, locationName:record.locationName, sanctionCard, sanctionNote:record.sanctionNote, registrationUrl:record.registrationUrl, registrationDeadline:record.registrationDeadline, coachNotes:record.coachNotes, eventStatus:record.status };
+  const source = { eventId:record.eventId, eventName:record.name, competitionFormat:record.competitionFormat, eventDiscipline:record.disciplineId, seasonYear:record.seasonYear, startDate:record.startDate, endDate:record.endDate, timePrecision:record.timePrecision, weighInAnchorTime:record.weighInAnchorTime, eventTimeZone:record.timeZone, locationName:record.locationName, sanctionCard, sanctionNote:record.sanctionNote, ageGroups:Array.isArray(record.ageGroups) ? record.ageGroups.join(", ") : "", registrationUrl:record.registrationUrl, registrationDeadline:record.registrationDeadline, coachNotes:record.coachNotes, eventStatus:record.status };
   Object.entries(values).forEach(([id, fallback]) => { el(id).value = source[id] ?? fallback; }); toggleTime();
 }
 async function load() { records = (await callList({ disciplineId:"wrestling" })).data?.events || []; render(); }
 
 el("competitionForm").addEventListener("submit", async (event) => {
   event.preventDefault(); const precision = el("timePrecision").value; el("competitionStatus").textContent = "Saving…";
-  try { await callSave({ eventId:el("eventId").value || undefined, name:el("eventName").value, competitionFormat:el("competitionFormat").value, disciplineId:el("eventDiscipline").value, programScopes:["wrestling"], seasonYear:Number(el("seasonYear").value), startDate:el("startDate").value, endDate:el("endDate").value || null, startAt:precision === "datetime" ? new Date(el("startAt").value).toISOString() : null, endAt:null, timePrecision:precision, timeZone:el("eventTimeZone").value, weighInAnchorTime:el("weighInAnchorTime").value || null, locationName:el("locationName").value, sanctionCard:el("sanctionCard").value || null, sanctionNote:el("sanctionNote").value || null, registrationUrl:el("registrationUrl").value || null, registrationDeadline:el("registrationDeadline").value || null, status:el("eventStatus").value, coachNotes:el("coachNotes").value }); el("competitionStatus").textContent = "Saved. Publication state was not changed."; el("eventEditor").hidden = true; await load(); }
+  try { await callSave({ eventId:el("eventId").value || undefined, name:el("eventName").value, competitionFormat:el("competitionFormat").value, disciplineId:el("eventDiscipline").value, programScopes:["wrestling"], seasonYear:Number(el("seasonYear").value), startDate:el("startDate").value, endDate:el("endDate").value || null, startAt:precision === "datetime" ? new Date(el("startAt").value).toISOString() : null, endAt:null, timePrecision:precision, timeZone:el("eventTimeZone").value, weighInAnchorTime:el("weighInAnchorTime").value || null, locationName:el("locationName").value, sanctionCard:el("sanctionCard").value || null, sanctionNote:el("sanctionNote").value || null, ageGroups:el("ageGroups").value.split(",").map(value => value.trim()).filter(Boolean), registrationUrl:el("registrationUrl").value || null, registrationDeadline:el("registrationDeadline").value || null, status:el("eventStatus").value, coachNotes:el("coachNotes").value }); el("competitionStatus").textContent = "Saved. Publication state was not changed."; el("eventEditor").hidden = true; await load(); }
   catch (error) { el("competitionStatus").textContent = `Save failed: ${error.message}`; el("competitionStatus").classList.add("error"); }
 });
 el("eventList").addEventListener("click", async (event) => {

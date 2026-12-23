@@ -2,7 +2,8 @@ import { auth, db, functions, doc, getDoc, httpsCallable } from "/assets/js/fire
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "/assets/js/location-schedule-live-state.js";
-import { renderMemberCompetitionSplit } from "/assets/js/competition-events.js";
+import { prepareMemberCompetitionEvents, renderMemberCompetitionSplit } from "/assets/js/competition-events.js";
+import { splitNextTrainingDay, splitParentCompetitions, competitionAudienceStatus } from "./schedule-presentation.js";
 
 
 /* SANDMAN-CYCLING-WEEKLY-PRACTICE */
@@ -91,153 +92,6 @@ function rotateWeeklyRows(
     .map((entry) => entry.row);
 }
 
-function installWeeklyPracticeAccordion(
-  listEl,
-  rows = []
-) {
-  if (!listEl) return;
-
-  let details =
-    listEl.closest(
-      ".sandman-weekly-accordion"
-    );
-
-  if (!details) {
-    const panel =
-      listEl.closest(
-        ".panel, .card, section, article"
-      );
-
-    if (!panel) return;
-
-    const heading =
-      Array.from(
-        panel.querySelectorAll(
-          "h2, h3"
-        )
-      ).find(
-        (el) =>
-          el.textContent
-            .trim()
-            .toLowerCase()
-            .includes(
-              "weekly practice"
-            )
-      );
-
-    if (!heading) return;
-
-    const possibleSub =
-      heading.nextElementSibling;
-
-    const subtitle =
-      possibleSub &&
-      possibleSub !== listEl &&
-      possibleSub.matches(
-        "p, .sub, .section-note"
-      )
-        ? possibleSub
-        : null;
-
-    details =
-      document.createElement(
-        "details"
-      );
-
-    details.className =
-      "sandman-weekly-accordion";
-
-    const summary =
-      document.createElement(
-        "summary"
-      );
-
-    summary.className =
-      "sandman-weekly-summary";
-
-    const copy =
-      document.createElement(
-        "span"
-      );
-
-    copy.className =
-      "sandman-weekly-summary__copy";
-
-    const title =
-      document.createElement(
-        "strong"
-      );
-
-    title.textContent =
-      "Weekly Practice";
-
-    const next =
-      document.createElement(
-        "span"
-      );
-
-    next.className =
-      "sandman-weekly-summary__next";
-
-    copy.append(
-      title,
-      next
-    );
-
-    const chevron =
-      document.createElement(
-        "span"
-      );
-
-    chevron.className =
-      "sandman-schedule-chevron";
-
-    chevron.setAttribute(
-      "aria-hidden",
-      "true"
-    );
-
-    chevron.textContent = "⌄";
-
-    summary.append(
-      copy,
-      chevron
-    );
-
-    details.append(summary);
-
-    heading.replaceWith(
-      details
-    );
-
-    if (subtitle) {
-      subtitle.remove();
-    }
-
-    details.append(listEl);
-  }
-
-  const nextLabel =
-    details.querySelector(
-      ".sandman-weekly-summary__next"
-    );
-
-  const nextDay =
-    rows.length
-      ? String(
-          rows[0].day || ""
-        ).trim()
-      : "";
-
-  if (nextLabel) {
-    nextLabel.textContent =
-      nextDay
-        ? `Next training day: ${nextDay}`
-        : "Standard training rhythm";
-  }
-}
-
-
 const bannerPanel = document.getElementById("banner-card");
 const bannerText = document.getElementById("banner-text");
 const todayCard = document.getElementById("today-box");
@@ -325,8 +179,17 @@ function render(schedule, athlete) {
   todayCard.className = `today-box ${stateClass}`;
   todayCard.innerHTML = `<div class="status-row"><div class="k">${stateTitle}</div><div class="v">${stateDetail}</div></div>${live.todayRows.length ? `<div class="weekly-list">${live.todayRows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${scheduleAgeBand(row)}"><div class="item-top"><div class="item-day">${scheduleTitle(row)}</div><div class="item-sub">${esc(displayTime(row))}</div></div><div class="item-sub">${esc(row.details || "")}</div><div class="item-sub">${esc(meta(row))}</div></div>`).join("")}</div>` : ""}`;
 
-  weeklyList.innerHTML = weeklyRows.length ? weeklyRows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${scheduleAgeBand(row)}"><div class="item-top"><div class="item-day">${esc(row.day || "—")}</div><div class="item-sub">${esc(displayTime(row))}</div></div><div class="item-title">${scheduleTitle(row)}</div>${row.details ? `<div class="item-sub">${esc(row.details)}</div>` : ""}<div class="item-sub">${esc(meta(row))}</div></div>`).join("") : `<p class="muted-empty"><span class="en">No weekly schedule published for this location.</span><span class="es">No hay horario semanal publicado para esta ubicación.</span></p>`;
-  installWeeklyPracticeAccordion(weeklyList, weeklyRows);
+  const renderWeeklyCards = rows => rows.length ? rows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${scheduleAgeBand(row)}"><div class="item-top"><div class="item-day">${esc(row.day || "—")}</div><div class="item-sub">${esc(displayTime(row))}</div></div><div class="item-title">${scheduleTitle(row)}</div>${row.details ? `<div class="item-sub">${esc(row.details)}</div>` : ""}<div class="item-sub">${esc(meta(row))}</div></div>`).join("") : `<p class="muted-empty"><span class="en">No weekly schedule published for this location.</span><span class="es">No hay horario semanal publicado para esta ubicación.</span></p>`;
+  const preview = splitNextTrainingDay(weeklyRows, new Date(), schedule.timezone || "America/Los_Angeles");
+  const nextList = document.getElementById("next-training-day");
+  const nextLabel = document.getElementById("next-training-date");
+  const rest = document.getElementById("remaining-week");
+  nextLabel.textContent = preview.dateLabel ? `Next training day: ${preview.dateLabel}` : "No upcoming training day published.";
+  nextList.hidden = !preview.nextDay.length;
+  nextList.innerHTML = preview.nextDay.length ? renderWeeklyCards(preview.nextDay) : "";
+  weeklyList.innerHTML = preview.remaining.length ? renderWeeklyCards(preview.remaining) : "";
+  rest.hidden = !preview.remaining.length;
+
 
   eventsList.innerHTML = visible.events.length ? visible.events.map((event) => `<div class="item"><div class="item-date">${esc(event.date || "—")}</div><div class="item-title">${esc(event.title || "—")}</div>${event.location ? `<div class="item-sub">${esc(event.location)}</div>` : ""}${event.details ? `<div class="item-sub">${esc(event.details)}</div>` : ""}</div>`).join("") : `<p class="muted-empty"><span class="en">No upcoming events published.</span><span class="es">No hay eventos próximos publicados.</span></p>`;
 
@@ -350,13 +213,35 @@ async function start() {
   const athlete = linkedAthletes.find((item) => item?.id === requestedId) || result.data.athlete;
   const scope = await getAthleteScheduleScopeCall({ athleteId: athlete.id });
   render(await loadPublishedAthleteSchedule(db, athlete, scope.data?.assignments || []), athlete);
-  try { const competitionResult = await listMyCompetitionEventsCall({ athleteId:athlete.id }); renderMemberCompetitionSplit(
-      competitionUpcomingList,
-      competitionEventsList,
-      competitionResult.data?.events || [],
-      esc,
-      { legacyUpcomingContainer: eventsList }
-    ); }
+  try {
+    const competitionResult = await listMyCompetitionEventsCall({ athleteId:athlete.id });
+    const upcoming = prepareMemberCompetitionEvents(competitionResult.data?.events || []);
+    const {matched, review} = splitParentCompetitions(upcoming, athlete);
+    const reviewPanel = document.getElementById("competition-review");
+    const reviewPromoted = document.getElementById("competition-review-promoted");
+    const reviewRemaining = document.getElementById("competition-review-remaining");
+    const decorate = (first, rest, records, needsReview) => {
+      const cards = [...first.querySelectorAll(".member-competition-card"), ...rest.querySelectorAll(".member-competition-card")];
+      cards.forEach((card, index) => {
+        const event = records[index];
+        if (!event) return;
+        const info = competitionAudienceStatus(event, athlete);
+        const label = document.createElement("p");
+        label.className = "parent-competition-eligibility";
+        label.textContent = info.groups.length ? `Age groups: ${info.groups.join(" · ")}. Confirm event divisions before registering.` : "Age groups not confirmed — check event eligibility.";
+        if (needsReview) label.classList.add("eligibility-unverified");
+        card.querySelector(".member-competition-main")?.append(label);
+      });
+    };
+    renderMemberCompetitionSplit(competitionUpcomingList, competitionEventsList, matched, esc, { legacyUpcomingContainer: eventsList });
+    decorate(competitionUpcomingList, competitionEventsList, matched, false);
+    if (!matched.length && review.length) competitionEventsList.innerHTML = '<p class="muted-empty">No upcoming competition has a confirmed matching age group. Review the events below.</p>';
+    reviewPanel.hidden = review.length === 0;
+    if (review.length) {
+      renderMemberCompetitionSplit(reviewPromoted, reviewRemaining, review, esc);
+      decorate(reviewPromoted, reviewRemaining, review, true);
+    }
+  }
   catch (error) { console.error("[parent-competition-schedule] load failed", error); competitionEventsList.innerHTML = '<p class="muted-empty">Competition schedule is temporarily unavailable.</p>'; }
 }
 
@@ -364,5 +249,10 @@ start().catch((error) => {
   console.error("[parent-schedule] load failed", error);
   todayCard.innerHTML = `<p class="muted-empty">${esc(error.message || "Schedule unavailable.")}</p>`;
   weeklyList.innerHTML = "";
+  document.getElementById("next-training-date").textContent = "Schedule unavailable.";
+  document.getElementById("next-training-day").hidden = true;
+  document.getElementById("remaining-week").hidden = true;
+  document.getElementById("competition-review").hidden = true;
+  competitionEventsList.innerHTML = '<p class="muted-empty">Competition schedule unavailable.</p>';
   eventsList.innerHTML = "";
 });
