@@ -1,0 +1,68 @@
+name: Coach curriculum 1345 staging preparation
+description: Compare only ten approved Coach index paths without cloud writes.
+runs:
+  using: composite
+  steps:
+    - name: Validate exact protected read-only inputs
+      shell: bash
+      env:
+        CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+        CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+        CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+        STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+        STAGING_ACTION: ${{ github.event.inputs.action }}
+        RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+        REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+      run: |
+        python3 -m py_compile scripts/staging/coach_index_1345_preflight.py
+        python3 scripts/staging/coach_index_1345_preflight.py --guard-only
+    - uses: actions/checkout@v5
+      with:
+        ref: a70f0632eddcd1d2792b62a135a1283e673ed60d
+        path: coach-index-target
+        persist-credentials: false
+        sparse-checkout: |
+          public
+          tests/functions
+    - uses: actions/checkout@v5
+      with:
+        ref: a3362d9289ca598dae4c0b1b7112ec4dd5e84031
+        path: coach-index-prior
+        persist-credentials: false
+        sparse-checkout: public
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Verify approved curriculum and Coach card link checks offline
+      shell: bash
+      working-directory: coach-index-target
+      run: node --test tests/functions/road2champion-coach-placement-index.test.mjs
+    - id: reader
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        token_format: access_token
+        create_credentials_file: false
+        export_environment_variables: false
+        access_token_lifetime: 1800s
+    - name: Compare exact Coach index Hosting bytes
+      shell: bash
+      env:
+        CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+        CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+        CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+        STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+        STAGING_ACTION: ${{ github.event.inputs.action }}
+        RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+        REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+        STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
+      run: python3 scripts/staging/coach_index_1345_preflight.py coach-index-target coach-index-prior
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: coach-index-1345-staging-preflight
+        path: coach-index-1345-staging-preflight.json
+        if-no-files-found: warn
+        retention-days: 7

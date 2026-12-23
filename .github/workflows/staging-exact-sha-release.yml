@@ -17,6 +17,7 @@ on:
           - management-desktop-1202
           - adult-quest-1325
           - youth-age-1340
+          - coach-index-1345
           - competition-schedule-2b2562cf
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
@@ -160,6 +161,7 @@ on:
           - adult-quest-1325-resume-promotion-hosting
           - adult-quest-1325-signed-in
           - youth-age-1340-readonly
+          - coach-index-1345
           - leaderboard-staging-deploy
           - shadow-pilot-temp-fixture
           - home-arsenal-signed-in
@@ -9056,3 +9058,14 @@ jobs:
             scripts/staging
             .github/actions/youth-age-1340-readonly
       - uses: ./.github/actions/youth-age-1340-readonly
+
+  coach-index-1345:
+    if: inputs.release_id == 'coach-index-1345' && inputs.action == 'coach-index-1345'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read, id-token: write}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/coach-index-1345
