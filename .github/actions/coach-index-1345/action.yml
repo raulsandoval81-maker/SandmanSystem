@@ -14,8 +14,13 @@ runs:
         RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
         REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
       run: |
-        python3 -m py_compile scripts/staging/coach_index_1345_preflight.py
-        python3 scripts/staging/coach_index_1345_preflight.py --guard-only
+        if [ -n "$RELEASE_APPROVAL" ] || [ -n "$REVIEWED_RECEIPT" ]; then
+          python3 -m py_compile scripts/staging/coach_index_1345_apply.py
+          python3 scripts/staging/coach_index_1345_apply.py --guard-only
+        else
+          python3 -m py_compile scripts/staging/coach_index_1345_preflight.py
+          python3 scripts/staging/coach_index_1345_preflight.py --guard-only
+        fi
     - uses: actions/checkout@v5
       with:
         ref: a70f0632eddcd1d2792b62a135a1283e673ed60d
@@ -47,7 +52,7 @@ runs:
         create_credentials_file: false
         export_environment_variables: false
         access_token_lifetime: 1800s
-    - name: Compare exact Coach index Hosting bytes
+    - name: Verify or separately approved staging-only Hosting publication
       shell: bash
       env:
         CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
@@ -58,11 +63,18 @@ runs:
         RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
         REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
         STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
-      run: python3 scripts/staging/coach_index_1345_preflight.py coach-index-target coach-index-prior
+      run: |
+        if [ -n "$RELEASE_APPROVAL" ] || [ -n "$REVIEWED_RECEIPT" ]; then
+          python3 scripts/staging/coach_index_1345_apply.py coach-index-target coach-index-prior
+        else
+          python3 scripts/staging/coach_index_1345_preflight.py coach-index-target coach-index-prior
+        fi
     - uses: actions/upload-artifact@v4
       if: always()
       with:
         name: coach-index-1345-staging-preflight
-        path: coach-index-1345-staging-preflight.json
+        path: |
+          coach-index-1345-staging-preflight.json
+          coach-index-1345-staging-release.json
         if-no-files-found: warn
         retention-days: 7

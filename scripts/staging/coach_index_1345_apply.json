@@ -1,0 +1,109 @@
+{
+  "blockers": {},
+  "candidateInventoryDigest": "6ab8f90203c9dcca2cadc2f0cc25fcfdd5548903242a8dfbe28088bd7a2c7566",
+  "changedPaths": [
+    "/coaches/cards/adult/index.html",
+    "/coaches/cards/index.html",
+    "/coaches/cards/master/index.html",
+    "/coaches/cards/teen/index.html",
+    "/coaches/cards/youth/index.html",
+    "/coaches/cards/youth/road2champion-placement-index.css",
+    "/coaches/cards/youth/road2champion-placement-index.js",
+    "/coaches/cards/youth/z2h-boxing/index.html",
+    "/coaches/cards/youth/z2h-kickboxing/index.html",
+    "/coaches/cards/youth/z2h-wrestling/index.html"
+  ],
+  "checks": {
+    "/coaches/cards/adult/index.html": {
+      "candidate": "1b14e80bf16c72b0da41e8cb29aacec799b09f225a23810e4e5ea62ccb4d9b20",
+      "decision": "exact target",
+      "live": "1fe37f14e0e830d28eddff8c13720701add5b35ad6f8af21fc626e90e39ba359",
+      "prior": "1fe37f14e0e830d28eddff8c13720701add5b35ad6f8af21fc626e90e39ba359",
+      "rollbackHostingHash": "7ecaf3acb18d12c32fcc3ccee85d0787cd03fbc682061bf5c184b0a057b1d6ff",
+      "selected": "1b14e80bf16c72b0da41e8cb29aacec799b09f225a23810e4e5ea62ccb4d9b20"
+    },
+    "/coaches/cards/index.html": {
+      "candidate": "b79dde04da5c737e7cf5011b8fce0452ada0f0a20a9e1916a9a37298ef9a8da7",
+      "decision": "exact target",
+      "live": "dfff2d3d516ee6065372f97f271aa2661b4e08650af9fea27334cf65b3c7cef3",
+      "prior": "dfff2d3d516ee6065372f97f271aa2661b4e08650af9fea27334cf65b3c7cef3",
+      "rollbackHostingHash": "81779659fa4b849ac6e893301766dc1a8e77935698bf22c51efc526cbc365a0d",
+      "selected": "b79dde04da5c737e7cf5011b8fce0452ada0f0a20a9e1916a9a37298ef9a8da7"
+    },
+    "/coaches/cards/master/index.html": {
+      "candidate": "80ca69ba5ba181b8fb77980602821716fe487fa6743d17c6461d6bce3a3e60c0",
+      "decision": "exact target",
+      "live": "1dad428651158b916662ad4086e5700788a7adf556d4e9c34a399fd65c773479",
+      "prior": "1dad428651158b916662ad4086e5700788a7adf556d4e9c34a399fd65c773479",
+      "rollbackHostingHash": "62986992b5e694275d7ce2c171052890c1861a6a290aa3ed771d0ea21b2bc389",
+      "selected": "80ca69ba5ba181b8fb77980602821716fe487fa6743d17c6461d6bce3a3e60c0"
+    },
+    "/coaches/cards/teen/index.html": {
+      "candidate": "95289d7a93a4eb5c3709754ec79c6bf27171b2716008051a86eab398d77a0818",
+      "decision": "exact target",
+      "live": "514afa22af7d209ef04c7477f39efe58db24860b3b8bd4f3795e437509c51e68",
+      "prior": "514afa22af7d209ef04c7477f39efe58db24860b3b8bd4f3795e437509c51e68",
+      "rollbackHostingHash": "50e5b3586b9dff82936ce153a5f8065902974c70856c90ab5c24f385443c63ba",
+      "selected": "95289d7a93a4eb5c3709754ec79c6bf27171b2716008051a86eab398d77a0818"
+    },
+    "/coaches/cards/youth/index.html": {
+      "candidate": "64ff264e6cb0d9a6a44ea322e48a3ebb3979cfa69a7e35f033ce0b150c6ce223",
+      "decision": "exact target",
+      "live": "b37d6cf872210c9eed4d715734faec68107aed9740368d3ffa6aa16089f3aa48",
+      "prior": "b37d6cf872210c9eed4d715734faec68107aed9740368d3ffa6aa16089f3aa48",
+      "rollbackHostingHash": "c77d3316e8b6aa44d2ddbea8688406ced9b31d4f34fbf5b89eaf636fa72656c2",
+      "selected": "64ff264e6cb0d9a6a44ea322e48a3ebb3979cfa69a7e35f033ce0b150c6ce223"
+    },
+    "/coaches/cards/youth/road2champion-placement-index.css": {
+      "candidate": "0840d3f513fd234340ba318bdff695e4adfa984e8d75cc204981888951e5b290",
+      "decision": "exact target",
+      "live": "909866e6cea40e665734e0c6f99ee95fceeba74a1a200899737e39de6ee29237",
+      "prior": "909866e6cea40e665734e0c6f99ee95fceeba74a1a200899737e39de6ee29237",
+      "rollbackHostingHash": "2bdc85212ffa84fdda2a51dd9eb6c19b02f1fc55ee21d7d16d493b29e0e95fb2",
+      "selected": "0840d3f513fd234340ba318bdff695e4adfa984e8d75cc204981888951e5b290"
+    },
+    "/coaches/cards/youth/road2champion-placement-index.js": {
+      "candidate": "eea864258fca672cedb6a09a5b1fc13707431696c1c079d12ea06d75f15747c5",
+      "decision": "exact target",
+      "live": "bbd83ddbd724fbfe8890a69f8a28ad3ed29e6d9bac09f79c55f6e30a2aecf9b9",
+      "prior": "bbd83ddbd724fbfe8890a69f8a28ad3ed29e6d9bac09f79c55f6e30a2aecf9b9",
+      "rollbackHostingHash": "2e2682159a9a491916a5b32e718830ebd5eccab22f8fec42036340679b5a20b0",
+      "selected": "eea864258fca672cedb6a09a5b1fc13707431696c1c079d12ea06d75f15747c5"
+    },
+    "/coaches/cards/youth/z2h-boxing/index.html": {
+      "candidate": "d2ad6fc597c7da8d8410a0be016b9ae4e96230d85908c0eb441ecdb89729682a",
+      "decision": "exact target",
+      "live": "b38dc351b0ee7242eab48caac76cb707dbedc8e5dcdcbb9f8885d1fa7490efd4",
+      "prior": "b38dc351b0ee7242eab48caac76cb707dbedc8e5dcdcbb9f8885d1fa7490efd4",
+      "rollbackHostingHash": "0a341491cb5ab7655b6bfd8a6b6c4707b4c2b3e2663def9d08366380402d069b",
+      "selected": "d2ad6fc597c7da8d8410a0be016b9ae4e96230d85908c0eb441ecdb89729682a"
+    },
+    "/coaches/cards/youth/z2h-kickboxing/index.html": {
+      "candidate": "0f23079b4484ec560ed6feee8567de1863045e3c2408927fc39be18132203c08",
+      "decision": "exact target",
+      "live": "01616bf0db918dfd90cdc43701850d9cc7e563cb15d94df6c7095c071a4a0d2a",
+      "prior": "01616bf0db918dfd90cdc43701850d9cc7e563cb15d94df6c7095c071a4a0d2a",
+      "rollbackHostingHash": "5b554eeb31edca3e514d157c74619f6d19e76b134989eabc37ec686919b54598",
+      "selected": "0f23079b4484ec560ed6feee8567de1863045e3c2408927fc39be18132203c08"
+    },
+    "/coaches/cards/youth/z2h-wrestling/index.html": {
+      "candidate": "c477d91bf4b3e5a11440dd40f1f86409be6d8930b2e385d53db121e0df2a7d15",
+      "decision": "exact target",
+      "live": "f4f36d21da30601cbcf3392e3ea17d684ce9053a888fe48a5aa2a337b3913b95",
+      "prior": "f4f36d21da30601cbcf3392e3ea17d684ce9053a888fe48a5aa2a337b3913b95",
+      "rollbackHostingHash": "b01c53a73c14c662c458c479a691f9e39c9575aa91cea9686167af3645ee7d65",
+      "selected": "c477d91bf4b3e5a11440dd40f1f86409be6d8930b2e385d53db121e0df2a7d15"
+    }
+  },
+  "configDigest": "b47cc6b1ff332bb0db360bfb891da0f4239eb61cad31d5e2dab1203ccf9dcf6f",
+  "fileCount": 3165,
+  "note": "Comparison only. No Hosting version creation, upload, publish, Function, IAM or data operation.",
+  "prior": "a3362d9289ca598dae4c0b1b7112ec4dd5e84031",
+  "priorInventoryDigest": "096c1f503f9eddd31f29a77c662cea506fccf826c573ee51c27baa03c29406c0",
+  "project": "sandman-combat-staging",
+  "receiptSha256": "ff554404d4400d856676ec8093086016db86c095e4ef5d0f130308ac5c2527cf",
+  "release": "sites/sandman-combat-staging/channels/live/releases/1797965340749000",
+  "rollbackHosting": "sites/sandman-combat-staging/versions/2d7d8a94a8121728",
+  "status": "PASS_COACH_INDEX_STAGING_PREPARATION",
+  "target": "a70f0632eddcd1d2792b62a135a1283e673ed60d"
+}

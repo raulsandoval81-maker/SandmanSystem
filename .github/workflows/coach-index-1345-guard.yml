@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/staging/coach_index_1345_preflight.py'
+      - 'scripts/staging/coach_index_1345_apply.py'
+      - 'scripts/staging/coach_index_1345_apply.json'
       - '.github/actions/coach-index-1345/action.yml'
       - '.github/workflows/coach-index-1345-guard.yml'
 permissions:
@@ -36,4 +38,29 @@ jobs:
           except RuntimeError:pass
           else:raise AssertionError("Conflict was silently accepted")
           print("Coach staging preparation checks passed")
+          PY
+
+      - name: Verify sealed staging apply scope and rollback without cloud access
+        run: |
+          python3 -m py_compile scripts/staging/coach_index_1345_apply.py
+          PYTHONPATH=scripts/staging python3 - <<'PY'
+          import coach_index_1345_apply as a
+          a.validate_pins()
+          p=a.prepare
+          env=dict(GITHUB_REPOSITORY=p.pre.REPO,GITHUB_REF="refs/heads/main",GITHUB_EVENT_NAME="workflow_dispatch",GITHUB_RUN_ATTEMPT="1",GITHUB_WORKFLOW_REF=p.pre.REPO+"/.github/workflows/"+p.pre.WORKFLOW+"@refs/heads/main",CONFIRM_PROJECT=p.PROJECT,CONFIRM_TARGET=p.TARGET,STAGING_RELEASE="coach-index-1345",STAGING_ACTION="coach-index-1345",GITHUB_SHA="a"*40,CONFIRM_HEAD="a"*40,RELEASE_APPROVAL=a.APPROVAL,REVIEWED_RECEIPT=a.RECEIPT)
+          a.guard(env)
+          for bad in ({"CONFIRM_PROJECT":"sandmandashboard"},{"RELEASE_APPROVAL":""},{"REVIEWED_RECEIPT":"wrong"},{"GITHUB_RUN_ATTEMPT":"2"},{"CONFIRM_HEAD":"b"*40}):
+              try:a.guard({**env,**bad})
+              except RuntimeError:continue
+              raise AssertionError("Apply guard accepted invalid input")
+          base={**{x:"old" for x in p.PATHS},"/unrelated":"preserve"}
+          target,blobs=a.overlay(base,{x:x.encode() for x in p.PATHS})
+          assert target["/unrelated"]=="preserve" and len(blobs)==10 and set(target)==set(base)
+          v=a.SITE+"/versions/new"
+          assert a.write_allowed(a.pre.HOST+a.SITE+"/versions","POST",None)
+          assert a.write_allowed(a.pre.HOST+v+":populateFiles","POST",v)
+          assert not a.write_allowed(a.pre.HOST+"sites/sandman-main/versions","POST",None)
+          assert not a.write_allowed(a.pre.CF+"projects/x/locations/y/functions/z","PATCH",v)
+          assert not a.write_allowed(a.pre.HOST+p.VERSION+"?updateMask=status","PATCH",p.VERSION)
+          print("Verified exact ten-file staging overlay and destination guard")
           PY
