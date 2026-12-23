@@ -804,6 +804,7 @@
   .athlete-home-greeting__desktop-mark{display:none}
 }
 </style>
+  <link rel="stylesheet" href="/assets/css/member-home-pass1.css" />
 </head>
 
 <body class="athlete-app f4-athlete">
@@ -968,6 +969,10 @@
         return;
       }
 
+      // The Full Hub also serves Adults: only the verified Teen track joins Pass 1.
+      if (!isAdult(A) && gardenTrack(A, {}, id) === "teen") {
+        document.body.classList.add("member-home-pass1", "teen-home-pass1");
+      }
       showSignIn(false);
       const discipline = params.get("discipline") || "";
       setHomeLinks(id, A, discipline);

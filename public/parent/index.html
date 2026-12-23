@@ -204,94 +204,6 @@
       margin-top:40px;
     }
 
-    /* Parent Hub hero badge */
-    .parent-hero .hero-logo img{
-      width:260px;
-      max-width:100%;
-      height:auto;
-    }
-
-    @media (max-width:760px){
-      .parent-hero .hero-logo img{
-        width:310px;
-      }
-    }
-
-    /* ================================
-       Sandman Method — Parent Hub
-    ================================ */
-
-    .parent-method{
-      width:min(94%, 1180px);
-      margin:8px auto 30px;
-    }
-
-    .parent-method-wrap{
-      position:relative;
-      width:100%;
-      overflow:hidden;
-      border:1px solid rgba(201,168,76,.34);
-      border-radius:24px;
-      background:var(--panel);
-      box-shadow:
-        0 18px 42px rgba(0,0,0,.22),
-        0 0 0 1px rgba(255,255,255,.025) inset;
-    }
-
-    .parent-method-wrap > img{
-      display:block;
-      width:100%;
-      height:auto;
-    }
-
-    .parent-method-hotspot{
-      position:absolute;
-      display:block;
-      z-index:5;
-      background:transparent;
-      border:0;
-      overflow:hidden;
-      text-indent:-9999px;
-    }
-
-    .parent-method-hotspot.combat{
-      left:9%;
-      top:34%;
-      width:22%;
-      height:52%;
-    }
-
-    .parent-method-hotspot.strength{
-      left:39%;
-      top:34%;
-      width:22%;
-      height:52%;
-    }
-
-    .parent-method-hotspot.honor{
-      left:69%;
-      top:34%;
-      width:22%;
-      height:52%;
-    }
-
-    .parent-method-hotspot:focus-visible{
-      outline:3px solid var(--gold);
-      outline-offset:-3px;
-      border-radius:12px;
-    }
-
-    @media (max-width:760px){
-      .parent-method{
-        width:100%;
-        margin:4px auto 22px;
-      }
-
-      .parent-tabs{
-        grid-template-columns:1fr 1fr;
-      }
-    }
-
     @media (max-width:640px){
       .values-grid{
         grid-template-columns:1fr;
@@ -311,8 +223,9 @@
         content="Parent">
   <!-- /Sandman Home Screen / PWA -->
 
+  <link rel="stylesheet" href="/assets/css/member-home-pass1.css" />
 </head>
-<body>
+<body class="member-home-pass1 parent-home-pass1">
 <header class="topbar">
 
   <!-- LEFT -->
@@ -335,81 +248,25 @@
 
 </header>
   <main class="wrap">
-    <section class="page-head parent-hero">
-      <div class="hero-text">
-        <p class="eyebrow">
-          <span class="en">Parent Hub</span>
-          <span class="es">Portal de Padres</span>
-        </p>
-
-        <h1 class="page-title">
-            <span class="en">Your Family</span>
-            <span class="es">Su Familia</span>
-        </h1>
-
-        <p class="page-sub">
-          <span class="en">
-            Building capable athletes through Combat, Strength, and Honor — and stronger families together.
-          </span>
-          <span class="es">
-            Colaborando con usted para formar atletas fuertes y personas aún más fuertes.
-          </span>
-        </p>
-      </div>
-
-      <div class="hero-logo">
-        <img
-          src="/assets/images/logos/Sandman-Combat.png"
-          alt="Sandman Combat"
-          loading="lazy"
-        >
+    <section class="parent-home-welcome" aria-labelledby="parentHomeWelcome">
+      <img class="parent-home-garden" src="/assets/images/brand/parent-overseer-garden.webp" alt="" width="192" height="192" />
+      <div>
+        <h1 id="parentHomeWelcome"><span id="familyWelcomeEn" class="en">Welcome back, Sandman Family</span><span id="familyWelcomeEs" class="es">Bienvenida, familia Sandman</span></h1>
+        <p><span class="en">Building stronger athletes. Growing stronger families.</span><span class="es">Formamos atletas más fuertes. Fortalecemos a las familias.</span></p>
       </div>
     </section>
 
-    <section class="parent-method" aria-label="The Sandman Method">
-      <div class="parent-method-wrap">
 
-        <img
-          src="/assets/img/pages/system/hero-system-en.png"
-          alt="The Sandman Method: Combat, Strength, and Honor"
-          class="en"
-          loading="lazy"
-        >
 
-        <img
-          src="/assets/img/pages/system/hero-system-es.png"
-          alt="El Método Sandman: Combate, Fuerza y Honor"
-          class="es"
-          loading="lazy"
-        >
-
-        <a
-          class="parent-method-hotspot combat"
-          href="/pillars/combat.html?from=%2Fparent%2F"
-          aria-label="Learn about Combat"
-        >Combat</a>
-
-        <a
-          class="parent-method-hotspot strength"
-          href="/pillars/strength.html?from=%2Fparent%2F"
-          aria-label="Learn about Strength"
-        >Strength</a>
-
-        <a
-          class="parent-method-hotspot honor"
-          href="/pillars/honor.html?from=%2Fparent%2F"
-          aria-label="Learn about Honor"
-        >Honor</a>
-
-      </div>
-    </section>
-
-    <section class="card family-snapshot" aria-labelledby="familySnapshotTitle">
-      <div class="section-head"><div><p class="section-kicker"><span class="en">My Athletes</span><span class="es">Mis Atletas</span></p><h2 id="familySnapshotTitle" class="section-title"><span class="en">Your linked athletes</span><span class="es">Sus atletas vinculados</span></h2><span id="familyCountStatus" class="parent-dashboard-pill">Checking family</span></div><a class="back-btn" href="/parent/my-athlete/"><span class="en">View progress</span><span class="es">Ver progreso</span></a></div>
-      <div id="familyAthleteSnapshot" class="family-athlete-list"><p class="muted-empty"><span class="en">Loading your family…</span><span class="es">Cargando su familia…</span></p></div>
-    </section>
 
     <section class="family-priority-grid" aria-label="Family highlights">
+      <a class="card family-priority-card" href="/parent/my-athlete/" id="familyAthleteSnapshot">
+        <p class="section-kicker"><span class="en">Your Family</span><span class="es">Su Familia</span></p>
+        <h2><span class="en">My Athlete</span><span class="es">Mi Atleta</span></h2>
+        <div class="parent-dashboard-status"><span class="parent-dashboard-dot"></span><span><span class="en">View progress and switch between your linked athletes.</span><span class="es">Vea el progreso y cambie entre sus atletas vinculados.</span></span></div>
+        <span id="familyCountStatus" class="parent-dashboard-pill"><span class="en">Checking family</span><span class="es">Revisando familia</span></span>
+        <span class="parent-home-action"><span class="en">View Progress ›</span><span class="es">Ver Progreso ›</span></span>
+      </a>
       <a class="card family-priority-card" href="/parent/schedule/">
         <p class="section-kicker">
           <span class="en">Coming Up</span>
@@ -432,6 +289,7 @@
         <span id="parentScheduleBadge" class="parent-dashboard-pill">
           Checking
         </span>
+        <span class="parent-home-action"><span class="en">Open Schedule ›</span><span class="es">Abrir Horario ›</span></span>
       </a>
 
       <a class="card family-priority-card" href="/parent/messages/">
@@ -456,6 +314,7 @@
         <span id="parentUnreadBadge" class="parent-dashboard-pill">
           Checking
         </span>
+        <span class="parent-home-action"><span class="en">Open Messages ›</span><span class="es">Abrir Mensajes ›</span></span>
       </a>
 
       <a class="card family-priority-card" href="/parent/updates/">
@@ -480,11 +339,19 @@
         <span id="parentAthleteUpdateBadge" class="parent-dashboard-pill">
           Checking
         </span>
+        <span class="parent-home-action"><span class="en">View Updates ›</span><span class="es">Ver Actualizaciones ›</span></span>
       </a>
     </section>
-
-
+    <figure class="parent-home-standard-frame" aria-label="Sandman Academy creed, code, goal and mission">
+      <img class="parent-home-standard" src="/assets/images/brand/parent-creed-code-goal-mission.webp" width="1086" height="1448" loading="lazy" alt="Sandman Academy: Creed, Code, Goal and Mission. Combat equals character. Discipline today, a stronger tomorrow." />
+    </figure>
   </main>
+  <footer class="parent-system-footer">
+    <div class="parent-system-footer__inner parent-home-footer">
+      <img src="/assets/img/brand/sandman-combat-shield-transparent.png" alt="" width="28" height="32" loading="lazy" />
+      <span>Sandman System™ · <span class="en">Parent Experience</span><span class="es">Experiencia para Padres</span></span>
+    </div>
+  </footer>
 
 <script type="module">
 import {
@@ -501,52 +368,46 @@ const getMyAthleteCall =
   httpsCallable(functions, "getMyAthlete");
 
 async function loadFamilySnapshot() {
-  const host = document.getElementById("familyAthleteSnapshot");
-  if (!host) return;
+  const familyStatus = document.getElementById("familyCountStatus");
+  if (!familyStatus) return;
+  function setCount(en, es) {
+    const english = document.createElement("span");
+    english.className = "en";
+    english.textContent = en;
+    const spanish = document.createElement("span");
+    spanish.className = "es";
+    spanish.textContent = es;
+    const isSpanish = document.body.classList.contains("lang-es");
+    english.style.display = isSpanish ? "none" : "";
+    spanish.style.display = isSpanish ? "" : "none";
+    familyStatus.replaceChildren(english, spanish);
+  }
   try {
     const result = await getMyAthleteCall({});
     const athletes = Array.isArray(result.data?.athletes) ? result.data.athletes : [];
-    host.replaceChildren();
     if (!athletes.length) {
-      const empty = document.createElement("p");
-      empty.className = "muted-empty";
-      empty.textContent = "No linked athletes are available yet.";
-      host.append(empty);
-
-      const familyStatus =
-        document.getElementById("familyCountStatus");
-
-      if (familyStatus) {
-        familyStatus.textContent = "No Athletes Linked";
-      }
-
+      setCount("No athletes linked", "Sin atletas vinculados");
       return;
     }
-    athletes.forEach((athlete) => {
-      const link = document.createElement("a");
-      const uid = String(athlete.id || athlete.uid || "");
-      link.className = "family-athlete-chip";
-      link.href = `/parent/my-athlete/?uid=${encodeURIComponent(uid)}`;
-      link.textContent = athlete.fullName || athlete.name || athlete.athleteName || "Athlete";
-      host.append(link);
+    setCount(athletes.length === 1 ? "1 athlete linked" : `${athletes.length} athletes linked`,
+      athletes.length === 1 ? "1 atleta vinculado" : `${athletes.length} atletas vinculados`);
+    familyStatus.classList.add("is-live");
+
+    // Use the shared surname only when the authorized family roster supports it.
+    // Fall back to the generic family welcome for mixed or incomplete names.
+    const surnames = athletes.map(athlete => {
+      const name = String(athlete.fullName || athlete.displayName || "").trim();
+      const parts = name.split(/\s+/);
+      const last = parts.at(-1);
+      return parts.length >= 2 && /^[\p{L}][\p{L}\p{M}'’\-]*$/u.test(last) && !/^(jr|sr|ii|iii|iv)$/i.test(last) ? last : "";
     });
-
-    const familyStatus =
-      document.getElementById("familyCountStatus");
-
-    if (familyStatus) {
-      familyStatus.textContent =
-        athletes.length === 1
-          ? "1 Athlete Linked"
-          : `${athletes.length} Athletes Linked`;
-
-      familyStatus.classList.add("is-live");
+    if (athletes.length > 1 && surnames[0] &&
+        surnames.every(name => name.toLowerCase() === surnames[0].toLowerCase())) {
+      document.getElementById("familyWelcomeEn").textContent = `Welcome back, ${surnames[0]} Family`;
+      document.getElementById("familyWelcomeEs").textContent = `Bienvenida, familia ${surnames[0]}`;
     }
   } catch (error) {
-    const empty = document.createElement("p");
-    empty.className = "muted-empty";
-    empty.textContent = "Sign in to view linked athletes.";
-    host.replaceChildren(empty);
+    setCount("Sign in to view athletes", "Inicie sesión para ver atletas");
   }
 }
 
