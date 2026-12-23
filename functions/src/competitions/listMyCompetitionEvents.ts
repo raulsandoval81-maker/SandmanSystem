@@ -1,3 +1,4 @@
+import { reviewedCompetitionMetadata, competitionAthleteFacts } from "./competitionStage1Review";
 import { canReadAsGuardian } from "../services/guardianRelationship";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -43,5 +44,11 @@ export const listMyCompetitionEvents = onCall(async (req) => {
     const eventTeams = list(event.teamIds);
     return (!eventLocations.length || eventLocations.some((id) => locations.has(id))) && (!eventTeams.length || eventTeams.some((id) => teams.has(id)));
   }).sort((a: Record<string, any>, b: Record<string, any>) => clean(a.startDate).localeCompare(clean(b.startDate)));
-  return { ok: true, athleteId, events };
+  const facts = competitionAthleteFacts(athlete, [...disciplines]);
+  const annotatedEvents = events.map(event => {
+    const review = reviewedCompetitionMetadata(event, facts);
+    return review ? { ...event, stage1CompetitionReview: review } : event;
+  });
+  return { ok: true, athleteId, events: annotatedEvents };
 });
+

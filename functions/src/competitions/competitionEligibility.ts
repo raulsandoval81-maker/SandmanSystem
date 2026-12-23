@@ -1,6 +1,6 @@
 import { isIsoCalendarDate, normalizeCompetitionDiscipline } from "./competitionPolicy";
 
-type Division = {
+export type Division = {
   name: string;
   grade?: { min: number; max: number };
   birthYears?: readonly number[];
@@ -10,14 +10,14 @@ type Division = {
   category?: "boys" | "girls";
 };
 
-type VerifiedRules = {
+export type VerifiedRules = {
   status: "verified" | "tentative" | "unverified";
   disciplineId: string;
   divisions: readonly Division[];
   spectatorOnly?: boolean;
 };
 
-type AthleteFacts = {
+export type AthleteFacts = {
   enrolledDisciplines: readonly string[];
   birthDate?: string;
   birthYear?: number;
@@ -93,3 +93,4 @@ export function evaluateCompetitionEligibility(
   }
   return needsReview ? "review" : "other";
 }
+

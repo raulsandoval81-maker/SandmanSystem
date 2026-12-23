@@ -224,7 +224,7 @@ async function start() {
       const cards = [...first.querySelectorAll(".member-competition-card"), ...rest.querySelectorAll(".member-competition-card")];
       cards.forEach((card, index) => {
         const event = records[index];
-        if (!event) return;
+        if (!event || event.stage1CompetitionReview) return;
         const info = competitionAudienceStatus(event, athlete);
         const label = document.createElement("p");
         label.className = "parent-competition-eligibility";
@@ -256,3 +256,4 @@ start().catch((error) => {
   competitionEventsList.innerHTML = '<p class="muted-empty">Competition schedule unavailable.</p>';
   eventsList.innerHTML = "";
 });
+

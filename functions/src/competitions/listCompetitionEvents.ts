@@ -1,3 +1,4 @@
+import { reviewedCompetitionMetadata } from "./competitionStage1Review";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { OPERATIONAL_STAFF_ROLES, requireActiveStaff, staffHasLocation } from "../services/staffAuthorization";
@@ -19,5 +20,10 @@ export const listCompetitionEvents = onCall(async (req) => {
     ))
     .filter((event) => !discipline || event.disciplineId === discipline || (Array.isArray(event.programScopes) && event.programScopes.includes(discipline)))
     .sort((a, b) => String(a.startDate || "").localeCompare(String(b.startDate || "")) || String(a.name || "").localeCompare(String(b.name || "")));
-  return { ok: true, events };
+  const annotatedEvents = events.map(event => {
+    const review = reviewedCompetitionMetadata(event);
+    return review ? { ...event, stage1CompetitionReview: review } : event;
+  });
+  return { ok: true, events: annotatedEvents };
 });
+

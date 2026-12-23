@@ -2,7 +2,7 @@ import { db, functions, httpsCallable } from "/assets/js/firebase-init.js";
 import { resolveSignedInAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "/assets/js/location-schedule-live-state.js";
-import { renderMemberCompetitionSplit } from "/assets/js/competition-events.js";
+import { renderMemberCompetitionSplit, splitAuditedMemberCompetitionEvents } from "/assets/js/competition-events.js";
 
 
 /* SANDMAN-CYCLING-WEEKLY-PRACTICE */
@@ -462,13 +462,23 @@ async function start() {
   if (!context?.athleteId || !context?.athlete) throw new Error("Athlete access required.");
   const scope = await getAthleteScheduleScopeCall({ athleteId: context.athleteId });
   render(await loadPublishedAthleteSchedule(db, { id: context.athleteId, ...context.athlete }, scope.data?.assignments || []), context.athlete);
-  try { const competitionResult = await listMyCompetitionEventsCall({ athleteId:context.athleteId }); renderMemberCompetitionSplit(
-      competitionUpcomingList,
-      competitionEventsList,
-      competitionResult.data?.events || [],
-      esc,
-      { legacyUpcomingContainer: tourEl }
-    ); }
+  try {
+    const competitionResult = await listMyCompetitionEventsCall({ athleteId:context.athleteId });
+    const { matched, review } = splitAuditedMemberCompetitionEvents(competitionResult.data?.events || []);
+    renderMemberCompetitionSplit(competitionUpcomingList, competitionEventsList, matched, esc, { legacyUpcomingContainer: tourEl });
+    if (review.length) {
+      const details = document.createElement("details");
+      details.className = "sandman-competition-accordion";
+      const summary = document.createElement("summary");
+      summary.textContent = "Other competitions — confirm divisions";
+      const first = document.createElement("div");
+      const rest = document.createElement("div");
+      first.className = rest.className = "member-competition-list";
+      details.append(summary, first, rest);
+      competitionEventsList.append(details);
+      renderMemberCompetitionSplit(first, rest, review, esc);
+    }
+  }
   catch (error) { console.error("[athlete-competition-schedule] load failed", error); competitionEventsList.innerHTML = '<p class="sub">Competition schedule is temporarily unavailable.</p>'; }
 }
 
@@ -478,3 +488,4 @@ start().catch((error) => {
   dailyEl.innerHTML = "";
   tourEl.innerHTML = "";
 });
+
