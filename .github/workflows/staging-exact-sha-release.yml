@@ -20,6 +20,7 @@ on:
           - coach-index-1345
           - parent-schedule-1348
           - competition-schedule-2b2562cf
+          - competition-stage1-prerequisites-1352
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
           - hybrid-handoff-pr117-4a8402b9
@@ -173,6 +174,7 @@ on:
           - sprint4-validate-source
           - competition-schedule-readonly
           - competition-schedule-stage-create
+          - competition-stage1-create-publication
           - competition-upload-destination-metadata
           - sprint4-live-readonly
           - sprint4-guardian-readonly
@@ -452,46 +454,26 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Require exact staging-only approval and run offline checks
-        run: |
-          python3 scripts/staging/competition-stage-create.py --guard-only
-          python3 -m unittest discover -s scripts/staging -p 'test_competition_stage_create.py'
+      - uses: ./.github/actions/competition-stage-create-legacy
+        with:
+          fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+  competition-stage1-create-publication:
+    if: inputs.action == 'competition-stage1-create-publication' && inputs.release_id == 'competition-stage1-prerequisites-1352' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    steps:
       - uses: actions/checkout@v5
         with:
-          ref: 2b2562cfcfce2d85ca972b8bef23b6376a446806
-          path: competition-candidate
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/competition-stage1-create-publication
         with:
-          node-version: '22'
-      - name: Build only from the pinned checkout before cloud sign-in
-        run: |
-          test "$(git -C competition-candidate rev-parse HEAD)" = "$CANDIDATE"
-          test -z "$(git -C competition-candidate status --porcelain)"
-          npm ci --prefix competition-candidate/functions --ignore-scripts --no-audit --no-fund
-          npm run build --prefix competition-candidate/functions
-      - uses: google-github-actions/auth@v3
-        id: staging
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Create and test two missing staging callables only
-        env:
-          STAGING_TOKEN: ${{ steps.staging.outputs.access_token }}
-          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
-          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
-        run: python3 scripts/staging/competition-stage-create.py competition-candidate/functions
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: competition-stage-create-${{ github.run_id }}
-          path: competition-stage-create-receipt.json
-          if-no-files-found: warn
-          retention-days: 14
+          fixtures: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          password: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
   competition-schedule-readonly:
     if: inputs.action == 'competition-schedule-readonly' && inputs.release_id == 'competition-schedule-2b2562cf' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
