@@ -2,8 +2,22 @@ name: Competition disciplines production Hosting
 on:
   workflow_dispatch:
     inputs:
+      release:
+        description: Select the exact reviewed Hosting release
+        type: choice
+        options: [competition-disciplines, parent-schedule-1348]
+        default: competition-disciplines
+      confirm_project:
+        description: Exact production project for Parent schedule release
+        type: string
+      confirm_head:
+        description: Exact merged tooling SHA for Parent schedule release
+        type: string
+      release_approval:
+        description: Exact Parent schedule production approval
+        type: string
       deploy:
-        description: Deploy the three reviewed production Hosting files
+        description: Deploy the selected exact reviewed production Hosting files
         type: boolean
         default: false
 permissions:
@@ -16,7 +30,7 @@ defaults:
     working-directory: scripts/production/competition-disciplines
 jobs:
   verify:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: inputs.release == 'competition-disciplines' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -32,7 +46,7 @@ jobs:
           node test-local.mjs
   hosting-only:
     needs: verify
-    if: inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: inputs.release == 'competition-disciplines' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 18
@@ -54,4 +68,63 @@ jobs:
           name: competition-disciplines-release-log
           path: scripts/production/competition-disciplines/release.log
           if-no-files-found: ignore
+          retention-days: 14
+
+  parent-schedule-verify:
+    if: inputs.release == 'parent-schedule-1348' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_SCHEDULE_1348_PRODUCTION'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: scripts/production/parent-schedule-1348
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 release.py verify
+          python3 test-release.py
+          node test-local.mjs
+      - run: node --test tests/parent/next-training-day.test.mjs
+        working-directory: .
+  parent-schedule-hosting:
+    needs: parent-schedule-verify
+    if: inputs.release == 'parent-schedule-1348' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_SCHEDULE_1348_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: scripts/production/parent-schedule-1348
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Verify and publish only five protected Hosting paths
+        shell: bash
+        run: python3 -u release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parent-schedule-1348-production-receipt
+          path: scripts/production/parent-schedule-1348/production-receipt.json
+          if-no-files-found: warn
           retention-days: 14
