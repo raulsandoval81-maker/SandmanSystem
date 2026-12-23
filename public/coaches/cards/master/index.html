@@ -241,6 +241,10 @@ h1{color:var(--gold);margin:0 0 8px;}
   pointer-events:none;
   opacity:.65;
 }
+.reference{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.reference summary{cursor:pointer;color:var(--muted);font-weight:700}
+.reference[open] summary{margin-bottom:12px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -248,8 +252,8 @@ h1{color:var(--gold);margin:0 0 8px;}
 <main class="wrap">
 
 <section class="hero">
-  <h1>Master Card</h1>
-  <p class="sub">Build sessions and run live training.</p>
+  <h1>Master Curriculum Index</h1>
+  <p class="sub">Current rank curriculum by age track. Historical card sources and the legacy session mix remain available.</p>
 
 
 <div class="toplinks">
@@ -265,74 +269,17 @@ h1{color:var(--gold);margin:0 0 8px;}
 <!-- LEFT SIDE -->
 <section class="panel">
 
-<h2>Youth — Road2Champion Approved Placements</h2>
+<h2>Youth · Road to Champion</h2>
 
-<div class="item" data-discipline="wrestling" data-journey="z2h"><h3>Wrestling</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Champion Extended Development 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/">Open Approved Placements</a></div></div>
-<div class="item" data-discipline="boxing" data-journey="z2h"><h3>Boxing</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Champion Extended Development 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-boxing/">Open Approved Placements</a></div></div>
-<div class="item" data-discipline="kickboxing" data-journey="z2h"><h3>Muay Thai</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Champion Extended Development 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/">Open Approved Placements</a></div></div>
+<div class="item" data-discipline="wrestling" data-journey="z2h"><h3>Wrestling</h3><p>121 Coach Cards: Shadow 14 · Prospect 17 · Competitor 20 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/">Open Approved Placements</a></div></div>
+<div class="item" data-discipline="boxing" data-journey="z2h"><h3>Boxing</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-boxing/">Open Approved Placements</a></div></div>
+<div class="item" data-discipline="kickboxing" data-journey="z2h"><h3>Muay Thai</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/">Open Approved Placements</a></div></div>
 
-<h2>Youth — Legacy Zero 2 Hero Wrestling T0–T7</h2>
-
-<div class="item youth-t0" data-discipline="wrestling" data-journey="z2h"><h3>Shadow</h3><p>Base fundamentals.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t0/index.html">Open Tier</a></div></div>
-<div class="item youth-t1" data-discipline="wrestling" data-journey="z2h"><h3>Prospect</h3><p>Basic flow.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t1/index.html">Open Tier</a></div></div>
-<div class="item youth-t2" data-discipline="wrestling" data-journey="z2h"><h3>Competitor</h3><p>Angle attacks.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t2/index.html">Open Tier</a></div></div>
-<div class="item youth-t3" data-discipline="wrestling" data-journey="z2h"><h3>Contender</h3><p>Control + finish.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t3/index.html">Open Tier</a></div></div>
-<div class="item youth-t4" data-discipline="wrestling" data-journey="z2h"><h3>Champion</h3><p>Setups + reattacks.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t4/index.html">Open Tier</a></div></div>
-<div class="item youth-t5" data-discipline="wrestling" data-journey="z2h"><h3>Champion Extension 1</h3><p>Chain systems.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t5/index.html">Open Tier</a></div></div>
-<div class="item youth-t6" data-discipline="wrestling" data-journey="z2h"><h3>Champion Extension 2</h3><p>Control + tempo.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t6/index.html">Open Tier</a></div></div>
-<div class="item youth-t7" data-discipline="wrestling" data-journey="z2h"><h3>Champion Extension 3</h3><p>Complete system.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t7/index.html">Open Tier</a></div></div>
-
-<h2>Youth — Legacy Zero 2 Hero Kickboxing T0–T7</h2>
-
-<div class="item youth-t0" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Shadow</h3>
-  <p>Legacy T0 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t0/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t1" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Prospect</h3>
-  <p>Legacy T1 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t1/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t2" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Competitor</h3>
-  <p>Legacy T2 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t2/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t3" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Contender</h3>
-  <p>Legacy T3 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t3/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t4" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Champion</h3>
-  <p>Legacy T4 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t4/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t5" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Champion Extension 1</h3>
-  <p>Legacy T5 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t5/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t6" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Champion Extension 2</h3>
-  <p>Legacy T6 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t6/index.html">Open Legacy Tier</a></div>
-</div>
-
-<div class="item youth-t7" data-discipline="kickboxing" data-journey="z2h">
-  <h3>Champion Extension 3</h3>
-  <p>Legacy T7 route.</p>
-  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t7/index.html">Open Legacy Tier</a></div>
-</div>
-
-<h2>Teen — Path 2 Legend Wrestling</h2>
+<h2>Teen · Path to Legend</h2>
+<div class="item" data-discipline="wrestling" data-journey="p2l"><h3>Wrestling</h3><a class="btn" href="/coaches/cards/teen/p2l-wrestling/">Open ranks</a></div>
+<div class="item" data-discipline="boxing" data-journey="p2l"><h3>Boxing</h3><a class="btn" href="/coaches/cards/teen/p2l-boxing/">Open ranks</a></div>
+<div class="item" data-discipline="kickboxing" data-journey="p2l"><h3>Muay Thai</h3><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/">Open ranks</a></div>
+<details class="reference"><summary>Teen direct rank links</summary><h3>Wrestling</h3>
 
 <div class="item teen-t0" data-discipline="wrestling" data-journey="p2l"><h3>Apprentice</h3><p>Foundation layer.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-wrestling/t0/index.html">Open Tier</a></div></div>
 <div class="item teen-t1" data-discipline="wrestling" data-journey="p2l"><h3>Warrior</h3><p>Pressure + setups.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-wrestling/t1/index.html">Open Tier</a></div></div>
@@ -340,7 +287,7 @@ h1{color:var(--gold);margin:0 0 8px;}
 <div class="item teen-t3" data-discipline="wrestling" data-journey="p2l"><h3>Veteran</h3><p>Advanced control.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-wrestling/t3/index.html">Open Tier</a></div></div>
 <div class="item teen-t4" data-discipline="wrestling" data-journey="p2l"><h3>Legend</h3><p>Mastery level.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-wrestling/t4/index.html">Open Tier</a></div></div>
 
-<h2>Teen — Path 2 Legend Boxing</h2>
+<h3>Boxing</h3>
 
 <div class="item teen-t0 gray-t0" data-discipline="boxing" data-journey="p2l"><h3>Apprentice</h3><p>Boxing foundation.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-boxing/t0/index.html">Open Tier</a></div></div>
 <div class="item teen-t1" data-discipline="boxing" data-journey="p2l"><h3>Warrior</h3><p>Movement + combinations.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-boxing/t1/index.html">Open Tier</a></div></div>
@@ -349,20 +296,94 @@ h1{color:var(--gold);margin:0 0 8px;}
 <div class="item teen-t4" data-discipline="boxing" data-journey="p2l"><h3>Legend</h3><p>Boxing mastery.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-boxing/t4/index.html">Open Tier</a></div></div>
 
 
-<h2>Adult — Quest 2 Mastery MMA</h2>
+<h3>Muay Thai</h3>
+<div class="item teen-t0" data-discipline="kickboxing" data-journey="p2l"><h3>Apprentice</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t0/index.html">Open Rank</a></div></div>
+<div class="item teen-t1" data-discipline="kickboxing" data-journey="p2l"><h3>Warrior</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t1/index.html">Open Rank</a></div></div>
+<div class="item teen-t2" data-discipline="kickboxing" data-journey="p2l"><h3>Hero</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t2/index.html">Open Rank</a></div></div>
+<div class="item teen-t3" data-discipline="kickboxing" data-journey="p2l"><h3>Veteran</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t3/index.html">Open Rank</a></div></div>
+<div class="item teen-t4" data-discipline="kickboxing" data-journey="p2l"><h3>Legend</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t4/index.html">Open Rank</a></div></div>
+</details>
+<h2>Adult · Quest to Mastery</h2>
+<div class="item" data-discipline="mma" data-journey="q2m"><h3>MMA</h3><a class="btn" href="/coaches/cards/adult/q2m-mma/">Open ranks</a></div>
+<details class="reference"><summary>Adult direct rank links</summary>
 
 <div class="item adult-t0 gray-t0" data-discipline="mma" data-journey="q2m"><h3>Apprentice</h3><p>MMA foundation.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t0/index.html">Open Tier</a></div></div>
 <div class="item adult-t1" data-discipline="mma" data-journey="q2m"><h3>Warrior</h3><p>Integrated combat.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t1/index.html">Open Tier</a></div></div>
-<div class="item adult-t2" data-discipline="mma" data-journey="q2m"><h3>Champion</h3><p>Transitions + pressure.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t2/index.html">Open Tier</a></div></div>
+<div class="item adult-t2" data-discipline="mma" data-journey="q2m"><h3>Hero</h3><p>Transitions + pressure.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t2/index.html">Open Tier</a></div></div>
 <div class="item adult-t3" data-discipline="mma" data-journey="q2m"><h3>Veteran</h3><p>System control.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t3/index.html">Open Tier</a></div></div>
 <div class="item adult-t4" data-discipline="mma" data-journey="q2m"><h3>Master</h3><p>Mastery level.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t4/index.html">Open Tier</a></div></div>
 
 
+</details>
+<details class="reference"><summary>Youth legacy curriculum reference</summary><p class="sub">Historical card sources are preserved; T0–T7 are not current rank labels.</p>
+<h2>Wrestling legacy source tiers T0–T7</h2>
+
+<div class="item youth-t0" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T0</h3><p>Base fundamentals.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t0/index.html">Open Tier</a></div></div>
+<div class="item youth-t1" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T1</h3><p>Basic flow.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t1/index.html">Open Tier</a></div></div>
+<div class="item youth-t2" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T2</h3><p>Angle attacks.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t2/index.html">Open Tier</a></div></div>
+<div class="item youth-t3" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T3</h3><p>Control + finish.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t3/index.html">Open Tier</a></div></div>
+<div class="item youth-t4" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T4</h3><p>Setups + reattacks.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t4/index.html">Open Tier</a></div></div>
+<div class="item youth-t5" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T5</h3><p>Chain systems.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t5/index.html">Open Tier</a></div></div>
+<div class="item youth-t6" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T6</h3><p>Control + tempo.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t6/index.html">Open Tier</a></div></div>
+<div class="item youth-t7" data-discipline="wrestling" data-journey="z2h"><h3>Legacy T7</h3><p>Complete system.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/t7/index.html">Open Tier</a></div></div>
+
+<h2>Muay Thai legacy source tiers T0–T7</h2>
+
+<div class="item youth-t0" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T0</h3>
+  <p>Legacy T0 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t0/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t1" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T1</h3>
+  <p>Legacy T1 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t1/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t2" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T2</h3>
+  <p>Legacy T2 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t2/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t3" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T3</h3>
+  <p>Legacy T3 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t3/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t4" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T4</h3>
+  <p>Legacy T4 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t4/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t5" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T5</h3>
+  <p>Legacy T5 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t5/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t6" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T6</h3>
+  <p>Legacy T6 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t6/index.html">Open Legacy Tier</a></div>
+</div>
+
+<div class="item youth-t7" data-discipline="kickboxing" data-journey="z2h">
+  <h3>Legacy T7</h3>
+  <p>Legacy T7 route.</p>
+  <div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/t7/index.html">Open Legacy Tier</a></div>
+</div>
+
+
+</details>
 </section>
   <!-- RIGHT SIDE -->
 <aside class="panel">
 
-<h2>Session</h2>
+<details class="reference"><summary>Legacy session mix</summary><h2>Session</h2>
 
 <div class="session">
   <h3 id="sessionTitle">Ready</h3>
@@ -378,7 +399,7 @@ h1{color:var(--gold);margin:0 0 8px;}
   <button class="btn btn-ghost" onclick="clearMix()">Clear</button>
 </div>
 
-</aside>
+</details></aside>
 
 </div>
 </main>
@@ -394,6 +415,11 @@ function getActiveClipboardFilter(){
   }
 }
 
+function normalizeMasterDiscipline(value){
+  const key=String(value || "").trim().toLowerCase().replace(/[\s_]+/g,"-");
+  return ["kickboxing","kick-boxing","muaythai","muay-thai"].includes(key) ? "muay-thai" : key;
+}
+
 function applySessionFilterToMaster(){
   const filter = getActiveClipboardFilter();
   const items = document.querySelectorAll(".item");
@@ -403,7 +429,7 @@ function applySessionFilterToMaster(){
     const journey = item.dataset.journey || "";
 
     const active =
-      (!filter.discipline || filter.discipline === discipline) &&
+      (!filter.discipline || normalizeMasterDiscipline(filter.discipline) === normalizeMasterDiscipline(discipline)) &&
       (!filter.journey || filter.journey === journey);
 
     item.classList.toggle("dormant", !active);
