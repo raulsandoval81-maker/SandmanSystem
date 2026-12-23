@@ -1,0 +1,145 @@
+{
+  "candidate": "9810a21551ad059cb172ffd03928e33a1e927e3f",
+  "functions": {
+    "listCompetitionEvents": {
+      "archiveSHA": "74e68b3225e71458f0a25ca674e4bb40289e4d328e9a6f4c0ee78a1641907d25",
+      "build": {
+        "engines": {
+          "node": "22"
+        },
+        "main": "index.cjs",
+        "scripts": {
+          "gcp-build": ""
+        }
+      },
+      "candidateEntry": "9fc0493d8b4592b97f01ed878ca9884acc9c8a5694a287c7aea3741fb3d24924",
+      "modules": {
+        "lib/competitions/competitionAcademy.js": "0aa600620554b502aaaa555f6e14a0287e391cc67d4d202142a7f4ace19d61d4",
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/listCompetitionEvents.js": "b8d186cf7e9e52fa508eef723033b5174c48f990d559b73b041d6ab7f9ac4a57",
+        "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+      },
+      "revision": "listcompetitionevents-00017-duy",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1797732064234968",
+        "object": "listCompetitionEvents/function-source.zip"
+      },
+      "state": "ACTIVE"
+    },
+    "listMyCompetitionEvents": {
+      "archiveSHA": "8e55398a512abbb62420eb9a2f355b345adcc41afbde0327a606eedf0fa3f05a",
+      "build": {
+        "engines": {
+          "node": "22"
+        },
+        "main": "index.cjs",
+        "scripts": {
+          "gcp-build": ""
+        }
+      },
+      "candidateEntry": "a2d18aa20a2d31e18618221531ff187c6c3b3f17068bb46e549e8bc96516f9eb",
+      "modules": {
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/listMyCompetitionEvents.js": "ca37b9092e970f6bc7cd21489ac9efd961889b28b2b72529378a187d23af1c62",
+        "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2",
+        "lib/services/guardianRelationship.js": "1c3445b0528d8ca4c1a9b5d68ec735645e8520e055d8b41d08809d3ab324fafd"
+      },
+      "revision": "listmycompetitionevents-00016-mas",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1797732310131870",
+        "object": "listMyCompetitionEvents/function-source.zip"
+      },
+      "state": "ACTIVE"
+    },
+    "setCompetitionPublication": {
+      "archiveSHA": "165dff3f1b37a7dd6d7b2acd27352e11408e4f768b231c135857e4eb94b1bdb8",
+      "build": {
+        "engines": {
+          "node": "22"
+        },
+        "main": "index.cjs",
+        "scripts": {
+          "gcp-build": ""
+        }
+      },
+      "modules": {
+        "lib/competitions/competitionAcademy.js": "0aa600620554b502aaaa555f6e14a0287e391cc67d4d202142a7f4ace19d61d4",
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/setCompetitionPublication.js": "76f7e957bd63660b54947ee1d2a02399545d0b20ef414abddc5338a097c74da7",
+        "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+      },
+      "revision": "setcompetitionpublication-00017-zep",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1797732211521894",
+        "object": "setCompetitionPublication/function-source.zip"
+      },
+      "state": "ACTIVE"
+    },
+    "upsertCompetitionEvent": {
+      "archiveSHA": "0b74f656908b7fdc8e015830167de0340b76cfc1b62d26127bb32b2e975877da",
+      "build": {
+        "engines": {
+          "node": "22"
+        },
+        "main": "index.cjs",
+        "scripts": {
+          "gcp-build": ""
+        }
+      },
+      "candidateEntry": "656a0b6901f7c3bae0e258769b7b6f98b94e161ea732c6bf3e29abfe60be5c0c",
+      "modules": {
+        "lib/competitions/competitionAcademy.js": "0aa600620554b502aaaa555f6e14a0287e391cc67d4d202142a7f4ace19d61d4",
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/upsertCompetitionEvent.js": "2675b2454c22245e8da039e229a8e561016ec8ec42451f47a699ece9f0806a77",
+        "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+      },
+      "revision": "upsertcompetitionevent-00018-yix",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1797732135105312",
+        "object": "upsertCompetitionEvent/function-source.zip"
+      },
+      "state": "ACTIVE"
+    }
+  },
+  "helpers": {
+    "lib/competitions/competitionEligibility.js": "e05be666a19e1630795b0cd8151d73c957660ef5d7eb5020df582b8f0c9c2e07",
+    "lib/competitions/competitionStage1Review.js": "ff635fc6087b84e4b042a19d1f01be9738ac880bdc572448b0dd61caa117a1e4"
+  },
+  "hosting": {
+    "/assets/js/competition-events.js": {
+      "candidate": "fce789cca97fee4259a0888fc900a480f552b6c259fd54b833d9638a00e4132a",
+      "candidatePath": "public/assets/js/competition-events.js",
+      "sha256": "64bb7a7b59d0ae95d3e2a8aed208f69c8535992f064fca32bbbf59a08fd658eb"
+    },
+    "/coaches/competition-schedule/competition-schedule.js": {
+      "candidate": "81a105c8fc301682927cb6d7a4424c0e1250ca199b1111accb117ef316dc00fc",
+      "candidatePath": "scripts/production/competition-stage1-1351/public/coaches/competition-schedule/competition-schedule.js",
+      "sha256": "5602d9ccec72bf53d7f2caad18ea321ce634fe15beb5a7c5a298977442c53a15"
+    },
+    "/communications/athlete/schedule-feed.js": {
+      "candidate": "cb2341f174ce4f650c8806f78a5543e221e7363b5944022b4b752ea58799e925",
+      "candidatePath": "public/communications/athlete/schedule-feed.js",
+      "sha256": "f9371784b22c3afa17e77c4a30874e31758e8c8cb9f9da88a74c36cb87810ccd"
+    },
+    "/parent/schedule/schedule-presentation.js": {
+      "candidate": "43be71bb70f081718305a704c3074b6e8e592384a9af3013678c841f105deb09",
+      "candidatePath": "public/parent/schedule/schedule-presentation.js",
+      "sha256": "f1f1da743573f8ac74159d0046d200b5e2c00fcb3e40090d8c4ed3dad5d08263"
+    },
+    "/parent/schedule/schedule.js": {
+      "candidate": "657420f0bbe37b0e96f0e23d1f91117274caff313208372febc1f79b93e4939f",
+      "candidatePath": "public/parent/schedule/schedule.js",
+      "sha256": "f3a302571828d4985ec01ff3b032887435e5afe7c575575a18110cae698be104"
+    }
+  },
+  "hostingConfig": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "hostingFileCount": 3189,
+  "hostingManifest": "6ef6578afe4c781cf24325f1daed44643e34a938067686f32f4edf86c5ec2254",
+  "project": "sandmandashboard",
+  "release": "sites/sandman-main/channels/live/releases/1798001290733000",
+  "version": "sites/sandman-main/versions/239218c85482339c"
+}

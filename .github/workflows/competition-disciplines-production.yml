@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -126,5 +126,65 @@ jobs:
         with:
           name: parent-schedule-1348-production-receipt
           path: scripts/production/parent-schedule-1348/production-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  stage1-eligibility-production:
+    if: inputs.release == 'competition-stage1-1351' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_STAGE1_ELIGIBILITY_EXACT_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact protected inputs
+        run: python3 scripts/production/competition-stage1-1351/release.py --guard-only
+      - uses: actions/checkout@v5
+        with:
+          ref: 9810a21551ad059cb172ffd03928e33a1e927e3f
+          path: stage1-reviewed-candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /functions/
+            /public/assets/js/competition-events.js
+            /public/communications/athlete/schedule-feed.js
+            /public/coaches/competition-schedule/competition-schedule.js
+            /public/parent/schedule/
+            /scripts/production/competition-stage1-1351/
+            /tests/functions/competition-stage1-eligibility.test.mjs
+            /tests/functions/competition-stage1-review.test.mjs
+            /tests/parent/next-training-day.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Build and test exact reviewed source before authentication
+        run: |
+          test "$(git -C stage1-reviewed-candidate rev-parse HEAD)" = 9810a21551ad059cb172ffd03928e33a1e927e3f
+          npm ci --prefix stage1-reviewed-candidate/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix stage1-reviewed-candidate/functions
+          cd stage1-reviewed-candidate
+          node --test tests/functions/competition-stage1-eligibility.test.mjs tests/functions/competition-stage1-review.test.mjs tests/parent/next-training-day.test.mjs
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify live production archives, run exact overlays, and protect rollback
+        run: python3 scripts/production/competition-stage1-1351/release.py stage1-reviewed-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: competition-stage1-production-receipt-${{ github.run_id }}
+          path: competition-stage1-production-receipt.json
           if-no-files-found: warn
           retention-days: 14
