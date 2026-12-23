@@ -1,0 +1,38 @@
+{
+  "candidateHosting": {
+    "public/assets/js/competition-events.js": "c316c620a46c899e99b8ddb31cf04e4a9bd4dad063f0791cc4f1c2ce08fb46f6",
+    "public/coaches/competition-schedule/competition-schedule.js": "ad6d3470155d253218082e1ef3805536812f500c8033fb1f0d9d224e8d2634e3"
+  },
+  "candidateModules": {
+    "competitionAudience": "bcba6988d9344ca7c56a192ab4b07ac314168eba15a17903ddb7696c953429c8",
+    "competitionAudienceService": "69658bb27da091c67d79c29ebbabb45e0d697e4d6897d4439a3d8161a140e5de",
+    "competitionScope": "d775f8ff4d18e49a86f7aeb4810f488abf1bf290c819c1d1ad6613e485e04850",
+    "listCompetitionEvents": "e3d8fc079af3e31260fc47f23d051fa9cd22f426d60f39017d6f2f2fd7a19ec8",
+    "listMyCompetitionEvents": "50315be3c34cdebcca262bf9a9b90114114a9dfad91e8912db3df4a03c5d7e3e",
+    "upsertCompetitionEvent": "516c95f7eadb4ebe33ba0cfce56a3b7bfc9c51ace8904d7b45599bc222a15969"
+  },
+  "crossTrainingPolicySHA256": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2",
+  "memberHostingSHA256": "fce789cca97fee4259a0888fc900a480f552b6c259fd54b833d9638a00e4132a",
+  "staffHostingSHA256": "81a105c8fc301682927cb6d7a4424c0e1250ca199b1111accb117ef316dc00fc",
+  "stage1Archives": {
+    "listCompetitionEvents": "c6099661772a9c13807d022f50267d878ff2463ed292c0f8b9ecc3a05677bf40",
+    "listMyCompetitionEvents": "df8d6c5fcd6acf7a937d0d056344b1544afc7e814ed9525629285fa40e3a77ae",
+    "upsertCompetitionEvent": "0b1d0aefc51816757e6b0c92fa07352225aa37b15aa093b01ead8707e0e8091c"
+  },
+  "stage1Modules": {
+    "listCompetitionEvents": "9fc0493d8b4592b97f01ed878ca9884acc9c8a5694a287c7aea3741fb3d24924",
+    "listMyCompetitionEvents": "a2d18aa20a2d31e18618221531ff187c6c3b3f17068bb46e549e8bc96516f9eb",
+    "upsertCompetitionEvent": "656a0b6901f7c3bae0e258769b7b6f98b94e161ea732c6bf3e29abfe60be5c0c"
+  },
+  "stage1Run": "51404737847",
+  "stage1SharedHelpers": {
+    "lib/competitions/competitionEligibility.js": "e05be666a19e1630795b0cd8151d73c957660ef5d7eb5020df582b8f0c9c2e07",
+    "lib/competitions/competitionStage1Review.js": "ff635fc6087b84e4b042a19d1f01be9738ac880bdc572448b0dd61caa117a1e4"
+  },
+  "stage1Versions": {
+    "listCompetitionEvents": "listcompetitionevents-00018-sow",
+    "listMyCompetitionEvents": "listmycompetitionevents-00017-vil",
+    "setCompetitionPublication": "setcompetitionpublication-00017-zep",
+    "upsertCompetitionEvent": "upsertcompetitionevent-00019-vot"
+  }
+}
