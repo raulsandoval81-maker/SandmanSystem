@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -235,5 +235,73 @@ jobs:
         with:
           name: competition-stage2-production-receipt-${{ github.run_id }}
           path: competition-stage2-production-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  home-pass1-hosting-production:
+    if: inputs.release == 'home-pass1-1363' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_HOME_PASS1_1363_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 82a13ffb0edb4582e9e368ed87f671e8a7a43f41
+          path: home-pass1-reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /public/parent/index.html
+            /public/parent/my-athlete/index.html
+            /public/parent/system/handouts/how-the-system-works.html
+            /public/parent/schedule/
+            /public/coaches/competition-schedule/competition-schedule.js
+            /public/athletes/hub/
+            /public/assets/css/member-home-pass1.css
+            /public/assets/images/brand/parent-creed-code-goal-mission.webp
+            /public/assets/images/brand/parent-overseer-garden.webp
+            /public/assets/images/brand/combat-is-life-youth.webp
+            /public/assets/js/athlete-shadow-route.js
+            /public/assets/js/discipline-policy.js
+            /public/assets/js/adult-quest.js
+            /public/assets/js/ladder.service.js
+            /public/assets/js/road2champion-progression.js
+            /tests/parent/member-home-pass1.test.mjs
+            /tests/parent/next-training-day.test.mjs
+            /tests/functions/youth-home-alignment.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Verify pinned files and presentation tests before authentication
+        run: |
+          python3 scripts/production/home_pass1_1363_release.py guard-only
+          python3 scripts/production/home_pass1_1363_release.py selftest
+          python3 scripts/production/home_pass1_1363_release.py verify home-pass1-reviewed
+          cd home-pass1-reviewed
+          node --test tests/parent/member-home-pass1.test.mjs tests/parent/next-training-day.test.mjs tests/functions/youth-home-alignment.test.mjs
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify rollback and publish exactly seven presentation files
+        run: python3 -u scripts/production/home_pass1_1363_release.py release home-pass1-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-pass1-1363-production-journal-${{ github.run_id }}
+          path: home-pass1-1363-production.jsonl
           if-no-files-found: warn
           retention-days: 14
