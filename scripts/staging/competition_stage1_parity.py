@@ -53,15 +53,33 @@ def source_overlay(raw, compiled, expected, name):
     manifest=json.loads(entries["package.json"])
     need(str(manifest.get("engines",{}).get("node"))=="22" and "package-lock.json" in entries,"Wrong archived runtime")
     scripts=manifest.get("scripts",{})
-    need(scripts.get("gcp-build")=="" or (not scripts.get("gcp-build") and not scripts.get("build")),"Archived build could overwrite compiled modules; review before deploying")
+    need(isinstance(scripts,dict),"Invalid archived build scripts")
+    hooks={"preinstall","install","postinstall","prepare","prepublish","prepublishOnly","prepack","postpack","pregcp-build","postgcp-build"}
+    need(not any(scripts.get(key) for key in hooks),"Unexpected archived lifecycle scripts")
     changes=("lib/competitions/competitionAcademy.js","lib/competitions/"+name+".js")
     before=dict(entries)
+    expected_changes=set(changes)
+    # Both reviewed historical archives are precompiled-only, but advertise
+    # the obsolete default TypeScript build. Google Cloud's documented
+    # empty gcp-build override protects the independently compiled modules.
+    # Preserve every other package field, script, and the lockfile.
+    if "gcp-build" not in scripts and scripts.get("build"):
+        need(scripts["build"]=="tsc -p ." and not scripts.get("prebuild") and not scripts.get("postbuild")
+             and manifest.get("main")=="lib/staging.js" and manifest["main"] in entries
+             and not any(x.startswith("src/") or re.fullmatch(r"tsconfig(?:\.[^/]+)?\.json",x) for x in entries),
+             "Archive is not the reviewed precompiled-only build")
+        manifest["scripts"]={**scripts,"gcp-build":""}
+        entries["package.json"]=json.dumps(manifest,sort_keys=True).encode()
+        expected_changes.add("package.json")
+    else:
+        need(scripts.get("gcp-build")=="" or ("gcp-build" not in scripts and not scripts.get("build")),
+             "Unexpected archived build override")
     need(changes[1] in before,"Missing existing entry module")
     for rel in changes:
         file=Path(compiled)/rel
         need(file.is_file() and not file.is_symlink(),"Missing isolated compiled module")
         entries[rel]=file.read_bytes()
-    need({k for k in set(entries)|set(before) if entries.get(k)!=before.get(k)}==set(changes),"Unexpected archive overlay")
+    need({k for k in set(entries)|set(before) if entries.get(k)!=before.get(k)}==expected_changes,"Unexpected archive overlay")
     # Ensure every referenced local module remains in the unchanged archive.
     import posixpath
     pending=list(changes); seen=set()
@@ -321,6 +339,9 @@ def release(env,compiled,candidate):
             # Some older callables legitimately use an existing allUsers invoker binding.
             pol=p.read_json("Inspect existing callable transport",legacy.RUN+rows[name]["serviceConfig"]["service"]+":getIamPolicy",token)
             need(any(x.get("role")=="roles/run.invoker" and "allUsers" in x.get("members",[]) and not x.get("condition") for x in pol.get("bindings",[])),"Existing browser transport missing: "+name)
+    for name in TARGETS:
+        override=rows[name]["buildConfig"].get("environmentVariables",{}).get("GOOGLE_NODE_RUN_SCRIPTS")
+        need(override in (None,"","gcp-build"),"Archived build environment could override guarded package: "+name)
     bundles={n:source_overlay(m.archive(token,baseline[n],rows[n]),compiled,baseline[n],n) for n in TARGETS}
     expected,_=host_overlay(files,assets,data)
     permissions={"cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeSet","firebasehosting.sites.get","firebasehosting.sites.update"}
