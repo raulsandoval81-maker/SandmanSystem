@@ -74,12 +74,17 @@
         </span>
       </div>
 
+      <p id="next-training-date" class="section-note" aria-live="polite"><span class="en">Loading next training day…</span><span class="es">Cargando próximo día de entrenamiento…</span></p>
+      <div class="weekly-list" id="next-training-day" hidden></div>
+      <details class="sandman-weekly-accordion" id="remaining-week" hidden>
+        <summary class="sandman-weekly-summary"><span class="sandman-weekly-summary__copy"><strong><span class="en">Rest of weekly schedule</span><span class="es">Resto del horario semanal</span></strong></span><span class="sandman-schedule-chevron" aria-hidden="true">⌄</span></summary>
       <div class="weekly-list" id="weekly-list">
         <p class="muted-empty">
           <span class="en">Loading weekly schedule...</span>
           <span class="es">Cargando horario semanal...</span>
         </p>
       </div>
+      </details>
     </section>
 
     <section class="card">
@@ -108,7 +113,7 @@
       </div>
     </section>
 
-    <section class="card"><div class="section-head"><h2 class="card__title"><span class="en">Competition Schedule</span><span class="es">Calendario de Competencias</span></h2><span class="section-note"><span class="en">Published events for this athlete</span><span class="es">Eventos publicados para este atleta</span></span></div><div id="competition-events-list" class="member-competition-list"><p class="muted-empty">Loading competitions…</p></div></section>
+    <section class="card"><div class="section-head"><h2 class="card__title"><span class="en">Competition Schedule</span><span class="es">Calendario de Competencias</span></h2><span class="section-note"><span class="en">Published events for this athlete</span><span class="es">Eventos publicados para este atleta</span></span></div><div id="competition-events-list" class="member-competition-list"><p class="muted-empty">Loading competitions…</p></div><details id="competition-review" class="sandman-weekly-accordion" hidden><summary class="sandman-weekly-summary"><span class="sandman-weekly-summary__copy"><strong><span class="en">Other competitions — confirm divisions</span><span class="es">Otras competencias — confirma divisiones</span></strong></span><span class="sandman-schedule-chevron" aria-hidden="true">⌄</span></summary><div id="competition-review-promoted" class="member-competition-list" hidden></div><div id="competition-review-remaining" class="member-competition-list"></div></details></section>
 
   </div>
 
