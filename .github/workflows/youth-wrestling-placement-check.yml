@@ -8,6 +8,12 @@ on:
       - 'public/athletes/arsenal/combat/z2h/**/study/skilltree.html'
       - 'tests/functions/youth-wrestling*.test.mjs'
       - 'tests/functions/road2champion-wrestling-tier-waves.test.mjs'
+      - 'tests/functions/road2champion-coach-placement-index.test.mjs'
+      - 'public/coaches/cards/index.html'
+      - 'public/coaches/cards/master/index.html'
+      - 'public/coaches/cards/youth/**'
+      - 'public/coaches/cards/teen/index.html'
+      - 'public/coaches/cards/adult/index.html'
       - '.github/workflows/youth-wrestling-placement-check.yml'
 permissions:
   contents: read

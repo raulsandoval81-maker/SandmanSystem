@@ -13,11 +13,16 @@ function coachCardUrl(originalCardPath) {
   return `/${originalCardPath.replace(/^public\//, "")}`;
 }
 
-function renderPlacement(name, entries) {
-  const section = document.createElement("section");
-  section.className = "placement-section";
-  const heading = document.createElement("h2");
-  heading.textContent = `${name} — ${entries.length} skills`;
+function renderPlacement(name, entries, placement) {
+  const section = document.createElement("details");
+  const extension = placement === "CHAMPION_EXTENDED_DEVELOPMENT";
+  section.className = extension ? "placement-section placement-extension" : "placement-section";
+  section.dataset.placement = placement;
+  const heading = document.createElement("summary");
+  heading.className = "placement-summary";
+  heading.textContent = extension
+    ? `Coach reference · ${name} — ${entries.length} skills`
+    : `${name} — ${entries.length} skills`;
   section.append(heading);
 
   const grid = document.createElement("div");
@@ -28,7 +33,8 @@ function renderPlacement(name, entries) {
     link.href = coachCardUrl(entry.originalCardPath);
     link.innerHTML = `<strong></strong><span></span>`;
     link.querySelector("strong").textContent = entry.skillTitle;
-    link.querySelector("span").textContent = `${entry.originalCurriculumTier} · ${entry.cardId}`;
+    link.querySelector("span").textContent = "Open Coach Card";
+    link.title = `Original curriculum: ${entry.originalCurriculumTier} · ${entry.cardId}`;
     grid.append(link);
   }
   section.append(grid);
@@ -48,7 +54,7 @@ async function render() {
     if (entries.length !== expected[placement]) {
       throw new Error(`${name} placement count mismatch`);
     }
-    fragment.append(renderPlacement(name, entries));
+    fragment.append(renderPlacement(name, entries, placement));
   }
   root.replaceChildren(fragment);
 }
