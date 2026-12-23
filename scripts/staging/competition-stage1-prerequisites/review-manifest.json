@@ -1,0 +1,150 @@
+{
+  "status": "OFFLINE_REVIEW_ONLY_NO_DEPLOYMENT_ACTION",
+  "project": "sandman-combat-staging",
+  "stage1Candidate": "9810a21551ad059cb172ffd03928e33a1e927e3f",
+  "prerequisiteSourceReference": "1041023c1746ed0f25eaed64f9daf8999c639970",
+  "hostingBaseline": {
+    "release": "sites/sandman-combat-staging/channels/live/releases/1797999357761000",
+    "version": "sites/sandman-combat-staging/versions/594bedbfd6a1ffe0",
+    "fileCount": 3166,
+    "manifestDigest": "ccdd25145bc37308616eff6d8508278b4b3dc9c29cd38618d7dded9710ea1728",
+    "configDigest": "b47cc6b1ff332bb0db360bfb891da0f4239eb61cad31d5e2dab1203ccf9dcf6f",
+    "paths": {
+      "/coaches/competition-schedule/competition-schedule.js": {
+        "servedSha256": "10f461af2591409de11641fdb1ad70115c4f75181fe2d608f7e87651c81c387e",
+        "expectedSha256": "10f461af2591409de11641fdb1ad70115c4f75181fe2d608f7e87651c81c387e",
+        "manifestHash": "ff9032adcab6b8afbc940c8cb44055263580d9512df6601b21a82da20244a8ca",
+        "matches": true
+      },
+      "/coaches/competition-schedule/index.html": {
+        "servedSha256": "9d2b661f6153650c0610610db358c628d80f6d3cfc5708e8990dea8d9ae4f5d8",
+        "expectedSha256": "9d2b661f6153650c0610610db358c628d80f6d3cfc5708e8990dea8d9ae4f5d8",
+        "manifestHash": "caafba8f992026807934a07aee19a8dee7811f91af4d1a13e9ceda993f2414c9",
+        "matches": true
+      },
+      "/management/competition/index.html": {
+        "servedSha256": "0143c60a67979a39980fc24551e368dc5bf5af893092a3cfa2bab66e66e7a810",
+        "expectedSha256": "0143c60a67979a39980fc24551e368dc5bf5af893092a3cfa2bab66e66e7a810",
+        "manifestHash": "2dddabd7ce7e9ded8e74c03524f18e39c047eb94e6ba3527a5173db35a08f8d5",
+        "matches": true
+      },
+      "/assets/js/competition-staff-scope.js": {
+        "servedSha256": null,
+        "expectedSha256": null,
+        "manifestHash": null,
+        "matches": true
+      },
+      "/coaches/competition-schedule/competition-schedule.css": {
+        "servedSha256": "d707a0046573882bc35dd203c7e6cbead2319055b4da497303adb05db7ed71e9",
+        "expectedSha256": "d707a0046573882bc35dd203c7e6cbead2319055b4da497303adb05db7ed71e9",
+        "manifestHash": "7f171be60e19fd396c5373702e1824da31676862a80f7cde7d9bc3cd4c772abb",
+        "matches": true
+      }
+    }
+  },
+  "functionBaseline": {
+    "listCompetitionEvents": {
+      "revision": "listcompetitionevents-00001-mil",
+      "build": "projects/991554514268/locations/us-central1/builds/383d4b50-08ee-4855-a5ca-fc13dad2e0e8",
+      "source": {
+        "bucket": "gcf-v2-sources-991554514268-us-central1",
+        "object": "listCompetitionEvents/function-source.zip",
+        "generation": "1796327858295822"
+      },
+      "sourceSha256": "5fd362949c69bac8572ff51bfffedf8287ede74335de2a103e5728d68b006bf9",
+      "sourceFiles": {
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/listCompetitionEvents.js": "0df2d90dce85f4b19a56d7e84a92e841a01357aa2abdd8e983e6059714b2fbad",
+        "lib/competitions/listMyCompetitionEvents.js": "4a4351895a057b5a5cf8f4678c11d44434386e97c4720337a355579894bafc79",
+        "lib/competitions/setCompetitionPublication.js": "8ec4bf54d6ec29778d0970aaeb98cac0a85a6c07024b53e4bbac1440ceed6ed3",
+        "lib/competitions/upsertCompetitionEvent.js": "0ad00db360934dbac11427f39bdfe02b20a7da2753cc2ae03fccda4051a0874b"
+      },
+      "runtime": "nodejs22",
+      "functionConfigDigest": "462cb42c7192eddc945652f0b4cc649215bd5ee4874f452e69c7b55e7fd1d249",
+      "revisionConfigDigest": "80403ea1cc267b09ac186428c1c2f5c5578a32ba365483318fcca208137de94c",
+      "functionIamDigest": "de8e97540ca3499319bd4571ad89c465fd68328a4c4f26d143ca6f58d31816ac",
+      "runIamDigest": "8f9b26c23430ad32e955df36964eecf2146ac0a3e4a157211823f85a25dfa9ca"
+    },
+    "listMyCompetitionEvents": {
+      "revision": "listmycompetitionevents-00001-yoj",
+      "build": "projects/991554514268/locations/us-central1/builds/3450a28e-2bbd-4f9b-97b7-eab8a401f20a",
+      "source": {
+        "bucket": "gcf-v2-sources-991554514268-us-central1",
+        "object": "listMyCompetitionEvents/function-source.zip",
+        "generation": "1797643031503345"
+      },
+      "sourceSha256": "0dc5f9ecd588306f081790423567ddf3365b45f0e770380c7dce521732a05613",
+      "sourceFiles": {
+        "lib/competitions/listMyCompetitionEvents.js": "4a4351895a057b5a5cf8f4678c11d44434386e97c4720337a355579894bafc79"
+      },
+      "runtime": "nodejs22",
+      "functionConfigDigest": "fa577d2e1a75d0585547bcb88ee0a7ff4ffb623b4648e1e857c01171bf0b18a2",
+      "revisionConfigDigest": "92be47b4d8cbfc8bb71d843d868877043aedafa4097376bb01c861f8286e9b3f",
+      "functionIamDigest": "de8e97540ca3499319bd4571ad89c465fd68328a4c4f26d143ca6f58d31816ac",
+      "runIamDigest": "de8e97540ca3499319bd4571ad89c465fd68328a4c4f26d143ca6f58d31816ac"
+    },
+    "upsertCompetitionEvent": {
+      "revision": "upsertcompetitionevent-00002-taj",
+      "build": "projects/991554514268/locations/us-central1/builds/a6064673-6dec-4b68-bc2d-aacd47fa3ada",
+      "source": {
+        "bucket": "gcf-v2-sources-991554514268-us-central1",
+        "object": "upsertCompetitionEvent/function-source.zip",
+        "generation": "1796330585465680"
+      },
+      "sourceSha256": "600fd49361428fddd23e59b0c79b298f22d1dbf737fb8b4798f118a54ae6551e",
+      "sourceFiles": {
+        "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+        "lib/competitions/listCompetitionEvents.js": "0df2d90dce85f4b19a56d7e84a92e841a01357aa2abdd8e983e6059714b2fbad",
+        "lib/competitions/listMyCompetitionEvents.js": "4a4351895a057b5a5cf8f4678c11d44434386e97c4720337a355579894bafc79",
+        "lib/competitions/setCompetitionPublication.js": "8ec4bf54d6ec29778d0970aaeb98cac0a85a6c07024b53e4bbac1440ceed6ed3",
+        "lib/competitions/upsertCompetitionEvent.js": "5970a415fa9a3c1467e86e55d76b47882d1a31b3b10c54d81850d368d5053323"
+      },
+      "runtime": "nodejs22",
+      "functionConfigDigest": "fa8b4bc69abf3e5ac4157455602aa3aeb6c72f4c837c04d7cb7f49105c1a1ec7",
+      "revisionConfigDigest": "a7b94af8ae660e8a8642760958bd9232f40100da3890d2c85f1117faa5699e81",
+      "functionIamDigest": "de8e97540ca3499319bd4571ad89c465fd68328a4c4f26d143ca6f58d31816ac",
+      "runIamDigest": "2248e4572083f8bd0ed9a003e631dfdda19f9fe9be111357a537b71d88906b5f"
+    },
+    "setCompetitionPublication": {
+      "blocked": "cloudfunctions.googleapis.com: HTTP 404"
+    }
+  },
+  "proposedUpdates": [
+    "listCompetitionEvents",
+    "upsertCompetitionEvent"
+  ],
+  "proposedCreateOnly": [
+    "setCompetitionPublication"
+  ],
+  "preserveUnchanged": [
+    "listMyCompetitionEvents",
+    "competitionPolicy",
+    "existing runtime identities and IAM on all existing functions"
+  ],
+  "hostingPaths": [
+    "/assets/js/competition-staff-scope.js",
+    "/coaches/competition-schedule/competition-schedule.css",
+    "/coaches/competition-schedule/competition-schedule.js",
+    "/coaches/competition-schedule/index.html",
+    "/management/competition/index.html"
+  ],
+  "candidateFiles": {
+    "functions/src/competitions/competitionAcademy.ts": "b13d3beb8a80bdb1dded74e5e4a9bc6d4b69d82d684c3f3e2ddf48dad4408906",
+    "functions/src/competitions/listCompetitionEvents.ts": "2042234fedb395cc9b4cdde4b650d756d500f06302fa4952785dd479fcbbee4a",
+    "functions/src/competitions/setCompetitionPublication.ts": "c3938dd5bca9c1882db57aa782b4c1cd6545b265772c7890828b514c05a75379",
+    "functions/src/competitions/upsertCompetitionEvent.ts": "e756d899aa49e64fb37e00aa12826cdfccb42af6cac30fafec9abf9879f9122f",
+    "public/assets/js/competition-staff-scope.js": "2c3615dd98e891a068c6c0a94f81b93197b36c76c9377b047c5dc5014c3e8fc7",
+    "public/coaches/competition-schedule/competition-schedule.css": "b81e53cad226c967f11762915896802a85e1207edf66f60715e88b13c1eda08f",
+    "public/coaches/competition-schedule/competition-schedule.js": "5602d9ccec72bf53d7f2caad18ea321ce634fe15beb5a7c5a298977442c53a15",
+    "public/coaches/competition-schedule/index.html": "262f1360aa7dac9e29d46be3712d68f7dc1430ca9f5f23a686e6ae5790aec35e",
+    "public/management/competition/index.html": "00e223e276afe3626dd81ea87645dfaec53417c01d663c8fc3d2da5d8e6659ca",
+    "test-prerequisites.mjs": "ba32a9d29ed810144fd0f20b445179c77a9e69b92d342a3616b6305ae037035a"
+  },
+  "localChecks": {
+    "node": "22.24.0",
+    "functionsBuild": "passed",
+    "stagingPolicySha256": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+    "scopeAndPublicationTests": "10/10 on rebuilt and exact archived staging policy",
+    "staffUiHarness": "coach and management passed"
+  }
+}

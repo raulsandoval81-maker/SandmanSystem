@@ -1,0 +1,55 @@
+name: Existing competition schedule staging create
+description: Preserve original protected competition-schedule-stage-create steps.
+inputs:
+  fixtures:
+    description: Existing protected synthetic fixture JSON
+    required: true
+  password:
+    description: Existing protected synthetic password
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Require exact staging-only approval and run offline checks
+      shell: bash
+      run: |
+        python3 scripts/staging/competition-stage-create.py --guard-only
+        python3 -m unittest discover -s scripts/staging -p 'test_competition_stage_create.py'
+    - uses: actions/checkout@v5
+      with:
+        ref: 2b2562cfcfce2d85ca972b8bef23b6376a446806
+        path: competition-candidate
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Build only from the pinned checkout before cloud sign-in
+      shell: bash
+      run: |
+        test "$(git -C competition-candidate rev-parse HEAD)" = "$CANDIDATE"
+        test -z "$(git -C competition-candidate status --porcelain)"
+        npm ci --prefix competition-candidate/functions --ignore-scripts --no-audit --no-fund
+        npm run build --prefix competition-candidate/functions
+    - uses: google-github-actions/auth@v3
+      id: staging
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        token_format: access_token
+        create_credentials_file: false
+        export_environment_variables: false
+    - name: Create and test two missing staging callables only
+      env:
+        STAGING_TOKEN: ${{ steps.staging.outputs.access_token }}
+        P0_STAGING_FIXTURES: ${{ inputs.fixtures }}
+        P0_STAGING_PASSWORD: ${{ inputs.password }}
+      shell: bash
+      run: python3 scripts/staging/competition-stage-create.py competition-candidate/functions
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: competition-stage-create-${{ github.run_id }}
+        path: competition-stage-create-receipt.json
+        if-no-files-found: warn
+        retention-days: 14
