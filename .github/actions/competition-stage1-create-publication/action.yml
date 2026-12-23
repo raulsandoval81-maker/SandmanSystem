@@ -21,7 +21,10 @@ runs:
         CREATE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
         TRANSPORT_APPROVAL: ${{ github.event.inputs.confirm_public_invocation }}
       run: |
-        if [ "$ACTION" = competition-stage1-parity ]; then
+        if [ "$ACTION" = competition-stage1-acceptance ]; then
+          python3 scripts/staging/competition_stage1_acceptance.py --guard-only
+          python3 -m unittest discover -s scripts/staging -p 'test_competition*.py'
+        elif [ "$ACTION" = competition-stage1-parity ]; then
           python3 scripts/staging/competition_stage1_parity.py --guard-only
           python3 -m unittest discover -s scripts/staging -p 'test_competition*.py'
         else
@@ -78,7 +81,9 @@ runs:
         P0_STAGING_FIXTURES: ${{ inputs.fixtures }}
         P0_STAGING_PASSWORD: ${{ inputs.password }}
       run: |
-        if [ "$ACTION" = competition-stage1-parity ]; then
+        if [ "$ACTION" = competition-stage1-acceptance ]; then
+          python3 scripts/staging/competition_stage1_acceptance.py
+        elif [ "$ACTION" = competition-stage1-parity ]; then
           python3 scripts/staging/competition_stage1_parity.py "$RUNNER_TEMP/competition-stage1/functions" competition-stage1-candidate/scripts/staging/competition-stage1-prerequisites
         else
           python3 scripts/staging/competition_stage1_create_publication.py "$RUNNER_TEMP/competition-stage1/functions"
@@ -86,7 +91,7 @@ runs:
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: ${{ github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity' || 'competition-stage1-publication-create' }}-${{ github.run_id }}
-        path: ${{ github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity-receipt.json' || 'competition-stage1-publication-create-receipt.json' }}
+        name: ${{ github.event.inputs.action == 'competition-stage1-acceptance' && 'competition-stage1-acceptance' || github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity' || 'competition-stage1-publication-create' }}-${{ github.run_id }}
+        path: ${{ github.event.inputs.action == 'competition-stage1-acceptance' && 'competition-stage1-acceptance-receipt.json' || github.event.inputs.action == 'competition-stage1-parity' && 'competition-stage1-parity-receipt.json' || 'competition-stage1-publication-create-receipt.json' }}
         if-no-files-found: warn
         retention-days: 14
