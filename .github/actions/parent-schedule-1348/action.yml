@@ -1,0 +1,69 @@
+name: Parent schedule 1348 exact staging Hosting
+description: Verify pinned source, rollback inventory and publish only five approved files.
+runs:
+  using: composite
+  steps:
+    - name: Validate exact dispatch and workflow size before authentication
+      shell: bash
+      env:
+        CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+        CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+        CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+        STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+        STAGING_ACTION: ${{ github.event.inputs.action }}
+        RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+        REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+      run: |
+        test "$(wc -c < .github/workflows/staging-exact-sha-release.yml)" -le 512000
+        python3 -m py_compile scripts/staging/parent_schedule_1348_stage.py
+        python3 scripts/staging/parent_schedule_1348_stage.py --guard-only
+    - uses: actions/checkout@v5
+      with:
+        ref: aa2a1dd017de17117ea4967b30dacca40b6eef8c
+        path: parent-schedule-target
+        persist-credentials: false
+        sparse-checkout: |
+          public
+          tests/parent
+    - uses: actions/checkout@v5
+      with:
+        ref: b1c283800a53b8cf399e3ff0766caad7c4750313
+        path: parent-schedule-prior
+        persist-credentials: false
+        sparse-checkout: public
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Verify exact Parent schedule regression offline
+      shell: bash
+      working-directory: parent-schedule-target
+      run: node --test tests/parent/next-training-day.test.mjs
+    - id: reader
+      uses: google-github-actions/auth@v3
+      with:
+        project_id: sandman-combat-staging
+        workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+        service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+        token_format: access_token
+        create_credentials_file: false
+        export_environment_variables: false
+        access_token_lifetime: 1800s
+    - name: Verify baseline and publish exact five-file staging overlay
+      shell: bash
+      env:
+        CONFIRM_PROJECT: ${{ github.event.inputs.confirm_project }}
+        CONFIRM_HEAD: ${{ github.event.inputs.protected_2c_expected_hosting_version }}
+        CONFIRM_TARGET: ${{ github.event.inputs.protected_2c_exact_merge_sha }}
+        STAGING_RELEASE: ${{ github.event.inputs.release_id }}
+        STAGING_ACTION: ${{ github.event.inputs.action }}
+        RELEASE_APPROVAL: ${{ github.event.inputs.protected_2c_deployment_approval }}
+        REVIEWED_RECEIPT: ${{ github.event.inputs.protected_2c_expected_hosting_release }}
+        STAGING_TOKEN: ${{ steps.reader.outputs.access_token }}
+      run: python3 scripts/staging/parent_schedule_1348_stage.py parent-schedule-target parent-schedule-prior
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: parent-schedule-1348-staging-release
+        path: parent-schedule-1348-staging-release.json
+        if-no-files-found: warn
+        retention-days: 7

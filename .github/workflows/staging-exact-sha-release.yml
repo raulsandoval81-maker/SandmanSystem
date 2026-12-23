@@ -18,6 +18,7 @@ on:
           - adult-quest-1325
           - youth-age-1340
           - coach-index-1345
+          - parent-schedule-1348
           - competition-schedule-2b2562cf
           - practice-groups-pr113-27adc626
           - r2c-wrestling-waves-pr115-18d46b08
@@ -162,6 +163,7 @@ on:
           - adult-quest-1325-signed-in
           - youth-age-1340-readonly
           - coach-index-1345
+          - parent-schedule-1348
           - leaderboard-staging-deploy
           - shadow-pilot-temp-fixture
           - home-arsenal-signed-in
@@ -431,7 +433,6 @@ jobs:
         env:
           STAGING_TOKEN: ${{ steps.staging.outputs.access_token }}
         run: python3 scripts/staging/competition-upload-destination-metadata.py
-
   competition-schedule-stage-create:
     if: inputs.action == 'competition-schedule-stage-create' && inputs.release_id == 'competition-schedule-2b2562cf' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -491,7 +492,6 @@ jobs:
           path: competition-stage-create-receipt.json
           if-no-files-found: warn
           retention-days: 14
-
   competition-schedule-readonly:
     if: inputs.action == 'competition-schedule-readonly' && inputs.release_id == 'competition-schedule-2b2562cf' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -542,7 +542,6 @@ jobs:
           name: competition-schedule-readonly-${{ github.run_id }}
           path: competition-schedule-readonly.json
           if-no-files-found: error
-
   sprint4-live-readonly:
     if: inputs.action == 'sprint4-live-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -585,7 +584,6 @@ jobs:
           name: sprint4-live-evidence-${{ github.run_id }}
           path: sprint4-live-evidence.json
           if-no-files-found: error
-
   sprint4-source-validation:
     if: ${{ inputs.action == 'sprint4-validate-source' }}
     runs-on: ubuntu-24.04
@@ -627,7 +625,6 @@ jobs:
           name: sprint4-source-validation-58ebcd5
           path: sprint4-source-validation.json
           if-no-files-found: error
-
   p0-containment-readonly-preflight:
     if: ${{ inputs.action == 'p0-containment-readonly-preflight' }}
     runs-on: ubuntu-24.04
@@ -671,7 +668,6 @@ jobs:
           name: p0-containment-preflight-${{ github.run_id }}
           path: p0-preflight*.json
           if-no-files-found: error
-
   p0-containment-staging-deploy:
     if: ${{ inputs.action == 'p0-containment-staging-deploy' }}
     runs-on: ubuntu-24.04
@@ -718,7 +714,6 @@ jobs:
           name: p0-containment-deploy-${{ github.run_id }}
           path: p0-staging-deploy-evidence.json
           if-no-files-found: error
-
   diagnose-authorization:
     if: ${{ inputs.action == 'diagnose' }}
     runs-on: ubuntu-24.04
@@ -860,7 +855,6 @@ jobs:
               explicit_quota_project_request: sanitized("quota-response.json", process.argv[2])}));
           ' "${normal_status}" "${quota_status}"
           if test "${normal_status}" -ge 500 || test "${quota_status}" -ge 500; then exit 1; fi
-
   validate-source:
     if: ${{ inputs.release_id != 'sprint4-pr898-58ebcd5' && (inputs.action == 'validate' || inputs.action == 'deploy') }}
     runs-on: ubuntu-24.04
@@ -976,10 +970,8 @@ jobs:
           name: exact-sha-staging-release-${{ steps.release.outputs.application_sha }}
           path: release-artifacts
           if-no-files-found: error
-
   preflight:
-    # Full Billing candidate is source/artifact validation ONLY pending independently
-    # approved bootstrap, secret IAM grants and dedicated runtime provisioning.
+    # Billing validation only pending approved bootstrap, secret IAM and runtime provisioning.
     if: ${{ inputs.release_id != 'billing-pr394-deploy-7befb7f2' }}
     needs: validate-source
     runs-on: ubuntu-24.04
@@ -1179,7 +1171,6 @@ jobs:
             stripe-secret-iam.json
             *-before.json
           if-no-files-found: error
-
   deploy-functions:
     if: ${{ inputs.action == 'deploy' }}
     needs: [validate-source, preflight]
@@ -1258,7 +1249,6 @@ jobs:
           name: function-deploy-receipt-${{ matrix.function_name }}-${{ needs.validate-source.outputs.application_sha }}
           path: function-deploy-receipt.json
           if-no-files-found: warn
-
   deploy-hosting:
     if: ${{ inputs.action == 'deploy' }}
     needs: [validate-source, preflight, deploy-functions]
@@ -1284,7 +1274,6 @@ jobs:
       - name: Deploy only the isolated staging Hosting site
         if: ${{ (inputs.release_id != 'attendance-admin-init-pr308-0b06a778' && inputs.release_id != 'billing-pr410-deploy-96a1452d') }}
         run: npx --yes firebase-tools@15.11.0 deploy --config release-artifacts/firebase.hosting.json --project sandman-combat-staging --only hosting --non-interactive
-
   verify-deployment:
     if: ${{ inputs.action == 'deploy' }}
     needs: [validate-source, preflight, deploy-functions, deploy-hosting]
@@ -1370,7 +1359,6 @@ jobs:
             *-after.json
             hosting-release-after.json
           if-no-files-found: error
-
   billing-pr394-bootstrap:
     if: ${{ inputs.action == 'bootstrap-billing' }}
     runs-on: ubuntu-24.04
@@ -1459,7 +1447,6 @@ jobs:
           set -euo pipefail
           node scripts/staging/billing-pr394-bootstrap.mjs execute release-artifacts/functions
 
-
   manual-edge-validation:
     if: ${{ inputs.action == 'validate-manual-edge' || inputs.action == 'bootstrap-manual-edge' }}
     runs-on: ubuntu-24.04
@@ -1525,7 +1512,6 @@ jobs:
           if (!callable?.__endpoint?.callableTrigger || callable.__endpoint?.httpsTrigger) throw Error('Not Firebase callable trigger');
           if (Object.keys(require('/tmp/manual-edge-source')).join(',') !== 'manualEdgeCaseProposal') throw Error('Unexpected callable export');
           NODE
-
   manual-edge-bootstrap:
     if: ${{ inputs.action == 'bootstrap-manual-edge' }}
     needs: manual-edge-validation
@@ -1634,7 +1620,6 @@ jobs:
           assert(r.metadata?.annotations?.['run.googleapis.com/invoker-iam-disabled']==='true','Application-auth transport not enabled');
           console.log('PASS: staging-only callable deployment, no secret attachments');
           NODE
-
   manual-edge-hosting-preflight:
     if: ${{ inputs.action == 'manual-edge-hosting-preflight' || inputs.action == 'manual-edge-hosting-deploy' }}
     runs-on: ubuntu-24.04
@@ -1704,7 +1689,6 @@ jobs:
           name: manual-edge-staging-hosting-preflight-${{ github.run_id }}
           path: hosting-evidence/
           if-no-files-found: error
-
   manual-edge-hosting-deploy:
     if: ${{ inputs.action == 'manual-edge-hosting-deploy' }}
     needs: manual-edge-hosting-preflight
@@ -1774,7 +1758,6 @@ jobs:
           name: manual-edge-staging-hosting-deploy-${{ github.run_id }}
           path: hosting-evidence/
           if-no-files-found: warn
-
   winter-v2-release:
     if: ${{ inputs.action == 'winter-v2-preflight' || inputs.action == 'winter-v2-deploy' }}
     runs-on: ubuntu-24.04
@@ -2002,7 +1985,6 @@ jobs:
           name: winter-v2-staging-${{ github.run_id }}-${{ inputs.action }}
           path: evidence/
           if-no-files-found: warn
-
   winter-v2-hosting-overlay:
     if: ${{ inputs.action == 'winter-v2-hosting-preflight' || inputs.action == 'winter-v2-hosting-deploy' }}
     runs-on: ubuntu-24.04
@@ -2091,7 +2073,6 @@ jobs:
             exit 1
           fi
 
-
   winter-management-pricing-hosting-overlay:
     if: ${{ inputs.action == 'winter-management-pricing-preflight' || inputs.action == 'winter-management-pricing-deploy' }}
     runs-on: ubuntu-24.04
@@ -2163,7 +2144,6 @@ jobs:
           else
             exit 1
           fi
-
   winter-promotions-hosting-overlay:
     if: ${{ inputs.action == 'winter-promotions-preflight' || inputs.action == 'winter-promotions-deploy' }}
     runs-on: ubuntu-24.04
@@ -2235,10 +2215,8 @@ jobs:
           else
             exit 1
           fi
-
   emmett-2c-readonly-inventory:
-    # Separate read-only action in the established staging OIDC-authorized workflow.
-    # No deployment, IAM mutation, payment, or Hosting publication is possible here.
+    # Protected read-only action; no deploy, IAM, payment or Hosting publication.
     if: ${{ inputs.action == 'emmett-2c-readonly-inventory' }}
     runs-on: ubuntu-24.04
     environment: staging
@@ -2422,10 +2400,8 @@ jobs:
           name: emmett-2c-authorized-staging-inventory-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
-
   emmett-2c-receipt-readonly-preflight:
-    # Review-only: no deploy, IAM mutation, secret payload, payment or email.
-    # Uses the already-authorized staging workflow identity.
+    # Trusted staging identity; review-only, no deploy, IAM, secrets, payment or email.
     if: ${{ inputs.action == 'emmett-2c-receipt-readonly-preflight' }}
     runs-on: ubuntu-24.04
     environment: staging
@@ -2533,7 +2509,6 @@ jobs:
           name: emmett-2c-runtime-rollback-readonly-${{ github.run_id }}
           path: evidence/receipt-runtime-rollback/
           if-no-files-found: warn
-
   emmett-2c-receipt-deploy:
     if: ${{ inputs.action == 'emmett-2c-receipt-deploy' }}
     runs-on: ubuntu-24.04
@@ -2709,7 +2684,6 @@ jobs:
           name: emmett-2c-receipt-release-${{ inputs.emmett_2c_application_sha }}
           path: /tmp/2c-release-summary.json
           if-no-files-found: error
-
   emmett-2c-final-release:
     if: ${{ inputs.action == 'emmett-2c-final-preflight' || inputs.action == 'emmett-2c-final-deploy' }}
     runs-on: ubuntu-24.04
@@ -2921,7 +2895,6 @@ jobs:
           name: emmett-2c-final-release-${{ inputs.emmett_2c_final_sha }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: error
-
   pr561-waiver-release:
     if: ${{ inputs.action == 'pr561-waiver-preflight' || inputs.action == 'pr561-waiver-deploy' }}
     runs-on: ubuntu-24.04
@@ -3087,7 +3060,6 @@ jobs:
           name: pr561-waiver-release-${{ inputs.protected_2c_exact_merge_sha }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: error
-
   pr566-builder-preview-release:
     if: ${{ inputs.action == 'pr566-builder-preview-preflight' || inputs.action == 'pr566-builder-preview-deploy' }}
     runs-on: ubuntu-24.04
@@ -3181,7 +3153,6 @@ jobs:
           name: pr566-builder-preview-${{ inputs.protected_2c_exact_merge_sha }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: error
-
   pr568-cash-check-release:
     if: ${{ inputs.action == 'pr568-cash-check-preflight' || inputs.action == 'pr568-cash-check-deploy' }}
     runs-on: ubuntu-24.04
@@ -3275,7 +3246,6 @@ jobs:
           name: pr568-cash-check-${{ inputs.protected_2c_exact_merge_sha }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: error
-
   pr570-review-null-release:
     if: ${{ inputs.action == 'pr570-review-null-preflight' || inputs.action == 'pr570-review-null-deploy' }}
     runs-on: ubuntu-24.04
@@ -3370,7 +3340,6 @@ jobs:
           name: pr570-review-null-${{ inputs.protected_2c_exact_merge_sha }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: error
-
   phase2c-approved-final:
     if: ${{ inputs.action == 'phase2c-final-preflight' || inputs.action == 'phase2c-final-deploy' }}
     runs-on: ubuntu-24.04
@@ -3473,7 +3442,6 @@ jobs:
           name: phase2c-${{ inputs.action == 'phase2c-final-deploy' && 'deploy' || 'preflight' }}-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
-
   phase2c-hosting-only:
     if: ${{ inputs.action == 'phase2c-hosting-only-preflight' || inputs.action == 'phase2c-hosting-only-deploy' }}
     runs-on: ubuntu-24.04
@@ -3560,7 +3528,6 @@ jobs:
           path: evidence/
           if-no-files-found: warn
 
-
   pr580-hosting-inventory:
     if: ${{ inputs.action == 'pr580-hosting-inventory' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3591,7 +3558,6 @@ jobs:
           name: pr580-hosting-inventory-${{ github.run_id }}
           path: pr580-evidence.json
           if-no-files-found: error
-
   pr580-hosting-deploy:
     if: ${{ inputs.action == 'pr580-hosting-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3628,7 +3594,6 @@ jobs:
           name: pr580-hosting-deploy-${{ github.run_id }}
           path: pr580-*.json
           if-no-files-found: error
-
   historical-enrollment-preflight:
     if: ${{ inputs.action == 'historical-enrollment-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     environment: staging
@@ -3710,7 +3675,6 @@ jobs:
           name: historical-enrollment-staging-preflight-${{ github.run_id }}
           path: evidence/historical-enrollment/
           if-no-files-found: warn
-
   handoff-preflight:
     if: ${{ (inputs.action == 'handoff-preflight' || inputs.action == 'handoff-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     environment: staging
@@ -3771,7 +3735,6 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Verify staging baseline and execute the selected handoff action
         run: python3 trusted/scripts/staging/staging-handoff-release.py
-
   enrollment-wif-readonly-preflight:
     if: ${{ inputs.action == 'enrollment-wif-readonly-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3819,7 +3782,6 @@ jobs:
           name: enrollment-wif-readonly-preflight-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
-
   enrollment-two-callable-validate:
     if: ${{ (inputs.action == 'enrollment-two-callable-validate' || inputs.action == 'enrollment-two-callable-bootstrap') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3845,7 +3807,6 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           ACTION: validate
         run: bash trusted-tooling/scripts/staging/staging-enrollment-readonly-bootstrap.sh validate
-
   enrollment-two-callable-bootstrap:
     if: ${{ inputs.action == 'enrollment-two-callable-bootstrap' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     needs: enrollment-two-callable-validate
@@ -3904,7 +3865,6 @@ jobs:
           name: enrollment-two-callable-bootstrap-${{ github.run_id }}
           path: evidence/
           if-no-files-found: warn
-
   enrollment-runtime-iam-readonly:
     if: ${{ inputs.action == 'enrollment-runtime-iam-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3948,7 +3908,6 @@ jobs:
           name: enrollment-runtime-iam-readonly-${{ github.run_id }}
           path: evidence/enrollment-runtime-iam/
           if-no-files-found: warn
-
   pr598-hosting-deploy:
     if: ${{ inputs.action == 'pr598-hosting-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -3987,7 +3946,6 @@ jobs:
           name: pr598-hosting-deploy-${{ github.run_id }}
           path: pr598-*.json
           if-no-files-found: error
-
   pr600-hosting-deploy:
     if: ${{ inputs.action == 'pr600-hosting-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4026,7 +3984,6 @@ jobs:
           name: pr600-hosting-deploy-${{ github.run_id }}
           path: pr600-*.json
           if-no-files-found: error
-
   pr603-hosting-deploy:
     if: ${{ (inputs.action == 'pr603-hosting-deploy' || inputs.action == 'pr603-hosting-inventory' || inputs.action == 'edge-case-embed-hosting-preflight' || inputs.action == 'edge-case-embed-hosting-deploy' || inputs.action == 'v1-ui-hosting-preflight' || inputs.action == 'v1-ui-hosting-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4092,7 +4049,6 @@ jobs:
             edge-case-embed-*.json
             v1-ui-*.json
           if-no-files-found: error
-
   pr629-hosting-deploy:
     if: ${{ inputs.action == 'pr629-hosting-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4135,7 +4091,6 @@ jobs:
           name: pr629-hosting-deploy-${{ github.run_id }}
           path: pr629-*.json
           if-no-files-found: error
-
   pr831-hosting-overlay:
     if: ${{ (inputs.action == 'pr831-hosting-preflight' || inputs.action == 'pr831-hosting-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4182,7 +4137,6 @@ jobs:
           name: pr831-hosting-deploy-${{ github.run_id }}
           path: pr831-*.json
           if-no-files-found: error
-
   pr834-hosting-overlay:
     if: ${{ (inputs.action == 'pr834-hosting-preflight' || inputs.action == 'pr834-hosting-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4229,7 +4183,6 @@ jobs:
           name: pr834-hosting-${{ github.run_id }}
           path: pr834-*.json
           if-no-files-found: error
-
   athlete-sprint1-storage-overlay:
     if: ${{ (inputs.action == 'athlete-sprint1-storage-preflight' || inputs.action == 'athlete-sprint1-storage-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4288,7 +4241,6 @@ jobs:
           name: sprint1-storage-hosting-${{ github.run_id }}
           path: sprint1storage-*.json
           if-no-files-found: error
-
   athlete-sprint2-settings-overlay:
     if: ${{ (inputs.action == 'athlete-sprint2-settings-preflight' || inputs.action == 'athlete-sprint2-settings-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4347,7 +4299,6 @@ jobs:
           name: sprint2-settings-hosting-${{ github.run_id }}
           path: sprint2settings-*.json
           if-no-files-found: error
-
   pr837-hosting-overlay:
     if: ${{ (inputs.action == 'pr837-hosting-preflight' || inputs.action == 'pr837-hosting-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4443,7 +4394,6 @@ jobs:
           path: pr841-*.json
           if-no-files-found: error
 
-
   pr636-hosting-overlay:
     if: ${{ (inputs.action == 'pr636-hosting-preflight' || inputs.action == 'pr636-hosting-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4490,7 +4440,6 @@ jobs:
           name: pr636-hosting-deploy-${{ github.run_id }}
           path: pr636-*.json
           if-no-files-found: error
-
   pr629-hosting-verify:
     if: ${{ inputs.action == 'pr629-hosting-verify' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4533,7 +4482,6 @@ jobs:
           name: pr629-hosting-verify-${{ github.run_id }}
           path: pr629-verification.json
           if-no-files-found: warn
-
   pr606-readonly-preflight:
     if: ${{ (inputs.action == 'pr606-readonly-preflight' || inputs.action == 'pr606-run339-recovery-snapshot' || inputs.action == 'pr614-readonly-preflight') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4658,7 +4606,6 @@ jobs:
           path: pr614-preflight.json
           if-no-files-found: error
           retention-days: 7
-
   pr606-staging-cash-check-deploy:
     if: ${{ (inputs.action == 'pr606-staging-cash-check-deploy' || inputs.action == 'pr606-staging-cash-check-continue') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4721,7 +4668,6 @@ jobs:
         env:
           HOSTING_CREDENTIALS_FILE: ${{ steps.pr606-hosting-auth.outputs.credentials_file_path }}
         run: python3 scripts/staging/pr606-cash-check-deploy.py
-
   pr614-staging-deploy:
     if: ${{ inputs.action == 'pr614-staging-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4821,7 +4767,6 @@ jobs:
             pr614-deploy-result.json
           if-no-files-found: warn
           retention-days: 14
-
   pr614-staging-continue:
     if: ${{ inputs.action == 'pr614-staging-continue' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -4922,7 +4867,6 @@ jobs:
             pr614-continue-result.json
           if-no-files-found: warn
           retention-days: 14
-
   pr622-staging-release:
     if: ${{ (inputs.action == 'pr622-readonly-preflight' || inputs.action == 'pr622-staging-deploy' || inputs.action == 'pr622-postdeploy-verify') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -5010,7 +4954,6 @@ jobs:
             pr622-recovery-result.json
           if-no-files-found: warn
           retention-days: 14
-
   pr632-staging-release:
     if: ${{ (inputs.action == 'pr632-readonly-preflight' || inputs.action == 'pr632-staging-deploy' || startsWith(inputs.action, 'edge-case-v1-') || inputs.action == 'edge-case-pif-readonly-preflight' || inputs.action == 'edge-case-pif-staging-deploy' || inputs.action == 'pr652-intake-readonly-preflight' || inputs.action == 'pr652-intake-staging-deploy' || inputs.action == 'prior-payment-readonly-preflight' || inputs.action == 'prior-payment-staging-deploy' || inputs.action == 'pr647-readonly-preflight' || inputs.action == 'pr647-staging-deploy' || inputs.action == 'pr650-readonly-preflight' || inputs.action == 'pr650-staging-deploy' || inputs.action == 'pr655-readonly-preflight' || inputs.action == 'pr655-staging-deploy' || inputs.action == 'pr678-readonly-preflight' || inputs.action == 'pr678-staging-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -5183,7 +5126,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-
   v1-activation-members-repair:
     if: ${{ inputs.action == 'v1-activation-members-repair' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -5220,7 +5162,6 @@ jobs:
           APPROVAL: ${{ inputs.protected_2c_deployment_approval }}
           TRANSPORT_APPROVAL: ${{ inputs.confirm_public_invocation }}
         run: bash scripts/staging/v1-activation-members-release.sh
-
   staging-review-project-identity:
     if: ${{ inputs.action == 'staging-review-project-identity' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     runs-on: ubuntu-24.04
@@ -5356,7 +5297,6 @@ jobs:
           printf 'Project: %s\nPrevious revision: %s\nServing revision: %s (100%%)\nChanged variable: GOOGLE_CLOUD_PROJECT=%s\nRollback: restore the previous environment map by removing only GOOGLE_CLOUD_PROJECT.\n' \
             "$PROJECT" "$BASELINE" "$revision" "$PROJECT" | tee -a "$GITHUB_STEP_SUMMARY"
 
-
   athlete-sprint1-readonly-preflight:
     if: ${{ inputs.action == 'athlete-sprint1-readonly-preflight' }}
     name: Athlete Sprint 1 — GET-only staging baseline verification
@@ -5404,7 +5344,6 @@ jobs:
           path: sprint1-staging-readonly-evidence.json
           if-no-files-found: warn
           retention-days: 14
-
 
   athlete-sprint1-release-preflight:
     if: ${{ (inputs.action == 'athlete-sprint1-release-preflight' || inputs.action == 'athlete-sprint1-staging-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
@@ -5489,7 +5428,6 @@ jobs:
             athlete-sprint1-release-evidence.json
           if-no-files-found: warn
           retention-days: 14
-
   athlete-sprint1-deploy-functions:
     if: ${{ inputs.action == 'athlete-sprint1-staging-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     needs: athlete-sprint1-release-preflight
@@ -5564,7 +5502,6 @@ jobs:
           path: athlete-sprint1-functions-deploy-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   command-center-862-release-preflight:
     name: Command Center — two-principal permission matrix, no mutation
     if: ${{ inputs.action == 'command-center-862-release-preflight' && github.ref == 'refs/heads/main' }}
@@ -5606,7 +5543,6 @@ jobs:
           CONFIRM_PROJECT: ${{ inputs.confirm_project }}
           COMMAND_CENTER_ACTION: ${{ inputs.action }}
         run: python3 scripts/staging/command-center-862-release.py preflight-publish
-
   command-center-862-staging-deploy:
     name: Command Center — three create-only Functions, additive Rules, seven Hosting assets
     if: ${{ inputs.action == 'command-center-862-staging-deploy' && inputs.protected_2c_deployment_approval == 'APPROVE_COMMAND_CENTER_STAGING_THREE_FUNCTIONS_RULES_SEVEN_HOSTING' && inputs.confirm_public_invocation == 'APPROVE_STAGING_APPLICATION_AUTH_TRANSPORT' }}
@@ -5687,7 +5623,6 @@ jobs:
           path: command-center-862-release-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-deploy-rules-hosting:
     if: ${{ inputs.action == 'athlete-sprint1-staging-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
     needs: athlete-sprint1-deploy-functions
@@ -5756,7 +5691,6 @@ jobs:
           path: athlete-sprint1-release-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
 
   athlete-sprint1-recovery-readonly:
     if: ${{ inputs.action == 'athlete-sprint1-recovery-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
@@ -5829,7 +5763,6 @@ jobs:
           path: sprint1-partial-recovery-diagnostic.json
           if-no-files-found: warn
           retention-days: 30
-
 
   athlete-sprint1-resume-readonly:
     name: Verify live partial state, rollback baseline and scoped IAM (read-only)
@@ -5905,7 +5838,6 @@ jobs:
           path: athlete-sprint1-resume-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-practice-readonly:
     name: Verify practice deployer's BOTH actAs accounts and create-only permissions — NO MUTATION
     needs: athlete-sprint1-resume-readonly
@@ -5975,7 +5907,6 @@ jobs:
           path: athlete-sprint1-resume-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-functions:
     name: Existing Profile — staging transport ONLY, never re-create Function
     needs: [athlete-sprint1-resume-readonly, athlete-sprint1-resume-practice-readonly]
@@ -6055,7 +5986,6 @@ jobs:
           path: athlete-sprint1-resume-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-skills-create:
     name: Practice deployer — create missing Skills ONLY (atomic create-only)
     needs: athlete-sprint1-resume-functions
@@ -6143,7 +6073,6 @@ jobs:
           path: athlete-sprint1-resume-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-skills-transport:
     name: Staging deployer — verify newly created Skills and enable app-auth transport
     needs: athlete-sprint1-resume-skills-create
@@ -6213,7 +6142,6 @@ jobs:
           path: athlete-sprint1-resume-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-rules-hosting:
     name: Reviewed additive Rules and exact 18-asset staging Hosting overlay
     needs: athlete-sprint1-resume-skills-transport
@@ -6268,7 +6196,6 @@ jobs:
           path: athlete-sprint1-release-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   athlete-sprint1-resume-acceptance:
     name: Protected synthetic Athlete, Parent, Coach, Management and Admin acceptance
     needs: athlete-sprint1-resume-rules-hosting
@@ -6315,7 +6242,6 @@ jobs:
           path: p0-acceptance-results.json
           if-no-files-found: warn
           retention-days: 30
-
 
   command-center-487-resume:
     name: Command Center run 487 — exact failed-target recovery
@@ -6431,7 +6357,6 @@ jobs:
           path: command-center-862-release-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   command-center-487-recovery-readonly:
     name: Command Center run 487 — incident inventory and operation readback only
     if: ${{ inputs.action == 'command-center-487-recovery-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
@@ -6497,7 +6422,6 @@ jobs:
           path: command-center-run487-recovery-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
   command-center-862-readonly-preflight:
     name: Command Center #862 — verified source and GET-only staging inventory
     if: ${{ inputs.action == 'command-center-862-readonly-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' }}
@@ -6563,7 +6487,6 @@ jobs:
           path: command-center-862-readonly-evidence.json
           if-no-files-found: warn
           retention-days: 30
-
 
   sprint3-group-skill-preflight:
     if: inputs.action == 'sprint3-group-skill-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
@@ -6675,7 +6598,6 @@ jobs:
           name: sprint3-group-skill-preflight-${{ github.run_id }}
           path: sprint3-evidence/
           if-no-files-found: error
-
 
   sprint3-group-skill-deploy:
     if: (inputs.action == 'sprint3-group-skill-deploy' || inputs.action == 'sprint3-group-skill-resume-hosting' || inputs.action == 'sprint3-group-skill-reconcile') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
@@ -6791,7 +6713,6 @@ jobs:
             sprint3group-*.json
           if-no-files-found: warn
 
-
   sprint4-staging-deploy:
     if: inputs.action == 'sprint4-staging-deploy' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -6869,7 +6790,6 @@ jobs:
             sprint4-before.json
             sprint4-release.jsonl
           if-no-files-found: warn
-
   sprint4-parent-hosting-only:
     if: inputs.action == 'sprint4-parent-hosting-only' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -6936,7 +6856,6 @@ jobs:
             sprint4-parent-1280.png
             sprint4-parent-390.png
           if-no-files-found: warn
-
   management-design-hosting:
     if: (inputs.action == 'management-design-readonly' || inputs.action == 'management-design-hosting-only') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7013,7 +6932,6 @@ jobs:
             management-design-live.json
             management-*.png
           if-no-files-found: warn
-
   sprint4-guardian-readonly:
     if: inputs.action == 'sprint4-guardian-readonly' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7056,7 +6974,6 @@ jobs:
             guardian-staging-audit.json
             guardian-deployed-staging.rules
           if-no-files-found: warn
-
   sprint4-guardian-release-preflight:
     if: inputs.action == 'sprint4-guardian-release-preflight' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7122,7 +7039,6 @@ jobs:
           name: sprint4-guardian-release-preflight-${{ github.run_id }}
           path: sprint4-guardian-preflight.json
           if-no-files-found: error
-
   sprint4-guardian-callable-readiness:
     if: inputs.action == 'sprint4-guardian-callable-readiness' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7189,7 +7105,6 @@ jobs:
             guardian-callable-rollback.json
             sprint4-guardian-package.json
           if-no-files-found: warn
-
   sprint4-guardian-staging-release:
     if: inputs.action == 'sprint4-guardian-staging-release' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7286,7 +7201,6 @@ jobs:
             sprint4-parent-1280.png
             sprint4-parent-390.png
           if-no-files-found: warn
-
   coach-studio-staging:
     if: (inputs.action == 'studio-preflight' || inputs.action == 'studio-deploy') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     environment: staging
@@ -7386,7 +7300,6 @@ jobs:
             studio-function-receipt.json
             studio-deployed.json
           if-no-files-found: ignore
-
   avatar-hosting-readonly:
     if: inputs.action == 'avatar-hosting-readonly' && inputs.release_id == 'avatar-r1-pr990' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7450,7 +7363,6 @@ jobs:
           sys.argv = ['release.py', 'check']
           main()
           PYTHON
-
   avatar-hosting-publish:
     if: inputs.action == 'avatar-hosting-publish' && inputs.release_id == 'avatar-r1-pr990' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7521,7 +7433,6 @@ jobs:
           sys.argv = ['release.py', 'PUBLISH_AVATAR_STAGING_ONLY']
           main()
           PYTHON
-
   avatar-polish-hosting:
     if: (inputs.action == 'avatar-polish-readonly' || inputs.action == 'avatar-polish-publish') && inputs.release_id == 'avatar-polish-4-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7575,7 +7486,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/avatar-polish/publish.py
-
   athlete-profile-update-hosting:
     if: (inputs.action == 'athlete-profile-update-readonly' || inputs.action == 'athlete-profile-update-publish') && inputs.release_id == 'athlete-profile-11-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7632,7 +7542,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/athlete-profile-update/publish.py
-
   athlete-route-hosting:
     if: (inputs.action == 'athlete-route-readonly' || inputs.action == 'athlete-route-publish') && inputs.release_id == 'athlete-route-17-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7689,7 +7598,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/athlete-route-staging/publish.py
-
   academy-checkout-return-hosting:
     if: (inputs.action == 'academy-checkout-return-readonly' || inputs.action == 'academy-checkout-return-publish') && inputs.release_id == 'academy-checkout-return-2-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7747,7 +7655,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/academy-checkout-return-staging/publish.py
-
   arsenal-router-hosting:
     if: (inputs.action == 'arsenal-router-readonly' || inputs.action == 'arsenal-router-publish') && inputs.release_id == 'arsenal-router-2-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7805,7 +7712,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/arsenal-router-staging/publish.py
-
   arsenal-page-hosting:
     if: (inputs.action == 'arsenal-page-readonly' || inputs.action == 'arsenal-page-publish') && inputs.release_id == 'arsenal-page-4-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7863,7 +7769,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/arsenal-page-staging/publish.py
-
   strength-menu-hosting:
     if: (inputs.action == 'strength-menu-readonly' || inputs.action == 'strength-menu-publish') && inputs.release_id == 'strength-menu-2-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
     runs-on: ubuntu-24.04
@@ -7921,7 +7826,6 @@ jobs:
         env:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/strength-menu-staging/publish.py
-
 
   arsenal-pillar-cards-hosting:
     if: (inputs.action == 'arsenal-pillar-cards-readonly' || inputs.action == 'arsenal-pillar-cards-publish') && inputs.release_id == 'arsenal-pillar-cards-4-files' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem'
@@ -7981,7 +7885,6 @@ jobs:
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.avatar_auth.outputs.access_token }}
         run: python3 scripts/releases/arsenal-pillar-cards-staging/publish.py
 
-
   arsenal-pillar-cards-acceptance:
     if: always() && inputs.release_id == 'arsenal-pillar-cards-4-files' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && (inputs.action == 'arsenal-pillar-cards-accept' || (inputs.action == 'arsenal-pillar-cards-publish' && needs.arsenal-pillar-cards-hosting.result == 'success'))
     needs: arsenal-pillar-cards-hosting
@@ -8012,7 +7915,6 @@ jobs:
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/arsenal-acceptance/node_modules/playwright/index.mjs
         run: node scripts/staging/arsenal-pillar-authenticated-acceptance.mjs
-
   arsenal-pillar-teen-acceptance:
     if: inputs.action == 'arsenal-pillar-cards-accept-teen' && inputs.release_id == 'arsenal-pillar-cards-4-files' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8065,7 +7967,6 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.fixture_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/arsenal-acceptance/node_modules/playwright/index.mjs
         run: node functions/scripts/arsenal-teen-staging-fixture.mjs
-
   testing-promotion-preflight:
     if: inputs.action == 'testing-promotion-preflight' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8115,7 +8016,6 @@ jobs:
           name: testing-promotion-staging-baseline-${{ github.run_id }}
           path: testing-promotion-staging-baseline.json
           if-no-files-found: error
-
   testing-promotion-install:
     if: (inputs.action == 'testing-promotion-install-check' || inputs.action == 'testing-promotion-install') && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8191,7 +8091,6 @@ jobs:
           name: testing-promotion-install-${{ github.run_id }}
           path: testing-promotion-install-receipt.json
           if-no-files-found: ignore
-
   testing-promotion-staging-permissions:
     if: inputs.action == 'testing-promotion-staging-permissions' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8272,7 +8171,6 @@ jobs:
           name: testing-promotion-permissions-${{ matrix.deployer }}-${{ github.run_id }}
           path: testing-promotion-staging-permissions.json
           if-no-files-found: error
-
   testing-promotion-ceremony-hosting:
     if: (inputs.action == 'testing-promotion-ceremony-check' || inputs.action == 'testing-promotion-ceremony-publish') && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8323,7 +8221,6 @@ jobs:
           TESTING_BASELINE_JSON: ${{ runner.temp }}/testing-promotion-baseline/testing-promotion-staging-baseline.json
           AVATAR_STAGING_ACCESS_TOKEN: ${{ steps.ceremony_auth.outputs.access_token }}
         run: python3 scripts/staging/testing-promotion-ceremony-hosting.py
-
   testing-promotion-browser-transport:
     if: inputs.action == 'testing-promotion-browser-transport' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8382,7 +8279,6 @@ jobs:
           name: testing-promotion-transport-${{ github.run_id }}
           path: testing-promotion-transport.json
           if-no-files-found: ignore
-
   testing-promotion-staging-acceptance:
     if: inputs.action == 'testing-promotion-staging-acceptance' && inputs.release_id == 'testing-promotion-1012' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     environment: staging
@@ -8467,7 +8363,6 @@ jobs:
             testing-promotion-staging-acceptance.json
             testing-promotion-results-hosting.json
           if-no-files-found: ignore
-
   athlete-os-cleanup-readonly:
     if: ((inputs.action == 'athlete-os-cleanup-readonly' || inputs.action == 'athlete-os-compare-readonly') && inputs.release_id == 'athlete-os-cleanup-1039' || inputs.action == 'athlete-os-compare-readonly' && contains(fromJSON('["leaderboard-1092","leaderboard-ready","athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id)) && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
@@ -8522,7 +8417,6 @@ jobs:
         uses: ./.github/actions/athlete-os-original-receipt
         with:
           staging-token: ${{ steps.staging_identity.outputs.access_token }}
-
   athlete-os-cleanup-hosting-resume:
     if: (inputs.action == 'athlete-os-cleanup-hosting-resume' && contains(fromJSON('["athlete-os-cleanup-1039","athlete-lessons-1116","spartan-clock-1122"]'), inputs.release_id) || inputs.action == 'leaderboard-staging-deploy' && inputs.release_id == 'leaderboard-1092') && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1
     runs-on: ubuntu-24.04
@@ -8564,7 +8458,6 @@ jobs:
         uses: ./.github/actions/athlete-1116-hosting-publish
         with:
           baseline: ${{ inputs.protected_2c_expected_hosting_version }}
-
   shadow-pilot-temp-fixture:
     if: inputs.action == 'shadow-pilot-temp-fixture' && inputs.release_id == 'shadow-pilot-1057' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_ONE_TEMP_STAGING_ATHLETE'
     environment: staging
@@ -8608,7 +8501,6 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/shadow-browser/node_modules/playwright/index.mjs
         run: node functions/scripts/shadow-pilot-staging-fixture.mjs
-
   home-arsenal-signed-in:
     if: inputs.action == 'home-arsenal-signed-in' && inputs.release_id == 'home-arsenal-nine-files' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_HOME_ARSENAL_SYNTHETIC_STAGING'
     environment: staging
@@ -8655,7 +8547,6 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/home-arsenal-browser/node_modules/playwright/index.mjs
         run: node functions/scripts/home-arsenal-staging-fixture.mjs
-
   spartan-first-signed-in:
     name: ${{ inputs.action }}
     if: >-
@@ -8708,7 +8599,6 @@ jobs:
           SANDMAN_STAGING_ACCESS_TOKEN: ${{ steps.stage_auth.outputs.access_token }}
           P0_PLAYWRIGHT: ${{ runner.temp }}/spartan-first-browser/node_modules/playwright/index.mjs
         run: node functions/scripts/${{ inputs.action == 'honor-direct-signed-in' && 'honor-direct' || 'spartan-first' }}-staging-fixture.mjs
-
   shadow-wrestling-temp-fixtures:
     if: inputs.action == 'shadow-pilot-temp-fixture' && ((inputs.release_id == 'shadow-wrestling-1067' && inputs.protected_2c_deployment_approval == 'APPROVE_SHADOW_TWO_SEQUENTIAL_TEMP_STAGING_ATHLETES') || (inputs.release_id == 'athlete-shortcuts-1083' && contains(fromJSON('["APPROVE_1083_ONE_TEMP_STAGING_ATHLETE","APPROVE_1083_BOARD"]'), inputs.protected_2c_deployment_approval))) && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == github.sha
     environment: staging
@@ -8758,7 +8648,6 @@ jobs:
             *) node functions/scripts/shadow-wrestling-staging-fixture.mjs path2legend
                node functions/scripts/shadow-wrestling-staging-fixture.mjs road2champion ;;
           esac
-
   management-desktop-1202:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
@@ -8797,7 +8686,6 @@ jobs:
       - run: python3 scripts/hosting/management-desktop-1202.py staging candidate
         env:
           HOSTING_TOKEN: ${{ steps.firebase.outputs.access_token }}
-
   adult-quest-1325-readonly:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
@@ -8841,7 +8729,6 @@ jobs:
           path: adult-quest-1325-preflight.json
           if-no-files-found: error
           retention-days: 7
-
   adult-quest-1325-awards-create:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.release_id == 'adult-quest-1325' && inputs.action == 'adult-quest-1325-awards-create' && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == '11dd8bf0e47171060744b9db1ffdf7fd91f09578' && inputs.protected_2c_expected_hosting_version == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_ADULT_1325_ONE_STAGING_AWARDS_FUNCTION'
     environment: staging
@@ -8888,7 +8775,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: adult-quest-awards-install-receipt, path: adult-quest-awards-install-receipt.json, if-no-files-found: error, retention-days: 7}
-
   adult-quest-1325-full-staging:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 &&
@@ -8940,7 +8826,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: adult-quest-full-staging-receipt, path: adult-quest-full-staging-receipt.json, if-no-files-found: error, retention-days: 7}
-
   adult-quest-1325-resume-promotion-hosting:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.release_id == 'adult-quest-1325' && inputs.action == 'adult-quest-1325-resume-promotion-hosting' && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == '11dd8bf0e47171060744b9db1ffdf7fd91f09578' && inputs.protected_2c_expected_hosting_version == github.sha && inputs.protected_2c_expected_hosting_release == '6c6f9c2d86405e1d71502e705f1d6e014bdca2a757bfd6bf83d189b69f8dbd3d' && inputs.protected_2c_deployment_approval == 'APPROVE_ADULT_1325_RESUME_PROMOTION_AND_HOSTING'
     environment: staging
@@ -8987,7 +8872,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: adult-quest-resume-receipt, path: adult-quest-resume-receipt.json, if-no-files-found: error, retention-days: 7}
-
 
   adult-quest-1325-signed-in:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.run_attempt == 1 && inputs.release_id == 'adult-quest-1325' && inputs.action == 'adult-quest-1325-signed-in' && inputs.confirm_project == 'sandman-combat-staging' && inputs.protected_2c_exact_merge_sha == '11dd8bf0e47171060744b9db1ffdf7fd91f09578' && inputs.protected_2c_expected_hosting_version == github.sha && inputs.protected_2c_deployment_approval == 'APPROVE_ADULT_1325_DISPOSABLE_STAGING_ACCEPTANCE'
@@ -9043,7 +8927,6 @@ jobs:
           path: ${{ runner.temp }}/adult-quest-preview/*.png
           if-no-files-found: error
           retention-days: 7
-
   youth-age-1340-readonly:
     if: inputs.release_id == 'youth-age-1340' && inputs.action == 'youth-age-1340-readonly' && inputs.confirm_project == 'sandman-combat-staging' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     environment: staging
@@ -9058,9 +8941,8 @@ jobs:
             scripts/staging
             .github/actions/youth-age-1340-readonly
       - uses: ./.github/actions/youth-age-1340-readonly
-
   coach-index-1345:
-    if: inputs.release_id == 'coach-index-1345' && inputs.action == 'coach-index-1345'
+    if: inputs.release_id == 'coach-index-1345' && inputs.action == 'coach-index-1345' || (inputs.release_id == 'parent-schedule-1348' && inputs.action == 'parent-schedule-1348')
     environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -9068,4 +8950,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: {persist-credentials: false}
-      - uses: ./.github/actions/coach-index-1345
+      - if: inputs.release_id == 'coach-index-1345'
+        uses: ./.github/actions/coach-index-1345
+      - if: inputs.release_id == 'parent-schedule-1348'
+        uses: ./.github/actions/parent-schedule-1348
