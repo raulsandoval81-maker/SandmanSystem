@@ -39,6 +39,23 @@ class ParityTests(unittest.TestCase):
                 (Path(d)/helper).write_bytes(b"require('./missing.js')")
                 with self.assertRaises(m.p.Blocked):m.source_overlay(zip_bytes(prior),d,spec,name)
 
+    def test_reviewed_precompiled_build_override_preserves_package(self):
+        for name in m.TARGETS:
+            with self.subTest(name=name),tempfile.TemporaryDirectory() as d:
+                entry="lib/competitions/"+name+".js";helper="lib/competitions/competitionAcademy.js"
+                pkg={"engines":{"node":"22"},"main":"lib/staging.js","scripts":{"build":"tsc -p .","lint":"eslint ."},"dependencies":{"firebase-admin":"12.0.0"}}
+                prior={"package.json":json.dumps(pkg).encode(),"package-lock.json":b'{"pinned":true}',"lib/staging.js":b"exports.old=1",entry:b"exports.old=1","lib/unrelated.js":b"exports.noChange=1"}
+                spec={"sourceFiles":{entry:m.sha(prior[entry])}}
+                for path,raw in [(entry,b"require('./competitionAcademy.js');"),(helper,b"exports.guard=true")]:
+                    f=Path(d)/path;f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(raw)
+                out=m.m.safe_entries(m.source_overlay(zip_bytes(prior),d,spec,name))
+                self.assertEqual(json.loads(out["package.json"]),{**pkg,"scripts":{**pkg["scripts"],"gcp-build":""}})
+                self.assertEqual({k for k in set(prior)|set(out) if prior.get(k)!=out.get(k)},{entry,helper,"package.json"})
+                for additional in ({"tsconfig.json":b"{}"},{"src/competitions/"+name+".ts":b"export {}"}):
+                    with self.assertRaises(m.p.Blocked):m.source_overlay(zip_bytes({**prior,**additional}),d,spec,name)
+                for scripts in ({"build":"other"},{"build":"tsc -p .","gcp-build":"tsc"},{"build":"tsc -p .","postinstall":"node rewrite.js"}):
+                    with self.assertRaises(m.p.Blocked):m.source_overlay(zip_bytes({**prior,"package.json":json.dumps({**pkg,"scripts":scripts}).encode()}),d,spec,name)
+
     def test_exact_five_paths(self):
         data=m.guard(APPROVED)
         assets=m.host_assets(m.m.REVIEW.parent,data)
