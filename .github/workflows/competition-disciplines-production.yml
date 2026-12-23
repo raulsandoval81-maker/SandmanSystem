@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -186,5 +186,54 @@ jobs:
         with:
           name: competition-stage1-production-receipt-${{ github.run_id }}
           path: competition-stage1-production-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  stage2-audience-production:
+    if: inputs.release == 'competition-stage2-1361' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_STAGE2_AUDIENCE_EXACT_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact protected inputs
+        run: python3 scripts/production/competition-stage2/release.py --guard-only
+      - uses: actions/checkout@v5
+        with:
+          ref: 2cbd9e21d1fd0fd34abdaefb5808c91e30e81aaa
+          path: stage2-reviewed-candidate
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/competition-stage2/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Verify candidate and offline privacy gate before authentication
+        run: |
+          test "$(git -C stage2-reviewed-candidate rev-parse HEAD)" = 2cbd9e21d1fd0fd34abdaefb5808c91e30e81aaa
+          python3 scripts/production/competition-stage2/test_release.py
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify live production archives, run exact overlays, and protect rollback
+        run: python3 scripts/production/competition-stage2/release.py stage2-reviewed-candidate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: competition-stage2-production-receipt-${{ github.run_id }}
+          path: competition-stage2-production-receipt.json
           if-no-files-found: warn
           retention-days: 14

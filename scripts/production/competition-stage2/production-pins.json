@@ -1,0 +1,54 @@
+{
+  "candidate": "2cbd9e21d1fd0fd34abdaefb5808c91e30e81aaa",
+  "release": "sites/sandman-main/channels/live/releases/1798050247791000",
+  "version": "sites/sandman-main/versions/72edca2c32d0ffd4",
+  "hostingManifest": "ae6422ebb79e404a7183fc47f9e85e723746bd81c7a603f3d954600cfe5d6a6c",
+  "hostingFileCount": 3189,
+  "hostingConfig": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+  "hosting": {
+    "/coaches/competition-schedule/competition-schedule.js": {
+      "sha256": "81a105c8fc301682927cb6d7a4424c0e1250ca199b1111accb117ef316dc00fc"
+    },
+    "/assets/js/competition-events.js": {
+      "sha256": "fce789cca97fee4259a0888fc900a480f552b6c259fd54b833d9638a00e4132a"
+    }
+  },
+  "functions": {
+    "listCompetitionEvents": {
+      "revision": "listcompetitionevents-00018-sow",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1798050082382238",
+        "object": "listCompetitionEvents/function-source.zip"
+      },
+      "archiveSHA": "c6099661772a9c13807d022f50267d878ff2463ed292c0f8b9ecc3a05677bf40"
+    },
+    "listMyCompetitionEvents": {
+      "revision": "listmycompetitionevents-00017-vil",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1798050136398518",
+        "object": "listMyCompetitionEvents/function-source.zip"
+      },
+      "archiveSHA": "df8d6c5fcd6acf7a937d0d056344b1544afc7e814ed9525629285fa40e3a77ae"
+    },
+    "upsertCompetitionEvent": {
+      "revision": "upsertcompetitionevent-00019-vot",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "generation": "1798050189353166",
+        "object": "upsertCompetitionEvent/function-source.zip"
+      },
+      "archiveSHA": "0b1d0aefc51816757e6b0c92fa07352225aa37b15aa093b01ead8707e0e8091c"
+    },
+    "setCompetitionPublication": {
+      "revision": "setcompetitionpublication-00017-zep",
+      "source": {
+        "bucket": "gcf-v2-sources-889326401061-us-central1",
+        "object": "setCompetitionPublication/function-source.zip",
+        "generation": "1797732211521894"
+      },
+      "archiveSHA": "165dff3f1b37a7dd6d7b2acd27352e11408e4f768b231c135857e4eb94b1bdb8"
+    }
+  }
+}
