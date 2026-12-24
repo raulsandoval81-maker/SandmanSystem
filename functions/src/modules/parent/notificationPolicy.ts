@@ -28,3 +28,11 @@ export function bulletinArchived(row: DocumentData, now = Date.now()): boolean {
   const created = millis(row.createdAt);
   return Number.isFinite(created) && created + 14 * day <= now;
 }
+
+export function resourceNotice(row: DocumentData): boolean {
+  return row.category === "Family Resource" && typeof row.resourceUrl === "string" &&
+    /^\/parent\/system\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.html$/.test(row.resourceUrl);
+}
+export function resourceArchived(row: DocumentData, now=Date.now()): boolean {
+  return parentArchived(row,now) || row.active === false;
+}

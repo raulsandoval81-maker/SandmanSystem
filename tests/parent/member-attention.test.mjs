@@ -12,7 +12,7 @@ test("Parent Home retains exactly four direct cards and shows Updates in Home an
  assert.equal((nav.match(/href:\s*"\/parent\/settings\//g)||[]).length,0);
  const messages=read("public/parent/messages/index.html");
  assert.doesNotMatch(messages,/Team Bulletin|Athlete Updates|Communication Center/);
- assert.match(home,/data-member-alert="updates"/);assert.doesNotMatch(home,/href="\/parent\/messages\/"|data-member-alert="progress"/);assert.match(nav,/data-member-alert="messages"/);
+ assert.match(home,/data-member-alert="updates"/);assert.doesNotMatch(home,/href="\/parent\/messages\/"|data-member-alert="progress"/);assert.match(nav,/data-member-alert="drawer"/);
  const ui=read("public/parent/messages/conversations.js");
  for(const label of ["New Conversation","Teen conversations","Conversation history"])assert.ok(ui.includes(label));
 });
@@ -81,4 +81,13 @@ test("schedule notice expiration uses academy-local midnight including DST",()=>
  assert.equal(academyNoticeExpiry("2027-03-14","America/Los_Angeles"),"2027-03-15T07:00:00.000Z");
  assert.equal(academyNoticeExpiry("2026-12-24","America/Los_Angeles"),"2026-12-25T08:00:00.000Z");
  assert.throws(()=>academyNoticeExpiry("2027-02-30"));
+});
+
+test("Drawer mirrors Home, then Message Coach and Family Resources",()=>{
+ const nav=read("public/assets/js/parent-nav.js");
+ const labels=[...nav.matchAll(/label: "([^"]+)", href:/g)].map(m=>m[1]);
+ assert.deepEqual(labels,["Home","My Athlete","Athlete Updates","Bulletin","Schedule","Message Coach","Family Resources"]);
+ assert.match(nav,/Family Resources", href: "\/parent\/system\/", alert:"resources"/);
+ assert.equal(attentionLabel("resources",1),"new resource");
+ assert.match(read("public/parent/system/index.html"),/family-resource-notices/);
 });

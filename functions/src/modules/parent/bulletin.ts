@@ -1,6 +1,7 @@
 import { signalAttention } from "./attentionSignal";
-import { bulletinArchived } from "./notificationPolicy";
+import { bulletinArchived, resourceNotice, resourceArchived } from "./notificationPolicy";
 import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
+import { athleteScheduleDisciplineIds } from "../../schedules/crossTrainingPolicy";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
@@ -47,7 +48,8 @@ export const bulletin = onCall(async (req) => {
     surface,
   } = req.data || {};
   const scheduleSurface = surface === "schedule";
-  allow(!scheduleSurface || role === "parent");
+  const resourceSurface = surface === "resources";
+  allow((!scheduleSurface && !resourceSurface) || role === "parent");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -148,6 +150,7 @@ export const bulletin = onCall(async (req) => {
           "banner",
           "bannerCleared",
           "locationName",
+          "category","resourceUrl",
         );
       const page = await tx.get(query.limit(pageSize + 1));
       docs = page.docs.slice(0, pageSize);
@@ -171,6 +174,9 @@ export const bulletin = onCall(async (req) => {
         if(scoped) authorized.push({...scoped,id:doc.id,archived:bulletinArchived(scoped,now),createdAt:date(scoped.createdAt),expiresAt:date(scoped.expiresAt)});
         continue;
       }
+      // A resource release is never also a general Bulletin notification.
+      if (n.category === "Family Resource" && (!resourceSurface || !resourceNotice(n))) continue;
+      if (resourceSurface && !resourceNotice(n)) continue;
       if (
         n.teamId !== "law" ||
         n.deleted ||
@@ -213,13 +219,12 @@ export const bulletin = onCall(async (req) => {
           scope !== "all" &&
           !(
             scope === "discipline" &&
-            discipline &&
-            sport(n.discipline) === discipline
+            (resourceSurface ? athleteScheduleDisciplineIds(profile).map(sport).includes(sport(n.discipline)) : discipline && sport(n.discipline) === discipline)
           )
         )
           continue;
       }
-      const archived = bulletinArchived(n,now);
+      const archived = resourceSurface ? resourceArchived(n,now) : bulletinArchived(n,now);
       authorized.push({
         ...n,
         id: doc.id,

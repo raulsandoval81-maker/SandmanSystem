@@ -1,7 +1,7 @@
 import {loadNotices} from "./notice-attention.js";
 import { db, functions, httpsCallable, requireRealUser } from "/assets/js/firebase-init-para.js";
 import { linkedRoster, cleanId, unreadConversations } from "./member-attention-policy.js";
-import { parentScheduleCounts } from "./parent-schedule-attention.js";
+import { parentScheduleCounts, parentResourceCounts } from "./parent-schedule-attention.js";
 import { publishAttention } from "./member-attention-badges.js";
 import { filterScheduleForAthlete, loadPublishedAthleteSchedule } from "./location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "./location-schedule-live-state.js";
@@ -39,6 +39,7 @@ export async function refreshParentAttention(){
   call("getParentInbox",{countOnly:true}).then(async r=>{publishAttention("updates",Number(r.data?.updatesUnreadCount ?? r.data?.unreadCount)||0); publishAttention("schedule",(Number(r.data?.scheduleUnreadCount)||0)+await parentScheduleCounts(athletes));}),
   parentThreads(athletes).then(items=>{const known=items.every(x=>x.verified);const count=known?unreadConversations(items):0;publishAttention("messages",count);copy("parentCommunicationStatus",known?"Message your athlete’s coach":"Open coach conversations",known?"Mensaje al entrenador":"Abrir conversaciones");}),
   loadNotices("parent",bulletinAthlete.id,{countOnly:true}),
+  parentResourceCounts(athletes).then(count=>publishAttention("resources",count)),
   loadSchedule(defaultAthlete).catch(()=>copy("parentScheduleStatus","Schedule unavailable","Horario no disponible")),
  ];
  await Promise.allSettled(tasks);

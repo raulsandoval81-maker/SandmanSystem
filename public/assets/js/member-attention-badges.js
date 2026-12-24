@@ -18,7 +18,7 @@ export function refreshAttention(){
   style();
   for(const el of document.querySelectorAll("[data-member-alert]")){
     const key=el.dataset.memberAlert;
-    const count=states.get(key)||0;
+    const count=key==='drawer'?(states.get('messages')||0)+(states.get('resources')||0):states.get(key)||0;
     let badge=el.querySelector(":scope > .member-attention-badge");
     if(!badge){badge=document.createElement("span");badge.className="member-attention-badge";el.append(badge);}
     const label=attentionLabel(key,count,currentLanguage());

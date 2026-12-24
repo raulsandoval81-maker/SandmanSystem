@@ -189,7 +189,10 @@ function syncCategoryTitle() {
     ).trim();
 
   const isOther =
-    category === "Other";
+    category === "Other" || category === "Family Resource";
+  const resourceField=document.getElementById("bc-resource-field");
+  if(resourceField)resourceField.hidden=category!=="Family Resource";
+  if(audTypeEl){audTypeEl.disabled=category==="Family Resource";if(audTypeEl.disabled)audTypeEl.value="parents";}
 
   if (!titleEl) return;
 
@@ -216,7 +219,7 @@ function getTitle() {
     return "";
   }
 
-  if (category !== "Other") {
+  if (category !== "Other" && category !== "Family Resource") {
     return category;
   }
 
@@ -333,7 +336,7 @@ btnPost?.addEventListener(
         messageEl?.value || ""
       ).trim();
 
-    const audienceType =
+    const audienceType = category === "Family Resource" ? "parents" :
       String(
         audTypeEl?.value || "all"
       )
@@ -391,6 +394,13 @@ btnPost?.addEventListener(
     setStatus("Posting…");
 
     try {
+      let resourceUrl="";
+      if(category==="Family Resource"){
+        resourceUrl=document.getElementById("bc-resource-url").value.trim();
+        if(!/^\/parent\/system\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.html$/.test(resourceUrl))throw Error("Enter the published Family Resources guide path.");
+        const result=await fetch(resourceUrl,{method:"HEAD",cache:"no-store",redirect:"error"});
+        if(!result.ok||!String(result.headers.get("content-type")).includes("text/html"))throw Error("Publish the guide before announcing it.");
+      }
       const expiration=document.getElementById("bc-expires-on")?.value;
       const expiresAt=expiration?academyNoticeExpiry(expiration,"America/Los_Angeles"):null;
       if(expiresAt&&Date.parse(expiresAt)<=Date.now())throw Error("Choose today or a future expiration date.");
@@ -407,6 +417,7 @@ btnPost?.addEventListener(
           message,
 
           ...(expiresAt?{expiresAt}:{}),
+          ...(resourceUrl?{resourceUrl}:{}),
           pinned: false,
           archived: false,
           deleted: false,
@@ -449,6 +460,7 @@ btnPost?.addEventListener(
       }
 
       document.getElementById("bc-expires-on").value="";
+      document.getElementById("bc-resource-url").value="";
       syncCategoryTitle();
       syncScopeControls();
 

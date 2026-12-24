@@ -391,3 +391,21 @@ test("schedule publisher emits only genuine relevant changes with one shared rea
  await call("polish-west-guardian",{surface:"schedule",readId:n});
  assert.equal((await call("polish-west-guardian",{surface:"schedule",countOnly:true})).unreadCount,0);
 });
+
+test("new family resources are explicitly scoped releases, not bulletin duplicates", async()=>{
+ const {bulletin}=require("../lib/modules/parent/bulletin");
+ await set("athletes/resource-child",{authUid:"resource-kid",locationId:"resource-west",age:12,discipline:"wrestling"});
+ await set("parentAthleteLinks/resource-link",{parentUid:"resource-parent",athleteUid:"resource-child",status:"active"});
+ const base={teamId:"law",category:"Family Resource",audienceType:"parents",locationId:"resource-west",createdAt:new Date(),title:"New guide",message:"Read the family guide",resourceUrl:"/parent/system/handouts/new-guide.html"};
+ await set("paraAnnouncements/resource-new",base);
+ await set("paraAnnouncements/resource-invalid",{...base,resourceUrl:"https://example.invalid"});
+ const r=(uid,data)=>bulletin.run({auth:{uid},data:{role:"parent",athleteId:"resource-child",...data}});
+ const view=await r("resource-parent",{surface:"resources"});
+ assert.equal(view.unreadCount,1);
+ assert.equal(view.items[0].resourceUrl,base.resourceUrl);
+ assert.equal((await r("resource-parent",{})).items.some(x=>x.id==="resource-new"),false);
+ await deny(r("resource-parent",{readId:"resource-new"}));
+ await deny(r("stranger",{surface:"resources",readId:"resource-new"}));
+ await r("resource-parent",{surface:"resources",readId:"resource-new"});
+ assert.equal((await r("resource-parent",{surface:"resources",countOnly:true})).unreadCount,0);
+});
