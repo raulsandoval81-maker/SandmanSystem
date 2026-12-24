@@ -15,14 +15,14 @@ export function compactClockParts(event, now = new Date()) {
   const days = competitionCalendarDays(event, now);
   if (!Number.isFinite(days)) return [];
   if (days < 0) return [{value:"In progress",unit:""}];
-  if (days >= 60) return [{value:days,unit:"days"}];
+  if (days >= 30) return [{value:days,unit:"days"}];
   const ms = Math.max(0, zonedEventAnchor(event).getTime() - now.getTime());
   if (!Number.isFinite(ms)) return [{value:days,unit:"days"}];
   if (days === 0 && !ms) return [{value:"Today",unit:""}];
   const d = Math.floor(ms / DAY);
   const h = Math.floor(ms % DAY / 3600000);
   const m = Math.floor(ms % 3600000 / 60000);
-  return [...(d ? [{value:d,unit:"days"}] : []), {value:h,unit:"hours"}, ...(days < 30 ? [{value:m,unit:"minutes"}] : [])];
+  return [...(d ? [{value:d,unit:"days"}] : []), {value:h,unit:"hours"}, ...(days < 15 ? [{value:m,unit:"minutes"}] : [])];
 }
 export function compactCountdown(event, now = new Date()) {
   const parts = compactClockParts(event, now);

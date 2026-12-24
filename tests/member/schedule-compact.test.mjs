@@ -6,15 +6,15 @@ import { splitNextTrainingDay, splitParentCompetitions } from "../../public/pare
 import { splitAuditedMemberCompetitionEvents } from "../../public/assets/js/competition-events.js";
 const now = new Date("2026-12-24T06:15:00Z");
 const event = (name,startDate,match="match",extra={}) => ({name,startDate,endDate:startDate,publicationStatus:"published",status:"active",stage1CompetitionReview:{match,organization:"SCWAY"},...extra});
-test("countdowns switch at 30 and 60 calendar days, including long horizons",()=>{
-  assert.match(compactCountdown(event("29","2027-01-21"),now),/m$/);
-  assert.match(compactCountdown(event("30","2027-01-22"),now),/h$/);
-  assert.match(compactCountdown(event("44","2027-02-05"),now),/h$/);
-  assert.match(compactCountdown(event("45","2027-02-06"),now),/h$/);
-  assert.match(compactCountdown(event("59","2027-02-20"),now),/h$/);
+test("countdowns switch at 15 and 30 calendar days, including long horizons",()=>{
+  assert.match(compactCountdown(event("14","2027-01-06"),now),/m$/);
+  assert.match(compactCountdown(event("15","2027-01-07"),now),/h$/);
+  assert.match(compactCountdown(event("29","2027-01-21"),now),/h$/);
+  assert.equal(compactCountdown(event("30","2027-01-22"),now),"30 days");
   assert.equal(compactCountdown(event("60","2027-02-21"),now),"60 days");
-  assert.deepEqual(compactClockParts(event("59","2027-02-20"),now).map(p=>p.unit),["days","hours"]);
-  assert.deepEqual(compactClockParts(event("60","2027-02-21"),now).map(p=>p.unit),["days"]);
+  assert.deepEqual(compactClockParts(event("14","2027-01-06"),now).map(p=>p.unit),["days","hours","minutes"]);
+  assert.deepEqual(compactClockParts(event("15","2027-01-07"),now).map(p=>p.unit),["days","hours"]);
+  assert.deepEqual(compactClockParts(event("30","2027-01-22"),now).map(p=>p.unit),["days"]);
   assert.equal(compactCountdown(event("210","2027-07-21"),now),"210 days");
   assert.equal(compactCountdown(event("today","2026-12-23"),now),"Today");
 });
