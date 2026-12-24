@@ -27,7 +27,6 @@ import {
   resolveParentAthleteContext,
   resolveParentDisciplineXp
 } from "/assets/js/parent-athlete-context.js";
-import { hideTeenPlan, mountTeenPlan } from "/assets/js/teen-nutrition-plan-pane.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 
 const params = new URLSearchParams(window.location.search);
@@ -810,7 +809,6 @@ console.log(
 
     if (auth.currentUser?.uid !== userUid) return;
     renderAthlete(athlete);
-    void mountTeenPlan(document.getElementById("parent-teen-nutrition-plan"), athleteUid, "guardian");
 
     document.body.classList.remove("auth-pending");
     document.body.classList.add("auth-ready");
@@ -839,7 +837,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   onAuthStateChanged(auth, async (user) => {
     showParentGarden();
-    hideTeenPlan(document.getElementById("parent-teen-nutrition-plan"));
     if (!user || !user.uid) {
       redirectToAuth();
       return;

@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -469,5 +469,57 @@ jobs:
         with:
           name: parent-commitment-home-production-journal-${{ github.run_id }}
           path: parent-commitment-home-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
+  parent-my-athlete-hosting-production:
+    if: inputs.release == 'parent-my-athlete' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_MY_ATHLETE_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: f12707e2f79eb769ce2d2f05414316f5a9885c9c
+          path: parent-my-athlete-reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /public/parent/my-athlete/
+            /tests/parent/my-athlete-simplified.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Verify pinned files and presentation tests before authentication
+        run: |
+          python3 scripts/production/parent_my_athlete_release.py guard-only
+          python3 scripts/production/parent_my_athlete_release.py selftest
+          python3 scripts/production/parent_my_athlete_release.py verify parent-my-athlete-reviewed
+          cd parent-my-athlete-reviewed
+          node --test tests/parent/my-athlete-simplified.test.mjs
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify rollback and publish exactly three My Athlete files
+        run: python3 -u scripts/production/parent_my_athlete_release.py release parent-my-athlete-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parent-my-athlete-production-journal-${{ github.run_id }}
+          path: parent-my-athlete-production.jsonl
           if-no-files-found: warn
           retention-days: 14
