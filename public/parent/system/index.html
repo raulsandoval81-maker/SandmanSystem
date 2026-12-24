@@ -16,6 +16,7 @@
     </section>
 
     <div class="system-shell">
+      <section class="resource-section" id="family-resource-notices" hidden aria-label="New Family Resources"></section>
       <section class="resource-section" aria-labelledby="startHereTitle">
         <div class="resource-section__heading"><p class="handout-type"><span class="en">Start Here</span><span class="es">Comience Aquí</span></p><h2 id="startHereTitle"><span class="en">What families should know</span><span class="es">Lo que las familias deben saber</span></h2></div>
         <div class="system-overview-grid">
@@ -67,5 +68,10 @@
   </main>
   <script src="/assets/js/parent-shell.js"></script>
   <script type="module" src="/parent/system/system-context.js"></script>
+<script type="module">
+import { getParentRoster } from "/assets/js/parent-attention.js";
+import { renderParentResourceNotices } from "/assets/js/parent-schedule-attention.js";
+getParentRoster().then(({athletes})=>renderParentResourceNotices(document.getElementById("family-resource-notices"),athletes)).catch(()=>{});
+</script>
 </body>
 </html>

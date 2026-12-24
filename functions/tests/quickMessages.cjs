@@ -339,3 +339,78 @@ test("notice pages bound receipt lookups, preserve pins and accept a single auth
   });
   assert.equal(pins.items.find((n) => n.id === "test00").unread, false);
 });
+
+test("notification policy retains records but excludes expired counts and separates schedule", async () => {
+ const {getParentInbox}=require("../lib/modules/parent/getParentInbox");
+ const {bulletinArchived,parentArchived}=require("../lib/modules/parent/notificationPolicy");
+ const now=Date.now(),old=new Date(now-31*86400000);
+ await set("athletes/polish",{authUid:"polish-kid",locationId:"polish-west",discipline:"wrestling",age:12});
+ await set("parentAthleteLinks/polish_link",{parentUid:"polish-parent",athleteUid:"polish",status:"active"});
+ const base={parentUid:"polish-parent",athleteId:"polish",read:false,createdAt:new Date()};
+ for(const [id,patch] of Object.entries({stripe:{type:"XP_MILESTONE"},cooldown:{type:"COOLDOWN_STARTED"},old:{type:"COACH_NOTE",createdAt:old},pinned:{type:"PROMOTED",archived:true},schedule:{type:"TOURNAMENT_POSTED"}}))await set("parentInbox/polish_"+id,{...base,...patch});
+ const call=data=>getParentInbox.run({auth:{uid:"polish-parent"},data});
+ const active=await call({});
+ assert.equal(active.unreadCount,2);assert.equal(active.scheduleUnreadCount,1);
+ assert.equal((await call({surface:"schedule"})).items[0].id,"polish_schedule");
+ const archive=await call({archive:true});assert.equal(archive.items.length,2);
+ assert.ok(archive.items.every(x=>x.archived&&x.read));assert.equal((await db.doc("parentInbox/polish_old").get()).exists,true);
+ assert.equal((await call({countOnly:true})).unreadCount,2);
+ assert.ok(bulletinArchived({createdAt:new Date(now-15*86400000)},now));
+ assert.equal(bulletinArchived({createdAt:old,pinned:true},now),false);
+ assert.ok(bulletinArchived({createdAt:old,pinned:true,expiresAt:new Date(now-1)},now));
+ assert.equal(parentArchived({createdAt:new Date(now-29*86400000)},now),false);
+ await set("parentAthleteLinks/polish_link",{revokedAt:new Date()});
+ assert.equal((await call({archive:true})).items.length,0);
+});
+
+test("schedule publisher emits only genuine relevant changes with one shared read receipt",async()=>{
+ const {schedulePublicationDelta,scheduleNoticeForAthlete}=require("../lib/modules/parent/scheduleNoticePolicy");
+ const {scheduleChangeNotices}=require("../lib/modules/parent/scheduleChangeNotices");
+ const {bulletin}=require("../lib/modules/parent/bulletin");
+ const id="polish-west";
+ const row={title:"Youth Wrestling",day:"Monday",start:"18:00",end:"19:00",audience:"discipline",discipline:"wrestling",category:"combat"};
+ const base={locationId:id,status:"published",locationName:"West",weekly:[row],events:[],banner:{active:false}};
+ assert.equal(schedulePublicationDelta(id,base,{...base,publishedAt:new Date()}),null);
+ const next={...base,weekly:[{...row,start:"18:30"}]};
+ const delta=schedulePublicationDelta(id,base,next);assert.equal(delta.changes.length,2);
+ assert.equal(scheduleNoticeForAthlete(delta,"x",{locationId:"east",age:12,discipline:"wrestling"},[]),null);
+ assert.equal(scheduleNoticeForAthlete(delta,"x",{locationId:id,age:12,discipline:"boxing"},[]),null);
+ assert.equal(scheduleNoticeForAthlete(delta,"x",{locationId:id,age:16,discipline:"wrestling"},[]),null);
+ assert.ok(scheduleNoticeForAthlete(delta,"x",{locationId:id,age:12,discipline:"wrestling"},[]));
+ const event={id:"synthetic-polish-1",time:new Date().toISOString(),params:{locationId:id},data:{before:{data:()=>base},after:{exists:true,data:()=>next}}};
+ await scheduleChangeNotices.run(event);await scheduleChangeNotices.run(event);
+ const docs=await db.collection("scheduleNotices").where("locationId","==",id).get();assert.equal(docs.size,1);
+ const n=docs.docs[0].id;
+ await set("athletes/polish-west-child",{locationId:id,age:12,discipline:"wrestling",authUid:"polish-west-kid"});
+ await set("parentAthleteLinks/polish-west-parent",{parentUid:"polish-west-guardian",athleteUid:"polish-west-child",status:"active"});
+ const call=(uid,data)=>bulletin.run({auth:{uid},data:{role:"parent",athleteId:"polish-west-child",...data}});
+ const first=await call("polish-west-guardian",{surface:"schedule"});
+ assert.equal(first.unreadCount,1);assert.match(first.items[0].message,/18:30/);
+ assert.equal((await call("polish-west-guardian",{})).items.some(x=>x.id===n),false);
+ await deny(call("stranger",{surface:"schedule",readId:n}));
+ await call("polish-west-guardian",{surface:"schedule",readId:n});
+ assert.equal((await call("polish-west-guardian",{surface:"schedule",countOnly:true})).unreadCount,0);
+});
+
+test("new family resources are explicitly scoped releases, not bulletin duplicates", async()=>{
+ const {bulletin}=require("../lib/modules/parent/bulletin");
+ await set("athletes/resource-child",{authUid:"resource-kid",locationId:"resource-west",age:12,discipline:"wrestling"});
+ await set("parentAthleteLinks/resource-link",{parentUid:"resource-parent",athleteUid:"resource-child",status:"active"});
+ const base={teamId:"law",category:"Family Resource",audienceType:"parents",locationId:"resource-west",createdAt:new Date(),title:"New guide",message:"Read the family guide",resourceUrl:"/parent/system/handouts/new-guide.html"};
+ await set("paraAnnouncements/resource-new",base);
+ await set("paraAnnouncements/resource-invalid",{...base,resourceUrl:"https://example.invalid"});
+ const r=(uid,data)=>bulletin.run({auth:{uid},data:{role:"parent",athleteId:"resource-child",...data}});
+ const pages=async(data={})=>{
+   let after=null,items=[],unreadCount=0;
+   do{const page=await r("resource-parent",{...data,after});items.push(...page.items);unreadCount+=page.unreadCount;after=page.next;}while(after);
+   return {items,unreadCount};
+ };
+ const view=await pages({surface:"resources"});
+ assert.equal(view.unreadCount,1);
+ assert.equal(view.items[0].resourceUrl,base.resourceUrl);
+ assert.equal((await pages({})).items.some(x=>x.id==="resource-new"),false);
+ await deny(r("resource-parent",{readId:"resource-new"}));
+ await deny(r("stranger",{surface:"resources",readId:"resource-new"}));
+ await r("resource-parent",{surface:"resources",readId:"resource-new"});
+ assert.equal((await pages({surface:"resources",countOnly:true})).unreadCount,0);
+});

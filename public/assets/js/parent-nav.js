@@ -2,16 +2,16 @@ import { refreshAttention } from "./member-attention-badges.js";
 const navGroups = [
   { label: "Family", links: [
     { label: "Home", href: "/parent/" },
-    { label: "My Athlete", href: "/parent/my-athlete/", alert:"progress" },
-    { label: "Schedule", href: "/parent/schedule/" }
-  ] },
-  { label: "Communications", links: [
-    { label: "Message Coach", href: "/parent/messages/", alert:"messages" },
-    { label: "Bulletin", href: "/communications/parent/announcements-feed.html", alert:"bulletin" },
+    { label: "My Athlete", href: "/parent/my-athlete/" },
     { label: "Athlete Updates", href: "/parent/updates/", alert:"updates" }
   ] },
+  { label: "Communications", links: [
+    { label: "Bulletin", href: "/communications/parent/announcements-feed.html", alert:"bulletin" },
+    { label: "Schedule", href: "/parent/schedule/", alert:"schedule" }
+  ] },
   { label: "", links: [
-    { label: "Family Resources", href: "/parent/system/" }
+    { label: "Message Coach", href: "/parent/messages/", alert:"messages" },
+    { label: "Family Resources", href: "/parent/system/", alert:"resources" }
   ] }
 ];
 
@@ -41,7 +41,7 @@ export function initParentNavigation() {
   document.body.classList.add("parent-member-app");
   const header = document.createElement("header");
   header.className = "parent-member-header";
-  header.innerHTML = `<button class="parent-menu-toggle" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span class="en">Menu</span><span class="es" style="display:none">Menú</span></button><div><p>Sandman Family</p><a href="/parent/">Parent</a></div>`;
+  header.innerHTML = `<button class="parent-menu-toggle" data-member-alert="drawer" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span class="en">Menu</span><span class="es" style="display:none">Menú</span></button><div><p>Sandman Family</p><a href="/parent/">Parent</a></div>`;
 
   const aside = document.createElement("aside");
   aside.id = "parentSidebar";
@@ -108,15 +108,17 @@ export function initParentNavigation() {
     toggle.setAttribute("aria-expanded", String(opening));
     aside.inert=!opening;
     aside.setAttribute("aria-hidden",String(!opening));
-    if (opening) { aside.querySelector(".parent-drawer-close")?.focus(); void loadAttention(); } else toggle.focus();
+    if (opening) { aside.querySelector(".parent-drawer-close")?.focus(); void refreshDrawerAttention(); } else toggle.focus();
   });
   aside.querySelector(".parent-drawer-close").addEventListener("click",()=>closeParentNav(true));
   const attention=import("./notice-attention.js").then(m=>m.drawerRefresh(()=>import("./parent-attention.js").then(a=>a.refreshParentAttention()).catch(()=>{})));
   const loadAttention=(force=false)=>attention.then(refresh=>refresh(force));
+  let lastDrawerRefresh=0;
+  const refreshDrawerAttention=()=>{const now=Date.now(),force=now-lastDrawerRefresh>=30000;if(force)lastDrawerRefresh=now;return loadAttention(force);};
   refreshAttention();
   import("./notice-attention.js").then(m=>m.watchAttention(()=>loadAttention(true)));
   if (location.pathname === "/parent/" || location.pathname === "/parent/index.html") {
-    void loadAttention();
+    void refreshDrawerAttention();
     import("./notice-attention.js").then(m=>m.refreshOnReturn(()=>loadAttention(true)));
   }
   backdrop.addEventListener("click", () => closeParentNav(true));

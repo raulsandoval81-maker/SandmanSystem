@@ -417,14 +417,14 @@ function renderBulletinFeed() {
     if(post.archived || post.active===false || expiry<=Date.now()) archive.push({...post,pinned:false});
     else (post.pinned?pinned:active).push(post);
   }
-  archive.push(...active.splice(INITIAL_VISIBLE));
+  const olderActive=active.splice(INITIAL_VISIBLE);
   archive.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
   const group=(title,items)=>items.length?"<h2>"+title+"</h2>"+items.map(renderBulletinItem).join(""):"";
   feedEl.innerHTML=group("Pinned notices",pinned)+group("Latest posts",active)+
-    (showAllAnnouncements?group("Archive",archive):"");
+    (showAllAnnouncements?group("Older active posts",olderActive)+group("Archive",archive):"");
   bindNotices(feedEl,currentAnnouncements,"parent",currentAthleteUid);
-  bulletinMoreWrap.hidden=!archive.length;
-  bulletinMoreBtn.textContent=showAllAnnouncements?"Close archive":"View archive ("+archive.length+")";
+  bulletinMoreWrap.hidden=!(archive.length+olderActive.length);
+  bulletinMoreBtn.textContent=showAllAnnouncements?"Show less":"View more / archive ("+(archive.length+olderActive.length)+")";
 }
 
 bulletinMoreBtn?.addEventListener(

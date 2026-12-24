@@ -1,4 +1,7 @@
 import { signalAttention } from "./attentionSignal";
+import { bulletinArchived, resourceNotice, resourceArchived, millis } from "./notificationPolicy";
+import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
+import { athleteScheduleDisciplineIds, athleteHomeLocationId } from "../../schedules/crossTrainingPolicy";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
@@ -42,7 +45,11 @@ export const bulletin = onCall(async (req) => {
     archiveOnly,
     after,
     includePins,
+    surface,
   } = req.data || {};
+  const scheduleSurface = surface === "schedule";
+  const resourceSurface = surface === "resources";
+  allow((!scheduleSurface && !resourceSurface) || role === "parent");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -89,7 +96,9 @@ export const bulletin = onCall(async (req) => {
         Array.isArray(x) ? x : [],
       ),
     ];
-    const posts = db.collection("paraAnnouncements");
+    const posts = db.collection(scheduleSurface ? "scheduleNotices" : "paraAnnouncements");
+    const assignments = scheduleSurface ? (await tx.get(db.collection("athleteCrossTrainingAssignments").where("athleteId","==",athleteId).where("status","==","active"))).docs.map(d=>d.data()) : [];
+    const now = Date.now();
     const receipts = db
       .collection("bulletinReaders")
       .doc(uid)
@@ -103,9 +112,17 @@ export const bulletin = onCall(async (req) => {
       allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId));
       docs = [await tx.get(posts.doc(readId))];
     } else {
-      let query = posts
-        .orderBy("createdAt", "desc")
-        .orderBy(FieldPath.documentId(), "desc");
+      let query;
+      if(resourceSurface){
+        // A resource count must not scan every historical team announcement.
+        query=posts.where("category","==","Family Resource").orderBy(FieldPath.documentId());
+      }else if(scheduleSurface){
+        const home=athleteHomeLocationId(profile);
+        const ids=[...new Set([home,...assignments.filter(a=>a.approvedBy&&a.homeLocationId===home&&(!Number.isFinite(millis(a.activeFrom))||millis(a.activeFrom)<=now)&&(!Number.isFinite(millis(a.activeTo))||millis(a.activeTo)>=now)).map(a=>a.hostLocationId)].filter(x=>typeof x==="string"&&x))];
+        if(!ids.length)return {items:[],unreadCount:0,unreadIds:[],next:null};
+        allow(ids.length<=30);
+        query=posts.where("locationId","in",ids).orderBy(FieldPath.documentId());
+      }else query=posts.orderBy("createdAt","desc").orderBy(FieldPath.documentId(),"desc");
       if (after) {
         allow(
           Number.isSafeInteger(after.seconds) &&
@@ -115,10 +132,7 @@ export const bulletin = onCall(async (req) => {
             typeof after.id === "string" &&
             /^[\w-]{1,128}$/.test(after.id),
         );
-        query = query.startAfter(
-          new Timestamp(after.seconds, after.nanoseconds),
-          after.id,
-        );
+        query = scheduleSurface || resourceSurface ? query.startAfter(after.id) : query.startAfter(new Timestamp(after.seconds, after.nanoseconds), after.id);
       }
       if (countOnly)
         query = query.select(
@@ -137,6 +151,11 @@ export const bulletin = onCall(async (req) => {
           "archived",
           "active",
           "expiresAt",
+          "changes",
+          "banner",
+          "bannerCleared",
+          "locationName",
+          "category","resourceUrl",
         );
       const page = await tx.get(query.limit(pageSize + 1));
       docs = page.docs.slice(0, pageSize);
@@ -155,6 +174,14 @@ export const bulletin = onCall(async (req) => {
     for (const doc of docs) {
       const n = doc.data();
       if (!n) continue;
+      if (scheduleSurface) {
+        const scoped=scheduleNoticeForAthlete(n,athleteId,profile,assignments,now);
+        if(scoped) authorized.push({...scoped,id:doc.id,archived:bulletinArchived(scoped,now),createdAt:date(scoped.createdAt),expiresAt:date(scoped.expiresAt)});
+        continue;
+      }
+      // A resource release is never also a general Bulletin notification.
+      if (n.category === "Family Resource" && (!resourceSurface || !resourceNotice(n))) continue;
+      if (resourceSurface && !resourceNotice(n)) continue;
       if (
         n.teamId !== "law" ||
         n.deleted ||
@@ -197,16 +224,12 @@ export const bulletin = onCall(async (req) => {
           scope !== "all" &&
           !(
             scope === "discipline" &&
-            discipline &&
-            sport(n.discipline) === discipline
+            (resourceSurface ? athleteScheduleDisciplineIds(profile).map(sport).includes(sport(n.discipline)) : discipline && sport(n.discipline) === discipline)
           )
         )
           continue;
       }
-      const archived =
-        !!n.archived ||
-        n.active === false ||
-        Date.parse(date(n.expiresAt)) <= Date.now();
+      const archived = resourceSurface ? resourceArchived(n,now) : bulletinArchived(n,now);
       authorized.push({
         ...n,
         id: doc.id,
@@ -241,7 +264,7 @@ export const bulletin = onCall(async (req) => {
     );
     // Hydrate only older active pins, never all archived bodies for a badge.
     const pins =
-      countOnly && includePins
+      countOnly && includePins && !scheduleSurface
         ? authorized.filter((n) => n.pinned === true && !n.archived)
         : [];
     const items = countOnly

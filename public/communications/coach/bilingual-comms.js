@@ -1,3 +1,4 @@
+import { academyNoticeExpiry } from "/assets/js/schedule-notice-date.js";
 // ---------------------------------------------------------
 // Para-Comms — Bilingual Bulletin Builder
 //
@@ -773,6 +774,9 @@ async function postToBulletin() {
         ? `EN:\n${enText}\n\nES:\n${esText}`
         : enText || esText;
 
+    const expiration=document.getElementById("pc-expires-on")?.value;
+    const expiresAt=expiration?academyNoticeExpiry(expiration,"America/Los_Angeles"):null;
+    if(expiresAt&&Date.parse(expiresAt)<=Date.now())throw Error("Choose today or a future expiration date.");
     await addDoc(
       announcementsCol,
       {
@@ -792,6 +796,7 @@ async function postToBulletin() {
         scope,
         discipline,
 
+        ...(expiresAt?{expiresAt}:{}),
         pinned: false,
         archived: false,
         deleted: false,
@@ -830,6 +835,7 @@ async function postToBulletin() {
       disciplineEl.value = "";
     }
 
+    document.getElementById("pc-expires-on").value="";
     clearDrafts();
     syncScopeControls();
 

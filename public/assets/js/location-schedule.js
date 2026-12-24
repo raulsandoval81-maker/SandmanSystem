@@ -157,6 +157,8 @@ export async function loadPublishedLocationSchedule(db, locationId) {
   const snapshot = await getDoc(doc(db, LOCATION_SCHEDULES, id));
   if (!snapshot.exists()) return normalizeSchedule({}, id);
   const schedule = normalizeSchedule(snapshot.data() || {}, id);
+  const expiresAt = Date.parse(schedule.banner?.expiresAt || "");
+  if (Number.isFinite(expiresAt) && expiresAt <= Date.now()) schedule.banner = {...schedule.banner, active:false};
   return schedule.status === "published" ? schedule : normalizeSchedule({}, id);
 }
 

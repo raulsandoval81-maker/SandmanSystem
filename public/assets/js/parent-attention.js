@@ -1,6 +1,7 @@
 import {loadNotices} from "./notice-attention.js";
 import { db, functions, httpsCallable, requireRealUser } from "/assets/js/firebase-init-para.js";
-import { linkedRoster, cleanId, unreadConversations, scheduledTest } from "./member-attention-policy.js";
+import { linkedRoster, cleanId, unreadConversations } from "./member-attention-policy.js";
+import { parentScheduleCounts, parentResourceCounts } from "./parent-schedule-attention.js";
 import { publishAttention } from "./member-attention-badges.js";
 import { filterScheduleForAthlete, loadPublishedAthleteSchedule } from "./location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "./location-schedule-live-state.js";
@@ -11,7 +12,6 @@ export async function getParentRoster() {
   if(!athletes.length)throw Error("No linked athlete");
   return {user,athletes,defaultAthlete:athletes.find(x=>x.id===cleanId(result.data.athlete?.id||result.data.athlete?.uid))||athletes[0]};
 }
-const disciplineOf=a=>a.activeDiscipline||a.primaryDiscipline||a.discipline||a.sport||"";
 export async function parentThreads(athletes){
  const {data}=await call("quickMessages",{action:"list",unreadOnly:true});
  return data.threads.filter(t=>t.role==="parent").map(t=>({verified:true,exists:true,parentHasUnread:t.unread}));
@@ -34,11 +34,12 @@ export async function refreshParentAttention(){
  const params=new URLSearchParams(location.search);
  const bulletinId=cleanId(params.get("athleteUid")||params.get("id")||localStorage.getItem("currentAthleteId")||sessionStorage.getItem("currentAthleteId"));
  const bulletinAthlete=athletes.find(a=>a.id===bulletinId)||defaultAthlete;
- publishAttention("progress",athletes.reduce((n,a)=>n+scheduledTest(a,disciplineOf(a)),0));
+
  const tasks=[
-  call("getParentInbox",{countOnly:true}).then(r=>publishAttention("updates",Number(r.data?.unreadCount)||0)),
+  call("getParentInbox",{countOnly:true}).then(async r=>{publishAttention("updates",Number(r.data?.updatesUnreadCount ?? r.data?.unreadCount)||0); publishAttention("schedule",(Number(r.data?.scheduleUnreadCount)||0)+await parentScheduleCounts(athletes));}),
   parentThreads(athletes).then(items=>{const known=items.every(x=>x.verified);const count=known?unreadConversations(items):0;publishAttention("messages",count);copy("parentCommunicationStatus",known?"Message your athlete’s coach":"Open coach conversations",known?"Mensaje al entrenador":"Abrir conversaciones");}),
   loadNotices("parent",bulletinAthlete.id,{countOnly:true}),
+  parentResourceCounts(athletes).then(count=>publishAttention("resources",count)),
   loadSchedule(defaultAthlete).catch(()=>copy("parentScheduleStatus","Schedule unavailable","Horario no disponible")),
  ];
  await Promise.allSettled(tasks);

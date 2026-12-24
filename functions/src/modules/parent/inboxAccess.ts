@@ -3,7 +3,7 @@ import { guardianLinkDecision } from "../../services/guardianRelationship";
 
 export const athleteKey = (d: DocumentData) =>
   d.athleteId || d.athleteUid || "";
-export async function inboxAccess(db: Firestore, tx: Transaction, uid: string) {
+export async function inboxAccess(db: Firestore, tx: Transaction, uid: string, options: {includeArchived?: boolean} = {}) {
   const links = await tx.get(
     db.collection("parentAthleteLinks").where("parentUid", "==", uid),
   );
@@ -19,7 +19,7 @@ export async function inboxAccess(db: Firestore, tx: Transaction, uid: string) {
   );
   return (row: DocumentData) =>
     row.parentUid === uid &&
-    !row.archived &&
+    (options.includeArchived === true || !row.archived) &&
     !row.deleted &&
     (!athleteKey(row) || allowed.has(athleteKey(row)));
 }

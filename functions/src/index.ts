@@ -413,3 +413,5 @@ export { teenNutritionPlanCall } from "./modules/athlete/teenNutritionPlanCall";
 export { quickMessages } from "./modules/parent/quickMessages";
 export { bulletin } from "./modules/parent/bulletin";
 export { safetyReports } from "./safeguarding/safetyReports";
+
+export { scheduleChangeNotices } from "./modules/parent/scheduleChangeNotices";
