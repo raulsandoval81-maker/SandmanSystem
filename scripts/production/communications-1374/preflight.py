@@ -153,23 +153,41 @@ def capture(token):
         if b.get("serviceAccount"):accounts.add(b["serviceAccount"].rsplit("/",1)[-1])
         states[name]={"revision":pin["revision"],"sourceSha256":pin["archiveSha256"],"functionDigest":digest(row),"runDigest":digest(run),"runIamDigest":digest(iam),"functionIamDigest":digest(fi),"runtimeAccount":s["serviceAccountEmail"],"buildAccount":b.get("serviceAccount",""),"transportInvokerIamDisabled":run.get("invokerIamDisabled",False)}
     print("PASS_FUNCTION_ROLLBACK_AND_ABSENCE")
-    # No actual case content, identities, or configuration records are exposed.
-    result=j(DB+"/documents:runQuery",token,body={"structuredQuery":{"from":[{"collectionId":"safeguardingRoutes"}],"where":{"fieldFilter":{"field":{"fieldPath":"enabled"},"op":"EQUAL","value":{"booleanValue":True}}},"select":{"fields":[{"fieldPath":"enabled"}]},"limit":1}})
-    require(not any("document" in x for x in result),"Enabled safeguarding configuration found; stop")
-    print("PASS_SAFEGUARDING_DISABLED")
-    idx=pages(DB+"/collectionGroups/parentInbox/indexes",token,"indexes",{"pageSize":100})
-    ready=any(x.get("state")=="READY" and any(f.get("fieldPath")=="parentUid" for f in x.get("fields",[])) and any(f.get("fieldPath")=="createdAt" and f.get("order")=="DESCENDING" for f in x.get("fields",[])) for x in idx)
-    require(ready,"Parent Inbox compound index not verified; do not deploy")
-    print("PASS_PARENT_INBOX_INDEX")
+    # Production publisher is intentionally not a Firestore data reader.
+    # A 403 here is not an approval: record a distinct owner-only check requirement.
+    owner_required=[]
+    disabled=None
+    index_ready=None
+    try:
+        result=j(DB+"/documents:runQuery",token,body={"structuredQuery":{"from":[{"collectionId":"safeguardingRoutes"}],"where":{"fieldFilter":{"field":{"fieldPath":"enabled"},"op":"EQUAL","value":{"booleanValue":True}}},"select":{"fields":[{"fieldPath":"enabled"}]},"limit":1}})
+        require(not any("document" in x for x in result),"Enabled safeguarding configuration found; stop")
+        disabled=True
+        print("PASS_SAFEGUARDING_DISABLED")
+    except RuntimeError as error:
+        if str(error)!="Read-only API failed: firestore.googleapis.com HTTP 403":raise
+        owner_required.append("safeguardingDisabled")
+        print("OWNER_SAFEGUARDING_CHECK_REQUIRED")
+    try:
+        idx=pages(DB+"/collectionGroups/parentInbox/indexes",token,"indexes",{"pageSize":100})
+        index_ready=any(x.get("state")=="READY" and any(f.get("fieldPath")=="parentUid" for f in x.get("fields",[])) and any(f.get("fieldPath")=="createdAt" and f.get("order")=="DESCENDING" for f in x.get("fields",[])) for x in idx)
+        require(index_ready,"Parent Inbox compound index not verified; do not deploy")
+        print("PASS_PARENT_INBOX_INDEX")
+    except RuntimeError as error:
+        if str(error)!="Read-only API failed: firestore.googleapis.com HTTP 403":raise
+        owner_required.append("parentInboxIndexReady")
+        print("OWNER_INDEX_CHECK_REQUIRED")
     wanted={"cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.create","cloudfunctions.functions.update","cloudfunctions.functions.sourceCodeGet","cloudfunctions.functions.sourceCodeSet","cloudfunctions.operations.get","run.services.get","run.services.update","run.services.setIamPolicy","run.services.getIamPolicy","firebasehosting.sites.get","firebasehosting.sites.update","firebaserules.rulesets.get","firebaserules.rulesets.create","firebaserules.releases.get","firebaserules.releases.update"}
     permissions=set(j(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}:testIamPermissions",token,body={"permissions":sorted(wanted)}).get("permissions",[]))
-    require(wanted<=permissions,"Protected identity lacks permissions: "+",".join(sorted(wanted-permissions)))
+    missing=set(wanted)-permissions
+    if missing:print("PUBLISHER_PERMISSIONS_MISSING",",".join(sorted(missing)))
     for account in sorted(accounts):
         require(re.fullmatch(r"[^/\s]+@[^/\s]+",account),"Invalid existing account")
         got=j(f"https://iam.googleapis.com/v1/projects/{PROJECT}/serviceAccounts/{account}:testIamPermissions",token,body={"permissions":["iam.serviceAccounts.actAs"]})
-        require("iam.serviceAccounts.actAs" in got.get("permissions",[]),"Existing account actAs permission absent")
-    print("PASS_PROTECTED_PERMISSIONS")
-    return {"status":"PASS_READ_ONLY_BASELINE","deploymentAuthorized":False,"safeguardingActivation":False,"project":PROJECT,"hostingVersion":hp["version"],"ruleset":rp["rollbackRuleset"],"functionCount":len(all_rows),"functions":states,"permissions":sorted(permissions)}
+        if "iam.serviceAccounts.actAs" not in got.get("permissions",[]):
+            missing.add("iam.serviceAccounts.actAs:"+account)
+    if not missing:print("PASS_PROTECTED_PERMISSIONS")
+    status="STOP_PUBLISHER_PERMISSIONS" if missing else "PUBLISHER_BASELINE_REQUIRES_OWNER" if owner_required else "PASS_READ_ONLY_BASELINE"
+    return {"status":status,"deploymentAuthorized":False,"safeguardingActivation":False,"safeguardingDisabled":disabled,"parentInboxIndexReady":index_ready,"ownerChecksRequired":owner_required,"missingPermissions":sorted(missing),"project":PROJECT,"hostingVersion":hp["version"],"ruleset":rp["rollbackRuleset"],"functionCount":len(all_rows),"functions":states,"permissions":sorted(permissions)}
 
 def verify_package(path):
     receipt=json.loads((path/"package-receipt.json").read_text())
@@ -213,5 +231,6 @@ def main():
     receipt["artifactId"]=17789448602
     receipt["artifactDigest"]="sha256:1f06adaf8e5e7f20d5f7cb1518eca770f4d281c7805240b1078bc0738a634cdd"
     (ROOT/"communications-1374-readiness.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
-    print("PASS_COMMUNICATIONS_1374_READ_ONLY")
+    print(receipt["status"])
+    require(not receipt["missingPermissions"],"Publisher deployment permissions incomplete; no writes")
 if __name__=="__main__":main()
