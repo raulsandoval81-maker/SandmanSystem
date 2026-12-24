@@ -19,7 +19,7 @@ PROJECT = "sandmandashboard"
 REPO = "raulsandoval81-maker/SandmanSystem"
 WORKFLOW = ".github/workflows/competition-disciplines-production.yml"
 RELEASE_ID = "home-pass1-1363"
-TARGET = "82a13ffb0edb4582e9e368ed87f671e8a7a43f41"
+TARGET = "6763540c7d26ae7a7448fd4d3aa7464ea9bd0188"
 APPROVAL = "APPROVE_HOME_PASS1_1363_PRODUCTION"
 PRIOR = ("1798064169021000", "sites/sandman-main/versions/1ae79dc1341e87db")
 PRIOR_MANIFEST = "7cb8870856ce0219265588cf8376e5ffeb88b4cdabc16ccaba952eadf279df8e"
@@ -29,7 +29,7 @@ ORIGINS = ("https://sandmancombat.com", "https://sandman-main.web.app")
 PATHS = {
     "/parent/index.html": ("009b0263cdd97e6a9f0140a5b0a30335ebdaa959", "8c74a6cbeb14bdfae5cdd2f6e8be7f3bd75b79da"),
     "/athletes/hub/mini-hub.html": ("a0e8edd670b0ecd8e84ff356fec5987cffacfbb5", "6524968920d76ee7e4886302f19993a5a2d5bcd9"),
-    "/athletes/hub/full-hub.html": ("60a40f2b5190ca6888901e45a4dc51dc72f80b98", "d289218eee6ccdaa5b61b72f7ba6fb05b1206348"),
+    "/athletes/hub/full-hub.html": ("ab011c2c8829908124f08600239f7ddf1ac78cc5", "889358c1ea8e3a85728407a5e191f4b6b9fc23ab"),
     "/parent/system/handouts/how-the-system-works.html": ("eb40bd76612dc5dc34b38511196cd3fb937adda5", "7df43268252474d45636862d31034c7073dec12b"),
     "/assets/css/member-home-pass1.css": (None, "61e316ac94c50df965405ddae00fd82d67417492"),
     "/assets/images/brand/parent-creed-code-goal-mission.webp": (None, "acdb740b935bd287073f9bd47db7cc9c3c50e524"),
@@ -68,7 +68,7 @@ def candidate(root):
     require(head == TARGET, "Wrong pinned Member Home source")
     assets = {path: (root / "public" / path.lstrip("/")).read_bytes() for path in PATHS}
     require(all(0 < len(raw) <= CAP and git_blob(raw) == PATHS[path][1] for path, raw in assets.items()),
-            "Candidate bytes differ from the reviewed #1363 files")
+            "Candidate bytes differ from the reviewed #1363 files plus exact Teen reconciliation")
     return assets
 
 
