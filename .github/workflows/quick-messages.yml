@@ -23,13 +23,14 @@ jobs:
       - run: npm ci --prefix functions --ignore-scripts
       - run: curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
       - run: bash scripts/quick-messages-ci.sh
-      - name: Test owner execution guards (offline)
-        run: python3 scripts/production/communications-1374/test_owner_release.py
-      - name: Package exact reviewed callable and Hosting scope (offline)
-        run: python3 scripts/production/communications-1374/package.py "$RUNNER_TEMP/communications-1374-package"
-      - uses: actions/upload-artifact@v4
+      # #1374 was deployed from its immutable package. Future application PRs
+      # cannot regenerate that package with changed source. Verify the historical
+      # release guard on the exact deployed tooling instead; its production gate
+      # and original pinned package remain unchanged.
+      - uses: actions/checkout@v4
         with:
-          name: communications-1374-review-package-${{ github.run_id }}
-          path: ${{ runner.temp }}/communications-1374-package
-          if-no-files-found: error
-          retention-days: 14
+          ref: 9ac57196763fb70104439a70d208a1bde55c70ce
+          path: historical-communications-1374
+          persist-credentials: false
+      - name: Verify historical owner release guard (offline)
+        run: python3 historical-communications-1374/scripts/production/communications-1374/test_owner_release.py

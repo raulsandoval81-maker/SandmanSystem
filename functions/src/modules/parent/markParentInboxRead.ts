@@ -2,6 +2,7 @@ import { signalAttention } from "./attentionSignal";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { inboxAccess } from "./inboxAccess";
+import { parentArchived } from "./notificationPolicy";
 
 export const markParentInboxRead = onCall(async (req) => {
   const uid = req.auth?.uid;
@@ -26,7 +27,7 @@ export const markParentInboxRead = onCall(async (req) => {
       const data = item.data();
       if (!data || !visible(data))
         throw new HttpsError("permission-denied", "Unauthorized update");
-      if (data.read === true) continue;
+      if (data.read === true || parentArchived(data)) continue;
       tx.update(item.ref, { read: true, readAt: FieldValue.serverTimestamp() });
       changed++;
     }

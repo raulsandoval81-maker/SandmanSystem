@@ -1,3 +1,4 @@
+import { renderParentScheduleNotices, bindParentScheduleArchive } from "/assets/js/parent-schedule-attention.js";
 import { auth, db, functions, doc, getDoc, httpsCallable } from "/assets/js/firebase-init-para.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
@@ -175,7 +176,8 @@ function render(schedule, athlete, clockOnly = false) {
   );
 
   if (bannerPanel && bannerText) {
-    const show = visible.banner?.active === true && String(visible.banner?.text || "").trim();
+    const expiry = Date.parse(visible.banner?.expiresAt || "");
+    const show = visible.banner?.active === true && (!Number.isFinite(expiry) || expiry > Date.now()) && String(visible.banner?.text || "").trim();
     bannerPanel.style.display = show ? "" : "none";
     bannerText.textContent = show ? visible.banner.text : "";
   }
@@ -223,6 +225,8 @@ async function start() {
   const scope = await getAthleteScheduleScopeCall({ athleteId: athlete.id });
   const schedule = await loadPublishedAthleteSchedule(db, athlete, scope.data?.assignments || []);
   const visible = render(schedule, athlete);
+  void renderParentScheduleNotices(document.getElementById("schedule-change-notices"),linkedAthletes);
+  bindParentScheduleArchive(document.getElementById("schedule-notice-archive"),linkedAthletes);
   const refreshClock = () => render(schedule, athlete, true);
   setInterval(refreshClock, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshClock(); });

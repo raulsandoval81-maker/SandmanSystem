@@ -1,4 +1,6 @@
 import { signalAttention } from "./attentionSignal";
+import { bulletinArchived } from "./notificationPolicy";
+import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
@@ -42,7 +44,10 @@ export const bulletin = onCall(async (req) => {
     archiveOnly,
     after,
     includePins,
+    surface,
   } = req.data || {};
+  const scheduleSurface = surface === "schedule";
+  allow(!scheduleSurface || role === "parent");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -89,7 +94,9 @@ export const bulletin = onCall(async (req) => {
         Array.isArray(x) ? x : [],
       ),
     ];
-    const posts = db.collection("paraAnnouncements");
+    const posts = db.collection(scheduleSurface ? "scheduleNotices" : "paraAnnouncements");
+    const assignments = scheduleSurface ? (await tx.get(db.collection("athleteCrossTrainingAssignments").where("athleteId","==",athleteId).where("status","==","active"))).docs.map(d=>d.data()) : [];
+    const now = Date.now();
     const receipts = db
       .collection("bulletinReaders")
       .doc(uid)
@@ -137,6 +144,10 @@ export const bulletin = onCall(async (req) => {
           "archived",
           "active",
           "expiresAt",
+          "changes",
+          "banner",
+          "bannerCleared",
+          "locationName",
         );
       const page = await tx.get(query.limit(pageSize + 1));
       docs = page.docs.slice(0, pageSize);
@@ -155,6 +166,11 @@ export const bulletin = onCall(async (req) => {
     for (const doc of docs) {
       const n = doc.data();
       if (!n) continue;
+      if (scheduleSurface) {
+        const scoped=scheduleNoticeForAthlete(n,athleteId,profile,assignments,now);
+        if(scoped) authorized.push({...scoped,id:doc.id,archived:bulletinArchived(scoped,now),createdAt:date(scoped.createdAt),expiresAt:date(scoped.expiresAt)});
+        continue;
+      }
       if (
         n.teamId !== "law" ||
         n.deleted ||
@@ -203,10 +219,7 @@ export const bulletin = onCall(async (req) => {
         )
           continue;
       }
-      const archived =
-        !!n.archived ||
-        n.active === false ||
-        Date.parse(date(n.expiresAt)) <= Date.now();
+      const archived = bulletinArchived(n,now);
       authorized.push({
         ...n,
         id: doc.id,
@@ -241,7 +254,7 @@ export const bulletin = onCall(async (req) => {
     );
     // Hydrate only older active pins, never all archived bodies for a badge.
     const pins =
-      countOnly && includePins
+      countOnly && includePins && !scheduleSurface
         ? authorized.filter((n) => n.pinned === true && !n.archived)
         : [];
     const items = countOnly

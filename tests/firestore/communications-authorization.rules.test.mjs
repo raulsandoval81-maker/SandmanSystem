@@ -163,3 +163,12 @@ test("safety reports and recipient approvals have no direct client access, inclu
     }
   }
 });
+
+test("schedule change notices cannot be directly read or forged by any client",async()=>{
+ await env.withSecurityRulesDisabled(async context=>{await setDoc(doc(context.firestore(),"scheduleNotices","sched_test"),{locationId:"santa-ynez-valley",createdAt:new Date()});});
+ for(const uid of ["parent-one","coach-syv","admin",null]){
+  const db=(uid?env.authenticatedContext(uid):env.unauthenticatedContext()).firestore();
+  const ref=doc(db,"scheduleNotices","sched_test");
+  await assertFails(getDoc(ref));await assertFails(getDocs(collection(db,"scheduleNotices")));await assertFails(setDoc(ref,{message:"Forged"}));await assertFails(deleteDoc(ref));
+ }
+});

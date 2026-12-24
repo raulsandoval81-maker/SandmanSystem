@@ -2,8 +2,8 @@ import { refreshAttention } from "./member-attention-badges.js";
 const navGroups = [
   { label: "Family", links: [
     { label: "Home", href: "/parent/" },
-    { label: "My Athlete", href: "/parent/my-athlete/", alert:"progress" },
-    { label: "Schedule", href: "/parent/schedule/" }
+    { label: "My Athlete", href: "/parent/my-athlete/" },
+    { label: "Schedule", href: "/parent/schedule/", alert:"schedule" }
   ] },
   { label: "Communications", links: [
     { label: "Message Coach", href: "/parent/messages/", alert:"messages" },
@@ -41,7 +41,7 @@ export function initParentNavigation() {
   document.body.classList.add("parent-member-app");
   const header = document.createElement("header");
   header.className = "parent-member-header";
-  header.innerHTML = `<button class="parent-menu-toggle" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span class="en">Menu</span><span class="es" style="display:none">Menú</span></button><div><p>Sandman Family</p><a href="/parent/">Parent</a></div>`;
+  header.innerHTML = `<button class="parent-menu-toggle" data-member-alert="messages" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span class="en">Menu</span><span class="es" style="display:none">Menú</span></button><div><p>Sandman Family</p><a href="/parent/">Parent</a></div>`;
 
   const aside = document.createElement("aside");
   aside.id = "parentSidebar";

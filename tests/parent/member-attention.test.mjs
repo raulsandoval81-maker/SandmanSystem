@@ -6,13 +6,13 @@ const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 test("Parent Home retains exactly four direct cards and shows Updates in Home and drawer",()=>{
  const home=read("public/parent/index.html"),nav=read("public/assets/js/parent-nav.js");
  assert.equal((home.match(/<a class="card family-priority-card"/g)||[]).length,4);
- for(const href of ["/parent/my-athlete/","/parent/schedule/","/parent/messages/","/communications/parent/announcements-feed.html"])assert.ok(home.includes('href="'+href+'"'));
+ for(const href of ["/parent/my-athlete/","/parent/updates/","/communications/parent/announcements-feed.html","/parent/schedule/"])assert.ok(home.includes('href="'+href+'"'));
  assert.doesNotMatch(home,/parentUnreadBadge|const unread =|doc\(db, "system", "schedule"\)/);
  assert.match(nav,/Parent Menu/);assert.match(nav,/parent-drawer-close/);assert.match(nav,/Family Resources/);assert.match(nav,/Athlete Updates/);
  assert.equal((nav.match(/href:\s*"\/parent\/settings\//g)||[]).length,0);
  const messages=read("public/parent/messages/index.html");
  assert.doesNotMatch(messages,/Team Bulletin|Athlete Updates|Communication Center/);
- assert.match(home,/data-member-alert="updates"/);
+ assert.match(home,/data-member-alert="updates"/);assert.doesNotMatch(home,/href="\/parent\/messages\/"|data-member-alert="progress"/);assert.match(nav,/data-member-alert="messages"/);
  const ui=read("public/parent/messages/conversations.js");
  for(const label of ["New Conversation","Teen conversations","Conversation history"])assert.ok(ui.includes(label));
 });
@@ -47,11 +47,11 @@ test("schedule has no event-count ping and pinning does not label unread badges"
  for(const source of ["parent-attention","athlete-attention"]){
    assert.doesNotMatch(read("public/assets/js/"+source+".js"),/listMyCompetitionEvents|pinnedNoticeCount|setInterval/);
  }
- assert.equal(attentionLabel("schedule",4),"");
+ assert.equal(attentionLabel("schedule",4),"4 schedule changes");
  assert.equal(attentionLabel("bulletin",1),"1 unread notice");
  assert.match(read("public/parent/index.html"),/Building stronger athletes\. Strengthening families together\./);
  assert.match(read("public/parent/schedule/schedule.css"),/schedule-state--next .status-row/);
- for(const file of ["athletes/hub/mini-hub.html","athletes/hub/full-hub.html","coaches/hub/index.html","parent/index.html"]){
+ for(const file of ["athletes/hub/mini-hub.html","athletes/hub/full-hub.html","coaches/hub/index.html"]){
    for(const key of ["messages","bulletin"])assert.ok(read("public/"+file).includes('data-member-alert="'+key+'"'));
  }
 });
@@ -66,4 +66,19 @@ test("safety reporting never passes private context to a coach or academy mailbo
   assert.doesNotMatch(page,/mailto:|<script|<form|firebase/i);
   assert.match(page,/www\.cdss\.ca\.gov/);
   assert.match(page,/uscenterforsafesport\.org/);
+});
+
+test("Parent cards follow the approved order; schedule badges use actual notices",()=>{
+ const home=read("public/parent/index.html"),nav=read("public/assets/js/parent-nav.js"),attention=read("public/assets/js/parent-attention.js");
+ assert.deepEqual([...home.matchAll(/<a class="card family-priority-card" href="([^"]+)"/g)].map(x=>x[1]),["/parent/my-athlete/","/parent/updates/","/communications/parent/announcements-feed.html","/parent/schedule/"]);
+ assert.doesNotMatch(attention,/publishAttention\("progress"/);
+ assert.match(attention,/scheduleUnreadCount/);
+ assert.match(nav,/href: "\/parent\/schedule\/", alert:"schedule"/);
+});
+
+import {academyNoticeExpiry} from "../../public/assets/js/schedule-notice-date.js";
+test("schedule notice expiration uses academy-local midnight including DST",()=>{
+ assert.equal(academyNoticeExpiry("2027-03-14","America/Los_Angeles"),"2027-03-15T07:00:00.000Z");
+ assert.equal(academyNoticeExpiry("2026-12-24","America/Los_Angeles"),"2026-12-25T08:00:00.000Z");
+ assert.throws(()=>academyNoticeExpiry("2027-02-30"));
 });

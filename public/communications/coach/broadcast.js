@@ -1,3 +1,4 @@
+import { academyNoticeExpiry, announcementArchived } from "/assets/js/schedule-notice-date.js";
 // /communications/coach/broadcast.js
 // ------------------------------------------------------------
 // Broadcast Console — Discipline-Aware Announcements
@@ -390,6 +391,9 @@ btnPost?.addEventListener(
     setStatus("Posting…");
 
     try {
+      const expiration=document.getElementById("bc-expires-on")?.value;
+      const expiresAt=expiration?academyNoticeExpiry(expiration,"America/Los_Angeles"):null;
+      if(expiresAt&&Date.parse(expiresAt)<=Date.now())throw Error("Choose today or a future expiration date.");
       await addDoc(
         collection(
           db,
@@ -402,6 +406,7 @@ btnPost?.addEventListener(
           title,
           message,
 
+          ...(expiresAt?{expiresAt}:{}),
           pinned: false,
           archived: false,
           deleted: false,
@@ -443,6 +448,7 @@ btnPost?.addEventListener(
         disciplineEl.value = "";
       }
 
+      document.getElementById("bc-expires-on").value="";
       syncCategoryTitle();
       syncScopeControls();
 
@@ -516,7 +522,7 @@ function renderFeed() {
       }
 
       return (
-        item.archived !== true
+        !announcementArchived(item)
       );
     });
 

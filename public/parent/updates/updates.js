@@ -18,20 +18,25 @@ const athlete = document.querySelector("#athlete-filter");
 const unread = document.querySelector("#only-unread");
 const milestone = document.querySelector("#milestones");
 const all = document.querySelector("#read-all");
+const archive = document.querySelector("#archive-updates");
 const filters = () => ({
   athleteId: athlete.value,
   unread: unread.checked,
   milestone: milestone.checked,
+  archive: archive.checked,
+  surface: "updates",
 });
 let next = null,
   version = 0,
   count = 0,
   filteredCount = 0;
+archive.onchange = () => { if(archive.checked) unread.checked=false; unread.disabled=archive.checked; load(); };
 for (const filter of [athlete, unread, milestone])
   filter.onchange = () => load();
 all.onclick = async () => {
   all.disabled = true;
   const query = filters();
+  if(query.archive)return;
   try {
     let after = null;
     do {
@@ -144,7 +149,7 @@ function renderMessage(item, index) {
           </span>
 
           <span class="update-summary-title">
-            ${item.read ? "" : '<span class="unread-flag">● Unread · </span>'}${esc(displayType)}
+            ${item.read || item.archived ? "" : '<span class="unread-flag">● Unread · </span>'}${esc(displayType)}
           </span>
 
           <span class="update-summary-date">
@@ -171,10 +176,10 @@ function renderMessage(item, index) {
         <p>
           ${esc(item.message || "")}
         </p>
-        ${item.read !== true ? `<button type="button" class="btn mark-read-btn" data-message-id="${esc(item.id)}">Mark as read</button>` : ""}
+        ${item.read !== true && !item.archived ? `<button type="button" class="btn mark-read-btn" data-message-id="${esc(item.id)}">Mark as read</button>` : ""}
 
         ${
-          item.note
+          item.note && item.note !== item.message
             ? `
               <div class="update-note">
                 <strong>Coach Note:</strong><br>
@@ -200,7 +205,7 @@ function setCount(total, matching) {
   count = total;
   filteredCount = matching;
   renderUnreadCount(total);
-  all.disabled = matching === 0;
+  all.disabled = archive.checked || matching === 0;
 }
 
 function bindRow(row) {
@@ -258,7 +263,7 @@ async function load(append = false) {
     fragment.content.querySelectorAll("details").forEach(bindRow);
     updatesList.append(fragment.content);
     if (!updatesList.childElementCount)
-      updatesList.textContent = "No updates available.";
+      updatesList.textContent = archive.checked ? "No archived updates." : "No recent updates.";
     next = data.next;
     moreWrap.hidden = !next;
     moreBtn.textContent = "Show more";

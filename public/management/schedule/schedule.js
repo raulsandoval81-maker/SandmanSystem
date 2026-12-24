@@ -1,6 +1,7 @@
 import { auth, db, doc, getDoc, serverTimestamp, setDoc } from "/assets/js/firebase-init.js";
 import { managementLoginUrl, requireManagement } from "/management/shared/guards/management-guard.js";
 import { LOCATION_NAMES, LOCATION_SCHEDULE_DRAFTS, LOCATION_SCHEDULES, SANTA_YNEZ_VALLEY_SCHEDULE_SEED, normalizeLocationId, normalizeSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
+import { academyNoticeExpiry } from "/assets/js/schedule-notice-date.js";
 import { resolveLocationScheduleLiveState } from "/assets/js/location-schedule-live-state.js";
 
 const managerIdentity = document.getElementById("managerIdentity");
@@ -189,4 +190,21 @@ start().catch((error) => {
       1200
     );
   }
+});
+
+document.getElementById("scheduleNoticeBtn")?.addEventListener("click",()=>{
+  try{
+    const body=prompt("Schedule notice (practice cancellation, holiday closure or changed time/location). Leave blank to clear the active notice.",current.banner?.text||"");
+    if(body===null)return;
+    if(!body.trim()){if(!confirm("Clear the active schedule notice from the draft?"))return;current.banner={active:false,text:""};}
+    else{
+      if(body.trim().length>300)throw new Error("Keep the schedule notice within 300 characters.");
+      const through=prompt("Show through which academy-local date? YYYY-MM-DD", "");
+      if(through===null)return;
+      const expiry=academyNoticeExpiry(through,current.timezone);
+      if(Date.parse(expiry)<=Date.now())throw new Error("Choose today or a future date.");
+      current.banner={active:true,text:body.trim(),expiresAt:expiry};
+    }
+    message.textContent="Schedule notice updated in draft. Save or publish explicitly.";
+  }catch(err){message.textContent=err.message||"Unable to prepare notice.";}
 });
