@@ -345,8 +345,11 @@ def main(args):
     REQ(pointers(t)==(OLD["release"],OLD["version"],candidate_rules),"Rules cutover not verified")
     safe_disabled(t)
     note("HOSTING_CUTOVER_REQUEST",version=version,rollback=OLD["version"])
-    release=api(t,pf.HOST+"sites/sandman-main/releases?"+urlencode({"versionName":version}),"POST",{})
-    REQ(release["version"]["name"]==version and pointers(t)==(release["name"],version,candidate_rules),"Hosting cutover not verified")
+    release=api(t,pf.HOST+CHANNEL+"/releases?"+urlencode({"versionName":version}),"POST",{})
+    actual=pointers(t)
+    release_pattern=r"sites/sandman-main(?:/channels/live)?/releases/([0-9]+)"
+    created=re.fullmatch(release_pattern,release["name"]); live=re.fullmatch(release_pattern,actual[0])
+    REQ(created and live and created.group(1)==live.group(1) and release["version"]["name"]==version and actual[1:]==(version,candidate_rules),"Hosting cutover not verified")
     REQ(host_inventory(t,version)==expected,"Final Hosting inventory differs")
     for path,data in assets.items():
         for origin in ("https://sandmancombat.com","https://sandman-main.web.app"):
