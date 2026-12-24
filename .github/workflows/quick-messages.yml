@@ -23,6 +23,8 @@ jobs:
       - run: npm ci --prefix functions --ignore-scripts
       - run: curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
       - run: bash scripts/quick-messages-ci.sh
+      - name: Test owner execution guards (offline)
+        run: python3 scripts/production/communications-1374/test_owner_release.py
       - name: Package exact reviewed callable and Hosting scope (offline)
         run: python3 scripts/production/communications-1374/package.py "$RUNNER_TEMP/communications-1374-package"
       - uses: actions/upload-artifact@v4

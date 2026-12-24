@@ -100,7 +100,7 @@ def pages(url,token,key,extra=None):
         if not page:return results
         require(len(results)<100000,"Read-only inventory unexpected size")
 
-def capture(token):
+def capture(token, *, owner=False):
     identity=j(f"https://cloudresourcemanager.googleapis.com/v1/projects/{PROJECT}",token)
     require(identity["projectId"]==PROJECT and str(identity["projectNumber"])==NUMBER,"Wrong production project")
     print("PASS_PROJECT")
@@ -168,7 +168,11 @@ def capture(token):
         owner_required.append("safeguardingDisabled")
         print("OWNER_SAFEGUARDING_CHECK_REQUIRED")
     try:
-        idx=pages(DB+"/collectionGroups/parentInbox/indexes",token,"indexes",{"pageSize":100})
+        if owner:
+            idx=json.loads(subprocess.check_output(["gcloud","firestore","indexes","composite","list","--project="+PROJECT,"--database=(default)","--account=raulsandoval81@gmail.com","--format=json"],text=True))
+            idx=[x for x in idx if "/collectionGroups/parentInbox/" in x.get("name","") and x.get("queryScope")=="COLLECTION"]
+        else:
+            idx=pages(DB+"/collectionGroups/parentInbox/indexes",token,"indexes",{"pageSize":100})
         index_ready=any(x.get("state")=="READY" and any(f.get("fieldPath")=="parentUid" for f in x.get("fields",[])) and any(f.get("fieldPath")=="createdAt" and f.get("order")=="DESCENDING" for f in x.get("fields",[])) for x in idx)
         require(index_ready,"Parent Inbox compound index not verified; do not deploy")
         print("PASS_PARENT_INBOX_INDEX")
