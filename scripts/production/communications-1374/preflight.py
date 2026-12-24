@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -136,8 +137,12 @@ def capture(token):
         require(b["entryPoint"]==name and b["runtime"]==pin["runtime"] and s["revision"]==pin["revision"],"Function runtime/revision drift: "+name)
         src=b.get("sourceProvenance",{}).get("resolvedStorageSource") or b.get("source",{}).get("storageSource")
         require(src and src=={k:pin[k] for k in ("bucket","object","generation")},"Function source drift: "+name)
-        uri="https://storage.googleapis.com/download/storage/v1/b/"+src["bucket"]+"/o/"+urllib.parse.quote(src["object"],safe="")+"?alt=media&generation="+src["generation"]
-        require(sha(get(uri,token))==pin["archiveSha256"],"Rollback archive drift: "+name)
+        # Reuse the established generation-verified read-only archive path.
+        # It uses the Function's signed download when direct Storage reads are denied.
+        sys.path.insert(0,str(ROOT/"scripts/production"))
+        from adult_quest_1325_production_preflight import read_archive
+        archive=read_archive(token,namepath,src["bucket"],src["object"],src["generation"])
+        require(sha(archive)==pin["archiveSha256"],"Rollback archive drift: "+name)
         service=s["service"]
         require(service in (f"{PARENT}/services/{name.lower()}",f"projects/{NUMBER}/locations/{REGION}/services/{name.lower()}"),"Unexpected service")
         run=j(RUN+service,token)
