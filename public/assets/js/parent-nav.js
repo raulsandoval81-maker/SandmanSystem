@@ -1,17 +1,17 @@
+import { refreshAttention } from "./member-attention-badges.js";
 const navGroups = [
-  { label: "", links: [
+  { label: "Family", links: [
     { label: "Home", href: "/parent/" },
-    { label: "My Athletes", href: "/parent/my-athlete/" },
-    { label: "Schedule", href: "/parent/schedule/" }
+    { label: "My Athlete", href: "/parent/my-athlete/", alert:"progress" },
+    { label: "Schedule", href: "/parent/schedule/", alert:"schedule" }
   ] },
   { label: "Communications", links: [
-    { label: "Messages", href: "/parent/messages/" },
-    { label: "Announcements", href: "/communications/parent/announcements-feed.html" },
-    { label: "Updates", href: "/parent/updates/" }
+    { label: "Message Coach", href: "/parent/messages/", alert:"messages" },
+    { label: "Bulletin", href: "/communications/parent/announcements-feed.html", alert:"bulletin" },
+    { label: "Athlete Updates", href: "/parent/updates/", alert:"updates" }
   ] },
   { label: "", links: [
-    { label: "Resources", href: "/parent/system/" },
-    { label: "Settings", href: "/parent/settings/" }
+    { label: "Family Resources", href: "/parent/system/" }
   ] }
 ];
 
@@ -25,6 +25,7 @@ function closeParentNav(returnFocus = false) {
   document.body.classList.remove("parent-nav-open");
   const toggle = document.querySelector(".parent-menu-toggle");
   toggle?.setAttribute("aria-expanded", "false");
+  const aside=document.getElementById("parentSidebar"); if(aside){aside.setAttribute("aria-hidden","true");aside.inert=true;}
   if (returnFocus) toggle?.focus();
 }
 
@@ -40,11 +41,16 @@ export function initParentNavigation() {
   document.body.classList.add("parent-member-app");
   const header = document.createElement("header");
   header.className = "parent-member-header";
-  header.innerHTML = `<div><p>Sandman Family</p><a href="/parent/">Parent</a></div><button class="parent-menu-toggle" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span>Menu</span></button>`;
+  header.innerHTML = `<button class="parent-menu-toggle" type="button" aria-expanded="false" aria-controls="parentSidebar"><span aria-hidden="true">☰</span><span class="en">Menu</span><span class="es" style="display:none">Menú</span></button><div><p>Sandman Family</p><a href="/parent/">Parent</a></div>`;
 
   const aside = document.createElement("aside");
   aside.id = "parentSidebar";
   aside.className = "parent-member-sidebar";
+  aside.setAttribute("aria-hidden","true");
+  aside.inert = true;
+  aside.innerHTML = `<div class="parent-drawer-top"><div><strong><span class="en">Parent Menu</span><span class="es" style="display:none">Menú de padres</span></strong><p><span class="en">Your family</span><span class="es" style="display:none">Su familia</span></p></div><button type="button" class="parent-drawer-close" aria-label="Close menu">×</button></div>`;
+  const labels = {"Home":"Inicio","My Athlete":"Mi Atleta","Schedule":"Horario","Message Coach":"Mensaje al Entrenador","Bulletin":"Boletín","Athlete Updates":"Actualizaciones","Family Resources":"Recursos Familiares","Settings":"Configuración","Sign Out":"Cerrar sesión","Family":"Familia","Communications":"Comunicaciones"};
+  function bilingual(node,label){for(const [cls,text] of [["en",label],["es",labels[label]||label]]){const s=document.createElement("span");s.className=cls;s.textContent=text;s.style.display=(document.body.classList.contains("lang-es") === (cls==="es"))?"":"none";node.append(s);}}
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Parent navigation");
 
@@ -53,13 +59,14 @@ export function initParentNavigation() {
     group.className = "parent-nav-group";
     const heading = document.createElement("h2");
     if (groupData.label) {
-      heading.textContent = groupData.label;
+      bilingual(heading,groupData.label);
       group.append(heading);
     }
     groupData.links.forEach((item) => {
       const link = document.createElement("a");
       link.href = item.href;
-      link.textContent = item.label;
+      bilingual(link,item.label);
+      if(item.alert) link.dataset.memberAlert=item.alert;
       if (current(window.location.pathname, item.href)) link.setAttribute("aria-current", "page");
       link.addEventListener("click", () => closeParentNav(false));
       group.append(link);
@@ -67,10 +74,14 @@ export function initParentNavigation() {
     nav.append(group);
   });
 
+  const settings = document.createElement("a");
+  settings.className="parent-drawer-setting"; settings.href="/parent/settings/"; bilingual(settings,"Settings");
+  if(current(location.pathname,settings.href))settings.setAttribute("aria-current","page");
+  nav.append(settings);
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
   signOutButton.className = "parent-signout";
-  signOutButton.textContent = "Sign Out";
+  bilingual(signOutButton,"Sign Out");
   signOutButton.addEventListener("click", async () => {
     const { auth } = await import("/assets/js/firebase-init.js");
     const { signOut } = await import("https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js");
@@ -95,11 +106,19 @@ export function initParentNavigation() {
     const opening = !document.body.classList.contains("parent-nav-open");
     document.body.classList.toggle("parent-nav-open", opening);
     toggle.setAttribute("aria-expanded", String(opening));
-    if (opening) window.setTimeout(() => aside.querySelector("a")?.focus(), 0);
+    aside.inert=!opening;
+    aside.setAttribute("aria-hidden",String(!opening));
+    if (opening) { aside.querySelector(".parent-drawer-close")?.focus(); void loadAttention(); } else toggle.focus();
   });
+  aside.querySelector(".parent-drawer-close").addEventListener("click",()=>closeParentNav(true));
+  const loadAttention=()=>import("./parent-attention.js").then(m=>m.refreshParentAttention()).catch(()=>{});
+  refreshAttention();
+  if (location.pathname === "/parent/" || location.pathname === "/parent/index.html") void loadAttention();
   backdrop.addEventListener("click", () => closeParentNav(true));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("parent-nav-open")) closeParentNav(true);
+    if (!document.body.classList.contains("parent-nav-open")) return;
+    if (event.key === "Escape") closeParentNav(true);
+    if (event.key === "Tab") { const links=[...aside.querySelectorAll("a,button")].filter(x=>x.getClientRects().length);const first=links[0],last=links.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();} }
   });
 }
 
