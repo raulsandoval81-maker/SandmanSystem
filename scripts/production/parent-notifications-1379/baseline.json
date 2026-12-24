@@ -1,0 +1,111 @@
+{
+  "application": "be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33",
+  "previousApplication": "9ac57196763fb70104439a70d208a1bde55c70ce",
+  "testedHead": "d856120960dedbe9a2230094f675abec4bd00897",
+  "project": "sandmandashboard",
+  "databaseRegion": "nam5",
+  "hostingVersion": "sites/sandman-main/versions/c7eeeac15d8a530e",
+  "ruleset": "projects/sandmandashboard/rulesets/26633522-96da-4e8e-b7b8-7bf425d6c5d2",
+  "rulesSha": "a0beded2afaab1fe63a9c5d601b58eecb948820e73df24b00179eb4dde59173c",
+  "safeguardingActivation": false,
+  "assets": {
+    "/assets/js/member-attention-badges.js": {
+      "candidate": "247eded4eb12f14f834883bda1bbcddf69548df5",
+      "previous": "a26ebe8424a9313fc3f00d9b892ebf25faaf27f6"
+    },
+    "/assets/js/parent-nav.js": {
+      "candidate": "b4d7f90a18dfb89ded0d5783e436f1e90ff8f9e0",
+      "previous": "78319fed5079803798875478a289527b8c603c23"
+    },
+    "/assets/js/location-schedule.js": {
+      "candidate": "15c648aa2cd09ede6d6b68d194d011d90d54a445",
+      "previous": "db8ff5f6b25db2c426191d4cde909e3ac6ae6f95"
+    },
+    "/assets/js/schedule-notice-date.js": {
+      "candidate": "deffdb5981b0a3e40b1e44f494cff5ec48960edf",
+      "previous": null
+    },
+    "/parent/updates/updates.js": {
+      "candidate": "61f2affff9e2fb5554f4a8ddc1c03d9ee49f68c5",
+      "previous": "1ef1c516737ab01dcda2c12646fa6392874ff73d"
+    },
+    "/parent/schedule/schedule.js": {
+      "candidate": "c2e97154507da9577fbd20bc73a4597499a5558d",
+      "previous": "e3447c8c4097214e69a703358752589813b50745"
+    },
+    "/management/schedule/schedule.js": {
+      "candidate": "375d538c4e93fc7b9238a7cecbd919be41578e91",
+      "previous": "666c38aef2a8c3dd28dd24b9646d90b0cfd829b4"
+    },
+    "/communications/coach/broadcast.js": {
+      "candidate": "6d6fdeb3e36079496c10ea8293ab24f462ee0955",
+      "previous": "893bc535f2d917ac14e97d58451b5533458fd3c4"
+    },
+    "/parent/updates/index.html": {
+      "candidate": "c79c18bb60f92622d189bf8689b5e46889672041",
+      "previous": "c3762303e08dbc3de3648a4f1b1c8e86c3bedf6f"
+    },
+    "/communications/coach/bilingual-comms.html": {
+      "candidate": "72af3f8b9d747295f73c2d9eb12746cf8eff6aa7",
+      "previous": "31b7ec4ecf22c87ec165103f3f021fc0d66281c6"
+    },
+    "/communications/coach/broadcast.html": {
+      "candidate": "eef3f43cd7104fe830708c6c3b051c1ee0a30ecd",
+      "previous": "dbe45748f2523da4f85630fb347f76d1d690bdd5"
+    },
+    "/parent/schedule/index.html": {
+      "candidate": "292665e822fa91807b8be94c2d106c7c2cbe9035",
+      "previous": "75cc8d7bba32ce05c989b0066ab0907ecaa227ca"
+    },
+    "/communications/parent/announcements-feed.js": {
+      "candidate": "bcb11077212a341c5e99c7f80a244e23c0502146",
+      "previous": "8b4c32672a872e98526f0b5d3c0a47e43db6ab6c"
+    },
+    "/assets/js/member-attention-policy.js": {
+      "candidate": "a0e0daf5b676c647a49c06a7c7b202fd4b7e1f5b",
+      "previous": "2b494f6afd7e9250e93c4fbec12214a91243d091"
+    },
+    "/communications/coach/bilingual-comms.js": {
+      "candidate": "a3b0b639642c1ac7c2577e8043e400336bd35ba0",
+      "previous": "53c75d4f9f5f53963559abdbacfb628f672ca287"
+    },
+    "/assets/js/parent-attention.js": {
+      "candidate": "2a91dfd7f45a825139a432b686b5f568ec43bb32",
+      "previous": "10804d0bc6379a24671597f5e0ff7a05a73ff76f"
+    },
+    "/management/schedule/index.html": {
+      "candidate": "b7235e7375d17d54dc24c50c7b9ffd43eec29438",
+      "previous": "0af334c91a4c1a152e3006cc48e60c29e69b6c1e"
+    },
+    "/parent/system/index.html": {
+      "candidate": "45173ed6fd9b9a9b16fd421f08c94cc304ea5c13",
+      "previous": "293ae2cf020d12f49a2a5f0777f1b757765578de"
+    },
+    "/parent/index.html": {
+      "candidate": "100e65dcc8e1fc35e1d4152398c41d0b7d6620fe",
+      "previous": "d1dd5514c9b5977aef1eb0a8d6045e6ff50443ee"
+    },
+    "/assets/js/parent-schedule-attention.js": {
+      "candidate": "400b047af4093eb9394211c27f15c5d89f3aeb10",
+      "previous": null
+    }
+  },
+  "existing": {
+    "getParentInbox": {
+      "revision": "getparentinbox-00096-muj",
+      "generation": "1798150078982892",
+      "sha": "46c34a8f6cde5e745d38f3c9ae6fd71f6ea6545b7d30ae8053854028fc74774b"
+    },
+    "markParentInboxRead": {
+      "revision": "markparentinboxread-00090-quh",
+      "generation": "1798150136201448",
+      "sha": "ea213ec58942b330ad14be1a54566615a73480b2dc41a4db3e4d44300b9264d6"
+    },
+    "bulletin": {
+      "revision": "bulletin-00001-mar",
+      "generation": "1798149953857408",
+      "sha": "e50dd1e0a00b6b68f58d330037a178cdd07ce911adbc124fcad76ce3a12063a1"
+    }
+  },
+  "trigger": "scheduleChangeNotices"
+}

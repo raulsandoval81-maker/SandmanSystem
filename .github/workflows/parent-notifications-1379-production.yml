@@ -1,0 +1,95 @@
+name: Parent notifications 1379 protected release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/parent-notifications-1379-production.yml'
+      - 'scripts/production/parent-notifications-1379/**'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: parent-1379-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_PRODUCTION'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33
+          path: reviewed-app
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Revalidate reviewed application and exact live rules (synthetic only)
+        working-directory: reviewed-app
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix functions --ignore-scripts
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
+          bash scripts/quick-messages-ci.sh
+      - name: Build exact private trigger and three callable packages
+        run: |
+          python3 -m py_compile scripts/production/parent-notifications-1379/*.py
+          python3 scripts/production/parent-notifications-1379/test_release.py
+          python3 scripts/production/parent-notifications-1379/package.py reviewed-app "$RUNNER_TEMP/parent-1379-package"
+          python3 scripts/production/parent-notifications-1379/package.py --verify "$RUNNER_TEMP/parent-1379-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parent-1379-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/parent-1379-package
+          if-no-files-found: error
+          retention-days: 7
+  protected-owner-release:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_PRODUCTION'
+    needs: package
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: parent-1379-package-${{ github.run_id }}
+          path: owner-kit/package
+      - name: Seal exact protected owner release
+        run: |
+          python3 scripts/production/parent-notifications-1379/package.py --verify owner-kit/package
+          python3 - <<'PY'
+          import json,os,pathlib
+          pathlib.Path("owner-kit/owner-approval.json").write_text(json.dumps({"run":os.environ["GITHUB_RUN_ID"],"head":os.environ["GITHUB_SHA"],"approval":"APPROVE_PARENT_1379_PRODUCTION","project":"sandmandashboard","application":"be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33","safeguardingActivation":False}))
+          PY
+          for f in scripts/production/parent-notifications-1379/{baseline.json,package.py,release.py} scripts/production/communications-1374/{owner_release.py,preflight.py,baseline.json} scripts/production/adult_quest_1325_production_preflight.py scripts/staging/{adult_quest_1325_preflight.py,adult_quest_1325_preflight.json,adult_quest_full_staging.py}; do
+            mkdir -p "owner-kit/$(dirname "$f")"
+            cp "$f" "owner-kit/$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parent-1379-owner-kit-${{ github.run_id }}
+          path: owner-kit
+          if-no-files-found: error
+          retention-days: 7
