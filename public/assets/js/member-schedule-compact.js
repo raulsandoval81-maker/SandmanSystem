@@ -36,7 +36,7 @@ export function compactScheduleLists(matched, review, academy, now = new Date(),
   const other = (academy || []).filter(event => dateKey(event.date) >= today)
     .map(event => ({event,date:event.date,kind:"academy",needsReview:false})).sort(order);
   // Undated academy notices remain accessible but do not displace known upcoming dates.
-  const eligible = [...confirmed, ...other.filter(item => dateKey(item.date) !== "9999-99-99")].sort(order);
+  const eligible = [...confirmed, ...uncertain, ...other.filter(item => dateKey(item.date) !== "9999-99-99")].sort(order);
   const highlighted = eligible.slice(0,2);
   return {
     highlighted,
@@ -61,7 +61,7 @@ function status(item) {
   const review = item.event.stage1CompetitionReview;
   if (review?.match === "spectator") return "Spectator only";
   if (review?.match === "planning") return "Coach planning";
-  return item.needsReview ? "Confirm division" : "Published";
+  return item.needsReview ? "Age/grade eligibility to confirm" : "Published";
 }
 function competitionRow(item, esc, now) {
   const e = item.event, review = e.stage1CompetitionReview;
@@ -74,7 +74,7 @@ function competitionRow(item, esc, now) {
   const identity = [compactDateRange(e.startDate,e.endDate), e.locationName || "Location pending", organization(e)].map(esc).join(" · ");
   return `<details class="compact-event-row${item.needsReview ? " compact-event-review" : ""}">
     <summary><span class="compact-event-identity"><strong>${esc(e.name || "Competition")}</strong><span>${identity}</span><span class="compact-event-status">${esc([status(item),planLabel].filter(Boolean).join(" · "))}</span></span><span class="compact-event-side"><span class="compact-countdown">${esc(compactCountdown(e, now))}</span><span class="compact-chevron" aria-hidden="true">⌄</span></span></summary>
-    <div class="compact-event-detail"><p>${groups.length ? "Divisions: " + esc(groups.join(" · ")) : "Age groups not confirmed."}</p>${review?.note ? "<p>" + esc(review.note) + "</p>" : ""}${e.sanctionNote ? "<p>" + esc(e.sanctionNote) + "</p>" : ""}${item.needsReview ? "<p>Confirm eligibility with your coach before registering.</p>" : url ? '<a class="member-competition-action" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Registration / Details</a>' : "<p>Registration link pending.</p>"}</div>
+    <div class="compact-event-detail"><p>${groups.length ? "Divisions: " + esc(groups.join(" · ")) : "Age groups not confirmed."}</p>${review?.note ? "<p>" + esc(review.note) + "</p>" : ""}${e.sanctionNote ? "<p>" + esc(e.sanctionNote) + "</p>" : ""}${item.needsReview ? "<p>Check organizer age/grade eligibility with your coach before registering. Weight class is a separate decision.</p>" : url ? '<a class="member-competition-action" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Registration / Details</a>' : "<p>Registration link pending.</p>"}</div>
   </details>`;
 }
 function academyRow(item, esc) {
@@ -86,7 +86,7 @@ export function renderCompactSchedule(upcoming, competitions, legacy, matched, r
   const now = new Date();
   const lists = compactScheduleLists(matched, review, academy, now, zone);
   const row = item => item.kind === "competition" ? competitionRow(item,esc,now) : academyRow(item,esc);
-  upcoming.innerHTML = lists.highlighted.length ? lists.highlighted.map(row).join("") : (lists.competitions.length || lists.academy.length ? '<p class="muted-empty">No confirmed upcoming events. Check the schedule below.</p>' : '<p class="muted-empty"><span class="en">No upcoming events published.</span><span class="es">No hay eventos próximos publicados.</span></p>');
+  upcoming.innerHTML = lists.highlighted.length ? lists.highlighted.map(row).join("") : (lists.competitions.length || lists.academy.length ? '<p class="muted-empty">No dated upcoming events. Check the schedule below.</p>' : '<p class="muted-empty"><span class="en">No upcoming events published.</span><span class="es">No hay eventos próximos publicados.</span></p>');
   upcoming.hidden = false;
   legacy.classList.add("compact-event-remainder");
   legacy.hidden = !lists.academy.length;
