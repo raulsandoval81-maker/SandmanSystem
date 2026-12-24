@@ -168,7 +168,9 @@ def capture(token):
 
 def verify_package(path):
     receipt=json.loads((path/"package-receipt.json").read_text())
-    # PR CI checks out the immutable synthetic merge commit, not its head ref.\n    # Run 51638199955 checkout logs pin this exact merge of the reviewed head and base.\n    require(receipt["application"]==PLAN["reviewedApplication"] and receipt["buildCommit"]=="92347fe40c071ba2239bb837e573fca2d8947cb0" and receipt["project"]=="demo-sandman-communications" and receipt["deploymentAuthorized"] is False,"Unexpected CI package identity")
+    # PR CI checks out the immutable synthetic merge commit, not its head ref.
+    # Run 51638199955 checkout logs pin this exact merge of the reviewed head and base.
+    require(receipt["application"]==PLAN["reviewedApplication"] and receipt["buildCommit"]=="92347fe40c071ba2239bb837e573fca2d8947cb0" and receipt["project"]=="demo-sandman-communications" and receipt["deploymentAuthorized"] is False,"Unexpected CI package identity")
     require(set(receipt["functions"])==set(PLAN["functions"]) and set(receipt["hosting"])==set(PLAN["hosting"]["paths"]),"Package scope changed")
     for name,info in receipt["functions"].items():
         archive=path/(name+".zip")
