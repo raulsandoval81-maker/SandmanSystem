@@ -88,6 +88,6 @@ test("Drawer mirrors Home, then Message Coach and Family Resources",()=>{
  const labels=[...nav.matchAll(/label: "([^"]+)", href:/g)].map(m=>m[1]);
  assert.deepEqual(labels,["Home","My Athlete","Athlete Updates","Bulletin","Schedule","Message Coach","Family Resources"]);
  assert.match(nav,/Family Resources", href: "\/parent\/system\/", alert:"resources"/);
- assert.equal(attentionLabel("resources",1),"new resource");
+ assert.equal(attentionLabel("resources",1),"1 new resource");
  assert.match(read("public/parent/system/index.html"),/family-resource-notices/);
 });
