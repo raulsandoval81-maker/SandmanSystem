@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order, member-calendar-clock]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order, member-calendar-clock, communications-1374-preflight]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -702,4 +702,55 @@ jobs:
           name: member-calendar-clock-production-journal-${{ github.run_id }}
           path: member-calendar-clock-production.jsonl
           if-no-files-found: warn
+          retention-days: 14
+
+  communications-1374-read-only-preflight:
+    if: inputs.release == 'communications-1374-preflight' && !inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COMMUNICATIONS_1374_READ_ONLY_PREFLIGHT'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      DEPLOY: ${{ inputs.deploy }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact read-only inputs and source scope
+        run: python3 scripts/production/communications-1374/preflight.py --guard-only
+      - name: Verify immutable offline package identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17789448602 | jq -e '.expired == false and .digest == "sha256:1f06adaf8e5e7f20d5f7cb1518eca770f4d281c7805240b1078bc0738a634cdd" and .workflow_run.id == 51638199955 and .workflow_run.head_sha == "e0645cea83ccf103ee4e97a918c30af2d54f1b4b"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: communications-1374-review-package-51638199955
+          run-id: 51638199955
+          github-token: ${{ github.token }}
+          path: communications-1374-package
+      - name: Verify package before credentials
+        run: python3 scripts/production/communications-1374/preflight.py --offline --package-dir communications-1374-package
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check exact live rollback anchors and deployment permissions (read only)
+        run: python3 scripts/production/communications-1374/preflight.py --package-dir communications-1374-package
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: communications-1374-readiness-${{ github.run_id }}
+          path: communications-1374-readiness.json
+          if-no-files-found: ignore
           retention-days: 14
