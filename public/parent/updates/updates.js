@@ -6,6 +6,7 @@ import {
 const updatesList =
   document.getElementById("updates-list");
 
+import { publishAttention } from "/assets/js/member-attention-badges.js";
 const unreadCountEl =
   document.getElementById("unread-count");
 
@@ -156,6 +157,7 @@ function renderMessage(
         <p>
           ${esc(item.message || "")}
         </p>
+        ${item.read!==true?`<button type="button" class="btn mark-read-btn" data-message-id="${esc(item.id)}">Mark as read</button>`:""}
 
         ${
           item.note
@@ -172,10 +174,11 @@ function renderMessage(
   `;
 }
 
-function renderUnreadCount() {
+function renderUnreadCount(count) {
+  publishAttention("updates",count);
   if (!unreadCountEl) return;
-  unreadCountEl.style.display = "none";
-  unreadCountEl.textContent = "";
+  unreadCountEl.style.display = count>0?"":"none";
+  unreadCountEl.textContent = count>0?`${count} unread updates`:"";
 }
 
 function renderFeed() {
@@ -277,9 +280,7 @@ async function init() {
           )
         : [];
 
-    renderUnreadCount(
-      currentItems
-    );
+    renderUnreadCount(Number(result.data?.unreadCount)||0);
 
     renderFeed();
   } catch (err) {
