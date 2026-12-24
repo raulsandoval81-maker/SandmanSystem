@@ -1,0 +1,48 @@
+/* Scoped to the approved Parent and Teen schedule presentation. */
+.compact-schedule [hidden]{display:none!important}
+.compact-schedule .member-competition-list,.compact-event-list{display:grid;gap:8px}
+.compact-schedule .member-competition-list--promoted{margin:0}
+.compact-schedule .compact-event-remainder{padding:0;border:0;background:transparent;margin-top:8px}
+.compact-event-row{border:1px solid var(--line,#475569);border-radius:10px;background:var(--panel-soft,var(--deep,#12264d));color:var(--text,#f0f4f8);min-width:0}
+.compact-event-row>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:10px 12px;min-width:0}
+.compact-event-row>summary::-webkit-details-marker{display:none}
+.compact-event-identity{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.compact-event-identity strong{font-size:.93rem;line-height:1.3}
+.compact-event-identity>span{font-size:.76rem;color:var(--muted,#cbd5e1);line-height:1.35}
+.compact-event-identity .compact-event-status{font-size:.68rem;font-weight:800;color:var(--gold,#ffdd48)}
+.compact-event-side{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.compact-countdown{font-size:.78rem;font-weight:800;color:var(--muted,#cbd5e1);white-space:nowrap}
+.compact-chevron{font-size:1.1rem;line-height:1}
+.compact-event-row[open]>summary .compact-chevron{transform:rotate(180deg)}
+.compact-event-detail{border-top:1px solid var(--line,#475569);padding:10px 12px;font-size:.83rem;line-height:1.45;color:var(--muted,#cbd5e1);overflow-wrap:anywhere}
+.compact-event-detail p{margin:0 0 5px}
+.compact-event-detail .member-competition-action{max-width:100%;box-sizing:border-box}
+.compact-more-button,.compact-event-more>summary{padding:11px;border:1px solid var(--line,#475569);border-radius:9px;background:transparent;color:inherit;font-weight:800;cursor:pointer;text-align:center}
+.compact-event-more>.compact-event-list{margin-top:8px}
+.compact-schedule .compact-event-row>summary:focus-visible,.compact-more-button:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:2px}
+.compact-schedule #next-training-day,.compact-schedule #weekly-list,.compact-schedule #today-box .weekly-list{border:0;background:transparent;padding:0;gap:8px}
+.compact-schedule #today-box .weekly-list{margin-top:10px}
+.compact-schedule .weekly-list .item,.compact-schedule #daily-schedule .item,.compact-schedule #next-training-day .item,.compact-schedule #today-box .item{padding:10px 14px;border-radius:10px;box-shadow:none}
+.compact-schedule .weekly-list .item.schedule-family--grappling:before{background:#60a5fa}
+.compact-schedule .weekly-list .item.schedule-family--striking:before{background:#d97706}
+.compact-schedule #next-training-day .item.schedule-family--grappling{border-left:4px solid #60a5fa!important}
+.compact-schedule #next-training-day .item.schedule-family--striking{border-left:4px solid #d97706!important}
+.compact-schedule #today-box .item:first-child:not(.schedule-family--grappling):not(.schedule-family--striking){margin-bottom:8px}
+.compact-schedule #remaining-week{margin-top:12px}
+.compact-schedule #next-training-date{margin:0 0 8px}
+html[data-athlete-theme="day"] .compact-schedule.athlete-comms-page .compact-event-row,
+body.theme-day.compact-schedule .compact-event-row,body.day.compact-schedule .compact-event-row{background:#f7f8fa;border-color:#c7ccd3;color:#172033}
+html[data-athlete-theme="day"] .compact-schedule.athlete-comms-page .compact-event-identity>span,
+html[data-athlete-theme="day"] .compact-schedule.athlete-comms-page .compact-countdown,
+html[data-athlete-theme="day"] .compact-schedule.athlete-comms-page .compact-event-detail,
+body.theme-day.compact-schedule .compact-event-identity>span,body.theme-day.compact-schedule .compact-countdown,
+body.theme-day.compact-schedule .compact-event-detail,body.day.compact-schedule .compact-event-identity>span,
+body.day.compact-schedule .compact-countdown,body.day.compact-schedule .compact-event-detail{color:#4b5565}
+html[data-athlete-theme="day"] .compact-schedule.athlete-comms-page .compact-event-status,
+body.theme-day.compact-schedule .compact-event-status,body.day.compact-schedule .compact-event-status{color:#725b16}
+@media(min-width:900px){.compact-schedule #next-training-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.compact-event-row>summary{padding:9px;gap:6px}.compact-event-side{gap:5px;flex-direction:column;align-items:flex-end}}
+
+.compact-schedule .weekly-list .item.schedule-family--grappling{border-left:4px solid #60a5fa!important}
+.compact-schedule .weekly-list .item.schedule-family--striking{border-left:4px solid #d97706!important}
+.compact-schedule .weekly-list .item.schedule-family--grappling:before,.compact-schedule .weekly-list .item.schedule-family--striking:before{display:none}

@@ -3,6 +3,8 @@ import { resolveSignedInAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "/assets/js/location-schedule-live-state.js";
 import { renderMemberCompetitionSplit, splitAuditedMemberCompetitionEvents } from "/assets/js/competition-events.js";
+import { renderCompactSchedule } from "/assets/js/member-schedule-compact.js?v=compact-1";
+import { splitNextTrainingDay } from "/parent/schedule/schedule-presentation.js";
 
 
 /* SANDMAN-CYCLING-WEEKLY-PRACTICE */
@@ -435,7 +437,13 @@ function athleteScheduleTitle(row = {}) {
   return `${disciplineIcon(row)} ${esc(title)}`;
 }
 
-function render(schedule, athlete) {
+function useCompactTeenSchedule(athlete, athleteId) {
+  const track = String(athlete.programTrack || athlete.track || "").toLowerCase();
+  const age = athleteAge(athlete);
+  if (/adult|quest.?to.?mastery|quest2mastery/.test(track)) return false;
+  return age !== null ? age >= 14 && age < 18 : String(athleteId).toUpperCase().startsWith("F4_");
+}
+function render(schedule, athlete, compact = false, clockOnly = false) {
   const visible = strictAthleteSchedule(schedule, athlete);
   const live = resolveLocationScheduleLiveState(visible.weekly, new Date(), schedule.timezone);
   const later = live.state === "complete" ? nextScheduledSession(visible.weekly, new Date(), schedule.timezone) : null;
@@ -451,9 +459,34 @@ function render(schedule, athlete) {
   const stateDetail = live.row ? `<div class="item-title">${esc(live.row.title)}</div><div class="item-time">${esc(displayTime(live.row))}</div>${live.state === "next" ? `<div class="item-sub">Starts in ${live.minutesUntil} min</div>` : ""}` : later ? `<div class="item-sub">Next: ${esc(later.row.title)} — ${esc(later.day)} ${esc(displayTime(later.row))}</div>` : `<div class="item-sub">No scheduled session today.</div>`;
   todayBox.className = `today-box ${stateClass}`;
   todayBox.innerHTML = `<div class="item"><div class="item-day">${stateTitle}</div>${stateDetail}</div>${live.todayRows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${athleteScheduleClass(row)} ${combatFamilyClass(row)}"><div class="item-top"><div class="item-day">${athleteScheduleTitle(row)}</div><div class="item-time">${esc(displayTime(row))}</div></div><div class="item-sub">${esc(row.details || "")}</div><div class="item-sub">${esc(meta(row))}</div></div>`).join("")}`;
-  dailyEl.innerHTML = weeklyRows.length ? weeklyRows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${athleteScheduleClass(row)} ${combatFamilyClass(row)}"><div class="item-top"><div class="item-day">${esc(row.day || "—")}</div><div class="item-time">${esc(displayTime(row))}</div></div><div class="item-title">${athleteScheduleTitle(row)}</div><div class="item-sub">${esc(row.details || "")}</div><div class="item-sub">${esc(meta(row))}</div></div>`).join("") : `<div class="item"><div class="item-sub">No weekly schedule published for this location.</div></div>`;
-  installWeeklyPracticeAccordion(dailyEl, weeklyRows);
+  if (clockOnly) return visible;
+  const weeklyCards = rows => rows.length ? rows.map((row) => `<div class="item schedule-category--${esc(row.category || "unknown")} schedule-provider--${esc(row.provider || "unknown")} ${athleteScheduleClass(row)} ${combatFamilyClass(row)}"><div class="item-top"><div class="item-day">${esc(row.day || "—")}</div><div class="item-time">${esc(displayTime(row))}</div></div><div class="item-title">${athleteScheduleTitle(row)}</div><div class="item-sub">${esc(row.details || "")}</div><div class="item-sub">${esc(meta(row))}</div></div>`).join("") : `<div class="item"><div class="item-sub">No weekly schedule published for this location.</div></div>`;
+  if (compact) {
+    const preview = splitNextTrainingDay(weeklyRows, new Date(), schedule.timezone || "America/Los_Angeles");
+    const next = document.createElement("div");
+    next.id = "next-training-day";
+    next.className = "list";
+    next.innerHTML = weeklyCards(preview.nextDay);
+    const label = document.createElement("p");
+    label.id = "next-training-date";
+    label.className = "sub";
+    label.textContent = preview.dateLabel ? "Next training day: " + preview.dateLabel : "No upcoming training day published.";
+    const rest = document.createElement("details");
+    rest.id = "remaining-week";
+    rest.className = "sandman-weekly-accordion";
+    rest.hidden = !preview.remaining.length;
+    const summary = document.createElement("summary");
+    summary.className = "sandman-weekly-summary";
+    summary.innerHTML = '<strong>Rest of weekly schedule</strong><span class="sandman-schedule-chevron" aria-hidden="true">⌄</span>';
+    dailyEl.before(label, next, rest);
+    rest.append(summary, dailyEl);
+    dailyEl.innerHTML = weeklyCards(preview.remaining);
+  } else {
+    dailyEl.innerHTML = weeklyCards(weeklyRows);
+    installWeeklyPracticeAccordion(dailyEl, weeklyRows);
+  }
   tourEl.innerHTML = visible.events.length ? visible.events.map((event) => `<div class="item"><div class="item-top"><div class="item-day">${esc(event.title || "—")}</div><div class="item-time">${esc(event.date || "—")}</div></div><div class="item-sub">${esc(event.location || "")}</div><div class="item-sub">${esc(event.details || "")}</div></div>`).join("") : `<div class="item"><div class="item-sub">No upcoming events published.</div></div>`;
+  return visible;
 }
 
 async function start() {
@@ -461,10 +494,22 @@ async function start() {
   const context = await resolveSignedInAthlete(requestedId);
   if (!context?.athleteId || !context?.athlete) throw new Error("Athlete access required.");
   const scope = await getAthleteScheduleScopeCall({ athleteId: context.athleteId });
-  render(await loadPublishedAthleteSchedule(db, { id: context.athleteId, ...context.athlete }, scope.data?.assignments || []), context.athlete);
+  const schedule = await loadPublishedAthleteSchedule(db, { id: context.athleteId, ...context.athlete }, scope.data?.assignments || []);
+  const compact = useCompactTeenSchedule(context.athlete, context.athleteId);
+  document.body.classList.toggle("compact-schedule", compact);
+  const visible = render(schedule, context.athlete, compact);
+  if (compact) {
+    const refreshClock = () => render(schedule, context.athlete, compact, true);
+    setInterval(refreshClock, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshClock(); });
+  }
   try {
     const competitionResult = await listMyCompetitionEventsCall({ athleteId:context.athleteId });
     const { matched, review } = splitAuditedMemberCompetitionEvents(competitionResult.data?.events || []);
+    if (compact) {
+      renderCompactSchedule(competitionUpcomingList, competitionEventsList, tourEl, matched, review, visible.events, esc, schedule.timezone);
+      return;
+    }
     renderMemberCompetitionSplit(competitionUpcomingList, competitionEventsList, matched, esc, { legacyUpcomingContainer: tourEl });
     if (review.length) {
       const details = document.createElement("details");
@@ -487,5 +532,6 @@ start().catch((error) => {
   todayBox.innerHTML = `<div class="item"><div class="item-sub">${esc(error.message || "Schedule unavailable.")}</div></div>`;
   dailyEl.innerHTML = "";
   tourEl.innerHTML = "";
+  competitionEventsList.innerHTML = '<p class="sub">Competition schedule unavailable.</p>';
 });
 
