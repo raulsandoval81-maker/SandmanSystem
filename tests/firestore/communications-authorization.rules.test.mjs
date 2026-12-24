@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import test, { after, before, beforeEach } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, deleteDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
 const PROJECT_ID = "demo-sandman-communications";
 let env;
@@ -142,4 +142,24 @@ test("only the owner can subscribe to an attention signal and no client can publ
   await assertFails(setDoc(signal,{changedAt:serverTimestamp()}));
   await assertFails(getDoc(doc(parent,"memberAttention","coach-syv")));
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),"memberAttention","parent-one")));
+});
+
+test("safety reports and recipient approvals have no direct client access, including Admin",async()=>{
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    await setDoc(doc(db,"safetyReports","test-case"),{recipientUid:"admin",body:"Synthetic"});
+    await setDoc(doc(db,"safeguardingRoutes","lompoc"),{adminUid:"admin",enabled:true});
+    await setDoc(doc(db,"staff","manager"),{role:"management",status:"active"});
+  });
+  for(const uid of ["parent-one","coach-syv","manager","admin",null]){
+    const db=(uid?env.authenticatedContext(uid):env.unauthenticatedContext()).firestore();
+    for(const [name,id] of [["safetyReports","test-case"],["safeguardingRoutes","lompoc"]]){
+      const ref=doc(db,name,id);
+      await assertFails(getDoc(ref));
+      await assertFails(getDocs(collection(db,name)));
+      await assertFails(updateDoc(ref,{recipientUid:"coach-syv"}));
+      await assertFails(addDoc(collection(db,name),{body:"Synthetic"}));
+      await assertFails(deleteDoc(ref));
+    }
+  }
 });

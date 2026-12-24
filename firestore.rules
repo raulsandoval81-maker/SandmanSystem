@@ -12,6 +12,10 @@ service cloud.firestore {
     /* --------------------------------------
        Para-Comms V1
     ---------------------------------------*/
+    // Access is mediated exclusively by the conflict-checking callable.
+    match /safetyReports/{path=**} { allow read, write: if false; }
+    match /safeguardingRoutes/{path=**} { allow read, write: if false; }
+
     match /memberAttention/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;

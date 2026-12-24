@@ -14,5 +14,6 @@ for i in {1..30}; do
 done
 npm --prefix functions run build
 node --test functions/tests/quickMessages.cjs
+node --test functions/tests/safetyReports.cjs
 node --test tests/firestore/communications-authorization.rules.test.mjs
 node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs
