@@ -257,7 +257,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
-          ref: 82a13ffb0edb4582e9e368ed87f671e8a7a43f41
+          ref: 6763540c7d26ae7a7448fd4d3aa7464ea9bd0188
           path: home-pass1-reviewed
           persist-credentials: false
           sparse-checkout-cone-mode: false

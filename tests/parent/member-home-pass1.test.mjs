@@ -58,3 +58,7 @@ test("Shared authorized surnames produce a family greeting; mixed, single and em
  assert.equal(denied.familyCountStatus.children[1].textContent,"Inicie sesión para ver atletas");
  assert.equal(denied.familyCountStatus.children[0].style.display,"none");
 });
+
+test("Pass 1 preserves the live Teen nutrition-plan removal",()=>{
+ assert.doesNotMatch(t,/id="athlete-teen-nutrition-plan"|src="\/assets\/js\/athlete-teen-nutrition-plan\.js"/);
+});
