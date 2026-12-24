@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order, member-calendar-clock, communications-1374-preflight]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order, member-calendar-clock, communications-1374-preflight, communications-1374-owner-approval]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -754,3 +754,63 @@ jobs:
           path: communications-1374-readiness.json
           if-no-files-found: ignore
           retention-days: 14
+
+  communications-1374-owner-execution-approval:
+    if: inputs.release == 'communications-1374-owner-approval' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COMMUNICATIONS_1374_OWNER_EXECUTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact offline scope and owner guard tests
+        run: |
+          python3 scripts/production/communications-1374/preflight.py --offline
+          python3 scripts/production/communications-1374/test_owner_release.py
+      - name: Verify immutable package and publisher evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17789448602 | jq -e '.expired == false and .digest == "sha256:1f06adaf8e5e7f20d5f7cb1518eca770f4d281c7805240b1078bc0738a634cdd" and .workflow_run.id == 51638199955 and .workflow_run.head_sha == "e0645cea83ccf103ee4e97a918c30af2d54f1b4b"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17802851294 | jq -e '.expired == false and .digest == "sha256:c64d10f507ff3e42ad8193929e210542d2002044608b6896ac80d255657e89fb" and .workflow_run.id == 51669357458 and .workflow_run.head_sha == "902ef39273def28ebe5a4249f2c95b8aad91c1f3"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: communications-1374-review-package-51638199955
+          run-id: 51638199955
+          github-token: ${{ github.token }}
+          path: owner-kit/package
+      - uses: actions/download-artifact@v4
+        with:
+          name: communications-1374-readiness-51669357458
+          run-id: 51669357458
+          github-token: ${{ github.token }}
+          path: owner-kit/publisher
+      - name: Seal exact owner release
+        run: |
+          python3 scripts/production/communications-1374/preflight.py --offline --package-dir owner-kit/package
+          python3 - <<'PY'
+          import sys, json, os, pathlib
+          sys.path.insert(0,"scripts/production/communications-1374")
+          import owner_release as o
+          kit=pathlib.Path("owner-kit")
+          digest=o.pf.verify_package(kit/"package")
+          o.verify_publisher(json.loads((kit/"publisher/communications-1374-readiness.json").read_text()),digest)
+          (kit/"owner-approval.json").write_text(json.dumps({"runId":os.environ["GITHUB_RUN_ID"],"head":os.environ["GITHUB_SHA"],"approval":o.APPROVAL,"project":o.PROJECT,"packageId":o.PACKAGE_ID,"publisherId":o.PUBLISHER_ID,"safeguardingActivation":False}))
+          PY
+          for f in scripts/production/communications-1374/owner_release.py scripts/production/communications-1374/preflight.py scripts/production/communications-1374/baseline.json scripts/production/adult_quest_1325_production_preflight.py scripts/staging/adult_quest_1325_preflight.py scripts/staging/adult_quest_1325_preflight.json scripts/staging/adult_quest_full_staging.py; do
+            mkdir -p "owner-kit/$(dirname "$f")"
+            cp "$f" "owner-kit/$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: communications-1374-owner-kit-${{ github.run_id }}
+          path: owner-kit
+          if-no-files-found: error
+          retention-days: 7
