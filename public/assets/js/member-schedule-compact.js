@@ -11,18 +11,26 @@ const formatDate = value => {
 export function compactDateRange(start, end) {
   return formatDate(start) + (end && end !== start ? " – " + formatDate(end) : "");
 }
-export function compactCountdown(event, now = new Date()) {
+export function compactClockParts(event, now = new Date()) {
   const days = competitionCalendarDays(event, now);
-  if (!Number.isFinite(days)) return "";
-  if (days < 0) return "In progress";
-  if (days >= 45) return days + " days";
+  if (!Number.isFinite(days)) return [];
+  if (days < 0) return [{value:"In progress",unit:""}];
+  if (days >= 30) return [{value:days,unit:"days"}];
   const ms = Math.max(0, zonedEventAnchor(event).getTime() - now.getTime());
-  if (!Number.isFinite(ms)) return days + " days";
+  if (!Number.isFinite(ms)) return [{value:days,unit:"days"}];
+  if (days === 0 && !ms) return [{value:"Today",unit:""}];
   const d = Math.floor(ms / DAY);
   const h = Math.floor(ms % DAY / 3600000);
   const m = Math.floor(ms % 3600000 / 60000);
-  if (days === 0 && !ms) return "Today";
-  return (d ? d + "d " : "") + h + "h" + (days < 30 ? " " + m + "m" : "");
+  return [...(d ? [{value:d,unit:"days"}] : []), {value:h,unit:"hours"}, ...(days < 15 ? [{value:m,unit:"minutes"}] : [])];
+}
+export function compactCountdown(event, now = new Date()) {
+  const parts = compactClockParts(event, now);
+  if (parts.length === 1) return parts[0].value + (parts[0].unit ? " " + parts[0].unit : "");
+  return parts.map(part => part.value + part.unit[0]).join(" ");
+}
+function compactClockMarkup(event, now, esc) {
+  return compactClockParts(event, now).map(part => `<span class="compact-clock-tile${part.unit ? "" : " compact-clock-status"}"><strong>${esc(part.value)}</strong>${part.unit ? "<small>" + esc({days:"DAYS",hours:"HRS",minutes:"MIN"}[part.unit]) + "</small>" : ""}</span>`).join("");
 }
 const dateKey = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? String(value) : "9999-99-99";
 const order = (a,b) => dateKey(a.date).localeCompare(dateKey(b.date));
@@ -73,7 +81,7 @@ function competitionRow(item, esc, now) {
   const planLabel = [level, invitation].filter(Boolean).join(" · ");
   const identity = [compactDateRange(e.startDate,e.endDate), e.locationName || "Location pending", organization(e)].map(esc).join(" · ");
   return `<details class="compact-event-row${item.needsReview ? " compact-event-review" : ""}">
-    <summary><span class="compact-event-identity"><strong>${esc(e.name || "Competition")}</strong><span>${identity}</span><span class="compact-event-status">${esc([status(item),planLabel].filter(Boolean).join(" · "))}</span></span><span class="compact-event-side"><span class="compact-countdown">${esc(compactCountdown(e, now))}</span><span class="compact-chevron" aria-hidden="true">⌄</span></span></summary>
+    <summary><span class="compact-event-identity"><strong>${esc(e.name || "Competition")}</strong><span>${identity}</span><span class="compact-event-status">${esc([status(item),planLabel].filter(Boolean).join(" · "))}</span></span><span class="compact-event-side"><span class="compact-countdown" role="group" aria-label="${esc(compactCountdown(e, now))}">${compactClockMarkup(e, now, esc)}</span><span class="compact-chevron" aria-hidden="true">⌄</span></span></summary>
     <div class="compact-event-detail"><p>${groups.length ? "Divisions: " + esc(groups.join(" · ")) : "Age groups not confirmed."}</p>${review?.note ? "<p>" + esc(review.note) + "</p>" : ""}${e.sanctionNote ? "<p>" + esc(e.sanctionNote) + "</p>" : ""}${item.needsReview ? "<p>Check organizer age/grade eligibility with your coach before registering. Weight class is a separate decision.</p>" : url ? '<a class="member-competition-action" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Registration / Details</a>' : "<p>Registration link pending.</p>"}</div>
   </details>`;
 }
@@ -104,6 +112,6 @@ export function renderCompactSchedule(upcoming, competitions, legacy, matched, r
   clearInterval(timers.get(competitions));
   const elements = [upcoming,competitions].flatMap(c => [...c.querySelectorAll(".compact-countdown")]);
   const records = [...lists.highlighted.filter(item => item.kind === "competition"), ...lists.competitions];
-  const tick = () => elements.forEach((el,i) => { if(records[i]) el.textContent = compactCountdown(records[i].event); });
+  const tick = () => elements.forEach((el,i) => { if(records[i]) { const current = new Date(); el.innerHTML = compactClockMarkup(records[i].event,current,esc); el.setAttribute("aria-label",compactCountdown(records[i].event,current)); } });
   timers.set(competitions,setInterval(tick,60000));
 }
