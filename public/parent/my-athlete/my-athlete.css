@@ -408,3 +408,32 @@ body.auth-ready main {
   margin-inline-start:auto;
   text-align:end;
 }
+
+/* My Athlete only — use Parent Home's header and compact progress presentation. */
+body.parent-my-athlete.parent-member-app{padding-top:72px}
+body.parent-my-athlete .parent-member-header{min-height:72px;padding:10px clamp(16px,3vw,38px);justify-content:flex-start;border-bottom:3px solid var(--gold);background:linear-gradient(110deg,#111217,#262b37);color:#fff;box-shadow:0 8px 24px rgba(2,12,31,.22)}
+body.parent-my-athlete .parent-member-header > div{order:2;min-width:0;margin-right:auto;display:flex;flex-direction:column-reverse}
+body.parent-my-athlete .parent-member-header a{font-size:1.05rem;color:#fff;letter-spacing:.04em}
+body.parent-my-athlete .parent-member-header p{font-size:.73rem;color:#eed68b;margin:0;letter-spacing:.12em}
+body.parent-my-athlete .parent-menu-toggle{order:1;color:#fff;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}
+body.parent-my-athlete main.main{width:min(100%,850px);margin:0 auto;padding:clamp(16px,3vw,32px);gap:14px}
+.my-athlete-heading{font-size:clamp(1.5rem,3vw,2rem);margin:0;color:var(--text)}
+.parent-my-athlete .athlete-selector-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.parent-my-athlete .athlete-selector-wrap[hidden]{display:none}
+.parent-my-athlete .athlete-selector{min-width:0;max-width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:800;background:var(--panel-soft);color:var(--text)}
+.parent-my-athlete .athlete-avatar{width:clamp(72px,14vw,100px);height:clamp(72px,14vw,100px)}
+.parent-my-athlete .progress-card{min-width:0;border-top:1px solid var(--line);padding-top:16px}
+.parent-my-athlete .athlete-milestone{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+.parent-my-athlete .athlete-milestone .section-head{margin-bottom:6px}
+.parent-my-athlete .parent-discipline-wrap{border-color:var(--line)!important;background:var(--panel-soft)!important}
+.parent-my-athlete .parent-discipline-btn:not(.is-active){border-color:var(--line)!important;background:var(--panel)!important}
+@media (max-width:700px){
+  body.parent-my-athlete.parent-member-app{padding-top:66px}
+  body.parent-my-athlete .parent-member-header{min-height:66px;padding:9px 12px}
+  body.parent-my-athlete .parent-member-header a{font-size:.92rem}
+  body.parent-my-athlete .parent-member-header p{font-size:.64rem}
+  .parent-my-athlete .athlete-hero__summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .parent-my-athlete .athlete-hero__summary .summary-item:last-child{grid-column:1/-1}
+  .parent-my-athlete .summary-item{padding:10px}
+  .parent-my-athlete .athlete-hero{padding:16px}
+}

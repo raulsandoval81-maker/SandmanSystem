@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Parent | My Athletes</title>
+  <title>Parent | My Athlete</title>
   <link rel="stylesheet" href="/parent/parent.css"/>
   <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/parent/my-athlete/my-athlete.css?v=parent-progress-3"/>
+<link rel="stylesheet" href="/parent/my-athlete/my-athlete.css?v=parent-progress-4"/>
 <link rel="stylesheet" href="/assets/css/belts.css">
   <link rel="stylesheet" href="/assets/css/current-belt-polish.css">
 </head>
-<body class="auth-pending">
+<body class="auth-pending parent-my-athlete">
 <header class="topbar inner-topbar">
   <div class="topbar-spacer"></div>
 
@@ -21,7 +21,8 @@
   </div>
 </header>
 
-<main class="main">
+<main class="main" aria-label="My Athlete">
+  <h1 class="my-athlete-heading"><span class="en">My Athlete</span><span class="es">Mi Atleta</span></h1>
 
   <section
     id="athleteSelectorWrap"
@@ -89,9 +90,8 @@
             <span class="summary-value" id="summary-grind">—</span>
           </div>
         </div>
-      </section>
 
-      <section class="card progress-card">
+        <div class="progress-card">
         <div class="section-head">
           <h3 class="card__title">
             <span class="en">Progress</span>
@@ -133,52 +133,8 @@
 
         <div id="rankBar" class="mini-belt-slot"></div>
 
-      </section>
 
-      <section class="card">
-        <div class="section-head">
-          <h3 class="card__title">
-            <span class="en">Today’s Practice</span>
-            <span class="es">Práctica de Hoy</span>
-          </h3>
-
-          <span class="section-note">
-            <span class="en">Live status</span>
-            <span class="es">Estado en vivo</span>
-          </span>
-        </div>
-
-        <div class="today-box" id="today-box">
-          <p class="muted-empty">
-            <span class="en">Loading today’s practice...</span>
-            <span class="es">Cargando la práctica de hoy...</span>
-          </p>
-        </div>
-      </section>
-
-        <article class="card">
-          <div class="section-head">
-            <h3 class="card__title">
-              <span class="en">Recent Activity</span>
-              <span class="es">Actividad Reciente</span>
-            </h3>
-
-            <span class="section-note">
-              <span class="en">Last 2 athlete events</span>
-              <span class="es">Últimos 2 eventos del atleta</span>
-
-            </span>
-          </div>
-
-          <ul class="activity-list" id="activity-list">
-            <li class="muted-empty">
-              <span class="en">Recent activity not available yet.</span>
-              <span class="es">La actividad reciente todavía no está disponible.</span>
-            </li>
-          </ul>
-        </article>
-
-        <article class="card">
+        <div class="athlete-milestone">
           <div class="section-head">
             <h3 class="card__title">
               <span class="en">Next Milestone</span>
@@ -197,95 +153,15 @@
           </p>
 
           <p class="milestone-copy" id="milestone-stripe"></p>
-        </article>
+        </div>
 
-<article class="card">
-  <div class="section-head">
-    <h3 class="card__title">
-      <span class="en">Parent Updates</span>
-      <span class="es">Actualizaciones</span>
-    </h3>
-
-
-<span class="section-note">
-  <span class="en">Notifications</span>
-  <span class="es">Notificaciones</span>
-</span>
-
-
-  </div>
-
-  <p class="milestone-copy">
-    <span class="en">
-      View testing, promotion, attendance, and program updates.
-    </span>
-
-
-<span class="es">
-  Vea actualizaciones de pruebas, promociones, asistencia y programa.
-</span>
-
-
-  </p>
-
-  <div class="actions">
-    <a
-      class="btn brand"
-      href="/parent/updates/"
-    >
-      <span class="en">Open Updates</span>
-      <span class="es">Abrir Actualizaciones</span>
-    </a>
-  </div>
-</article>
-
+        </div>
+      </section>
 
       <section class="card" id="parent-teen-nutrition-plan" aria-label="Nutrition plan request" hidden></section>
-      <section class="card spartan-card" id="parent-spartan" aria-labelledby="parent-spartan-title" hidden>
-        <p class="section-note spartan-card__pillar"><span class="en">STRENGTH</span><span class="es">FUERZA</span></p>
-        <h3 class="card__title" id="parent-spartan-title" data-spartan-level></h3>
-        <div class="xp-row spartan-card__score">
-          <strong data-spartan-count></strong>
-          <span class="xp-value"><span class="en" data-spartan-percent="en"></span><span class="es" data-spartan-percent="es"></span></span>
-        </div>
-        <label class="spartan-card__progress">
-          <span class="spartan-card__sr-only"><span class="en">Level progress</span><span class="es">Progreso del nivel</span></span>
-          <progress max="40" value="0"></progress>
-        </label>
-        <p class="section-note spartan-card__detail" data-spartan-verified hidden>
-          <span class="en">Coach verified</span><span class="es">Verificado por el entrenador</span>
-        </p>
-        <p class="section-note spartan-card__detail" data-spartan-next hidden>
-          <span class="en">Next: Session</span><span class="es">Siguiente: Sesión</span>
-          <span data-spartan-next-number></span>
-        </p>
-        <p class="section-note spartan-card__detail" data-spartan-complete hidden>
-          <span class="en">Program complete</span><span class="es">Programa completado</span>
-        </p>
-      </section>
-
-      <section class="card">
-        <div class="section-head">
-          <h3 class="card__title">
-            <span class="en">Coach Note</span>
-            <span class="es">Nota del Entrenador</span>
-          </h3>
-
-          <span class="section-note">
-            <span class="en">Parent view</span>
-            <span class="es">Vista para padres</span>
-          </span>
-        </div>
-
-        <p class="coach-note" id="coach-note">
-          <span class="en">No coach note available yet.</span>
-          <span class="es">Todavía no hay una nota del entrenador.</span>
-        </p>
-      </section>
-
     </main>
-  </div>
+    <footer class="parent-system-footer"><div class="parent-system-footer__inner"><span class="en">Sandman System™ • Parent Experience</span><span class="es">Sandman System™ • Experiencia Familiar</span></div></footer>
   <script src="/assets/js/parent-shell.js"></script>
-  <script type="module" src="/parent/my-athlete/my-athlete.js?v=youth-belts-1"></script>
+  <script type="module" src="/parent/my-athlete/my-athlete.js?v=parent-progress-4"></script>
 </body>
 </html>
