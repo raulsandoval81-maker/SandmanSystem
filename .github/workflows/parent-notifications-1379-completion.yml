@@ -1,0 +1,66 @@
+name: Parent 1379 protected completion
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/parent-notifications-1379-completion.yml'
+      - 'scripts/production/parent-notifications-1379/complete.py'
+      - 'scripts/production/parent-notifications-1379/test_complete.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: parent-1379-completion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_COMPLETION'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test scoped completion and immutable-state guards offline
+        run: |
+          python3 -m py_compile scripts/production/parent-notifications-1379/complete.py
+          python3 scripts/production/parent-notifications-1379/test_complete.py
+      - name: Verify previous protected artifact identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17807706430 | jq -e '.expired == false and .digest == "sha256:4e9fa83492d14835e2bbb355fc4027d97138549cac8b641c95a859642ae50748" and .workflow_run.id == 51681712187 and .workflow_run.head_sha == "feaee8035d7ac621c39b51b0b4095241fdeb1de5"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17808117227 | jq -e '.expired == false and .digest == "sha256:02c111d8989c2b6bb874969258b8a8e0ecc4c3263e04e471e3acd1e29279d92a" and .workflow_run.id == 51684009915 and .workflow_run.head_sha == "5191829b7dc11de7f4f4f994dd04376dcf8be6a2"'
+  protected-completion:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_COMPLETION'
+    needs: review
+    environment: production
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Seal Bulletin and Hosting completion only
+        run: |
+          mkdir -p completion-kit/scripts/production/parent-notifications-1379
+          cp scripts/production/parent-notifications-1379/complete.py completion-kit/scripts/production/parent-notifications-1379/
+          python3 - <<'PY'
+          import json,os,pathlib
+          pathlib.Path("completion-kit/completion-approval.json").write_text(json.dumps({"run":os.environ["GITHUB_RUN_ID"],"head":os.environ["GITHUB_SHA"],"approval":"APPROVE_PARENT_1379_COMPLETION","project":"sandmandashboard","application":"be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33","originalArtifact":17807706430,"recoveryArtifact":17808117227,"trigger":"projects/sandmandashboard/locations/nam5/triggers/schedulechangenotices-935573","stagedHosting":"sites/sandman-main/versions/b7ebb0bf10ce1a7d","remaining":["bulletin","hosting"]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parent-1379-completion-${{ github.run_id }}
+          path: completion-kit
+          if-no-files-found: error
+          retention-days: 7
