@@ -218,12 +218,14 @@ async function hydrateNavigation(){
       const refresh = () => isAdult(resolved.athlete)
         ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id)).catch(()=>{})
         : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true})).catch(()=>{});
+      const {drawerRefresh}=await import("./notice-attention.js");
+      const openCounts=drawerRefresh(refresh);
       if(location.pathname.startsWith("/athletes/hub/")){
-        void refresh();
+        void openCounts();
         import("./notice-attention.js").then(m=>m.refreshOnReturn(refresh));
       }
       import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id)));
-      menu.addEventListener("click",()=>void refresh());
+      menu.addEventListener("click",()=>void openCounts());
     }
 
     // Route aliases and remembered IDs are never authoritative. For a direct

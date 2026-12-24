@@ -1,3 +1,4 @@
+import { academyDay } from "./academyDay";
 import { signalAttention } from "./attentionSignal";
 import {
   guardianLinkDecision,
@@ -112,6 +113,14 @@ export const quickMessages = onCall(async (req) => {
       const ref = threads.doc(key);
       const t = create ? {} : (await tx.get(ref)).data();
       check(t && !t.deleted);
+      if (action === "list" && input.unreadOnly === true) {
+        const flagged = Array.isArray(t.unread)
+          ? t.unread.includes(uid)
+          : t.parentUid === uid
+            ? t.parentHasUnread
+            : t.coachHasUnread;
+        if (!flagged) return null;
+      }
       const aid = id(
         create ? candidate || input.athleteId : t.athleteUid || key,
       );
@@ -303,18 +312,18 @@ export const quickMessages = onCall(async (req) => {
       if (create) {
         check(uid === (athlete || guardian));
         if (mode === "teen") {
-          const quota = db.doc(
-            "routineRequestDays/" +
-              aid +
-              "_" +
-              now.toDate().toISOString().slice(0, 10),
+          const local = academyDay(
+            now.toDate(),
+            location,
+            await get("paraSchedule/" + location),
           );
+          const quota = db.doc("routineRequestDays/" + aid + "_" + local.day);
           if ((await tx.get(quota)).exists)
             throw new HttpsError(
               "resource-exhausted",
-              "One new routine request per day. You can still report a safety concern.",
+              "Your next routine request is available at academy-local midnight. You can still report a safety concern.",
             );
-          tx.create(quota, { createdAt: now });
+          tx.create(quota, { createdAt: now, locationId: location, ...local });
         }
       }
       const data = {
@@ -364,10 +373,17 @@ export const quickMessages = onCall(async (req) => {
   }
   if (action !== "list") return run(create ? threads.doc().id : id(input.id));
   const [direct, links, assigned, multiple] = await Promise.all([
-    threads.where("members", "array-contains", uid).get(),
+    threads
+      .where(
+        input.unreadOnly === true ? "unread" : "members",
+        "array-contains",
+        uid,
+      )
+      .select()
+      .get(),
     db.collection("parentAthleteLinks").where("parentUid", "==", uid).get(),
-    athletes.where("coachUid", "==", uid).get(),
-    athletes.where("coachIds", "array-contains", uid).get(),
+    athletes.where("coachUid", "==", uid).select().get(),
+    athletes.where("coachIds", "array-contains", uid).select().get(),
   ]);
   const keys = new Set(
     [...direct.docs, ...assigned.docs, ...multiple.docs].map((d) => d.id),

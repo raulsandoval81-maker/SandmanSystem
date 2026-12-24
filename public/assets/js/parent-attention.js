@@ -13,7 +13,7 @@ export async function getParentRoster() {
 }
 const disciplineOf=a=>a.activeDiscipline||a.primaryDiscipline||a.discipline||a.sport||"";
 export async function parentThreads(athletes){
- const {data}=await call("quickMessages",{action:"list"});
+ const {data}=await call("quickMessages",{action:"list",unreadOnly:true});
  return data.threads.filter(t=>t.role==="parent").map(t=>({verified:true,exists:true,parentHasUnread:t.unread}));
 }
 function copy(id, en, es){const box=document.getElementById(id);if(!box)return;const a=document.createElement("span"),b=document.createElement("span");a.className="en";b.className="es";a.textContent=en;b.textContent=es;const spanish=document.body.classList.contains("lang-es");a.style.display=spanish?"none":"";b.style.display=spanish?"":"none";box.replaceChildren(a,b);}

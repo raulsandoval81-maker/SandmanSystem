@@ -101,11 +101,12 @@
   communicationLinks.innerHTML=`<a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
     <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>`;
   drawer.querySelector("nav").append(communicationLinks);
-  const refreshCounts=()=>import("/assets/js/notice-attention.js").then(m=>m.refreshCommunications("coach")).catch(()=>{});
-  import("/assets/js/notice-attention.js").then(m=>m.watchAttention(refreshCounts));
+  const counts=import("/assets/js/notice-attention.js").then(m=>m.drawerRefresh(()=>m.refreshCommunications("coach")));
+  const refreshCounts=(force=false)=>counts.then(load=>load(force)).catch(()=>{});
+  import("/assets/js/notice-attention.js").then(m=>m.watchAttention(()=>refreshCounts(true)));
   if(currentPath.startsWith("/coaches/hub/")){
     void refreshCounts();
-    import("/assets/js/notice-attention.js").then(m=>m.refreshOnReturn(refreshCounts));
+    import("/assets/js/notice-attention.js").then(m=>m.refreshOnReturn(()=>refreshCounts(true)));
   }
   function openDrawer() {
     void refreshCounts();

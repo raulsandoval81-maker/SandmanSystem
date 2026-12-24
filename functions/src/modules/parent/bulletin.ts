@@ -2,6 +2,7 @@ import { signalAttention } from "./attentionSignal";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
+  FieldPath,
   Timestamp,
   DocumentData,
 } from "firebase-admin/firestore";
@@ -33,7 +34,15 @@ const date = (v: any) =>
 export const bulletin = onCall(async (req) => {
   const uid = req.auth?.uid;
   allow(uid && req.auth?.token?.firebase?.sign_in_provider !== "anonymous");
-  const { role, athleteId, readId, countOnly, archiveOnly } = req.data || {};
+  const {
+    role,
+    athleteId,
+    readId,
+    countOnly,
+    archiveOnly,
+    after,
+    includePins,
+  } = req.data || {};
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -80,19 +89,72 @@ export const bulletin = onCall(async (req) => {
         Array.isArray(x) ? x : [],
       ),
     ];
-    const notices = await tx.get(
-      db.collection("paraAnnouncements").orderBy("createdAt", "desc"),
-    );
+    const posts = db.collection("paraAnnouncements");
     const receipts = db
       .collection("bulletinReaders")
       .doc(uid)
       .collection("notices");
-    const read = new Set((await tx.get(receipts)).docs.map((d) => d.id));
-    let unreadCount = 0,
-      authorized = false;
-    const items = [];
-    for (const doc of notices.docs) {
+    const pageSize = 30;
+    const authorized: DocumentData[] = [];
+    const opening = readId !== undefined;
+    let next = null;
+    let docs;
+    if (opening) {
+      allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId));
+      docs = [await tx.get(posts.doc(readId))];
+    } else {
+      let query = posts
+        .orderBy("createdAt", "desc")
+        .orderBy(FieldPath.documentId(), "desc");
+      if (after) {
+        allow(
+          Number.isSafeInteger(after.seconds) &&
+            Number.isInteger(after.nanoseconds) &&
+            after.nanoseconds >= 0 &&
+            after.nanoseconds < 1e9 &&
+            typeof after.id === "string" &&
+            /^[\w-]{1,128}$/.test(after.id),
+        );
+        query = query.startAfter(
+          new Timestamp(after.seconds, after.nanoseconds),
+          after.id,
+        );
+      }
+      if (countOnly)
+        query = query.select(
+          "pinned",
+          "createdAt",
+          "teamId",
+          "deleted",
+          "locationId",
+          "academyId",
+          "athleteId",
+          "athleteUid",
+          "audienceType",
+          "kind",
+          "scope",
+          "discipline",
+          "archived",
+          "active",
+          "expiresAt",
+        );
+      const page = await tx.get(query.limit(pageSize + 1));
+      docs = page.docs.slice(0, pageSize);
+      if (page.size > pageSize) {
+        const last = docs[pageSize - 1];
+        const ts = last.get("createdAt");
+        allow(ts instanceof Timestamp);
+        next = {
+          seconds: ts.seconds,
+          nanoseconds: ts.nanoseconds,
+          id: last.id,
+        };
+      }
+    }
+    const targetAccess = new Map<string, DocumentData>();
+    for (const doc of docs) {
       const n = doc.data();
+      if (!n) continue;
       if (
         n.teamId !== "law" ||
         n.deleted ||
@@ -104,7 +166,12 @@ export const bulletin = onCall(async (req) => {
       if (coach) {
         if (target) {
           if (typeof target !== "string" || !/^[\w-]+$/.test(target)) continue;
-          const a = (await tx.get(db.doc("athletes/" + target))).data();
+          if (!targetAccess.has(target))
+            targetAccess.set(
+              target,
+              (await tx.get(db.doc("athletes/" + target))).data() || {},
+            );
+          const a = targetAccess.get(target);
           if (
             !a ||
             !locations.includes(a.locationId) ||
@@ -140,32 +207,62 @@ export const bulletin = onCall(async (req) => {
         !!n.archived ||
         n.active === false ||
         Date.parse(date(n.expiresAt)) <= Date.now();
-      const opening = doc.id === readId;
-      if (opening) authorized = true;
-      const unread = !archived && !read.has(doc.id) && !opening;
-      if (unread) unreadCount++;
-      if (
-        countOnly ||
-        (archiveOnly && !archived) ||
-        (!archiveOnly && role === "athlete" && archived)
-      )
-        continue;
-      items.push({
+      authorized.push({
         ...n,
         id: doc.id,
         archived,
-        unread,
         createdAt: date(n.createdAt),
         expiresAt: date(n.expiresAt),
       });
     }
-    if (readId !== undefined) {
-      allow(authorized);
-      if (!read.has(readId)) {
-        tx.create(receipts.doc(readId), { readAt: Timestamp.now() });
-        signalAttention(tx, db, uid);
+    if (opening) {
+      allow(authorized.length === 1 && !authorized[0].archived);
+      const receipt = receipts.doc(readId);
+      const exists = (await tx.get(receipt)).exists;
+      if (!exists) {
+        tx.create(receipt, { readAt: Timestamp.now() });
+        signalAttention(tx, db, uid, readId);
       }
+      return { changed: !exists, items: [], next: null, unreadCount: 0 };
     }
-    return { items, unreadCount };
+    // Query only receipts for accessible active records in this page.
+    const ids = authorized.filter((n) => !n.archived).map((n) => n.id);
+    const seen = new Set(
+      ids.length
+        ? (
+            await tx.get(
+              receipts
+                .where(FieldPath.documentId(), "in", ids)
+                .select()
+                .limit(pageSize),
+            )
+          ).docs.map((d) => d.id)
+        : [],
+    );
+    // Hydrate only older active pins, never all archived bodies for a badge.
+    const pins =
+      countOnly && includePins
+        ? authorized.filter((n) => n.pinned === true && !n.archived)
+        : [];
+    const items = countOnly
+      ? pins.length
+        ? (await tx.getAll(...pins.map((n) => posts.doc(n.id)))).map((d) => {
+            const n = d.data()!;
+            return {
+              ...n,
+              id: d.id,
+              unread: !seen.has(d.id),
+              createdAt: date(n.createdAt),
+              expiresAt: date(n.expiresAt),
+            };
+          })
+        : []
+      : authorized
+          .filter((n) =>
+            archiveOnly ? n.archived : role !== "athlete" || !n.archived,
+          )
+          .map((n) => ({ ...n, unread: !n.archived && !seen.has(n.id) }));
+    const unreadIds = ids.filter((id) => !seen.has(id));
+    return { items, unreadCount: unreadIds.length, unreadIds, next };
   });
 });

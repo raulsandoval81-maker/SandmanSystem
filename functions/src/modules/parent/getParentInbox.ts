@@ -22,12 +22,13 @@ export const getParentInbox = onCall(async (req) => {
   return db.runTransaction(
     async (tx) => {
       const visible = await inboxAccess(db, tx, uid);
-      const query = db
-        .collection("parentInbox")
-        .where("parentUid", "==", uid)
-        .orderBy("createdAt", "desc");
+      const query = db.collection("parentInbox").where("parentUid", "==", uid);
       // Only fetch metadata for the global accessible count and filter options.
-      const metadata = query
+      const metadata = (
+        countOnly
+          ? query.where("read", "==", false)
+          : query.orderBy("createdAt", "desc")
+      )
         .select(
           "parentUid",
           "athleteId",

@@ -85,7 +85,7 @@ async function detail(id) {
   const t = await call("open", { id });
   if (t.unread)
     import("/assets/js/notice-attention.js").then((m) => m.notifyRead());
-  call("list")
+  call("list",{unreadOnly:true})
     .then(({ threads }) =>
       publishAttention(
         "messages",
@@ -201,7 +201,7 @@ async function list() {
           el(
             "p",
             mode === "teen"
-              ? "Your guardian sees every message and receives notifications. One new request per UTC day."
+              ? "Your guardian sees every message and receives notifications. One new request per day. The limit resets at midnight at your academy."
               : "Message your assigned coach directly.",
           ),
         );

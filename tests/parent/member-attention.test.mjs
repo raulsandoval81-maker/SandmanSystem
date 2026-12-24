@@ -55,3 +55,15 @@ test("schedule has no event-count ping and pinning does not label unread badges"
    for(const key of ["messages","bulletin"])assert.ok(read("public/"+file).includes('data-member-alert="'+key+'"'));
  }
 });
+
+test("safety reporting never passes private context to a coach or academy mailbox",()=>{
+  for(const path of ["parent/messages/index","communications/athlete/messages","communications/coach/coach-thread","management/hub/messages"]){
+    const html=read("public/"+path+".html");
+    assert.ok(html.includes('href="/communications/safety.html" referrerpolicy="no-referrer"'));
+    assert.doesNotMatch(html,/mailto:|Independent of your coach/);
+  }
+  const page=read("public/communications/safety.html");
+  assert.doesNotMatch(page,/mailto:|<script|<form|firebase/i);
+  assert.match(page,/www\.cdss\.ca\.gov/);
+  assert.match(page,/uscenterforsafesport\.org/);
+});

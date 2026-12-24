@@ -442,7 +442,12 @@ bulletinMoreBtn?.addEventListener(
 ========================= */
 
 async function startFeed(){
-  currentAnnouncements=await loadNotices("parent",currentAthleteUid);
+  currentAnnouncements=await loadNotices("parent",currentAthleteUid,{root:feedEl,renderOlder:rows=>{
+    currentAnnouncements=rows;
+    showAllAnnouncements=true;
+    emptyEl.style.display=rows.length?"none":"block";
+    renderBulletinFeed();
+  }});
   emptyEl.style.display=currentAnnouncements.length?"none":"block";
   renderBulletinFeed();
 }

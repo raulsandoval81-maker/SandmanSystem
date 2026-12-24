@@ -91,12 +91,12 @@ try {
   throw e;
 }
 
-async function refresh(){
-  const sorted=sortPinnedThenNewest(await loadNotices("athlete",ATHLETE_ID));
+function render(items){
+  const sorted=sortPinnedThenNewest(items);
   emptyEl.style.display=sorted.length?"none":"block";
   feedEl.innerHTML=sorted.map(d=>noticeCard(d,isLaneCard(d)?renderLaneCard(d):renderAnnouncementCard(d))).join("");
   bindNotices(feedEl,sorted,"athlete",ATHLETE_ID);
 }
-const load=()=>refresh().catch(()=>showError("Unable to load announcements."));
+const load=()=>loadNotices("athlete",ATHLETE_ID,{root:feedEl,renderOlder:render}).then(render).catch(()=>showError("Unable to load announcements."));
 refreshOnReturn(load);
 await load();

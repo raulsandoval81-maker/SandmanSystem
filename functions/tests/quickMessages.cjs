@@ -15,6 +15,11 @@ const deny = (p) => assert.rejects(p, { code: "permission-denied" });
 test("synthetic communications", async (t) => {
   const staff = { status: "active", locationId: "west", role: "coach" };
   await Promise.all([
+    set("paraSchedule/west", {
+      status: "published",
+      locationId: "west",
+      timezone: "America/Los_Angeles",
+    }),
     set("athletes/a", {
       locationId: "west",
       coachUid: "c",
@@ -57,6 +62,14 @@ test("synthetic communications", async (t) => {
       "resource-exhausted",
     );
     assert.equal((await db.collection("parentInbox").get()).size, 1);
+    const quota = (await db.collection("routineRequestDays").get()).docs[0];
+    const local = require("../lib/modules/parent/academyDay").academyDay(
+      quota.get("createdAt").toDate(),
+      "lompoc",
+      {},
+    );
+    assert.equal(quota.id, "a_" + local.day);
+    assert.equal(quota.get("timeZone"), "America/Los_Angeles");
   });
   const { id } = (await call("kid", "list")).threads[0];
   const open = (uid) => call(uid, "open", { id });
@@ -251,4 +264,78 @@ test("updates paginate across timestamp ties, reconcile accessible counts and re
   await set("parentAthleteLinks/family_teen", { revokedAt: new Date() });
   assert.equal((await desktop.page()).unreadCount, 0);
   await deny(phone.read(["page3"]));
+});
+
+test("academy-local midnight follows Pacific DST and the published zone", () => {
+  const { academyDay } = require("../lib/modules/parent/academyDay");
+  const key = (instant, zone = "America/Los_Angeles") =>
+    academyDay(new Date(instant), "west", {
+      status: "published",
+      locationId: "west",
+      timezone: zone,
+    }).day;
+  assert.equal(key("2026-03-08T07:59:59Z"), "2026-03-07");
+  assert.equal(key("2026-03-08T08:00:00Z"), "2026-03-08");
+  assert.equal(key("2026-03-09T06:59:59Z"), "2026-03-08");
+  assert.equal(key("2026-03-09T07:00:00Z"), "2026-03-09");
+  assert.equal(key("2026-11-01T08:30:00Z"), key("2026-11-01T09:30:00Z"));
+  assert.equal(key("2026-11-02T07:59:59Z"), "2026-11-01");
+  assert.equal(key("2026-11-02T08:00:00Z"), "2026-11-02");
+  assert.equal(key("2026-11-02T06:00:00Z", "America/New_York"), "2026-11-02");
+  assert.equal(
+    academyDay(new Date("2026-03-08T04:00Z"), "lompoc", {}).day,
+    "2026-03-07",
+  );
+  assert.throws(() => key("2026-03-08T08:00Z", "Bad/Timezone"), {
+    code: "failed-precondition",
+  });
+});
+
+test("notice pages bound receipt lookups, preserve pins and accept a single authorized open", async () => {
+  const { bulletin } = require("../lib/modules/parent/bulletin");
+  const session = (data = {}) =>
+    bulletin.run({
+      auth: { uid: "user-adult" },
+      data: { role: "athlete", athleteId: "adult", ...data },
+    });
+  const batch = db.batch();
+  for (let i = 0; i < 66; i++) {
+    batch.set(db.doc("paraAnnouncements/test" + String(i).padStart(2, "0")), {
+      teamId: "law",
+      audienceType: "all",
+      title: "Synthetic",
+      message: "Training",
+      createdAt: new Date("2090-01-01T00:00Z"),
+      pinned: i === 0,
+      archived: false,
+    });
+    batch.set(db.doc("bulletinReaders/user-adult/notices/irrelevant" + i), {
+      readAt: new Date(),
+    });
+  }
+  await batch.commit();
+  const first = await session();
+  assert.equal(first.items.length, 30);
+  assert.equal(first.unreadCount, 30);
+  assert.equal((await session({ readId: "test00" })).changed, true);
+  assert.equal((await session({ readId: "test00" })).changed, false);
+  await deny(session({ readId: "../test00" }));
+  await deny(session({ readId: "old" }));
+  const second = await session({ after: first.next });
+  const third = await session({ after: second.next });
+  const all = [...first.items, ...second.items, ...third.items].filter((n) =>
+    n.id.startsWith("test"),
+  );
+  assert.equal(new Set(all.map((x) => x.id)).size, 66);
+  assert.equal(all.filter((n) => n.unread).length, 65);
+  assert.equal(third.next, null);
+  const metadata = await session({ after: second.next, countOnly: true });
+  assert.deepEqual(metadata.items, []);
+  assert.equal(metadata.unreadCount, third.unreadCount);
+  const pins = await session({
+    after: second.next,
+    countOnly: true,
+    includePins: true,
+  });
+  assert.equal(pins.items.find((n) => n.id === "test00").unread, false);
 });

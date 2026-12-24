@@ -596,7 +596,7 @@ function bindActions() {
 
 async function refreshFeed(){
   try {
-    cachedItems=await loadNotices("coach");
+    cachedItems=await loadNotices("coach",null,{root:feedEl,renderOlder:items=>{cachedItems=items;renderFeed();}});
     setStatus("");
     renderFeed();
   } catch { setStatus("Unable to load announcements."); }
