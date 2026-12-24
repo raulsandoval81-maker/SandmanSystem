@@ -5,7 +5,7 @@ on:
       release:
         description: Select the exact reviewed Hosting release
         type: choice
-        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order]
+        options: [competition-disciplines, parent-schedule-1348, competition-stage1-1351, competition-stage2-1361, home-pass1-1363, member-attention-1366, parent-commitment-home, parent-my-athlete, member-compact-schedule, member-upcoming-order, member-calendar-clock]
         default: competition-disciplines
       confirm_project:
         description: Exact production project for Parent schedule release
@@ -641,5 +641,65 @@ jobs:
         with:
           name: member-upcoming-order-production-journal-${{ github.run_id }}
           path: member-upcoming-order-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
+  member-calendar-clock-hosting-production:
+    if: inputs.release == 'member-calendar-clock' && inputs.deploy && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_MEMBER_CALENDAR_CLOCK_PRODUCTION'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    env:
+      RELEASE_ID: ${{ inputs.release }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 61a9ed5ee4b8f9b5b22f7277873a3d1ab716a4e8
+          path: member-calendar-clock-reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /public/parent/schedule/
+            /public/communications/athlete/schedule.html
+            /public/communications/athlete/schedule-feed.js
+            /public/assets/js/member-schedule-compact.js
+            /public/assets/js/competition-events.js
+            /public/assets/js/location-schedule-live-state.js
+            /public/assets/css/member-schedule-compact.css
+            /tests/member/schedule-compact.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Verify exact candidate and run presentation checks
+        run: |
+          python3 scripts/production/member_calendar_clock_release.py guard-only
+          python3 scripts/production/member_calendar_clock_release.py selftest
+          python3 scripts/production/member_calendar_clock_release.py verify member-calendar-clock-reviewed
+          cd member-calendar-clock-reviewed
+          node --test tests/member/schedule-compact.test.mjs
+          node --check public/parent/schedule/schedule.js
+          node --check public/communications/athlete/schedule-feed.js
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify rollback and publish two calendar clock assets
+        run: python3 -u scripts/production/member_calendar_clock_release.py release member-calendar-clock-reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: member-calendar-clock-production-journal-${{ github.run_id }}
+          path: member-calendar-clock-production.jsonl
           if-no-files-found: warn
           retention-days: 14
