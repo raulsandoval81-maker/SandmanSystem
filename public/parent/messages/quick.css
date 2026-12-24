@@ -1,0 +1,104 @@
+body {
+  margin: 0;
+  background: #071426;
+  color: #f2f5fc;
+  font: 16px/1.5 system-ui;
+}
+.quick {
+  max-width: 740px;
+  margin: auto;
+  padding: 32px 18px 80px;
+}
+.quick h1,
+.quick h2,
+.quick p {
+  margin: 0;
+}
+.quick h1 {
+  font-size: clamp(28px, 6vw, 40px);
+  letter-spacing: -0.035em;
+}
+.quick h2 {
+  font-size: 21px;
+  margin-top: 14px;
+}
+.quick a,
+.quick small,
+.quick aside {
+  color: #f3cb72;
+  font-weight: 650;
+}
+.quick p {
+  color: #c2cfe2;
+  font-size: 14px;
+}
+.quick section,
+.quick form,
+#coachConversationList {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.quick section {
+  border-top: 3px solid #e9bc61;
+  background: #10233d;
+  border-radius: 20px;
+  padding: clamp(16px, 4vw, 30px);
+  margin: 20px 0;
+}
+.quick :is(button, textarea, input, select, .bubble) {
+  box-sizing: border-box;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid #385171;
+  background: #0a192d;
+  color: white;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.quick form button,
+.quick button {
+  background: #f2c768;
+  color: #101c2c;
+  font-weight: 750;
+  cursor: pointer;
+}
+.quick button:disabled {
+  opacity: 0.6;
+}
+.quick button:hover {
+  border-color: white;
+}
+.quick .history {
+  display: grid;
+  text-align: left;
+  gap: 4px;
+  background: #172f50;
+  color: white;
+}
+.quick .bubble {
+  justify-self: start;
+  max-width: 90%;
+  white-space: pre-wrap;
+}
+.quick .mine {
+  justify-self: end;
+  background: #20426b;
+}
+.quick .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick .controls button {
+  padding: 9px;
+  font-size: 14px;
+}
+.quick #coachConversationStatus:empty {
+  display: none;
+}
+.quick #coachConversationStatus {
+  color: #ffbc91;
+}

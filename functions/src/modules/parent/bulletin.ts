@@ -1,0 +1,268 @@
+import { signalAttention } from "./attentionSignal";
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import {
+  getFirestore,
+  FieldPath,
+  Timestamp,
+  DocumentData,
+} from "firebase-admin/firestore";
+import {
+  guardianLinkDecision,
+  guardianRelationshipQuery,
+} from "../../services/guardianRelationship";
+
+function allow(condition: unknown): asserts condition {
+  if (!condition)
+    throw new HttpsError("permission-denied", "Notice unavailable");
+}
+const norm = (s: unknown) =>
+  String(s || "")
+    .trim()
+    .toLowerCase();
+function sport(value: unknown) {
+  const s = norm(value).replace(/_/g, "-");
+  if (s.includes("wrest")) return "wrestling";
+  if (s.includes("kickbox")) return "kickboxing";
+  if (s.includes("submission") || s.includes("grappl"))
+    return "submission-grappling";
+  if (s.includes("mixed martial")) return "mma";
+  return s;
+}
+const date = (v: any) =>
+  v instanceof Timestamp ? v.toDate().toISOString() : v || null;
+
+export const bulletin = onCall(async (req) => {
+  const uid = req.auth?.uid;
+  allow(uid && req.auth?.token?.firebase?.sign_in_provider !== "anonymous");
+  const {
+    role,
+    athleteId,
+    readId,
+    countOnly,
+    archiveOnly,
+    after,
+    includePins,
+  } = req.data || {};
+  const db = getFirestore();
+  return db.runTransaction(async (tx) => {
+    const coach = role === "coach";
+    let profile: DocumentData;
+    if (coach) {
+      profile = (await tx.get(db.doc("staff/" + uid))).data() || {};
+      allow(
+        profile.status === "active" &&
+          ["coach", "admin"].includes(profile.role),
+      );
+    } else {
+      allow(typeof athleteId === "string" && /^[\w-]{1,128}$/.test(athleteId));
+      const athlete = (await tx.get(db.doc("athletes/" + athleteId))).data();
+      allow(athlete);
+      profile = athlete;
+      if (role === "parent") {
+        const links = await tx.get(
+          guardianRelationshipQuery(db, uid, athleteId),
+        );
+        allow(
+          guardianLinkDecision(links.docs.map((d) => d.data())) === true &&
+            (athlete.authUid ?? athleteId) !== uid,
+        );
+      } else
+        allow(role === "athlete" && (athlete.authUid ?? athleteId) === uid);
+    }
+    const youth =
+      role === "athlete" &&
+      (norm(profile.profileType) === "youth" ||
+        (!["teen", "adult"].includes(norm(profile.profileType)) &&
+          (/^F8_/i.test(athleteId) ||
+            ["road2champion", "r2c", "z2h", "zero2hero"].includes(
+              norm(profile.journey),
+            ))));
+    const discipline = sport(
+      profile.activeDiscipline ||
+        profile.primaryDiscipline ||
+        profile.discipline ||
+        profile.sport,
+    );
+    const locations = [
+      profile.locationId,
+      ...[profile.locations, profile.locationIds].flatMap((x) =>
+        Array.isArray(x) ? x : [],
+      ),
+    ];
+    const posts = db.collection("paraAnnouncements");
+    const receipts = db
+      .collection("bulletinReaders")
+      .doc(uid)
+      .collection("notices");
+    const pageSize = 30;
+    const authorized: DocumentData[] = [];
+    const opening = readId !== undefined;
+    let next = null;
+    let docs;
+    if (opening) {
+      allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId));
+      docs = [await tx.get(posts.doc(readId))];
+    } else {
+      let query = posts
+        .orderBy("createdAt", "desc")
+        .orderBy(FieldPath.documentId(), "desc");
+      if (after) {
+        allow(
+          Number.isSafeInteger(after.seconds) &&
+            Number.isInteger(after.nanoseconds) &&
+            after.nanoseconds >= 0 &&
+            after.nanoseconds < 1e9 &&
+            typeof after.id === "string" &&
+            /^[\w-]{1,128}$/.test(after.id),
+        );
+        query = query.startAfter(
+          new Timestamp(after.seconds, after.nanoseconds),
+          after.id,
+        );
+      }
+      if (countOnly)
+        query = query.select(
+          "pinned",
+          "createdAt",
+          "teamId",
+          "deleted",
+          "locationId",
+          "academyId",
+          "athleteId",
+          "athleteUid",
+          "audienceType",
+          "kind",
+          "scope",
+          "discipline",
+          "archived",
+          "active",
+          "expiresAt",
+        );
+      const page = await tx.get(query.limit(pageSize + 1));
+      docs = page.docs.slice(0, pageSize);
+      if (page.size > pageSize) {
+        const last = docs[pageSize - 1];
+        const ts = last.get("createdAt");
+        allow(ts instanceof Timestamp);
+        next = {
+          seconds: ts.seconds,
+          nanoseconds: ts.nanoseconds,
+          id: last.id,
+        };
+      }
+    }
+    const targetAccess = new Map<string, DocumentData>();
+    for (const doc of docs) {
+      const n = doc.data();
+      if (!n) continue;
+      if (
+        n.teamId !== "law" ||
+        n.deleted ||
+        (n.locationId && !locations.includes(n.locationId)) ||
+        (n.academyId && n.academyId !== profile.academyId)
+      )
+        continue;
+      const target = n.athleteId || n.athleteUid;
+      if (coach) {
+        if (target) {
+          if (typeof target !== "string" || !/^[\w-]+$/.test(target)) continue;
+          if (!targetAccess.has(target))
+            targetAccess.set(
+              target,
+              (await tx.get(db.doc("athletes/" + target))).data() || {},
+            );
+          const a = targetAccess.get(target);
+          if (
+            !a ||
+            !locations.includes(a.locationId) ||
+            (a.academyId && profile.academyId !== a.academyId) ||
+            !(
+              a.coachUid === uid ||
+              (Array.isArray(a.coachIds) && a.coachIds.includes(uid))
+            )
+          )
+            continue;
+        }
+      } else {
+        if (
+          !["all", role === "parent" ? "parents" : "athletes"].includes(
+            norm(n.audienceType || "all"),
+          )
+        )
+          continue;
+        if (target && (youth || target !== athleteId)) continue;
+        if (norm(n.kind) === "lane" && (youth || role === "parent")) continue;
+        const scope = norm(n.scope || "all");
+        if (
+          scope !== "all" &&
+          !(
+            scope === "discipline" &&
+            discipline &&
+            sport(n.discipline) === discipline
+          )
+        )
+          continue;
+      }
+      const archived =
+        !!n.archived ||
+        n.active === false ||
+        Date.parse(date(n.expiresAt)) <= Date.now();
+      authorized.push({
+        ...n,
+        id: doc.id,
+        archived,
+        createdAt: date(n.createdAt),
+        expiresAt: date(n.expiresAt),
+      });
+    }
+    if (opening) {
+      allow(authorized.length === 1 && !authorized[0].archived);
+      const receipt = receipts.doc(readId);
+      const exists = (await tx.get(receipt)).exists;
+      if (!exists) {
+        tx.create(receipt, { readAt: Timestamp.now() });
+        signalAttention(tx, db, uid, readId);
+      }
+      return { changed: !exists, items: [], next: null, unreadCount: 0 };
+    }
+    // Query only receipts for accessible active records in this page.
+    const ids = authorized.filter((n) => !n.archived).map((n) => n.id);
+    const seen = new Set(
+      ids.length
+        ? (
+            await tx.get(
+              receipts
+                .where(FieldPath.documentId(), "in", ids)
+                .select()
+                .limit(pageSize),
+            )
+          ).docs.map((d) => d.id)
+        : [],
+    );
+    // Hydrate only older active pins, never all archived bodies for a badge.
+    const pins =
+      countOnly && includePins
+        ? authorized.filter((n) => n.pinned === true && !n.archived)
+        : [];
+    const items = countOnly
+      ? pins.length
+        ? (await tx.getAll(...pins.map((n) => posts.doc(n.id)))).map((d) => {
+            const n = d.data()!;
+            return {
+              ...n,
+              id: d.id,
+              unread: !seen.has(d.id),
+              createdAt: date(n.createdAt),
+              expiresAt: date(n.expiresAt),
+            };
+          })
+        : []
+      : authorized
+          .filter((n) =>
+            archiveOnly ? n.archived : role !== "athlete" || !n.archived,
+          )
+          .map((n) => ({ ...n, unread: !n.archived && !seen.has(n.id) }));
+    const unreadIds = ids.filter((id) => !seen.has(id));
+    return { items, unreadCount: unreadIds.length, unreadIds, next };
+  });
+});

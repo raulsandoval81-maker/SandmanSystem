@@ -9,7 +9,7 @@ import {
 } from "/assets/js/coach-guard.js";
 
 const WORK_KEYS = ["daily", "practice", "competition"];
-// Team communications use Para-Comms. Athlete-to-Coach direct messaging is intentionally disabled.
+// Communication badges are shared with the coach drawer.
 const EMERGENCY_FIELD = "emergencyAlerts";
 
 function safeLocationId(coachContext) {
@@ -70,13 +70,6 @@ async function loadOperationCounts() {
       setDailyStatus("Count unavailable", "No Coach location or user scope.");
       return;
     }
-    // Independent Coach-scoped Para-Comms summary. No duplicate inbox queries.
-    onSnapshot(doc(db, "system", "coach-messages-" + coach.uid), (snapshot) => {
-      renderIndicator("team", snapshot.exists() ? snapshot.data()?.teamMessages : null, "message");
-    }, (error) => {
-      console.warn("[coach-home] Para-Comms unread count unavailable", error);
-      renderIndicator("team", null, "message");
-    });
     const path = "system/" + summaryDocId(locationId);
     setDailyStatus("Checking count…", path);
     onSnapshot(doc(db, "system", summaryDocId(locationId)), (snapshot) => {

@@ -1,3 +1,4 @@
+import {loadNotices,bindNotices,noticeCard,refreshOnReturn} from "/assets/js/notice-attention.js";
 // /communications/coach/announcements-feed.js
 // ------------------------------------------------------------
 // Admin Announcements Feed
@@ -15,11 +16,6 @@
 import {
   db,
   ensureSignedIn,
-  collection,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
   doc,
   updateDoc,
   serverTimestamp
@@ -228,22 +224,6 @@ toggleBtn?.addEventListener(
    QUERY
 ========================= */
 
-const qRef = query(
-  collection(
-    db,
-    "paraAnnouncements"
-  ),
-  orderBy(
-    "createdAt",
-    "desc"
-  ),
-  limit(80)
-);
-
-/* =========================
-   CARD
-========================= */
-
 function renderAdminCard(item) {
   const base =
     renderAnnouncementCard(
@@ -270,7 +250,7 @@ function renderAdminCard(item) {
       data-id="${escapeHTML(item.id)}"
       data-pinned="${item.pinned === true}"
     >
-      ${base}
+      ${noticeCard(item,base)}
 
       <div
         class="meta-line"
@@ -425,6 +405,7 @@ function renderFeed() {
       .map(renderAdminCard)
       .join("");
 
+  bindNotices(feedEl,cachedItems,"coach");
   bindActions();
 }
 
@@ -594,6 +575,7 @@ function bindActions() {
                 }
               );
             }
+            await refreshFeed();
           } catch (error) {
             console.error(
               "[announcements-feed] action failed:",
@@ -612,35 +594,12 @@ function bindActions() {
    SNAPSHOT
 ========================= */
 
-onSnapshot(
-  qRef,
-  (snapshot) => {
-    cachedItems = [];
-
-    snapshot.forEach(
-      (document) => {
-        cachedItems.push({
-          id: document.id,
-          ...document.data()
-        });
-      }
-    );
-
+async function refreshFeed(){
+  try {
+    cachedItems=await loadNotices("coach",null,{root:feedEl,renderOlder:items=>{cachedItems=items;renderFeed();}});
     setStatus("");
     renderFeed();
-  },
-  (error) => {
-    console.error(
-      "[announcements-feed] snapshot error:",
-      error
-    );
-
-    showError(
-      "Error loading broadcasts."
-    );
-
-    setStatus(
-      "Unable to load announcements."
-    );
-  }
-);
+  } catch { setStatus("Unable to load announcements."); }
+}
+refreshOnReturn(refreshFeed);
+await refreshFeed();

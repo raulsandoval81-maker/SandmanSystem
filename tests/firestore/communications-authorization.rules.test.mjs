@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import test, { after, before, beforeEach } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, getDoc, getDocs, deleteDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
-const PROJECT_ID = "sandman-communications-authorization";
+const PROJECT_ID = "demo-sandman-communications";
 let env;
 
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
-    firestore: { host: "127.0.0.1", port: 8081, rules: fs.readFileSync("firestore.rules", "utf8") },
+    firestore: { host: "127.0.0.1", port: process.env.FIRESTORE_EMULATOR_HOST === "127.0.0.1:8187" ? 8187 : 8081, rules: fs.readFileSync("firestore.rules", "utf8") },
   });
 });
 
@@ -54,15 +54,18 @@ const threadMessage = (from, fromUid) => ({
   seenByParent: from === "parent",
 });
 
-test("paraThreads allows linked Parent and assigned Coach roots and messages", async () => {
+test("paraThreads requires the callable even for linked Parent and assigned Coach", async () => {
   const parentDb = env.authenticatedContext("parent-one").firestore();
   const coachDb = env.authenticatedContext("coach-syv").firestore();
-  await assertSucceeds(getDoc(doc(parentDb, "paraThreads", "F8_1000")));
-  await assertSucceeds(updateDoc(doc(parentDb, "paraThreads", "F8_1000"), { lastBody: "Parent update" }));
-  await assertSucceeds(addDoc(collection(parentDb, "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-one")));
-  await assertSucceeds(getDoc(doc(coachDb, "paraThreads", "F8_1000")));
-  await assertSucceeds(updateDoc(doc(coachDb, "paraThreads", "F8_1000"), { coachHasUnread: false }));
-  await assertSucceeds(addDoc(collection(coachDb, "paraThreads", "F8_1000", "messages"), threadMessage("coach", "coach-syv")));
+  await assertFails(setDoc(doc(parentDb, "communicationGrants", "F8_1000"), {consent:true}));
+  await assertFails(getDoc(doc(parentDb, "paraThreads", "F8_1000", "messages", "parent-message")));
+  await assertFails(updateDoc(doc(coachDb, "athletes", "F8_1000"), {dob:"2000-01-01"}));
+  await assertFails(getDoc(doc(parentDb, "paraThreads", "F8_1000")));
+  await assertFails(updateDoc(doc(parentDb, "paraThreads", "F8_1000"), { lastBody: "Parent update" }));
+  await assertFails(addDoc(collection(parentDb, "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-one")));
+  await assertFails(getDoc(doc(coachDb, "paraThreads", "F8_1000")));
+  await assertFails(updateDoc(doc(coachDb, "paraThreads", "F8_1000"), { coachHasUnread: false }));
+  await assertFails(addDoc(collection(coachDb, "paraThreads", "F8_1000", "messages"), threadMessage("coach", "coach-syv")));
 });
 
 test("paraThreads denies unrelated, arbitrary, anonymous, URL-swapped, and identity-escalation access", async () => {
@@ -75,8 +78,8 @@ test("paraThreads denies unrelated, arbitrary, anonymous, URL-swapped, and ident
   await assertFails(addDoc(collection(env.authenticatedContext("parent-one").firestore(), "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-two")));
 });
 
-test("paraAnnouncements permits readers but only active Coach/Admin authors", async () => {
-  for (const uid of ["parent-one", "athlete", "random", "coach-syv", "admin"]) {
+test("paraAnnouncements requires scoped callable reads for members", async () => {
+  for (const uid of ["coach-syv", "admin"]) {
     await assertSucceeds(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
   }
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "paraAnnouncements", "announcement")));
@@ -84,6 +87,8 @@ test("paraAnnouncements permits readers but only active Coach/Admin authors", as
   await assertSucceeds(setDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "coach-new"), payload));
   await assertSucceeds(setDoc(doc(env.authenticatedContext("admin").firestore(), "paraAnnouncements", "admin-new"), payload));
   for (const uid of ["parent-one", "athlete", "random"]) {
+    await assertFails(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
+    await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "bulletinReaders", uid, "notices", "announcement"), {read:true}));
     await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", `${uid}-new`), payload));
     await assertFails(updateDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement"), { pinned: true }));
   }
@@ -128,4 +133,33 @@ test("paraVolunteerInbox preserves both active Parent volunteer payload generati
     type: "Events", helpAreas: ["Events"], status: "open", source: "parent-volunteer-form",
     createdAt: serverTimestamp(),
   }));
+});
+
+test("only the owner can subscribe to an attention signal and no client can publish one",async()=>{
+  const parent=env.authenticatedContext("parent-one").firestore();
+  const signal=doc(parent,"memberAttention","parent-one");
+  await assertSucceeds(getDoc(signal));
+  await assertFails(setDoc(signal,{changedAt:serverTimestamp()}));
+  await assertFails(getDoc(doc(parent,"memberAttention","coach-syv")));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),"memberAttention","parent-one")));
+});
+
+test("safety reports and recipient approvals have no direct client access, including Admin",async()=>{
+  await env.withSecurityRulesDisabled(async context=>{
+    const db=context.firestore();
+    await setDoc(doc(db,"safetyReports","test-case"),{recipientUid:"admin",body:"Synthetic"});
+    await setDoc(doc(db,"safeguardingRoutes","lompoc"),{adminUid:"admin",enabled:true});
+    await setDoc(doc(db,"staff","manager"),{role:"management",status:"active"});
+  });
+  for(const uid of ["parent-one","coach-syv","manager","admin",null]){
+    const db=(uid?env.authenticatedContext(uid):env.unauthenticatedContext()).firestore();
+    for(const [name,id] of [["safetyReports","test-case"],["safeguardingRoutes","lompoc"]]){
+      const ref=doc(db,name,id);
+      await assertFails(getDoc(ref));
+      await assertFails(getDocs(collection(db,name)));
+      await assertFails(updateDoc(ref,{recipientUid:"coach-syv"}));
+      await assertFails(addDoc(collection(db,name),{body:"Synthetic"}));
+      await assertFails(deleteDoc(ref));
+    }
+  }
 });

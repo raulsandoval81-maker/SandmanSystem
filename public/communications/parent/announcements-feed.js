@@ -1,3 +1,4 @@
+import {loadNotices,bindNotices,refreshOnReturn} from "/assets/js/notice-attention.js";
 // /communications/parent/announcements-feed.js
 // ------------------------------------------------------------
 // Parent Announcements Feed
@@ -16,24 +17,13 @@
 // see announcements relevant to that athlete's program.
 // ------------------------------------------------------------
 
-import {
-  db,
-  functions,
-  httpsCallable,
-  ensureSignedIn,
-  collection,
-  query,
-  orderBy,
-  limit,
-  onSnapshot
-} from "/assets/js/firebase-init-para.js";
+import { functions,httpsCallable,ensureSignedIn } from "/assets/js/firebase-init-para.js";
 
 import {
   esc,
   safeDate,
   getAnnIcon,
-  scopeLabel,
-  sortPinnedThenNewest
+  scopeLabel
 } from "/communications/shared/announcements-ui.js";
 
 await ensureSignedIn();
@@ -42,8 +32,8 @@ await ensureSignedIn();
    CONFIG
 ========================= */
 
-const TEAM_ID = "law";
-const FEED_LIMIT = 80;
+
+
 
 /* =========================
    DOM
@@ -290,73 +280,6 @@ async function resolveLinkedAthlete() {
    ANNOUNCEMENT FILTER
 ========================= */
 
-function isVisibleAnnouncement(
-  item = {}
-) {
-  if (
-    item.teamId &&
-    item.teamId !== TEAM_ID
-  ) {
-    return false;
-  }
-
-  if (item.archived === true) {
-    return false;
-  }
-
-  if (item.deleted === true) {
-    return false;
-  }
-
-  const audience =
-    String(
-      item.audienceType || "all"
-    )
-      .trim()
-      .toLowerCase();
-
-  if (
-    audience !== "all" &&
-    audience !== "parents"
-  ) {
-    return false;
-  }
-
-  const scope =
-    String(
-      item.scope || "all"
-    )
-      .trim()
-      .toLowerCase();
-
-  /*
-    Legacy announcements without a scope are
-    treated as all-discipline announcements.
-  */
-  if (
-    !scope ||
-    scope === "all"
-  ) {
-    return true;
-  }
-
-  if (scope === "discipline") {
-    const announcementDiscipline =
-      normalizeDiscipline(
-        item.discipline || ""
-      );
-
-    return Boolean(
-      currentDiscipline &&
-      announcementDiscipline ===
-        currentDiscipline
-    );
-  }
-
-  return true;
-}
-
-
 function compactDate(timestamp) {
   const raw = safeDate(timestamp);
   if (!raw) return "";
@@ -410,14 +333,12 @@ function renderBulletinItem(
       item.createdAt
     );
 
-  const open =
-    index === 0 &&
-    pinned;
+
 
   return `
     <details
       class="bulletin-row ${pinned ? "pinned" : ""}"
-      ${open ? "open" : ""}
+      data-notice="${esc(item.id)}"
     >
       <summary class="bulletin-summary">
         <span class="bulletin-summary-main">
@@ -490,44 +411,20 @@ function renderBulletinItem(
 function renderBulletinFeed() {
   if (!feedEl) return;
 
-  const visible =
-    showAllAnnouncements
-      ? currentAnnouncements
-      : currentAnnouncements.slice(
-          0,
-          INITIAL_VISIBLE
-        );
-
-  feedEl.innerHTML =
-    visible
-      .map(renderBulletinItem)
-      .join("");
-
-  if (
-    bulletinMoreWrap &&
-    bulletinMoreBtn
-  ) {
-    const hasMore =
-      currentAnnouncements.length >
-      INITIAL_VISIBLE;
-
-    bulletinMoreWrap.hidden =
-      !hasMore;
-
-    if (hasMore) {
-      const remaining =
-        Math.max(
-          0,
-          currentAnnouncements.length -
-          INITIAL_VISIBLE
-        );
-
-      bulletinMoreBtn.textContent =
-        showAllAnnouncements
-          ? "Show Less"
-          : `Show ${remaining} More`;
-    }
+  const active=[], archive=[], pinned=[];
+  for(const post of currentAnnouncements){
+    const expiry=post.expiresAt?.toMillis?.() || Date.parse(post.expiresAt);
+    if(post.archived || post.active===false || expiry<=Date.now()) archive.push({...post,pinned:false});
+    else (post.pinned?pinned:active).push(post);
   }
+  archive.push(...active.splice(INITIAL_VISIBLE));
+  archive.sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+  const group=(title,items)=>items.length?"<h2>"+title+"</h2>"+items.map(renderBulletinItem).join(""):"";
+  feedEl.innerHTML=group("Pinned notices",pinned)+group("Latest posts",active)+
+    (showAllAnnouncements?group("Archive",archive):"");
+  bindNotices(feedEl,currentAnnouncements,"parent",currentAthleteUid);
+  bulletinMoreWrap.hidden=!archive.length;
+  bulletinMoreBtn.textContent=showAllAnnouncements?"Close archive":"View archive ("+archive.length+")";
 }
 
 bulletinMoreBtn?.addEventListener(
@@ -544,91 +441,16 @@ bulletinMoreBtn?.addEventListener(
    FEED
 ========================= */
 
-function startFeed() {
-  const feedQuery =
-    query(
-      collection(
-        db,
-        "paraAnnouncements"
-      ),
-      orderBy(
-        "createdAt",
-        "desc"
-      ),
-      limit(FEED_LIMIT)
-    );
-
-  onSnapshot(
-    feedQuery,
-    (snapshot) => {
-      if (!feedEl) {
-        return;
-      }
-
-      const items =
-        snapshot.docs.map(
-          (document) => ({
-            id: document.id,
-            ...(document.data() || {})
-          })
-        );
-
-      const visible =
-        items.filter(
-          isVisibleAnnouncement
-        );
-
-      const sorted =
-        sortPinnedThenNewest(
-          visible
-        );
-
-      if (!sorted.length) {
-        currentAnnouncements = [];
-        feedEl.innerHTML = "";
-
-        if (emptyEl) {
-          emptyEl.style.display =
-            "block";
-        }
-
-        if (bulletinMoreWrap) {
-          bulletinMoreWrap.hidden =
-            true;
-        }
-
-        return;
-      }
-
-      if (emptyEl) {
-        emptyEl.style.display =
-          "none";
-      }
-
-      currentAnnouncements =
-        sorted;
-
-      showAllAnnouncements =
-        false;
-
-      renderBulletinFeed();
-    },
-    (error) => {
-      console.error(
-        "[parent announcements] snapshot error:",
-        error
-      );
-
-      showError(
-        "Error loading announcements."
-      );
-    }
-  );
+async function startFeed(){
+  currentAnnouncements=await loadNotices("parent",currentAthleteUid,{root:feedEl,renderOlder:rows=>{
+    currentAnnouncements=rows;
+    showAllAnnouncements=true;
+    emptyEl.style.display=rows.length?"none":"block";
+    renderBulletinFeed();
+  }});
+  emptyEl.style.display=currentAnnouncements.length?"none":"block";
+  renderBulletinFeed();
 }
-
-/* =========================
-   BOOT
-========================= */
 
 async function boot() {
   try {
@@ -667,7 +489,8 @@ async function boot() {
           : "For your family";
     }
 
-    startFeed();
+    await startFeed();
+    refreshOnReturn(()=>startFeed().catch(()=>showError("Unable to refresh notices.")));
   } catch (error) {
     console.error(
       "[parent announcements] boot failed:",

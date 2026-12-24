@@ -1,0 +1,33 @@
+name: Quick Messages
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --ignore-scripts
+      - run: npm ci --prefix functions --ignore-scripts
+      - run: curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
+      - run: bash scripts/quick-messages-ci.sh
+      - name: Package exact reviewed callable and Hosting scope (offline)
+        run: python3 scripts/production/communications-1374/package.py "$RUNNER_TEMP/communications-1374-package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: communications-1374-review-package-${{ github.run_id }}
+          path: ${{ runner.temp }}/communications-1374-package
+          if-no-files-found: error
+          retention-days: 14

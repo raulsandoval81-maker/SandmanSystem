@@ -9,6 +9,7 @@ const sections = [
   ] },
   { label: "Operations Oversight", links: [
     { label: "Oversight", href: "/admin/oversight/" },
+    { label: "Assigned safety reports", href: "/communications/safety-review.html" },
     { label: "Reception", href: "/admin/reception/" }
   ] },
   { label: "System", links: [

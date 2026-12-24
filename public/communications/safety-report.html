@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Safety report | Sandman</title>
+<link rel="stylesheet" href="/parent/messages/quick.css">
+<style>.quick [hidden]{display:none}.quick label{display:grid;gap:8px}.quick select,.quick textarea{width:100%}</style>
+</head>
+<body>
+<main class="quick">
+<small>SAFETY &amp; SUPPORT</small>
+<h1>Report a safety concern</h1>
+<p>For immediate danger in the US, call <a href="tel:911">911</a>. This service is not monitored for emergencies.</p>
+<a href="/communications/safety.html" rel="noreferrer">Report outside the academy ↗</a>
+<section>
+<h2>Check the recipient first</h2>
+<p>Choose the person you are reporting. If more than one person is involved, an Admin is involved or the person is missing, use the external options above.</p>
+<form id="report" autocomplete="off" hidden>
+<label>Academy location
+<select id="site" required>
+<option value="">Choose a location</option>
+<option value="carmichael">Carmichael</option>
+<option value="elk-grove">Elk Grove</option>
+<option value="lompoc">Lompoc</option>
+<option value="santa-ynez-valley">Santa Ynez Valley</option>
+</select></label>
+<label>Person you are reporting
+<select id="subject" required disabled><option value="">Choose a location first</option></select></label>
+<div><input type="checkbox" id="conflict"> <label for="conflict" style="display:inline">Management may be involved. Check for a separate Admin.</label></div>
+<div id="compose" hidden>
+<h2 id="recipient"></h2>
+<p>Check that this person is safe to contact. A different role alone cannot establish independence. If in doubt, use the external options.</p>
+<p>This report is linked to your signed-in account. Only the details you enter here and your selections go into the report. No coach messages are attached.</p>
+<label>What happened?
+<textarea id="details" maxlength="4000" rows="7" required autocomplete="off" spellcheck="false" disabled></textarea></label>
+<button id="send" type="submit" disabled>Submit safety report</button>
+</div>
+</form>
+<p id="status" role="status">Sign in to check for an available reviewer, or use the external options above.</p>
+</section>
+</main>
+<script type="module" src="/communications/safety.js"></script>
+</body></html>

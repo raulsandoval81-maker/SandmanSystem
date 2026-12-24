@@ -52,7 +52,7 @@ function active(path){
 }
 
 const spanish = {
-  "Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
+  "Message Coach":"Mensaje al entrenador","Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
   "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios","Bulletin":"Boletín",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
   "Athlete":"Atleta","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
@@ -201,9 +201,10 @@ async function hydrateNavigation(){
       if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
     }
     const links=drawer.querySelector("[data-athlete-links]");
+    items=[...items,["Message Coach","/communications/athlete/messages.html"]];
     if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
-    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Schedule":"schedule","Bulletin":"bulletin"};
-    links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${!isAdult(resolved.athlete)&&alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`).join("");
+    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages"};
+    links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`).join("");
     const profileLink=drawer.querySelector("[data-athlete-profile-link]");
     const profilePage=athleteProfilePage(resolved.athlete,id);
     const discipline=location.pathname===profilePage ? params.get("discipline") : "";
@@ -213,10 +214,18 @@ async function hydrateNavigation(){
     links.querySelectorAll("a").forEach(link=>link.addEventListener("click",closeDrawer));
     menu.disabled=false;
     applyLanguage(language());
-    if(!isAdult(resolved.athlete)){
-      const refresh = () => import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true})).catch(()=>{});
-      if(location.pathname.startsWith("/athletes/hub/"))void refresh();
-      menu.addEventListener("click",()=>void refresh());
+    {
+      const refresh = () => isAdult(resolved.athlete)
+        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id)).catch(()=>{})
+        : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true})).catch(()=>{});
+      const {drawerRefresh}=await import("./notice-attention.js");
+      const openCounts=drawerRefresh(refresh);
+      if(location.pathname.startsWith("/athletes/hub/")){
+        void openCounts();
+        import("./notice-attention.js").then(m=>m.refreshOnReturn(refresh));
+      }
+      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id)));
+      menu.addEventListener("click",()=>void openCounts());
     }
 
     // Route aliases and remembered IDs are never authoritative. For a direct

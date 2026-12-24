@@ -1,32 +1,56 @@
-import {
-  functions,
-  httpsCallable
-} from "/assets/js/firebase-init.js";
+import { notifyRead, refreshOnReturn } from "/assets/js/notice-attention.js";
+import { functions, httpsCallable } from "/assets/js/firebase-init.js";
 
-const updatesList =
-  document.getElementById("updates-list");
+const updatesList = document.getElementById("updates-list");
 
 import { publishAttention } from "/assets/js/member-attention-badges.js";
-const unreadCountEl =
-  document.getElementById("unread-count");
+const unreadCountEl = document.getElementById("unread-count");
 
-const moreWrap =
-  document.getElementById("updates-more-wrap");
+const moreWrap = document.getElementById("updates-more-wrap");
 
-const moreBtn =
-  document.getElementById("updates-more-btn");
+const moreBtn = document.getElementById("updates-more-btn");
 
-const getParentInboxCall =
-  httpsCallable(functions, "getParentInbox");
+const getParentInboxCall = httpsCallable(functions, "getParentInbox");
 
-const markParentInboxReadCall =
-  httpsCallable(functions, "markParentInboxRead");
+const markParentInboxReadCall = httpsCallable(functions, "markParentInboxRead");
 
-const INITIAL_VISIBLE = 3;
-const MAX_VISIBLE = 5;
-
-let currentItems = [];
-let showAll = false;
+const athlete = document.querySelector("#athlete-filter");
+const unread = document.querySelector("#only-unread");
+const milestone = document.querySelector("#milestones");
+const all = document.querySelector("#read-all");
+const filters = () => ({
+  athleteId: athlete.value,
+  unread: unread.checked,
+  milestone: milestone.checked,
+});
+let next = null,
+  version = 0,
+  count = 0,
+  filteredCount = 0;
+for (const filter of [athlete, unread, milestone])
+  filter.onchange = () => load();
+all.onclick = async () => {
+  all.disabled = true;
+  const query = filters();
+  try {
+    let after = null;
+    do {
+      const { data } = await getParentInboxCall({
+        ...query,
+        bulk: true,
+        after,
+      });
+      if (data.messageIds.length)
+        await markParentInboxReadCall({ messageIds: data.messageIds });
+      after = data.next;
+    } while (after);
+    notifyRead();
+  } catch {
+    alert("Some updates could not be marked read.");
+  } finally {
+    await load();
+  }
+};
 
 function esc(value = "") {
   return String(value)
@@ -38,6 +62,7 @@ function esc(value = "") {
 }
 
 const labels = {
+  TEEN_MESSAGE: "Teen conversation",
   COACH_NOTE: "📝 Coach Note",
   ATTENDANCE_LOGGED: "✅ Attendance Recorded",
   DAILY_GRIND_LOGGED: "📣 Daily Grind Logged",
@@ -64,7 +89,7 @@ const labels = {
 
   MINOR_INFRACTION: "⚠️ Minor Infraction",
   SEMI_MAJOR_INFRACTION: "🚨 Semi-Major Infraction",
-  MAJOR_INFRACTION: "🛑 Major Infraction"
+  MAJOR_INFRACTION: "🛑 Major Infraction",
 };
 
 function getAthleteLabel(item = {}) {
@@ -87,35 +112,24 @@ function formatDate(value) {
       return "";
     }
 
-    return date.toLocaleDateString(
-      undefined,
-      {
-        month: "short",
-        day: "numeric",
-        year: "numeric"
-      }
-    );
+    return date.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   } catch {
     return "";
   }
 }
 
-function renderMessage(
-  item,
-  index
-) {
+function renderMessage(item, index) {
+  const displayType = labels[item.type] || "📣 Parent Update";
 
-  const displayType =
-    labels[item.type] ||
-    "📣 Parent Update";
+  const athleteLabel = getAthleteLabel(item);
 
-  const athleteLabel =
-    getAthleteLabel(item);
+  const created = formatDate(item.createdAt);
 
-  const created =
-    formatDate(item.createdAt);
-
-  const openByDefault = index === 0;
+  const openByDefault = false;
 
   return `
     <details
@@ -130,7 +144,7 @@ function renderMessage(
           </span>
 
           <span class="update-summary-title">
-            ${esc(displayType)}
+            ${item.read ? "" : '<span class="unread-flag">● Unread · </span>'}${esc(displayType)}
           </span>
 
           <span class="update-summary-date">
@@ -157,7 +171,7 @@ function renderMessage(
         <p>
           ${esc(item.message || "")}
         </p>
-        ${item.read!==true?`<button type="button" class="btn mark-read-btn" data-message-id="${esc(item.id)}">Mark as read</button>`:""}
+        ${item.read !== true ? `<button type="button" class="btn mark-read-btn" data-message-id="${esc(item.id)}">Mark as read</button>` : ""}
 
         ${
           item.note
@@ -175,134 +189,88 @@ function renderMessage(
 }
 
 function renderUnreadCount(count) {
-  publishAttention("updates",count);
+  publishAttention("updates", count);
   if (!unreadCountEl) return;
-  unreadCountEl.style.display = count>0?"":"none";
-  unreadCountEl.textContent = count>0?`${count} unread updates`:"";
+  unreadCountEl.style.display = count > 0 ? "" : "none";
+  unreadCountEl.textContent =
+    count > 0 ? `${count} unread update${count === 1 ? "" : "s"}` : "";
 }
 
-function renderFeed() {
-  if (!updatesList) return;
-
-  const visible =
-    showAll
-      ? currentItems
-      : currentItems.slice(
-          0,
-          INITIAL_VISIBLE
-        );
-
-  if (!visible.length) {
-    updatesList.innerHTML =
-      "<p>No updates available.</p>";
-
-    if (moreWrap) {
-      moreWrap.hidden = true;
-    }
-
-    return;
-  }
-
-  updatesList.innerHTML =
-    visible
-      .map(renderMessage)
-      .join("");
-
-  document
-    .querySelectorAll(
-      ".mark-read-btn"
-    )
-    .forEach((button) => {
-      button.addEventListener(
-        "click",
-        async (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-
-          await markRead(
-            button.dataset.messageId
-          );
-        }
-      );
-    });
-
-  if (moreWrap && moreBtn) {
-    const hasMore =
-      currentItems.length >
-      INITIAL_VISIBLE;
-
-    moreWrap.hidden =
-      !hasMore;
-
-    if (hasMore) {
-      const remaining =
-        Math.max(
-          0,
-          currentItems.length -
-          INITIAL_VISIBLE
-        );
-
-      moreBtn.textContent =
-        showAll
-          ? "Show Less"
-          : `Show ${remaining} More`;
-    }
-  }
+function setCount(total, matching) {
+  count = total;
+  filteredCount = matching;
+  renderUnreadCount(total);
+  all.disabled = matching === 0;
 }
 
-async function markRead(messageId) {
-  if (!messageId) return;
+function bindRow(row) {
+  const button = row.querySelector(".mark-read-btn");
+  if (!button) return;
+  async function read() {
+    if (button.disabled) return;
+    button.disabled = true;
+    const flag = row.querySelector(".unread-flag");
+    flag.hidden = true;
+    setCount(Math.max(0, count - 1), Math.max(0, filteredCount - 1));
+    try {
+      const { data } = await markParentInboxReadCall({
+        messageId: row.dataset.messageId,
+      });
+      flag.remove();
+      button.remove();
+      notifyRead();
+      if (!data.changed) await load();
+    } catch {
+      flag.hidden = false;
+      button.disabled = false;
+      button.textContent = "Retry marking as read";
+      setCount(count + 1, filteredCount + 1);
+    }
+  }
+  row.ontoggle = () => {
+    if (row.open) void read();
+    else if (unread.checked && !button.isConnected) row.remove();
+  };
+  button.onclick = read;
+}
 
+async function load(append = false) {
+  const ticket = ++version;
+  moreBtn.disabled = true;
   try {
-    await markParentInboxReadCall({
-      messageId
+    const { data } = await getParentInboxCall({
+      ...filters(),
+      after: append ? next : null,
     });
-
-    await init();
-  } catch (err) {
-    console.error(err);
-    alert(
-      "Unable to mark update as read."
-    );
-  }
-}
-
-async function init() {
-  try {
-    const result =
-      await getParentInboxCall({});
-
-    currentItems =
-      Array.isArray(result.data?.items)
-        ? result.data.items.slice(
-            0,
-            MAX_VISIBLE
-          )
-        : [];
-
-    renderUnreadCount(Number(result.data?.unreadCount)||0);
-
-    renderFeed();
-  } catch (err) {
-    console.error(err);
-
-    currentItems = [];
-
-    updatesList.innerHTML =
-      "<p>Unable to load updates.</p>";
-
-    if (moreWrap) {
-      moreWrap.hidden = true;
+    if (ticket !== version) return;
+    if (!append) {
+      updatesList.replaceChildren();
+      const selected = athlete.value;
+      athlete.length = 1;
+      for (const [id, label] of data.athletes)
+        athlete.add(new Option(label, id));
+      athlete.value = selected;
+      if (athlete.selectedIndex < 0) athlete.selectedIndex = 0;
     }
+    setCount(data.unreadCount, data.filteredUnread);
+    const fragment = document.createElement("template");
+    fragment.innerHTML = data.items.map(renderMessage).join("");
+    fragment.content.querySelectorAll("details").forEach(bindRow);
+    updatesList.append(fragment.content);
+    if (!updatesList.childElementCount)
+      updatesList.textContent = "No updates available.";
+    next = data.next;
+    moreWrap.hidden = !next;
+    moreBtn.textContent = "Show more";
+  } catch {
+    if (ticket !== version) return;
+    updatesList.textContent = "Unable to load updates.";
+    moreWrap.hidden = true;
+    setCount(0, 0);
+  } finally {
+    if (ticket === version) moreBtn.disabled = false;
   }
 }
-
-moreBtn?.addEventListener(
-  "click",
-  () => {
-    showAll = !showAll;
-    renderFeed();
-  }
-);
-
-init();
+moreBtn.onclick = () => load(true);
+refreshOnReturn(() => load());
+load();
