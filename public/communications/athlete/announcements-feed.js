@@ -9,7 +9,7 @@
 
 import {
   db,
-  ensureSignedIn,
+  requireRealUser,
   collection,
   query,
   orderBy,
@@ -22,6 +22,11 @@ import {
   sortPinnedThenNewest
 } from "/communications/shared/announcements-ui.js";
 
+import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { athleteExperience } from "/assets/js/athlete-journey-routes.js";
+import { teamNoticeVisible } from "/assets/js/member-attention-policy.js";
+import { isAdult } from "/assets/js/adult-quest.js";
+
 const feedEl = document.getElementById("feed");
 const emptyEl = document.getElementById("empty");
 
@@ -29,7 +34,9 @@ const TEAM_ID = "law";
 
 // Optional: athlete id for filtering lane cards
 const params = new URLSearchParams(location.search);
-const ATHLETE_ID = (params.get("id") || "").trim().toUpperCase();
+let ATHLETE_ID = "";
+let YOUTH = false;
+let discipline = "";
 
 function showError(msg) {
   if (feedEl) feedEl.innerHTML = `<div class="card" style="opacity:.75;">${msg}</div>`;
@@ -85,7 +92,15 @@ function renderLaneCard(x) {
 }
 
 try {
-  await ensureSignedIn();
+  if(!(await requireRealUser())) throw Error("Sign-in required");
+  const context=await resolveSignedInSelfAthlete();
+  if(!context?.athleteId||!context?.athlete) throw Error("Athlete access required");
+  ATHLETE_ID=context.athleteId;
+  const experience=athleteExperience(context.athlete,ATHLETE_ID);
+  if(!experience)throw Error("Athlete journey unavailable");
+  YOUTH=experience==="mini";
+  discipline=context.athlete.activeDiscipline||context.athlete.primaryDiscipline||context.athlete.discipline||context.athlete.sport||"";
+  if(!isAdult(context.athlete)){const heading=document.querySelector(".athlete-comms__hero h1");if(heading)heading.textContent="Bulletin";}
 } catch (e) {
   console.error("[ann] ensureSignedIn failed:", e);
   if (feedEl) feedEl.innerHTML = `<div class="card" style="opacity:.75;">Sign-in required. Refresh.</div>`;
@@ -108,6 +123,7 @@ onSnapshot(qRef, (snap) => {
 
   // ✅ Filter client-side (V1-safe)
   const visible = items.filter((x) => {
+    if(YOUTH)return teamNoticeVisible(x,"athletes",discipline,ATHLETE_ID,true);
     if (x.teamId !== TEAM_ID) return false;
     if (x.archived === true) return false;
     if (x.deleted === true) return false;

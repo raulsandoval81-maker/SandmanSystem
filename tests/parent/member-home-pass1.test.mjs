@@ -11,7 +11,7 @@ const g = read("public/parent/system/handouts/how-the-system-works.html");
 const css = read("public/assets/css/member-home-pass1.css");
 test("Parent Home has four existing destinations without a linked-athlete list",()=>{
  assert.equal((p.match(/<a class="card family-priority-card"/g)||[]).length,4);
- for(const href of ["/parent/my-athlete/","/parent/schedule/","/parent/messages/","/parent/updates/"]) assert.ok(p.includes('href="'+href+'"'));
+ for(const href of ["/parent/my-athlete/","/parent/schedule/","/parent/messages/","/communications/parent/announcements-feed.html"]) assert.ok(p.includes('href="'+href+'"'));
  assert.doesNotMatch(p,/<section class="card family-snapshot"|family-athlete-chip|parent-method-hotspot/);
  assert.match(read("public/parent/my-athlete/index.html"),/id="athleteSelector"/);
  assert.match(p,/parent-overseer-garden\.webp/);
@@ -42,7 +42,7 @@ function mockFamily(athletes,lang="en",reject=false){
  nodes.familyCountStatus=node();nodes.familyWelcomeEn=node();nodes.familyWelcomeEs=node();
  nodes.familyWelcomeEn.textContent="Welcome back, Sandman Family";
  nodes.familyWelcomeEs.textContent="Bienvenida, familia Sandman";
- const fn=p.match(/async function loadFamilySnapshot\(\) \{[\s\S]*?\n\}\n(?=\nconst updateLabels)/)[0];
+ const fn=p.match(/async function loadFamilySnapshot\(\) \{[\s\S]*?\n\}\n(?=\nloadFamilySnapshot\(\);)/)[0];
  const context={document:{getElementById:id=>nodes[id],createElement:node,body:{classList:{contains:()=>lang==="es"}}},getMyAthleteCall:async()=>{if(reject)throw Error("Denied");return {data:{athletes}};}};
  return vm.runInNewContext(fn+"\nloadFamilySnapshot()",context).then(()=>nodes);
 }

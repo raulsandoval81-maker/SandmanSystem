@@ -911,6 +911,15 @@
       set("journeyProgress", profilePath);
       set("journeyArsenal", "/athletes/arsenal/");
       set("journeyComms", "/communications/athlete/");
+      if(!isAdult(athlete) && gardenTrack(athlete, {}, id)==="teen") {
+        $("journeyProgress").dataset.memberAlert="progress"; $("journeyArsenal").dataset.memberAlert="arsenal";
+        const comms=$("journeyComms");comms.dataset.memberAlert="bulletin";
+        comms.querySelector("strong").textContent="Bulletin";
+        comms.querySelector("p").textContent="Read coach announcements and notices.";
+        comms.querySelector(".hub-quick-action").textContent="Open Bulletin ›";
+        set("journeyComms", "/athletes/bulletin/announcements.html");
+        import("/assets/js/member-attention-badges.js").then(m=>m.refreshAttention()).catch(()=>{});
+      }
       set("journeyLeaderboard", "/athletes/leaderboard/");
       set("profileLink", profilePath);
       set("arsenalLink", "/athletes/arsenal/");
