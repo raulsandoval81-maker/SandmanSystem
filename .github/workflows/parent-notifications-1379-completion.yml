@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_COMPLETION'))
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_HOSTING_ONLY'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +41,9 @@ jobs:
         run: |
           gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17807706430 | jq -e '.expired == false and .digest == "sha256:4e9fa83492d14835e2bbb355fc4027d97138549cac8b641c95a859642ae50748" and .workflow_run.id == 51681712187 and .workflow_run.head_sha == "feaee8035d7ac621c39b51b0b4095241fdeb1de5"'
           gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17808117227 | jq -e '.expired == false and .digest == "sha256:02c111d8989c2b6bb874969258b8a8e0ecc4c3263e04e471e3acd1e29279d92a" and .workflow_run.id == 51684009915 and .workflow_run.head_sha == "5191829b7dc11de7f4f4f994dd04376dcf8be6a2"'
+          gh api repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/17808654130 | jq -e '.expired == false and .digest == "sha256:117158176492752763817a4810dd10c02cbacbf4b13782214f3ed0f186e19c3b" and .workflow_run.id == 51686761761 and .workflow_run.head_sha == "a7ead51682e3b7b5ee10a036663550f5642fbe08"'
   protected-completion:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_COMPLETION'
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PARENT_1379_HOSTING_ONLY'
     needs: review
     environment: production
     runs-on: ubuntu-24.04
@@ -50,13 +51,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Seal Bulletin and Hosting completion only
+      - name: Seal Hosting-only completion
         run: |
           mkdir -p completion-kit/scripts/production/parent-notifications-1379
           cp scripts/production/parent-notifications-1379/complete.py completion-kit/scripts/production/parent-notifications-1379/
           python3 - <<'PY'
           import json,os,pathlib
-          pathlib.Path("completion-kit/completion-approval.json").write_text(json.dumps({"run":os.environ["GITHUB_RUN_ID"],"head":os.environ["GITHUB_SHA"],"approval":"APPROVE_PARENT_1379_COMPLETION","project":"sandmandashboard","application":"be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33","originalArtifact":17807706430,"recoveryArtifact":17808117227,"trigger":"projects/sandmandashboard/locations/nam5/triggers/schedulechangenotices-935573","stagedHosting":"sites/sandman-main/versions/b7ebb0bf10ce1a7d","remaining":["bulletin","hosting"]}))
+          pathlib.Path("completion-kit/completion-approval.json").write_text(json.dumps({"run":os.environ["GITHUB_RUN_ID"],"head":os.environ["GITHUB_SHA"],"approval":"APPROVE_PARENT_1379_HOSTING_ONLY","project":"sandmandashboard","application":"be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33","originalArtifact":17807706430,"recoveryArtifact":17808117227,"trigger":"projects/sandmandashboard/locations/nam5/triggers/schedulechangenotices-935573","stagedHosting":"sites/sandman-main/versions/b7ebb0bf10ce1a7d","previousCompletionArtifact":17808654130,"remaining":["hosting"]}))
           PY
       - uses: actions/upload-artifact@v4
         with:

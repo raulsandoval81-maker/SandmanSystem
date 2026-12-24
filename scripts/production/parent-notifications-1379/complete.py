@@ -1,16 +1,18 @@
-"""Finish the exact partial #1379 deployment. Only Bulletin and staged Hosting may change."""
-import argparse,base64,fcntl,hashlib,io,json,os,re,subprocess,sys,time,zipfile
+"""Finish the exact partial #1379 deployment. Only the already-staged Hosting version may be published."""
+import argparse,base64,copy,fcntl,hashlib,io,json,os,re,subprocess,sys,time,zipfile
 from pathlib import Path
 from urllib.parse import urlencode
 
 REPO="raulsandoval81-maker/SandmanSystem"
 PROJECT="sandmandashboard"
-APPROVAL="APPROVE_PARENT_1379_COMPLETION"
+APPROVAL="APPROVE_PARENT_1379_HOSTING_ONLY"
 WORKFLOW=".github/workflows/parent-notifications-1379-completion.yml"
 CODE="scripts/production/parent-notifications-1379/complete.py"
 APP="be2bf8325d033b3c0dcfd9dcd7f098813a5d2f33"
 ORIGINAL=("51681712187","feaee8035d7ac621c39b51b0b4095241fdeb1de5",17807706430,"sha256:4e9fa83492d14835e2bbb355fc4027d97138549cac8b641c95a859642ae50748")
 RECOVERY=("51684009915","5191829b7dc11de7f4f4f994dd04376dcf8be6a2",17808117227,"sha256:02c111d8989c2b6bb874969258b8a8e0ecc4c3263e04e471e3acd1e29279d92a")
+PREVIOUS_COMPLETION=("51686761761","a7ead51682e3b7b5ee10a036663550f5642fbe08",17808654130,"sha256:117158176492752763817a4810dd10c02cbacbf4b13782214f3ed0f186e19c3b")
+BULLETIN=("bulletin-00003-wun","85a5ece1cb934f981b510c9e40ae12ff7154b8dfe222e89141a61def96a4e63d","projects/sandmandashboard/locations/us-central1/operations/operation-1798155350207-66369aae66abb-0e4af765-8691c5e8")
 BASE=("sites/sandman-main/channels/live/releases/1798150199831000","sites/sandman-main/versions/c7eeeac15d8a530e","projects/sandmandashboard/rulesets/26633522-96da-4e8e-b7b8-7bf425d6c5d2")
 STAGED="sites/sandman-main/versions/b7ebb0bf10ce1a7d"
 TRIGGER="projects/sandmandashboard/locations/nam5/triggers/schedulechangenotices-935573"
@@ -46,7 +48,7 @@ def gate(args,root,prior,kit):
     req(len(arts)==1 and re.fullmatch(r"sha256:[a-f0-9]{64}",arts[0]["digest"]),"Completion artifact missing")
     verify_zip(arts[0]["id"],arts[0]["digest"],kit)
     receipt=json.loads((kit/"completion-approval.json").read_text())
-    req(receipt=={"run":args.run,"head":args.head,"approval":APPROVAL,"project":PROJECT,"application":APP,"originalArtifact":ORIGINAL[2],"recoveryArtifact":RECOVERY[2],"trigger":TRIGGER,"stagedHosting":STAGED,"remaining":["bulletin","hosting"]},"Completion scope differs")
+    req(receipt=={"run":args.run,"head":args.head,"approval":APPROVAL,"project":PROJECT,"application":APP,"originalArtifact":ORIGINAL[2],"recoveryArtifact":RECOVERY[2],"trigger":TRIGGER,"stagedHosting":STAGED,"previousCompletionArtifact":PREVIOUS_COMPLETION[2],"remaining":["hosting"]},"Completion scope differs")
     f=gh("contents/"+CODE+"?ref="+args.head)
     req(f["encoding"]=="base64" and base64.b64decode(f["content"])==(kit/CODE).read_bytes(),"Completion source differs")
     for info,workflow,jobs,folder in ((ORIGINAL,".github/workflows/parent-notifications-1379-production.yml",("package","protected-owner-release"),root),(RECOVERY,".github/workflows/parent-notifications-1379-recovery.yml",("review","protected-recovery"),prior)):
@@ -55,6 +57,10 @@ def gate(args,root,prior,kit):
         v=gh("actions/artifacts/"+str(id_))
         req(not v["expired"] and v["digest"]==digest and v["workflow_run"]["id"]==int(run) and v["workflow_run"]["head_sha"]==head,"Prior artifact identity changed")
         verify_zip(id_,digest,folder)
+    run,head,id_,digest=PREVIOUS_COMPLETION
+    verify_run(run,head,WORKFLOW,("review","protected-completion"))
+    v=gh("actions/artifacts/"+str(id_))
+    req(not v["expired"] and v["digest"]==digest and v["workflow_run"]["id"]==int(run) and v["workflow_run"]["head_sha"]==head,"Prior completion artifact identity changed")
 
 def read_journal(p):
     return [json.loads(x) for x in p.read_text().splitlines() if x] if p.exists() else []
@@ -74,6 +80,14 @@ def canonical_iam(p):
     d["bindings"]=sorted([{**b,"members":sorted(b.get("members",[]))} for b in p.get("bindings",[])],key=lambda b:json.dumps(b,sort_keys=True))
     return d
 
+def canonical_event(event):
+    # Eventarc returns the identical filter list in arbitrary order. Keep every
+    # attribute/value/operator (including duplicates), but canonicalize order.
+    result=copy.deepcopy(event)
+    if result and "eventFilters" in result:
+        result["eventFilters"]=sorted(result["eventFilters"],key=lambda x:json.dumps(x,sort_keys=True))
+    return result
+
 def signature(r,s):
     f,run,fi,ri=s
     b=f["buildConfig"];service=f["serviceConfig"]
@@ -81,7 +95,7 @@ def signature(r,s):
     stable["functionIam"]=canonical_iam(fi);stable["runIam"]=canonical_iam(ri)
     # Explicit security/config/source identity; no volatile Run status details.
     # snapshot() already checks ACTIVE, readiness and 100% revision traffic.
-    return {"name":f["name"],"environment":f["environment"],"state":f["state"],"stable":stable,"build":b.get("build"),"source":b.get("sourceProvenance"),"revision":service["revision"],"eventTrigger":f.get("eventTrigger"),"readyRevision":run.get("latestReadyRevision"),"runtimeImage":[x.get("image") for x in run.get("template",{}).get("containers",[])],"traffic":[(x.get("revision"),x.get("percent")) for x in sorted(run.get("trafficStatuses",[]),key=lambda x:str(x.get("revision")))]}
+    return {"name":f["name"],"environment":f["environment"],"state":f["state"],"stable":stable,"build":b.get("build"),"source":b.get("sourceProvenance"),"revision":service["revision"],"eventTrigger":canonical_event(f.get("eventTrigger")),"readyRevision":run.get("latestReadyRevision"),"runtimeImage":[x.get("image") for x in run.get("template",{}).get("containers",[])],"traffic":[(x.get("revision"),x.get("percent")) for x in sorted(run.get("trafficStatuses",[]),key=lambda x:str(x.get("revision")))]}
 
 def configuration(r,s):
     q=r.old.stable(s);q["functionIam"]=canonical_iam(s[2]);q["runIam"]=canonical_iam(s[3])
@@ -111,8 +125,9 @@ def main(args):
         fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         journal=root/"completion-journal.jsonl"
         history=read_journal(journal)
-        start={"stage":"COMPLETION_STARTED","run":args.run,"head":args.head,"trigger":TRIGGER,"stagedHosting":STAGED}
-        req(not history or history[0]==start and all(x["stage"] in {"COMPLETION_STARTED","FUNCTION_PATCH_REQUEST","FUNCTION_OPERATION","FUNCTION_VERIFIED","HOSTING_CUTOVER_REQUEST","PASS_PARENT_1379_PRODUCTION"} for x in history),"Unexpected completion journal")
+        start={"stage":"COMPLETION_STARTED","run":PREVIOUS_COMPLETION[0],"head":PREVIOUS_COMPLETION[1],"trigger":TRIGGER,"stagedHosting":STAGED}
+        expected_history=[start,{"stage":"FUNCTION_PATCH_REQUEST","function":"bulletin","archiveSha":BULLETIN[1]},{"stage":"FUNCTION_OPERATION","function":"bulletin","operation":BULLETIN[2]},{"stage":"FUNCTION_VERIFIED","function":"bulletin","revision":BULLETIN[0]}]
+        req(history[:4]==expected_history and all(x["stage"] in {"HOSTING_CUTOVER_REQUEST","PASS_PARENT_1379_PRODUCTION"} for x in history[4:]),"Unexpected completion journal")
         t=r.old.token()
         actual=r.pointers(t)
         req(actual==BASE or actual[1:]==(STAGED,BASE[2]),"Unexpected live release")
@@ -147,16 +162,9 @@ def main(args):
             r.old.safe_disabled(t)
         verify_installed(t)
         b=r.old.snapshot(t,"bulletin")
-        pin=r.PLAN["existing"]["bulletin"]
         req(configuration(r,b)==configuration(r,old_states["bulletin"]),"Bulletin configuration changed")
-        old=b[0]["serviceConfig"]["revision"]==pin["revision"]
-        if old:
-            raw,src=r.old.archive(t,"bulletin",b,pin["sha"])
-            req(str(src["generation"])==pin["generation"] and raw==(root/"rollback/bulletin.zip").read_bytes(),"Bulletin prior source mismatch")
-            req(actual==BASE and not any(x["stage"]=="FUNCTION_PATCH_REQUEST" for x in history),"Bulletin write status uncertain; stop")
-        else:
-            req(any(x["stage"]=="FUNCTION_PATCH_REQUEST" and x.get("function")=="bulletin" and x.get("archiveSha")==sha(bundles["bulletin"]) for x in history),"Unexpected Bulletin update")
-            r.old.archive(t,"bulletin",b,sha(bundles["bulletin"]))
+        req(b[0]["serviceConfig"]["revision"]==BULLETIN[0] and sha(bundles["bulletin"])==BULLETIN[1],"Bulletin revision or candidate differs")
+        r.old.archive(t,"bulletin",b,BULLETIN[1])
         r.old.public_denial("bulletin")
         b_sig=signature(r,b)
         if actual==BASE:
@@ -166,27 +174,10 @@ def main(args):
                         req(r.pkg.git_blob(r.pf.get(origin+p+"?complete1379="+str(time.time_ns())))==asset_pin["previous"],"Original Hosting changed: "+p)
         req(r.pointers(t)==actual,"Live pointer moved")
         assert_main(args)
-        r.old.note("PASS_PARENT_1379_COMPLETION_PREFLIGHT",alreadyInstalled=list(INSTALLED),trigger=TRIGGER,bulletinPending=old,stagedHosting=STAGED,safeguardingDisabled=True)
+        r.old.note("PASS_PARENT_1379_COMPLETION_PREFLIGHT",alreadyInstalled=list(INSTALLED),trigger=TRIGGER,bulletinPending=False,stagedHosting=STAGED,safeguardingDisabled=True)
         if not args.apply:return
-        if not history:
-            with journal.open("x") as f:
-                f.write(json.dumps(start)+"\n");f.flush();os.fsync(f.fileno())
         r.old.JOURNAL=journal
-        if old:
-            verify_installed(t)
-            req(r.pointers(t)==BASE and signature(r,r.old.snapshot(t,"bulletin"))==b_sig,"Bulletin/live baseline moved")
-            source=r.old.upload(t,bundles["bulletin"])
-            req(r.pointers(t)==BASE and signature(r,r.old.snapshot(t,"bulletin"))==b_sig,"Bulletin moved before patch")
-            assert_main(args)
-            r.old.note("FUNCTION_PATCH_REQUEST",function="bulletin",archiveSha=sha(bundles["bulletin"]))
-            path=r.PARENT+"/functions/bulletin"
-            op=r.old.api(t,r.pf.CF+path+"?updateMask=buildConfig.source","PATCH",{"name":path,"buildConfig":{"source":{"storageSource":source}}})["name"]
-            r.old.wait_operation(t,op,"bulletin")
-            b=r.old.snapshot(t,"bulletin")
-            req(configuration(r,b)==configuration(r,old_states["bulletin"]) and b[0]["serviceConfig"]["revision"]!=pin["revision"],"Bulletin runtime/security config changed")
-            r.old.archive(t,"bulletin",b,sha(bundles["bulletin"]));r.old.public_denial("bulletin")
-            r.old.note("FUNCTION_VERIFIED",function="bulletin",revision=b[0]["serviceConfig"]["revision"])
-            b_sig=signature(r,b)
+        # All four backend Functions were verified above. No Function writes exist in this release.
         def verify_final(t):
             verify_installed(t)
             current=r.old.snapshot(t,"bulletin")
