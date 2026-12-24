@@ -34,11 +34,14 @@ async function loadSchedule(athlete){
 }
 export async function refreshParentAttention(){
  const {athletes, defaultAthlete}=await getParentRoster();
+ const params=new URLSearchParams(location.search);
+ const bulletinId=cleanId(params.get("athleteUid")||params.get("id")||localStorage.getItem("currentAthleteId")||sessionStorage.getItem("currentAthleteId"));
+ const bulletinAthlete=athletes.find(a=>a.id===bulletinId)||defaultAthlete;
  publishAttention("progress",athletes.reduce((n,a)=>n+scheduledTest(a,disciplineOf(a)),0));
  const tasks=[
   call("getParentInbox").then(r=>publishAttention("updates",Number(r.data?.unreadCount)||0)),
   parentThreads(athletes).then(items=>{const known=items.every(x=>x.verified);const count=known?unreadConversations(items):0;publishAttention("messages",count);copy("parentCommunicationStatus",known?"Message your athlete’s coach":"Open coach conversations",known?"Mensaje al entrenador":"Abrir conversaciones");}),
-  getDocs(query(collection(db,"paraAnnouncements"),orderBy("createdAt","desc"),limit(80))).then(s=>{const n=pinnedNoticeCount(s.docs.map(x=>x.data()),"parents",disciplineOf(defaultAthlete),defaultAthlete.id);publishAttention("bulletin",n);copy("parentBulletinStatus",n?"Important team notices":"Coach notices and announcements",n?"Avisos importantes del equipo":"Avisos del entrenador");}),
+  getDocs(query(collection(db,"paraAnnouncements"),orderBy("createdAt","desc"),limit(80))).then(s=>{const n=pinnedNoticeCount(s.docs.map(x=>x.data()),"parents",disciplineOf(bulletinAthlete),bulletinAthlete.id);publishAttention("bulletin",n);copy("parentBulletinStatus",n?"Important team notices":"Coach notices and announcements",n?"Avisos importantes del equipo":"Avisos del entrenador");}),
   loadSchedule(defaultAthlete).catch(()=>copy("parentScheduleStatus","Schedule unavailable","Horario no disponible")),
   call("listMyCompetitionEvents",{athleteId:defaultAthlete.id}).then(r=>publishAttention("schedule",splitParentCompetitions(prepareMemberCompetitionEvents(r.data?.events||[]),defaultAthlete).matched.length))
  ];
