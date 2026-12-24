@@ -1,0 +1,225 @@
+{
+  "releaseReady": false,
+  "project": "sandmandashboard",
+  "site": "sandman-main",
+  "reviewedApplication": "431e9784544602cc91e886f74d9c2ba61d3befa2",
+  "reviewedBase": "a2f68fd2e56db36bb680eb74d50ed731db926630",
+  "hosting": {
+    "release": "sites/sandman-main/channels/live/releases/1798097077320000",
+    "version": "sites/sandman-main/versions/6ba2473fd41f5063",
+    "inventoryCount": 3199,
+    "inventoryDigest": "4a3b15687b8428005db2f9ad46aa0cc0c486142baeadb8b1ff63cb597abe6d33",
+    "configDigest": "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a",
+    "paths": {
+      "/assets/js/admin-nav.js": {
+        "priorGitBlob": "8340bb6de88c43c6c76a4fb8d921a38d05febe0f",
+        "sourceGitBlob": "67cc9e9d74321ce26a685a5b28cf6faaf1cad3a8",
+        "baseGitBlob": "8340bb6de88c43c6c76a4fb8d921a38d05febe0f"
+      },
+      "/assets/js/athlete-attention.js": {
+        "priorGitBlob": "3f3638458b6bc381e656dcc7fd7341ad45527732",
+        "sourceGitBlob": "9bcf405ee2ee1c17a385d2ab04e37397efc5e640",
+        "baseGitBlob": "3f3638458b6bc381e656dcc7fd7341ad45527732"
+      },
+      "/assets/js/athlete-nav.js": {
+        "priorGitBlob": "cf135fc5fec41375577207a552d04061d60cce96",
+        "sourceGitBlob": "7b4de019984d4ca491a20b0129273f92dba70595",
+        "baseGitBlob": "cf135fc5fec41375577207a552d04061d60cce96"
+      },
+      "/assets/js/member-attention-policy.js": {
+        "priorGitBlob": "1fb9276c6c58e449d39447464d922c6ab4bbb7a8",
+        "sourceGitBlob": "2b494f6afd7e9250e93c4fbec12214a91243d091",
+        "baseGitBlob": "1fb9276c6c58e449d39447464d922c6ab4bbb7a8"
+      },
+      "/assets/js/notice-attention.js": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "a1ef11428c6470e760885a9df3d90aadd2d137ea"
+      },
+      "/assets/js/parent-attention.js": {
+        "priorGitBlob": "9c6e8542db38221a3e306f695755f92a9d5f878b",
+        "sourceGitBlob": "10804d0bc6379a24671597f5e0ff7a05a73ff76f",
+        "baseGitBlob": "9c6e8542db38221a3e306f695755f92a9d5f878b"
+      },
+      "/assets/js/parent-nav.js": {
+        "priorGitBlob": "f8a635b3f6cf24d115541c8eceecbd6dfbe9a1f2",
+        "sourceGitBlob": "78319fed5079803798875478a289527b8c603c23",
+        "baseGitBlob": "f8a635b3f6cf24d115541c8eceecbd6dfbe9a1f2"
+      },
+      "/athletes/bulletin/archive.js": {
+        "priorGitBlob": "275cf1d566395ddd9e846273387fcbd92d7c96f9",
+        "sourceGitBlob": "15c32cb6aa036190f0736b5ce55303f10db0c148",
+        "baseGitBlob": "275cf1d566395ddd9e846273387fcbd92d7c96f9"
+      },
+      "/athletes/hub/full-hub.html": {
+        "priorGitBlob": "02e9a8e1304f9f3742fcf51fd4c2919b57073899",
+        "sourceGitBlob": "1954d04d3efa40cf7fc0d6e876e5ed53fccc3187",
+        "baseGitBlob": "02e9a8e1304f9f3742fcf51fd4c2919b57073899"
+      },
+      "/athletes/hub/mini-hub.html": {
+        "priorGitBlob": "9a0a11a816d665c4555fdbbcab7cff008d7b097e",
+        "sourceGitBlob": "8630fab36680554c7a461b095dd9cedccfaa8344",
+        "baseGitBlob": "9a0a11a816d665c4555fdbbcab7cff008d7b097e"
+      },
+      "/coaches/_ui/coach-shell.js": {
+        "priorGitBlob": "12bdf6ccdf20c0b122f26ca35063b36392a384d5",
+        "sourceGitBlob": "25fd6b6c1f9ecd8e940cc555d234062509241926",
+        "baseGitBlob": "12bdf6ccdf20c0b122f26ca35063b36392a384d5"
+      },
+      "/coaches/hub/index.html": {
+        "priorGitBlob": "1554066548f74a542b7d4a146780b6ff3c73311e",
+        "sourceGitBlob": "39c0c5d23a4671f8e527f731ac35482f87ae9bdf",
+        "baseGitBlob": "1554066548f74a542b7d4a146780b6ff3c73311e"
+      },
+      "/coaches/hub/operation-counts.js": {
+        "priorGitBlob": "4f7643602d45c6d8a01dc9d57d226803c8a9da78",
+        "sourceGitBlob": "6e0109250441d3e6d573e2c3d37733cd37e499c1",
+        "baseGitBlob": "4f7643602d45c6d8a01dc9d57d226803c8a9da78"
+      },
+      "/communications/athlete/announcements-feed.js": {
+        "priorGitBlob": "a3690a4d227b3183b8db254a85ae5771ee4a0d9c",
+        "sourceGitBlob": "82c91f4dd6dd4cc30259c89de0facf7d4af74c79",
+        "baseGitBlob": "a3690a4d227b3183b8db254a85ae5771ee4a0d9c"
+      },
+      "/communications/athlete/index.html": {
+        "priorGitBlob": "d1ecfd80eab55906bf3a716a34770f2b69b954ba",
+        "sourceGitBlob": "2fd98ef9602bad8e2edc505d4e52401129a18296",
+        "baseGitBlob": "d1ecfd80eab55906bf3a716a34770f2b69b954ba"
+      },
+      "/communications/athlete/messages.html": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "f20666aaa12c726f7a9e30164b973e6c968fd0fc"
+      },
+      "/communications/coach/announcements-feed.js": {
+        "priorGitBlob": "14d505f938703a02f951c18f5fd75cbc67b3cc05",
+        "sourceGitBlob": "8fcbb659dd2c266ec4bd42e2292e823342828153",
+        "baseGitBlob": "14d505f938703a02f951c18f5fd75cbc67b3cc05"
+      },
+      "/communications/coach/coach-thread.html": {
+        "priorGitBlob": "6f43bc6bd9b90358f30f516c7dd38c467dfb39d4",
+        "sourceGitBlob": "6043a633f19a60e06606488cc02a266cab954bf3",
+        "baseGitBlob": "6f43bc6bd9b90358f30f516c7dd38c467dfb39d4"
+      },
+      "/communications/coach/hub.js": {
+        "priorGitBlob": "b9a1c896cbac48625869809dfd5e661a6672e087",
+        "sourceGitBlob": "87eb4549f934a798b82c425c17f74f8e4be45393",
+        "baseGitBlob": "e0ac673331f607737493cf61695854730ac2e77f"
+      },
+      "/communications/parent/announcements-feed.html": {
+        "priorGitBlob": "d316ddea10363e734f0cb97f25cf1391c234f03f",
+        "sourceGitBlob": "41bcc250cb41455cb146aa818319cba7dee5b48e",
+        "baseGitBlob": "d316ddea10363e734f0cb97f25cf1391c234f03f"
+      },
+      "/communications/parent/announcements-feed.js": {
+        "priorGitBlob": "e82fc51bee1aaea274449322c916da8d85f10915",
+        "sourceGitBlob": "8b4c32672a872e98526f0b5d3c0a47e43db6ab6c",
+        "baseGitBlob": "e82fc51bee1aaea274449322c916da8d85f10915"
+      },
+      "/communications/parent/compose.html": {
+        "priorGitBlob": "e1a39150e72bb524faea81e4a9260b6d6e7339f5",
+        "sourceGitBlob": "9198b559327db476ae7e6c7c7c6d1eeb1130af2f",
+        "baseGitBlob": "e1a39150e72bb524faea81e4a9260b6d6e7339f5"
+      },
+      "/communications/parent/thread.html": {
+        "priorGitBlob": "a275ee7effb960dff18c56629f00a82187fcb59c",
+        "sourceGitBlob": "9198b559327db476ae7e6c7c7c6d1eeb1130af2f",
+        "baseGitBlob": "a275ee7effb960dff18c56629f00a82187fcb59c"
+      },
+      "/communications/safety-report.html": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "ee6d104effa2b252729ae557c281acb669a5a3cf"
+      },
+      "/communications/safety-review.html": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "6f2afd75822a994e0f6715d5a79d2004c42308b2"
+      },
+      "/communications/safety.html": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "da3565f56e14d646eb6f0130f4d3f2ee775e102b"
+      },
+      "/communications/safety.js": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "3a267e0f450e534db8b204740665ca42e6257139"
+      },
+      "/management/hub/index.html": {
+        "priorGitBlob": "3c9943d7be09cf7feeeea2e0044d076ad34b5628",
+        "sourceGitBlob": "ac3c954f9095354d5cb5203e1ce19b4f7ac0902c",
+        "baseGitBlob": "3c9943d7be09cf7feeeea2e0044d076ad34b5628"
+      },
+      "/management/hub/messages.html": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "018df5705482cc4fa26ca21f687ecd8816c9b42f"
+      },
+      "/parent/index.html": {
+        "priorGitBlob": "8d1a201ed9c9e29d9c2179eeafe433bcd4abe021",
+        "sourceGitBlob": "d1dd5514c9b5977aef1eb0a8d6045e6ff50443ee",
+        "baseGitBlob": "8d1a201ed9c9e29d9c2179eeafe433bcd4abe021"
+      },
+      "/parent/messages/conversations.js": {
+        "priorGitBlob": "eff4fad67fce048e5427e97a0875d788c9f80a03",
+        "sourceGitBlob": "540200c85cf9e7bd7b2c21c446e7a73af2f4fe0d",
+        "baseGitBlob": "eff4fad67fce048e5427e97a0875d788c9f80a03"
+      },
+      "/parent/messages/index.html": {
+        "priorGitBlob": "f8788dcaf52a49dc83b1123c90e96e1633558a9b",
+        "sourceGitBlob": "9d07c8c7bf496699f18a96405abd045c0ce3b6fa",
+        "baseGitBlob": "f8788dcaf52a49dc83b1123c90e96e1633558a9b"
+      },
+      "/parent/messages/quick.css": {
+        "priorGitBlob": null,
+        "sourceGitBlob": "caf9ec423013b85840b48b6e4640753ab79df32e"
+      },
+      "/parent/schedule/schedule.css": {
+        "priorGitBlob": "e3f0e5542cfd474e74e893b585ceeac56470ebc8",
+        "sourceGitBlob": "21ef483629a608c277d2effce8c3f9ab6a79be92",
+        "baseGitBlob": "e3f0e5542cfd474e74e893b585ceeac56470ebc8"
+      },
+      "/parent/updates/index.html": {
+        "priorGitBlob": "a99fdc6735d37a78ed8e0da70943e317cfe87cf1",
+        "sourceGitBlob": "c3762303e08dbc3de3648a4f1b1c8e86c3bedf6f",
+        "baseGitBlob": "a99fdc6735d37a78ed8e0da70943e317cfe87cf1"
+      },
+      "/parent/updates/updates.js": {
+        "priorGitBlob": "3d816a4f8f17030960fadf141a294097c3e4852b",
+        "sourceGitBlob": "1ef1c516737ab01dcda2c12646fa6392874ff73d",
+        "baseGitBlob": "3d816a4f8f17030960fadf141a294097c3e4852b"
+      }
+    }
+  },
+  "rules": {
+    "rollbackRuleset": "projects/sandmandashboard/rulesets/78f7b79e-a87e-4e7e-9cbe-e0b98d755b7f",
+    "rollbackSha256": "cc0afae7af6cb9b15b330c4ece7bd3c60c6dde9d756dece0aaaa6372dd1d4f0a",
+    "repoBaseSha256": "16ca085f689b4448e7a21ba8dbd4b5254b1c7f30d40196e65c2e6dbe9e052c37",
+    "repoReviewedSha256": "55fb8ac1b29a5b0377fa015ae88a565effc20088a7514cd6c42e3c24e510ee50",
+    "reconciledSha256": "a0beded2afaab1fe63a9c5d601b58eecb948820e73df24b00179eb4dde59173c"
+  },
+  "functions": {
+    "getParentInbox": {
+      "existing": true,
+      "runtime": "nodejs22",
+      "revision": "getparentinbox-00095-bug",
+      "bucket": "gcf-v2-sources-889326401061-us-central1",
+      "object": "getParentInbox/function-source.zip",
+      "generation": "1790959873912786",
+      "archiveSha256": "daa5cd1a0d148e37fb8b4aace5e572f4472d1c28f1fa425251aa7e0e26a0c2c4"
+    },
+    "markParentInboxRead": {
+      "existing": true,
+      "runtime": "nodejs22",
+      "revision": "markparentinboxread-00089-yur",
+      "bucket": "gcf-v2-sources-889326401061-us-central1",
+      "object": "markParentInboxRead/function-source.zip",
+      "generation": "1790959873972638",
+      "archiveSha256": "daa5cd1a0d148e37fb8b4aace5e572f4472d1c28f1fa425251aa7e0e26a0c2c4"
+    },
+    "quickMessages": {
+      "existing": false
+    },
+    "bulletin": {
+      "existing": false
+    },
+    "safetyReports": {
+      "existing": false
+    }
+  },
+  "safeguardingActivation": false
+}

@@ -17,3 +17,18 @@ node --test functions/tests/quickMessages.cjs
 node --test functions/tests/safetyReports.cjs
 node --test tests/firestore/communications-authorization.rules.test.mjs
 node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs
+
+# Test the exact live-rule reconciliation after the reviewed repository rules.
+# Only executes against the loopback demo project; the production release is not authorized by this check.
+if [[ "${COMMUNICATIONS_OVERLAY_RUN:-0}" == "0" ]]; then
+  kill "$pid" || true
+  wait "$pid" || true
+  trap - EXIT
+  candidate=scripts/production/communications-1374/candidate.firestore.rules
+  echo 'a0beded2afaab1fe63a9c5d601b58eecb948820e73df24b00179eb4dde59173c  scripts/production/communications-1374/candidate.firestore.rules' | sha256sum -c -
+  backup=$(mktemp)
+  cp firestore.rules "$backup"
+  trap 'cp "$backup" firestore.rules; rm -f "$backup"' EXIT
+  cp "$candidate" firestore.rules
+  COMMUNICATIONS_OVERLAY_RUN=1 bash scripts/quick-messages-ci.sh "$jar"
+fi
