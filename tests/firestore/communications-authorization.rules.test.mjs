@@ -3,13 +3,13 @@ import test, { after, before, beforeEach } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 
-const PROJECT_ID = "sandman-communications-authorization";
+const PROJECT_ID = "demo-sandman-communications";
 let env;
 
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT_ID,
-    firestore: { host: "127.0.0.1", port: 8081, rules: fs.readFileSync("firestore.rules", "utf8") },
+    firestore: { host: "127.0.0.1", port: process.env.FIRESTORE_EMULATOR_HOST === "127.0.0.1:8187" ? 8187 : 8081, rules: fs.readFileSync("firestore.rules", "utf8") },
   });
 });
 
@@ -54,15 +54,18 @@ const threadMessage = (from, fromUid) => ({
   seenByParent: from === "parent",
 });
 
-test("paraThreads allows linked Parent and assigned Coach roots and messages", async () => {
+test("paraThreads requires the callable even for linked Parent and assigned Coach", async () => {
   const parentDb = env.authenticatedContext("parent-one").firestore();
   const coachDb = env.authenticatedContext("coach-syv").firestore();
-  await assertSucceeds(getDoc(doc(parentDb, "paraThreads", "F8_1000")));
-  await assertSucceeds(updateDoc(doc(parentDb, "paraThreads", "F8_1000"), { lastBody: "Parent update" }));
-  await assertSucceeds(addDoc(collection(parentDb, "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-one")));
-  await assertSucceeds(getDoc(doc(coachDb, "paraThreads", "F8_1000")));
-  await assertSucceeds(updateDoc(doc(coachDb, "paraThreads", "F8_1000"), { coachHasUnread: false }));
-  await assertSucceeds(addDoc(collection(coachDb, "paraThreads", "F8_1000", "messages"), threadMessage("coach", "coach-syv")));
+  await assertFails(setDoc(doc(parentDb, "communicationGrants", "F8_1000"), {consent:true}));
+  await assertFails(getDoc(doc(parentDb, "paraThreads", "F8_1000", "messages", "parent-message")));
+  await assertFails(updateDoc(doc(coachDb, "athletes", "F8_1000"), {dob:"2000-01-01"}));
+  await assertFails(getDoc(doc(parentDb, "paraThreads", "F8_1000")));
+  await assertFails(updateDoc(doc(parentDb, "paraThreads", "F8_1000"), { lastBody: "Parent update" }));
+  await assertFails(addDoc(collection(parentDb, "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-one")));
+  await assertFails(getDoc(doc(coachDb, "paraThreads", "F8_1000")));
+  await assertFails(updateDoc(doc(coachDb, "paraThreads", "F8_1000"), { coachHasUnread: false }));
+  await assertFails(addDoc(collection(coachDb, "paraThreads", "F8_1000", "messages"), threadMessage("coach", "coach-syv")));
 });
 
 test("paraThreads denies unrelated, arbitrary, anonymous, URL-swapped, and identity-escalation access", async () => {

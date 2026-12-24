@@ -52,7 +52,7 @@ function active(path){
 }
 
 const spanish = {
-  "Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
+  "Message Coach":"Mensaje al entrenador","Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
   "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios","Bulletin":"Boletín",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
   "Athlete":"Atleta","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
@@ -201,6 +201,7 @@ async function hydrateNavigation(){
       if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
     }
     const links=drawer.querySelector("[data-athlete-links]");
+    items=[...items,["Message Coach","/communications/athlete/messages.html"]];
     if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
     const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Schedule":"schedule","Bulletin":"bulletin"};
     links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${!isAdult(resolved.athlete)&&alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`).join("");

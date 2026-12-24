@@ -7,7 +7,7 @@
     content="width=device-width,initial-scale=1"
   />
 
-  <title>Parent Updates</title>
+  <title>Athlete Updates</title>
 
   <link
     rel="stylesheet"
@@ -185,13 +185,18 @@
         padding:0 14px 14px;
       }
     }
+  .update-filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
+    .update-filters select,.update-filters button,.mark-read-btn{font:inherit;padding:10px;border-radius:10px;border:1px solid #d5af54;background:#0e2039;color:#ffdb85;max-width:100%}
+    .update-filters button:disabled{opacity:.45}
+    .update-filters input{width:auto;accent-color:#d5af54}
+    .parent-update-row .parent-update-summary{padding:12px 16px}
   </style>
 </head>
 <body>
   <main class="wrap parent-communications">
 
     <section class="hero">
-      <h1>Parent Updates</h1>
+      <h1>Athlete Updates</h1>
 
       <p>
         Important updates regarding your athlete's progress,
@@ -211,6 +216,12 @@
 ></span>
       </div>
 
+      <div class="update-filters">
+        <select aria-label="Athlete" id="athlete-filter"><option value="">All athletes</option></select>
+        <label><input id="only-unread" type="checkbox"> Unread</label>
+        <label><input id="milestones" type="checkbox"> Milestones</label>
+        <button id="read-all" type="button">Mark all read</button>
+      </div>
       <div
         id="updates-list"
         class="updates-stack"

@@ -37,5 +37,5 @@ export function teamNoticeVisible(x = {}, audience, discipline = "", athleteId =
   return scope==="all" || (scope==="discipline" && !!discipline && normSport(x.discipline)===normSport(discipline));
 }
 export function pinnedNoticeCount(items = [], audience, discipline = "", athleteId = "", youth = false) {
- return items.filter(x=>x.pinned===true&&teamNoticeVisible(x,audience,discipline,athleteId,youth)).length;
+ return items.filter(x=>x.pinned===true&&x.active!==false&&!((x.expiresAt?.toMillis?.() || Date.parse(x.expiresAt))<=Date.now())&&teamNoticeVisible(x,audience,discipline,athleteId,youth)).length;
 }

@@ -14,10 +14,8 @@ export async function getParentRoster() {
 }
 const disciplineOf=a=>a.activeDiscipline||a.primaryDiscipline||a.discipline||a.sport||"";
 export async function parentThreads(athletes){
- return Promise.all(athletes.map(async athlete=>{
-  try {const snap=await getDoc(doc(db,"paraThreads",athlete.id));const data=snap.exists()?snap.data():{};return {athlete,verified:true,exists:snap.exists(),parentHasUnread:data.parentHasUnread===true};}
-  catch{return {athlete,verified:false,exists:false,parentHasUnread:false};}
- }));
+ const {data}=await call("quickMessages",{action:"list"});
+ return data.threads.filter(t=>t.role==="parent").map(t=>({verified:true,exists:true,parentHasUnread:t.unread}));
 }
 function copy(id, en, es){const box=document.getElementById(id);if(!box)return;const a=document.createElement("span"),b=document.createElement("span");a.className="en";b.className="es";a.textContent=en;b.textContent=es;const spanish=document.body.classList.contains("lang-es");a.style.display=spanish?"none":"";b.style.display=spanish?"":"none";box.replaceChildren(a,b);}
 async function loadSchedule(athlete){
@@ -41,7 +39,7 @@ export async function refreshParentAttention(){
  const tasks=[
   call("getParentInbox").then(r=>publishAttention("updates",Number(r.data?.unreadCount)||0)),
   parentThreads(athletes).then(items=>{const known=items.every(x=>x.verified);const count=known?unreadConversations(items):0;publishAttention("messages",count);copy("parentCommunicationStatus",known?"Message your athlete’s coach":"Open coach conversations",known?"Mensaje al entrenador":"Abrir conversaciones");}),
-  getDocs(query(collection(db,"paraAnnouncements"),orderBy("createdAt","desc"),limit(80))).then(s=>{const n=pinnedNoticeCount(s.docs.map(x=>x.data()),"parents",disciplineOf(bulletinAthlete),bulletinAthlete.id);publishAttention("bulletin",n);copy("parentBulletinStatus",n?"Important team notices":"Coach notices and announcements",n?"Avisos importantes del equipo":"Avisos del entrenador");}),
+  getDocs(query(collection(db,"paraAnnouncements"),orderBy("createdAt","desc"))).then(s=>{const n=pinnedNoticeCount(s.docs.map(x=>x.data()),"parents",disciplineOf(bulletinAthlete),bulletinAthlete.id);publishAttention("bulletin",n);copy("parentBulletinStatus",n?"Important team notices":"Coach notices and announcements",n?"Avisos importantes del equipo":"Avisos del entrenador");}),
   loadSchedule(defaultAthlete).catch(()=>copy("parentScheduleStatus","Schedule unavailable","Horario no disponible")),
   call("listMyCompetitionEvents",{athleteId:defaultAthlete.id}).then(r=>publishAttention("schedule",splitParentCompetitions(prepareMemberCompetitionEvents(r.data?.events||[]),defaultAthlete).matched.length))
  ];

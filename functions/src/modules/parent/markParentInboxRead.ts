@@ -16,10 +16,25 @@ export const markParentInboxRead = onCall(async (req) => {
 
   const db = getFirestore();
 
+  if (Array.isArray(req.data?.messageIds)) {
+    const ids = req.data.messageIds;
+    if (!ids.length || ids.length > 400 || ids.some((v: unknown) => typeof v !== "string" || !/^[\w-]+$/.test(v))) {
+      throw new HttpsError("invalid-argument", "Invalid message IDs");
+    }
+    await db.runTransaction(async tx => {
+      const docs = await tx.getAll(...ids.map((key: string) => db.collection("parentInbox").doc(key)));
+      for (const item of docs) {
+        if (item.get("parentUid") !== parentUid) throw new HttpsError("permission-denied","Unauthorized update");
+        tx.update(item.ref,{read:true,readAt:FieldValue.serverTimestamp()});
+      }
+    });
+    return {ok:true};
+  }
+
   const messageId =
     String(req.data?.messageId || "").trim();
 
-  if (!messageId) {
+  if (!messageId || messageId.includes("/")) {
     throw new HttpsError(
       "invalid-argument",
       "Missing messageId."

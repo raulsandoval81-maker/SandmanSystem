@@ -24,7 +24,7 @@ import {
   collection,
   query,
   orderBy,
-  limit,
+
   onSnapshot
 } from "/assets/js/firebase-init-para.js";
 
@@ -43,7 +43,7 @@ await ensureSignedIn();
 ========================= */
 
 const TEAM_ID = "law";
-const FEED_LIMIT = 80;
+
 
 /* =========================
    DOM
@@ -300,9 +300,8 @@ function isVisibleAnnouncement(
     return false;
   }
 
-  if (item.archived === true) {
-    return false;
-  }
+  const target = String(item.athleteUid || item.athleteId || "").trim().toUpperCase();
+  if ((target && target !== currentAthleteUid.toUpperCase()) || item.kind === "lane") return false;
 
   if (item.deleted === true) {
     return false;
@@ -490,44 +489,19 @@ function renderBulletinItem(
 function renderBulletinFeed() {
   if (!feedEl) return;
 
-  const visible =
-    showAllAnnouncements
-      ? currentAnnouncements
-      : currentAnnouncements.slice(
-          0,
-          INITIAL_VISIBLE
-        );
-
-  feedEl.innerHTML =
-    visible
-      .map(renderBulletinItem)
-      .join("");
-
-  if (
-    bulletinMoreWrap &&
-    bulletinMoreBtn
-  ) {
-    const hasMore =
-      currentAnnouncements.length >
-      INITIAL_VISIBLE;
-
-    bulletinMoreWrap.hidden =
-      !hasMore;
-
-    if (hasMore) {
-      const remaining =
-        Math.max(
-          0,
-          currentAnnouncements.length -
-          INITIAL_VISIBLE
-        );
-
-      bulletinMoreBtn.textContent =
-        showAllAnnouncements
-          ? "Show Less"
-          : `Show ${remaining} More`;
-    }
+  const active=[], archive=[], pinned=[];
+  for(const post of currentAnnouncements){
+    const expiry=post.expiresAt?.toMillis?.() || Date.parse(post.expiresAt);
+    if(post.archived || post.active===false || expiry<=Date.now()) archive.push({...post,pinned:false});
+    else (post.pinned?pinned:active).push(post);
   }
+  archive.push(...active.splice(INITIAL_VISIBLE));
+  archive.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  const group=(title,items)=>items.length?"<h2>"+title+"</h2>"+items.map(renderBulletinItem).join(""):"";
+  feedEl.innerHTML=group("Pinned notices",pinned)+group("Latest posts",active)+
+    (showAllAnnouncements?group("Archive",archive):"");
+  bulletinMoreWrap.hidden=!archive.length;
+  bulletinMoreBtn.textContent=showAllAnnouncements?"Close archive":"View archive ("+archive.length+")";
 }
 
 bulletinMoreBtn?.addEventListener(
@@ -554,8 +528,7 @@ function startFeed() {
       orderBy(
         "createdAt",
         "desc"
-      ),
-      limit(FEED_LIMIT)
+      )
     );
 
   onSnapshot(
@@ -585,6 +558,7 @@ function startFeed() {
 
       if (!sorted.length) {
         currentAnnouncements = [];
+        bulletinMoreWrap.hidden=true;
         feedEl.innerHTML = "";
 
         if (emptyEl) {

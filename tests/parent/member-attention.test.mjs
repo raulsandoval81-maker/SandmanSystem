@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {linkedRoster,scheduledTest,unreadConversations,attentionLabel,pinnedNoticeCount,teamNoticeVisible} from "../../public/assets/js/member-attention-policy.js";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
-test("Parent Home retains exactly four direct cards and leaves Updates/Resources in drawer",()=>{
+test("Parent Home retains exactly four direct cards and shows Updates in Home and drawer",()=>{
  const home=read("public/parent/index.html"),nav=read("public/assets/js/parent-nav.js");
  assert.equal((home.match(/<a class="card family-priority-card"/g)||[]).length,4);
  for(const href of ["/parent/my-athlete/","/parent/schedule/","/parent/messages/","/communications/parent/announcements-feed.html"])assert.ok(home.includes('href="'+href+'"'));
@@ -12,7 +12,9 @@ test("Parent Home retains exactly four direct cards and leaves Updates/Resources
  assert.equal((nav.match(/href:\s*"\/parent\/settings\//g)||[]).length,0);
  const messages=read("public/parent/messages/index.html");
  assert.doesNotMatch(messages,/Team Bulletin|Athlete Updates|Communication Center/);
- assert.match(read("public/parent/messages/conversations.js"),/items.length===1&&items\[0\].verified/);
+ assert.match(home,/data-member-alert="updates"/);
+ const ui=read("public/parent/messages/conversations.js");
+ for(const label of ["New Conversation","Teen conversations","Conversation history"])assert.ok(ui.includes(label));
 });
 test("Counts are based on verified real sources only",()=>{
  assert.deepEqual(linkedRoster({ok:true,linked:true,athletes:[{id:"f8_a"},{uid:"F8_A"},{id:"f4_b"}]}).map(a=>a.id),["F8_A","F4_B"]);

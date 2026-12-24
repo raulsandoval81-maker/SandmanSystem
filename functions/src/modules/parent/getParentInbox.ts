@@ -32,8 +32,8 @@ export const getParentInbox = onCall(async (req) => {
       const data = doc.data();
 
       return {
-        id: doc.id,
         ...data,
+        id: doc.id,
         archived: false,
         read: data.read === true,
         createdAt:

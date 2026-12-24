@@ -185,7 +185,7 @@ service cloud.firestore {
           && (
             (
               resource.data.authUid is string
-              && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                 "onboarding",
                 "updatedAt"
               ])
@@ -193,7 +193,7 @@ service cloud.firestore {
             ||
             (
               !(resource.data.authUid is string)
-              && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                 "onboarding",
                 "updatedAt",
                 "authUid"
@@ -219,7 +219,7 @@ service cloud.firestore {
         ||
         (
           isAdmin()
-          && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             "testing",
             "promotionLocked",
             "tier",
@@ -233,7 +233,7 @@ service cloud.firestore {
         ||
 (
   isCoachOrAdmin()
-  && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+  && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
     "rosterStatus",
     "updatedAt",
 
@@ -248,7 +248,7 @@ service cloud.firestore {
         ||
         (
           isActiveCoachOrAdmin()
-          && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             "testing",
             "tierStatus",
             "updatedAt"
@@ -750,101 +750,8 @@ service cloud.firestore {
 /* --------------------------------------
    Para Threads
 ---------------------------------------*/
-match /paraThreads/{athleteUid} {
-  allow read: if isLinkedParent(athleteUid) || isCoachAssignedToAthlete(athleteUid);
-
-  allow create: if isLinkedParent(athleteUid)
-    && request.resource.data.athleteUid == athleteUid
-    && request.resource.data.parentUid == request.auth.uid;
-
-  allow update: if (
-      isLinkedParent(athleteUid)
-      && request.resource.data.athleteUid == resource.data.athleteUid
-      && request.resource.data.parentUid == resource.data.parentUid
-      && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-        "athleteName", "discipline", "academyId", "subject", "status",
-        "deleted", "messageCount", "lastBody", "lastSenderRole",
-        "lastSender", "lastReplyFrom", "lastReplyAt", "updatedAt",
-        "parentHasUnread", "coachHasUnread", "seenByCoach", "seenByParent",
-        "parentOpenedAt", "closedAt"
-      ])
-    ) || (
-      isCoachAssignedToAthlete(athleteUid)
-      && request.resource.data.athleteUid == resource.data.athleteUid
-      && request.resource.data.parentUid == resource.data.parentUid
-      && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-        "lastBody", "lastReplyAt", "updatedAt", "parentHasUnread",
-        "coachHasUnread", "seenByCoach", "seenByParent", "coachOpenedAt",
-        "archived", "archivedAt", "deleted", "deletedAt"
-      ])
-    );
-
-match /messages/{messageId} {
-  allow read: if isLinkedParent(athleteUid) || isCoachAssignedToAthlete(athleteUid);
-
-  allow create: if (isLinkedParent(athleteUid) || isCoachAssignedToAthlete(athleteUid))
-    && request.resource.data.keys().hasOnly([
-      "athleteUid",
-      "conversationId",
-      "subject",
-      "discipline",
-      "body",
-      "from",
-      "fromUid",
-      "fromName",
-      "createdAt",
-      "seenByCoach",
-      "seenByParent",
-      "parentEmail"
-    ])
-    && request.resource.data.athleteUid is string
-    && request.resource.data.athleteUid == athleteUid
-    && request.resource.data.from in ["parent", "coach"]
-    && request.resource.data.fromUid == request.auth.uid
-    && request.resource.data.fromName is string
-    && request.resource.data.body is string
-    && request.resource.data.body.size() > 0
-    && request.resource.data.body.size() <= 2000
-    && request.resource.data.createdAt is timestamp
-    && request.resource.data.seenByCoach is bool
-    && request.resource.data.seenByParent is bool
-    && (
-      !("subject" in request.resource.data)
-      || request.resource.data.subject == null
-      || request.resource.data.subject is string
-    )
-    && (
-      !("discipline" in request.resource.data)
-      || request.resource.data.discipline == null
-      || request.resource.data.discipline is string
-    )
-    && (
-      !("parentEmail" in request.resource.data)
-      || request.resource.data.parentEmail == null
-      || request.resource.data.parentEmail is string
-    )
-    && (
-      (request.resource.data.from == "parent" && isLinkedParent(athleteUid))
-      || (request.resource.data.from == "coach" && isCoachAssignedToAthlete(athleteUid))
-    );
-
-  allow update: if (
-      isLinkedParent(athleteUid)
-      && resource.data.from == "coach"
-      && request.resource.data.diff(resource.data).changedKeys().hasOnly(["seenByParent", "parentSeenAt"])
-      && request.resource.data.seenByParent == true
-      && request.resource.data.parentSeenAt is timestamp
-    ) || (
-      isCoachAssignedToAthlete(athleteUid)
-      && resource.data.from == "parent"
-      && request.resource.data.diff(resource.data).changedKeys().hasOnly(["seenByCoach", "seenByCoachAt"])
-      && request.resource.data.seenByCoach == true
-      && request.resource.data.seenByCoachAt is timestamp
-    );
-
-  allow delete: if false;
- }
-}  
+    // Admin callable checks current assignment, consent and participants atomically.
+    match /paraThreads/{path=**} { allow read, write: if false; }
     /* --------------------------------------
        XP Logs
     ---------------------------------------*/

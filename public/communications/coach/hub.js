@@ -20,7 +20,7 @@
 
 import {
   db,
-  collection,
+  functions, httpsCallable,
   getDocs,
   doc,
   getDoc,
@@ -331,43 +331,10 @@ function makeCard(
 ========================= */
 
 async function loadThreads() {
-  const athleteSnapshot = await getDocs(collection(db, "athletes"));
-  const assignedLocations = coachAccess.scope?.locationIds || [];
-  const eligibleAthleteIds = athleteSnapshot.docs
-    .filter((athleteDoc) => {
-      if (coachAccess.isSystemAdmin) return true;
-      const athlete = athleteDoc.data() || {};
-      const coachIds = Array.isArray(athlete.coachIds) ? athlete.coachIds : [];
-      return athlete.coachUid === coachAccess.uid
-        || coachIds.includes(coachAccess.uid)
-        || assignedLocations.includes(String(athlete.locationId || "").trim());
-    })
-    .map((athleteDoc) => athleteDoc.id);
-
-  const snapshots = await Promise.all(
-    eligibleAthleteIds.map((athleteUid) => getDoc(doc(db, ROOT, athleteUid)))
-  );
-
-  threadRows =
-    snapshots
-      .filter((document) => document.exists())
-      .map((document) => ({
-        id: document.id,
-        data: document.data() || {}
-      }))
-      .filter((row) =>
-        isVisibleThread(row.data)
-      )
-      .sort((a, b) => {
-        return (
-          timestampValue(
-            getThreadTime(b.data)
-          ) -
-          timestampValue(
-            getThreadTime(a.data)
-          )
-        );
-      });
+  const result = await httpsCallable(functions,"quickMessages")({action:"list"});
+  threadRows = result.data.threads.filter(t=>t.role==="coach")
+    .sort((a,b)=>b.updatedAt-a.updatedAt)
+    .map(t=>({id:t.id,data:{...t,coachHasUnread:t.unread,parentName:t.mode==="teen"?"Teen · Guardian visible":t.mode==="adult"?"Adult":"Parent/Guardian"}}));
 }
 
 /* ==========================================================
@@ -545,7 +512,7 @@ function openThreadById() {
   if (!id) return;
 
   window.location.href =
-    threadHref(id);
+    threadHref(threadRows.find(row=>row.data.athleteUid===id)?.id || id);
 }
 
 btnOpen?.addEventListener(

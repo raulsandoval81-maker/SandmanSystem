@@ -23,7 +23,24 @@ const markParentInboxReadCall =
   httpsCallable(functions, "markParentInboxRead");
 
 const INITIAL_VISIBLE = 3;
-const MAX_VISIBLE = 5;
+const athlete=document.querySelector("#athlete-filter");
+const unread=document.querySelector("#only-unread");
+const milestone=document.querySelector("#milestones");
+const all=document.querySelector("#read-all");
+const key=item=>item.athleteId || item.athleteUid || getAthleteLabel(item);
+const filtered=()=>currentItems.filter(item=>
+  (!athlete.value || key(item)===athlete.value) &&
+  (!unread.checked || !item.read) &&
+  (!milestone.checked || ["XP_MILESTONE","TEST_PASSED","PROMOTED","TESTING_ELIGIBLE"].includes(item.type)));
+for(const filter of [athlete,unread,milestone]) filter.onchange=()=>{showAll=false;renderFeed();};
+all.onclick=async()=>{
+  all.disabled=true;
+  const ids=filtered().filter(item=>!item.read).map(item=>item.id);
+  try {
+    while(ids.length) await markParentInboxReadCall({messageIds:ids.splice(0,400)});
+  } catch { alert("Some updates could not be marked read."); }
+  finally { await init(); }
+};
 
 let currentItems = [];
 let showAll = false;
@@ -38,6 +55,7 @@ function esc(value = "") {
 }
 
 const labels = {
+  TEEN_MESSAGE: "Teen conversation",
   COACH_NOTE: "📝 Coach Note",
   ATTENDANCE_LOGGED: "✅ Attendance Recorded",
   DAILY_GRIND_LOGGED: "📣 Daily Grind Logged",
@@ -115,7 +133,7 @@ function renderMessage(
   const created =
     formatDate(item.createdAt);
 
-  const openByDefault = index === 0;
+  const openByDefault = false;
 
   return `
     <details
@@ -130,7 +148,7 @@ function renderMessage(
           </span>
 
           <span class="update-summary-title">
-            ${esc(displayType)}
+            ${item.read?"":"● Unread · "}${esc(displayType)}
           </span>
 
           <span class="update-summary-date">
@@ -184,13 +202,9 @@ function renderUnreadCount(count) {
 function renderFeed() {
   if (!updatesList) return;
 
-  const visible =
-    showAll
-      ? currentItems
-      : currentItems.slice(
-          0,
-          INITIAL_VISIBLE
-        );
+  const rows=filtered();
+  all.disabled=!rows.some(item=>!item.read);
+  const visible=showAll?rows:rows.slice(0,INITIAL_VISIBLE);
 
   if (!visible.length) {
     updatesList.innerHTML =
@@ -228,7 +242,7 @@ function renderFeed() {
 
   if (moreWrap && moreBtn) {
     const hasMore =
-      currentItems.length >
+      rows.length >
       INITIAL_VISIBLE;
 
     moreWrap.hidden =
@@ -238,7 +252,7 @@ function renderFeed() {
       const remaining =
         Math.max(
           0,
-          currentItems.length -
+          rows.length -
           INITIAL_VISIBLE
         );
 
@@ -272,13 +286,13 @@ async function init() {
     const result =
       await getParentInboxCall({});
 
-    currentItems =
-      Array.isArray(result.data?.items)
-        ? result.data.items.slice(
-            0,
-            MAX_VISIBLE
-          )
-        : [];
+    currentItems=Array.isArray(result.data?.items)?result.data.items:[];
+    const selected=athlete.value;
+    athlete.length=1;
+    for(const [id,label] of new Map(currentItems.map(item=>[key(item),getAthleteLabel(item)])))
+      athlete.add(new Option(label,id));
+    athlete.value=selected;
+    if(athlete.selectedIndex<0) athlete.selectedIndex=0;
 
     renderUnreadCount(Number(result.data?.unreadCount)||0);
 
