@@ -15,4 +15,4 @@ done
 npm --prefix functions run build
 node --test functions/tests/quickMessages.cjs
 node --test tests/firestore/communications-authorization.rules.test.mjs
-node --test tests/parent/member-attention.test.mjs
+node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs

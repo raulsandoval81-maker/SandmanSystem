@@ -1,3 +1,4 @@
+import { publishAttention } from "/assets/js/member-attention-badges.js";
 // ----------------------------------------------------------
 // /communications/coach/hub.js
 //
@@ -18,15 +19,7 @@
 // - Client-side sorting avoids composite-index dependency
 // ----------------------------------------------------------
 
-import {
-  db,
-  functions, httpsCallable,
-  getDocs,
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp
-} from "/assets/js/firebase-init-para.js";
+import { functions,httpsCallable } from "/assets/js/firebase-init-para.js";
 import { requireCoach } from "/assets/js/coach-guard.js";
 
 const coachAccess = await requireCoach();
@@ -35,7 +28,7 @@ const coachAccess = await requireCoach();
    CONFIG
 ========================= */
 
-const ROOT = "paraThreads";
+
 
 const UNREAD_LIMIT = 8;
 const RECENT_LIMIT = 8;
@@ -337,33 +330,6 @@ async function loadThreads() {
     .map(t=>({id:t.id,data:{...t,coachHasUnread:t.unread,parentName:t.mode==="teen"?"Teen · Guardian visible":t.mode==="adult"?"Adult":"Parent/Guardian"}}));
 }
 
-/* ==========================================================
-   Coach Home Team indicator (Para-Comms is source of truth)
-   Publishes only the eligible, visible unread family threads
-   already loaded by this Coach hub. No duplicate inbox.
-========================================================== */
-async function publishTeamUnreadSummary() {
-  // Unread conversations belong to the signed-in Coach, not every
-  // Coach sharing a location. Daily keeps its existing location summary.
-  const docId = "coach-messages-" + coachAccess.uid;
-  const teamMessages = threadRows.filter(
-    (row) => row.data.coachHasUnread === true
-  ).length;
-  try {
-    await setDoc(doc(db, "system", docId), {
-      teamMessages,
-      teamMessagesUpdatedAt: serverTimestamp(),
-      teamMessagesSource: "para-comms-coach-hub"
-    }, { merge: true });
-  } catch (error) {
-    console.warn("[para-comms] Coach Home team unread summary unavailable", error);
-  }
-}
-
-/* =========================
-   UNREAD
-========================= */
-
 function renderUnread() {
   if (
     !statusEl ||
@@ -475,7 +441,7 @@ async function loadHub() {
 
   try {
     await loadThreads();
-    await publishTeamUnreadSummary();
+    publishAttention("messages",threadRows.filter(row=>row.data.coachHasUnread).length);
 
     renderUnread();
     renderRecent();

@@ -3,7 +3,7 @@ const navGroups = [
   { label: "Family", links: [
     { label: "Home", href: "/parent/" },
     { label: "My Athlete", href: "/parent/my-athlete/", alert:"progress" },
-    { label: "Schedule", href: "/parent/schedule/", alert:"schedule" }
+    { label: "Schedule", href: "/parent/schedule/" }
   ] },
   { label: "Communications", links: [
     { label: "Message Coach", href: "/parent/messages/", alert:"messages" },
@@ -113,7 +113,11 @@ export function initParentNavigation() {
   aside.querySelector(".parent-drawer-close").addEventListener("click",()=>closeParentNav(true));
   const loadAttention=()=>import("./parent-attention.js").then(m=>m.refreshParentAttention()).catch(()=>{});
   refreshAttention();
-  if (location.pathname === "/parent/" || location.pathname === "/parent/index.html") void loadAttention();
+  import("./notice-attention.js").then(m=>m.watchAttention(loadAttention));
+  if (location.pathname === "/parent/" || location.pathname === "/parent/index.html") {
+    void loadAttention();
+    import("./notice-attention.js").then(m=>m.refreshOnReturn(loadAttention));
+  }
   backdrop.addEventListener("click", () => closeParentNav(true));
   document.addEventListener("keydown", (event) => {
     if (!document.body.classList.contains("parent-nav-open")) return;

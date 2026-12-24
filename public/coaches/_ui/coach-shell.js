@@ -97,7 +97,18 @@
     backdrop.hidden = true;
     if (restoreFocus && window.innerWidth <= 900) menuToggle.focus();
   }
+  const communicationLinks=document.createElement("div");
+  communicationLinks.innerHTML=`<a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>`;
+  drawer.querySelector("nav").append(communicationLinks);
+  const refreshCounts=()=>import("/assets/js/notice-attention.js").then(m=>m.refreshCommunications("coach")).catch(()=>{});
+  import("/assets/js/notice-attention.js").then(m=>m.watchAttention(refreshCounts));
+  if(currentPath.startsWith("/coaches/hub/")){
+    void refreshCounts();
+    import("/assets/js/notice-attention.js").then(m=>m.refreshOnReturn(refreshCounts));
+  }
   function openDrawer() {
+    void refreshCounts();
     body.classList.add("coach-shell-nav-open");
     menuToggle.setAttribute("aria-expanded", "true");
     menuToggle.setAttribute("aria-label", "Close Coach navigation");

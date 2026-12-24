@@ -78,8 +78,8 @@ test("paraThreads denies unrelated, arbitrary, anonymous, URL-swapped, and ident
   await assertFails(addDoc(collection(env.authenticatedContext("parent-one").firestore(), "paraThreads", "F8_1000", "messages"), threadMessage("parent", "parent-two")));
 });
 
-test("paraAnnouncements permits readers but only active Coach/Admin authors", async () => {
-  for (const uid of ["parent-one", "athlete", "random", "coach-syv", "admin"]) {
+test("paraAnnouncements requires scoped callable reads for members", async () => {
+  for (const uid of ["coach-syv", "admin"]) {
     await assertSucceeds(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
   }
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "paraAnnouncements", "announcement")));
@@ -87,6 +87,8 @@ test("paraAnnouncements permits readers but only active Coach/Admin authors", as
   await assertSucceeds(setDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "coach-new"), payload));
   await assertSucceeds(setDoc(doc(env.authenticatedContext("admin").firestore(), "paraAnnouncements", "admin-new"), payload));
   for (const uid of ["parent-one", "athlete", "random"]) {
+    await assertFails(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
+    await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "bulletinReaders", uid, "notices", "announcement"), {read:true}));
     await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", `${uid}-new`), payload));
     await assertFails(updateDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement"), { pinned: true }));
   }
@@ -131,4 +133,13 @@ test("paraVolunteerInbox preserves both active Parent volunteer payload generati
     type: "Events", helpAreas: ["Events"], status: "open", source: "parent-volunteer-form",
     createdAt: serverTimestamp(),
   }));
+});
+
+test("only the owner can subscribe to an attention signal and no client can publish one",async()=>{
+  const parent=env.authenticatedContext("parent-one").firestore();
+  const signal=doc(parent,"memberAttention","parent-one");
+  await assertSucceeds(getDoc(signal));
+  await assertFails(setDoc(signal,{changedAt:serverTimestamp()}));
+  await assertFails(getDoc(doc(parent,"memberAttention","coach-syv")));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(),"memberAttention","parent-one")));
 });

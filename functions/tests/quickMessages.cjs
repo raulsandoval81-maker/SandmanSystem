@@ -116,3 +116,139 @@ test("synthetic communications", async (t) => {
     await deny(call("kid", "open", { id: "a" }));
   });
 });
+
+test("receipts are per account, independent of pin state and shared across sessions", async () => {
+  const { bulletin } = require("../lib/modules/parent/bulletin");
+  const session = (uid, role, athleteId) => (data) =>
+    bulletin.run({ auth: { uid }, data: { role, athleteId, ...data } });
+  const base = {
+    teamId: "law",
+    audienceType: "all",
+    createdAt: new Date(),
+    title: "Practice",
+    message: "Gym B",
+  };
+  for (const [key, patch] of Object.entries({
+    pinned: { pinned: true },
+    regular: {},
+    old: { archived: true },
+    expired: { expiresAt: new Date(0) },
+    targeted: { athleteId: "teen", audienceType: "athletes" },
+    family: { audienceType: "parents" },
+    elsewhere: { locationId: "east" },
+    wrongSport: { scope: "discipline", discipline: "boxing" },
+  }))
+    await set("paraAnnouncements/" + key, { ...base, ...patch });
+  for (const profileType of ["youth", "teen", "adult"]) {
+    await set("athletes/" + profileType, {
+      profileType,
+      authUid: "user-" + profileType,
+      locationId: "west",
+      discipline: "wrestling",
+      coachUid: "c",
+    });
+    const read = session("user-" + profileType, "athlete", profileType);
+    assert.equal((await read()).unreadCount, profileType === "teen" ? 3 : 2);
+    await deny(read({ readId: "family" }));
+    await deny(read({ readId: "elsewhere" }));
+    if (profileType !== "teen") await deny(read({ readId: "targeted" }));
+    await read({ readId: "regular" });
+    assert.equal(
+      (await session("user-" + profileType, "athlete", profileType)())
+        .unreadCount,
+      profileType === "teen" ? 2 : 1,
+    );
+  }
+  await deny(session("user-teen", "athlete", "adult")({ readId: "regular" }));
+  await deny(session("user-teen", "coach")({ readId: "regular" }));
+  await deny(session("stranger", "parent", "a")({ readId: "family" }));
+  const phone = session("p", "parent", "a"),
+    desktop = session("p", "parent", "a");
+  assert.equal((await phone()).unreadCount, 3);
+  await Promise.all([
+    phone({ readId: "pinned" }),
+    desktop({ readId: "pinned" }),
+  ]);
+  const saved = await desktop();
+  assert.equal(saved.unreadCount, 2);
+  assert.equal(saved.items.find((n) => n.id === "pinned").unread, false);
+  assert.equal(saved.items.find((n) => n.id === "pinned").pinned, true);
+  const receipt = db.doc("bulletinReaders/p/notices/pinned");
+  const first = (await receipt.get()).updateTime;
+  const signal = db.doc("memberAttention/p");
+  const firstSignal = (await signal.get()).updateTime;
+  assert.ok(firstSignal);
+  await phone({ readId: "pinned" });
+  assert.ok(first.isEqual((await receipt.get()).updateTime));
+  assert.ok(firstSignal.isEqual((await signal.get()).updateTime));
+  const coach = session("c", "coach");
+  assert.equal(
+    (await coach()).items.find((n) => n.id === "pinned").unread,
+    true,
+  );
+  await coach({ readId: "pinned" });
+  assert.equal(
+    (await session("c", "coach")()).items.find((n) => n.id === "pinned").unread,
+    false,
+  );
+  await set("parentAthleteLinks/p_a", { status: "inactive" });
+  await deny(phone({ readId: "family" }));
+});
+
+test("updates paginate across timestamp ties, reconcile accessible counts and reject stale access", async () => {
+  const { getParentInbox } = require("../lib/modules/parent/getParentInbox");
+  const {
+    markParentInboxRead,
+  } = require("../lib/modules/parent/markParentInboxRead");
+  const session = (uid) => ({
+    page: (data = {}) => getParentInbox.run({ auth: { uid }, data }),
+    read: (messageIds) =>
+      markParentInboxRead.run({ auth: { uid }, data: { messageIds } }),
+  });
+  const phone = session("family"),
+    desktop = session("family");
+  const base = {
+    parentUid: "family",
+    athleteId: "teen",
+    createdAt: new Date(),
+    read: false,
+  };
+  await set("parentAthleteLinks/family_teen", {
+    ...base,
+    athleteUid: "teen",
+    status: "active",
+  });
+  for (let i = 0; i < 26; i++)
+    await set("parentInbox/page" + i, {
+      ...base,
+      type: i % 2 ? "COACH_NOTE" : "PROMOTED",
+    });
+  await set("parentInbox/removed", { ...base, athleteId: "adult" });
+  await set("parentInbox/archived", { ...base, archived: true });
+  const first = await phone.page();
+  assert.equal(first.unreadCount, 26);
+  assert.equal(first.items.length, 12);
+  const second = await desktop.page({ after: first.next });
+  const third = await phone.page({ after: second.next });
+  assert.equal(
+    new Set([...first.items, ...second.items, ...third.items].map((d) => d.id))
+      .size,
+    26,
+  );
+  assert.equal(third.next, null);
+  await deny(phone.read(["removed"]));
+  await deny(phone.read(["archived"]));
+  const writes = await Promise.all([
+    phone.read(["page1"]),
+    desktop.read(["page1"]),
+  ]);
+  assert.equal(writes[0].changed + writes[1].changed, 1);
+  assert.equal((await desktop.page({ countOnly: true })).unreadCount, 25);
+  const bulk = await phone.page({ milestone: true, bulk: true });
+  assert.equal(bulk.messageIds.length, 13);
+  await desktop.read(bulk.messageIds);
+  assert.equal((await phone.page()).unreadCount, 12);
+  await set("parentAthleteLinks/family_teen", { revokedAt: new Date() });
+  assert.equal((await desktop.page()).unreadCount, 0);
+  await deny(phone.read(["page3"]));
+});

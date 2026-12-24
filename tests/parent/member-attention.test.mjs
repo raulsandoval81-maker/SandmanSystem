@@ -42,3 +42,16 @@ test("Youth stays at two cards and Arsenal badges respect existing gates",()=>{
  assert.match(nav,/!isAdult\(resolved.athlete\)/);
  assert.deepEqual([...nav.matchAll(/\["Home", "\/athletes\/hub\/"\]/g)].length,2);
 });
+
+test("schedule has no event-count ping and pinning does not label unread badges",()=>{
+ for(const source of ["parent-attention","athlete-attention"]){
+   assert.doesNotMatch(read("public/assets/js/"+source+".js"),/listMyCompetitionEvents|pinnedNoticeCount|setInterval/);
+ }
+ assert.equal(attentionLabel("schedule",4),"");
+ assert.equal(attentionLabel("bulletin",1),"1 unread notice");
+ assert.match(read("public/parent/index.html"),/Building stronger athletes\. Strengthening families together\./);
+ assert.match(read("public/parent/schedule/schedule.css"),/schedule-state--next .status-row/);
+ for(const file of ["athletes/hub/mini-hub.html","athletes/hub/full-hub.html","coaches/hub/index.html","parent/index.html"]){
+   for(const key of ["messages","bulletin"])assert.ok(read("public/"+file).includes('data-member-alert="'+key+'"'));
+ }
+});

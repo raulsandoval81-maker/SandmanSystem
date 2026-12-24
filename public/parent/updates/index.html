@@ -185,6 +185,7 @@
         padding:0 14px 14px;
       }
     }
+    #updates-more-wrap[hidden], .unread-flag[hidden]{display:none!important}
   .update-filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
     .update-filters select,.update-filters button,.mark-read-btn{font:inherit;padding:10px;border-radius:10px;border:1px solid #d5af54;background:#0e2039;color:#ffdb85;max-width:100%}
     .update-filters button:disabled{opacity:.45}
@@ -220,7 +221,7 @@
         <select aria-label="Athlete" id="athlete-filter"><option value="">All athletes</option></select>
         <label><input id="only-unread" type="checkbox"> Unread</label>
         <label><input id="milestones" type="checkbox"> Milestones</label>
-        <button id="read-all" type="button">Mark all read</button>
+        <button id="read-all" type="button">Mark All as Read</button>
       </div>
       <div
         id="updates-list"

@@ -1,77 +1,36 @@
+import { signalAttention } from "./attentionSignal";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import {
-  getFirestore,
-  FieldValue
-} from "firebase-admin/firestore";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { inboxAccess } from "./inboxAccess";
 
 export const markParentInboxRead = onCall(async (req) => {
-  const parentUid = String(req.auth?.uid || "").trim();
-
-  if (!parentUid) {
-    throw new HttpsError(
-      "unauthenticated",
-      "Parent must be signed in."
-    );
-  }
-
+  const uid = req.auth?.uid;
+  if (!uid || req.auth?.token?.firebase?.sign_in_provider === "anonymous")
+    throw new HttpsError("unauthenticated", "Sign in required");
+  const ids: string[] = req.data?.messageIds ?? [req.data?.messageId];
+  if (
+    !Array.isArray(ids) ||
+    !ids.length ||
+    ids.length > 400 ||
+    ids.some((id) => typeof id !== "string" || !id || id.includes("/"))
+  )
+    throw new HttpsError("invalid-argument", "Invalid message IDs");
   const db = getFirestore();
-
-  if (Array.isArray(req.data?.messageIds)) {
-    const ids = req.data.messageIds;
-    if (!ids.length || ids.length > 400 || ids.some((v: unknown) => typeof v !== "string" || !/^[\w-]+$/.test(v))) {
-      throw new HttpsError("invalid-argument", "Invalid message IDs");
+  return db.runTransaction(async (tx) => {
+    const visible = await inboxAccess(db, tx, uid);
+    const docs = await tx.getAll(
+      ...[...new Set(ids)].map((id) => db.collection("parentInbox").doc(id)),
+    );
+    let changed = 0;
+    for (const item of docs) {
+      const data = item.data();
+      if (!data || !visible(data))
+        throw new HttpsError("permission-denied", "Unauthorized update");
+      if (data.read === true) continue;
+      tx.update(item.ref, { read: true, readAt: FieldValue.serverTimestamp() });
+      changed++;
     }
-    await db.runTransaction(async tx => {
-      const docs = await tx.getAll(...ids.map((key: string) => db.collection("parentInbox").doc(key)));
-      for (const item of docs) {
-        if (item.get("parentUid") !== parentUid) throw new HttpsError("permission-denied","Unauthorized update");
-        tx.update(item.ref,{read:true,readAt:FieldValue.serverTimestamp()});
-      }
-    });
-    return {ok:true};
-  }
-
-  const messageId =
-    String(req.data?.messageId || "").trim();
-
-  if (!messageId || messageId.includes("/")) {
-    throw new HttpsError(
-      "invalid-argument",
-      "Missing messageId."
-    );
-  }
-
-  const messageRef = db
-    .collection("parentInbox")
-    .doc(messageId);
-
-  const messageSnap = await messageRef.get();
-
-  if (!messageSnap.exists) {
-    throw new HttpsError(
-      "not-found",
-      "Parent inbox message not found."
-    );
-  }
-
-  const messageParentUid = String(
-    messageSnap.data()?.parentUid || ""
-  ).trim();
-
-  if (messageParentUid !== parentUid) {
-    throw new HttpsError(
-      "permission-denied",
-      "This parent inbox message is outside your authorized scope."
-    );
-  }
-
-  await messageRef.update({
-    read: true,
-    readAt: FieldValue.serverTimestamp(),
+    if (changed) signalAttention(tx, db, uid);
+    return { ok: true, changed };
   });
-
-  return {
-    ok: true,
-    messageId,
-  };
 });

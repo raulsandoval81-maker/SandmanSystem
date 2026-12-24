@@ -432,3 +432,14 @@ body.day .today-box .schedule-age--teen{
 #competition-review .member-competition-list { margin-top:12px; }
 .parent-competition-eligibility { font-size:.85rem; color:var(--muted); font-weight:700; }
 .parent-competition-eligibility.eligibility-unverified { border-left:3px solid var(--gold); padding-left:8px; }
+
+/* Match the athlete next-practice summary without changing session selection. */
+#today-box.schedule-state--next .status-row,
+.compact-schedule #next-training-day:not([hidden]){
+  border:2px solid #46c88b;
+  background:rgba(28,151,93,.09);
+  border-radius:16px;
+  padding:14px 16px;
+}
+#today-box.schedule-state--next::before{background:#46c88b}
+#today-box.schedule-state--next .k{color:#86e6b3}

@@ -1,3 +1,4 @@
+import { signalAttention } from "./attentionSignal";
 import {
   guardianLinkDecision,
   guardianRelationshipQuery,
@@ -250,7 +251,10 @@ export const quickMessages = onCall(async (req) => {
       });
       if (action === "open") {
         const history = await tx.get(messages.orderBy("createdAt"));
-        tx.update(ref, flags(unread.filter((x) => x !== uid)));
+        if (unread.includes(uid)) {
+          tx.update(ref, flags(unread.filter((x) => x !== uid)));
+          signalAttention(tx, db, uid);
+        }
         return {
           ...summary,
           messages: history.docs
@@ -325,6 +329,7 @@ export const quickMessages = onCall(async (req) => {
       };
       if (create) tx.create(ref, { ...data, createdAt: now });
       else tx.update(ref, data);
+      for (const member of members) signalAttention(tx, db, member);
       tx.create(messages.doc(), {
         athleteUid: aid,
         from: role,

@@ -1,22 +1,5 @@
-// /communications/athlete/announcements-feed.js
-// Athlete feed (read-only) — V1-safe
-// - HARD REQUIRE AUTH (no silent catch)
-// - Simple query (no composite index drama)
-// - Client-side filters: teamId, audienceType, archived/deleted
-// - Sort: pinned first then newest (shared)
-// - NEW: supports kind:"lane" cards (Strength/Honor assignments)
-// - NEW: optional ATHLETE_ID filter via ?id=F4_0001 for lane cards
-
-import {
-  db,
-  requireRealUser,
-  collection,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
-} from "/assets/js/firebase-init-para.js";
-
+import {loadNotices,bindNotices,noticeCard,refreshOnReturn} from "/assets/js/notice-attention.js";
+import {requireRealUser} from "/assets/js/firebase-init-para.js";
 import {
   renderAnnouncementCard,
   sortPinnedThenNewest
@@ -108,53 +91,12 @@ try {
   throw e;
 }
 
-// ✅ Simple query: no where(), no in(), no archived/deleted filters at query-level
-const qRef = query(
-  collection(db, "paraAnnouncements"),
-  orderBy("createdAt", "desc"),
-  limit(80)
-);
-
-onSnapshot(qRef, (snap) => {
-  if (!feedEl) return;
-
-  const items = [];
-  snap.forEach((ds) => items.push({ id: ds.id, ...(ds.data() || {}) }));
-
-  // ✅ Filter client-side (V1-safe)
-  const visible = items.filter((x) => {
-    if(YOUTH)return teamNoticeVisible(x,"athletes",discipline,ATHLETE_ID,true);
-    if (x.teamId !== TEAM_ID) return false;
-    if (x.archived === true) return false;
-    if (x.deleted === true) return false;
-
-    const aud = String(x.audienceType || "all").toLowerCase();
-    if (!(aud === "all" || aud === "athletes")) return false;
-
-    // ✅ Lane cards: if ATHLETE_ID exists, only show cards targeted to that athlete
-    if (isLaneCard(x) && ATHLETE_ID) {
-      const target = String(x.athleteId || "").trim().toUpperCase();
-      if (target && target !== ATHLETE_ID) return false;
-    }
-
-    return true;
-  });
-
-  const sorted = sortPinnedThenNewest(visible);
-
-  if (!sorted.length) {
-    feedEl.innerHTML = "";
-    if (emptyEl) emptyEl.style.display = "block";
-    return;
-  }
-
-  if (emptyEl) emptyEl.style.display = "none";
-
-  feedEl.innerHTML = sorted
-    .map((d) => (isLaneCard(d) ? renderLaneCard(d) : renderAnnouncementCard(d)))
-    .join("");
-
-}, (err) => {
-  console.error("[athlete announcements] snapshot error:", err);
-  showError("Error loading announcements.");
-});
+async function refresh(){
+  const sorted=sortPinnedThenNewest(await loadNotices("athlete",ATHLETE_ID));
+  emptyEl.style.display=sorted.length?"none":"block";
+  feedEl.innerHTML=sorted.map(d=>noticeCard(d,isLaneCard(d)?renderLaneCard(d):renderAnnouncementCard(d))).join("");
+  bindNotices(feedEl,sorted,"athlete",ATHLETE_ID);
+}
+const load=()=>refresh().catch(()=>showError("Unable to load announcements."));
+refreshOnReturn(load);
+await load();

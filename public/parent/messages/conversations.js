@@ -83,6 +83,16 @@ async function detail(id) {
     ),
   );
   const t = await call("open", { id });
+  if (t.unread)
+    import("/assets/js/notice-attention.js").then((m) => m.notifyRead());
+  call("list")
+    .then(({ threads }) =>
+      publishAttention(
+        "messages",
+        threads.filter((row) => row.role === view && row.unread).length,
+      ),
+    )
+    .catch(() => {});
   root.append(
     el("small", t.athleteName + "  /  " + labels[t.mode]),
     el("h2", t.subject),
@@ -164,8 +174,7 @@ async function list() {
   const rows = threads
     .filter((t) => t.role === view)
     .sort((a, b) => b.updatedAt - a.updatedAt);
-  if (view === "parent")
-    publishAttention("messages", rows.filter((t) => t.unread).length);
+  publishAttention("messages", rows.filter((t) => t.unread).length);
   const roster = view === "parent" ? await getParentRoster() : null;
   if (["parent", "athlete"].includes(view)) {
     const select = el("select"),

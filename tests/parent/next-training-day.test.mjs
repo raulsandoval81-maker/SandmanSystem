@@ -30,11 +30,11 @@ test("Parent-only split retains existing protected calls and member renderer; st
   const js=readFileSync(new URL("../../public/parent/schedule/schedule.js",import.meta.url),"utf8");
   const staff=readFileSync(new URL("../../public/coaches/competition-schedule/competition-schedule.js",import.meta.url),"utf8");
   assert.ok(html.indexOf('id="next-training-day"') < html.indexOf('id="remaining-week"'));
-  assert.ok(html.includes('id="competition-review"'));
+  assert.ok(html.includes('id="competition-events-list"'));
   assert.ok(js.includes('getMyAthleteCall({})'));
   assert.ok(js.includes('getAthleteScheduleScopeCall({ athleteId: athlete.id })'));
   assert.ok(js.includes('listMyCompetitionEventsCall({ athleteId:athlete.id })'));
-  assert.ok(js.includes('renderMemberCompetitionSplit(competitionUpcomingList, competitionEventsList, matched'));
+  assert.ok(js.includes('renderCompactSchedule(competitionUpcomingList, competitionEventsList, eventsList, matched, review'));
   assert.ok(staff.includes('ageGroups:Array.isArray(record.ageGroups)'));
   assert.ok(staff.includes('ageGroups:el("ageGroups").value.split(",")'));
 });
