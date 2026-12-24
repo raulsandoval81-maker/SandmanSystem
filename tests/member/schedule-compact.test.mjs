@@ -18,14 +18,16 @@ test("same-day date is not repeated",()=>{
   assert.equal(compactDateRange("2027-02-07","2027-02-07"),"Feb 7");
   assert.equal(compactDateRange("2027-03-05","2027-03-07"),"Mar 5 – Mar 7");
 });
-test("two eligible highlights and one chronological list of review and matching events",()=>{
-  const records=[event("Western","2027-05-06"),event("Cupid","2027-02-07"),event("Greco","2027-05-28"),event("State","2027-03-05"),event("Selma","2027-01-02","review"),event("Other age","2027-01-01","other"),event("Spectator","2027-02-27","spectator"),event("Old","2026-12-01"),event("Draft","2026-12-27","match",{publicationStatus:"draft"})];
+test("two earliest visible events, regardless of review status, no duplicate highlight rows",()=>{
+  const records=[event("Western","2027-05-06"),event("Cupid","2027-02-07"),event("Greco","2027-05-28"),event("State","2027-03-05"),event("Lumberjack","2026-12-27","review"),event("Selma","2027-01-02","review"),event("Coalinga","2027-01-16","review"),event("Other age","2027-01-01","other"),event("Spectator","2027-02-27","spectator"),event("Old","2026-12-01"),event("Draft","2026-12-27","match",{publicationStatus:"draft"})];
   for (const {matched,review} of [splitParentCompetitions(records,{}),splitAuditedMemberCompetitionEvents(records)]) {
     const lists=compactScheduleLists(matched,review,[],now);
-    assert.deepEqual(lists.highlighted.map(x=>x.event.name),["Cupid","State"]);
-    assert.deepEqual(lists.competitions.map(x=>x.event.name),["Selma","Spectator","Western","Greco"]);
+    assert.deepEqual(lists.highlighted.map(x=>x.event.name),["Lumberjack","Selma"]);
+    assert.deepEqual(lists.competitions.map(x=>x.event.name),["Coalinga","Cupid","Spectator","State","Western","Greco"]);
     assert.equal(lists.competitions[0].needsReview,true);
-    assert.equal(lists.competitions[1].needsReview,true);
+    assert.equal(lists.competitions[1].needsReview,false);
+    assert.ok(lists.highlighted.every(x=>x.needsReview));
+    assert.ok(lists.competitions.every(x=>!lists.highlighted.includes(x)));
   }
 });
 test("ceremony can be highlighted; additional and undated notices remain accessible",()=>{
@@ -62,5 +64,20 @@ test("compact rendering uses independent details, escapes content, and offers on
   assert.doesNotMatch(competitions.innerHTML,/Elite invitation/);
   assert.doesNotMatch(up.innerHTML,/href="javascript:/);
   assert.equal(legacy.hidden,true);
+ } finally {globalThis.setInterval=oldInterval;delete globalThis.window;}
+});
+
+test("earliest review card retains review wording and cannot expose registration",()=>{
+ const oldInterval=globalThis.setInterval;
+ globalThis.setInterval=()=>0;
+ globalThis.window={location:{origin:"https://example.com"}};
+ const make=()=>({innerHTML:"",hidden:false,classList:{add(){}},querySelectorAll:()=>[],querySelector:()=>null});
+ const up=make(),competitions=make(),legacy=make();
+ try {
+  renderCompactSchedule(up,competitions,legacy,[event("Later","2099-01-02")],[event("Earlier","2099-01-01","review",{registrationUrl:"https://example.com/register"})],[],String);
+  assert.match(up.innerHTML,/Earlier/);
+  assert.match(up.innerHTML,/Age\/grade eligibility to confirm/);
+  assert.doesNotMatch(up.innerHTML,/href="https:\/\/example.com\/register/);
+  assert.doesNotMatch(competitions.innerHTML,/Earlier|Later/);
  } finally {globalThis.setInterval=oldInterval;delete globalThis.window;}
 });
