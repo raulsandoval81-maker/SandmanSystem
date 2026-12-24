@@ -162,7 +162,7 @@ def upload(t,raw):
     return src
 
 def wait_operation(t,op,n):
-    REQ(re.fullmatch(re.escape(PARENT)+r"/operations/[A-Za-z0-9_-]+",op),"Unexpected operation")
+    REQ(any(re.fullmatch(re.escape(parent)+r"/operations/[A-Za-z0-9_-]+",op) for parent in (PARENT,PARENT.replace(PROJECT,NUMBER,1))),"Unexpected operation")
     note("FUNCTION_OPERATION",function=n,operation=op)
     for _ in range(150):
         state=api(t,pf.CF+op)
@@ -272,11 +272,21 @@ def install(t,n,raw,before):
     note("FUNCTION_VERIFIED",function=n,revision=state[0]["serviceConfig"]["revision"],source=source,archiveSha=SHA(raw))
     return state
 
-def verify_current(t,installed,prior_inventory,bundles):
+def function_inventory(t):
     rows=pf.pages(pf.CF+PARENT+"/functions",t,"functions",{"pageSize":100})
-    after={x["name"]:x.get("updateTime") for x in rows}
-    targets={PARENT+"/functions/"+n for n in TARGETS}
-    REQ(set(after)==set(prior_inventory)|{PARENT+"/functions/"+n for n in NEW},"Function inventory changed")
+    names={}
+    for x in rows:
+        path=x["name"]
+        REQ(any(path.startswith(p+"/functions/") for p in (PARENT,PARENT.replace(PROJECT,NUMBER,1))),"Unexpected Function inventory scope")
+        n=path.rsplit("/",1)[-1]
+        REQ(n not in names,"Duplicate Function inventory")
+        names[n]=x.get("updateTime")
+    return names
+
+def verify_current(t,installed,prior_inventory,bundles):
+    after=function_inventory(t)
+    targets=set(TARGETS)
+    REQ(set(after)==set(prior_inventory)|NEW,"Function inventory changed")
     REQ(all(after[k]==v for k,v in prior_inventory.items() if k not in targets),"Unrelated Function changed")
     for n,state in installed.items():
         now=snapshot(t,n)
@@ -304,8 +314,7 @@ def main(args):
     REQ(identity["email"]==ACCOUNT and not identity.get("disabled",False),"Existing build identity unavailable")
     got=pf.j("https://iam.googleapis.com/v1/"+BUILD_ACCOUNT+":testIamPermissions",t,body={"permissions":["iam.serviceAccounts.actAs"]})
     REQ("iam.serviceAccounts.actAs" in got.get("permissions",[]),"Existing build identity actAs unavailable")
-    rows=pf.pages(pf.CF+PARENT+"/functions",t,"functions",{"pageSize":100})
-    prior_inventory={x["name"]:x.get("updateTime") for x in rows}
+    prior_inventory=function_inventory(t)
     REQ(len(prior_inventory)==before["functionCount"],"Inventory count drift")
     states={n:snapshot(t,n) for n in EXISTING}
     for n,state in states.items():
