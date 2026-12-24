@@ -10,6 +10,15 @@ class StableSnapshot(unittest.TestCase):
     def test_volatile_run_status_ignored(self):
         x=copy.deepcopy(self.s);x[1]["conditions"]=[{"time":"2"}];x[1]["updateTime"]="later";x[3]["etag"]="later"
         self.assertEqual(c.signature(self.r,self.s),c.signature(self.r,x))
+    def test_eventarc_filter_reordering_is_not_drift(self):
+        filters=[{"attribute":"database","value":"(default)"},{"attribute":"namespace","value":"(default)"},{"attribute":"document","value":"paraSchedule/{locationId}","operator":"match-path-pattern"}]
+        x=copy.deepcopy(self.s);x[0]["eventTrigger"]["eventFilters"]=filters
+        y=copy.deepcopy(x);y[0]["eventTrigger"]["eventFilters"]=list(reversed(filters))
+        self.assertEqual(c.signature(self.r,x),c.signature(self.r,y))
+        z=copy.deepcopy(y);z[0]["eventTrigger"]["eventFilters"][0]["value"]="other/{id}"
+        self.assertNotEqual(c.signature(self.r,x),c.signature(self.r,z))
+        z=copy.deepcopy(y);z[0]["eventTrigger"]["eventFilters"].append(filters[0])
+        self.assertNotEqual(c.signature(self.r,x),c.signature(self.r,z))
     def test_revision_source_and_iam_detected(self):
         for key in ("revision","source","iam","event","image"):
             x=copy.deepcopy(self.s)
