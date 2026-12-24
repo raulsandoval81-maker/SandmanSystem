@@ -20,7 +20,7 @@ PROJECT = "sandmandashboard"
 REPO = "raulsandoval81-maker/SandmanSystem"
 WORKFLOW = ".github/workflows/competition-disciplines-production.yml"
 RELEASE_ID = "member-calendar-clock"
-TARGET = "61a9ed5ee4b8f9b5b22f7277873a3d1ab716a4e8"
+TARGET = "a4636cb30c5f0ffc2a04a9e7f54237817ebc5232"
 APPROVAL = "APPROVE_MEMBER_CALENDAR_CLOCK_PRODUCTION"
 PRIOR = ("1798096527789000", "sites/sandman-main/versions/4a6f522379742f1c")
 PREDECESSOR_MANIFEST = "7e72ee581f49e313c87f307b30aebcf18d1b5ba248a38fdd99be4c80b2b8db80"
@@ -28,7 +28,7 @@ PRIOR_CONFIG = "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a
 PRIOR_COUNT = 3199
 ORIGINS = ("https://sandmancombat.com", "https://sandman-main.web.app")
 PATHS = {
-    '/assets/js/member-schedule-compact.js': ('af1208430871da6bca4d93122db451f641beee0b', '4e8b8e1e7c3756de7531fe1361fea20f65cc6aeb'),
+    '/assets/js/member-schedule-compact.js': ('af1208430871da6bca4d93122db451f641beee0b', 'f032e3f583e57bbbcfa692906224b02fb757f83f'),
     '/assets/css/member-schedule-compact.css': ('21d785fb953d1255d363c907d4dc2af3bf2cc288', 'e56ca9d44426dbbb6470eb08e267c9cb77170b77'),
 }
 DEPENDENCIES = {

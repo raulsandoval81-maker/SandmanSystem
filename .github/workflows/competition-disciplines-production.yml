@@ -663,7 +663,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
-          ref: 61a9ed5ee4b8f9b5b22f7277873a3d1ab716a4e8
+          ref: a4636cb30c5f0ffc2a04a9e7f54237817ebc5232
           path: member-calendar-clock-reviewed
           persist-credentials: false
           sparse-checkout-cone-mode: false
