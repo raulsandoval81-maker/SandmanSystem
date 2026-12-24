@@ -40,19 +40,19 @@ function mockFamily(athletes,lang="en",reject=false){
  const nodes = {};
  const node = () => ({textContent:"",className:"",style:{},classList:{add(){}},replaceChildren(...children){this.children=children;}});
  nodes.familyCountStatus=node();nodes.familyWelcomeEn=node();nodes.familyWelcomeEs=node();
- nodes.familyWelcomeEn.textContent="Welcome back, Sandman Family";
- nodes.familyWelcomeEs.textContent="Bienvenida, familia Sandman";
+ nodes.familyWelcomeEn.textContent="Welcome back,\nSandman Family";
+ nodes.familyWelcomeEs.textContent="Bienvenida,\nfamilia Sandman";
  const fn=p.match(/async function loadFamilySnapshot\(\) \{[\s\S]*?\n\}\n(?=\nloadFamilySnapshot\(\);)/)[0];
  const context={document:{getElementById:id=>nodes[id],createElement:node,body:{classList:{contains:()=>lang==="es"}}},getMyAthleteCall:async()=>{if(reject)throw Error("Denied");return {data:{athletes}};}};
  return vm.runInNewContext(fn+"\nloadFamilySnapshot()",context).then(()=>nodes);
 }
 test("Shared authorized surnames produce a family greeting; mixed, single and empty rosters do not guess",async()=>{
  const family=await mockFamily([{fullName:"R. Maximus Sandoval"},{fullName:"L. Sampson Sandoval"}]);
- assert.equal(family.familyWelcomeEn.textContent,"Welcome back, Sandoval Family");
- assert.equal(family.familyWelcomeEs.textContent,"Bienvenida, familia Sandoval");
+ assert.equal(family.familyWelcomeEn.textContent,"Welcome back,\nSandoval Family");
+ assert.equal(family.familyWelcomeEs.textContent,"Bienvenida,\nfamilia Sandoval");
  assert.equal(family.familyCountStatus.children[0].textContent,"2 athletes linked");
  for(const roster of [[{fullName:"A Smith"},{fullName:"B Reyes"}],[{fullName:"A Smith"}],[],[{fullName:"A Smith"},{fullName:"B Smith Jr."}]]){
-   assert.equal((await mockFamily(roster)).familyWelcomeEn.textContent,"Welcome back, Sandman Family");
+   assert.equal((await mockFamily(roster)).familyWelcomeEn.textContent,"Welcome back,\nSandman Family");
  }
  const denied=await mockFamily([], "es",true);
  assert.equal(denied.familyCountStatus.children[1].textContent,"Inicie sesión para ver atletas");
@@ -61,4 +61,13 @@ test("Shared authorized surnames produce a family greeting; mixed, single and em
 
 test("Pass 1 preserves the live Teen nutrition-plan removal",()=>{
  assert.doesNotMatch(t,/id="athlete-teen-nutrition-plan"|src="\/assets\/js\/athlete-teen-nutrition-plan\.js"/);
+});
+
+
+test("Parent mobile greeting stacks after comma, with the Parent Commitment artwork",()=>{
+ assert.match(p,/max-width:720px[\s\S]*#parentHomeWelcome > span \{ white-space:pre-line; \}/);
+ assert.match(p,/Welcome back,\nSandman Family/);
+ assert.match(p,/Bienvenida,\nfamilia Sandman/);
+ assert.match(p,/Parent Commitment: Creed, Code, Goal and Mission/);
+ assert.doesNotMatch(p,/Combat equals character/);
 });
