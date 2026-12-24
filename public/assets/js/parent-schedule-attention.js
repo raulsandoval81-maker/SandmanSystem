@@ -90,7 +90,7 @@ export async function parentResourceCounts(athletes){
 export async function renderParentResourceNotices(root,athletes){
  if(!root)return;
  try{
-  const items=[...(await sharedNotices(athletes,false,false,"resources")).values()];
+  const items=[...(await sharedNotices(athletes,false,false,"resources")).values()].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   let unread=items.filter(x=>x.unread).length;publishAttention("resources",unread);
   root.replaceChildren();root.hidden=!items.length;
   if(items.length){const h=document.createElement("h2");h.textContent="New Family Resources";root.append(h);}

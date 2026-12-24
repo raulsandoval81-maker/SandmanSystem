@@ -1,7 +1,7 @@
 import { signalAttention } from "./attentionSignal";
-import { bulletinArchived, resourceNotice, resourceArchived } from "./notificationPolicy";
+import { bulletinArchived, resourceNotice, resourceArchived, millis } from "./notificationPolicy";
 import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
-import { athleteScheduleDisciplineIds } from "../../schedules/crossTrainingPolicy";
+import { athleteScheduleDisciplineIds, athleteHomeLocationId } from "../../schedules/crossTrainingPolicy";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
@@ -112,9 +112,17 @@ export const bulletin = onCall(async (req) => {
       allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId));
       docs = [await tx.get(posts.doc(readId))];
     } else {
-      let query = posts
-        .orderBy("createdAt", "desc")
-        .orderBy(FieldPath.documentId(), "desc");
+      let query;
+      if(resourceSurface){
+        // A resource count must not scan every historical team announcement.
+        query=posts.where("category","==","Family Resource").orderBy(FieldPath.documentId());
+      }else if(scheduleSurface){
+        const home=athleteHomeLocationId(profile);
+        const ids=[...new Set([home,...assignments.filter(a=>a.approvedBy&&a.homeLocationId===home&&(!Number.isFinite(millis(a.activeFrom))||millis(a.activeFrom)<=now)&&(!Number.isFinite(millis(a.activeTo))||millis(a.activeTo)>=now)).map(a=>a.hostLocationId)].filter(x=>typeof x==="string"&&x))];
+        if(!ids.length)return {items:[],unreadCount:0,unreadIds:[],next:null};
+        allow(ids.length<=30);
+        query=posts.where("locationId","in",ids).orderBy(FieldPath.documentId());
+      }else query=posts.orderBy("createdAt","desc").orderBy(FieldPath.documentId(),"desc");
       if (after) {
         allow(
           Number.isSafeInteger(after.seconds) &&
@@ -124,10 +132,7 @@ export const bulletin = onCall(async (req) => {
             typeof after.id === "string" &&
             /^[\w-]{1,128}$/.test(after.id),
         );
-        query = query.startAfter(
-          new Timestamp(after.seconds, after.nanoseconds),
-          after.id,
-        );
+        query = scheduleSurface || resourceSurface ? query.startAfter(after.id) : query.startAfter(new Timestamp(after.seconds, after.nanoseconds), after.id);
       }
       if (countOnly)
         query = query.select(
