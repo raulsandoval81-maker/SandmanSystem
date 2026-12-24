@@ -27,16 +27,8 @@ import {
   resolveParentAthleteContext,
   resolveParentDisciplineXp
 } from "/assets/js/parent-athlete-context.js";
-import {
-  filterScheduleForAthlete,
-  loadPublishedLocationSchedule,
-  resolveScheduleLocation,
-} from "/assets/js/location-schedule.js";
 import { hideTeenPlan, mountTeenPlan } from "/assets/js/teen-nutrition-plan-pane.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
-
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const getParentInboxCall = httpsCallable(functions, "getParentInbox");
 
 const params = new URLSearchParams(window.location.search);
 const urlAthleteUid =
@@ -95,51 +87,6 @@ function wireParentTabs() {
       url.pathname + url.search
     );
   });
-}
-
-function toMinutes(hhmm = "") {
-  const [h, m] = String(hhmm).split(":").map(Number);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  return h * 60 + m;
-}
-
-function getPacificNow() {
-  return new Date(
-    new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" })
-  );
-}
-
-function getPacificNowMinutes() {
-  const pacific = getPacificNow();
-  return pacific.getHours() * 60 + pacific.getMinutes();
-}
-
-function getDisplayTime(item = {}) {
-  const label = String(item?.label || "").trim();
-  const legacyTime = String(item?.time || "").trim();
-  const start = String(item?.start || "").trim();
-  const end = String(item?.end || "").trim();
-
-  if (label) return label;
-  if (legacyTime) return legacyTime;
-  if (start && end) return `${start} - ${end}`;
-  return "—";
-}
-
-function isLiveNow(item = {}) {
-  const pacific = getPacificNow();
-  const todayName = DAYS[pacific.getDay()];
-  const rowDay = String(item?.day || "").trim();
-
-  if (!rowDay.toLowerCase().includes(todayName.toLowerCase())) return false;
-
-  const start = toMinutes(item?.start);
-  const end = toMinutes(item?.end);
-
-  if (start == null || end == null) return false;
-
-  const nowMinutes = getPacificNowMinutes();
-  return nowMinutes >= start && nowMinutes <= end;
 }
 
 function getAthleteName(a = {}) {
@@ -374,7 +321,7 @@ function renderParentDisciplineSelector({
   let wrap =
     $("combatDisciplineSelectorWrap");
 
-  if (disciplineIds.length <= 1) {
+  if (!disciplineIds.length) {
     if (wrap) wrap.hidden = true;
     return;
   }
@@ -399,7 +346,7 @@ function renderParentDisciplineSelector({
 
   wrap.innerHTML = `
     <div class="parent-discipline-label">
-      Combat Discipline
+      <span class="en">Combat Discipline</span><span class="es">Disciplina de Combate</span>
     </div>
 
     <div
@@ -640,149 +587,6 @@ const storedStripes = Number(
          <span class="es">Todas las franjas actuales están completas.</span>`
   );
 
-
-const coachNote =
-  a.latestCoachNote?.note ||
-  a.parentCoachNote ||
-  a.coachNoteParent ||
-  a.coachNote ||
-  a.parentNote ||
-  "";
-
-const coachName =
-  a.latestCoachNote?.coachName || "";
-
-setHTML(
-  "coach-note",
-  coachNote
-    ? `
-        ${coachName ? `<strong>${esc(coachName)}</strong><br>` : ""}
-        ${esc(coachNote)}
-      `
-    : `
-        <span class="en">No coach note available yet.</span>
-        <span class="es">Todavía no hay una nota del entrenador.</span>
-      `
-);
-
-}
-
-function renderToday(daily = []) {
-  const pacific = getPacificNow();
-  const todayName = DAYS[pacific.getDay()];
-  const todayRow = daily.find((x) =>
-    String(x?.day || "")
-      .toLowerCase()
-      .includes(todayName.toLowerCase())
-  );
-
-  const todayBox = $("today-box");
-
-  if (!todayBox) return;
-
-  if (!todayRow) {
-    todayBox.innerHTML = `
-      <div class="live-pill none">
-        <span class="en">NO PRACTICE TODAY</span>
-        <span class="es">NO HAY PRÁCTICA HOY</span>
-      </div>
-      <p class="today-title">${esc(todayName)}</p>
-      <p class="today-sub">
-        <span class="en">No scheduled session today.</span>
-        <span class="es">No hay sesión programada hoy.</span>
-      </p>
-    `;
-    return;
-  }
-
-  const live = isLiveNow(todayRow);
-  const displayTime = getDisplayTime(todayRow);
-  const title = String(todayRow.title || "").trim() || "—";
-  const details = String(todayRow.details || "").trim() || "—";
-
-  todayBox.innerHTML = `
-    <div class="live-pill ${live ? "live" : "idle"}">
-      <span class="en">${live ? "LIVE NOW" : "NOT ACTIVE"}</span>
-      <span class="es">${live ? "EN VIVO AHORA" : "NO ACTIVA"}</span>
-    </div>
-
-    <p class="today-title">${esc(title)}</p>
-    <p class="today-sub">${esc(displayTime)}</p>
-
-    <div class="today-grid">
-      <div class="k"><span class="en">Day</span><span class="es">Día</span></div>
-      <div class="v">${esc(todayName)}</div>
-
-      <div class="k"><span class="en">Time</span><span class="es">Hora</span></div>
-      <div class="v">${esc(displayTime)}</div>
-
-      <div class="k"><span class="en">Details</span><span class="es">Detalles</span></div>
-      <div class="v">${esc(details)}</div>
-    </div>
-  `;
-}
-
-function formatInboxDate(value) {
-  if (!value) return "—";
-
-  const d = new Date(value);
-  return Number.isFinite(d.getTime())
-    ? d.toLocaleDateString()
-    : "—";
-}
-
-
-async function renderParentInboxPreview(parentUid, athleteUid) {
-  const list = $("activity-list");
-  if (!list) return false;
-
-  try {
-    const result = await getParentInboxCall({});
-
-    const items = (result.data?.items || [])
-      .filter((item) => {
-        if (!athleteUid) return true;
-
-        const itemAthleteId =
-          String(
-            item.athleteId ||
-            item.uid ||
-            ""
-          ).toUpperCase();
-
-        return itemAthleteId === String(athleteUid).toUpperCase();
-      })
-      .slice(0, 2);
-
-    if (!items.length) {
-      list.innerHTML = `
-        <li class="muted-empty">
-          <span class="en">No recent activity yet.</span>
-          <span class="es">Todavía no hay actividad reciente.</span>
-        </li>
-      `;
-      return true;
-    }
-
-    list.innerHTML = items
-      .map((item) => {
-        return `
-          <li>
-            <strong>${esc(item.title || "Update")}</strong>
-            <br />
-            <span>${esc(item.message || "")}</span>
-            <br />
-            <small>${esc(formatInboxDate(item.createdAt))}</small>
-          </li>
-        `;
-      })
-      .join("");
-
-    return true;
-  } catch (err) {
-    console.error("[parent-my-athlete] parent inbox preview failed:", err);
-    return false;
-  }
 }
 
 async function getAthleteByUid(athleteUid) {
@@ -816,30 +620,12 @@ function renderNoAccess() {
 
   setHTML("rankBar", "");
 
-  setHTML("activity-list", `
-    <li class="muted-empty">
-      <span class="en">No athlete is linked to this parent account yet.</span>
-      <span class="es">Todavía no hay un atleta vinculado a esta cuenta de padre.</span>
-    </li>
-  `);
-
-  setHTML("today-box", `
-    <p class="muted-empty">
-      <span class="en">Sign in with the correct parent account or contact coach.</span>
-      <span class="es">Inicie sesión con la cuenta correcta del padre o comuníquese con el entrenador.</span>
-    </p>
-  `);
-
   setHTML("milestone-xp", `
     <span class="en">No athlete linked yet.</span>
     <span class="es">Todavía no hay un atleta vinculado.</span>
   `);
 
   setHTML("milestone-stripe", "");
-  setHTML("coach-note", `
-    <span class="en">No coach note available yet.</span>
-    <span class="es">Todavía no hay una nota del entrenador.</span>
-  `);
 }
 
 function redirectToAuth() {
@@ -908,43 +694,6 @@ url.searchParams.set("athleteUid", nextUid);
       url.pathname + url.search;
   };
 }
-let spartanRenderRequest = 0;
-
-async function renderParentSpartan(athleteId) {
-  const request = ++spartanRenderRequest;
-  const card = document.getElementById("parent-spartan");
-  if (!card) return;
-  card.hidden = true;
-
-  try {
-    const { data: state } = await httpsCallable(functions, "spartanSessionCall")({ action: "load", athleteId });
-    if (request !== spartanRenderRequest || (!state?.session && !state?.lastVerified)) return;
-
-    const sessionsPerLevel = 40;
-    const levelNames = ["I", "II", "III"];
-    const level = levelNames[state.level - 1];
-    if (!level || !Number.isSafeInteger(state.nextSessionN)) return;
-    const completed = state.nextSessionN - 1 - (state.level - 1) * sessionsPerLevel;
-    if (completed < 0 || completed > sessionsPerLevel) return;
-
-    const percent = completed / sessionsPerLevel;
-    card.querySelector("[data-spartan-level]").textContent = `SPARTAN ${level}`;
-    card.querySelector("[data-spartan-count]").textContent = `${completed} / ${sessionsPerLevel}`;
-    for (const locale of ["en", "es"]) {
-      card.querySelector(`[data-spartan-percent="${locale}"]`).textContent =
-        new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(percent);
-    }
-    card.querySelector("progress").value = completed;
-    card.querySelector("[data-spartan-verified]").hidden = state.lastVerified?.status !== "approved";
-    card.querySelector("[data-spartan-next]").hidden = state.complete === true;
-    card.querySelector("[data-spartan-complete]").hidden = state.complete !== true;
-    card.querySelector("[data-spartan-next-number]").textContent = state.nextSessionN;
-    card.hidden = false;
-  } catch {
-    // Optional progress must not interrupt the rest of Parent OS.
-  }
-}
-
 async function loadPageForUser(userUid) {
   console.log("CURRENT USER UID", userUid);
 
@@ -1061,57 +810,7 @@ console.log(
 
     if (auth.currentUser?.uid !== userUid) return;
     renderAthlete(athlete);
-    void renderParentSpartan(athleteUid);
     void mountTeenPlan(document.getElementById("parent-teen-nutrition-plan"), athleteUid, "guardian");
-
-    try {
-      await renderParentInboxPreview(
-        userUid,
-        athleteUid
-      );
-    } catch (err) {
-      console.error(
-        "[parent-my-athlete] inbox preview skipped:",
-        err
-      );
-    }
-
-    try {
-      const locationId =
-        resolveScheduleLocation(athlete);
-
-      if (locationId) {
-        const schedule =
-          filterScheduleForAthlete(
-            await loadPublishedLocationSchedule(
-              db,
-              locationId
-            ),
-            athlete
-          );
-
-        renderToday(schedule.weekly);
-      } else {
-        setHTML("today-box", `
-          <p class="muted-empty">
-            <span class="en">No location schedule is assigned yet.</span>
-            <span class="es">Todavía no hay un horario de ubicación asignado.</span>
-          </p>
-        `);
-      }
-    } catch (err) {
-      console.error(
-        "[parent-my-athlete] schedule skipped:",
-        err
-      );
-
-      setHTML("today-box", `
-        <p class="muted-empty">
-          <span class="en">Schedule unavailable right now.</span>
-          <span class="es">Horario no disponible en este momento.</span>
-        </p>
-      `);
-    }
 
     document.body.classList.remove("auth-pending");
     document.body.classList.add("auth-ready");
@@ -1121,11 +820,12 @@ console.log(
       err
     );
 
-    setHTML("today-box", `
-      <p class="muted-empty">
-        <span class="en">Failed to load page data.</span>
-        <span class="es">No se pudieron cargar los datos de la página.</span>
-      </p>
+    if (auth.currentUser?.uid !== userUid) return;
+    renderNoAccess();
+    setText("athlete-name", "—");
+    setHTML("milestone-xp", `
+      <span class="en">Failed to load page data. Please refresh.</span>
+      <span class="es">No se pudieron cargar los datos. Actualice la página.</span>
     `);
 
     document.body.classList.remove("auth-pending");
