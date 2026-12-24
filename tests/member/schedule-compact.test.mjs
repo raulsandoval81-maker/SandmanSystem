@@ -1,16 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compactCountdown, compactDateRange, compactScheduleLists } from "../../public/assets/js/member-schedule-compact.js";
+import { compactCountdown, compactClockParts, compactDateRange, compactScheduleLists } from "../../public/assets/js/member-schedule-compact.js";
 import { resolveLocationScheduleLiveState } from "../../public/assets/js/location-schedule-live-state.js";
 import { splitNextTrainingDay, splitParentCompetitions } from "../../public/parent/schedule/schedule-presentation.js";
 import { splitAuditedMemberCompetitionEvents } from "../../public/assets/js/competition-events.js";
 const now = new Date("2026-12-24T06:15:00Z");
 const event = (name,startDate,match="match",extra={}) => ({name,startDate,endDate:startDate,publicationStatus:"published",status:"active",stage1CompetitionReview:{match,organization:"SCWAY"},...extra});
-test("countdowns switch at 30 and 45 calendar days, including long horizons",()=>{
+test("countdowns switch at 30 and 60 calendar days, including long horizons",()=>{
   assert.match(compactCountdown(event("29","2027-01-21"),now),/m$/);
   assert.match(compactCountdown(event("30","2027-01-22"),now),/h$/);
   assert.match(compactCountdown(event("44","2027-02-05"),now),/h$/);
-  assert.equal(compactCountdown(event("45","2027-02-06"),now),"45 days");
+  assert.match(compactCountdown(event("45","2027-02-06"),now),/h$/);
+  assert.match(compactCountdown(event("59","2027-02-20"),now),/h$/);
+  assert.equal(compactCountdown(event("60","2027-02-21"),now),"60 days");
+  assert.deepEqual(compactClockParts(event("59","2027-02-20"),now).map(p=>p.unit),["days","hours"]);
+  assert.deepEqual(compactClockParts(event("60","2027-02-21"),now).map(p=>p.unit),["days"]);
   assert.equal(compactCountdown(event("210","2027-07-21"),now),"210 days");
   assert.equal(compactCountdown(event("today","2026-12-23"),now),"Today");
 });
@@ -61,6 +65,8 @@ test("compact rendering uses independent details, escapes content, and offers on
   assert.equal((competitions.innerHTML.match(/class="compact-more-button"/g)||[]).length,1);
   assert.match(up.innerHTML,/&lt;script&gt;/);
   assert.match(up.innerHTML,/Advanced · Elite invitation/);
+  assert.match(up.innerHTML,/class="compact-clock-tile"/);
+  assert.match(up.innerHTML,/<small>DAYS<\/small>/);
   assert.doesNotMatch(competitions.innerHTML,/Elite invitation/);
   assert.doesNotMatch(up.innerHTML,/href="javascript:/);
   assert.equal(legacy.hidden,true);
