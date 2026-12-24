@@ -108,15 +108,17 @@ export function initParentNavigation() {
     toggle.setAttribute("aria-expanded", String(opening));
     aside.inert=!opening;
     aside.setAttribute("aria-hidden",String(!opening));
-    if (opening) { aside.querySelector(".parent-drawer-close")?.focus(); void loadAttention(); } else toggle.focus();
+    if (opening) { aside.querySelector(".parent-drawer-close")?.focus(); void refreshDrawerAttention(); } else toggle.focus();
   });
   aside.querySelector(".parent-drawer-close").addEventListener("click",()=>closeParentNav(true));
   const attention=import("./notice-attention.js").then(m=>m.drawerRefresh(()=>import("./parent-attention.js").then(a=>a.refreshParentAttention()).catch(()=>{})));
   const loadAttention=(force=false)=>attention.then(refresh=>refresh(force));
+  let lastDrawerRefresh=0;
+  const refreshDrawerAttention=()=>{const now=Date.now(),force=now-lastDrawerRefresh>=30000;if(force)lastDrawerRefresh=now;return loadAttention(force);};
   refreshAttention();
   import("./notice-attention.js").then(m=>m.watchAttention(()=>loadAttention(true)));
   if (location.pathname === "/parent/" || location.pathname === "/parent/index.html") {
-    void loadAttention();
+    void refreshDrawerAttention();
     import("./notice-attention.js").then(m=>m.refreshOnReturn(()=>loadAttention(true)));
   }
   backdrop.addEventListener("click", () => closeParentNav(true));

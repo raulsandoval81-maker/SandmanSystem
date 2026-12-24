@@ -400,12 +400,17 @@ test("new family resources are explicitly scoped releases, not bulletin duplicat
  await set("paraAnnouncements/resource-new",base);
  await set("paraAnnouncements/resource-invalid",{...base,resourceUrl:"https://example.invalid"});
  const r=(uid,data)=>bulletin.run({auth:{uid},data:{role:"parent",athleteId:"resource-child",...data}});
- const view=await r("resource-parent",{surface:"resources"});
+ const pages=async(data={})=>{
+   let after=null,items=[],unreadCount=0;
+   do{const page=await r("resource-parent",{...data,after});items.push(...page.items);unreadCount+=page.unreadCount;after=page.next;}while(after);
+   return {items,unreadCount};
+ };
+ const view=await pages({surface:"resources"});
  assert.equal(view.unreadCount,1);
  assert.equal(view.items[0].resourceUrl,base.resourceUrl);
- assert.equal((await r("resource-parent",{})).items.some(x=>x.id==="resource-new"),false);
+ assert.equal((await pages({})).items.some(x=>x.id==="resource-new"),false);
  await deny(r("resource-parent",{readId:"resource-new"}));
  await deny(r("stranger",{surface:"resources",readId:"resource-new"}));
  await r("resource-parent",{surface:"resources",readId:"resource-new"});
- assert.equal((await r("resource-parent",{surface:"resources",countOnly:true})).unreadCount,0);
+ assert.equal((await pages({surface:"resources",countOnly:true})).unreadCount,0);
 });
