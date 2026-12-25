@@ -71,8 +71,11 @@ export const bulletin = onCall(async (req) => {
         const links = await tx.get(
           guardianRelationshipQuery(db, uid, athleteId),
         );
+        // Use the same canonical guardian relationship as getMyAthlete.
+        // Explicit inactive, pending or revoked links always override legacy ownership.
+        const relationship = guardianLinkDecision(links.docs.map((d) => d.data()));
         allow(
-          guardianLinkDecision(links.docs.map((d) => d.data())) === true &&
+          (relationship ?? athlete.parentUid === uid) &&
             (athlete.authUid ?? athleteId) !== uid,
         );
       } else
