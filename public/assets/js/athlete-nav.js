@@ -138,7 +138,7 @@ drawer.innerHTML=`<div class="athlete-drawer__top"><div class="athlete-drawer__i
 const backdrop=document.createElement("button");backdrop.type="button";backdrop.className="athlete-drawer-backdrop";backdrop.setAttribute("aria-label","Close Athlete navigation");backdrop.tabIndex=-1;
 document.body.prepend(backdrop);document.body.prepend(drawer);document.body.prepend(header);
 
-const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience"; const safety=document.createElement("a");safety.href="/communications/safety.html";safety.textContent="Safety & Support";safety.style.color="inherit";footer.append(" · ",safety);document.body.append(footer);
+const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience"; const safety=document.createElement("a");safety.href="/communications/safety.html";safety.referrerPolicy="no-referrer";safety.textContent="Safety & Support";safety.style.color="inherit";footer.append(" · ",safety);document.body.append(footer);
 applyTheme(localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
 applyLanguage(localStorage.getItem(LANGUAGE_KEY) || "en");
