@@ -46,6 +46,7 @@ export const bulletin = onCall(async (req) => {
     after,
     includePins,
     includeUnread,
+    recentNeeded,
     surface,
   } = req.data || {};
   const scheduleSurface = surface === "schedule";
@@ -270,7 +271,7 @@ export const bulletin = onCall(async (req) => {
     // Hydrate only older active pins, never all archived bodies for a badge.
     const pins =
       countOnly && (includePins || (includeUnread && role === "athlete")) && !scheduleSurface
-        ? authorized.filter((n) => !n.archived && (n.pinned === true || (includeUnread && role === "athlete" && !seen.has(n.id))))
+        ? authorized.filter((n) => !n.archived && (n.pinned === true || (includeUnread && role === "athlete" && (!seen.has(n.id) || authorized.filter(x=>!x.archived).slice(0,Math.max(0,Math.min(2,Number.isInteger(recentNeeded)?recentNeeded:0))).some(x=>x.id===n.id)))))
         : [];
     const items = countOnly
       ? pins.length
