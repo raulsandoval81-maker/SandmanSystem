@@ -7,11 +7,11 @@ import { loadSpartanDelivery } from "./spartan-session-client.js?v=spartan-revis
 import { loadHonorCardContext } from "./athlete-honor-card-context.js?v=pillar-cards-1";
 import { requireRealUser } from "./firebase-init-para.js";
 import {refreshCommunications} from "./notice-attention.js";
-export async function refreshAthleteAttention(resolved, experience, sport, {bulletin=false} = {}){
+export async function refreshAthleteAttention(resolved, experience, sport, {bulletin=false,messages=experience==="full"} = {}){
  const athlete=resolved.athlete, athleteId=resolved.athleteId;
  if(!athlete||!athleteId||!(await requireRealUser()))return;
  const discipline=normalizeDisciplineId(sport||athlete.activeDiscipline||athlete.primaryDiscipline);
- if(bulletin)void refreshCommunications("athlete",athleteId);
+ if(bulletin)void refreshCommunications("athlete",athleteId,{messages});
  publishAttention("progress",scheduledTest(athlete,discipline));
  const youth=experience==="mini";
  const access=youth?resolveF8RemoteAccess(athlete):olderPillarAvailability(athlete,resolveAthleteDisciplineContext(athlete,discipline).progression||athlete);
