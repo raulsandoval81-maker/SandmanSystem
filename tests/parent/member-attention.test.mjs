@@ -64,7 +64,10 @@ test("safety reporting never passes private context to a coach or academy mailbo
     assert.doesNotMatch(html,/mailto:|Independent of your coach/);
   }
   for(const path of ["parent/messages/index","communications/athlete/messages"]){assert.doesNotMatch(read("public/"+path+".html"),/Report a safety concern|communications\/safety\.html/);}
-  for(const path of ["public/components/footer.html","public/assets/js/parent-shell.js","public/assets/js/athlete-nav.js"]){assert.match(read(path),/\/communications\/safety\.html/);}
+  const publicFooter=read("public/components/footer.html");
+  assert.match(publicFooter,/href="\/connect\/message\.html">Contact Management/);
+  assert.match(publicFooter,/href="\/communications\/safety\.html" referrerpolicy="no-referrer"/);
+  for(const path of ["public/assets/js/parent-shell.js","public/assets/js/athlete-nav.js"]){assert.doesNotMatch(read(path),/Report a safety concern|Contact Management|Safety & Support|Safety &amp; Support|communications\/safety\.html|connect\/message\.html/);}
   const page=read("public/communications/safety.html");
   assert.doesNotMatch(page,/mailto:|<script|<form|firebase/i);
   assert.match(page,/www\.cdss\.ca\.gov/);
