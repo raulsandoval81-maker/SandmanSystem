@@ -106,3 +106,5 @@ body {
 /* Only the athlete Message Coach page header. */
 body[data-view="athlete"] .athlete-message-heading{padding:clamp(20px,4vw,28px);background:#10233d;border-radius:20px;border-bottom:3px solid #e9bc61;margin-bottom:18px;color:#f2f5fc}
 body[data-view="athlete"] .athlete-message-heading h1{color:#f2f5fc;margin:.2rem 0 .4rem}
+
+body.athlete-app[data-view="athlete"] .quick.wrap{max-width:min(740px,calc(100% - 24px))}
