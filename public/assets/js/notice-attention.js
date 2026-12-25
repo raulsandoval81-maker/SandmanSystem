@@ -155,11 +155,10 @@ export function bindNotices(root, items, role, athleteId) {
   }
 }
 
-export async function refreshCommunications(role, athleteId) {
+export async function refreshCommunications(role, athleteId, {messages=true} = {}) {
   if (!(await requireRealUser())) return;
-  await Promise.allSettled([
-    loadNotices(role, athleteId, { countOnly: true }),
-    httpsCallable(
+  const tasks=[loadNotices(role, athleteId, { countOnly: true })];
+  if(messages)tasks.push(httpsCallable(
       functions,
       "quickMessages",
     )({ action: "list", unreadOnly: true }).then(({ data }) => {
@@ -167,8 +166,9 @@ export async function refreshCommunications(role, athleteId) {
         "messages",
         data.threads.filter((t) => t.role === role && t.unread).length,
       );
-    }),
-  ]);
+    }));
+  else publishAttention("messages",0);
+  await Promise.allSettled(tasks);
 }
 export function notifyRead() {
   try {
