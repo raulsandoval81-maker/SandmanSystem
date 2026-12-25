@@ -101,7 +101,18 @@ test("synthetic communications", async (t) => {
     await assert.rejects(call("c", "send", { id, body: "x".repeat(501) }), {
       code: "invalid-argument",
     });
-    for (let n = 0; n < 9; n++) await call("c", "send", { id, body: "Reply" });
+    assert.ok((await call("c","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    await open("c");
+    assert.ok(!(await call("c","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    await call("c","send",{id,body:"Coach reply"});
+    assert.ok((await call("kid","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    assert.ok((await call("p","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    await open("kid");
+    assert.ok(!(await call("kid","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    assert.ok((await call("p","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    await call("kid","send",{id,body:"Athlete reply"});
+    assert.ok((await call("c","list",{unreadOnly:true})).threads.some(t=>t.id===id));
+    for (let n = 0; n < 7; n++) await call("c", "send", { id, body: "Reply" });
     assert.equal((await open("c")).count, 10);
     await call("c", "extend", { id });
     assert.equal((await open("c")).promptAt, 20);
@@ -390,6 +401,15 @@ test("schedule publisher emits only genuine relevant changes with one shared rea
  await deny(call("stranger",{surface:"schedule",readId:n}));
  await call("polish-west-guardian",{surface:"schedule",readId:n});
  assert.equal((await call("polish-west-guardian",{surface:"schedule",countOnly:true})).unreadCount,0);
+ const athlete=(uid,data)=>bulletin.run({auth:{uid},data:{role:"athlete",athleteId:"polish-west-child",surface:"schedule",...data}});
+ assert.equal((await athlete("polish-west-kid",{})).unreadCount,1);
+ await deny(athlete("stranger",{readId:n}));
+ await athlete("polish-west-kid",{readId:n});
+ assert.equal((await athlete("polish-west-kid",{countOnly:true})).unreadCount,0);
+ await set("athletes/polish-west-child",{parentUid:"legacy-guardian"});
+ assert.equal((await call("legacy-guardian",{surface:"schedule"})).unreadCount,1);
+ await set("parentAthleteLinks/legacy-polish-revoked",{parentUid:"legacy-guardian",athleteUid:"polish-west-child",status:"inactive",revokedAt:new Date()});
+ await deny(call("legacy-guardian",{surface:"schedule"}));
 });
 
 test("new family resources are explicitly scoped releases, not bulletin duplicates", async()=>{
