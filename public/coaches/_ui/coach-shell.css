@@ -173,3 +173,39 @@ html[data-theme="light"] .coach-shell-page[data-coach-area="communications"]
 ){
   color:#8a6d13 !important;
 }
+
+/* Coach menu */
+.coach-shell__drawer .coach-shell__nav {
+  flex:1;
+  padding:12px 0 20px;
+}
+.coach-shell__drawer .coach-shell__nav-label {
+  margin:12px 10px 4px;
+  color:var(--coach-shell-bright-gold);
+  font-size:.7rem;
+}
+.coach-shell__drawer .coach-shell__nav-link {
+  gap:6px;
+  border-radius:16px;
+  padding:9px 10px;
+  line-height:1.25;
+}
+.coach-shell__drawer .coach-shell__settings {
+  border-color:rgba(212,175,55,.5);
+  justify-content:center;
+}
+.coach-shell__drawer .coach-shell__nav-link.is-active {
+  background:white;
+  color:#141414;
+  box-shadow:inset 5px 0 var(--coach-shell-gold);
+}
+.coach-shell__nav-link .home-card__count {
+  margin-left:auto;
+  min-width:24px;
+  height:24px;
+  padding:0 6px;
+  font-size:.75rem;
+}
+@media(max-width:900px) {
+  body:not(.coach-shell-nav-open) .coach-shell__drawer {visibility:hidden}
+}

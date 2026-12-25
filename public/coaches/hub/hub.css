@@ -904,3 +904,48 @@ html[data-theme="light"] .secondary-action{
   margin-right:5px;
 }
 .home-card__count[hidden]{display:none !important;}
+
+/* Hub uses the member home grid and poster frame inside the Coach shell. */
+.member-home-pass1 .coach-shell__header-inner {
+  display:flex;
+  min-height:72px;
+}
+.member-home-pass1 .coach-shell__header-center {text-align:left}
+.member-home-pass1 .coach-shell__brand {font-size:1.05rem;color:white}
+.member-home-pass1 .coach-shell__page-name {font-size:.73rem;letter-spacing:.12em;color:#eed68b}
+.member-home-pass1 .coach-shell__header-line {height:3px;background:var(--gold)}
+.member-home-pass1 .coach-hub-main {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:24px;
+  width:min(100%,1100px);
+  padding:0;
+}
+.member-home-pass1 .home-base {margin:0}
+.member-home-pass1 .home-card__title-row {flex-wrap:wrap;gap:6px;margin:4px 0}
+.member-home-pass1 .home-card strong {font-size:1.12rem;line-height:1.2;margin:0}
+.member-home-pass1 .home-card [data-member-alert] {font-size:.78rem}
+.member-home-pass1 .home-card__count-status {overflow-wrap:anywhere;white-space:normal}
+html[data-theme="light"] .home-card__label {color:#805f00}
+.coach-home-footer {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:20px 0;
+  border-top:1px solid var(--line);
+  font-size:.85rem;
+  color:var(--muted);
+}
+@media(min-width:901px) and (max-width:1230px) {
+  body.member-home-pass1 .family-priority-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px) {
+  .coach-shell:has([data-operation-count="competition"]:not([hidden])) .coach-shell__menu-toggle {
+    box-shadow:0 0 0 3px var(--gold);
+  }
+  .coach-shell:has([data-operation-count="emergency"]:not([hidden])) .coach-shell__menu-toggle {
+    background:#aa2026;
+    color:white;
+  }
+}
