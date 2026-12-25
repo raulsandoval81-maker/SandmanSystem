@@ -73,9 +73,10 @@
     .parent-method-wrap > img.es{display:none}
     body.lang-es .parent-method-wrap > img.en{display:none}
     body.lang-es .parent-method-wrap > img.es{display:block}
-    .parent-method-heading{font-size:1.125rem;font-weight:800;color:var(--text);margin:0 0 4px}
+    /* Keep the section name for assistive technology; the artwork supplies the visible heading. */
+    .parent-method-heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     .parent-method-hint{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
-    .parent-method-hotspot:hover{outline:2px solid var(--gold);outline-offset:-2px;border-radius:12px}
+    .parent-method-hotspot{cursor:pointer}
   </style>
 </head>
 <body class="parent-system-page">
@@ -122,9 +123,9 @@
       </div>
     </section>
     <div class="system-page-grid">
-      <section class="system-page-panel"><h2>Combat</h2><p><span class="en">Combat is the technical and decision-making pillar. Athletes develop discipline-specific skill through structured instruction, practice, and appropriate challenge.</span><span class="es">Combat es el pilar técnico y de toma de decisiones. Los atletas desarrollan habilidades de su disciplina mediante instrucción estructurada, práctica y desafíos apropiados.</span></p></section>
-      <section class="system-page-panel"><h2>Strength</h2><p><span class="en">Strength develops physical capacity, movement quality, resilience, and training habits that support the athlete's overall development.</span><span class="es">Strength desarrolla capacidad física, calidad de movimiento, resiliencia y hábitos de entrenamiento que apoyan el desarrollo integral del atleta.</span></p></section>
-      <section class="system-page-panel"><h2>Honor</h2><p><span class="en">Honor develops reflection, accountability, service, leadership, and the character required to use skill responsibly.</span><span class="es">Honor desarrolla reflexión, responsabilidad, servicio, liderazgo y el carácter necesario para usar la habilidad responsablemente.</span></p></section>
+      <section class="system-page-panel"><h2>Combat</h2><p><span class="en">Pressure reveals character.</span><span class="es">La presión revela el carácter.</span></p></section>
+      <section class="system-page-panel"><h2>Strength</h2><p><span class="en">Earned, not inherited.</span><span class="es">Se gana, no se hereda.</span></p></section>
+      <section class="system-page-panel"><h2>Honor</h2><p><span class="en">Not awarded. Lived.</span><span class="es">No se otorga. Se vive.</span></p></section>
       <section class="system-page-panel"><h2><span class="en">Access and assignments</span><span class="es">Acceso y tareas</span></h2><p><span class="en">Available lanes, assignments, and unlocks depend on the athlete's current program and status. The athlete's current profile and assigned workspace are the reliable sources for what is available now.</span><span class="es">Las rutas, tareas y desbloqueos disponibles dependen del programa y estado actual del atleta. El perfil y espacio asignado del atleta son las fuentes confiables de lo disponible ahora.</span></p></section>
       <section class="system-page-panel system-page-panel--wide"><h2><span class="en">How growth is recognized</span><span class="es">Cómo se reconoce el crecimiento</span></h2><p><span class="en">Training and approved participation build experience. Readiness is evaluated through the standards of the athlete's current program. Testing, passing, any required waiting period, and promotion remain controlled and distinct.</span><span class="es">El entrenamiento y la participación aprobada construyen experiencia. La preparación se evalúa según los estándares del programa actual del atleta. Evaluación, aprobación, cualquier espera requerida y promoción permanecen controladas y distintas.</span></p><div class="system-page-note"><span class="en">The goal is a complete athlete: skill, body, and character growing together.</span><span class="es">La meta es un atleta completo: habilidad, cuerpo y carácter creciendo juntos.</span></div></section></div>
   </main>

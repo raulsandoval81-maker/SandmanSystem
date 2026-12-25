@@ -128,3 +128,24 @@ test("Scoped repairs keep original XP summary, weekly schedule and existing elig
  const receipts=read("public/assets/js/notice-attention.js");assert.match(receipts,/data-explicit-read/);assert.match(receipts,/readButton\.addEventListener\("click",markRead\)/);
  for(const p of ["public/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js","public/assets/js/youth-simplified-skill-tree.js"]){const source=read(p);assert.match(source,/<details class="rank-tree completed-rank"/);assert.match(source,/locked-rank/);assert.doesNotMatch(source,/<details class="rank-tree completed-rank" open/);}
 });
+
+
+test("Parent presentation polish preserves existing filters and accessible Method links",()=>{
+  const page=read("public/parent/updates/index.html"),js=read("public/parent/updates/updates.js");
+  assert.match(page,/id="recent-updates" type="radio" name="update-period" value="recent" checked/);
+  assert.match(page,/id="archive-updates" type="radio" name="update-period" value="archive"/);
+  for(const id of ["athlete-filter","only-unread","milestones","read-all"])assert.match(page,new RegExp('id="'+id+'"'));
+  assert.match(js,/archive\.onchange = \(\) => \{ if\(archive\.checked\) unread\.checked=false; unread\.disabled=archive\.checked; load\(\); \}/);
+  assert.match(js,/if \(recent\) recent\.onchange = archive\.onchange/);
+  assert.match(js,/archive: archive\.checked/);
+  const method=read("public/parent/system/handouts/how-the-system-works.html");
+  for(const phrase of ["Pressure reveals character.","Earned, not inherited.","Not awarded. Lived."])assert.ok(method.includes(phrase));
+  assert.match(method,/\.parent-method-heading\{position:absolute;[^}]*clip-path:inset\(50%\)/);
+  assert.doesNotMatch(method,/\.parent-method-hotspot:hover/);
+  assert.match(method,/\.parent-method-hotspot:focus-visible/);
+  assert.match(method,/Access and assignments/);
+  assert.match(method,/How growth is recognized/);
+  const css=read("public/assets/css/pillars.css");
+  assert.match(css,/html\.parent-pillar-context body\.theme-day \.pillar-page\{\s*--text-soft:var\(--text\)/);
+  assert.match(css,/html\.parent-pillar-context body\.theme-day \.pillar-page \.eyebrow\{\s*color:var\(--gold-deep\)/);
+});
