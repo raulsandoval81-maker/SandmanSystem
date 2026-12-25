@@ -319,11 +319,6 @@ function ensureParentFooter() {
 
   document.body.appendChild(footer);
   }
-  if (!footer.querySelector("[data-parent-support]")) {
-    const support = document.createElement("span"); support.dataset.parentSupport = "";
-    support.innerHTML = ` <a href="/connect/message.html">Contact Management</a> · <a href="/communications/safety.html" referrerpolicy="no-referrer">Safety &amp; Support</a>`;
-    (footer.querySelector(".parent-system-footer__inner") || footer).append(support);
-  }
 }
 
 function initParentShell() {
