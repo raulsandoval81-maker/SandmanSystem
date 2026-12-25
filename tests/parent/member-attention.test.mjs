@@ -149,3 +149,21 @@ test("Parent presentation polish preserves existing filters and accessible Metho
   assert.match(css,/html\.parent-pillar-context body\.theme-day \.pillar-page\{\s*--text-soft:var\(--text\)/);
   assert.match(css,/html\.parent-pillar-context body\.theme-day \.pillar-page \.eyebrow\{\s*color:var\(--gold-deep\)/);
 });
+
+test("Parent Bulletin preserves canonical roster ID and exposes request failures", async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const source=read("public/communications/parent/announcements-feed.js");
+ const resolver=source.slice(source.indexOf("async function resolveLinkedAthlete()"),source.indexOf("/* =========================\n   ANNOUNCEMENT FILTER"));
+ const athletes=[{id:"MiXeD",athleteUid:"alternate",uid:"other"},{id:"Sibling"}];
+ const resolve=(requested)=>runInNewContext(resolver+"\nresolveLinkedAthlete()",{
+   getMyAthleteCall:async()=>({data:{ok:true,linked:true,athletes,athlete:athletes[0]}}),
+   getRequestedAthleteUid:()=>requested
+ });
+ assert.equal((await resolve("MIXED")).athleteUid,"MiXeD");
+ assert.equal((await resolve("SIBLING")).athleteUid,"Sibling");
+ assert.equal((await resolve("UNKNOWN")).athleteUid,"MiXeD");
+ assert.match(source,/currentAthleteUid = athlete\.athleteUid;/);
+ assert.match(source,/error\?\.message \|\|/);
+ assert.match(read("public/assets/js/parent-schedule-attention.js"),/Schedule notices temporarily unavailable/);
+ assert.match(read("public/assets/js/parent-schedule-attention.js"),/Resource notices temporarily unavailable/);
+});
