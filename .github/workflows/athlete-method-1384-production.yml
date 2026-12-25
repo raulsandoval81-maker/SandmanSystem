@@ -1,0 +1,99 @@
+name: Athlete Method 1384 protected production Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/athlete-method-1384-production.yml'
+      - 'scripts/production/athlete_method_1384_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+      deploy:
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.deploy && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_ATHLETE_METHOD_1384_PRODUCTION'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: aa9cb6714dae7247a9eb02e9cde37b2111a06925
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the six immutable assets and presentation contracts
+        run: |
+          python3 scripts/production/athlete_method_1384_release.py selftest
+          python3 scripts/production/athlete_method_1384_release.py verify reviewed
+          cd reviewed
+          node --test tests/parent/member-attention.test.mjs
+          for f in public/assets/js/{athlete-nav,athlete-attention,notice-attention}.js; do
+            node --input-type=module --check < "$f"
+          done
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.deploy && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_ATHLETE_METHOD_1384_PRODUCTION'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RELEASE_ID: athlete-method-1384
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: aa9cb6714dae7247a9eb02e9cde37b2111a06925
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/js/athlete-nav.js
+            /public/assets/js/athlete-attention.js
+            /public/assets/js/notice-attention.js
+            /public/athletes/hub/mini-hub.html
+            /public/athletes/hub/full-hub.html
+            /public/parent/system/handouts/how-the-system-works.html
+      - name: Validate exact protected approval and candidate before cloud access
+        run: |
+          python3 scripts/production/athlete_method_1384_release.py guard-only
+          python3 scripts/production/athlete_method_1384_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Publish only six reviewed static assets
+        run: python3 -u scripts/production/athlete_method_1384_release.py release reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-method-1384-production-journal-${{ github.run_id }}
+          path: athlete-method-1384-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
