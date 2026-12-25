@@ -55,7 +55,7 @@ const spanish = {
   "Message Coach":"Mensaje al entrenador","Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
   "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios","Bulletin":"Boletín",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
-  "Athlete":"Atleta","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
+  "Athlete":"Atleta","Training Tools":"Herramientas de entrenamiento","Safety & Support":"Seguridad y apoyo","Settings":"Configuración","Athlete Preferences":"Preferencias del atleta",
   "Sign Out":"Cerrar sesión","Edit Avatar":"Editar avatar",
   "Display preferences apply to this device.":"Las preferencias de pantalla se guardan en este dispositivo.",
   "Appearance":"Apariencia","Night":"Noche","Day":"Día","Reduced motion":"Movimiento reducido",
@@ -91,6 +91,7 @@ function applyLanguage(value){
     const node=document.querySelector(selector);
     if(node) node.textContent=t(key);
   }
+  for(const node of document.querySelectorAll("[data-athlete-group]"))node.textContent=t(node.dataset.athleteGroup);
   const links=document.querySelectorAll("[data-athlete-links] a[data-athlete-label]");
   for(const link of links) { const label=link.querySelector("[data-athlete-link-text]"); if(label)label.textContent=t(link.dataset.athleteLabel); }
   refreshAttention();
@@ -137,7 +138,7 @@ drawer.innerHTML=`<div class="athlete-drawer__top"><div class="athlete-drawer__i
 const backdrop=document.createElement("button");backdrop.type="button";backdrop.className="athlete-drawer-backdrop";backdrop.setAttribute("aria-label","Close Athlete navigation");backdrop.tabIndex=-1;
 document.body.prepend(backdrop);document.body.prepend(drawer);document.body.prepend(header);
 
-const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience";document.body.append(footer);
+const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience"; const safety=document.createElement("a");safety.href="/communications/safety.html";safety.referrerPolicy="no-referrer";safety.textContent="Safety & Support";safety.style.color="inherit";footer.append(" · ",safety);document.body.append(footer);
 applyTheme(localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
 applyLanguage(localStorage.getItem(LANGUAGE_KEY) || "en");
@@ -205,8 +206,15 @@ async function hydrateNavigation(){
     const links=drawer.querySelector("[data-athlete-links]");
     if(messageAllowed)items=[...items,["Message Coach","/communications/athlete/messages.html"]];
     if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
-    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages"};
-    links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`).join("");
+    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages","Schedule":"schedule"};
+    const linkMarkup=([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`;
+    if(experience==="full"){
+      const primary=items.filter(i=>["Home","My Progress","Arsenal"].includes(i[0]));
+      const tools=items.filter(i=>["Skill Tree","Combat_IQ","Leaderboard"].includes(i[0]));
+      const comms=items.filter(i=>["Announcements","Bulletin","Schedule","Message Coach"].includes(i[0])).sort((a,b)=>({Announcements:0,Bulletin:0,Schedule:1,"Message Coach":2}[a[0]]-({Announcements:0,Bulletin:0,Schedule:1,"Message Coach":2}[b[0]])));
+      const section=(label,group)=>group.length?`<p class="athlete-nav__label" data-athlete-group="${label}">${t(label)}</p>${group.map(linkMarkup).join("")}`:"";
+      links.innerHTML=primary.map(linkMarkup).join("")+section("Training Tools",tools)+section("Communications",comms);
+    }else links.innerHTML=items.map(linkMarkup).join("");
     const profileLink=drawer.querySelector("[data-athlete-profile-link]");
     const profilePage=athleteProfilePage(resolved.athlete,id);
     const discipline=location.pathname===profilePage ? params.get("discipline") : "";
@@ -218,7 +226,7 @@ async function hydrateNavigation(){
     applyLanguage(language());
     {
       const refresh = () => isAdult(resolved.athlete)
-        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed})).catch(()=>{})
+        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})).catch(()=>{})
         : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true,messages:messageAllowed})).catch(()=>{});
       const {drawerRefresh}=await import("./notice-attention.js");
       const openCounts=drawerRefresh(refresh);
@@ -226,7 +234,7 @@ async function hydrateNavigation(){
         void openCounts();
         import("./notice-attention.js").then(m=>m.refreshOnReturn(refresh));
       }
-      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id,{messages:messageAllowed})));
+      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})));
       menu.addEventListener("click",()=>void openCounts());
     }
 

@@ -45,11 +45,14 @@ export const bulletin = onCall(async (req) => {
     archiveOnly,
     after,
     includePins,
+    includeUnread,
+    recentNeeded,
     surface,
   } = req.data || {};
   const scheduleSurface = surface === "schedule";
   const resourceSurface = surface === "resources";
-  allow((!scheduleSurface && !resourceSurface) || role === "parent");
+  allow(!resourceSurface || role === "parent");
+  allow(!scheduleSurface || role === "parent" || role === "athlete");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -69,8 +72,11 @@ export const bulletin = onCall(async (req) => {
         const links = await tx.get(
           guardianRelationshipQuery(db, uid, athleteId),
         );
+        // Use the same canonical guardian relationship as getMyAthlete.
+        // Explicit inactive, pending or revoked links always override legacy ownership.
+        const relationship = guardianLinkDecision(links.docs.map((d) => d.data()));
         allow(
-          guardianLinkDecision(links.docs.map((d) => d.data())) === true &&
+          (relationship ?? athlete.parentUid === uid) &&
             (athlete.authUid ?? athleteId) !== uid,
         );
       } else
@@ -264,8 +270,8 @@ export const bulletin = onCall(async (req) => {
     );
     // Hydrate only older active pins, never all archived bodies for a badge.
     const pins =
-      countOnly && includePins && !scheduleSurface
-        ? authorized.filter((n) => n.pinned === true && !n.archived)
+      countOnly && (includePins || (includeUnread && role === "athlete")) && !scheduleSurface
+        ? authorized.filter((n) => !n.archived && (n.pinned === true || (includeUnread && role === "athlete" && (!seen.has(n.id) || authorized.filter(x=>!x.archived).slice(0,Math.max(0,Math.min(2,Number.isInteger(recentNeeded)?recentNeeded:0))).some(x=>x.id===n.id)))))
         : [];
     const items = countOnly
       ? pins.length

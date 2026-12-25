@@ -90,6 +90,7 @@
 .athlete-comms-page .feed-card,
 .athlete-comms-page #feed>.card,
 .athlete-comms-page #feed>.announcement-card,
+.athlete-comms-page #feed details[data-notice],
 .athlete-comms-page #feed>article{
   margin:0;
   padding:18px;
@@ -153,3 +154,10 @@ html[data-athlete-theme="night"] .athlete-comms-page{
   .athlete-comms-card{padding:19px;border-radius:15px}
   .athlete-comms-page .feed-head,.athlete-comms-page .item-top{align-items:flex-start}
 }
+
+/* Bulletin only: readable native chevrons and notice content in both themes. */
+.athlete-comms-page #feed details[data-notice] > summary,
+.athlete-comms-page #feed details[data-bulletin-history] > summary{color:var(--athlete-ink);cursor:pointer;min-height:44px;padding-block:10px}
+.athlete-comms-page #feed details[data-notice] > summary::marker{color:var(--comms-title)}
+.athlete-comms-page #feed details[data-notice] > summary span{color:var(--comms-title)!important}
+.athlete-comms-page #feed details[data-bulletin-history]{background:var(--comms-surface);color:var(--athlete-ink);border:1px solid var(--comms-border);border-radius:14px;padding:12px}

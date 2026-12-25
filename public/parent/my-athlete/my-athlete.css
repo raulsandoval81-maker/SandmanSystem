@@ -432,8 +432,5 @@ body.parent-my-athlete main.main{width:min(100%,850px);margin:0 auto;padding:cla
   body.parent-my-athlete .parent-member-header{min-height:66px;padding:9px 12px}
   body.parent-my-athlete .parent-member-header a{font-size:.92rem}
   body.parent-my-athlete .parent-member-header p{font-size:.64rem}
-  .parent-my-athlete .athlete-hero__summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .parent-my-athlete .athlete-hero__summary .summary-item:last-child{grid-column:1/-1}
-  .parent-my-athlete .summary-item{padding:10px}
   .parent-my-athlete .athlete-hero{padding:16px}
 }

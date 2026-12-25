@@ -1,5 +1,6 @@
 import { db, functions, httpsCallable } from "/assets/js/firebase-init.js";
-import { resolveSignedInAthlete } from "/assets/js/athlete-dashboard-data.js";
+import { renderAthleteScheduleNotices } from "/assets/js/notice-attention.js";
+import { resolveSignedInSelfAthlete, resolveSignedInAthlete } from "/assets/js/athlete-dashboard-data.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
 import { nextScheduledSession, resolveLocationScheduleLiveState } from "/assets/js/location-schedule-live-state.js";
 import { renderMemberCompetitionSplit, splitAuditedMemberCompetitionEvents } from "/assets/js/competition-events.js";
@@ -493,6 +494,8 @@ async function start() {
   const requestedId = new URLSearchParams(location.search).get("id") || "";
   const context = await resolveSignedInAthlete(requestedId);
   if (!context?.athleteId || !context?.athlete) throw new Error("Athlete access required.");
+  const self=await resolveSignedInSelfAthlete().catch(()=>null);
+  if(self?.athleteId===context.athleteId)void renderAthleteScheduleNotices(document.getElementById("athlete-schedule-change-notices"),self.athleteId);
   const scope = await getAthleteScheduleScopeCall({ athleteId: context.athleteId });
   const schedule = await loadPublishedAthleteSchedule(db, { id: context.athleteId, ...context.athlete }, scope.data?.assignments || []);
   const compact = useCompactTeenSchedule(context.athlete, context.athleteId);

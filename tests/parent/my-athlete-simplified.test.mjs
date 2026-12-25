@@ -36,5 +36,5 @@ test("removed duplicate panels and live-retired nutrition do not return", () => 
 test("module parses and cache-busting is consistent", () => {
   execFileSync(process.execPath, ["--check", jsPath.pathname]);
   assert.match(html, /my-athlete\.js\?v=parent-progress-4/);
-  assert.match(html, /my-athlete\.css\?v=parent-progress-4/);
+  assert.match(html, /my-athlete\.css\?v=parent-progress-5/);
 });

@@ -8,9 +8,12 @@ import { nextScheduledSession, resolveLocationScheduleLiveState } from "./locati
 const call = (name, data = {}) => httpsCallable(functions,name)(data);
 export async function getParentRoster() {
   const user=await requireRealUser();if(!user)throw Error("Sign in required");
-  const result=await call("getMyAthlete");const athletes=linkedRoster(result.data);
+  const result=await call("getMyAthlete");
+  const raw=Array.isArray(result.data?.athletes)?result.data.athletes:[result.data?.athlete];
+  const byKey=new Map(raw.filter(a=>a?.id).map(a=>[cleanId(a.id),a.id]));
+  const athletes=linkedRoster(result.data).map(a=>({...a,id:byKey.get(a.id)||a.id}));
   if(!athletes.length)throw Error("No linked athlete");
-  return {user,athletes,defaultAthlete:athletes.find(x=>x.id===cleanId(result.data.athlete?.id||result.data.athlete?.uid))||athletes[0]};
+  return {user,athletes,defaultAthlete:athletes.find(x=>cleanId(x.id)===cleanId(result.data.athlete?.id||result.data.athlete?.uid))||athletes[0]};
 }
 export async function parentThreads(athletes){
  const {data}=await call("quickMessages",{action:"list",unreadOnly:true});
@@ -33,7 +36,7 @@ export async function refreshParentAttention(){
  const {athletes, defaultAthlete}=await getParentRoster();
  const params=new URLSearchParams(location.search);
  const bulletinId=cleanId(params.get("athleteUid")||params.get("id")||localStorage.getItem("currentAthleteId")||sessionStorage.getItem("currentAthleteId"));
- const bulletinAthlete=athletes.find(a=>a.id===bulletinId)||defaultAthlete;
+ const bulletinAthlete=athletes.find(a=>cleanId(a.id)===bulletinId)||defaultAthlete;
 
  const tasks=[
   call("getParentInbox",{countOnly:true}).then(async r=>{publishAttention("updates",Number(r.data?.updatesUnreadCount ?? r.data?.unreadCount)||0); publishAttention("schedule",(Number(r.data?.scheduleUnreadCount)||0)+await parentScheduleCounts(athletes));}),

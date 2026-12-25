@@ -58,11 +58,13 @@ test("schedule has no event-count ping and pinning does not label unread badges"
 });
 
 test("safety reporting never passes private context to a coach or academy mailbox",()=>{
-  for(const path of ["parent/messages/index","communications/athlete/messages","communications/coach/coach-thread","management/hub/messages"]){
+  for(const path of ["communications/coach/coach-thread","management/hub/messages"]){
     const html=read("public/"+path+".html");
     assert.ok(html.includes('href="/communications/safety.html" referrerpolicy="no-referrer"'));
     assert.doesNotMatch(html,/mailto:|Independent of your coach/);
   }
+  for(const path of ["parent/messages/index","communications/athlete/messages"]){assert.doesNotMatch(read("public/"+path+".html"),/Report a safety concern|communications\/safety\.html/);}
+  for(const path of ["public/components/footer.html","public/assets/js/parent-shell.js","public/assets/js/athlete-nav.js"]){assert.match(read(path),/\/communications\/safety\.html/);}
   const page=read("public/communications/safety.html");
   assert.doesNotMatch(page,/mailto:|<script|<form|firebase/i);
   assert.match(page,/www\.cdss\.ca\.gov/);
@@ -102,7 +104,7 @@ test("Athlete homes have no raw duplicate links; Youth messaging remains parent-
  assert.match(full,/set\("journeyComms", "\/athletes\/bulletin\/announcements.html"\)/);
  assert.match(nav,/\["Bulletin", "\/athletes\/bulletin\/announcements.html"\]/);
  assert.match(nav,/if\(messageAllowed\)items=\[\.\.\.items,\["Message Coach"/);
- assert.match(logic,/refreshCommunications\("athlete",athleteId,\{messages\}\)/);
+ assert.match(logic,/refreshCommunications\("athlete",athleteId,\{messages,schedule:experience==="full"\}\)/);
  assert.match(attention,/if\(messages\)tasks.push/);
 });
 test("Sandman Method is visible beneath overview with accessible working pillar links",()=>{
@@ -112,4 +114,14 @@ test("Sandman Method is visible beneath overview with accessible working pillar 
  assert.match(h,/Tap Combat, Strength, or Honor to explore each pillar/);
  for(const pillar of ["combat","strength","honor"])assert.match(h,new RegExp('parent-method-hotspot '+pillar+'[\\s\\S]*?href="/pillars/'+pillar+'\\.html'));
  assert.ok(h.indexOf('class="system-page-hero"')<h.indexOf('class="parent-method"') && h.indexOf('class="parent-method"')<h.indexOf('class="system-page-grid"'));
+});
+
+test("Scoped repairs keep original XP summary, weekly schedule and existing eligibility",()=>{
+ const css=read("public/parent/my-athlete/my-athlete.css");
+ assert.doesNotMatch(css,/parent-my-athlete \.athlete-hero__summary\{grid-template-columns:repeat\(2/);
+ const schedule=read("public/parent/schedule/index.html");assert.doesNotMatch(schedule,/schedule-notice-archive/);
+ const nav=read("public/assets/js/athlete-nav.js");assert.match(nav,/section\("Training Tools",tools\)\+section\("Communications",comms\)/);
+ const notices=read("public/communications/athlete/announcements-feed.js");assert.match(notices,/slice\(0,2\)/);assert.match(notices,/n\.pinned\|\|n\.unread\|\|recent\.has/);
+ const receipts=read("public/assets/js/notice-attention.js");assert.match(receipts,/data-explicit-read/);assert.match(receipts,/readButton\.addEventListener\("click",markRead\)/);
+ for(const p of ["public/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js","public/assets/js/youth-simplified-skill-tree.js"]){const source=read(p);assert.match(source,/<details class="rank-tree completed-rank"/);assert.match(source,/locked-rank/);assert.doesNotMatch(source,/<details class="rank-tree completed-rank" open/);}
 });
