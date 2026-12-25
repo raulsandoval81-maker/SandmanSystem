@@ -226,7 +226,7 @@ async function hydrateNavigation(){
     applyLanguage(language());
     {
       const refresh = () => isAdult(resolved.athlete)
-        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed})).catch(()=>{})
+        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})).catch(()=>{})
         : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true,messages:messageAllowed})).catch(()=>{});
       const {drawerRefresh}=await import("./notice-attention.js");
       const openCounts=drawerRefresh(refresh);
@@ -234,7 +234,7 @@ async function hydrateNavigation(){
         void openCounts();
         import("./notice-attention.js").then(m=>m.refreshOnReturn(refresh));
       }
-      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id,{messages:messageAllowed})));
+      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})));
       menu.addEventListener("click",()=>void openCounts());
     }
 
