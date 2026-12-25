@@ -21,6 +21,7 @@ function renderRank(group, athlete, familyProgress, discipline) {
   const families = new Map();
   group.skills.forEach((entry) => { if (!families.has(entry.familyId)) families.set(entry.familyId, []); families.get(entry.familyId).push(entry); });
   const sections = [...families.entries()].map(([familyId, skills]) => `<div class="skill-family"><h3>${esc(familyLabel(familyId))}</h3><ul>${skills.map((entry) => renderSkill(entry, familyProgress)).join("")}</ul></div>`).join("");
+  if (!current && !extension) return `<details class="rank-tree completed-rank" data-placement="${esc(group.placement)}"><summary aria-label="${esc(group.name)} skills">${heading}</summary>${sections}</details>`;
   return `<section class="rank-tree${current ? " current-rank" : ""}" data-placement="${esc(group.placement)}">${heading}${extension ? '<p class="coach-directed">Continue refining your skills with guidance from your coach.</p>' : ""}${sections}</section>`;
 }
 
