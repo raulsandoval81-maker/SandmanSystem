@@ -50,7 +50,8 @@ export const bulletin = onCall(async (req) => {
   } = req.data || {};
   const scheduleSurface = surface === "schedule";
   const resourceSurface = surface === "resources";
-  allow((!scheduleSurface && !resourceSurface) || role === "parent");
+  allow(!resourceSurface || role === "parent");
+  allow(!scheduleSurface || role === "parent" || role === "athlete");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
