@@ -73,15 +73,18 @@
     .parent-method-wrap > img.es{display:none}
     body.lang-es .parent-method-wrap > img.en{display:none}
     body.lang-es .parent-method-wrap > img.es{display:block}
-    .parent-method summary{cursor:pointer;font-weight:800;color:var(--text);padding:6px 0}
+    .parent-method-heading{font-size:1.125rem;font-weight:800;color:var(--text);margin:0 0 4px}
+    .parent-method-hint{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}
+    .parent-method-hotspot:hover{outline:2px solid var(--gold);outline-offset:-2px;border-radius:12px}
   </style>
 </head>
 <body class="parent-system-page">
   <header class="topbar"><div class="topbar-left"><a class="back-btn" data-parent-system-back href="/parent/system/"><span class="en">← Parent System</span><span class="es">← Sistema para Padres</span></a></div><div class="topbar-center"><a class="hub-mark" data-parent-system-back href="/parent/system/">Sandman System™</a></div><div class="topbar-right system-page-controls"><button class="lang-btn active" data-lang="en" type="button">EN</button><button class="lang-btn" data-lang="es" type="button">ES</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Change appearance">☀️</button></div></header>
   <main class="system-page-wrap">
     <section class="system-page-hero"><p class="eyebrow"><span class="en">System Overview</span><span class="es">Resumen del Sistema</span></p><h1><span class="en">How the System Works</span><span class="es">Cómo Funciona el Sistema</span></h1><p class="page-sub"><span class="en">A shared framework for developing skill, physical capacity, and character.</span><span class="es">Un marco compartido para desarrollar habilidad, capacidad física y carácter.</span></p></section>
-    <details class="parent-method" aria-label="The Sandman Method">
-      <summary><span class="en">Explore the Sandman Method</span><span class="es">Explore el Método Sandman</span></summary>
+    <section class="parent-method" aria-labelledby="parentMethodTitle">
+      <h2 id="parentMethodTitle" class="parent-method-heading"><span class="en">The Sandman Method</span><span class="es">El Método Sandman</span></h2>
+      <p class="parent-method-hint"><span class="en">Tap Combat, Strength, or Honor to explore each pillar.</span><span class="es">Toca Combate, Fuerza u Honor para explorar cada pilar.</span></p>
       <div class="parent-method-wrap">
 
         <img
@@ -117,7 +120,7 @@
         >Honor</a>
 
       </div>
-    </details>
+    </section>
     <div class="system-page-grid">
       <section class="system-page-panel"><h2>Combat</h2><p><span class="en">Combat is the technical and decision-making pillar. Athletes develop discipline-specific skill through structured instruction, practice, and appropriate challenge.</span><span class="es">Combat es el pilar técnico y de toma de decisiones. Los atletas desarrollan habilidades de su disciplina mediante instrucción estructurada, práctica y desafíos apropiados.</span></p></section>
       <section class="system-page-panel"><h2>Strength</h2><p><span class="en">Strength develops physical capacity, movement quality, resilience, and training habits that support the athlete's overall development.</span><span class="es">Strength desarrolla capacidad física, calidad de movimiento, resiliencia y hábitos de entrenamiento que apoyan el desarrollo integral del atleta.</span></p></section>

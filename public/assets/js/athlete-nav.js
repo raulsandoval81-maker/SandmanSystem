@@ -183,7 +183,9 @@ async function hydrateNavigation(){
     crest.loading = "lazy";
     footer.prepend(crest);
     footer.classList.add("athlete-shell-footer--branded");
-    const iqAllowed = combatIqAgeAccess(resolved.athlete).allowed;
+    const iqAccess = combatIqAgeAccess(resolved.athlete);
+    const iqAllowed = iqAccess.allowed;
+    const messageAllowed = experience === "full" && iqAccess.age !== null && iqAccess.age >= 14;
     items = (experience === "mini" ? youthItems : fullItems)
       .filter(([, path]) => path !== "/athletes/combat-iq/" || iqAllowed);
     const sport = params.get("discipline") || resolved.athlete.activeDiscipline ||
@@ -201,7 +203,7 @@ async function hydrateNavigation(){
       if (tree) items = [...items.slice(0, 3), ["Skill Tree", tree], ...items.slice(3)];
     }
     const links=drawer.querySelector("[data-athlete-links]");
-    items=[...items,["Message Coach","/communications/athlete/messages.html"]];
+    if(messageAllowed)items=[...items,["Message Coach","/communications/athlete/messages.html"]];
     if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
     const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages"};
     links.innerHTML=items.map(([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`).join("");
@@ -216,15 +218,15 @@ async function hydrateNavigation(){
     applyLanguage(language());
     {
       const refresh = () => isAdult(resolved.athlete)
-        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id)).catch(()=>{})
-        : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true})).catch(()=>{});
+        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed})).catch(()=>{})
+        : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true,messages:messageAllowed})).catch(()=>{});
       const {drawerRefresh}=await import("./notice-attention.js");
       const openCounts=drawerRefresh(refresh);
       if(location.pathname.startsWith("/athletes/hub/")){
         void openCounts();
         import("./notice-attention.js").then(m=>m.refreshOnReturn(refresh));
       }
-      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id)));
+      import("./notice-attention.js").then(m=>m.watchAttention(()=>m.refreshCommunications("athlete",id,{messages:messageAllowed})));
       menu.addEventListener("click",()=>void openCounts());
     }
 

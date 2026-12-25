@@ -830,10 +830,6 @@
   </header>
 
   <main class="wrap">
-    <nav aria-label="Communications" style="display:flex;flex-wrap:wrap;gap:18px;padding:10px 0">
-      <a data-member-alert="bulletin" href="/athletes/bulletin/announcements.html">Bulletin</a>
-      <a data-member-alert="messages" href="/communications/athlete/messages.html">Message Coach</a>
-    </nav>
 
     <section class="athlete-home-welcome" aria-labelledby="homeWelcomeTitle">
       <div class="athlete-home-greeting">
@@ -856,11 +852,11 @@
         <p>Combat, Strength, and Honor training.</p>
         <span class="hub-quick-action">Open Arsenal <span aria-hidden="true">›</span></span>
       </a>
-      <a class="athlete-journey-card athlete-status-card" id="journeyComms">
+      <a class="athlete-journey-card athlete-status-card" id="journeyComms" data-member-alert="bulletin">
         <span>From Your Coach</span>
-        <strong>Communications</strong>
-        <p>Messages and announcements waiting for you.</p>
-        <span class="hub-quick-action">View Messages <span aria-hidden="true">›</span></span>
+        <strong>Bulletin</strong>
+        <p>Read coach announcements and notices.</p>
+        <span class="hub-quick-action">Open Bulletin <span aria-hidden="true">›</span></span>
       </a>
       <a class="athlete-journey-card athlete-status-card" id="journeyLeaderboard">
         <span>Measure</span>
@@ -914,14 +910,9 @@
       };
       set("journeyProgress", profilePath);
       set("journeyArsenal", "/athletes/arsenal/");
-      set("journeyComms", "/communications/athlete/");
+      set("journeyComms", "/athletes/bulletin/announcements.html");
       if(!isAdult(athlete) && gardenTrack(athlete, {}, id)==="teen") {
         $("journeyProgress").dataset.memberAlert="progress"; $("journeyArsenal").dataset.memberAlert="arsenal";
-        const comms=$("journeyComms");comms.dataset.memberAlert="bulletin";
-        comms.querySelector("strong").textContent="Bulletin";
-        comms.querySelector("p").textContent="Read coach announcements and notices.";
-        comms.querySelector(".hub-quick-action").textContent="Open Bulletin ›";
-        set("journeyComms", "/athletes/bulletin/announcements.html");
         import("/assets/js/member-attention-badges.js").then(m=>m.refreshAttention()).catch(()=>{});
       }
       set("journeyLeaderboard", "/athletes/leaderboard/");

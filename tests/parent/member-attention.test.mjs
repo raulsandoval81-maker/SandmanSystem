@@ -51,9 +51,10 @@ test("schedule has no event-count ping and pinning does not label unread badges"
  assert.equal(attentionLabel("bulletin",1),"1 unread notice");
  assert.match(read("public/parent/index.html"),/Building stronger athletes\. Strengthening families together\./);
  assert.match(read("public/parent/schedule/schedule.css"),/schedule-state--next .status-row/);
- for(const file of ["athletes/hub/mini-hub.html","athletes/hub/full-hub.html","coaches/hub/index.html"]){
-   for(const key of ["messages","bulletin"])assert.ok(read("public/"+file).includes('data-member-alert="'+key+'"'));
- }
+ for(const key of ["messages","bulletin"])assert.ok(read("public/coaches/hub/index.html").includes('data-member-alert="'+key+'"'));
+ const nav=read("public/assets/js/athlete-nav.js");
+ assert.match(nav,/if\(messageAllowed\)items=\[\.\.\.items,\["Message Coach"/);
+ assert.match(nav,/experience === "full" && iqAccess.age !== null && iqAccess.age >= 14/);
 });
 
 test("safety reporting never passes private context to a coach or academy mailbox",()=>{
@@ -90,4 +91,25 @@ test("Drawer mirrors Home, then Message Coach and Family Resources",()=>{
  assert.match(nav,/Family Resources", href: "\/parent\/system\/", alert:"resources"/);
  assert.equal(attentionLabel("resources",1),"1 new resource");
  assert.match(read("public/parent/system/index.html"),/family-resource-notices/);
+});
+
+test("Athlete homes have no raw duplicate links; Youth messaging remains parent-led",()=>{
+ const mini=read("public/athletes/hub/mini-hub.html"),full=read("public/athletes/hub/full-hub.html"),nav=read("public/assets/js/athlete-nav.js"),logic=read("public/assets/js/athlete-attention.js"),attention=read("public/assets/js/notice-attention.js");
+ for(const h of [mini,full])assert.doesNotMatch(h,/aria-label="Communications"|href="\/communications\/athlete\/messages.html"|data-member-alert="messages"/);
+ assert.equal((mini.match(/class="athlete-journey-card athlete-status-card"/g)||[]).length,2);
+ assert.equal((full.match(/class="athlete-journey-card athlete-status-card"/g)||[]).length,4);
+ assert.match(full,/id="journeyComms" data-member-alert="bulletin"/);
+ assert.match(full,/set\("journeyComms", "\/athletes\/bulletin\/announcements.html"\)/);
+ assert.match(nav,/\["Bulletin", "\/athletes\/bulletin\/announcements.html"\]/);
+ assert.match(nav,/if\(messageAllowed\)items=\[\.\.\.items,\["Message Coach"/);
+ assert.match(logic,/refreshCommunications\("athlete",athleteId,\{messages\}\)/);
+ assert.match(attention,/if\(messages\)tasks.push/);
+});
+test("Sandman Method is visible beneath overview with accessible working pillar links",()=>{
+ const h=read("public/parent/system/handouts/how-the-system-works.html");
+ assert.doesNotMatch(h,/<details class="parent-method"|<summary>/);
+ assert.match(h,/<section class="parent-method" aria-labelledby="parentMethodTitle">/);
+ assert.match(h,/Tap Combat, Strength, or Honor to explore each pillar/);
+ for(const pillar of ["combat","strength","honor"])assert.match(h,new RegExp('parent-method-hotspot '+pillar+'[\\s\\S]*?href="/pillars/'+pillar+'\\.html'));
+ assert.ok(h.indexOf('class="system-page-hero"')<h.indexOf('class="parent-method"') && h.indexOf('class="parent-method"')<h.indexOf('class="system-page-grid"'));
 });
