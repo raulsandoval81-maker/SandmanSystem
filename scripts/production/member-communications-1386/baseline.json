@@ -1,0 +1,101 @@
+{
+  "application": "c600b87166e6d88692d59a519b3494fb675e375a",
+  "previousApplication": "3e4b04458a3078cf9cbf10ed244f62f7bd3679a7",
+  "testedHead": "ca8f8d7afee7f7d813ea6270fdb6fd9de1b63274",
+  "project": "sandmandashboard",
+  "hostingVersion": "sites/sandman-main/versions/504709fdcd004819",
+  "hostingReleaseId": "1798160417128000",
+  "ruleset": "projects/sandmandashboard/rulesets/26633522-96da-4e8e-b7b8-7bf425d6c5d2",
+  "rulesSha": "a0beded2afaab1fe63a9c5d601b58eecb948820e73df24b00179eb4dde59173c",
+  "safeguardingActivation": false,
+  "assets": {
+    "/assets/css/skilltree.css": {
+      "previous": "1f7ef482041a0656802e623f94f4e06755f0b168",
+      "candidate": "d592a1c2a0719288af67012ec1aed1f1c85a2745"
+    },
+    "/assets/js/athlete-attention.js": {
+      "previous": "25fc5fe11ad87366ec1f6651603c4ee632c57d99",
+      "candidate": "ae9b86b9301dba908d7c823a6b28556d9b445bdd"
+    },
+    "/assets/js/athlete-nav.js": {
+      "previous": "26eb0ad16be9beeaf5887748cf85f983a8da0655",
+      "candidate": "e65d0384158997bb5db643df024de63b3c9b8872"
+    },
+    "/assets/js/notice-attention.js": {
+      "previous": "fe98e1fb5f480f1dbc0cf4cde9ceeb025a248588",
+      "candidate": "97dfa3a5a40772fcc337733b3b5a4a69e446de5c"
+    },
+    "/assets/js/parent-attention.js": {
+      "previous": "2a91dfd7f45a825139a432b686b5f568ec43bb32",
+      "candidate": "b17e0ec8074f3bcb677cbf2ebd024a9be3525767"
+    },
+    "/assets/js/parent-shell.js": {
+      "previous": "8aaf74604ff5c158c82fb0eec406e53859a7416f",
+      "candidate": "49f5103da99f555041ac99346f356d8d7f1408fb"
+    },
+    "/assets/js/youth-simplified-skill-tree.js": {
+      "previous": "9b0f20615e3fdd4ed506cc063067c78cd6d99dd1",
+      "candidate": "259c5ef05124daaf5f623420602de8980d59291b"
+    },
+    "/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js": {
+      "previous": "71d35bcd68cea733e2ab77095944ccb20fdba6dc",
+      "candidate": "ff7eb0388a6b567eac769872a3a03d3bb6e6cab4"
+    },
+    "/communications/athlete/announcements-feed.js": {
+      "previous": "82c91f4dd6dd4cc30259c89de0facf7d4af74c79",
+      "candidate": "3a2318ab65b50c94ea365ea5e752ec5dfa7f1002"
+    },
+    "/communications/athlete/athlete-communications.css": {
+      "previous": "3097c683cbc06452d40e1d44c71a99130f5b2ee1",
+      "candidate": "ad5c8db1c13d16a88053953bd48ad4c996d54e69"
+    },
+    "/communications/athlete/messages.html": {
+      "previous": "f20666aaa12c726f7a9e30164b973e6c968fd0fc",
+      "candidate": "3eef0c9fd5863def5349cce785bb0da701f3a3a2"
+    },
+    "/communications/athlete/schedule-feed.js": {
+      "previous": "eea71796643f17ce81f68113a2547d96e4f03971",
+      "candidate": "8c8428bd290c938f4b58ab84e18201269b295b2a"
+    },
+    "/communications/athlete/schedule.html": {
+      "previous": "25d886f12869e3be3c418331b191d41f6a37e899",
+      "candidate": "0a466045e53a1ccfa7b3930c48e0c64ec433df6e"
+    },
+    "/communications/parent/announcements-feed.js": {
+      "previous": "bcb11077212a341c5e99c7f80a244e23c0502146",
+      "candidate": "afe9dfb40c3fbc42377b46bb56a7eff225114c83"
+    },
+    "/components/footer.html": {
+      "previous": "5a413e90cfa51be436782d3f84b5da5807e09d3d",
+      "candidate": "b8cbbc40f5ed834947c484f1b3971ba51a5b3e92"
+    },
+    "/parent/messages/index.html": {
+      "previous": "9d07c8c7bf496699f18a96405abd045c0ce3b6fa",
+      "candidate": "687a96e0d9c1cb1f16cbe53427427d6b9a9af615"
+    },
+    "/parent/messages/quick.css": {
+      "previous": "caf9ec423013b85840b48b6e4640753ab79df32e",
+      "candidate": "dfcb1eda6d05d4003f7cddb9bf8f359cec5473fd"
+    },
+    "/parent/my-athlete/index.html": {
+      "previous": "cae06a847330529ef60f5a5a58762b211f6c8036",
+      "candidate": "3ad52bbbea94aa9b0b66140b35c033fc00fa73b6"
+    },
+    "/parent/my-athlete/my-athlete.css": {
+      "previous": "586c81600e2979da25ee8f5b58391af5473fa26a",
+      "candidate": "1cab34badbac918fd3dfcd0611ce707b52ee1972"
+    },
+    "/parent/schedule/index.html": {
+      "previous": "292665e822fa91807b8be94c2d106c7c2cbe9035",
+      "candidate": "7eb4c21458133b2224d76cccb17eca2a3bc85ebc"
+    },
+    "/parent/schedule/schedule.js": {
+      "previous": "c2e97154507da9577fbd20bc73a4597499a5558d",
+      "candidate": "d48eaa6b1a79d6f9914bf6c8d1d1a606cf842005"
+    }
+  },
+  "bulletin": {
+    "revision": "bulletin-00003-wun",
+    "sha": "85a5ece1cb934f981b510c9e40ae12ff7154b8dfe222e89141a61def96a4e63d"
+  }
+}
