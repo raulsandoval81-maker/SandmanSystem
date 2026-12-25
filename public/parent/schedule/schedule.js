@@ -1,4 +1,4 @@
-import { renderParentScheduleNotices, bindParentScheduleArchive } from "/assets/js/parent-schedule-attention.js";
+import { renderParentScheduleNotices } from "/assets/js/parent-schedule-attention.js";
 import { auth, db, functions, doc, getDoc, httpsCallable } from "/assets/js/firebase-init-para.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
 import { expandScheduleRowsByDay, filterScheduleForAthlete, loadPublishedAthleteSchedule, scheduleCategoryLabel, scheduleProviderLabel } from "/assets/js/location-schedule.js";
@@ -226,7 +226,7 @@ async function start() {
   const schedule = await loadPublishedAthleteSchedule(db, athlete, scope.data?.assignments || []);
   const visible = render(schedule, athlete);
   void renderParentScheduleNotices(document.getElementById("schedule-change-notices"),linkedAthletes);
-  bindParentScheduleArchive(document.getElementById("schedule-notice-archive"),linkedAthletes);
+
   const refreshClock = () => render(schedule, athlete, true);
   setInterval(refreshClock, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshClock(); });
