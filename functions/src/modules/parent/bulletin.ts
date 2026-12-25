@@ -3,6 +3,7 @@ import { bulletinArchived, resourceNotice, resourceArchived, millis } from "./no
 import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
 import { athleteScheduleDisciplineIds, athleteHomeLocationId } from "../../schedules/crossTrainingPolicy";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
+import { warn } from "firebase-functions/logger";
 import {
   getFirestore,
   FieldPath,
@@ -14,9 +15,19 @@ import {
   guardianRelationshipQuery,
 } from "../../services/guardianRelationship";
 
-function allow(condition: unknown): asserts condition {
-  if (!condition)
+// Fixed server-only reason codes; never include caller IDs, document IDs, payloads, or notice text.
+type DenialReason =
+  | "auth_required" | "anonymous_session" | "resource_role" | "schedule_role"
+  | "coach_access" | "invalid_athlete_id" | "athlete_missing"
+  | "guardian_explicit_denial" | "guardian_not_authorized" | "parent_self_account"
+  | "athlete_role_or_account" | "invalid_read_id" | "schedule_scope_limit"
+  | "invalid_cursor" | "invalid_bulletin_timestamp" | "notice_not_readable";
+
+function allow(condition: unknown, reason: DenialReason): asserts condition {
+  if (!condition) {
+    warn("bulletin_denied", { reason });
     throw new HttpsError("permission-denied", "Notice unavailable");
+  }
 }
 const norm = (s: unknown) =>
   String(s || "")
@@ -36,7 +47,8 @@ const date = (v: any) =>
 
 export const bulletin = onCall(async (req) => {
   const uid = req.auth?.uid;
-  allow(uid && req.auth?.token?.firebase?.sign_in_provider !== "anonymous");
+  allow(uid, "auth_required");
+  allow(req.auth?.token?.firebase?.sign_in_provider !== "anonymous", "anonymous_session");
   const {
     role,
     athleteId,
@@ -51,8 +63,8 @@ export const bulletin = onCall(async (req) => {
   } = req.data || {};
   const scheduleSurface = surface === "schedule";
   const resourceSurface = surface === "resources";
-  allow(!resourceSurface || role === "parent");
-  allow(!scheduleSurface || role === "parent" || role === "athlete");
+  allow(!resourceSurface || role === "parent", "resource_role");
+  allow(!scheduleSurface || role === "parent" || role === "athlete", "schedule_role");
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
@@ -62,11 +74,12 @@ export const bulletin = onCall(async (req) => {
       allow(
         profile.status === "active" &&
           ["coach", "admin"].includes(profile.role),
+        "coach_access",
       );
     } else {
-      allow(typeof athleteId === "string" && /^[\w-]{1,128}$/.test(athleteId));
+      allow(typeof athleteId === "string" && /^[\w-]{1,128}$/.test(athleteId), "invalid_athlete_id");
       const athlete = (await tx.get(db.doc("athletes/" + athleteId))).data();
-      allow(athlete);
+      allow(athlete, "athlete_missing");
       profile = athlete;
       if (role === "parent") {
         const links = await tx.get(
@@ -75,12 +88,11 @@ export const bulletin = onCall(async (req) => {
         // Use the same canonical guardian relationship as getMyAthlete.
         // Explicit inactive, pending or revoked links always override legacy ownership.
         const relationship = guardianLinkDecision(links.docs.map((d) => d.data()));
-        allow(
-          (relationship ?? athlete.parentUid === uid) &&
-            (athlete.authUid ?? athleteId) !== uid,
-        );
+        allow(relationship ?? athlete.parentUid === uid,
+          relationship === false ? "guardian_explicit_denial" : "guardian_not_authorized");
+        allow((athlete.authUid ?? athleteId) !== uid, "parent_self_account");
       } else
-        allow(role === "athlete" && (athlete.authUid ?? athleteId) === uid);
+        allow(role === "athlete" && (athlete.authUid ?? athleteId) === uid, "athlete_role_or_account");
     }
     const youth =
       role === "athlete" &&
@@ -115,7 +127,7 @@ export const bulletin = onCall(async (req) => {
     let next = null;
     let docs;
     if (opening) {
-      allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId));
+      allow(typeof readId === "string" && /^[\w-]{1,128}$/.test(readId), "invalid_read_id");
       docs = [await tx.get(posts.doc(readId))];
     } else {
       let query;
@@ -126,7 +138,7 @@ export const bulletin = onCall(async (req) => {
         const home=athleteHomeLocationId(profile);
         const ids=[...new Set([home,...assignments.filter(a=>a.approvedBy&&a.homeLocationId===home&&(!Number.isFinite(millis(a.activeFrom))||millis(a.activeFrom)<=now)&&(!Number.isFinite(millis(a.activeTo))||millis(a.activeTo)>=now)).map(a=>a.hostLocationId)].filter(x=>typeof x==="string"&&x))];
         if(!ids.length)return {items:[],unreadCount:0,unreadIds:[],next:null};
-        allow(ids.length<=30);
+        allow(ids.length<=30, "schedule_scope_limit");
         query=posts.where("locationId","in",ids).orderBy(FieldPath.documentId());
       }else query=posts.orderBy("createdAt","desc").orderBy(FieldPath.documentId(),"desc");
       const documentIdCursor = scheduleSurface || resourceSurface;
@@ -138,6 +150,7 @@ export const bulletin = onCall(async (req) => {
             after.nanoseconds < 1e9)) &&
             typeof after.id === "string" &&
             /^[\w-]{1,128}$/.test(after.id),
+          "invalid_cursor",
         );
         query = documentIdCursor ? query.startAfter(after.id) : query.startAfter(new Timestamp(after.seconds, after.nanoseconds), after.id);
       }
@@ -172,7 +185,7 @@ export const bulletin = onCall(async (req) => {
           next = { id: last.id };
         } else {
           const ts = last.get("createdAt");
-          allow(ts instanceof Timestamp);
+          allow(ts instanceof Timestamp, "invalid_bulletin_timestamp");
           next = { seconds: ts.seconds, nanoseconds: ts.nanoseconds, id: last.id };
         }
       }
@@ -246,7 +259,7 @@ export const bulletin = onCall(async (req) => {
       });
     }
     if (opening) {
-      allow(authorized.length === 1 && !authorized[0].archived);
+      allow(authorized.length === 1 && !authorized[0].archived, "notice_not_readable");
       const receipt = receipts.doc(readId);
       const exists = (await tx.get(receipt)).exists;
       if (!exists) {
