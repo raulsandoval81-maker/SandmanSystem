@@ -50,6 +50,7 @@ export async function loadNotices(role, athleteId, options = {}) {
         countOnly: !!query.countOnly || metadataOnly,
         includePins: metadataOnly && !query.archiveOnly,
         includeUnread: metadataOnly && !query.archiveOnly && role === "athlete" && !!query.includeUnread,
+        recentNeeded: metadataOnly && role === "athlete" && query.includeUnread ? Math.max(0,2-items.length) : 0,
         after,
       });
       if (metadataOnly) older.push(after);
