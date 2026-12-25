@@ -19,6 +19,7 @@ const unread = document.querySelector("#only-unread");
 const milestone = document.querySelector("#milestones");
 const all = document.querySelector("#read-all");
 const archive = document.querySelector("#archive-updates");
+const recent = document.querySelector("#recent-updates");
 const filters = () => ({
   athleteId: athlete.value,
   unread: unread.checked,
@@ -31,6 +32,7 @@ let next = null,
   count = 0,
   filteredCount = 0;
 archive.onchange = () => { if(archive.checked) unread.checked=false; unread.disabled=archive.checked; load(); };
+if (recent) recent.onchange = archive.onchange;
 for (const filter of [athlete, unread, milestone])
   filter.onchange = () => load();
 all.onclick = async () => {
