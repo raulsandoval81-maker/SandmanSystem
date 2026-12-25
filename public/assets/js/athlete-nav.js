@@ -206,7 +206,7 @@ async function hydrateNavigation(){
     const links=drawer.querySelector("[data-athlete-links]");
     if(messageAllowed)items=[...items,["Message Coach","/communications/athlete/messages.html"]];
     if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
-    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages","Schedule":"schedule","Leaderboard":"leaderboard"};
+    const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages","Schedule":"schedule"};
     const linkMarkup=([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`;
     if(experience==="full"){
       const primary=items.filter(i=>["Home","My Progress","Arsenal"].includes(i[0]));
