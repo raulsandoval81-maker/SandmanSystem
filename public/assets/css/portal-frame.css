@@ -39,9 +39,6 @@ body footer[data-portal-stamp] > img {width:28px;height:32px;object-fit:contain;
 .portal-arrival,.portal-commitment {margin:24px auto;text-align:center;max-width:680px}
 .portal-arrival img {width:192px;max-width:100%;height:auto}
 .portal-arrival h2 {font:850 clamp(1.4rem,3vw,2rem)/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
-.portal-commitment {border:1px solid #bc994f;border-radius:16px;padding:24px}
-.portal-commitment h3 {margin:20px 0 4px}
-.portal-commitment p {margin:0}
 @media(max-width:640px) {
   body [data-portal-row] {min-height:66px;gap:8px}
   body [data-portal-row] h1 {font-size:.92rem}
@@ -80,4 +77,52 @@ body [data-portal-header="Parent"] > div p {margin:0}
 @media screen {
   /* The certificate preview keeps its physical print width. */
   .portal-print-workspace {max-width:100%;overflow-x:auto}
+}
+
+/* Oversight Hub posters use live text so each column can reflow. */
+section.portal-commitment {
+  container-type:inline-size;
+  box-sizing:border-box;
+  width:100%;
+  max-width:800px;
+  padding:16px clamp(12px,3vw,34px) 26px;
+  border:1px solid #ac8137;
+  border-radius:16px;
+  background:radial-gradient(ellipse at top,#352716,transparent 32%),
+    radial-gradient(ellipse at bottom,#302311,transparent 26%),#090806;
+  color:#fff7e5;
+  box-shadow:inset 0 0 0 5px #100e09,inset 0 0 0 6px #73552c;
+}
+.portal-commitment > img {display:block;margin:auto;object-fit:contain}
+.portal-commitment h2,.portal-commitment h3 {
+  margin:0;
+  font:900 1.65rem/1.12 "Arial Narrow",system-ui,sans-serif;
+  letter-spacing:.025em;
+  text-transform:uppercase;
+  color:#fff0d7;
+}
+.portal-commitment h2 {font-size:clamp(1.25rem,5cqi,2.35rem);margin-bottom:20px}
+.commitment-pillars {display:grid;gap:1px;background:#916c32;text-align:left;border-block:1px solid #916c32}
+.commitment-pillars > div {background:#090806;padding:20px clamp(10px,3cqi,24px);--ink:#ffca52}
+.commitment-pillars > div:nth-child(2) {--ink:#ff6553}
+.commitment-pillars > div:nth-child(3) {--ink:#51d5f8}
+.commitment-pillars > div:nth-child(4) {--ink:#ffe9c7}
+.commitment-pillars h3 {color:var(--ink)}
+.portal-commitment p {
+  color:#f6ead6;margin:4px 0 0;font:700 .78rem/1.4 system-ui,sans-serif;
+  text-transform:uppercase;letter-spacing:.12em;
+}
+.commitment-pillars ul {margin:14px 0 0;padding:0;list-style:none}
+.commitment-pillars li {
+  position:relative;margin:8px 0 0;padding-left:16px;color:#fffaf0;
+  font:normal 1.0625rem/1.4 Georgia,serif;
+}
+.commitment-pillars li::before {
+  content:"";position:absolute;left:0;top:.43em;
+  border:5px solid transparent;border-left:8px solid var(--ink);
+}
+.portal-commitment > p {margin-top:22px;font:bold 1.15rem/1.4 Georgia,serif;letter-spacing:.14em}
+.portal-commitment > p span {display:block;font-size:.78rem;margin-top:4px}
+@container (min-width: 36rem) {
+  .commitment-pillars {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
