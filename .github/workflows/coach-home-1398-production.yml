@@ -1,0 +1,98 @@
+name: Coach Home 1398 protected production Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-home-1398-production.yml'
+      - 'scripts/production/coach_home_1398_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: choice
+        options: [preflight, release]
+        default: preflight
+      baseline_digest:
+        description: Inventory SHA-256 from protected preflight (release only)
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.release_approval == 'CHECK_COACH_HOME_1398') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_COACH_HOME_1398_PRODUCTION' && inputs.baseline_digest != ''))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: c1e5b71458ca680fc5d72b8bcef0cb319b4d15f8
+          path: reviewed
+          persist-credentials: false
+      - name: Check six immutable assets and release guards offline
+        run: |
+          python3 scripts/production/coach_home_1398_release.py selftest
+          python3 scripts/production/coach_home_1398_release.py verify reviewed
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.release_approval == 'CHECK_COACH_HOME_1398') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_COACH_HOME_1398_PRODUCTION' && inputs.baseline_digest != ''))
+    needs: verify
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MODE: ${{ inputs.mode }}
+      BASELINE_DIGEST: ${{ inputs.baseline_digest }}
+      RELEASE_ID: coach-home-1398
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: c1e5b71458ca680fc5d72b8bcef0cb319b4d15f8
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/_ui/coach-shell.css
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/hub/Coach-Commitment-Hub-Poster.png
+            /public/coaches/hub/hub.css
+            /public/coaches/hub/index.html
+            /public/coaches/hub/operation-counts.js
+      - name: Validate exact protected approval and candidate before cloud access
+        run: |
+          python3 scripts/production/coach_home_1398_release.py guard-only
+          python3 scripts/production/coach_home_1398_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check rollback and perform only the approved mode
+        run: python3 -u scripts/production/coach_home_1398_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-home-1398-production-journal-${{ github.run_id }}
+          path: coach-home-1398-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
