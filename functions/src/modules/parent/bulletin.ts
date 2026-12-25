@@ -129,16 +129,17 @@ export const bulletin = onCall(async (req) => {
         allow(ids.length<=30);
         query=posts.where("locationId","in",ids).orderBy(FieldPath.documentId());
       }else query=posts.orderBy("createdAt","desc").orderBy(FieldPath.documentId(),"desc");
+      const documentIdCursor = scheduleSurface || resourceSurface;
       if (after) {
         allow(
-          Number.isSafeInteger(after.seconds) &&
+          (documentIdCursor || (Number.isSafeInteger(after.seconds) &&
             Number.isInteger(after.nanoseconds) &&
             after.nanoseconds >= 0 &&
-            after.nanoseconds < 1e9 &&
+            after.nanoseconds < 1e9)) &&
             typeof after.id === "string" &&
             /^[\w-]{1,128}$/.test(after.id),
         );
-        query = scheduleSurface || resourceSurface ? query.startAfter(after.id) : query.startAfter(new Timestamp(after.seconds, after.nanoseconds), after.id);
+        query = documentIdCursor ? query.startAfter(after.id) : query.startAfter(new Timestamp(after.seconds, after.nanoseconds), after.id);
       }
       if (countOnly)
         query = query.select(
@@ -167,13 +168,13 @@ export const bulletin = onCall(async (req) => {
       docs = page.docs.slice(0, pageSize);
       if (page.size > pageSize) {
         const last = docs[pageSize - 1];
-        const ts = last.get("createdAt");
-        allow(ts instanceof Timestamp);
-        next = {
-          seconds: ts.seconds,
-          nanoseconds: ts.nanoseconds,
-          id: last.id,
-        };
+        if (documentIdCursor) {
+          next = { id: last.id };
+        } else {
+          const ts = last.get("createdAt");
+          allow(ts instanceof Timestamp);
+          next = { seconds: ts.seconds, nanoseconds: ts.nanoseconds, id: last.id };
+        }
       }
     }
     const targetAccess = new Map<string, DocumentData>();

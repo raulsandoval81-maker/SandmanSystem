@@ -434,3 +434,65 @@ test("new family resources are explicitly scoped releases, not bulletin duplicat
  await r("resource-parent",{surface:"resources",readId:"resource-new"});
  assert.equal((await pages({surface:"resources",countOnly:true})).unreadCount,0);
 });
+
+test("document-ID notice cursors work without timestamps and preserve guardian denials", async () => {
+  const { bulletin } = require("../lib/modules/parent/bulletin");
+  const { getMyAthlete } = require("../lib/modules/parent/getMyAthlete");
+  const uid = "cursor-parent", locationId = "cursor-west";
+  const ids = ["CursorChild", "cursorSibling"];
+  for (const id of ids) {
+    await set("athletes/" + id, { authUid: id + "-self", parentUid: uid, locationId, age: 12, discipline: "wrestling" });
+    await set("parentAthleteLinks/" + id, { parentUid: uid, athleteUid: id, status: "active" });
+  }
+  const roster = await getMyAthlete.run({ auth: { uid, token: {} }, data: {} });
+  assert.deepEqual(roster.athletes.map(a => a.id).sort(), [...ids].sort());
+  const read = (surface, data = {}, athleteId = ids[0], caller = uid) =>
+    bulletin.run({ auth: { uid: caller }, data: { role: "parent", athleteId, surface, ...data } });
+  // Existing resource fixtures must not affect page-boundary counts.
+  const prior = await db.collection("paraAnnouncements").where("category", "==", "Family Resource").get();
+  for (const doc of prior.docs) await doc.ref.delete();
+  for (const surface of ["schedule", "resources"]) {
+    const collection = surface === "schedule" ? "scheduleNotices" : "paraAnnouncements";
+    const base = surface === "schedule"
+      ? { locationId, banner: { text: "Synthetic schedule change" } }
+      : { locationId, teamId: "law", audienceType: "parents", category: "Family Resource", resourceUrl: "/parent/system/handouts/test.html" };
+    let seeded = 0;
+    for (const count of [30, 31, 61]) {
+      const batch = db.batch();
+      for (; seeded < count; seeded++) batch.set(db.doc(collection + "/" + surface + "-" + String(seeded).padStart(3, "0")), base);
+      await batch.commit();
+      for (const countOnly of [false, true]) {
+        let after = null, pages = 0, unread = [];
+        do {
+          const page = await read(surface, { after, countOnly });
+          pages++;
+          assert.ok(page.items.length <= 30);
+          assert.ok(page.unreadIds.length <= 30);
+          unread.push(...page.unreadIds);
+          after = page.next;
+          if (after) assert.deepEqual(Object.keys(after), ["id"]);
+          assert.ok(pages <= 3);
+        } while (after);
+        assert.equal(pages, Math.ceil(count / 30));
+        assert.equal(unread.length, count);
+        assert.equal(new Set(unread).size, count);
+      }
+    }
+    const first = await read(surface);
+    const noticeId = first.items[0].id;
+    assert.equal((await read(surface, { readId: noticeId })).changed, true);
+    assert.equal((await read(surface, {}, ids[1])).items.find(n => n.id === noticeId).unread, false);
+    await deny(read(surface, { after: { id: "../bad" } }));
+    await deny(read(surface, {}, ids[0], "cursor-stranger"));
+    await deny(read(surface, {}, ids[0].toUpperCase()));
+    await set("athletes/" + ids[0], { authUid: uid });
+    await deny(read(surface));
+    await set("athletes/" + ids[0], { authUid: ids[0] + "-self" });
+    await set("parentAthleteLinks/" + ids[0], { status: "inactive" });
+    await deny(read(surface));
+    await set("parentAthleteLinks/" + ids[0], { status: "active", revokedAt: new Date() });
+    await deny(read(surface));
+    await db.doc("parentAthleteLinks/" + ids[0]).set({ parentUid: uid, athleteUid: ids[0], status: "active" });
+  }
+  await deny(read(undefined, { after: { id: "test00" } }));
+});
