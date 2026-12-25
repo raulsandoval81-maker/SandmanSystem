@@ -163,9 +163,10 @@ export function bindNotices(root, items, role, athleteId) {
   }
 }
 
-export async function refreshCommunications(role, athleteId, {messages=true} = {}) {
+export async function refreshCommunications(role, athleteId, {messages=true,schedule=false} = {}) {
   if (!(await requireRealUser())) return;
   const tasks=[loadNotices(role, athleteId, { countOnly: true })];
+  if(role==="athlete"&&schedule)tasks.push(athleteScheduleNotices(athleteId,true).then(ids=>publishAttention("schedule",ids.size)));
   if(messages)tasks.push(httpsCallable(
       functions,
       "quickMessages",
@@ -244,4 +245,35 @@ export function drawerRefresh(refresh) {
         if (loading === request) loading = undefined;
       });
   };
+}
+
+async function athleteScheduleNotices(athleteId,countOnly=false){
+  const records=new Map();let after=null;
+  do{
+    const {data}=await bulletin({role:"athlete",athleteId,surface:"schedule",countOnly,after});
+    if(countOnly)for(const id of data.unreadIds||[])records.set(id,true);
+    else for(const row of data.items||[])if(!row.archived)records.set(row.id,row);
+    after=data.next;
+  }while(after);
+  return records;
+}
+export async function renderAthleteScheduleNotices(root,athleteId){
+  if(!root||!(await requireRealUser()))return;
+  try{
+    const items=[...(await athleteScheduleNotices(athleteId)).values()].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    let count=items.filter(n=>n.unread).length;
+    publishAttention("schedule",count);root.replaceChildren();root.hidden=!items.length;
+    if(items.length){const title=document.createElement("h2");title.textContent="Schedule Changes";root.append(title);}
+    for(const n of items){
+      const row=document.createElement("details"),title=document.createElement("summary"),body=document.createElement("p"),flag=document.createElement("span");
+      row.className="item";title.style.cursor="pointer";flag.textContent=n.unread?"● Unread · ":"";
+      title.append(flag,document.createTextNode(n.title||"Schedule update"));body.style.whiteSpace="pre-line";body.textContent=[n.locationName,n.message].filter(Boolean).join("\n");row.append(title,body);root.append(row);
+      let busy=false;row.addEventListener("toggle",async()=>{
+        if(!row.open||!n.unread||busy)return;busy=true;
+        try{await bulletin({role:"athlete",athleteId,surface:"schedule",readId:n.id});n.unread=false;flag.textContent="";publishAttention("schedule",--count);notifyRead();}
+        catch{flag.textContent="Read not saved · Reopen to retry · ";}
+        finally{busy=false;}
+      });
+    }
+  }catch(error){root.hidden=false;root.textContent="Schedule notices temporarily unavailable.";console.error("[athlete schedule notice]",error);}
 }
