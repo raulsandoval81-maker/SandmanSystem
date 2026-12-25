@@ -197,7 +197,12 @@
     }
 
 
-    /* Next-session summary only */
+    /* Outline only the status and a populated next training day */
+    .compact-schedule #next-training-day:has(> .item > .item-top){
+      border:2px solid #48bb78;
+      border-radius:12px;
+      padding:16px 14px;
+    }
 
     #today-box > .item:first-child{
       border:2px solid #48bb78 !important;

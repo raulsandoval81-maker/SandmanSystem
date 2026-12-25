@@ -522,3 +522,58 @@ test("Bulletin denial diagnostics log only fixed reasons and keep public errors 
   await set("athletes/" + id, { authUid: uid });
   await reject(() => call({ uid }), "parent_self_account");
 });
+
+test("Parent Bulletin uses the exact linked Youth ID and a separate account", async () => {
+  const { bulletin } = require("../lib/modules/parent/bulletin");
+  const { getMyAthlete } = require("../lib/modules/parent/getMyAthlete");
+  const uid = "family-review", id = "YouthReview", locationId = "review-west";
+  const auth = { uid, token: {} };
+  await set("athletes/" + id, { authUid: "review-child", locationId, age: 12, discipline: "wrestling" });
+  await set("parentAthleteLinks/review", { parentUid: uid, athleteUid: id, status: "active" });
+  await set("paraAnnouncements/review", {
+    locationId, teamId: "law", audienceType: "parents", createdAt: new Date(),
+    title: "Practice", message: "Gym B",
+  });
+  const roster = await getMyAthlete.run({ auth, data: {} });
+  assert.equal(roster.athlete.id, id);
+  const load = (athleteId, after = null) => bulletin.run({ auth, data: { role: "parent", athleteId, after } });
+  // Pagination fixtures may sort ahead of this notice.
+  let page = await load(roster.athlete.id);
+  while (page.next && !page.items.some(n => n.id === "review")) {
+    page = await load(roster.athlete.id, page.next);
+  }
+  assert.equal(page.items.find(n => n.id === "review")?.message, "Gym B");
+  await deny(load(id.toUpperCase()));
+  await set("parentAthleteLinks/review", { status: "inactive" });
+  await deny(load(id));
+});
+
+for (const mode of ["parent", "adult"]) {
+  test(mode + " replies invalidate attention and clear once per recipient", async () => {
+    const athleteId = mode + "-review", parent = athleteId + "-parent";
+    const child = athleteId + "-self", coach = athleteId + "-coach";
+    const sender = mode === "parent" ? parent : child;
+    await set("staff/" + coach, { role: "coach", status: "active", locationId: "west" });
+    await set("athletes/" + athleteId, {
+      locationId: "west", authUid: child, coachUid: coach, dob: dob(mode === "parent" ? 12 : 21),
+    });
+    await set("parentAthleteLinks/" + athleteId, { parentUid: parent, athleteUid: athleteId, status: "active" });
+    const { id } = await call(sender, "create", { mode, athleteId, subject: "Schedule", body: "Practice?" });
+    await deny(call(mode === "parent" ? child : parent, "open", { id }));
+    const unread = async uid => (await call(uid, "list", { unreadOnly: true })).threads.filter(t => t.id === id).length;
+    const signal = async uid => (await db.doc("memberAttention/" + uid).get()).updateTime;
+    for (const [from, to] of [[coach, sender], [sender, coach]]) {
+      await call(from, "open", { id });
+      const before = await signal(to);
+      await call(from, "send", { id, body: "Reply" });
+      assert.ok(!before.isEqual(await signal(to)));
+      assert.equal(await unread(from), 0);
+      assert.equal(await unread(to), 1);
+      await call(to, "open", { id });
+      assert.equal(await unread(to), 0);
+      const cleared = await signal(to);
+      await call(to, "open", { id });
+      assert.ok(cleared.isEqual(await signal(to)));
+    }
+  });
+}
