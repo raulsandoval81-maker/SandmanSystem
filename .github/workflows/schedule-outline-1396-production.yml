@@ -1,0 +1,93 @@
+name: Schedule Outline 1396 protected production Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/schedule-outline-1396-production.yml'
+      - 'scripts/production/schedule_outline_1396_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+      deploy:
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.deploy && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_SCHEDULE_OUTLINE_1396_PRODUCTION'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: f080562a95563b2e388c43f7947081b898a2ecc9
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the two immutable assets and presentation contracts
+        run: |
+          python3 scripts/production/schedule_outline_1396_release.py selftest
+          python3 scripts/production/schedule_outline_1396_release.py verify reviewed
+          python3 scripts/production/schedule_outline_1396_release.py verify-public
+          cd reviewed
+          node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.deploy && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_SCHEDULE_OUTLINE_1396_PRODUCTION'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RELEASE_ID: schedule-outline-1396
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: f080562a95563b2e388c43f7947081b898a2ecc9
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/parent/schedule/schedule.css
+            /public/communications/athlete/schedule.html
+      - name: Validate exact protected approval and candidate before cloud access
+        run: |
+          python3 scripts/production/schedule_outline_1396_release.py guard-only
+          python3 scripts/production/schedule_outline_1396_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Publish only two reviewed static assets
+        run: python3 -u scripts/production/schedule_outline_1396_release.py release reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schedule-outline-1396-production-journal-${{ github.run_id }}
+          path: schedule-outline-1396-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
