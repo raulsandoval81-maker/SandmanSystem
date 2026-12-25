@@ -339,6 +339,28 @@ body.day-mode .pillar-section li{
   background:rgba(0,0,0,.035);
 }
 
+/* Parent Resources uses its own day/night preference, independent of public theme tokens. */
+html.parent-pillar-context body.theme-day .pillar-page{
+  --text-soft:var(--text);
+  color:var(--text);
+}
+html.parent-pillar-context body.theme-day .pillar-page .hero-text,
+html.parent-pillar-context body.theme-day .pillar-page .pillar-section p,
+html.parent-pillar-context body.theme-day .pillar-page .pillar-quote p{
+  color:var(--text);
+}
+html.parent-pillar-context body.theme-day .pillar-page .eyebrow{
+  color:var(--gold-deep);
+  opacity:1;
+}
+html.parent-pillar-context body.theme-day .pillar-page .pillar-section + .pillar-section{
+  border-top-color:var(--line);
+}
+html.parent-pillar-context body.theme-day .pillar-page .pillar-section li{
+  color:var(--text);
+  background:var(--panel-soft);
+}
+
 /* ---------------------------------
    Mobile
 ---------------------------------- */
