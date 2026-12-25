@@ -11,7 +11,7 @@ export async function refreshAthleteAttention(resolved, experience, sport, {bull
  const athlete=resolved.athlete, athleteId=resolved.athleteId;
  if(!athlete||!athleteId||!(await requireRealUser()))return;
  const discipline=normalizeDisciplineId(sport||athlete.activeDiscipline||athlete.primaryDiscipline);
- if(bulletin)void refreshCommunications("athlete",athleteId,{messages});
+ if(bulletin)void refreshCommunications("athlete",athleteId,{messages,schedule:experience==="full"});
  publishAttention("progress",scheduledTest(athlete,discipline));
  const youth=experience==="mini";
  const access=youth?resolveF8RemoteAccess(athlete):olderPillarAvailability(athlete,resolveAthleteDisciplineContext(athlete,discipline).progression||athlete);
