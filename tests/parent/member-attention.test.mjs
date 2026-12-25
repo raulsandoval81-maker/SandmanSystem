@@ -167,3 +167,11 @@ test("Parent Bulletin preserves canonical roster ID and exposes request failures
  assert.match(read("public/assets/js/parent-schedule-attention.js"),/Schedule notices temporarily unavailable/);
  assert.match(read("public/assets/js/parent-schedule-attention.js"),/Resource notices temporarily unavailable/);
 });
+
+test("compact schedules outline the status separately from today's classes and the populated preview", () => {
+  const parent = read("public/parent/schedule/schedule.css");
+  const athlete = read("public/communications/athlete/schedule.html");
+  assert.match(parent, /#today-box\.schedule-state--complete > \.status-row,[^{]*#next-training-day:not\(\[hidden\]\)\s*\{\s*border:2px solid #46c88b/);
+  assert.match(athlete, /#today-box > \.item:first-child\s*\{\s*border:2px solid #48bb78/);
+  assert.match(athlete, /#next-training-day:has\(> \.item > \.item-top\)\s*\{\s*border:2px solid #48bb78/);
+});

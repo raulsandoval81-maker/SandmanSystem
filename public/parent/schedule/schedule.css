@@ -435,6 +435,7 @@ body.day .today-box .schedule-age--teen{
 
 /* Match the athlete next-practice summary without changing session selection. */
 #today-box.schedule-state--next .status-row,
+#today-box.schedule-state--complete > .status-row,
 .compact-schedule #next-training-day:not([hidden]){
   border:2px solid #46c88b;
   background:rgba(28,151,93,.09);
