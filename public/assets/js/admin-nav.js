@@ -36,6 +36,23 @@ function closeNavigation() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Legacy tools are revealed by their original requireAdmin handlers.
+  const legacy = document.querySelector("#legacySnapshot,#legacyGatekeeper");
+  if (legacy) {
+    const content = document.createElement("div");
+    content.append(...legacy.childNodes);
+    legacy.classList.add("admin-shell");
+    legacy.innerHTML = `
+      <header class="admin-header"><div class="admin-header__inner">
+        <button class="admin-menu-toggle" type="button" aria-label="Admin navigation" aria-expanded="false">☰</button>
+        <div><p class="admin-eyebrow">Sandman System</p><h1>Sandman Admin</h1></div>
+      </div></header>
+      <div class="admin-workspace">
+        <aside id="adminSidebar" class="admin-sidebar"><nav data-admin-nav aria-label="Admin navigation"></nav></aside>
+        <button class="admin-sidebar-backdrop" type="button" aria-label="Close Admin navigation" tabindex="-1"></button>
+      </div>`;
+    legacy.querySelector(".admin-workspace").append(content);
+  }
   document.querySelectorAll("[data-admin-nav]").forEach((nav) => {
     sections.forEach((section) => {
       const group = document.createElement("section");
@@ -69,6 +86,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const toggle = document.querySelector(".admin-menu-toggle");
+  import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
+    role:"Admin", header:toggle?.closest("header"), row:toggle?.parentElement,
+    toggle, drawer:document.querySelector(".admin-sidebar"), host:document.querySelector(".admin-shell"),
+    footer:document.querySelector(".admin-footer")
+  }));
   const backdrop = document.querySelector(".admin-sidebar-backdrop");
   toggle?.addEventListener("click", () => {
     const opening = !document.body.classList.contains("admin-nav-open");

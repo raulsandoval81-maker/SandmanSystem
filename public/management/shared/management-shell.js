@@ -36,6 +36,10 @@ const menuToggleBtn =
 
 const sidebarBackdrop =
   document.getElementById("sidebarBackdrop");
+  import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
+    role:"Management", header:menuToggleBtn?.closest("header"), toggle:menuToggleBtn,
+    drawer:managementSidebar, host:document.querySelector(".management-main")
+  }));
 
 
 function clean(value) {
@@ -112,6 +116,8 @@ async function startManagementShell() {
     const context =
       await requireManagement();
 
+    const greeting = document.getElementById("arrivalName");
+    if (greeting) greeting.textContent = ", " + displayName(context);
     if (managerIdentity) {
       managerIdentity.textContent =
         `${displayName(context)} — ${

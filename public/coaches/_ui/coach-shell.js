@@ -8,17 +8,17 @@
   const pageName = body.dataset.coachPage || document.title || "Coach";
   const currentPath = window.location.pathname.replace(/\/index\.html$/, "/");
   const operationRoutes = [
-    ["today", ["/coaches/today/", "/coaches/command-center/", "/coaches/dashboard/"]],
+    ["today", ["/coaches/today/", "/coaches/ceremonies/certificates/queue.html", "/coaches/command-center/", "/coaches/dashboard/"]],
     ["competition", ["/coaches/competition/", "/coaches/competition-schedule/", "/coaches/execution/arena-flow/", "/coaches/live/", "/coaches/arena-xp/", "/coaches/tools/coaches-event-log.html"]],
     ["practice", ["/coaches/practice/", "/coaches/execution/", "/coaches/attendance/", "/coaches/daily-xp/", "/coaches/cards/", "/coaches/curriculum/", "/coaches/conditioning/"]],
-    ["athletes", ["/coaches/athletes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
+    ["athletes", ["/coaches/athletes/", "/coaches/xp/", "/coaches/lanes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
     ["team", ["/coaches/team/", "/communications/coach/"]],
     ["emergency", ["/coaches/safety/"]],
     ["system", ["/coaches/system/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/support/", "/coaches/notes/", "/coaches/tools/"]],
     ["settings", ["/coaches/settings/"]],
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
-  const activeArea = routeArea || body.dataset.coachArea || "";
+  const activeArea = (currentPath === "/coaches/" ? "system" : routeArea) || body.dataset.coachArea || "";
   const bilingual = body.hasAttribute("data-coach-bilingual");
   const home = currentPath === "/coaches/hub/";
   const navGroups = [
@@ -66,6 +66,24 @@
 
   const menuToggle = shell.querySelector("#coachShellMenuToggle");
   const drawer = shell.querySelector("#coachShellDrawer");
+  import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
+    role:"Coach", header:shell.querySelector(".coach-shell__header"), row:shell.querySelector(".coach-shell__header-inner"),
+    toggle:menuToggle, drawer, host:shell.querySelector(".coach-shell__workspace"),
+    footer:shell.querySelector(".coach-home-footer"), caption:shell.querySelector(".coach-home-footer span")
+  }));
+  const signOutButton = document.createElement("button");
+  signOutButton.type = "button";
+  signOutButton.className = "coach-shell__nav-link";
+  signOutButton.dataset.en = "Sign Out";
+  signOutButton.dataset.es = "Cerrar sesión";
+  signOutButton.textContent = "Sign Out";
+  signOutButton.addEventListener("click", async () => {
+    const {auth} = await import("/assets/js/firebase-init.js");
+    const {signOut} = await import("https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js");
+    await signOut(auth);
+    location.replace("/login/");
+  });
+  drawer.append(signOutButton);
   const backdrop = shell.querySelector("#coachShellBackdrop");
   const themeToggle = shell.querySelector("#coachShellThemeToggle");
   const languageToggles = [...shell.querySelectorAll("[data-coach-language]")];

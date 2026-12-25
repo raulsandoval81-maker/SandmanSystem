@@ -76,7 +76,7 @@ export function initParentNavigation() {
 
   const settings = document.createElement("a");
   settings.className="parent-drawer-setting"; settings.href="/parent/settings/"; bilingual(settings,"Settings");
-  if(current(location.pathname,settings.href))settings.setAttribute("aria-current","page");
+  if(current(location.pathname,settings.pathname))settings.setAttribute("aria-current","page");
   nav.append(settings);
   const signOutButton = document.createElement("button");
   signOutButton.type = "button";
@@ -102,6 +102,11 @@ export function initParentNavigation() {
   document.body.prepend(header);
 
   const toggle = header.querySelector(".parent-menu-toggle");
+  import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
+    role:"Parent", header, toggle, drawer:aside, host:document.body,
+    footer:document.querySelector(".parent-system-footer"),
+    caption:document.querySelector(".parent-home-footer > span")
+  }));
   toggle.addEventListener("click", () => {
     const opening = !document.body.classList.contains("parent-nav-open");
     document.body.classList.toggle("parent-nav-open", opening);

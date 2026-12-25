@@ -218,9 +218,11 @@
     .warn{color:var(--warn);font-weight:900}
     .bad{color:#ff7b7b;font-weight:900}
   </style>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css">
 </head>
 
-<body>
+<body class="coach-shell-page" data-coach-area="athletes">
+<div data-coach-shell-content>
 <main class="wrap">
   <header class="hero">
     <h1>Ceremonies Hub</h1>
@@ -508,5 +510,7 @@
   });
 </script>
 
+</div>
+<script src="/coaches/_ui/coach-shell.js"></script>
 </body>
 </html>

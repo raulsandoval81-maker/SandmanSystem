@@ -46,7 +46,7 @@ function active(path){
   if(path==="/athletes/arsenal/" && here.startsWith("/athletes/lanes/")) return true;
   if(path==="/athletes/combat-iq/") return here.startsWith("/athletes/combat-iq/");
   if(path==="/communications/athlete/") return here==="/communications/athlete/" || here.endsWith("/communications/athlete/index.html");
-  if(path.includes("announcements")) return here.includes("announcements");
+  if(path.includes("announcements")) return here.includes("announcements") || here === "/athletes/bulletin/";
   if(path.includes("schedule")) return here.includes("schedule");
   return here.startsWith(path);
 }
@@ -142,7 +142,11 @@ const footer=document.createElement("footer");footer.className="athlete-shell-fo
 applyTheme(localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
 applyLanguage(localStorage.getItem(LANGUAGE_KEY) || "en");
-const menu=header.querySelector(".athlete-menu-button");const closeButton=drawer.querySelector(".athlete-drawer-close");let returnFocus=null;
+const menu=header.querySelector(".athlete-menu-button");
+  import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
+    role:"Athlete", header, row:header.firstElementChild, toggle:menu, drawer, footer
+  }));
+const closeButton=drawer.querySelector(".athlete-drawer-close");let returnFocus=null;
 menu.disabled=true;
 function openDrawer(){returnFocus=document.activeElement;drawer.classList.add("is-open");backdrop.classList.add("is-open");drawer.setAttribute("aria-hidden","false");menu.setAttribute("aria-expanded","true");document.documentElement.classList.add("athlete-drawer-open");closeButton.focus()}
 function closeDrawer(){drawer.classList.remove("is-open");backdrop.classList.remove("is-open");drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");document.documentElement.classList.remove("athlete-drawer-open");if(returnFocus instanceof HTMLElement)returnFocus.focus()}
@@ -175,15 +179,6 @@ async function hydrateNavigation(){
       drawer.querySelector("[data-athlete-links]").textContent="Journey unavailable";
       return;
     }
-    const crest = document.createElement("img");
-    crest.className = "athlete-shell-footer__crest";
-    crest.src = "/assets/img/brand/sandman-combat-shield-transparent.png";
-    crest.alt = "";
-    crest.width = 28;
-    crest.height = 32;
-    crest.loading = "lazy";
-    footer.prepend(crest);
-    footer.classList.add("athlete-shell-footer--branded");
     const iqAccess = combatIqAgeAccess(resolved.athlete);
     const iqAllowed = iqAccess.allowed;
     const messageAllowed = experience === "full" && iqAccess.age !== null && iqAccess.age >= 14;
