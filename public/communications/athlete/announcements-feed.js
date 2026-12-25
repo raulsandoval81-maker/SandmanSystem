@@ -94,9 +94,13 @@ try {
 function render(items){
   const sorted=sortPinnedThenNewest(items);
   emptyEl.style.display=sorted.length?"none":"block";
-  feedEl.innerHTML=sorted.map(d=>noticeCard(d,isLaneCard(d)?renderLaneCard(d):renderAnnouncementCard(d))).join("");
+  const recent=new Set([...sorted].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""))).slice(0,2).map(n=>n.id));
+  const visible=sorted.filter(n=>n.pinned||n.unread||recent.has(n.id));
+  const history=sorted.filter(n=>!visible.includes(n));
+  const card=(n,expanded=false)=>noticeCard(n,isLaneCard(n)?renderLaneCard(n):renderAnnouncementCard(n),{expanded});
+  feedEl.innerHTML=visible.map(n=>card(n,true)).join("")+(history.length?`<details data-bulletin-history><summary>Older read notices (${history.length})</summary>${history.map(n=>card(n)).join("")}</details>`:"");
   bindNotices(feedEl,sorted,"athlete",ATHLETE_ID);
 }
-const load=()=>loadNotices("athlete",ATHLETE_ID,{root:feedEl,renderOlder:render}).then(render).catch(()=>showError("Unable to load announcements."));
+const load=()=>loadNotices("athlete",ATHLETE_ID,{root:feedEl,renderOlder:render,includeUnread:true}).then(render).catch(()=>showError("Unable to load announcements."));
 refreshOnReturn(load);
 await load();
