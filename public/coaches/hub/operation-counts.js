@@ -65,6 +65,11 @@ async function loadOperationCounts() {
   setDailyStatus("Checking count…");
   try {
     const coach = await requireCoach();
+    const staff = coach.staff || {};
+    const name = [staff.preferredName, staff.firstName, staff.displayName, staff.fullName, staff.name, coach.user?.displayName]
+      .find(value => typeof value === "string" && value.trim());
+    const greeting = document.getElementById("coachName");
+    if (greeting && name) greeting.textContent = " " + name.trim().replace(/^Coach\s+/i, "");
     const locationId = safeLocationId(coach);
     if (!locationId) {
       setDailyStatus("Count unavailable", "No Coach location or user scope.");

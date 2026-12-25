@@ -20,10 +20,11 @@
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
   const activeArea = routeArea || body.dataset.coachArea || "";
   const bilingual = body.hasAttribute("data-coach-bilingual");
+  const home = currentPath === "/coaches/hub/";
   const navGroups = [
     { links: [["Coach Home", "/coaches/hub/", "home"]] },
-    { label: "Coach Operations", links: [["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["Emergency Operations", "/coaches/safety/", "emergency"], ["System Operations", "/coaches/system/", "system"]]},
-    { label: "Workspace", links: [["Settings", "/coaches/settings/", "settings"]] }
+    { label: "Coach Operations", links: [["Emergency Operations", "/coaches/safety/", "emergency"], ["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["System Operations", "/coaches/system/", "system"]]},
+
   ];
   // Practice is one guided lifecycle. Internal stages are intentionally not
   // exposed as free-standing navigation destinations.
@@ -48,12 +49,13 @@
   shell.className = "coach-shell";
   shell.innerHTML = `
     <aside id="coachShellDrawer" class="coach-shell__drawer" aria-label="Coach navigation">
-      <div class="coach-shell__drawer-header"><span class="coach-shell__drawer-system">Sandman Combat System™</span><span class="coach-shell__drawer-role">Coach</span></div>
+      <div class="coach-shell__drawer-header"><span class="coach-shell__drawer-system">Sandman Combat System™</span><span class="coach-shell__drawer-role">Coach Menu</span></div>
       <nav class="coach-shell__nav">${navGroups.map((group) => `${group.label ? `<div class="coach-shell__nav-label">${group.label}</div>` : ""}${group.links.map(([label, href, area]) => { const active = area === activeArea; const primary = `<a class="coach-shell__nav-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; return primary; }).join("")}`).join("")}</nav>
+      <a class="coach-shell__nav-link coach-shell__settings${activeArea === "settings" ? " is-active" : ""}" href="/coaches/settings/"${activeArea === "settings" ? ' aria-current="page"' : ""}>Settings</a>
     </aside>
     <div id="coachShellBackdrop" class="coach-shell__backdrop" hidden></div>
     <div class="coach-shell__workspace">
-      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">Sandman Combat System™</a><div class="coach-shell__page-name">${pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
+      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">${home ? "Sandman Coach" : "Sandman Combat System™"}</a><div class="coach-shell__page-name">${home ? "Combat · Strength · Honor" : pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       ${activeArea === "competition" ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Competition tools">${competitionLinks.map(([label, href, context]) => { const active = context === activeCompetitionContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       ${activeArea === "team" ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Team tools">${teamLinks.map(([label, href, context]) => { const active = context === activeTeamContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
@@ -97,10 +99,28 @@
     backdrop.hidden = true;
     if (restoreFocus && window.innerWidth <= 900) menuToggle.focus();
   }
-  const communicationLinks=document.createElement("div");
-  communicationLinks.innerHTML=`<a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
-    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>`;
-  drawer.querySelector("nav").append(communicationLinks);
+  const nav = drawer.querySelector("nav");
+  nav.insertAdjacentHTML("beforeend", `
+    <div class="coach-shell__nav-label">Communication</div>
+    <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>`);
+  const currentLink = [...nav.querySelectorAll("[data-member-alert]")].find(link => link.pathname === currentPath);
+  if (currentLink) {
+    const previous = nav.querySelector(".is-active");
+    previous?.classList.remove("is-active");
+    previous?.removeAttribute("aria-current");
+    currentLink.classList.add("is-active");
+    currentLink.setAttribute("aria-current", "page");
+  }
+  if (home) {
+    for (const [area, route] of [["competition", "competition"], ["emergency", "safety"]]) {
+      const badge = document.createElement("span");
+      badge.className = "home-card__count";
+      badge.dataset.operationCount = area;
+      badge.hidden = true;
+      nav.querySelector(`[href="/coaches/${route}/"]`).append(badge);
+    }
+  }
   const counts=import("/assets/js/notice-attention.js").then(m=>m.drawerRefresh(()=>m.refreshCommunications("coach")));
   const refreshCounts=(force=false)=>counts.then(load=>load(force)).catch(()=>{});
   import("/assets/js/notice-attention.js").then(m=>m.watchAttention(()=>refreshCounts(true)));
