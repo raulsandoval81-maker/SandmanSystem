@@ -49,6 +49,7 @@ export async function loadNotices(role, athleteId, options = {}) {
         ...query,
         countOnly: !!query.countOnly || metadataOnly,
         includePins: metadataOnly && !query.archiveOnly,
+        includeUnread: metadataOnly && !query.archiveOnly && role === "athlete" && !!query.includeUnread,
         after,
       });
       if (metadataOnly) older.push(after);
@@ -105,8 +106,8 @@ export async function loadNotices(role, athleteId, options = {}) {
   }
 }
 
-export function noticeCard(item, body) {
-  return `<details data-notice="${esc(item.id)}" style="padding:14px;border:1px solid #364968;border-radius:12px;margin-bottom:10px">
+export function noticeCard(item, body, {expanded=false} = {}) {
+  return `<details ${expanded?'open data-explicit-read="true"':''} data-notice="${esc(item.id)}" style="padding:14px;border:1px solid #364968;border-radius:12px;margin-bottom:10px">
     <summary style="cursor:pointer;font-weight:750;overflow-wrap:anywhere">
       ${item.pinned ? "★ Important · " : ""}${esc(item.title || item.sub || "Announcement")}
     </summary>${body}</details>`;
@@ -121,10 +122,12 @@ export function bindNotices(root, items, role, athleteId) {
     flag.textContent = "● Unread · ";
     flag.style.color = "#edc458";
     row.querySelector("summary").prepend(flag);
-    row.addEventListener("toggle", () => {
+    let readButton;
+    const markRead = () => {
       if (!row.open || !item.unread) return;
       item.unread = false;
       flag.hidden = true;
+      if(readButton) readButton.hidden=true;
       ++revision;
       const refresh = () => {
         if (summary) {
@@ -147,11 +150,16 @@ export function bindNotices(root, items, role, athleteId) {
         } catch {
           item.unread = true;
           flag.hidden = false;
+          if(readButton)readButton.hidden=false;
           flag.textContent = "Read not saved · Reopen to retry · ";
           refresh();
         }
       });
-    });
+    };
+    if(row.dataset.explicitRead){
+      readButton=document.createElement("button");readButton.type="button";readButton.className="btn";readButton.textContent="Mark as read";row.append(readButton);
+      readButton.addEventListener("click",markRead);
+    }else row.addEventListener("toggle",markRead);
   }
 }
 
