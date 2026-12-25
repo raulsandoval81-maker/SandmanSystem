@@ -496,3 +496,29 @@ test("document-ID notice cursors work without timestamps and preserve guardian d
   }
   await deny(read(undefined, { after: { id: "test00" } }));
 });
+
+
+test("Bulletin denial diagnostics log only fixed reasons and keep public errors generic", async (t) => {
+  const { bulletin } = require("../lib/modules/parent/bulletin");
+  const logger = require("firebase-functions/logger");
+  const logs = [];
+  t.mock.method(logger, "warn", (...args) => logs.push(args));
+  const id = "diagnostic-child", uid = "diagnostic-parent";
+  const call = (auth, data = {}) => bulletin.run({ auth, data: { role: "parent", athleteId: id, ...data } });
+  const reject = async (invoke, reason) => {
+    const before = logs.length;
+    await assert.rejects(invoke(), e => e.code === "permission-denied" && e.message === "Notice unavailable" && e.details === undefined);
+    assert.deepEqual(logs.slice(before), [["bulletin_denied", { reason }]]);
+  };
+  await reject(() => call(undefined), "auth_required");
+  await reject(() => call({ uid, token: { firebase: { sign_in_provider: "anonymous" } } }), "anonymous_session");
+  await reject(() => call({ uid }, { athleteId: "../invalid" }), "invalid_athlete_id");
+  await reject(() => call({ uid }), "athlete_missing");
+  await set("athletes/" + id, { authUid: "diagnostic-self", locationId: "diagnostic-west", age: 12, discipline: "wrestling" });
+  await reject(() => call({ uid }), "guardian_not_authorized");
+  await set("parentAthleteLinks/diagnostic-child", { parentUid: uid, athleteUid: id, status: "inactive" });
+  await reject(() => call({ uid }), "guardian_explicit_denial");
+  await set("parentAthleteLinks/diagnostic-child", { status: "active" });
+  await set("athletes/" + id, { authUid: uid });
+  await reject(() => call({ uid }), "parent_self_account");
+});
