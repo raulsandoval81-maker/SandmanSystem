@@ -307,9 +307,9 @@ function polishFamilySnapshot() {
 }
 
 function ensureParentFooter() {
-  if (document.querySelector(".parent-system-footer")) return;
-
-  const footer = document.createElement("footer");
+  let footer = document.querySelector(".parent-system-footer");
+  if (!footer) {
+  footer = document.createElement("footer");
   footer.className = "parent-system-footer";
   footer.innerHTML = `
     <div class="parent-system-footer__inner">
@@ -318,6 +318,12 @@ function ensureParentFooter() {
   `;
 
   document.body.appendChild(footer);
+  }
+  if (!footer.querySelector("[data-parent-support]")) {
+    const support = document.createElement("span"); support.dataset.parentSupport = "";
+    support.innerHTML = ` <a href="/connect/message.html">Contact Management</a> · <a href="/communications/safety.html" referrerpolicy="no-referrer">Safety &amp; Support</a>`;
+    (footer.querySelector(".parent-system-footer__inner") || footer).append(support);
+  }
 }
 
 function initParentShell() {
