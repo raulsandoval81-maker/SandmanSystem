@@ -1,0 +1,21 @@
+{
+  "application": "4369e8cb2c2d4b0825ed37630500da43392264bc",
+  "previousApplication": "9a6d5f3d3ae5f0870c0e4596a9d3973f56315524",
+  "testedHead": "f8fd12e215ad0000812d8742883729900bc1b265",
+  "project": "sandmandashboard",
+  "hostingVersion": "sites/sandman-main/versions/6dd7b3c9ad9f131f",
+  "hostingReleaseId": "1798169239817000",
+  "ruleset": "projects/sandmandashboard/rulesets/26633522-96da-4e8e-b7b8-7bf425d6c5d2",
+  "rulesSha": "a0beded2afaab1fe63a9c5d601b58eecb948820e73df24b00179eb4dde59173c",
+  "safeguardingActivation": false,
+  "assets": {
+    "/communications/parent/announcements-feed.js": {
+      "previous": "afe9dfb40c3fbc42377b46bb56a7eff225114c83",
+      "candidate": "b2295666387e4135bc29ada66417394cabe3f18f"
+    }
+  },
+  "bulletin": {
+    "revision": "bulletin-00004-xos",
+    "sha": "0a2a960903b530df82ba669a13bdc31a9acf8589b67aa1cf84acc18a943a3b71"
+  }
+}
