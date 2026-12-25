@@ -255,15 +255,7 @@ async function resolveLinkedAthlete() {
     return null;
   }
 
-  const athleteUid =
-    String(
-      athlete.id ||
-      athlete.athleteUid ||
-      athlete.uid ||
-      ""
-    )
-      .trim()
-      .toUpperCase();
+  const athleteUid = typeof athlete.id === "string" ? athlete.id : "";
 
   if (!athleteUid) {
     return null;
@@ -464,11 +456,7 @@ async function boot() {
       return;
     }
 
-    currentAthleteUid =
-      String(
-        athlete.athleteUid || ""
-      )
-        .trim();
+    currentAthleteUid = athlete.athleteUid;
 
     currentDiscipline =
       getAthleteDiscipline(
