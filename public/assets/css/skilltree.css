@@ -276,3 +276,11 @@ body.f4-athlete .simplified-tree .skilltree-header h1,
 body.f4-athlete .simplified-tree .rank-tree:not(.locked-rank)>h2{color:var(--f4-gold-bright)}
 body.f4-athlete .simplified-tree .simple-skill,
 body.f4-athlete .simplified-tree .family-progress{background:var(--f4-charcoal-2);border-color:var(--f4-line)}
+
+/* Completed tiers alone: open on athlete request; current and locked cards unchanged. */
+.simplified-tree .completed-rank > summary{cursor:pointer;display:flex;align-items:center;gap:8px;color:inherit;min-height:44px;list-style:none}
+.simplified-tree .completed-rank > summary::-webkit-details-marker{display:none}
+.simplified-tree .completed-rank > summary::after{content:"▸";font-size:1.35rem;flex:none;margin-inline-start:auto}
+.simplified-tree .completed-rank[open] > summary::after{content:"▾"}
+.simplified-tree .completed-rank > summary > h2{display:flex;align-items:center;gap:12px;margin:0;min-width:0;flex:1;font-size:inherit;color:inherit;flex-wrap:wrap}
+.simplified-tree .completed-rank > summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
