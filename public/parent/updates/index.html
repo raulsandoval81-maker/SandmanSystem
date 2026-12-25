@@ -186,10 +186,23 @@
       }
     }
     #updates-more-wrap[hidden], .unread-flag[hidden]{display:none!important}
-  .update-filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
-    .update-filters select,.update-filters button,.mark-read-btn{font:inherit;padding:10px;border-radius:10px;border:1px solid #d5af54;background:#0e2039;color:#ffdb85;max-width:100%}
-    .update-filters button:disabled{opacity:.45}
-    .update-filters input{width:auto;accent-color:#d5af54}
+    .update-filters{display:grid;gap:10px;margin:16px 0}
+    .update-filters select,.update-filters button{font:inherit;font-weight:700;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-soft);color:var(--text);max-width:100%}
+    .update-filters select{width:100%;color-scheme:light}
+    body.theme-night .update-filters select{color-scheme:dark}
+    .update-period{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);min-width:0}
+    .update-period label{position:relative;display:block;cursor:pointer}
+    .update-period input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+    .update-period span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:8px;font-weight:800;color:var(--text)}
+    .update-period input:checked + span{background:var(--panel);border-color:var(--gold-deep);color:var(--text)}
+    .update-period input:focus-visible + span,.update-filters select:focus-visible,.update-filters button:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
+    .update-filter-options{display:flex;gap:8px;flex-wrap:wrap}
+    .update-filter-options label{display:flex;align-items:center;gap:7px;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--text);font-weight:700;cursor:pointer}
+    .update-filter-options input{width:auto;accent-color:var(--gold-deep)}
+    .update-filter-options label:has(input:disabled){opacity:.65;cursor:not-allowed}
+    .update-filters button{justify-self:end;cursor:pointer}
+    .update-filters button:disabled{opacity:.65;cursor:not-allowed}
+    .mark-read-btn{font:inherit;padding:10px;border-radius:10px;border:1px solid #d5af54;background:#0e2039;color:#ffdb85;max-width:100%}
     .parent-update-row .parent-update-summary{padding:12px 16px}
   </style>
 </head>
@@ -218,10 +231,15 @@
       </div>
 
       <div class="update-filters">
-        <label><input id="archive-updates" type="checkbox"> Archive</label>
         <select aria-label="Athlete" id="athlete-filter"><option value="">All athletes</option></select>
-        <label><input id="only-unread" type="checkbox"> Unread</label>
-        <label><input id="milestones" type="checkbox"> Milestones</label>
+        <fieldset class="update-period" aria-label="Update history">
+          <label><input id="recent-updates" type="radio" name="update-period" value="recent" checked><span>Recent</span></label>
+          <label><input id="archive-updates" type="radio" name="update-period" value="archive"><span>Archive</span></label>
+        </fieldset>
+        <div class="update-filter-options">
+          <label><input id="only-unread" type="checkbox"> Unread</label>
+          <label><input id="milestones" type="checkbox"> Milestones</label>
+        </div>
         <button id="read-all" type="button">Mark All as Read</button>
       </div>
       <div
