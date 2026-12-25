@@ -1,0 +1,83 @@
+body [data-portal-header] {
+  border-bottom:3px solid #d6b559;
+  font-family:system-ui,sans-serif;
+}
+body [data-portal-row] {
+  box-sizing:border-box;
+  min-height:72px;
+  align-items:center;
+  gap:12px;
+  padding-block:9px;
+}
+body [data-portal-row]:not(.coach-shell__header-inner) {
+  display:flex;
+  justify-content:flex-start;
+}
+body [data-portal-row] > div {min-width:0; overflow-wrap:anywhere}
+body [data-portal-row] h1 {font-size:1.05rem; line-height:1.2; margin:0; letter-spacing:.04em}
+body [data-portal-row] :is(.identity,.admin-identity,.admin-eyebrow) {font-size:.72rem; margin:2px 0}
+body [data-portal-toggle] {
+  order:-1; flex:none; min-width:42px; min-height:42px;
+  border-radius:12px; padding:6px 10px; font-weight:800;
+}
+body [data-portal-drawer] {
+  overflow-y:auto; overscroll-behavior:contain; font-family:system-ui,sans-serif;
+}
+body [data-portal-drawer] a[aria-current="page"] {
+  box-shadow:inset 4px 0 #d6b559; font-weight:850;
+}
+body [data-portal-drawer] :focus-visible,body [data-portal-toggle]:focus-visible {
+  outline:3px solid #d6b559; outline-offset:-3px;
+}
+body footer[data-portal-stamp] {
+  position:static; display:flex; align-items:center; justify-content:center;
+  width:100%; margin:0 auto; padding:24px 12px; gap:8px; box-sizing:border-box;
+  font:700 .78rem/1.4 system-ui,sans-serif; text-align:center; letter-spacing:.02em;
+  background:transparent; color:inherit;
+}
+body footer[data-portal-stamp] > img {width:28px;height:32px;object-fit:contain;flex:none}
+.portal-arrival,.portal-commitment {margin:24px auto;text-align:center;max-width:680px}
+.portal-arrival img {width:192px;max-width:100%;height:auto}
+.portal-arrival h2 {font:850 clamp(1.4rem,3vw,2rem)/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
+.portal-commitment {border:1px solid #bc994f;border-radius:16px;padding:24px}
+.portal-commitment h3 {margin:20px 0 4px}
+.portal-commitment p {margin:0}
+@media(max-width:640px) {
+  body [data-portal-row] {min-height:66px;gap:8px}
+  body [data-portal-row] h1 {font-size:.92rem}
+  body [data-portal-row] .header-actions:has(#signOutBtn:only-child) {display:none}
+}
+body [data-portal-drawer] .portal-dismiss {
+  display:block; align-self:flex-end; width:42px; height:42px; flex:none;
+  margin:0 0 8px auto; color:inherit; background:none; border:1px solid #bc994f;
+  border-radius:12px; font:700 1.5rem system-ui; cursor:pointer;
+}
+body [data-persistent] .portal-dismiss {display:none}
+body [data-portal-header="Coach"] .coach-shell__header-line {display:none}
+body [data-portal-row].coach-shell__header-inner {display:flex;justify-content:flex-start}
+body [data-portal-row] .coach-shell__header-center {text-align:left}
+body [data-portal-row] .coach-shell__header-right {margin-left:auto}
+body [data-portal-row] .coach-shell__brand {font-size:1.05rem}
+body [data-portal-row] .coach-shell__page-name {font-size:.73rem;letter-spacing:.12em}
+body [data-portal-drawer="Coach"] button.coach-shell__nav-link {
+  text-align:left; background:transparent; border:0; color:inherit; cursor:pointer;
+}
+@media print {
+  [data-portal-header],[data-portal-drawer],body footer[data-portal-stamp] {display:none!important}
+  body .coach-shell__workspace {margin:0}
+}
+body [data-portal-drawer="Coach"] :is(.portal-dismiss,button.coach-shell__nav-link) {
+  color:#fffaf0; background:#181818;
+}
+body [data-portal-drawer="Coach"] button.coach-shell__nav-link {
+  justify-content:center; min-height:44px; font:800 .95rem system-ui;
+}
+body [data-portal-header="Parent"] > div {
+  display:flex; flex-direction:column-reverse;
+}
+body [data-portal-header="Parent"] > div a {font-size:1.05rem}
+body [data-portal-header="Parent"] > div p {margin:0}
+@media screen {
+  /* The certificate preview keeps its physical print width. */
+  .portal-print-workspace {max-width:100%;overflow-x:auto}
+}

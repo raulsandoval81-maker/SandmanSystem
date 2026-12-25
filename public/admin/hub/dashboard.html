@@ -27,7 +27,7 @@
       <div class="admin-header__inner">
         <div>
           <p class="admin-eyebrow">Sandman System Administration</p>
-          <h1>Admin Hub</h1>
+          <h1>Sandman Admin</h1>
           <p id="adminIdentity" class="admin-identity">Verifying access…</p>
         </div>
         <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="adminSidebar">
@@ -43,6 +43,10 @@
       <button class="admin-sidebar-backdrop" type="button" aria-label="Close Admin navigation" tabindex="-1"></button>
 
       <main class="admin-wrap">
+        <section class="portal-arrival">
+          <img src="/assets/images/brand/parent-overseer-garden.webp" width="192" height="192" alt="">
+          <h2>Welcome home<span id="arrivalName"></span></h2>
+        </section>
         <section class="admin-hero">
           <p class="admin-section-label">Overview</p>
           <h1>System governance and oversight</h1>
@@ -88,6 +92,13 @@
             <article class="admin-card"><p class="admin-card__label">Documents</p><h3>Policies &amp; Templates</h3><p>Open the existing Admin policy, waiver, and reference documents.</p><a class="admin-button" href="/admin/docs/">Open Documents</a></article>
           </div>
         </section>
+        <section class="portal-commitment">
+          <h2>Admin Commitment</h2>
+          <article class="admin-card"><p class="admin-card__label">Creed</p><h3>Protect the standard</h3><p>Never compromise what the system stands for.</p></article>
+          <article class="admin-card"><p class="admin-card__label">Code</p><h3>Maintain trust</h3><p>Enforce the rules and preserve structure and accountability.</p></article>
+          <article class="admin-card"><p class="admin-card__label">Goal</p><h3>Support execution</h3><p>Remove system-level friction while respecting operational ownership.</p></article>
+          <article class="admin-card"><p class="admin-card__label">Mission</p><h3>Protect the future</h3><p>Audit, correct, and strengthen the system over time.</p></article>
+        </section>
       </main>
     </div>
     <footer class="admin-footer">Sandman System Admin · Governance and oversight</footer>
@@ -100,6 +111,8 @@
     try {
       const admin = await requireAdmin();
       identityEl.textContent = admin?.email ? `Active Admin · ${admin.email}` : "Active Admin";
+      const name = admin.staff?.fullName || admin.staff?.displayName || admin.email;
+      if (name) document.getElementById("arrivalName").textContent = ", " + name;
       shell.hidden = false;
     } catch (error) {
       const returnUrl = encodeURIComponent(window.location.pathname);

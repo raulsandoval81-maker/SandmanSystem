@@ -255,8 +255,8 @@
     <section class="parent-home-welcome" aria-labelledby="parentHomeWelcome">
       <img class="parent-home-garden" src="/assets/images/brand/parent-overseer-garden.webp" alt="" width="192" height="192" />
       <div>
-        <h1 id="parentHomeWelcome"><span id="familyWelcomeEn" class="en">Welcome back,
-Sandman Family</span><span id="familyWelcomeEs" class="es">Bienvenida,
+        <h1 id="parentHomeWelcome"><span id="familyWelcomeEn" class="en">Welcome home,
+Sandman Family</span><span id="familyWelcomeEs" class="es">Bienvenida a casa,
 familia Sandman</span></h1>
         <p><span class="en">Building stronger athletes. Strengthening families together.</span><span class="es">Formamos atletas más fuertes. Juntos fortalecemos a las familias.</span></p>
       </div>
@@ -366,8 +366,8 @@ async function loadFamilySnapshot() {
     });
     if (athletes.length > 1 && surnames[0] &&
         surnames.every(name => name.toLowerCase() === surnames[0].toLowerCase())) {
-      document.getElementById("familyWelcomeEn").textContent = `Welcome back,\n${surnames[0]} Family`;
-      document.getElementById("familyWelcomeEs").textContent = `Bienvenida,\nfamilia ${surnames[0]}`;
+      document.getElementById("familyWelcomeEn").textContent = `Welcome home,\n${surnames[0]} Family`;
+      document.getElementById("familyWelcomeEs").textContent = `Bienvenida a casa,\nfamilia ${surnames[0]}`;
     }
   } catch (error) {
     setCount("Sign in to view athletes", "Inicie sesión para ver atletas");
