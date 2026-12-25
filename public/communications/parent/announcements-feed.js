@@ -229,8 +229,8 @@ async function resolveLinkedAthlete() {
     athlete = athletes.find((item) => {
       const uid =
         String(
-          item.athleteUid ||
           item.id ||
+          item.athleteUid ||
           item.uid ||
           ""
         )
@@ -257,10 +257,9 @@ async function resolveLinkedAthlete() {
 
   const athleteUid =
     String(
-      athlete.athleteUid ||
       athlete.id ||
+      athlete.athleteUid ||
       athlete.uid ||
-      requestedAthleteUid ||
       ""
     )
       .trim()
@@ -469,8 +468,7 @@ async function boot() {
       String(
         athlete.athleteUid || ""
       )
-        .trim()
-        .toUpperCase();
+        .trim();
 
     currentDiscipline =
       getAthleteDiscipline(
