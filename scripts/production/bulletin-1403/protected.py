@@ -2,6 +2,8 @@
 
 import io, json, os, re, subprocess, sys, zipfile, gzip
 from pathlib import Path
+from datetime import datetime, timezone
+from urllib.request import Request, build_opener
 from scope import EXTRA, LIVE, PRESERVED, HERE, ROOT, APP, DELETE, sha, need, git, rules, public
 from kit import checked, TARGETS
 
@@ -22,6 +24,42 @@ cloudfunctions.functions.sourceCodeGet cloudfunctions.functions.sourceCodeSet
 cloudfunctions.operations.get run.services.get run.services.getIamPolicy
 cloudfunctions.functions.getIamPolicy firebaserules.rulesets.get firebaserules.rulesets.create
 firebaserules.releases.get firebaserules.releases.update datastore.databases.get datastore.entities.get datastore.entities.list""".split()
+
+
+DATABASE = "projects/" + PROJECT + "/databases/(default)"
+DATABASE_READS = frozenset(("datastore.databases.get", "datastore.entities.get", "datastore.entities.list"))
+
+
+def database_iam(token, permission):
+    """Require Google's explicit policy verdict for the exact protected identity and database."""
+    need(permission in DATABASE_READS, "invalid permission scope")
+    resource = {"name": DATABASE, "service": "firestore.googleapis.com",
+                "type": "firestore.googleapis.com/Database"}
+    query = {"principal": host.PRODUCTION_PRINCIPAL,
+             "fullResourceName": "//firestore.googleapis.com/" + DATABASE,
+             "permission": permission,
+             "conditionContext": {"resource": resource,
+                                  "request": {"receiveTime": datetime.now(timezone.utc).isoformat()}}}
+    request = Request("https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
+                      data=json.dumps({"accessTuple": query}).encode(),
+                      headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+    # Never log the policy explanation, bindings or resource contents.
+    with build_opener(read.NoRedirect()).open(request, timeout=25) as response:
+        verdict = json.load(response)
+    echoed = verdict.get("accessTuple", {})
+    return (verdict.get("overallAccessState") == "CAN_ACCESS"
+            and all(echoed.get(k) == query[k] for k in ("principal", "fullResourceName", "permission"))
+            and echoed.get("conditionContext", {}).get("resource") == resource)
+
+
+def verify_permissions(token, granted):
+    # Every permission requires an affirmative IAM decision. The project
+    # cannot evaluate database conditions. Reads alone never grant authority.
+    missing = sorted(set(PERMISSIONS) - set(granted))
+    print("project probe negatives", missing)
+    for permission in missing:
+        need(permission in DATABASE_READS and database_iam(token, permission),
+             "protected identity insufficient: " + permission)
 
 
 PREVIOUS = {"release":"preflight", "activate":"release", "rollback":"activate"}
@@ -292,6 +330,7 @@ def audit_report():
 
 def audit():
     report = audit_report()
+    need(report.get("readScope") == DATABASE, "wrong audit database")
     print("aggregate coverage", json.dumps(report["counts"], sort_keys=True))
     need(not report["stop"], "ambiguous scope or possible reader loss")
     return report["version"]
@@ -335,9 +374,7 @@ def inspect(t, plan):
     perms = read.request(
         t, read.CRM + "projects/" + PROJECT + ":testIamPermissions", PERMISSIONS
     )
-    missing = sorted(set(PERMISSIONS) - set(perms.get("permissions", [])))
-    print("missing permissions", missing)
-    need(not missing, "protected identity insufficient")
+    verify_permissions(t, perms.get("permissions", []))
     policy = policy_evidence(t)
     print("verified unchanged Youth revisions (older than #1340)", json.dumps(policy, sort_keys=True))
     functions = {n: snapshot(t, n) for n in TARGETS}

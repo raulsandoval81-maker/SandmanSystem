@@ -187,12 +187,18 @@ export function enrollmentScopes(
       uncertain(a, currentRoster(a) || activated) ||
       uncertain(r) ||
       duplicates.has(id) ||
-      !valid(locationId) ||
+      (locationId != null && locationId !== "" && !valid(locationId)) ||
       (academyId && !valid(academyId)) ||
       (r.academyId && a.academyId && r.academyId !== a.academyId) ||
       (r.discipline && disciplineId(r.discipline) !== id)
     ) {
       rejected.push("conflict");
+      continue;
+    }
+    // A roster label cannot substitute for a placement. Keep this denial
+    // distinct from malformed, duplicate or contradictory authorizations.
+    if (!locationId) {
+      rejected.push("missingPlacement");
       continue;
     }
     const track = journey(

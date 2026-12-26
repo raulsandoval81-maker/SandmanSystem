@@ -100,6 +100,40 @@ function summarize({
       bump("enrollment.unsafeMatch");
     if (currentRoster(a) && !a.isDev && inactive(a))
       bump("enrollment.conflictingAuthority");
+    // Roster-only history is never a grant. Missing site on an otherwise
+    // evidenced enrollment still requires private Management review.
+    const missing = rejected.includes("missingPlacement");
+    const placementEvidence = (row) =>
+      row.active === true ||
+      !!row.enrollmentIntakeId ||
+      !!row.enrollmentProposalId ||
+      !!row.placement?.locationId ||
+      [row.memberStatus, row.enrollmentStatus].some((v) =>
+        ["active", "current", "enrolled"].includes(
+          String(v).trim().toLowerCase(),
+        ),
+      );
+    const liveAssignment = (x) => {
+      if (x.status !== "active" || !x.approvedBy || inactive(x)) return false;
+      const end = x.activeTo?.toMillis?.() ?? Date.parse(x.activeTo);
+      return !Number.isFinite(end) || end >= now.getTime();
+    };
+    const rosterOnly =
+      missing &&
+      !scopes.length &&
+      currentRoster(a) &&
+      rejected.every((reason) => reason === "missingPlacement") &&
+      !placementEvidence(a) &&
+      !byAthlete.get(a.id)?.some(liveAssignment) &&
+      !Object.values(a.disciplines || {}).some(
+        (r) =>
+          r &&
+          typeof r === "object" &&
+          !inactive(r) &&
+          (placementEvidence(r) || positive(r)),
+      );
+    if (missing && !rosterOnly) bump("enrollment.placementReview");
+    if (rosterOnly) bump("athletes.unplacedDenied");
     if (scopes.length) {
       eligible.add(a.id);
       bump("athletes.eligible");
@@ -108,6 +142,7 @@ function summarize({
       bump("athletes.unverified");
       if (
         !a.isDev &&
+        !rosterOnly &&
         (currentRoster(a) ||
           a.active === true ||
           a.memberStatus === "active" ||
@@ -301,6 +336,7 @@ function summarize({
     "staff.ambiguous",
     "links.unsafeMatch",
     "enrollment.reviewCurrent",
+    "enrollment.placementReview",
     "denied.conflict",
     "enrollment.conflictingAuthority",
     "enrollment.unsafeMatch",
@@ -325,7 +361,7 @@ async function audit(db) {
         ),
         athletes: await read(
           db.collection("athletes"),
-          "isCanonical isDev memberStatus authUid parentUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted archived archivedAt deletedAt revokedAt",
+          "enrollmentIntakeId enrollmentProposalId placement.locationId isCanonical isDev memberStatus authUid parentUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted archived archivedAt deletedAt revokedAt",
         ),
         assignments: await read(
           db.collection("athleteCrossTrainingAssignments"),

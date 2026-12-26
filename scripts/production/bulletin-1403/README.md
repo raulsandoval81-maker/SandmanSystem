@@ -138,6 +138,23 @@ Release rechecks the baseline before staging and leaves publishing held.
   privileged writer changes during transition. Assignment, receipt and
   roster snapshot changes stop the phase.
 
+## Follow-up to diagnostic 51980517045
+
+Compare athletes.unplacedDenied and links.noEnrollment against the six
+previous review flags. Counts can overlap and cannot establish identity.
+An old current label with no site and no separate enrollment evidence
+grants nothing, including to a guardian. Leave these records untouched.
+The release still stops for enrollment.placementReview, malformed or
+conflicting scope, excluded verified enrollment or unsafe delivery.
+
+For an actual returning member, Management must confirm the existing UID,
+verified discipline and training facility through Intake Management review.
+Use Approve & Activate only for a valid submitted enrollment for that UID.
+Never mint a replacement athlete. For another training site use the existing
+upsertAthleteCrossTrainingAssignment operation with the enrolled discipline,
+verified home and host, active status and authorized dates. A host assignment
+cannot supply missing home enrollment. Recheck guardian authorization.
+
 ## Owner permission plan, no grants in this PR
 
 The protected principal is github-action-1258739245@sandmandashboard.iam.gserviceaccount.com.
@@ -164,8 +181,17 @@ The protected diagnostic separately checks the default database via the
 read-only transaction, projected queries and a single rosterStatus get on
 an already projected document. It requires the same update time. No names,
 document paths or content are logged. Successful database reads do not
-clear project permission failures. Reconcile each negative probe with the
-IAM owner before preflight. Do not expand access to satisfy the probe.
+clear project permission failures. For each negative database probe require an explicit Google IAM Policy
+Troubleshooter v3 CAN_ACCESS verdict for that permission, the existing
+principal and //firestore.googleapis.com/projects/sandmandashboard/databases/(default).
+The operation is read-only. No successful read can substitute for IAM.
+A mismatched tuple, unknown decision, unavailable API or insufficient
+policy visibility stops preflight. Do not broaden database access. If blocked,
+have the IAM owner review that exact tuple and conditional binding.
+All other permissions require affirmative project probes. For the approved
+window only, the IAM owner can bind a temporary custom role containing
+only the two Rules permissions listed above with a request.time expiry.
+Keep all independent approvals. Verify removal after the window.
 Read-only preflight currently checks all deployment permissions too. Keep
 the deployment window closed until specifically approved. Expire any temporary
 access and verify removal after the window.

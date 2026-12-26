@@ -27,6 +27,43 @@ class Diagnostic(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 d.facility()
 
+    def test_exact_database_iam_verdict(self):
+        permission = "datastore.entities.list"
+        def answer(request, timeout):
+            self.assertEqual(request.full_url,"https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot")
+            query = json.loads(request.data)["accessTuple"]
+            self.assertEqual(query["principal"],p.host.PRODUCTION_PRINCIPAL)
+            self.assertEqual(query["permission"],permission)
+            self.assertEqual(query["fullResourceName"],"//firestore.googleapis.com/projects/sandmandashboard/databases/(default)")
+            query.update(changes)
+            return io.BytesIO(json.dumps(dict(overallAccessState=state,accessTuple=query)).encode())
+
+        with patch.object(p,"build_opener") as opener:
+            opener.return_value.open.side_effect=answer
+            for state,changes,expected in [
+                ("CAN_ACCESS",{},True),("UNKNOWN_INFO",{},False),("CANNOT_ACCESS",{},False),
+                ("CAN_ACCESS",{"principal":"other"},False),
+                ("CAN_ACCESS",{"permission":"datastore.entities.get"},False),
+                ("CAN_ACCESS",{"fullResourceName":"other"},False),
+                ("CAN_ACCESS",{"conditionContext":{}},False)]:
+                self.assertEqual(p.database_iam("token",permission),expected)
+
+    def test_every_permission_required(self):
+        project=set(p.PERMISSIONS)-p.DATABASE_READS
+        with patch.object(p,"database_iam",return_value=True) as check:
+            p.verify_permissions("token",project)
+            self.assertEqual({call.args[1] for call in check.call_args_list},p.DATABASE_READS)
+            for name in project:
+                with self.assertRaises(RuntimeError):
+                    p.verify_permissions("token",set(p.PERMISSIONS)-{name})
+        for denied in p.DATABASE_READS:
+            with patch.object(p,"database_iam",side_effect=lambda token,name:name!=denied),self.assertRaises(RuntimeError):
+                p.verify_permissions("token",project)
+        with patch.object(p,"database_iam",side_effect=TimeoutError),self.assertRaises(TimeoutError):
+            p.verify_permissions("token",project)
+        with patch.object(p,"audit_report",return_value={"readScope":"other","stop":False}),self.assertRaises(RuntimeError):
+            p.audit()
+
     def test_mode_isolation(self):
         original = test_release.Release()
         original.setUp()
@@ -122,6 +159,7 @@ class Diagnostic(unittest.TestCase):
                     },
                 )
             )
+            ctx.enter_context(patch.object(p,"database_iam",return_value=False))
             d.collect("secret", {})
         self.assertEqual(functions.call_count, len(p.TARGETS) + len(p.POLICY_ENTRY))
         output = log.getvalue()

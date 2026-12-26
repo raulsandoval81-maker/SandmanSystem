@@ -212,7 +212,10 @@ test("current roster beats descriptive profile text, archive and restore follow 
     assert.equal(check(patch).counts["athletes.eligible"], undefined);
   }
   assert.equal(check({ rosterStatus: "archived" }).stop, false);
-  assert.equal(check({ locationId: null }).stop, true);
+  assert.equal(
+    check({ locationId: null, enrollmentStatus: "enrolled" }).stop,
+    true,
+  );
   assert.equal(check({ enrollmentStatus: "expired" }).stop, true);
   const legacy = check({ rosterStatus: null, isCanonical: true });
   assert.equal(legacy.stop, false);
@@ -256,4 +259,61 @@ test("enrolled primary and secondary placements stay separate and never invent a
         "wrestling",
       ),
     );
+});
+
+test("unplaced roster labels grant nothing and verified placement gaps still stop release", () => {
+  const athletes = Array.from({ length: 6 }, (_, i) => ({
+    id: "old" + i,
+    rosterStatus: "current",
+    discipline: "wrestling",
+    rank: "Warrior",
+    xp: 8000,
+  }));
+  const links = athletes.map((a) => ({
+    athleteUid: a.id,
+    parentUid,
+    status: "active",
+  }));
+  const check = (patch = {}, assignments = []) =>
+    summarize({
+      ...fixture,
+      links,
+      assignments,
+      athletes: [
+        ...fixture.athletes,
+        ...athletes.map((a) => ({ ...a, ...patch })),
+      ],
+    });
+  const r = check();
+  assert.equal(r.stop, false);
+  assert.equal(r.counts["athletes.unplacedDenied"], 6);
+  assert.equal(r.counts["links.noEnrollment"], 6);
+  assert.equal(r.counts["athletes.eligible"], 1);
+  assert.equal(r.counts["links.active"], undefined);
+  for (const p of [
+    { active: true },
+    { enrollmentIntakeId: "ref" },
+    { memberStatus: "active" },
+    { locationId: "bad/path" },
+    { disciplines: { wrestling: { status: "active" } } },
+    { placement: { locationId } },
+  ])
+    assert.equal(check(p).stop, true);
+  assert.equal(
+    check({}, [{ athleteId: "old0", status: "active", approvedBy: "staff" }])
+      .stop,
+    true,
+  );
+  assert.equal(
+    check({}, [
+      {
+        athleteId: "old0",
+        status: "active",
+        approvedBy: "staff",
+        activeTo: "2001-01-01",
+      },
+    ]).stop,
+    false,
+  );
+  assert.equal(check({ locationId, journey: "r2c" }).counts["links.active"], 6);
 });
