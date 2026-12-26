@@ -3,6 +3,7 @@ import io
 import json
 import os
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
 import diagnostic as d
@@ -34,7 +35,10 @@ class Diagnostic(unittest.TestCase):
             query = json.loads(request.data)["accessTuple"]
             self.assertEqual(query["principal"],p.host.PRODUCTION_PRINCIPAL)
             self.assertEqual(query["permission"],permission)
-            self.assertEqual(query["fullResourceName"],"//firestore.googleapis.com/projects/sandmandashboard/databases/(default)")
+            self.assertEqual(query["fullResourceName"],"//firestore.googleapis.com/projects/889326401061/databases/(default)")
+            self.assertEqual(query["conditionContext"]["resource"],{
+                "name":"projects/sandmandashboard/databases/(default)",
+                "service":"firestore.googleapis.com","type":"firestore.googleapis.com/Database"})
             query.update(changes)
             return io.BytesIO(json.dumps(dict(overallAccessState=state,accessTuple=query)).encode())
 
@@ -45,8 +49,28 @@ class Diagnostic(unittest.TestCase):
                 ("CAN_ACCESS",{"principal":"other"},False),
                 ("CAN_ACCESS",{"permission":"datastore.entities.get"},False),
                 ("CAN_ACCESS",{"fullResourceName":"other"},False),
+                ("CAN_ACCESS",{"fullResourceName":"//firestore.googleapis.com/projects/889326401061/databases/other"},False),
+                ("CAN_ACCESS",{"conditionContext":{"resource":{"name":"projects/sandmandashboard/databases/other"}}},False),
                 ("CAN_ACCESS",{"conditionContext":{}},False)]:
                 self.assertEqual(p.database_iam("token",permission),expected)
+
+    def test_iam_http_error_stays_blocked_and_redacted(self):
+        error = {"error":{"status":"INVALID_ARGUMENT","message":"secret raw text",
+                          "details":[{"reason":"INVALID_RESOURCE_NAME","metadata":{"secret":"private"}},
+                                     {"reason":"private unknown value"}]}}
+        log = io.StringIO()
+        def fail():
+            raise HTTPError("https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
+                            400,"secret",{},io.BytesIO(json.dumps(error).encode()))
+        with contextlib.redirect_stdout(log):
+            d.check("default database IAM datastore.entities.get", fail)
+        row = json.loads(log.getvalue())
+        self.assertEqual(row["status"],"BLOCK")
+        self.assertEqual(row["http"],400)
+        self.assertEqual(row["googleStatus"],"INVALID_ARGUMENT")
+        self.assertEqual(row["googleReasons"],["INVALID_RESOURCE_NAME"])
+        self.assertNotIn("secret",log.getvalue())
+        self.assertNotIn("private",log.getvalue())
 
     def test_every_permission_required(self):
         project=set(p.PERMISSIONS)-p.DATABASE_READS
