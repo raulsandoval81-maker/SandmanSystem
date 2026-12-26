@@ -54,7 +54,7 @@ def attempt(label, fn):
     try:
         return fn()
     except HTTPError as err:
-        evidence = safe_iam_http_error(err) if label.startswith(("default database IAM ", "conditional Rules IAM ", "IAM binding evidence ", "inferred database IAM ")) else {}
+        evidence = safe_iam_http_error(err) if label.startswith(("default database IAM ", "conditional Rules IAM ", "IAM binding evidence ", "conditional database IAM ")) else {}
         emit(label, "BLOCK", http=err.code, **evidence)
     except RuntimeError as err:
         # Only allow fixed validation messages and reviewed module names.
@@ -109,7 +109,8 @@ def google_iam_read(token, url, body):
     }
     p.need(url in allowed, "unexpected IAM endpoint")
     req = Request(url, data=json.dumps(body).encode(), method="POST",
-                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
+                           "x-goog-user-project": p.PROJECT})
     with build_opener(p.read.NoRedirect()).open(req, timeout=25) as response:
         return json.load(response)
 
@@ -147,13 +148,12 @@ def binding_evidence(token, role_id):
 
 def troubleshoot_evidence(token, permission, database=False):
     p.need(permission in (p.DATABASE_READS if database else RULES_WRITES), "unexpected IAM permission")
-    # Let Google infer the resource attributes from the reviewed exact resource;
-    # supply request time so the temporary IAM conditions can be evaluated.
-    resource = ("//firestore.googleapis.com/" + p.DATABASE_ASSET if database else
-                "//cloudresourcemanager.googleapis.com/projects/" + p.PROJECT)
+    resource = p.IAM_PROJECT_RESOURCE
+    context = {"request":{"receiveTime": datetime.now(timezone.utc).isoformat()}}
+    if database:
+        context["resource"] = {"name": p.DATABASE}
     query = {"principal": p.host.PRODUCTION_PRINCIPAL, "fullResourceName": resource,
-             "permission": permission,
-             "conditionContext": {"request":{"receiveTime": datetime.now(timezone.utc).isoformat()}}}
+             "permission": permission, "conditionContext": context}
     out = google_iam_read(token, "https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
                           {"accessTuple": query})
     echoed = out.get("accessTuple", {})
@@ -162,8 +162,10 @@ def troubleshoot_evidence(token, permission, database=False):
     received = echoed.get("conditionContext", {}).get("request", {}).get("receiveTime")
     p.need(isinstance(received, str) and datetime.fromisoformat(received.replace("Z","+00:00")) ==
            datetime.fromisoformat(query["conditionContext"]["request"]["receiveTime"]), "IAM time mismatch")
+    if database:
+        p.need(echoed.get("conditionContext", {}).get("resource", {}).get("name") == p.DATABASE, "IAM resource mismatch")
     decision = out.get("overallAccessState")
-    emit(("inferred database IAM " if database else "conditional Rules IAM ") + permission,
+    emit(("conditional database IAM " if database else "conditional Rules IAM ") + permission,
          "PASS" if decision == "CAN_ACCESS" else "BLOCK",
          verdict=decision if decision in ("CAN_ACCESS", "CANNOT_ACCESS", "UNKNOWN_INFO",
                                           "UNKNOWN_CONDITIONAL", "OVERALL_ACCESS_STATE_UNSPECIFIED")
@@ -177,7 +179,7 @@ def conditional_permission_evidence(token, granted):
         attempt("conditional Rules IAM " + permission,
                 lambda permission=permission: troubleshoot_evidence(token, permission))
     for permission in sorted(p.DATABASE_READS - granted):
-        attempt("inferred database IAM " + permission,
+        attempt("conditional database IAM " + permission,
                 lambda permission=permission: troubleshoot_evidence(token, permission, database=True))
 
 
