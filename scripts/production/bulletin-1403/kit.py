@@ -1,6 +1,6 @@
 """Build from a clean checkout of the immutable application. No cloud access."""
 
-import json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from scope import APP, HERE, ROOT, DELETE, git, manifest, need, rules, sha
 
@@ -17,6 +17,22 @@ def checked():
     plan = json.loads((HERE / "inventory.json").read_text())
     need(plan == manifest(), "reviewed inventory mismatch")
     return plan
+
+
+def held_archive(out):
+    # Keep the scoped reader and staff auth. The temporary publisher has
+    # no write implementation, runtime switch or client-controlled escape.
+    publisher = "lib/modules/parent/bulletinPublisher.js"
+    with zipfile.ZipFile(out / "bulletin.zip") as src:
+        files = {key: src.read(key) for key in src.namelist()}
+    need(sha(files[publisher]) == "96eb9838016324917d1aaa1a8e45d3e8094225de7a221cb6e74512034483ba59",
+         "publisher changed")
+    files[publisher] = (HERE / "held-publisher.cjs").read_bytes()
+    dest = out / "held-bulletin.zip"
+    with zipfile.ZipFile(dest, "w") as z:
+        for key, data in sorted(files.items()):
+            z.writestr(zipfile.ZipInfo(key), data)
+    return sha(dest.read_bytes())
 
 
 def assemble(out):
@@ -71,7 +87,9 @@ def assemble(out):
     result = {
         "app": APP,
         "functions": bundles,
-        "delete": DELETE,
+        "delete": None,
+        "retain": DELETE,
+        "heldBulletinSha256": held_archive(out),
         "deploymentAuthorized": False,
     }
     (out / "receipt.json").write_text(
@@ -86,4 +104,4 @@ if __name__ == "__main__":
         actual == json.loads((HERE / "receipt.json").read_text()),
         "candidate byte mismatch",
     )
-    print("Verified 19 assets, one removal, two callable archives and reconciled rules")
+    print("Verified 19 assets, zero removals, two callables (including held variant) and reconciled rules")

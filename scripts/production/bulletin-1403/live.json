@@ -1,0 +1,89 @@
+{
+  "run": "51905295767",
+  "hosting": "fc2637d5417de9ba6625c008ce96068162cfe7e36ae297ec9e283ca0b883634c",
+  "functions": "b5a36bf5309a69edfa9abd5f9d01b99d1242a1cdb1594b17d75df3f5ce6363aa",
+  "extra": {
+    "/__/firebase/init.js": "939addcf331f685dc6665f738078357d47e8188d47b2b6bb4a2d6c30d6f686f3",
+    "/assets/js/competition-sign-in.js": "82f73716d645ef1a5d988c988965a04921386cfe1328ed70293a7cd49e55333c",
+    "/assets/js/competition-staff-scope.js": "2c3615dd98e891a068c6c0a94f81b93197b36c76c9377b047c5dc5014c3e8fc7",
+    "/assets/js/scoped-coach-athletes.js": "c47537edfb9acd3c84c2e81aa0bbc120318b4c6886b9d3b11324f7ef3df2ff16"
+  },
+  "witnesses": {
+    "spartanSessionCall": {
+      "revision": "spartansessioncall-00004-wey",
+      "generation": "1796920728780802",
+      "archive": "78eccad51d3e3cb7a1aba1a0f4845841630cb57ac2c6913f9695822f1d9525a1",
+      "modules": {
+        "modules/athlete/spartanSessionCall": "10c038bea6cdf77c1b347f827d5f785a17a04291215f0e0e8f7091425c8b1569",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "7605377d292535f3f620d27a37f7b4dd398319fcbca492b08ffb29acacf42b9d",
+        "services/honorSubmission": "b9bbd39e24d0e9f3f15ef8f976cde824c57bd8879e0d673f6949a18ca9229a4a",
+        "services/spartanSessions": "05d17a90a02f67e73ee1060893b184978c0e78463a569fa7e72a2fce6617a776"
+      }
+    },
+    "incrementXp": {
+      "revision": "incrementxp-00151-xec",
+      "generation": "1796880819454457",
+      "archive": "3b9aef27518f9dcd57af45b5ab147305756549dff8f6e0878b1ae358644e2b9c",
+      "modules": {
+        "modules/incrementXp": "64ef3552be03a4c5fff57979aa59e3230152019662665fc36339a4e90d2c94b3",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "7605377d292535f3f620d27a37f7b4dd398319fcbca492b08ffb29acacf42b9d"
+      }
+    },
+    "xpHttp": {
+      "revision": "xphttp-00157-gof",
+      "generation": "1797468231152706",
+      "archive": "cb19ff6990bf1a36ea96847ad5bfd8aac91ab05de32f2354d8ae25f9304458e5",
+      "modules": {
+        "modules/xpHttp": "1a66c6bfbcfc5ea20a8082547cdea7b87d86718818af6ec5e772839ce21d4ae1",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "7605377d292535f3f620d27a37f7b4dd398319fcbca492b08ffb29acacf42b9d"
+      }
+    },
+    "createManagementXpAdjustment": {
+      "revision": "createmanagementxpadjustment-00021-reh",
+      "generation": "1796245468468669",
+      "archive": "1e921e65c7c3d60cd6410cf3238d2d0300966f56a709d16d872a425679dafda1",
+      "modules": {
+        "management/managementXpTools": "fdd5e49146b84a9626b9ccaa6ae053432240d31e5efdcb254a4b581dc46d83a0",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "535f16dfe29235e30185ef285f8907d39706a39b7235e8911de3cf61d3c0cb5d"
+      }
+    },
+    "resolveManagementInactivityState": {
+      "revision": "resolvemanagementinactivitystate-00005-tuw",
+      "generation": "1796255258256356",
+      "archive": "1e921e65c7c3d60cd6410cf3238d2d0300966f56a709d16d872a425679dafda1",
+      "modules": {
+        "management/managementXpTools": "fdd5e49146b84a9626b9ccaa6ae053432240d31e5efdcb254a4b581dc46d83a0",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "535f16dfe29235e30185ef285f8907d39706a39b7235e8911de3cf61d3c0cb5d"
+      }
+    },
+    "finalizeExperienceValidation": {
+      "revision": "finalizeexperiencevalidation-00017-qad",
+      "generation": "1791437870610181",
+      "archive": "6253639d49bb5400a143cfa97cd99b4d6250e427ac12532bad4f8942e0853064",
+      "modules": {
+        "management/managementXpTools": "8447dc756e025a4923256d02b77e427e4ecdd25bc9920318754916ef24b52fb6",
+        "policy/f8StrengthHonorAccessPolicy": "0f34ddb0864ff5a75cc1ec20baa59a37bb97469ade90fc1040e08212bff32405",
+        "services/authoritativeXpService": "538c7b68203fb42464d63868cbccf24f79f99b9e417de0e01ba696646c5564e8"
+      }
+    }
+  },
+  "rollback": {
+    "bulletin": {
+      "archive": "f5906a58483bdf8aa3e9de6b50acecabcc597f4ec1f347e491f74de1cf321954",
+      "generation": "1798177294461274",
+      "metadata": "131e28047aaf1153be1755798ecda783dc6c863e76de8846a33abe24d11dda74",
+      "revision": "bulletin-00006-toy"
+    },
+    "getMyAthlete": {
+      "archive": "ebc7634442cc8825cc1d4842ac7c6913d43e2e7ec24e8da1c0cdad7cbdf78e26",
+      "generation": "1796077034494835",
+      "metadata": "5557a2e5c588e0854c95edc70d26b2920a0078e16df00cec037495569f46cee1",
+      "revision": "getmyathlete-00085-ret"
+    }
+  }
+}

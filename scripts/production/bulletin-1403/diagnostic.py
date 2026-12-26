@@ -107,13 +107,16 @@ def callers(files, plan):
         and path not in tracked
     )
     affected = {k[6:] for k in plan["changes"] if k.startswith("public/")}
-    emit("extra caller inventory", "BLOCK" if extra else "PASS", count=len(extra))
+    emit("extra caller inventory", "PASS" if set(extra) == set(scope.EXTRA) else "BLOCK", count=len(extra))
     # Emit the complete list first, even if a public fetch later times out.
     for path in extra:
-        emit("unreviewed public path", "BLOCK", path=path)
+        emit("public path", "OBSERVED" if path in scope.EXTRA else "BLOCK", path=path)
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         for row in pool.map(lambda path: scan_extra(path, affected), extra):
-            emit("static references", "BLOCK", **row)
+            pin = scope.EXTRA.get(row["path"])
+            safe = pin and all(item.get("sha256") == pin and item.get("targets") == []
+                               for item in row["origins"].values())
+            emit("static references", "PASS" if safe else "BLOCK", **row)
 
 
 def hosting(t, plan):
@@ -248,6 +251,8 @@ def function(t, name):
         traffic=p.api.digest(run),
     )
     if name in p.POLICY_ENTRY:
+        check(name + " unchanged production witness",
+              lambda: p.verify_witness(name, service["revision"], src["generation"], raw))
         # Enumerate individual mismatches even when the export check will fail.
         modules = {
             p.POLICY_ENTRY[name],
@@ -302,11 +307,11 @@ def facility():
 
 
 def collect(t, plan):
-    emit("posting hold", "BLOCK", reason="Admin SDK publisher has no enforceable hold")
+    emit("posting hold", "BLOCK", reason="held revision and restrictive Rules not confirmed live")
     emit(
         "cached clients",
         "BLOCK",
-        reason="no verified drain or dynamic caller exclusion",
+        reason="archive.js retained, old server drain unverified",
     )
     attempt("project permissions", lambda: permissions(t))
     attempt("live Rules and isolated block", lambda: rules(t))

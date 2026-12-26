@@ -1,6 +1,6 @@
 {
   "app": "08e0bf02e4be3dc99672313f5f1e39ef064d1993",
-  "delete": "/athletes/bulletin/archive.js",
+  "delete": null,
   "deploymentAuthorized": false,
   "functions": {
     "bulletin": {
@@ -31,5 +31,7 @@
         "package.json": "d5710fdd20de1d66d9ca29eccf4e7acc0c6d83a5ca2680b1a19143f6512078bd"
       }
     }
-  }
+  },
+  "heldBulletinSha256": "ef48dbb60be5912b4b054270e4f89a30c2695943dbda594fb811d6098ed03f98",
+  "retain": "/athletes/bulletin/archive.js"
 }
