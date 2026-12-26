@@ -6,6 +6,8 @@ const load = createRequire(
 );
 const {
   matchesEnrollment,
+  enrollmentScopes,
+  historical: inactive,
   disciplines,
   journeys,
   disciplineId,
@@ -16,7 +18,14 @@ const { bulletinArchived } = load("./lib/modules/parent/notificationPolicy");
 const { guardianLinkDecision } = load("./lib/services/guardianRelationship");
 const { createHash } = require("node:crypto");
 
-function summarize({ posts, athletes, staff, links, receipts }) {
+function summarize({
+  posts,
+  athletes,
+  staff,
+  links,
+  receipts,
+  assignments = [],
+}) {
   const counts = {};
   const bump = (key) => (counts[key] = (counts[key] || 0) + 1);
   const groups = new Map(),
@@ -36,7 +45,9 @@ function summarize({ posts, athletes, staff, links, receipts }) {
   }
   const byId = new Map(athletes.map((a) => [a.id, a]));
   const eligible = new Set();
-  const positive = row => row.active === true || status(row).some(v=>["active","enrolled","current"].includes(v));
+  const positive = (row) =>
+    row.active === true ||
+    status(row).some((v) => ["active", "enrolled", "current"].includes(v));
   const valid = (id) =>
     typeof id === "string" && !!id && id.trim() === id && !id.includes("/");
   const status = (row) =>
@@ -68,7 +79,60 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     );
   const ambiguous = (row) =>
     status(row).some((v) => !["active", "enrolled", "current"].includes(v));
+  const byAthlete = new Map(),
+    access = new Map(),
+    now = new Date();
+  for (const x of assignments) {
+    if (!byAthlete.has(x.athleteId)) byAthlete.set(x.athleteId, []);
+    byAthlete.get(x.athleteId).push(x);
+  }
   for (const a of athletes) {
+    const { scopes, rejected } = enrollmentScopes(
+      a,
+      a.id,
+      byAthlete.get(a.id),
+      now,
+    );
+    access.set(a.id, scopes);
+    for (const reason of rejected) bump("denied." + reason);
+    if (scopes.length) {
+      eligible.add(a.id);
+      bump("athletes.eligible");
+    } else if (inactive(a)) bump("athletes.historical");
+    else {
+      bump("athletes.unverified");
+      if (
+        !a.isDev &&
+        (positive(a) || a.memberStatus === "active" || a.isCanonical === true)
+      )
+        bump("enrollment.reviewCurrent");
+    }
+    for (const scope of scopes) {
+      bump(
+        [
+          "enrolled",
+          site(scope.locationId),
+          scope.discipline,
+          scope.journey || "unknown",
+        ].join("."),
+      );
+      if (!scope.journey) bump("enrollment.noVerifiedJourney");
+    }
+    // Replay #1408's comparison for aggregate reconciliation only.
+    // This projection cannot grant access or override the packaged reader.
+    const legacy = new Map();
+    for (const ids of [a.disciplineIds, a.disciplines])
+      if (Array.isArray(ids))
+        for (const id of ids)
+          if (typeof id === "string") legacy.set(disciplineId(id), {});
+    if (!Array.isArray(a.disciplines))
+      for (const [key, value] of Object.entries(a.disciplines || {}))
+        legacy.set(disciplineId(key), value);
+    if (!legacy.size)
+      legacy.set(
+        disciplineId(a.primaryDiscipline || a.discipline || a.art || a.sport),
+        {},
+      );
     bump("athletes.total");
     const rows = Object.values(a.disciplines || {}).filter(
       (r) => r && typeof r === "object",
@@ -85,20 +149,30 @@ function summarize({ posts, athletes, staff, links, receipts }) {
       a.academyId || "",
       ...rows.map((r) => r.academyId || a.academyId || ""),
     ]);
-    const seen = new Set();
+
     for (const locationId of locations)
       for (const academyId of academies)
         for (const discipline of disciplines) {
           const n = { locationId, academyId, discipline, scope: "discipline" };
-          if (!matchesEnrollment(a, n)) continue;
+          const old = legacy.get(discipline);
+          if (
+            !old ||
+            typeof old !== "object" ||
+            historical(a) ||
+            historical(old) ||
+            (old.locationId ||
+              a.locationId ||
+              a.location?.id ||
+              a.academyLocationId) !== locationId ||
+            (old.academyId || a.academyId || "") !== academyId
+          )
+            continue;
           const records = Array.isArray(a.disciplines)
             ? []
             : Object.entries(a.disciplines || {})
                 .filter(([key]) => disciplineId(key) === discipline)
                 .map(([, r]) => r);
           const r = records[0] || {};
-          // If the unchanged reader could deliver despite conflicting evidence,
-          // stop the release. Never count a projection as a runtime permission.
           if (
             (!positive(a) && !positive(r)) ||
             !valid(locationId) ||
@@ -112,30 +186,15 @@ function summarize({ posts, athletes, staff, links, receipts }) {
               (!records[0] || typeof r !== "object" || Array.isArray(r))) ||
             (r.academyId && a.academyId && r.academyId !== a.academyId)
           ) {
+            bump("previous.unsafeMatch");
+            bump(
+              matchesEnrollment(scopes, n)
+                ? "previous.verified"
+                : "previous.denied",
+            );
+          } else if (!matchesEnrollment(scopes, n))
             bump("enrollment.unsafeMatch");
-            continue;
-          }
-          const journey = journeys.find((j) =>
-            matchesEnrollment(a, { ...n, journey: j }),
-          );
-          const key = JSON.stringify([locationId, academyId, discipline]);
-          if (seen.has(key)) continue;
-          seen.add(key);
-          bump(
-            [
-              "enrolled",
-              site(locationId),
-              discipline,
-              journey || "unknown",
-            ].join("."),
-          );
-          if (!journey) bump("enrollment.noVerifiedJourney");
         }
-    if (seen.size) {
-      eligible.add(a.id);
-      bump("athletes.eligible");
-    } else if (historical(a)) bump("athletes.historical");
-    else bump("athletes.unverified");
   }
   for (const l of links) {
     const id = String(l.athleteUid ?? "").trim();
@@ -206,7 +265,7 @@ function summarize({ posts, athletes, staff, links, receipts }) {
           (!target || target === a.id) &&
           locations.includes(n.locationId) &&
           (!n.academyId || a.academyId === n.academyId) &&
-          !matchesEnrollment(a, n) &&
+          !matchesEnrollment(access.get(a.id), n) &&
           (sport === "all" ||
             disciplineId(
               a.activeDiscipline ||
@@ -219,7 +278,8 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     )
       bump("possibleLoss." + age);
   }
-  if (counts["scoped.active"] && !eligible.size) bump("notice.noVerifiedRoster");
+  if (counts["scoped.active"] && !eligible.size)
+    bump("notice.noVerifiedRoster");
   counts.receipts = receipts.length;
   const stop = [
     "unscoped.active",
@@ -229,6 +289,8 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     "notice.noVerifiedRoster",
     "staff.ambiguous",
     "links.unsafeMatch",
+    "enrollment.reviewCurrent",
+    "denied.conflict",
     "enrollment.unsafeMatch",
   ].some((k) => counts[k]);
   return { counts, stop };
@@ -251,7 +313,11 @@ async function audit(db) {
         ),
         athletes: await read(
           db.collection("athletes"),
-          "authUid parentUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted revokedAt",
+          "isCanonical isDev memberStatus authUid parentUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted archived archivedAt deletedAt revokedAt",
+        ),
+        assignments: await read(
+          db.collection("athleteCrossTrainingAssignments"),
+          "athleteId homeLocationId hostLocationId academyId disciplineId disciplineIds approvedBy status activeFrom activeTo active enabled memberStatus enrollmentStatus rosterStatus state revokedAt deleted archived archivedAt deletedAt",
         ),
         links: await read(
           db.collection("parentAthleteLinks"),
