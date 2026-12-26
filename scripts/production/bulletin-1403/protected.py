@@ -44,7 +44,7 @@ def guard(e):
     )
     mode = e["MODE"]
     need(
-        mode in ("preflight", "release")
+        mode in ("preflight", "release", "diagnostic")
         and e["APPROVAL"] == "BULLETIN_1403_" + mode.upper(),
         "confirmation",
     )
@@ -261,7 +261,7 @@ def snapshot(t, name):
     }
 
 
-def audit():
+def audit_report():
     result = subprocess.run(
         ["node", str(HERE / "audit.cjs")],
         env={**os.environ, "BULLETIN_AUDIT": "protected-1403"},
@@ -269,7 +269,11 @@ def audit():
         timeout=120,
     )
     need(result.returncode == 0, "aggregate audit unavailable")
-    report = json.loads(result.stdout)
+    return json.loads(result.stdout)
+
+
+def audit():
+    report = audit_report()
     print("aggregate coverage", json.dumps(report["counts"], sort_keys=True))
     need(not report["stop"], "ambiguous scope or possible reader loss")
     return report["version"]
@@ -368,12 +372,7 @@ def cutover(verified_hold, callers_clear, same_baseline, step):
         need(step(phase) is True, "halt at " + phase)
 
 
-def main():
-    e = os.environ
-    approval(e)
-    if sys.argv[1:] == ["guard"]:
-        return
-    need(sys.argv[1:] == ["inspect"], "command")
+def access_token(e):
     cred = json.loads(Path(e["GOOGLE_APPLICATION_CREDENTIALS"]).read_text())
     need(
         cred["project_id"] == PROJECT
@@ -381,7 +380,7 @@ def main():
         and cred["type"] == "service_account",
         "identity",
     )
-    t = subprocess.check_output(
+    return subprocess.check_output(
         [
             "gcloud",
             "auth",
@@ -391,6 +390,16 @@ def main():
         ],
         text=True,
     ).strip()
+
+
+def main():
+    e = os.environ
+    approval(e)
+    if sys.argv[1:] == ["guard"]:
+        return
+    need(sys.argv[1:] == ["inspect"], "command")
+    need(e["MODE"] != "diagnostic", "diagnostic cannot supply a baseline")
+    t = access_token(e)
     plan = checked()
     digest = inspect(t, plan)
     frame.current_main()
