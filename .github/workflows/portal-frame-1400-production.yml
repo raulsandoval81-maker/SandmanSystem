@@ -1,4 +1,4 @@
-name: Portal Frame 1400 protected production Hosting
+name: Portal Frame 1400 (17 files) protected production Hosting
 on:
   pull_request:
     branches: [main]
@@ -30,7 +30,7 @@ permissions:
   actions: read
 jobs:
   verify:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_PRODUCTION' && inputs.baseline_digest != ''))))
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400_17_FILES') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_17_FILES_PRODUCTION' && inputs.baseline_digest != ''))))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -56,18 +56,17 @@ jobs:
             /public/athletes/hub/mini-hub.html
             /public/coaches/_ui/coach-shell.js
             /public/coaches/ceremonies/certificates/generator.html
-            /public/coaches/ceremonies/index.html
             /public/coaches/management-notice/index.html
             /public/communications/coach/coach-thread.html
             /public/management/hub/index.html
             /public/management/shared/management-shell.js
             /public/parent/index.html
-      - name: Check 18 immutable assets and release guards offline
+      - name: Check 17 immutable assets and release guards offline
         run: |
           python3 scripts/production/portal_frame_1400_release.py selftest
           python3 scripts/production/portal_frame_1400_release.py verify reviewed
   hosting-only:
-    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_PRODUCTION' && inputs.baseline_digest != ''))
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400_17_FILES') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_17_FILES_PRODUCTION' && inputs.baseline_digest != ''))
     needs: verify
     concurrency:
       group: sandman-production-hosting
@@ -105,7 +104,6 @@ jobs:
             /public/athletes/hub/mini-hub.html
             /public/coaches/_ui/coach-shell.js
             /public/coaches/ceremonies/certificates/generator.html
-            /public/coaches/ceremonies/index.html
             /public/coaches/management-notice/index.html
             /public/communications/coach/coach-thread.html
             /public/management/hub/index.html
