@@ -5,7 +5,9 @@ import json
 import os
 import posixpath
 import re
+from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError
+from urllib.request import Request, build_opener
 from urllib.parse import unquote, urljoin, urlsplit
 
 import protected as p
@@ -52,7 +54,7 @@ def attempt(label, fn):
     try:
         return fn()
     except HTTPError as err:
-        evidence = safe_iam_http_error(err) if label.startswith("default database IAM ") else {}
+        evidence = safe_iam_http_error(err) if label.startswith(("default database IAM ", "conditional Rules IAM ", "IAM binding evidence ", "inferred database IAM ")) else {}
         emit(label, "BLOCK", http=err.code, **evidence)
     except RuntimeError as err:
         # Only allow fixed validation messages and reviewed module names.
@@ -90,6 +92,93 @@ def check(label, fn):
         emit(label, "PASS")
 
     attempt(label, run)
+
+
+RULES_WRITES = frozenset(("firebaserules.rulesets.create", "firebaserules.releases.update"))
+OWNER_ROLES = {
+    "bulletinFacilityAudit": (p.DATABASE_READS, 'resource.name == "' + p.DATABASE + '" && '),
+    "bulletinRulesRelease": (RULES_WRITES, ""),
+}
+
+
+def google_iam_read(token, url, body):
+    # Only fixed read-only Google queries. No mutation endpoints are permitted.
+    allowed = {
+        "https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
+        "https://cloudresourcemanager.googleapis.com/v3/projects/" + p.PROJECT + ":getIamPolicy",
+    }
+    p.need(url in allowed, "unexpected IAM endpoint")
+    req = Request(url, data=json.dumps(body).encode(), method="POST",
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+    with build_opener(p.read.NoRedirect()).open(req, timeout=25) as response:
+        return json.load(response)
+
+
+def match_binding(policy, role, role_id, now):
+    expected, prefix = OWNER_ROLES[role_id]
+    name = "projects/" + p.PROJECT + "/roles/" + role_id
+    member = "serviceAccount:" + p.host.PRODUCTION_PRINCIPAL
+    p.need(policy.get("version") == 3 and isinstance(policy.get("bindings"), list),
+           "conditional policy unavailable")
+    p.need(role.get("name") == name and not role.get("deleted", False)
+           and role.get("stage") != "DISABLED"
+           and set(role.get("includedPermissions", [])) == expected, "role scope mismatch")
+    bindings = [b for b in policy["bindings"] if b.get("role") == name
+                and member in b.get("members", [])]
+    p.need(len(bindings) == 1, "role missing or ambiguous")
+    condition = bindings[0].get("condition", {})
+    pattern = re.escape(prefix) + r'request\.time < timestamp\("(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)"\)'
+    match = re.fullmatch(pattern, condition.get("expression", ""))
+    p.need(match is not None, "binding scope mismatch")
+    expires = datetime.fromisoformat(match.group(1).replace("Z", "+00:00"))
+    p.need(timedelta(0) < expires - now <= timedelta(hours=2), "window expired or too wide")
+    return expires.isoformat()
+
+
+def binding_evidence(token, role_id):
+    p.need(role_id in OWNER_ROLES, "unknown owner role")
+    policy = google_iam_read(token, "https://cloudresourcemanager.googleapis.com/v3/projects/" +
+                             p.PROJECT + ":getIamPolicy", {"options":{"requestedPolicyVersion":3}})
+    role = p.read.request(token, p.read.IAM + "projects/" + p.PROJECT + "/roles/" + role_id)
+    expiration = match_binding(policy, role, role_id, datetime.now(timezone.utc))
+    emit("IAM binding evidence " + role_id, "PASS", expires=expiration,
+         grantsReleaseAuthority=False)
+
+
+def troubleshoot_evidence(token, permission, database=False):
+    p.need(permission in (p.DATABASE_READS if database else RULES_WRITES), "unexpected IAM permission")
+    # Let Google infer the resource attributes from the reviewed exact resource;
+    # supply request time so the temporary IAM conditions can be evaluated.
+    resource = ("//firestore.googleapis.com/" + p.DATABASE_ASSET if database else
+                "//cloudresourcemanager.googleapis.com/projects/" + p.PROJECT)
+    query = {"principal": p.host.PRODUCTION_PRINCIPAL, "fullResourceName": resource,
+             "permission": permission,
+             "conditionContext": {"request":{"receiveTime": datetime.now(timezone.utc).isoformat()}}}
+    out = google_iam_read(token, "https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
+                          {"accessTuple": query})
+    echoed = out.get("accessTuple", {})
+    p.need(all(echoed.get(k) == query[k] for k in ("principal", "fullResourceName", "permission")),
+           "IAM resource mismatch")
+    received = echoed.get("conditionContext", {}).get("request", {}).get("receiveTime")
+    p.need(isinstance(received, str) and datetime.fromisoformat(received.replace("Z","+00:00")) ==
+           datetime.fromisoformat(query["conditionContext"]["request"]["receiveTime"]), "IAM time mismatch")
+    decision = out.get("overallAccessState")
+    emit(("inferred database IAM " if database else "conditional Rules IAM ") + permission,
+         "PASS" if decision == "CAN_ACCESS" else "BLOCK",
+         verdict=decision if decision in ("CAN_ACCESS", "CANNOT_ACCESS", "UNKNOWN_INFO",
+                                          "UNKNOWN_CONDITIONAL", "OVERALL_ACCESS_STATE_UNSPECIFIED")
+         else "UNRECOGNIZED", grantsReleaseAuthority=False)
+
+
+def conditional_permission_evidence(token, granted):
+    for role_id in OWNER_ROLES:
+        attempt("IAM binding evidence " + role_id, lambda role_id=role_id: binding_evidence(token, role_id))
+    for permission in sorted(RULES_WRITES - granted):
+        attempt("conditional Rules IAM " + permission,
+                lambda permission=permission: troubleshoot_evidence(token, permission))
+    for permission in sorted(p.DATABASE_READS - granted):
+        attempt("inferred database IAM " + permission,
+                lambda permission=permission: troubleshoot_evidence(token, permission, database=True))
 
 
 def references(path, raw, affected):
@@ -355,6 +444,7 @@ def collect(t, plan):
     for permission in sorted(p.DATABASE_READS - (granted or set())):
         check("default database IAM " + permission,
               lambda: p.need(p.database_iam(t, permission), "database IAM not confirmed"))
+    conditional_permission_evidence(t, set(granted or []))
     attempt("live Rules and isolated block", lambda: rules(t))
     attempt("Functions inventory", lambda: inventory(t))
     attempt("facility scope", facility)
