@@ -156,6 +156,10 @@ PRESERVED = {
 }
 
 
+LIVE = json.loads((HERE / "live.json").read_text())
+EXTRA = LIVE["extra"]
+
+
 def origin_hashes(plan, after=False):
     expected = {
         p[6:]: v[int(after)]
@@ -165,7 +169,11 @@ def origin_hashes(plan, after=False):
     deps = plan["dependencies"]
     need(PRESERVED.keys() <= deps.keys() and not expected.keys() & deps.keys(),
          "preserved scope")
-    return {**expected, **deps, **PRESERVED}
+    need(len(EXTRA) == 4 and not EXTRA.keys() & (expected.keys() | deps.keys()),
+         "live-only scope")
+    # The Git deletion is deferred. A cached archive.html still imports this URL.
+    expected[DELETE] = plan["changes"]["public" + DELETE][0]
+    return {**expected, **deps, **PRESERVED, **EXTRA}
 
 
 def public(plan, after=False):

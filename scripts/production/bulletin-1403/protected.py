@@ -2,7 +2,7 @@
 
 import io, json, os, re, subprocess, sys, zipfile, gzip
 from pathlib import Path
-from scope import PRESERVED, HERE, ROOT, APP, DELETE, sha, need, git, rules, public
+from scope import EXTRA, LIVE, PRESERVED, HERE, ROOT, APP, DELETE, sha, need, git, rules, public
 from kit import checked, TARGETS
 
 sys.path.insert(0, str(HERE.parent))
@@ -21,7 +21,7 @@ cloudfunctions.functions.get cloudfunctions.functions.list cloudfunctions.functi
 cloudfunctions.functions.sourceCodeGet cloudfunctions.functions.sourceCodeSet
 cloudfunctions.operations.get run.services.get run.services.getIamPolicy
 cloudfunctions.functions.getIamPolicy firebaserules.rulesets.get firebaserules.rulesets.create
-firebaserules.releases.get firebaserules.releases.update datastore.entities.get datastore.entities.list""".split()
+firebaserules.releases.get firebaserules.releases.update datastore.databases.get datastore.entities.get datastore.entities.list""".split()
 
 
 def guard(e):
@@ -109,7 +109,7 @@ def overlay(base, plan):
         need((key in base) == bool(prior), "Hosting existence drift")
         if key == DELETE:
             need(target is None, "deletion")
-            del updated[key]
+            continue  # cached archive.html still needs this module
         else:
             raw = git("show", APP + ":" + path)
             need(
@@ -119,10 +119,10 @@ def overlay(base, plan):
             updated[key] = sha(gzip.compress(raw, mtime=0))
     frame.preserve(base, updated)
     # Hosting inventory hashes compressed bytes. Compare them without recompression.
-    need(all(base.get(k) and updated.get(k) == base[k] for k in PRESERVED),
+    need(all(base.get(k) and updated.get(k) == base[k] for k in (*PRESERVED, *EXTRA, DELETE)),
          "preserved Hosting dependency")
     need(
-        set(base) - set(updated) == {DELETE}
+        not set(base) - set(updated)
         and sum(base.get(k) != v for k, v in updated.items()) == 19,
         "overlay",
     )
@@ -214,11 +214,24 @@ def active_archive(t, name):
     return f, run, path, service, src, raw
 
 
+def verify_witness(name, revision, generation, raw):
+    pin = LIVE["witnesses"][name]
+    need(revision == pin["revision"] and generation == pin["generation"]
+         and sha(raw) == pin["archive"], "Youth revision drift " + name)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for module, expected in pin["modules"].items():
+            key = "lib/" + module + ".js"
+            need(z.namelist().count(key) == 1 and sha(z.read(key)) == expected,
+                 "Youth dependency drift " + name)
+
+
 def policy_evidence(t):
+    need(set(POLICY_ENTRY) == set(LIVE["witnesses"]) and
+         not POLICY_ENTRY.keys() & TARGETS.keys(), "witness scope")
     evidence = {}
     for name in POLICY_ENTRY:
         f, _, _, _, src, raw = active_archive(t, name)
-        verify_policy(name, raw)
+        verify_witness(name, f["serviceConfig"]["revision"], src["generation"], raw)
         evidence[name] = [f["serviceConfig"]["revision"], src["generation"], sha(raw)]
     return evidence
 
@@ -291,10 +304,9 @@ def inspect(t, plan):
         and read.digest(version["config"]) == frame.CONFIG,
         "rollback/config drift",
     )
+    need(read.digest(files) == LIVE["hosting"], "production inventory changed")
     updated = overlay(files, plan)
-    # A literal caller outside the replaced assets makes deletion unsafe.
-    # Require every live script/markup file to be accounted for by the reviewed
-    # base. Unknown live-only paths require separate review, never deletion.
+    # Only the four inventoried additions are allowed. No script is retired.
     source_paths = {
         "/" + p[7:]
         for p in git("ls-tree", "-r", "--name-only", APP, "--", "public")
@@ -308,7 +320,7 @@ def inspect(t, plan):
         and p != DELETE
         and p not in source_paths
     ]
-    need(not unknown, "unreviewed live caller inventory")
+    need(set(unknown) == set(EXTRA), "unreviewed live caller inventory")
     frame.verify_ceremony()
     rp = api.j(api.RULES + "projects/" + PROJECT + "/releases/cloud.firestore", t)
     need(rp["rulesetName"] == RULE, "rules pointer")
@@ -322,7 +334,7 @@ def inspect(t, plan):
     print("missing permissions", missing)
     need(not missing, "protected identity insufficient")
     policy = policy_evidence(t)
-    print("verified Youth policy revisions", json.dumps(policy, sort_keys=True))
+    print("verified unchanged Youth revisions (older than #1340)", json.dumps(policy, sort_keys=True))
     functions = {n: snapshot(t, n) for n in TARGETS}
     inventory = api.pages(
         api.CF + api.PARENT + "/functions", t, "functions", {"pageSize": 100}
@@ -338,6 +350,8 @@ def inspect(t, plan):
             sorted((f["name"], f["updateTime"]) for f in inventory)
         ),
     }
+    need(functions == LIVE["rollback"] and rollback["allFunctions"] == LIVE["functions"],
+         "rollback baseline drift")
     print("rollback locators", json.dumps(rollback, sort_keys=True))
     public(plan)
     version = audit()
@@ -362,13 +376,26 @@ def cutover(verified_hold, callers_clear, same_baseline, step):
     for phase in (
         "restrict-rules",
         "verify-denials",
-        "getMyAthlete",
-        "bulletin",
+        "held-bulletin",
         "drain-old-reader",
+        "verify-hold-and-reaudit",
+        "getMyAthlete",
         "verify-callables",
         "hosting",
         "verify-origins-and-receipts",
+        "verify-witnesses-and-approval",
+        "bulletin",
+        "verify-scoped-publication",
     ):
+        need(step(phase) is True, "halt at " + phase)
+
+
+def rollback_under_hold(step):
+    # Only after reconciling any uncertain operation. Never revert Rules,
+    # restore an unscoped reader, or replay writes from an earlier snapshot.
+    for phase in ("verify-restrictive-rules", "held-bulletin", "drain-publisher",
+                  "verify-denials-and-notices", "verify-previous-client-compatibility",
+                  "restore-verified-hosting", "verify-origins-and-receipts"):
         need(step(phase) is True, "halt at " + phase)
 
 
@@ -406,9 +433,9 @@ def main():
     print("baseline", digest)
     if e["MODE"] == "release":
         need(digest == e["BASELINE"] and inspect(t, plan) == digest, "drift")
-        # No hold exists in the pinned Admin SDK publisher. No operator flag
+        # The package exists, but only live enforcement and drain evidence count. No flag
         # can stand in for technical exclusion or a live caller inventory.
-        raise RuntimeError("STOP: no verified publication hold or cached-client drain")
+        raise RuntimeError("STOP: no verified live hold or revision drain")
     print("READ ONLY. No activation authority.")
 
 

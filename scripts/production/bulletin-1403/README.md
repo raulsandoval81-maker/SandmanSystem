@@ -5,17 +5,26 @@ any mutation. There is no credential, IAM, owner-shell or manual override path.
 
 ## Inputs and evidence
 
-The only application is merge 08e0bf02e4be3dc99672313f5f1e39ef064d1993, whose
-tree equals reviewed head 5bef8f5f0efc813084f3c61c5fe7542a360c6d3b. inventory.json
-records all 35 merge paths as [previous SHA-256, reviewed SHA-256], with null for
-absence. Only the 19 non-null public outputs go in the Hosting kit. The only
-removal is /athletes/bulletin/archive.js. Its single tracked caller changes to
-the shared athlete entry point. Never remove it separately or while cached
-clients or live-only callers may depend on it. Preserve the complete verified
-Hosting inventory and config, including Ceremonies and its absent planner.
+## Coordinated candidate for owner review
+
+Diagnostic [51905295767](https://github.com/raulsandoval81-maker/SandmanSystem/actions/runs/51905295767)
+is the production reference. live.json pins its 3,212-file Hosting inventory
+digest, four live-only scripts, 143-function inventory digest, both rollback
+archives and the six unchanged Youth and XP revisions. Re-read serving traffic,
+generation and archive bytes before relying on those pins. No data was exported.
+
+The application merge 08e0bf02e4be3dc99672313f5f1e39ef064d1993 matches reviewed
+head 5bef8f5f0efc813084f3c61c5fe7542a360c6d3b. inventory.json records all 35
+merge paths and Git hashes. Apply only the 19 non-null public outputs (16 edits,
+3 additions). Defer the Git deletion. Keep /athletes/bulletin/archive.js at
+d18f56484e94b68cfce7e8acb3b1360463a3ad7022fba003db014411aa1f7091.
+The old HTML imports it. No cache expiry or dynamic caller evidence authorizes
+removal. Preserve all live-only entries and both earlier dependency pins, the
+Hosting configuration, Ceremonies and the absent planner. A new path or digest
+requires fresh review. Both domains must pass 74 comparisons each.
 
 The only callable targets are existing us-central1 Gen 2 bulletin and getMyAthlete.
-receipt.json fixes both Node 22 archives and every entry. The kit uses the #1394
+receipt.json fixes both Node 22 archives and the temporary held Bulletin variant. The kit uses the #1394
 single-export builder. No bulk Functions deployment. Never package docs, tests,
 generated app-wide lib, release tools, indexes or settings. The Firestore file in
 the kit is the hash-pinned #1374 candidate with only the paraAnnouncements block
@@ -31,6 +40,23 @@ with Node 22 and Python 3.12. Use a new output directory outside the checkout.
     node --test test_audit.cjs
 
 The PR job also runs both Quick Messages passes and the family emulator suite.
+For the coordinated rehearsal, start Firestore emulator 1.19.8 on loopback port
+8187 in an isolated environment. From this directory run
+
+    FIRESTORE_EMULATOR_HOST=127.0.0.1:8187 python3 -B rehearse.py /tmp/bulletin-review-kit
+
+Only synthetic demo projects are used. The positive control loads the old
+Rules separately. The second project loads the actual isolated Rules candidate.
+The rehearsal imports both single-export packages, the held variant and the
+cached archive module against historical and candidate public imports.
+Sign-in, DOM, callable transport and Hosting views are simulated locally.
+Package membership and hashes are checked before extraction. Neither callable
+contains Youth gate, admission or XP service modules. The only changed member
+of held-bulletin.zip is bulletinPublisher.js, replaced by held-publisher.cjs.
+Its only permitted action is the authenticated facility lookup. All other
+actions fail unavailable. No environment flag or request can enable posting.
+Announcement reads and receipt paths use the same reviewed scoped reader.
+
 For browser acceptance run tests/browser/bulletin-preview.cjs immediately after
 functions/tests/bulletinFamily.cjs on the same clean loopback Firestore at
 127.0.0.1:8187. Provide FIRESTORE_EMULATOR_HOST, CHROMIUM_PATH, NODE_PATH for
@@ -68,57 +94,79 @@ This gate rechecks the baseline and **stops**. It cannot publish.
 * Require read-only server evidence for spartanSessionCall, incrementXp, xpHttp,
   createManagementXpAdjustment, resolveManagementInactivityState and
   finalizeExperienceValidation. These six functions are never release targets.
-  Check the serving revision and generation-bound source archive, compiled
-  export binding, handler, authoritative XP and #1340 policy bytes. Also check
-  both admission services for spartanSessionCall. The hashes are from the
-  pinned #1403 Node 22 build. Unknown packaging or even unrelated changes to
-  these modules require separate review. Never execute production archives.
-  Include revisions, generations and archive digests in the preflight baseline
-  and recheck at the protected release gate. This static check cannot prove
-  historical awards or runtime behavior. No policy or XP mutations are allowed.
-  Never substitute a staging result. The static import scan cannot prove
-  absence of dynamic or cached callers.
-* The #1374 publisher recorded missing firebaserules.rulesets.create and
-  firebaserules.releases.update and lacked data-reader access. No current grants
-  are assumed. If any required permission, account, metadata, IAM read, archive,
-  source generation, rules pointer or rollback inventory is unavailable, stop.
-  Never grant roles, change invokers, or use another account as fallback.
-* No production audit has run. The read-only transaction projects metadata and
-  compares aggregate receipt/post update versions without logging document paths.
+  Require exact live.json equality for revision, generation, entire archive
+  and 20 inspected module hashes. The #1340 comparison stays visible in
+  diagnostic mode as a separate policy discrepancy. It is not authority to
+  replace these older functions. Any production drift blocks the candidate.
+  Recheck these witnesses after each phase. No Youth or XP action is authorized.
+* The facility audit failed to return evidence in 51905295767. Treat coverage
+  and visibility as unknown. A successful audit is required before cutover,
+  again after the hold is established and before lifting it. Use the same
+  aggregate-only read transaction. Reconcile any post or receipt digest change.
   Facility ordinals are snapshot-local. Possible reader loss is a conservative
   screening signal, not proof of equivalence. Require independent review of
   targeted, archived, ambiguous and unsupported identities. Preserve all legacy
   data. An active unscoped notice stops release. Never infer facility or journey.
-* The merged Admin SDK publisher has no enforceable posting hold. Rules cannot
-  freeze it. Older callable versions ignore the new action field and do not
-  enforce the new journey constraint. A new client must never use that backend.
-  Old clients may lose direct posting and selected-athlete views may be incomplete.
-  Require a verified posting hold, caller inventory, cache drain, staged identity
-  tests and a reviewed activation implementation before any production write.
+## Owner permission plan, no grants in this PR
 
-## Cutover and rollback contract for later review
+The protected principal is github-action-1258739245@sandmandashboard.iam.gserviceaccount.com.
+Have the project's IAM owner review two distinct, time-limited custom roles.
+Use existing authorized access where already sufficient. This PR never edits
+bindings, creates roles or substitutes credentials.
 
-Rehearse with the pinned kit on isolated fixtures. In a separately authorized
-window verify a fresh unchanged head, Hosting version, two immutable source
-generations, rollback archives, IAM/config and rules source before each step.
-Under a proven hold install restrictive rules first, confirm Coach collection
-reads and writes fail and active Admin oversight survives. Update only existing
-getMyAthlete then bulletin via source-only patches. Drain old revisions and
-verify 100% traffic, unchanged IAM/config and all other exports. Verify old/new
-clients, then promote only the 19 writes plus one retirement together. Compare
-both origins against the candidate hashes and all untouched inventory. Check
-Parent, Youth, Teen, Adult and Coach drawers, badge counts, archive, Quick
-Messages, Schedule, Family Resources and read notifications on staging. Recheck
-aggregate receipt and notice version digests before lifting the hold. Production
-verification must not mark a notice read or send a test post.
+| Purpose | Minimum requested permission set | Limit |
+| --- | --- | --- |
+| Read current Rules release and source | firebaserules.releases.get, firebaserules.rulesets.get | Already verified in the diagnostic |
+| Create reviewed ruleset and move existing release | firebaserules.rulesets.create, firebaserules.releases.update | Missing. Only for the separately approved change window in sandmandashboard |
+| Facility audit queries and read transaction | datastore.entities.get, datastore.entities.list, datastore.databases.get | First two missing. Verify transaction access independently. Restrict to (default) and a short audit window |
 
-On an uncertain response stop, inspect operation and pointers, never retry blind.
-The prior finalized Hosting version and config, exact original ruleset and
-generation-verified callable archives are recovery evidence. They are not blanket
-rollback authorization. Keep restrictive rules. Do not restore the old reader
-or broad Coach access against scoped data. Revert Hosting only if old-client
-compatibility and all dependencies are proven under hold. Otherwise keep posting
-closed, preserve data and require a separately reviewed forward correction.
+No Rules release creation or deletion, Firestore document mutations, index
+management, impersonation changes or broad Admin/Editor roles. Rules permissions
+are project-level. Enforce the exact cloud.firestore pointer and isolated
+paraAnnouncements diff in reviewed tooling. Firestore IAM cannot restrict a
+server reader to individual collections. The audit projects only approved
+metadata on paraAnnouncements, athletes, parentAthleteLinks, staff and the
+notices collection group. Log aggregate counts only. If database conditions
+are used, project-level testIamPermissions can underreport conditional access.
+Stop for review in that case. Do not expand access to satisfy the probe.
+Read-only preflight currently checks all deployment permissions too. Keep
+the deployment window closed until specifically approved. Expire any temporary
+access and verify removal after the window.
+
+## Coordinated sequence and rollback
+
+The dry-run phase interpreter cannot write to Google. No production executor
+is enabled. The following is the required contract for a later approved
+operator. Verify immutable artifacts, project, current main, independent
+review, receipt and notice evidence, exact predecessor and unrelated resources
+at each transition. Halt on uncertainty and reconcile operation IDs before retry.
+
+1. Before changes, prove the old revision cannot publish through Admin SDK,
+   inventory other privileged writers and verify facility audit clearance.
+   A failure to establish exclusivity blocks the window. Never rely on UI hiding.
+2. Install only the reconciled Rules block. Wait for enforcement including
+   existing sessions. Prove old direct create, edit and delete are denied
+   while active Admin reads remain. Never reinstate broad Coach permissions.
+3. Stage only held-bulletin.zip for bulletin. Confirm 100% traffic, no tagged
+   or in-flight older reader/writer, unchanged runtime/IAM, and re-audit.
+   No posting hold may be claimed before both enforcement paths are verified.
+4. Stage getMyAthlete.zip. Verify linked-family boundaries and scoped reads,
+   then overlay the 19 Hosting files. Verify both origins, full inventory,
+   client compatibility, five roles, pings, archive, messages, schedule and
+   resources on isolated accounts. No synthetic production posts or receipts.
+5. After independent clearance of all evidence, switch bulletin to the exact
+   normal archive to lift the hold. Reverify scoped access, unrelated function
+   identities, notices and receipts. No Youth or XP revision may change.
+6. For recovery keep restrictive Rules, return to held-bulletin.zip and drain
+   publishing traffic. Check notice integrity. Restore the prior Hosting version
+   only after proving old client compatibility under that scoped reader.
+   Otherwise leave the held reader and serving UI in place for forward repair.
+   Do not automatically restore either old callable or replay database records.
+   Old generation pins are recovery evidence only.
+
+The packaged hold does not exclude independently privileged Admin SDK callers
+or prove live propagation. Those checks and the missing audit remain blockers.
+No production release can be inferred from passing emulator tests.
 
 ## One protected diagnostic
 
@@ -151,10 +199,7 @@ is uploaded. A read failure means evidence is unavailable, never an empty result
 Review every extra public script or markup path. Literal matching covers the
 20 Hosting targets including archive.js, resolving relative strings against
 the caller path on both origins. No literal found cannot exclude dynamic URLs,
-cached clients or indirect calls. Unreadable responses are unknown. Neither
-case clears a caller. Read aggregate facility counts only. Account identifiers,
-source bodies and raw exceptions stay out of diagnostic logs. Posting remains
-uncontrolled by the pinned Admin SDK publisher and cached-client drain remains
-unverified. Keep both blockers until separately reviewed technical evidence exists.
+cached clients or indirect calls. Unreadable responses are unknown. Only the four exact reviewed byte pins can clear the extra-path check. Read aggregate facility counts only. Account identifiers,
+source bodies and raw exceptions stay out of diagnostic logs. Live hold enforcement and old revision drain remain unverified. Keep both blockers until separately reviewed technical evidence exists.
 
 Offline tests also include python3 -B test_diagnostic.py in this directory.

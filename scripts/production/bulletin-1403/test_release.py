@@ -81,15 +81,15 @@ class Release(unittest.TestCase):
             if k.startswith("public/") and old
         }
         base.update({p.frame.CEREMONY: "b" * 64, "/unknown.js": "c" * 64})
-        base.update(dict.fromkeys(scope.PRESERVED, "e" * 64))
+        base.update(dict.fromkeys((*scope.PRESERVED, *scope.EXTRA), "e" * 64))
         final = p.overlay(base, plan)
-        for key in scope.PRESERVED:
+        for key in (*scope.PRESERVED, *scope.EXTRA):
             self.assertEqual(final[key], base[key])
             with self.assertRaises(RuntimeError):
                 p.overlay({k: v for k, v in base.items() if k != key}, plan)
-        self.assertEqual(len(final) - len(base), 2)
+        self.assertEqual(len(final) - len(base), 3)
         self.assertEqual(final["/unknown.js"], base["/unknown.js"])
-        self.assertNotIn(scope.DELETE, final)
+        self.assertEqual(final[scope.DELETE], base[scope.DELETE])
         self.assertIn(scope.DELETE, base)
         for bad in (
             {**base, p.frame.PLANNER: "new"},
@@ -104,7 +104,10 @@ class Release(unittest.TestCase):
         self.assertEqual(len(scope.PRESERVED), 2)
         for after in (False, True):
             expected = scope.origin_hashes(plan, after)
-            self.assertEqual(len(expected), 70)
+            self.assertEqual(len(expected), 74)
+            self.assertEqual(expected[scope.DELETE], plan["changes"]["public" + scope.DELETE][0])
+            for key, value in scope.EXTRA.items():
+                self.assertEqual(expected[key], value)
             for path, value in plan["dependencies"].items():
                 self.assertEqual(expected[path], scope.PRESERVED.get(path, value))
                 if path in scope.PRESERVED:
@@ -168,6 +171,44 @@ class Release(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             p.active_archive(None, "unrelated")
 
+    def test_witnesses(self):
+        pins = scope.LIVE["witnesses"]
+        self.assertEqual(set(pins), set(p.POLICY_ENTRY))
+        self.assertEqual(len(pins), 6)
+        self.assertEqual(len(scope.EXTRA), 4)
+        for name, pin in pins.items():
+            self.assertIn("policy/f8StrengthHonorAccessPolicy", pin["modules"])
+            self.assertNotEqual(pin["modules"]["policy/f8StrengthHonorAccessPolicy"],
+                                p.POLICY_HASHES["policy/f8StrengthHonorAccessPolicy"])
+            with self.assertRaises(RuntimeError):
+                p.verify_witness(name, pin["revision"], pin["generation"], b"wrong")
+        name = "incrementXp"
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("lib/mock.js", b"example")
+        raw = buf.getvalue()
+        fixture = dict(revision="one", generation="123", archive=p.sha(raw),
+                       modules={"mock":p.sha(b"example")})
+        with patch.dict(pins, {name:fixture}):
+            p.verify_witness(name, "one", "123", raw)
+            for args in (("two","123",raw),("one","124",raw),("one","123",raw+b"x")):
+                with self.assertRaises(RuntimeError):
+                    p.verify_witness(name, *args)
+            fixture["modules"]["mock"] = "f"*64
+            with self.assertRaises(RuntimeError):
+                p.verify_witness(name,"one","123",raw)
+
+    def test_recovery(self):
+        events = []
+        p.rollback_under_hold(lambda phase: events.append(phase) is None)
+        self.assertNotIn("bulletin",events)
+        self.assertLess(events.index("drain-publisher"),events.index("restore-verified-hosting"))
+        for i, failure in enumerate(events):
+            log=[]
+            with self.assertRaises(RuntimeError):
+                p.rollback_under_hold(lambda phase: log.append(phase) is None and phase != failure)
+            self.assertEqual(log, events[:i+1])
+
     def test_rules(self):
         old = (
             scope.HERE.parent / "communications-1374/candidate.firestore.rules"
@@ -186,7 +227,7 @@ class Release(unittest.TestCase):
                 p.cutover(mask & 1, mask & 2, mask & 4, self.fail)
         events = []
         p.cutover(True, True, True, lambda step: events.append(step) is None)
-        self.assertLess(events.index("restrict-rules"), events.index("bulletin"))
+        self.assertLess(events.index("restrict-rules"), events.index("held-bulletin"))
         self.assertLess(events.index("drain-old-reader"), events.index("hosting"))
         for fail in events:
             log = []

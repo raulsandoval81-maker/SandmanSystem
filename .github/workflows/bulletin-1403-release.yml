@@ -73,6 +73,7 @@ jobs:
             sleep 1
           done
           node --test functions/tests/bulletinFamily.cjs
+          python3 "$KIT/rehearse.py" "$RUNNER_TEMP/kit"
       - uses: actions/upload-artifact@v4
         with:
           name: reviewed-bulletin-1403-${{ github.run_id }}
