@@ -1,0 +1,253 @@
+.parent-communications [hidden] {
+  display: none;
+}
+.feed-heading,
+.update-filters,
+.update-filters label,
+.feed-actions label,
+.update-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.feed-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.feed-heading .badge {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 4px 8px;
+  margin: 0;
+  background: var(--panel-soft);
+  border: 0;
+}
+.feed-menu {
+  margin-left: auto;
+  position: relative;
+}
+.feed-menu summary {
+  cursor: pointer;
+  list-style: none;
+  letter-spacing: 2px;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel-soft);
+}
+.feed-menu summary::-webkit-details-marker,
+.parent-update-summary::-webkit-details-marker {
+  display: none;
+}
+.feed-actions {
+  position: absolute;
+  right: 0;
+  z-index: 3;
+  top: 100%;
+  width: 200px;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.feed-actions fieldset {
+  padding: 0;
+  border: none;
+  margin: 0;
+}
+.feed-actions :is(label, button) {
+  padding: 11px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.feed-actions button {
+  background: none;
+  color: var(--text);
+  border: none;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  font-weight: 700;
+}
+.feed-actions button:disabled,
+.update-filters label:has(:disabled) {
+  opacity: 0.55;
+}
+.feed-actions label:hover,
+.feed-actions button:hover {
+  background: var(--panel-soft);
+}
+.update-filters {
+  flex-wrap: wrap;
+  margin: 12px 0 6px;
+  gap: 8px;
+}
+.update-filters :is(select, label) {
+  min-height: 38px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 6px 12px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.87rem;
+  cursor: pointer;
+}
+.update-filters label:has(:checked) {
+  border-color: var(--gold);
+  background: var(--panel-soft);
+}
+.update-filters input,
+.feed-actions input {
+  accent-color: var(--gold-deep);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.update-day > h3 {
+  margin: 12px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.update-day {
+  position: relative;
+  min-width: 0;
+}
+.update-day::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 63px;
+  bottom: 29px;
+  width: 1px;
+  background: var(--line);
+}
+.update-day .parent-update-row {
+  position: relative;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.update-day .parent-update-summary {
+  display: grid;
+  grid-template-columns: 27px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  list-style: none;
+  min-height: 58px;
+  padding: 8px 4px 8px 0;
+  cursor: pointer;
+}
+.update-summary-main {
+  display: grid;
+  gap: 3px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.update-summary-main span,
+.update-side {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.update-marker {
+  justify-self: center;
+  border-radius: 50%;
+  background: #926bc2;
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 5px var(--panel);
+}
+.practice .update-marker {
+  background: #159578;
+}
+.coach .update-marker {
+  background: #477bb5;
+}
+.milestone .update-marker {
+  background: var(--panel);
+  color: #c78d12;
+  font-size: 22px;
+  width: auto;
+  height: auto;
+  line-height: 1;
+  box-shadow: none;
+}
+.update-side {
+  white-space: nowrap;
+}
+.unread-flag {
+  width: 9px;
+  height: 9px;
+  background: #2777ec;
+  border-radius: 50%;
+}
+.update-chevron {
+  font-size: 1.4rem;
+}
+[open] > .parent-update-summary .update-chevron {
+  transform: rotate(90deg);
+}
+.update-day .update-detail {
+  margin: 0 0 8px 38px;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--panel-soft);
+  overflow-wrap: anywhere;
+}
+.update-detail h3,
+.update-detail p {
+  margin: 0 0 5px;
+  line-height: 1.5;
+}
+.update-detail h3 {
+  font-size: 1rem;
+}
+.update-detail p,
+.update-note {
+  white-space: pre-wrap;
+}
+.parent-update-summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .parent-communications .card {
+    padding: 14px;
+  }
+  .feed-heading {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .feed-heading .badge {
+    padding: 3px 4px;
+  }
+  .feed-heading h2 {
+    font-size: 1rem;
+  }
+  .update-filters select {
+    width: 100%;
+  }
+  .update-day .parent-update-summary {
+    gap: 6px;
+  }
+  .update-side {
+    font-size: 0.73rem;
+    gap: 5px;
+  }
+  .update-summary-main {
+    font-size: 0.87rem;
+  }
+  .feed-heading .badge {
+    font-size: 0.72rem;
+  }
+}

@@ -15,196 +15,7 @@
   />
   <link rel="stylesheet" href="/parent/messages/parent-communications.css?v=1" />
 
-  <style>
-    .parent-return-btn{
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      min-height:42px;
-      padding:0 16px;
-      border:1px solid var(--line);
-      border-radius:999px;
-      background:var(--panel-soft);
-      color:var(--text);
-      text-decoration:none;
-      font-weight:900;
-      transition:
-        border-color .15s ease,
-        color .15s ease,
-        background .15s ease,
-        transform .15s ease;
-    }
-
-    .parent-return-btn:hover{
-      border-color:var(--gold);
-      color:var(--gold);
-      background:rgba(244,212,77,.06);
-      transform:translateY(-1px);
-    }
-
-    .updates-stack{
-      display:grid;
-      gap:10px;
-      margin-top:14px;
-    }
-
-    .parent-update-row{
-      border:1px solid var(--line);
-      border-radius:14px;
-      background:var(--panel-soft);
-      overflow:hidden;
-    }
-
-    .parent-update-row[open]{
-      border-color:rgba(244,212,77,.55);
-    }
-
-    .parent-update-summary{
-      list-style:none;
-      display:grid;
-      grid-template-columns:1fr auto;
-      gap:12px;
-      align-items:center;
-      padding:14px 16px;
-      cursor:pointer;
-    }
-
-    .parent-update-summary::-webkit-details-marker{
-      display:none;
-    }
-
-    .update-summary-main{
-      min-width:0;
-    }
-
-    .update-summary-athlete{
-      display:block;
-      margin-bottom:3px;
-      color:var(--gold);
-      font-size:.74rem;
-      font-weight:900;
-      letter-spacing:.05em;
-      text-transform:uppercase;
-    }
-
-    .update-summary-title{
-      display:block;
-      color:var(--text);
-      font-size:.96rem;
-      font-weight:900;
-      line-height:1.3;
-    }
-
-    .update-summary-date{
-      display:block;
-      margin-top:4px;
-      color:var(--muted);
-      font-size:.78rem;
-      font-weight:700;
-    }
-
-    .update-summary-side{
-      display:flex;
-      align-items:center;
-      gap:8px;
-    }
-
-    .update-new-pill{
-      display:inline-flex;
-      padding:4px 8px;
-      border-radius:999px;
-      background:var(--gold);
-      color:#111;
-      font-size:.66rem;
-      font-weight:950;
-      letter-spacing:.06em;
-    }
-
-    .update-chevron{
-      color:var(--muted);
-      font-size:.9rem;
-      transition:transform .15s ease;
-    }
-
-    .parent-update-row[open] .update-chevron{
-      transform:rotate(90deg);
-    }
-
-    .update-detail{
-      padding:0 16px 16px;
-      border-top:1px solid var(--line);
-    }
-
-    .update-detail h3{
-      margin:14px 0 8px;
-      font-size:1rem;
-    }
-
-    .update-detail p{
-      margin:0;
-      line-height:1.55;
-      color:var(--text);
-    }
-
-    .update-note{
-      margin-top:12px;
-      padding:10px 12px;
-      border-radius:10px;
-      background:rgba(244,212,77,.07);
-      line-height:1.45;
-    }
-
-    .updates-more-wrap{
-      display:flex;
-      justify-content:center;
-      margin-top:16px;
-    }
-
-    .updates-more-btn{
-      min-height:42px;
-      padding:0 18px;
-      border:1px solid var(--line);
-      border-radius:999px;
-      background:var(--panel-soft);
-      color:var(--text);
-      font-weight:900;
-      cursor:pointer;
-    }
-
-    .updates-more-btn:hover{
-      border-color:var(--gold);
-      color:var(--gold);
-    }
-
-    @media(max-width:640px){
-      .parent-update-summary{
-        padding:13px 14px;
-      }
-
-      .update-detail{
-        padding:0 14px 14px;
-      }
-    }
-    #updates-more-wrap[hidden], .unread-flag[hidden]{display:none!important}
-    .update-filters{display:grid;gap:10px;margin:16px 0}
-    .update-filters select,.update-filters button{font:inherit;font-weight:700;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-soft);color:var(--text);max-width:100%}
-    .update-filters select{width:100%;color-scheme:light}
-    body.theme-night .update-filters select{color-scheme:dark}
-    .update-period{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel-soft);min-width:0}
-    .update-period label{position:relative;display:block;cursor:pointer}
-    .update-period input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
-    .update-period span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:8px;font-weight:800;color:var(--text)}
-    .update-period input:checked + span{background:var(--panel);border-color:var(--gold-deep);color:var(--text)}
-    .update-period input:focus-visible + span,.update-filters select:focus-visible,.update-filters button:focus-visible{outline:2px solid var(--gold-deep);outline-offset:2px}
-    .update-filter-options{display:flex;gap:8px;flex-wrap:wrap}
-    .update-filter-options label{display:flex;align-items:center;gap:7px;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--text);font-weight:700;cursor:pointer}
-    .update-filter-options input{width:auto;accent-color:var(--gold-deep)}
-    .update-filter-options label:has(input:disabled){opacity:.65;cursor:not-allowed}
-    .update-filters button{justify-self:end;cursor:pointer}
-    .update-filters button:disabled{opacity:.65;cursor:not-allowed}
-    .mark-read-btn{font:inherit;padding:10px;border-radius:10px;border:1px solid #d5af54;background:#0e2039;color:#ffdb85;max-width:100%}
-    .parent-update-row .parent-update-summary{padding:12px 16px}
-  </style>
+  <link rel="stylesheet" href="/parent/updates/timeline.css">
 </head>
 <body>
   <main class="wrap parent-communications">
@@ -219,28 +30,24 @@
     </section>
 
     <section class="card">
-      <div class="section-header">
-        <h2>Recent Updates</h2>
-
-
-<span
-  id="unread-count"
-  class="badge"
-  style="display:none;"
-></span>
+      <div class="feed-heading">
+        <h2 id="period-title">Recent Updates</h2>
+        <span id="unread-count" class="badge" style="display:none;"></span>
+        <details class="feed-menu">
+          <summary aria-label="Update options" title="Update options">•••</summary>
+          <div class="feed-actions">
+            <fieldset aria-label="Update history">
+              <label><input id="recent-updates" type="radio" name="update-period" value="recent" checked> Recent</label>
+              <label><input id="archive-updates" type="radio" name="update-period" value="archive"> Archive</label>
+            </fieldset>
+            <button id="read-all" type="button" disabled>Mark All as Read</button>
+          </div>
+        </details>
       </div>
-
       <div class="update-filters">
-        <select aria-label="Athlete" id="athlete-filter"><option value="">All athletes</option></select>
-        <fieldset class="update-period" aria-label="Update history">
-          <label><input id="recent-updates" type="radio" name="update-period" value="recent" checked><span>Recent</span></label>
-          <label><input id="archive-updates" type="radio" name="update-period" value="archive"><span>Archive</span></label>
-        </fieldset>
-        <div class="update-filter-options">
-          <label><input id="only-unread" type="checkbox"> Unread</label>
-          <label><input id="milestones" type="checkbox"> Milestones</label>
-        </div>
-        <button id="read-all" type="button">Mark All as Read</button>
+        <select aria-label="Athlete" id="athlete-filter" hidden><option value="">All athletes</option></select>
+        <label><input id="only-unread" type="checkbox"> Unread</label>
+        <label><input id="milestones" type="checkbox"> Milestones</label>
       </div>
       <div
         id="updates-list"

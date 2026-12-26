@@ -1,0 +1,180 @@
+body[data-view="parent"] .quick {
+  max-width: 1140px;
+}
+.quick .conversation-panel {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 16px 0;
+}
+.quick .conversation-panel [hidden] {
+  display: none;
+}
+.quick .conversation-panel :is(h2, h3) {
+  color: var(--text);
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.quick .conversation-panel h3 {
+  font-size: 1rem;
+}
+.quick :is(.private-panel, .guardian-panel, .draft, .guardian-history) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+.quick :is(.private-panel, .guardian-panel),
+#coachConversationList:not(:has(.private-panel)):not(:empty) {
+  padding: clamp(16px, 2.2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.quick .private-panel {
+  border-top: 3px solid var(--gold);
+}
+.quick .guardian-panel {
+  border-top: 3px solid #6283ae;
+}
+.quick :is(.private-panel, .guardian-panel) > small {
+  margin-top: -8px;
+  color: var(--muted);
+}
+.quick :is(p, small, #coachConversationStatus) {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.quick a,
+.quick aside,
+.quick > small {
+  color: var(--gold-deep);
+}
+.quick :is(input, textarea, select, button, .bubble, .history),
+.draft summary {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.quick :is(input, textarea, select) {
+  width: 100%;
+  font-size: 16px;
+}
+.quick :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.quick textarea {
+  min-height: 70px;
+  height: 80px;
+  resize: vertical;
+}
+.quick form {
+  gap: 9px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.quick form > :is(p, input, textarea, select) {
+  grid-column: 1/-1;
+}
+.quick form p {
+  font-size: 0.81rem;
+}
+.quick .conversation-panel form button,
+.quick .draft summary {
+  background: #112844;
+  color: #ffdc86;
+  font-weight: 750;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.quick .draft summary {
+  list-style: none;
+  text-align: center;
+}
+.draft summary::-webkit-details-marker {
+  display: none;
+}
+.draft summary::before {
+  content: "+ ";
+  font-size: 1.05rem;
+}
+.draft[open] summary::before {
+  content: "− ";
+}
+.quick .draft form {
+  margin-top: 12px;
+}
+.quick .history {
+  padding: 13px 15px;
+  gap: 5px;
+  white-space: normal;
+  text-align: left;
+  cursor: pointer;
+}
+.quick .history small {
+  font-size: 0.8rem;
+}
+.quick .history:hover,
+.quick button:hover,
+.draft summary:hover {
+  border-color: var(--gold);
+}
+.quick .mine {
+  background: var(--panel-soft);
+  border-color: var(--gold);
+}
+.permission,
+.overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.permission {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.quick .permission select {
+  width: auto;
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+.quick .overview-toggle {
+  font-size: 0.86rem;
+  padding: 8px 15px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.quick .guardian-history {
+  gap: 10px;
+}
+.quick .conversation-panel :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  #coachConversationList:has(.private-panel) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+}
+@media (max-width: 560px) {
+  .quick .permission select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .quick .history strong {
+    font-size: 0.94rem;
+  }
+}

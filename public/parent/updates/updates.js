@@ -33,9 +33,18 @@ let next = null,
   filteredCount = 0;
 archive.onchange = () => { if(archive.checked) unread.checked=false; unread.disabled=archive.checked; load(); };
 if (recent) recent.onchange = archive.onchange;
+const menu = document.querySelector(".feed-menu");
+function closeMenu() {
+  menu.open = false;
+  menu.querySelector("summary").focus();
+}
+menu.onchange = closeMenu;
+menu.onkeydown = event => { if (event.key === "Escape") closeMenu(); };
+document.addEventListener("click",event => { if (!menu.contains(event.target)) menu.open = false; });
 for (const filter of [athlete, unread, milestone])
   filter.onchange = () => load();
 all.onclick = async () => {
+  closeMenu();
   all.disabled = true;
   const query = filters();
   if(query.archive)return;
@@ -70,33 +79,33 @@ function esc(value = "") {
 
 const labels = {
   TEEN_MESSAGE: "Teen conversation",
-  COACH_NOTE: "📝 Coach Note",
-  ATTENDANCE_LOGGED: "✅ Attendance Recorded",
-  DAILY_GRIND_LOGGED: "📣 Daily Grind Logged",
-  XP_MILESTONE: "⭐ XP Milestone • Stripe Earned",
+  COACH_NOTE: "Coach Note",
+  ATTENDANCE_LOGGED: "Attendance Recorded",
+  DAILY_GRIND_LOGGED: "Daily Grind Logged",
+  XP_MILESTONE: "XP Milestone • Stripe Earned",
 
-  TEMPLE_ENTERED: "🛕 Temple Watch",
-  TESTING_ELIGIBLE: "🎯 Testing Eligible",
-  TEST_SCHEDULED: "📋 Testing Scheduled",
-  TEST_DAY: "🥋 Test Day",
-  TEST_STARTED: "🟡 Testing Started",
+  TEMPLE_ENTERED: "Temple Watch",
+  TESTING_ELIGIBLE: "Testing Eligible",
+  TEST_SCHEDULED: "Testing Scheduled",
+  TEST_DAY: "Test Day",
+  TEST_STARTED: "Testing Started",
 
-  TEST_PASSED: "🏆 Testing Passed",
-  COOLDOWN_STARTED: "🙏 Gratitude Window • 5-Day Cooldown",
-  PROMOTED: "⬆️ Promotion Earned",
+  TEST_PASSED: "Testing Passed",
+  COOLDOWN_STARTED: "Gratitude Window • 5-Day Cooldown",
+  PROMOTED: "Promotion Earned",
 
-  TEST_FAILED: "🛠 Additional Preparation Required",
-  TEST_FREEZE: "🧊 Progress Freeze",
-  PREPARATION_WINDOW: "⏳ Preparation Window • 5-Day Minimum",
-  RETEST_READY: "🔁 Retest Ready",
+  TEST_FAILED: "Additional Preparation Required",
+  TEST_FREEZE: "Progress Freeze",
+  PREPARATION_WINDOW: "Preparation Window • 5-Day Minimum",
+  RETEST_READY: "Retest Ready",
 
-  DECAY_WARNING: "⚠️ Decay Warning",
-  DECAY_POINTS: "⬇️ Decay Points",
-  PROGRAM_FROZEN: "🧊 Program Frozen",
+  DECAY_WARNING: "Decay Warning",
+  DECAY_POINTS: "Decay Points",
+  PROGRAM_FROZEN: "Program Frozen",
 
-  MINOR_INFRACTION: "⚠️ Minor Infraction",
-  SEMI_MAJOR_INFRACTION: "🚨 Semi-Major Infraction",
-  MAJOR_INFRACTION: "🛑 Major Infraction",
+  MINOR_INFRACTION: "Minor Infraction",
+  SEMI_MAJOR_INFRACTION: "Semi-Major Infraction",
+  MAJOR_INFRACTION: "Major Infraction",
 };
 
 function getAthleteLabel(item = {}) {
@@ -129,47 +138,33 @@ function formatDate(value) {
   }
 }
 
-function renderMessage(item, index) {
-  const displayType = labels[item.type] || "📣 Parent Update";
-
-  const athleteLabel = getAthleteLabel(item);
-
+// Same categories as the existing inbox milestone filter.
+const milestones = new Set([
+  "XP_MILESTONE", "TEST_PASSED", "PROMOTED", "TESTING_ELIGIBLE", "TEMPLE_ENTERED",
+  "TEST_SCHEDULED", "TEST_DAY", "TEST_STARTED", "COOLDOWN_STARTED", "TEST_FAILED",
+  "TEST_FREEZE", "RETEST_READY",
+]);
+function renderMessage(item) {
+  const star = milestones.has(item.type);
+  const tone = star ? "milestone" :
+    ["ATTENDANCE_LOGGED", "DAILY_GRIND_LOGGED"].includes(item.type) ? "practice" :
+    ["COACH_NOTE", "TEEN_MESSAGE"].includes(item.type) ? "coach" : "program";
   const created = formatDate(item.createdAt);
-
-  const openByDefault = false;
-
+  const time = created ? new Date(item.createdAt).toLocaleTimeString(undefined, {hour:"numeric",minute:"2-digit"}) : "";
   return `
-    <details
-      class="parent-update-row"
-      data-message-id="${esc(item.id)}"
-      ${openByDefault ? "open" : ""}
-    >
+    <details class="parent-update-row ${tone}" data-message-id="${esc(item.id)}">
       <summary class="parent-update-summary">
+        <span class="update-marker" aria-hidden="true">${star ? "★" : ""}</span>
         <span class="update-summary-main">
-          <span class="update-summary-athlete">
-            ${esc(athleteLabel)}
-          </span>
-
-          <span class="update-summary-title">
-            ${item.read || item.archived ? "" : '<span class="unread-flag">● Unread · </span>'}${esc(displayType)}
-          </span>
-
-          <span class="update-summary-date">
-            ${esc(created)}
-          </span>
+          <strong>${esc(Object.hasOwn(labels,item.type) ? labels[item.type] : "Parent Update")}</strong>
+          <span>${esc(getAthleteLabel(item))}</span>
         </span>
-
-        <span class="update-summary-side">
-
-          <span
-            class="update-chevron"
-            aria-hidden="true"
-          >
-            ›
-          </span>
+        <span class="update-side">
+          ${item.read || item.archived ? "" : '<span class="unread-flag" role="img" aria-label="Unread"></span>'}
+          ${esc(time)}
+          <span class="update-chevron" aria-hidden="true">›</span>
         </span>
       </summary>
-
       <div class="update-detail">
         <h3>
           ${esc(item.title || "Update")}
@@ -236,7 +231,11 @@ function bindRow(row) {
   }
   row.ontoggle = () => {
     if (row.open) void read();
-    else if (unread.checked && !button.isConnected) row.remove();
+    else if (unread.checked && !button.isConnected) {
+      const day = row.parentElement;
+      row.remove();
+      if (!day.querySelector("details")) day.remove();
+    }
   };
   button.onclick = read;
 }
@@ -260,10 +259,23 @@ async function load(append = false) {
       if (athlete.selectedIndex < 0) athlete.selectedIndex = 0;
     }
     setCount(data.unreadCount, data.filteredUnread);
-    const fragment = document.createElement("template");
-    fragment.innerHTML = data.items.map(renderMessage).join("");
-    fragment.content.querySelectorAll("details").forEach(bindRow);
-    updatesList.append(fragment.content);
+    athlete.hidden = athlete.options.length <= 2;
+    document.querySelector("#period-title").textContent = archive.checked ? "Archive" : "Recent Updates";
+    for (const item of data.items) {
+      const date = formatDate(item.createdAt) || "Undated";
+      let day = updatesList.lastElementChild;
+      if (day?.dataset.date !== date) {
+        day = document.createElement("div");
+        day.className = "update-day";
+        day.dataset.date = date;
+        const heading = document.createElement("h3");
+        heading.textContent = date;
+        day.append(heading);
+        updatesList.append(day);
+      }
+      day.insertAdjacentHTML("beforeend", renderMessage(item));
+      bindRow(day.lastElementChild);
+    }
     if (!updatesList.childElementCount)
       updatesList.textContent = archive.checked ? "No archived updates." : "No recent updates.";
     next = data.next;
