@@ -17,11 +17,43 @@ def emit(check, status, **evidence):
     print(json.dumps(dict(check=check, status=status, **evidence), sort_keys=True))
 
 
+def safe_iam_http_error(err):
+    """Return only fixed Google status/reason codes, never error text or metadata."""
+    allowed_status = {"INVALID_ARGUMENT", "PERMISSION_DENIED", "UNAUTHENTICATED",
+                      "NOT_FOUND", "FAILED_PRECONDITION", "UNAVAILABLE",
+                      "RESOURCE_EXHAUSTED", "INTERNAL"}
+    allowed_reason = {"INVALID_RESOURCE_NAME", "RESOURCE_NOT_FOUND",
+                      "RESOURCE_TYPE_NOT_SUPPORTED", "INVALID_ARGUMENT",
+                      "UNSUPPORTED_RESOURCE_TYPE", "PERMISSION_DENIED",
+                      "IAM_PERMISSION_DENIED", "SERVICE_DISABLED", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"}
+    try:
+        body = err.read(16385)
+        if len(body) > 16384:
+            return {}
+        error = json.loads(body).get("error", {})
+        if not isinstance(error, dict):
+            return {}
+        result = {}
+        status = error.get("status")
+        if isinstance(status, str) and status in allowed_status:
+            result["googleStatus"] = status
+        details = error.get("details", [])
+        if isinstance(details, list):
+            reasons = {d.get("reason") for d in details if isinstance(d, dict)
+                       and isinstance(d.get("reason"), str) and d["reason"] in allowed_reason}
+            if reasons:
+                result["googleReasons"] = sorted(reasons)
+        return result
+    except (ValueError, TypeError, AttributeError, OSError):
+        return {}
+
+
 def attempt(label, fn):
     try:
         return fn()
     except HTTPError as err:
-        emit(label, "BLOCK", http=err.code)
+        evidence = safe_iam_http_error(err) if label.startswith("default database IAM ") else {}
+        emit(label, "BLOCK", http=err.code, **evidence)
     except RuntimeError as err:
         # Only allow fixed validation messages and reviewed module names.
         safe = {
