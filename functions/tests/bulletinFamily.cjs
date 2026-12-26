@@ -266,6 +266,7 @@ test("cross-city Bulletin follows approved practice scope for child and guardian
     { wrestling: { journey: "p2l" }, boxing: { journey: "p2l" } },
     {
       state: "CA",
+      status: "Already Warrior",
       locationId: home,
       locations: [host, "other"],
       parentUid: "visitorParent",
@@ -319,6 +320,19 @@ test("cross-city Bulletin follows approved practice scope for child and guardian
   await read({ readId: "hostCity" });
   assert.equal((await read()).unreadCount, 1);
   assert.equal((await self(id)).unreadCount, 2);
+  const athleteRef = db.doc("athletes/" + id);
+  await athleteRef.update({ rosterStatus: "archived" });
+  for (const load of [read, (args) => self(id, args)]) {
+    assert.deepEqual(ids(await load()), []);
+    await deny(load({ readId: "hostCity" }));
+    await deny(load({ readId: "homeCity" }));
+  }
+  await athleteRef.update({ rosterStatus: "current" });
+  assert.deepEqual(ids(await self(id)), ["homeCity", "hostCity"]);
+  assert.deepEqual(ids(await read()), ["homeCity", "hostCity"]);
+  assert.equal((await read()).unreadCount, 1);
+  await assign({ status: "inactive" });
+  assert.deepEqual(ids(await read()), ["homeCity"]);
   await set("parentAthleteLinks/visitor", {
     athleteUid: id,
     parentUid: "visitorParent",
@@ -335,4 +349,19 @@ test("cross-city Bulletin follows approved practice scope for child and guardian
     { rosterStatus: null, locationId: home },
   );
   await deny(self("Unknown", { readId: "homeCity" }));
+});
+
+test("protected projection verifies the same database and returns no identifiers", async () => {
+  const { audit } = require("../../scripts/production/bulletin-1403/audit.cjs");
+  const report = await audit(db);
+  assert.equal(
+    report.readScope,
+    "projects/demo-school-bulletin/databases/(default)",
+  );
+  assert.match(report.version, /^[a-f0-9]{64}$/);
+  assert.ok(report.counts["athletes.eligible"] > 0);
+  assert.doesNotMatch(
+    JSON.stringify(report),
+    /Visitor|visitorParent|Already Warrior|santa-ynez|lompoc/,
+  );
 });

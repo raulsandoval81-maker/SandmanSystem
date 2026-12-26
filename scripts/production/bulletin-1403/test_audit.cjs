@@ -181,3 +181,79 @@ test("reconcile old unsafe candidates from the same snapshot without inferring a
     assert.equal(denied.counts["athletes.eligible"], undefined);
   }
 });
+
+test("current roster beats descriptive profile text, archive and restore follow the roster", () => {
+  const a = {
+    id: athleteUid,
+    rosterStatus: "current",
+    status: "Already Warrior",
+    primaryDiscipline: "wrestling",
+    locationId,
+    journey: "p2l",
+    state: "CA",
+  };
+  const check = (patch) =>
+    summarize({ ...fixture, posts: [], athletes: [{ ...a, ...patch }] });
+  for (const status of ["Already Warrior", "Progress label"]) {
+    const result = check({ status });
+    assert.equal(result.stop, false);
+    assert.equal(result.counts["links.active"], 1);
+    assert.equal(result.counts["enrolled.facility-1.wrestling.path2legend"], 1);
+  }
+  for (const patch of [
+    { rosterStatus: "archived" },
+    { status: "inactive" },
+    { revokedAt: 1 },
+    { enrollmentStatus: "expired" },
+    { memberStatus: "suspended" },
+    { active: false },
+    { rosterStatus: "unknown" },
+  ]) {
+    assert.equal(check(patch).counts["athletes.eligible"], undefined);
+  }
+  assert.equal(check({ rosterStatus: "archived" }).stop, false);
+  assert.equal(check({ locationId: null }).stop, true);
+  assert.equal(check({ enrollmentStatus: "expired" }).stop, true);
+  const legacy = check({ rosterStatus: null, isCanonical: true });
+  assert.equal(legacy.stop, false);
+  assert.equal(legacy.counts["athletes.eligible"], undefined);
+});
+
+test("enrolled primary and secondary placements stay separate and never invent a crossover", () => {
+  const {
+    enrollmentScopes,
+    matchesEnrollment,
+  } = require("../../../functions/lib/modules/parent/bulletinAudience");
+  const a = {
+    rosterStatus: "current",
+    locationId: "santa-ynez-valley",
+    primaryDiscipline: "wrestling",
+    disciplines: { "muay-thai": { locationId: "lompoc" } },
+    status: "Already Warrior",
+  };
+  const allowed = (data, locationId, discipline) =>
+    matchesEnrollment(enrollmentScopes(data, "example").scopes, {
+      locationId,
+      discipline,
+      scope: "discipline",
+    });
+  assert.ok(allowed(a, "santa-ynez-valley", "wrestling"));
+  assert.ok(allowed(a, "lompoc", "muay-thai"));
+  assert.ok(!allowed(a, "lompoc", "wrestling"));
+  assert.ok(!allowed(a, "santa-ynez-valley", "muay-thai"));
+  assert.ok(
+    !allowed(
+      { ...a, primaryDiscipline: null, activeDiscipline: "wrestling" },
+      "santa-ynez-valley",
+      "wrestling",
+    ),
+  );
+  for (const status of ["expired", "inactive", "unconfirmed"])
+    assert.ok(
+      !allowed(
+        { ...a, disciplines: { wrestling: { status } } },
+        "santa-ynez-valley",
+        "wrestling",
+      ),
+    );
+});

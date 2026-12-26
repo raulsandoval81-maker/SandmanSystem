@@ -12,6 +12,21 @@ import test_release
 
 
 class Diagnostic(unittest.TestCase):
+    def test_scoped_read_evidence_does_not_clear_project_denials(self):
+        log = io.StringIO()
+        report = dict(readScope="projects/sandmandashboard/databases/(default)",
+                      counts={"athletes.total":1}, stop=False)
+        with contextlib.redirect_stdout(log), patch.object(p.read,"request",return_value={}), patch.object(p,"audit_report",return_value=report):
+            d.permissions("token")
+            d.facility()
+            before = [json.loads(line) for line in log.getvalue().splitlines()]
+            for permission in p.PERMISSIONS:
+                self.assertTrue(any(x["check"]==permission and x["status"]=="BLOCK" for x in before))
+            self.assertTrue(any(x["status"]=="PASS" and x.get("grantsReleaseAuthority") is False for x in before))
+            report["readScope"]="projects/sandmandashboard/databases/other"
+            with self.assertRaises(RuntimeError):
+                d.facility()
+
     def test_mode_isolation(self):
         original = test_release.Release()
         original.setUp()
@@ -100,6 +115,7 @@ class Diagnostic(unittest.TestCase):
                     p,
                     "audit_report",
                     return_value={
+                        "readScope":"projects/sandmandashboard/databases/(default)",
                         "stop": True,
                         "counts": {"unscoped.active": 2},
                         "version": "secret",

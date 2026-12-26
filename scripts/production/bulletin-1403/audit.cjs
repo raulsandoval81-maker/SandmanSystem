@@ -7,6 +7,7 @@ const load = createRequire(
 const {
   matchesEnrollment,
   enrollmentScopes,
+  currentRoster,
   historical: inactive,
   disciplines,
   journeys,
@@ -95,6 +96,10 @@ function summarize({
     );
     access.set(a.id, scopes);
     for (const reason of rejected) bump("denied." + reason);
+    if (scopes.length && (inactive(a) || a.isDev === true))
+      bump("enrollment.unsafeMatch");
+    if (currentRoster(a) && !a.isDev && inactive(a))
+      bump("enrollment.conflictingAuthority");
     if (scopes.length) {
       eligible.add(a.id);
       bump("athletes.eligible");
@@ -103,7 +108,10 @@ function summarize({
       bump("athletes.unverified");
       if (
         !a.isDev &&
-        (positive(a) || a.memberStatus === "active" || a.isCanonical === true)
+        (currentRoster(a) ||
+          a.active === true ||
+          a.memberStatus === "active" ||
+          a.enrollmentStatus === "enrolled")
       )
         bump("enrollment.reviewCurrent");
     }
@@ -192,8 +200,11 @@ function summarize({
                 ? "previous.verified"
                 : "previous.denied",
             );
-          } else if (!matchesEnrollment(scopes, n))
-            bump("enrollment.unsafeMatch");
+          } else if (!matchesEnrollment(scopes, n)) {
+            bump("previous.excluded");
+            if (currentRoster(a) && !inactive(a) && !inactive(r) && !a.isDev)
+              bump("enrollment.reviewCurrent");
+          }
         }
   }
   for (const l of links) {
@@ -291,6 +302,7 @@ function summarize({
     "links.unsafeMatch",
     "enrollment.reviewCurrent",
     "denied.conflict",
+    "enrollment.conflictingAuthority",
     "enrollment.unsafeMatch",
   ].some((k) => counts[k]);
   return { counts, stop };
@@ -331,6 +343,15 @@ async function audit(db) {
           /^bulletinReaders\/[^/]+\/notices\/[^/]+$/.test(d.ref.path),
         ),
       };
+      // Corroborate query + single-document access within this snapshot.
+      // This evidence is diagnostic only and never replaces IAM checks.
+      const sample = docs.athletes[0];
+      if (!sample) throw Error("No roster read evidence");
+      const [verified] = await tx.getAll(sample.ref, {
+        fieldMask: ["rosterStatus"],
+      });
+      if (!verified.exists || !verified.updateTime.isEqual(sample.updateTime))
+        throw Error("Inconsistent roster read");
       const report = summarize(
         Object.fromEntries(
           Object.entries(docs).map(([k, rows]) => [
@@ -339,6 +360,8 @@ async function audit(db) {
           ]),
         ),
       );
+      report.readScope =
+        "projects/" + db.projectId + "/databases/" + db.databaseId;
       report.version = createHash("sha256")
         .update(
           JSON.stringify(
