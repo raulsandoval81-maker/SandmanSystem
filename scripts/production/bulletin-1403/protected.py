@@ -1,0 +1,352 @@
+"""Protected release preparation. Never deploy an unverified combination."""
+
+import io, json, os, re, subprocess, sys, zipfile, gzip
+from pathlib import Path
+from scope import HERE, ROOT, APP, DELETE, sha, need, git, rules, public
+from kit import checked, TARGETS
+
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "communications-1374"))
+import portal_frame_1400_release as frame
+import preflight as api
+from adult_quest_1325_production_preflight import read_archive
+
+host, read = frame.host, frame.read
+PROJECT = "sandmandashboard"
+PRIOR = ("1798246813490000", "sites/sandman-main/versions/5d38e0450a8c83fd")
+RULE = "projects/sandmandashboard/rulesets/26633522-96da-4e8e-b7b8-7bf425d6c5d2"
+FLOW = ".github/workflows/bulletin-1403-release.yml"
+PERMISSIONS = """firebasehosting.sites.get firebasehosting.sites.update
+cloudfunctions.functions.get cloudfunctions.functions.list cloudfunctions.functions.update
+cloudfunctions.functions.sourceCodeGet cloudfunctions.functions.sourceCodeSet
+cloudfunctions.operations.get run.services.get run.services.getIamPolicy
+cloudfunctions.functions.getIamPolicy firebaserules.rulesets.get firebaserules.rulesets.create
+firebaserules.releases.get firebaserules.releases.update datastore.entities.get datastore.entities.list""".split()
+
+
+def guard(e):
+    owner = "raulsandoval81-maker"
+    fixed = {
+        "GITHUB_REPOSITORY": frame.REPO,
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_RUN_ATTEMPT": "1",
+        "GITHUB_WORKFLOW_REF": frame.REPO + "/" + FLOW + "@refs/heads/main",
+        "GITHUB_EVENT_NAME": "workflow_dispatch",
+        "GITHUB_ACTOR": owner,
+        "GITHUB_TRIGGERING_ACTOR": owner,
+        "CONFIRM_PROJECT": PROJECT,
+    }
+    need(all(e.get(k) == v for k, v in fixed.items()), "wrong invocation")
+    need(
+        e.get("CONFIRM_HEAD") == e["GITHUB_SHA"]
+        and re.fullmatch("[a-f0-9]{40}", e["GITHUB_SHA"]),
+        "wrong head",
+    )
+    mode = e["MODE"]
+    need(
+        mode in ("preflight", "release")
+        and e["APPROVAL"] == "BULLETIN_1403_" + mode.upper(),
+        "confirmation",
+    )
+    need(
+        re.fullmatch("[a-f0-9]{64}" if mode == "release" else "", e["BASELINE"]),
+        "digest required",
+    )
+    need(
+        re.fullmatch("[0-9]+" if mode == "release" else "", e["PREFLIGHT_RUN"]),
+        "preflight required",
+    )
+
+
+def approval(e):
+    guard(e)
+    need(git("rev-parse", "HEAD").decode().strip() == e["CONFIRM_HEAD"], "checkout")
+    frame.current_main()
+    run = frame.github("actions/runs/51873980272")
+    need(
+        run["conclusion"] == "success"
+        and run["event"] == "workflow_dispatch"
+        and run["head_branch"] == "main"
+        and run["path"] == frame.WORKFLOW,
+        "prior release",
+    )
+    for rid in [e["GITHUB_RUN_ID"]] + (
+        [e["PREFLIGHT_RUN"]] if e["MODE"] == "release" else []
+    ):
+        r = frame.github("actions/runs/" + rid)
+        need(
+            r["head_sha"] == e["GITHUB_SHA"]
+            and r["path"] == FLOW
+            and r["event"] == "workflow_dispatch"
+            and r["run_attempt"] == 1
+            and r["actor"]["login"] == e["GITHUB_ACTOR"],
+            "run mismatch",
+        )
+        reviews = frame.github("actions/runs/" + rid + "/approvals")
+        need(
+            any(
+                x["state"].lower() == "approved"
+                and x["user"]["login"] == "getathleteready"
+                and any(v["name"] == "production" for v in x["environments"])
+                for x in reviews
+            ),
+            "independent reviewer required",
+        )
+        if rid != e["GITHUB_RUN_ID"]:
+            need(
+                r["conclusion"] == "success"
+                and r["display_title"] == "Bulletin 1403 preflight",
+                "invalid prior run",
+            )
+
+
+def overlay(base, plan):
+    updated = dict(base)
+    for path, (prior, target) in plan["changes"].items():
+        if not path.startswith("public/"):
+            continue
+        key = path[6:]
+        need((key in base) == bool(prior), "Hosting existence drift")
+        if key == DELETE:
+            need(target is None, "deletion")
+            del updated[key]
+        else:
+            raw = git("show", APP + ":" + path)
+            need(
+                sha(raw) == target and b"bulletin/archive.js" not in raw,
+                "invalid asset",
+            )
+            updated[key] = sha(gzip.compress(raw, mtime=0))
+    frame.preserve(base, updated)
+    need(
+        set(base) - set(updated) == {DELETE}
+        and sum(base.get(k) != v for k, v in updated.items()) == 19,
+        "overlay",
+    )
+    return updated
+
+
+def snapshot(t, name):
+    need(name in TARGETS, "callable")
+    path = api.PARENT + "/functions/" + name
+    f = api.j(api.CF + path, t)
+    b, s = f["buildConfig"], f["serviceConfig"]
+    need(
+        f["name"] in (path, path.replace(PROJECT, api.NUMBER))
+        and f["state"] == "ACTIVE"
+        and f["environment"] == "GEN_2"
+        and b["runtime"] == "nodejs22"
+        and b["entryPoint"] == name
+        and "eventTrigger" not in f,
+        "callable drift",
+    )
+    srv = api.PARENT + "/services/" + name.lower()
+    need(s["service"] in (srv, srv.replace(PROJECT, api.NUMBER)), "service drift")
+    service = api.RUN + s["service"]
+    run = api.j(service, t)
+    need(
+        not run.get("reconciling")
+        and run["latestReadyRevision"].split("/")[-1] == s["revision"]
+        and any(
+            v.get("percent") == 100 and v["revision"].split("/")[-1] == s["revision"]
+            for v in run["trafficStatuses"]
+        ),
+        "traffic split",
+    )
+    src = b["sourceProvenance"]["resolvedStorageSource"]
+    need(
+        src["bucket"] == "gcf-v2-sources-889326401061-us-central1"
+        and src["object"] == name + "/function-source.zip"
+        and re.fullmatch(r"\d+", src["generation"]),
+        "source locator",
+    )
+    raw = read_archive(t, path, src["bucket"], src["object"], src["generation"])
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        need("package.json" in z.namelist() and z.testzip() is None, "rollback archive")
+    for acct in {s["serviceAccountEmail"], b["serviceAccount"].split("/")[-1]}:
+        need(
+            re.fullmatch(r"[\w.-]+@[\w.-]+\.gserviceaccount\.com", acct),
+            "service account",
+        )
+        got = read.request(
+            t,
+            read.IAM
+            + "projects/"
+            + PROJECT
+            + "/serviceAccounts/"
+            + acct
+            + ":testIamPermissions",
+            ["iam.serviceAccounts.actAs"],
+        )
+        need(
+            "iam.serviceAccounts.actAs" in got.get("permissions", []),
+            "existing account permission",
+        )
+    return {
+        "revision": s["revision"],
+        "generation": src["generation"],
+        "archive": sha(raw),
+        "metadata": api.digest(
+            [
+                f,
+                run,
+                api.j(service + ":getIamPolicy", t),
+                api.j(api.CF + path + ":getIamPolicy", t),
+            ]
+        ),
+    }
+
+
+def audit():
+    result = subprocess.run(
+        ["node", str(HERE / "audit.cjs")],
+        env={**os.environ, "BULLETIN_AUDIT": "protected-1403"},
+        capture_output=True,
+        timeout=120,
+    )
+    need(result.returncode == 0, "aggregate audit unavailable")
+    report = json.loads(result.stdout)
+    print("aggregate coverage", json.dumps(report["counts"], sort_keys=True))
+    need(not report["stop"], "ambiguous scope or possible reader loss")
+    return report["version"]
+
+
+def inspect(t, plan):
+    read.project_identity(t)
+    need(host.latest(t) == PRIOR, "Hosting moved")
+    version = read.request(t, read.HOST + PRIOR[1])
+    files = host.inventory(t, PRIOR[1])
+    need(
+        version["name"] == PRIOR[1]
+        and version["status"] == "FINALIZED"
+        and int(version["fileCount"]) == len(files)
+        and read.digest(version["config"]) == frame.CONFIG,
+        "rollback/config drift",
+    )
+    updated = overlay(files, plan)
+    # A literal caller outside the replaced assets makes deletion unsafe.
+    # Require every live script/markup file to be accounted for by the reviewed
+    # base. Unknown live-only paths require separate review, never deletion.
+    source_paths = {
+        "/" + p[7:]
+        for p in git("ls-tree", "-r", "--name-only", APP, "--", "public")
+        .decode()
+        .splitlines()
+    }
+    unknown = [
+        p
+        for p in files
+        if p.endswith((".html", ".js", ".mjs", ".htm"))
+        and p != DELETE
+        and p not in source_paths
+    ]
+    need(not unknown, "unreviewed live caller inventory")
+    frame.verify_ceremony()
+    rp = api.j(api.RULES + "projects/" + PROJECT + "/releases/cloud.firestore", t)
+    need(rp["rulesetName"] == RULE, "rules pointer")
+    source = api.j(api.RULES + RULE, t)["source"]["files"]
+    need(len(source) == 1 and source[0]["name"] == "firestore.rules", "rules source")
+    candidate = rules(source[0]["content"].encode())
+    perms = read.request(
+        t, read.CRM + "projects/" + PROJECT + ":testIamPermissions", PERMISSIONS
+    )
+    missing = sorted(set(PERMISSIONS) - set(perms.get("permissions", [])))
+    print("missing permissions", missing)
+    need(not missing, "protected identity insufficient")
+    functions = {n: snapshot(t, n) for n in TARGETS}
+    inventory = api.pages(
+        api.CF + api.PARENT + "/functions", t, "functions", {"pageSize": 100}
+    )
+    rollback = {
+        "hosting": PRIOR,
+        "files": read.digest(files),
+        "config": frame.CONFIG,
+        "rules": RULE,
+        "rulesSha": sha(source[0]["content"].encode()),
+        "functions": functions,
+        "allFunctions": api.digest(
+            sorted((f["name"], f["updateTime"]) for f in inventory)
+        ),
+    }
+    print("rollback locators", json.dumps(rollback, sort_keys=True))
+    public(plan)
+    version = audit()
+    need(host.latest(t) == PRIOR, "Hosting changed")
+    return api.digest(
+        [
+            rollback,
+            version,
+            sha(candidate),
+            read.digest(updated),
+            os.environ["GITHUB_SHA"],
+        ]
+    )
+
+
+def cutover(verified_hold, callers_clear, same_baseline, step):
+    need(
+        verified_hold and callers_clear and same_baseline,
+        "cutover prerequisites missing",
+    )
+    for phase in (
+        "restrict-rules",
+        "verify-denials",
+        "getMyAthlete",
+        "bulletin",
+        "drain-old-reader",
+        "verify-callables",
+        "hosting",
+        "verify-origins-and-receipts",
+    ):
+        need(step(phase) is True, "halt at " + phase)
+
+
+def main():
+    e = os.environ
+    approval(e)
+    if sys.argv[1:] == ["guard"]:
+        return
+    need(sys.argv[1:] == ["inspect"], "command")
+    cred = json.loads(Path(e["GOOGLE_APPLICATION_CREDENTIALS"]).read_text())
+    need(
+        cred["project_id"] == PROJECT
+        and cred["client_email"] == host.PRODUCTION_PRINCIPAL
+        and cred["type"] == "service_account",
+        "identity",
+    )
+    t = subprocess.check_output(
+        [
+            "gcloud",
+            "auth",
+            "print-access-token",
+            "--account",
+            host.PRODUCTION_PRINCIPAL,
+        ],
+        text=True,
+    ).strip()
+    plan = checked()
+    digest = inspect(t, plan)
+    frame.current_main()
+    print("baseline", digest)
+    if e["MODE"] == "release":
+        need(digest == e["BASELINE"] and inspect(t, plan) == digest, "drift")
+        # No hold exists in the pinned Admin SDK publisher. No operator flag
+        # can stand in for technical exclusion or a live caller inventory.
+        raise RuntimeError("STOP: no verified publication hold or cached-client drain")
+    print("READ ONLY. No activation authority.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(
+            "STOP",
+            type(error).__name__,
+            (
+                str(error)
+                if type(error) == RuntimeError and len(str(error)) < 80
+                else "verification failed"
+            ),
+        )
+        sys.exit(1)

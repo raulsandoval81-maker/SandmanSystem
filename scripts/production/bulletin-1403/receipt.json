@@ -1,0 +1,35 @@
+{
+  "app": "08e0bf02e4be3dc99672313f5f1e39ef064d1993",
+  "delete": "/athletes/bulletin/archive.js",
+  "deploymentAuthorized": false,
+  "functions": {
+    "bulletin": {
+      "archiveSha256": "fa3007c7c110a5c3bf0691701c7eef4343264924ce1a0ad8c88a2faa8215e1e9",
+      "files": {
+        "index.cjs": "f70acc7c4fdc7fe6864ebad268292594c5c8644d0cafaa38117bc04ba5a29cdd",
+        "lib/modules/parent/attentionSignal.js": "f82049f88133b69ff7f5236ecdbd42067902a0fb439b919b3171ecd338127672",
+        "lib/modules/parent/bulletin.js": "410c6bd8e383506f2532b3cf4787d347b4618a6a4c871fae7f3afa6d9ae9af73",
+        "lib/modules/parent/bulletinAudience.js": "1feae66e4aea2b03cea2dbeb0f822aa6f973814b70523685811ee08587a25e10",
+        "lib/modules/parent/bulletinPublisher.js": "96eb9838016324917d1aaa1a8e45d3e8094225de7a221cb6e74512034483ba59",
+        "lib/modules/parent/getMyAthlete.js": "dc0df9a853fab85e920938ef761b80c39ab5b7185b7b5c53b5d51bac310e2846",
+        "lib/modules/parent/notificationPolicy.js": "8594a05c71ea90ae155e125e7f3013f94b07084be431e622f6869d6248404a19",
+        "lib/modules/parent/scheduleNoticePolicy.js": "771e20e80280eaf2fd67d6aa45f2b28c2998350cbc29703ceab2a8241aa1c41d",
+        "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2",
+        "lib/services/guardianRelationship.js": "1c3445b0528d8ca4c1a9b5d68ec735645e8520e055d8b41d08809d3ab324fafd",
+        "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412",
+        "package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+        "package.json": "d5710fdd20de1d66d9ca29eccf4e7acc0c6d83a5ca2680b1a19143f6512078bd"
+      }
+    },
+    "getMyAthlete": {
+      "archiveSha256": "633e9125fe3c5180deb27a7fdaff9166f7f030519fd90b6d5af80c3e4d28a7ba",
+      "files": {
+        "index.cjs": "639f4aeb2b25eebbca6801a05b97b6862e3db5b4025752dadb6a754963dd87fa",
+        "lib/modules/parent/getMyAthlete.js": "dc0df9a853fab85e920938ef761b80c39ab5b7185b7b5c53b5d51bac310e2846",
+        "lib/services/guardianRelationship.js": "1c3445b0528d8ca4c1a9b5d68ec735645e8520e055d8b41d08809d3ab324fafd",
+        "package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+        "package.json": "d5710fdd20de1d66d9ca29eccf4e7acc0c6d83a5ca2680b1a19143f6512078bd"
+      }
+    }
+  }
+}

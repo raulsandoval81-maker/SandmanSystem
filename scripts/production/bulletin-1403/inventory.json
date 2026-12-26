@@ -1,0 +1,196 @@
+{
+  "changes": {
+    "docs/bulletin-review/1280.webp": [
+      null,
+      "680750c2b31ab45c46afa878ab09c43a945b0b2ab8876c1f2fb74e36470f34c2"
+    ],
+    "docs/bulletin-review/1440.webp": [
+      null,
+      "72d1c7fe09b0e394d9dea7d144140a384dfa6988101d835c5df201284c2a579c"
+    ],
+    "docs/bulletin-review/320.webp": [
+      null,
+      "32905321af2272dc6997859daba5c9c98c06aeade3e46d6a7e982af8ddcbc34e"
+    ],
+    "docs/bulletin-review/390.webp": [
+      null,
+      "1fd231111713488034a29e09054e78a8487411a3948a2b8de3b82fb2d1b0aacd"
+    ],
+    "firestore.rules": [
+      "55fb8ac1b29a5b0377fa015ae88a565effc20088a7514cd6c42e3c24e510ee50",
+      "45ea1b8c0658a24da18abfae4aab1718678f1f4b309963b9d1f5769c357347f3"
+    ],
+    "functions/src/modules/parent/bulletin.ts": [
+      "94114f73d914d015d14f09f7b7515d7cdbfa696cc380e69a01139a0084bfe06e",
+      "10a18ff42917920a6163a9376989489d690759716bf460da95767848c92ac7a9"
+    ],
+    "functions/src/modules/parent/bulletinAudience.ts": [
+      null,
+      "43991e2020dd0c2b0fa21c652522e20e92816a5ff05293a857a6dd7a45a65d79"
+    ],
+    "functions/src/modules/parent/bulletinPublisher.ts": [
+      null,
+      "025362943af87e5e9d2d5b5ad0ba588a5855c0ed2b30e92d96e5d520aa2c4219"
+    ],
+    "functions/src/modules/parent/getMyAthlete.ts": [
+      "110e581c3ddb128e080cc15affddaddb6d3f649898cc5028623811bb0fd1eee4",
+      "a69163942599a55f0befc4c0892d5b7d9c38c168859bccdfe1d90d8aebf337d6"
+    ],
+    "functions/tests/bulletinFamily.cjs": [
+      null,
+      "18447738efc284c4b8ee8e608c490cbd34838442234953f3ae38e7157ab463d7"
+    ],
+    "functions/tests/quickMessages.cjs": [
+      "e46decb605e9135667db9b27f0c47b398c1e8981535408607379566a3c87b153",
+      "7e9c1df46269b4ab198633f7ae37307653f6b6c8ccbbac63d9ae8db3f82590cd"
+    ],
+    "public/assets/js/athlete-nav.js": [
+      "9bd60acfd26b9153186d2962b07ddb2eb9d0d054b975b3f330ce8eb60a0af807",
+      "185dce5e661a0e9e35f05a99b10f1c9b01172761bace82e1a1f050cd36fa760b"
+    ],
+    "public/assets/js/notice-attention.js": [
+      "cc100c8f4dcf3e09a0a8ea8d6843d4f1539e85d70fbdca4ea0a61dc03fc9e58b",
+      "de891c89f3443c8765a4075ba7c86caa4f655b3e631169bf847ad42b088063b0"
+    ],
+    "public/assets/js/parent-attention.js": [
+      "70cc3642b3bef4786e41963cee621df3267bbeeac2656c103cc90e0978340033",
+      "b8f0bc923e8eb7410f4a503471ec3fcec0bb38d49ea55e83f5b4fdaa44832a45"
+    ],
+    "public/athletes/bulletin/announcements.html": [
+      "edf8d69b5d2acc996c4277dc772a90d6e8bb440bad14e1ad1ce777b5e92206eb",
+      "054b82fd8a0f66c1e41abfb06be7880442101e7824dd8bc027e047ed3361ddde"
+    ],
+    "public/athletes/bulletin/archive.html": [
+      "eacf78e2e9b0754795f40003bccb8b12117a05cd43915ee1103bd13f2b138485",
+      "47c9084a543c3b195aee617cfeffed4e7eb40c5319266c6657becaf276a3c425"
+    ],
+    "public/athletes/bulletin/archive.js": [
+      "d18f56484e94b68cfce7e8acb3b1360463a3ad7022fba003db014411aa1f7091",
+      null
+    ],
+    "public/athletes/bulletin/index.html": [
+      "8f9baa34c2926a1e4487bf91b1f3121df9a69916143f8b9ebce4ced5c54e8825",
+      "ada8c17a5314104b6731f4839908af37084f465809c4eb83a851fce9a58d8988"
+    ],
+    "public/communications/athlete/announcements-feed.js": [
+      "78478ce3b9f9cecfd9351cd1ea2f7f8e09089f34b23792861ef5dfb3fd485911",
+      "609488d8244630798526f4f2ae6e98afd35c07107851455a8630f40a3f61cc0b"
+    ],
+    "public/communications/athlete/index.html": [
+      "c95ac3bf49dc8998685bba4fd4c2eb44ff1495a68dfdc1813c57633bc7586af9",
+      "4596ec41d0c6157e60ce76201506ef0e2ae3bc06b54c84b609c11c0b3fcd2d77"
+    ],
+    "public/communications/coach/announcements-feed.html": [
+      "8bfbe41acbad7c7f4d54483f7eb058397c6e1f6f86df3e0c79004e9737adfc40",
+      "debcb49b96a275d94807e439e745aed55223f455361505ac04360ae3b2d1f287"
+    ],
+    "public/communications/coach/announcements-feed.js": [
+      "b0bab8fd046515099d33de48d944f1e68884120f586ca3a59b3b91a8c4504db1",
+      "92ef151e681a8205e22bb0d15a6f7953832b2404dd6d7bf9fe06624ad7082246"
+    ],
+    "public/communications/coach/bilingual-comms.html": [
+      "09d4809815d5aab69bdb198ca631a61a1a93f711c0526bd0542bf012c8f89914",
+      "9fd5aa2deacb2c47e2befc3e2970dacbca2596dde762e31f4d0b07b3bf6f3eef"
+    ],
+    "public/communications/coach/bilingual-comms.js": [
+      "dd384715bd3a36c33a3a3c2bb4d55ec3f0a5dff9f4331d85f2e2ec375eeddd3d",
+      "c099650ca8aa23fb3412c032b44f1d5dd464b76f2a2907f93280f99ee9274529"
+    ],
+    "public/communications/coach/broadcast.html": [
+      "64c01fe0a22224d4f1c86f099fa177f9fa7e30ed3036b8bb084431373143c159",
+      "0eb79a9c637d17ff9d326d42766ed7f3ae6c37d6f3d9c68d29ff547f536ae7a1"
+    ],
+    "public/communications/coach/broadcast.js": [
+      "3917b83046ea3cc8060f5abafb3849d2851305cd67095654393c4399a86b3686",
+      "98c3f2daea6b2acc2aa1932354f42c9399008f65e63f9a5bacc7fb3dfb050a5f"
+    ],
+    "public/communications/coach/bulletin-console.js": [
+      null,
+      "1a534190eb618ca5d581631a1e0641f3422251478b01f63bda76ea4dfc0c7e3b"
+    ],
+    "public/communications/parent/announcements-feed.html": [
+      "50c0792630fbe966254fef78eede6e3db307853c4def58597dd753e5512e377b",
+      "4bb53b3231b6c90c41bfaaf978a974ff972f225ee1fdd58d655ff6ce7948bef8"
+    ],
+    "public/communications/parent/announcements-feed.js": [
+      "9b88be471d2e2c494a4f5432c9d46786c0f33c58451197654e5e39d35e3ed613",
+      "783fe35ec0d44f79d39cafc9c2ab608f04457ddd1026bd9c4645ccbb908992a0"
+    ],
+    "public/communications/shared/bulletin-board.js": [
+      null,
+      "6727b6fa1b0118fd5c908395b858199a3fc61618b6cee7f134107e8d9ef54b18"
+    ],
+    "public/communications/shared/bulletin.css": [
+      null,
+      "f8d4175d491a1c1610da6fb336e931b2b9cb4f2fc1f897312cb8dd160a26a618"
+    ],
+    "scripts/quick-messages-ci.sh": [
+      "178cff3e75b292011321b89071ad6b043526aa3b636236154f5bb43f6f5d1410",
+      "2b02bb8101788ee5500365a5a520599fd0b87f85a05a98841f148cf6f7a104cd"
+    ],
+    "tests/browser/bulletin-preview.cjs": [
+      null,
+      "9d863988b88f3722b57ce0f94b3818737143fe60428762d73ede1dd71504d446"
+    ],
+    "tests/firestore/communications-authorization.rules.test.mjs": [
+      "e65b739defd5412413a96677b99cecf9f240af2990490450cbb87c6856e0d28f",
+      "5d6402f6b2424256c2e4fe22170536301c501acfd4ce4778bbb67c62e6f1124b"
+    ],
+    "tests/parent/member-attention.test.mjs": [
+      "de1f76ba885dcdeea43b7c9fd37b7cdb69674dfb968d10cac7dc1e9206a03b17",
+      "d1b23009548b784182746a0d9c0a831ec547d7644d03a8f4c4febbab6b6e0da1"
+    ]
+  },
+  "dependencies": {
+    "/assets/css/athlete-ui.css": "f999be3ed9ed8e893d55ae4b2f1c9cab039b6180b16122299d171cc7d5aa46ad",
+    "/assets/css/f4-athlete.css": "d10fe5d2a50b9878bff0e96f6d92aaaa5832a773e573e0369a469d2ccc8f54f1",
+    "/assets/css/portal-frame.css": "2b1deb5c19c7e2aac30c55e76e293b1a435291f8707bc44769e92a53f18f5bc8",
+    "/assets/css/site.css": "88437e0e71b78633134ff2079e4a5e86c9013743c5e66e75ac8135b6e9565514",
+    "/assets/js/adult-quest.js": "37b051fbc1f7510ea4e1cb2e5322d9b4ae474b57461eddb4a9670ebe02602681",
+    "/assets/js/athlete-attention.js": "cfbef8d40f6d92c95d07733e58dfecd7d5667dfea2053d52af2a0bbef7d724d6",
+    "/assets/js/athlete-cleanup-copy.js": "dc378c6b1194c8fc4764d38ae3187b5f26b508c8bdfaf9f3936cdb86a3381568",
+    "/assets/js/athlete-dashboard-data.js": "f3ba25b5d24e2205d370c70a588cd84633e4812bc91d0eeca2c799aece6c77e0",
+    "/assets/js/athlete-honor-card-context.js": "1909bbcadaa2a361b5b099b67f358c238ba3af2a9d8388ce549a8f42ed10ecac",
+    "/assets/js/athlete-journey-routes.js": "7d2b2d24cace48aeb5876467109604a76998810cde404590868f5f8946208a74",
+    "/assets/js/athlete-lane-context.js": "edd0d0212d0bb3c65b7cda7d30bc28fa5ce6470edbd3ba55a42c35a1cdb21f24",
+    "/assets/js/athlete-pillar-card-labels.js": "93947e0d214ca566114fdfb2b900c1ff2dc54529b1cc2f8ad98f4ef4c2dc5abb",
+    "/assets/js/athlete-schedule-scope.js": "c7316e3fb2b1224255986e0afe32e430d83baa328ba8e9399d1adb010a04ca04",
+    "/assets/js/athlete-self-context.js": "db9622c4b18d15a94f19ac628514b50e599740b35a1ecf37ba4e8501e83d6c7a",
+    "/assets/js/athlete-shadow-route.js": "57237eaff0d7bff6e2f2c109039cb79e0589225d9a061206433a926a5f069e5e",
+    "/assets/js/challenge-block-client.js": "35ccc4bfa1155e9609491e49924baf530314877185790efc38c1457720d217a1",
+    "/assets/js/coach-guard.js": "38a87b8c39cfcdc21785db706f25dcd30ff862fbaa123f4e82c9144c13f59898",
+    "/assets/js/combat-iq/access-policy.js": "5e0f80d4243e586fee19ce4e6f33d20c5622d2fb0907046e3f7e9d633605fb06",
+    "/assets/js/discipline-policy.js": "2fc1ce6bbd6cb10b915f95e2b67b743138ab06828fa1e8f05ccad1f928b5b238",
+    "/assets/js/f8-strength-honor-access.js": "24645dc925c5d514df53e62557ae464c879c9d2a89c4ad10bbf9bc3371fba917",
+    "/assets/js/firebase-init-para.js": "0752db0e42703b38309d0052a2d51bb48c81dd22137f55eacf6eab654a8a901c",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "/assets/js/ladder.service.js": "ebbeea1b050ce0c5cb4ddc2a15e8d544d1506897d1f5abff02ba53665c339df6",
+    "/assets/js/lane-dashboard-state.js": "eba82417c037f972e096b6e12da641cefcc33efd3388c32d31bb0690f8655577",
+    "/assets/js/lane-release-schedule.js": "820ea31ddcce0c7c3382467e15a2ab6af46813134c692059e00daf942146f470",
+    "/assets/js/location-schedule-live-state.js": "1d548b3d091941ff1d3361702839cb64f2294500efbc616091ce742c89cc349f",
+    "/assets/js/location-schedule.js": "62e3c06a569d647b6ecff858b5a5de176cd2c63be19e3244f5e79daf9b8eda2a",
+    "/assets/js/member-attention-badges.js": "a51330ba6fac32b82c265c7e13eb61be9613557d60f3693bd8eb82268516f571",
+    "/assets/js/member-attention-policy.js": "c9fe57f6c09eb5ced463f978dbd2e213ac698e5dbb126d614a6cffe0a4914216",
+    "/assets/js/parent-nav.js": "d1379d8dbdc7677f5db020e3929f98fd3a6008a0e0549813b0675a016f63b9ce",
+    "/assets/js/parent-preferences.js": "575c42fb62cabafc3168677161c7a5f888def0023d07cc0db9b00f703a4e735d",
+    "/assets/js/parent-schedule-attention.js": "48aede39792167ae1c0939ff0c5b7f3e370d94b1e6bbff54f010a1bb234c1155",
+    "/assets/js/parent-shell.js": "9f0ccedffc2c65a2c9472e68715602b4c738d8d1ca65b7d3f1bc865939bd76ed",
+    "/assets/js/portal-frame.js": "18a905d3c3b652cd61421b5f5d649c55b6796d32ff4ab412344392f30dc01a1e",
+    "/assets/js/road2champion-progression.js": "6b6ac4908f3719e10cf647c885c357431f3a5f8140c752a68dd0bd7ad2545420",
+    "/assets/js/runtime-environment.js": "a169dcf553b4c6517a23f2d342a8be5ab8fb2098aaa14d782f42ade13a2895b3",
+    "/assets/js/schedule-notice-date.js": "3d690436c80e41b6e0bc9a81df39e0ffd9233325e9d965b27840a4e7205b0af9",
+    "/assets/js/spartan-curriculum.js": "7317c37c834f1c0f621ca0b5c572a20734b7721d93f834118967398d63e29f92",
+    "/assets/js/spartan-session-client.js": "b11b4bae955c95342402fe868cd5cdbee638180bfb7d8fce5920def6b1424245",
+    "/assets/js/staff-context.js": "3ceff06670b346cedc585a7f5414f3d4141501ceb83401f7d0ffafbb291ea425",
+    "/athletes/arsenal/arsenal-access-retry.js": "58f3842264890f20c8163f5477cb0a9c08fb5709a5ab7976b29a4a08a394d304",
+    "/coaches/_ui/coach-shell.css": "f35be6de0cf7b19bdaafed0617e5be02bcdcab327f65b9795b1c76cfc81bfe44",
+    "/coaches/_ui/coach-shell.js": "f997b267aceeaeb1e184b5747f582a675aab1158f238dc1f9ef827068db9057c",
+    "/communications/athlete/athlete-communications.css": "aae09a6b8225e6ebaeb53be1013f916365e89a86e6e9385e5a468de1acc2eb56",
+    "/communications/athlete/f4-communications.js": "c9a64edc98a17540c56dca6dbe5015930a26962e571c9bdb4152d68da3ee330b",
+    "/communications/coach/coach-comms-shell.css": "2966fcc05fd0e49d89a74a782a1604060c2cb85da6d24b7c03d4a95d24793c25",
+    "/communications/shared/announcements-ui.js": "3928190a2620de342eca753c2970486f201cd2441e51c3bf2755f3ed131cea7e",
+    "/communications/shared/comms.css": "1d7e961589b56cfacb5557c5c4f16a3ba3b96c3eed7c55c8965f737e8026252c",
+    "/parent/messages/parent-communications.css": "04f193528056e7499490702098a948991d14c9acb4f4c4adab17d20ce073e785",
+    "/parent/parent.css": "f009e8dd972943ba19894ac10947ffc5feb2de9e00184fc9eb4fc07c74fc8005"
+  }
+}
