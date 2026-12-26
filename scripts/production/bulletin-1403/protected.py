@@ -2,7 +2,7 @@
 
 import io, json, os, re, subprocess, sys, zipfile, gzip
 from pathlib import Path
-from scope import HERE, ROOT, APP, DELETE, sha, need, git, rules, public
+from scope import PRESERVED, HERE, ROOT, APP, DELETE, sha, need, git, rules, public
 from kit import checked, TARGETS
 
 sys.path.insert(0, str(HERE.parent))
@@ -118,6 +118,9 @@ def overlay(base, plan):
             )
             updated[key] = sha(gzip.compress(raw, mtime=0))
     frame.preserve(base, updated)
+    # Hosting inventory hashes compressed bytes. Compare them without recompression.
+    need(all(base.get(k) and updated.get(k) == base[k] for k in PRESERVED),
+         "preserved Hosting dependency")
     need(
         set(base) - set(updated) == {DELETE}
         and sum(base.get(k) != v for k, v in updated.items()) == 19,
@@ -126,8 +129,53 @@ def overlay(base, plan):
     return updated
 
 
-def snapshot(t, name):
-    need(name in TARGETS, "callable")
+# Read-only witnesses for Youth admission and XP. Never add them to TARGETS.
+POLICY_ENTRY = {
+    "spartanSessionCall": "modules/athlete/spartanSessionCall",
+    "incrementXp": "modules/incrementXp",
+    "xpHttp": "modules/xpHttp",
+    "createManagementXpAdjustment": "management/managementXpTools",
+    "resolveManagementInactivityState": "management/managementXpTools",
+    "finalizeExperienceValidation": "management/managementXpTools",
+}
+POLICY_HASHES = {
+    "policy/f8StrengthHonorAccessPolicy": "2a4322bf774171b58e6c9240ff11d8018efaf489f1eff552dee47140519d5ef4",
+    "services/authoritativeXpService": "99f87c8c927e6d0d7a3bdf67bd35876c2b58b637dd9c07cb3325e98b13ae7eda",
+    "services/honorSubmission": "9f89219fa30bc1ccea431228a967af1f3cfc90aa8155663cf060f7e6ce7fc553",
+    "services/spartanSessions": "c55894854d9dc7a74647c0cb14c9c7fe1ff40d3152a099d98201ffae22c89ba4",
+    "modules/athlete/spartanSessionCall": "25201a8422590a850c6f81ac35264eaa3a7c7f56b1ed3775c4c4c25020779121",
+    "modules/incrementXp": "64ef3552be03a4c5fff57979aa59e3230152019662665fc36339a4e90d2c94b3",
+    "modules/xpHttp": "1a66c6bfbcfc5ea20a8082547cdea7b87d86718818af6ec5e772839ce21d4ae1",
+    "management/managementXpTools": "c78d9f71b40b107946a46f6c29c497d86ce9a57e1147730cf856f7f2c015feaa",
+}
+
+
+def verify_policy(name, raw):
+    # Never execute downloaded code. Reject unknown layouts and ambiguous entries.
+    entry = POLICY_ENTRY[name]
+    modules = {entry, "policy/f8StrengthHonorAccessPolicy", "services/authoritativeXpService"}
+    if name == "spartanSessionCall":
+        modules.update(("services/honorSubmission", "services/spartanSessions"))
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        names = z.namelist()
+        need(len(names) == len(set(names)), "duplicate source entry")
+        need(json.loads(z.read("package.json"))["main"] == "lib/index.js", "policy main")
+        index = z.read("lib/index.js").decode().splitlines()
+        alias = entry.split("/")[-1] + "_1"
+        binding = f'var {alias} = require("./{entry}");'
+        export = ('Object.defineProperty(exports, "' + name +
+                  '", { enumerable: true, get: function () { return ' +
+                  alias + '.' + name + '; } });')
+        need(index.count(binding) == index.count(export) == 1, "policy export " + name)
+        for module in sorted(modules):
+            path = "lib/" + module
+            need(path not in names and path + ".js" in names and
+                 sha(z.read(path + ".js")) == POLICY_HASHES[module],
+                 "policy mismatch " + name + " " + module)
+
+
+def active_archive(t, name):
+    need(name in TARGETS or name in POLICY_ENTRY, "unexpected function")
     path = api.PARENT + "/functions/" + name
     f = api.j(api.CF + path, t)
     b, s = f["buildConfig"], f["serviceConfig"]
@@ -163,6 +211,22 @@ def snapshot(t, name):
     raw = read_archive(t, path, src["bucket"], src["object"], src["generation"])
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         need("package.json" in z.namelist() and z.testzip() is None, "rollback archive")
+    return f, run, path, service, src, raw
+
+
+def policy_evidence(t):
+    evidence = {}
+    for name in POLICY_ENTRY:
+        f, _, _, _, src, raw = active_archive(t, name)
+        verify_policy(name, raw)
+        evidence[name] = [f["serviceConfig"]["revision"], src["generation"], sha(raw)]
+    return evidence
+
+
+def snapshot(t, name):
+    need(name in TARGETS, "callable")
+    f, run, path, service, src, raw = active_archive(t, name)
+    b, s = f["buildConfig"], f["serviceConfig"]
     for acct in {s["serviceAccountEmail"], b["serviceAccount"].split("/")[-1]}:
         need(
             re.fullmatch(r"[\w.-]+@[\w.-]+\.gserviceaccount\.com", acct),
@@ -253,6 +317,8 @@ def inspect(t, plan):
     missing = sorted(set(PERMISSIONS) - set(perms.get("permissions", [])))
     print("missing permissions", missing)
     need(not missing, "protected identity insufficient")
+    policy = policy_evidence(t)
+    print("verified Youth policy revisions", json.dumps(policy, sort_keys=True))
     functions = {n: snapshot(t, n) for n in TARGETS}
     inventory = api.pages(
         api.CF + api.PARENT + "/functions", t, "functions", {"pageSize": 100}
@@ -275,6 +341,7 @@ def inspect(t, plan):
     return api.digest(
         [
             rollback,
+            policy,
             version,
             sha(candidate),
             read.digest(updated),

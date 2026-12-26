@@ -49,7 +49,7 @@ The separate release gate requires the same pinned main, a successful preflight_
 its baseline_digest and BULLETIN_1403_RELEASE with independent production review.
 This gate rechecks the baseline and **stops**. It cannot publish.
 
-Current stops before activation
+## Preserved public dependencies and activation requirements
 
 * Both public origins had 20/20 matching previous path states. Of 50 transitive
   script and stylesheet dependencies, two differed on both hosts. The live
@@ -57,8 +57,27 @@ Current stops before activation
   72a0fcb7247c2a51c72c5c7b8f8238572c6a1f4d6efa6360fa2a8a84f06ef432 and
   /assets/js/f8-strength-honor-access.js was
   38f7dd1f0ca11eebeab7bcb95f5146c47426448d866d86c3f9ff20d1ca5b455c.
-  Do not add either file or silently accept the differences. Review compatibility
-  separately. The static import scan cannot prove absence of dynamic or cached callers.
+  Both hashes are mandatory on both origins before and after any release.
+  Keep the Git manifest unchanged. Neither file may enter the overlay. Compare
+  the compressed Hosting inventory hashes before and after overlay separately.
+  The CSS matches the historical #1325 production pin. Its original source
+  commit is unknown. OS reduced motion works, but the app-only setting leaves
+  a 220 ms drawer transition. The JS matches b6e16309. Its Youth gates differ
+  from #1340. Both are pre-existing differences. Bulletin refresh precedes
+  Arsenal checks. Handle any policy or accessibility fixes separately.
+* Require read-only server evidence for spartanSessionCall, incrementXp, xpHttp,
+  createManagementXpAdjustment, resolveManagementInactivityState and
+  finalizeExperienceValidation. These six functions are never release targets.
+  Check the serving revision and generation-bound source archive, compiled
+  export binding, handler, authoritative XP and #1340 policy bytes. Also check
+  both admission services for spartanSessionCall. The hashes are from the
+  pinned #1403 Node 22 build. Unknown packaging or even unrelated changes to
+  these modules require separate review. Never execute production archives.
+  Include revisions, generations and archive digests in the preflight baseline
+  and recheck at the protected release gate. This static check cannot prove
+  historical awards or runtime behavior. No policy or XP mutations are allowed.
+  Never substitute a staging result. The static import scan cannot prove
+  absence of dynamic or cached callers.
 * The #1374 publisher recorded missing firebaserules.rulesets.create and
   firebaserules.releases.update and lacked data-reader access. No current grants
   are assumed. If any required permission, account, metadata, IAM read, archive,

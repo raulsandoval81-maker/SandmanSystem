@@ -1,3 +1,4 @@
+import io, zipfile
 import unittest
 from unittest.mock import patch
 import protected as p
@@ -80,7 +81,12 @@ class Release(unittest.TestCase):
             if k.startswith("public/") and old
         }
         base.update({p.frame.CEREMONY: "b" * 64, "/unknown.js": "c" * 64})
+        base.update(dict.fromkeys(scope.PRESERVED, "e" * 64))
         final = p.overlay(base, plan)
+        for key in scope.PRESERVED:
+            self.assertEqual(final[key], base[key])
+            with self.assertRaises(RuntimeError):
+                p.overlay({k: v for k, v in base.items() if k != key}, plan)
         self.assertEqual(len(final) - len(base), 2)
         self.assertEqual(final["/unknown.js"], base["/unknown.js"])
         self.assertNotIn(scope.DELETE, final)
@@ -92,6 +98,75 @@ class Release(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError):
                 p.overlay(bad, plan)
+
+    def test_dependency_pins(self):
+        plan = p.checked()
+        self.assertEqual(len(scope.PRESERVED), 2)
+        for after in (False, True):
+            expected = scope.origin_hashes(plan, after)
+            self.assertEqual(len(expected), 70)
+            for path, value in plan["dependencies"].items():
+                self.assertEqual(expected[path], scope.PRESERVED.get(path, value))
+                if path in scope.PRESERVED:
+                    self.assertNotEqual(expected[path], value)
+                    changes = {**plan["changes"], "public" + path: [value, value]}
+                    with self.assertRaises(RuntimeError):
+                        scope.origin_hashes({**plan, "changes": changes}, after)
+        with patch.object(scope, "asset", return_value=b"drift"), patch("builtins.print"):
+            with self.assertRaisesRegex(RuntimeError, "origin drift"):
+                scope.public(plan)
+
+    def test_policy_archives(self):
+        self.assertEqual(set(p.TARGETS), {"bulletin", "getMyAthlete"})
+        self.assertTrue(p.TARGETS.keys().isdisjoint(p.POLICY_ENTRY))
+        root = scope.ROOT / "functions"
+        files = ["package.json", "lib/index.js"] + [
+            "lib/" + k + ".js" for k in p.POLICY_HASHES
+        ]
+        source = {path: (root / path).read_bytes() for path in files}
+
+        def archive(changed=None, missing=None):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                for key, data in source.items():
+                    if key != missing:
+                        z.writestr(key, b"wrong" if key == changed else data)
+            return buf.getvalue()
+
+        good = archive()
+        for name, entry in p.POLICY_ENTRY.items():
+            p.verify_policy(name, good)
+            with self.assertRaises(RuntimeError):
+                p.verify_policy(name, archive("lib/" + entry + ".js"))
+            with self.assertRaises(RuntimeError):
+                p.verify_policy(name, archive(missing="lib/policy/f8StrengthHonorAccessPolicy.js"))
+            with self.assertRaises(RuntimeError):
+                p.snapshot(None, name)
+        for key in ("lib/index.js", "lib/services/authoritativeXpService.js",
+                    "lib/services/spartanSessions.js", "lib/services/honorSubmission.js",
+                    "lib/policy/f8StrengthHonorAccessPolicy.js"):
+            with self.assertRaises(RuntimeError):
+                p.verify_policy("spartanSessionCall", archive(key))
+        with patch.object(p, "active_archive", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                p.policy_evidence(None)
+
+    def test_policy_revision(self):
+        name = "spartanSessionCall"
+        path = p.api.PARENT + "/functions/" + name
+        service = p.api.PARENT + "/services/" + name.lower()
+        f = dict(name=path, state="ACTIVE", environment="GEN_2",
+                 buildConfig=dict(runtime="nodejs22", entryPoint=name),
+                 serviceConfig=dict(service=service, revision="current"))
+        for ready, percent in (("old", 100), ("current", 90)):
+            run = dict(latestReadyRevision=ready,
+                       trafficStatuses=[dict(revision="current", percent=percent)])
+            with patch.object(p.api, "j", side_effect=[f, run]), self.assertRaisesRegex(
+                RuntimeError, "traffic split"
+            ):
+                p.active_archive(None, name)
+        with self.assertRaises(RuntimeError):
+            p.active_archive(None, "unrelated")
 
     def test_rules(self):
         old = (
