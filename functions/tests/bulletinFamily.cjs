@@ -365,3 +365,25 @@ test("protected projection verifies the same database and returns no identifiers
     /Visitor|visitorParent|Already Warrior|santa-ynez|lompoc/,
   );
 });
+
+test("current label without placement denies direct and guardian delivery", async () => {
+  const id = "Unplaced";
+  await set("athletes/" + id, {
+    rosterStatus: "current",
+    discipline: "wrestling",
+    authUid: id + "Account",
+    profileType: "teen",
+  });
+  await set("parentAthleteLinks/unplaced", {
+    athleteUid: id,
+    parentUid: "unplacedParent",
+    status: "active",
+  });
+  const parent = (args = {}) => family("unplacedParent", args);
+  for (const read of [parent, (args) => self(id, args)]) {
+    assert.deepEqual(ids(await read()), []);
+    await deny(read({ readId: "homeCity" }));
+  }
+  const { audit } = require("../../scripts/production/bulletin-1403/audit.cjs");
+  assert.equal((await audit(db)).counts["athletes.unplacedDenied"], 1);
+});

@@ -185,7 +185,8 @@ def permissions(t):
     )
     granted = set(result.get("permissions", []))
     for permission in p.PERMISSIONS:
-        emit(permission, "PASS" if permission in granted else "BLOCK")
+        emit(permission, "PASS" if permission in granted else "BLOCK", scope="project")
+    return granted
 
 
 def account(t, email):
@@ -318,7 +319,10 @@ def collect(t, plan):
         "BLOCK",
         reason="archive.js retained, old server drain unverified",
     )
-    attempt("project permissions", lambda: permissions(t))
+    granted = attempt("project permissions", lambda: permissions(t))
+    for permission in sorted(p.DATABASE_READS - (granted or set())):
+        check("default database IAM " + permission,
+              lambda: p.need(p.database_iam(t, permission), "database IAM not confirmed"))
     attempt("live Rules and isolated block", lambda: rules(t))
     attempt("Functions inventory", lambda: inventory(t))
     attempt("facility scope", facility)

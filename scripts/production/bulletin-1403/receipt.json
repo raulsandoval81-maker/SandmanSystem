@@ -4,12 +4,12 @@
   "deploymentAuthorized": false,
   "functions": {
     "bulletin": {
-      "archiveSha256": "f64af4f88a06b229155eeec4365bbf74bd57d2a473695a57c75c9469b6c3cc4e",
+      "archiveSha256": "194da20dc915a19049af974d87c62ef2c7510564a86997a2ea3ec0b983d3b0a6",
       "files": {
         "index.cjs": "f70acc7c4fdc7fe6864ebad268292594c5c8644d0cafaa38117bc04ba5a29cdd",
         "lib/modules/parent/attentionSignal.js": "f82049f88133b69ff7f5236ecdbd42067902a0fb439b919b3171ecd338127672",
         "lib/modules/parent/bulletin.js": "06264d74915c051036f5a274a137aa8fac166bf05d7c77a42dc99554d31a6319",
-        "lib/modules/parent/bulletinAudience.js": "37ca4b0b5f7d17f9af45a807a0ae7d0dff5b925144a43623938747c52c2f6c0e",
+        "lib/modules/parent/bulletinAudience.js": "9fc0f83d1b38f3171143151e3a56af0dc5ddf4395e4ad32bab3097630cc347f8",
         "lib/modules/parent/bulletinPublisher.js": "96eb9838016324917d1aaa1a8e45d3e8094225de7a221cb6e74512034483ba59",
         "lib/modules/parent/getMyAthlete.js": "dc0df9a853fab85e920938ef761b80c39ab5b7185b7b5c53b5d51bac310e2846",
         "lib/modules/parent/notificationPolicy.js": "8594a05c71ea90ae155e125e7f3013f94b07084be431e622f6869d6248404a19",
@@ -32,6 +32,6 @@
       }
     }
   },
-  "heldBulletinSha256": "a66eb60cd0a817babfdbc8ad12d20a5595ac5883b226c6e87e833284aadbf70d",
+  "heldBulletinSha256": "72a3fbf1a0bfc4cb874b61319f2c38ff0a2666d27c1fcfb610802d883cff423a",
   "retain": "/athletes/bulletin/archive.js"
 }
