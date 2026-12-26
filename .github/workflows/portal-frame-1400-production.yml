@@ -1,0 +1,133 @@
+name: Portal Frame 1400 protected production Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/portal-frame-1400-production.yml'
+      - 'scripts/production/portal_frame_1400_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      release_approval:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: choice
+        options: [preflight, release]
+        default: preflight
+      baseline_digest:
+        description: Inventory SHA-256 from protected preflight (release only)
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_PRODUCTION' && inputs.baseline_digest != ''))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 7f6a975ff9bb88f993ece77426dd8f15517eb6eb
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/admin/gatekeeper/index.html
+            /public/admin/hub/dashboard.html
+            /public/admin/system/snapshot.html
+            /public/assets/css/portal-frame.css
+            /public/assets/js/admin-nav.js
+            /public/assets/js/athlete-nav.js
+            /public/assets/js/parent-nav.js
+            /public/assets/js/portal-frame.js
+            /public/athletes/hub/full-hub.html
+            /public/athletes/hub/mini-hub.html
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/ceremonies/certificates/generator.html
+            /public/coaches/ceremonies/index.html
+            /public/coaches/management-notice/index.html
+            /public/communications/coach/coach-thread.html
+            /public/management/hub/index.html
+            /public/management/shared/management-shell.js
+            /public/parent/index.html
+      - name: Check 18 immutable assets and release guards offline
+        run: |
+          python3 scripts/production/portal_frame_1400_release.py selftest
+          python3 scripts/production/portal_frame_1400_release.py verify reviewed
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && ((inputs.mode == 'preflight' && inputs.baseline_digest == '' && inputs.release_approval == 'CHECK_PORTAL_FRAME_1400') || (inputs.mode == 'release' && inputs.release_approval == 'APPROVE_PORTAL_FRAME_1400_PRODUCTION' && inputs.baseline_digest != ''))
+    needs: verify
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MODE: ${{ inputs.mode }}
+      BASELINE_DIGEST: ${{ inputs.baseline_digest }}
+      RELEASE_ID: portal-frame-1400
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 7f6a975ff9bb88f993ece77426dd8f15517eb6eb
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/admin/gatekeeper/index.html
+            /public/admin/hub/dashboard.html
+            /public/admin/system/snapshot.html
+            /public/assets/css/portal-frame.css
+            /public/assets/js/admin-nav.js
+            /public/assets/js/athlete-nav.js
+            /public/assets/js/parent-nav.js
+            /public/assets/js/portal-frame.js
+            /public/athletes/hub/full-hub.html
+            /public/athletes/hub/mini-hub.html
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/ceremonies/certificates/generator.html
+            /public/coaches/ceremonies/index.html
+            /public/coaches/management-notice/index.html
+            /public/communications/coach/coach-thread.html
+            /public/management/hub/index.html
+            /public/management/shared/management-shell.js
+            /public/parent/index.html
+      - name: Validate exact protected approval and candidate before cloud access
+        run: |
+          python3 scripts/production/portal_frame_1400_release.py guard-only
+          python3 scripts/production/portal_frame_1400_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check rollback and perform only the approved mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/portal_frame_1400_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portal-frame-1400-production-journal-${{ github.run_id }}
+          path: portal-frame-1400-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
