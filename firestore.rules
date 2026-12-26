@@ -131,35 +131,10 @@ service cloud.firestore {
        Announcements
     ---------------------------------------*/
     match /paraAnnouncements/{id} {
-      allow read: if isActiveCoachOrAdmin();
-
-      allow create: if isActiveCoachOrAdmin()
-        && request.resource.data.teamId is string
-        && request.resource.data.category is string
-        && request.resource.data.title is string
-        && request.resource.data.message is string
-        && request.resource.data.audienceType is string
-        && request.resource.data.from is string
-        && request.resource.data.fromName is string
-        && request.resource.data.createdAt is timestamp
-        && request.resource.data.message.size() > 0
-        && request.resource.data.message.size() <= 3000;
-
-      allow update: if isActiveCoachOrAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "pinned",
-          "pinnedAt",
-          "unpinnedAt",
-          "archived",
-          "archivedAt",
-          "deleted",
-          "deletedAt",
-          "title",
-          "message",
-          "editedAt"
-        ]);
-
-      allow delete: if false;
+      // Legacy oversight remains available only to existing active Admins.
+      // Coach reads and all publication/moderation require the scoped callable.
+      allow read: if isActiveCoachOrAdmin() && staffRole() == "admin";
+      allow write: if false;
     }
 
     /* --------------------------------------

@@ -79,20 +79,21 @@ test("paraThreads denies unrelated, arbitrary, anonymous, URL-swapped, and ident
 });
 
 test("paraAnnouncements requires scoped callable reads for members", async () => {
-  for (const uid of ["coach-syv", "admin"]) {
+  for (const uid of ["admin"]) {
     await assertSucceeds(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
   }
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "paraAnnouncements", "announcement")));
   const payload = { teamId: "law", category: "training", title: "New", message: "Details", audienceType: "all", from: "coach", fromName: "Coach", createdAt: serverTimestamp() };
-  await assertSucceeds(setDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "coach-new"), payload));
-  await assertSucceeds(setDoc(doc(env.authenticatedContext("admin").firestore(), "paraAnnouncements", "admin-new"), payload));
-  for (const uid of ["parent-one", "athlete", "random"]) {
+  await assertFails(getDocs(collection(env.authenticatedContext("coach-syv").firestore(),"paraAnnouncements")));
+  await assertFails(setDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "coach-new"), payload));
+  await assertFails(setDoc(doc(env.authenticatedContext("admin").firestore(), "paraAnnouncements", "admin-new"), payload));
+  for (const uid of ["parent-one", "athlete", "random","coach-syv","coach-lompoc"]) {
     await assertFails(getDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement")));
     await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "bulletinReaders", uid, "notices", "announcement"), {read:true}));
     await assertFails(setDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", `${uid}-new`), payload));
     await assertFails(updateDoc(doc(env.authenticatedContext(uid).firestore(), "paraAnnouncements", "announcement"), { pinned: true }));
   }
-  await assertSucceeds(updateDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "announcement"), { pinned: true }));
+  await assertFails(updateDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "announcement"), { pinned: true }));
   await assertFails(updateDoc(doc(env.authenticatedContext("coach-syv").firestore(), "paraAnnouncements", "announcement"), { from: "admin" }));
 });
 

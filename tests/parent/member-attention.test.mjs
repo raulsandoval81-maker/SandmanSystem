@@ -124,7 +124,7 @@ test("Scoped repairs keep original XP summary, weekly schedule and existing elig
  assert.doesNotMatch(css,/parent-my-athlete \.athlete-hero__summary\{grid-template-columns:repeat\(2/);
  const schedule=read("public/parent/schedule/index.html");assert.doesNotMatch(schedule,/schedule-notice-archive/);
  const nav=read("public/assets/js/athlete-nav.js");assert.match(nav,/section\("Training Tools",tools\)\+section\("Communications",comms\)/);
- const notices=read("public/communications/athlete/announcements-feed.js");assert.match(notices,/slice\(0,2\)/);assert.match(notices,/n\.pinned\|\|n\.unread\|\|recent\.has/);
+ const notices=read("public/communications/shared/bulletin-board.js");assert.match(notices,/slice\(0,\s*2\)/);assert.match(notices,/n\.pinned\s*\|\|\s*n\.unread\s*\|\|\s*recent\.has/);
  const receipts=read("public/assets/js/notice-attention.js");assert.match(receipts,/data-explicit-read/);assert.match(receipts,/readButton\.addEventListener\("click",markRead\)/);
  for(const p of ["public/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js","public/assets/js/youth-simplified-skill-tree.js"]){const source=read(p);assert.match(source,/<details class="rank-tree completed-rank"/);assert.match(source,/locked-rank/);assert.doesNotMatch(source,/<details class="rank-tree completed-rank" open/);}
 });
@@ -150,20 +150,13 @@ test("Parent presentation polish preserves existing filters and accessible Metho
   assert.match(css,/html\.parent-pillar-context body\.theme-day \.pillar-page \.eyebrow\{\s*color:var\(--gold-deep\)/);
 });
 
-test("Parent Bulletin preserves canonical roster ID and exposes request failures", async()=>{
- const {runInNewContext}=await import("node:vm");
+test("Parent board and badge request the server family roster without a selected ID",()=>{
  const source=read("public/communications/parent/announcements-feed.js");
- const resolver=source.slice(source.indexOf("async function resolveLinkedAthlete()"),source.indexOf("/* =========================\n   ANNOUNCEMENT FILTER"));
- const athletes=[{id:"MiXeD",athleteUid:"alternate",uid:"other"},{id:"Sibling"}];
- const resolve=(requested)=>runInNewContext(resolver+"\nresolveLinkedAthlete()",{
-   getMyAthleteCall:async()=>({data:{ok:true,linked:true,athletes,athlete:athletes[0]}}),
-   getRequestedAthleteUid:()=>requested
- });
- assert.equal((await resolve("MIXED")).athleteUid,"MiXeD");
- assert.equal((await resolve("SIBLING")).athleteUid,"Sibling");
- assert.equal((await resolve("UNKNOWN")).athleteUid,"MiXeD");
- assert.match(source,/currentAthleteUid = athlete\.athleteUid;/);
- assert.match(source,/error\?\.message \|\|/);
+ assert.match(source,/board\("parent"\)/);
+ assert.doesNotMatch(source,/currentAthleteId|URLSearchParams/);
+ assert.match(read("public/assets/js/parent-attention.js"),/loadNotices\("parent",null,/);
+ assert.match(read("public/assets/js/notice-attention.js"),/family:data.role==="parent"&&!data.athleteId/);
+ assert.match(read("public/communications/shared/bulletin-board.js"),/error\?\.message \|\|/);
  assert.match(read("public/assets/js/parent-schedule-attention.js"),/Schedule notices temporarily unavailable/);
  assert.match(read("public/assets/js/parent-schedule-attention.js"),/Resource notices temporarily unavailable/);
 });

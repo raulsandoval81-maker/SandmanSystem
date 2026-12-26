@@ -18,7 +18,7 @@ node --test functions/tests/safetyReports.cjs
 node --test tests/firestore/communications-authorization.rules.test.mjs
 node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs
 
-# Test the exact live-rule reconciliation after the reviewed repository rules.
+# Test the pinned #1374 reconciliation plus the reviewed Bulletin restriction.
 # Only executes against the loopback demo project; the production release is not authorized by this check.
 if [[ "${COMMUNICATIONS_OVERLAY_RUN:-0}" == "0" ]]; then
   kill "$pid" || true
@@ -29,6 +29,24 @@ if [[ "${COMMUNICATIONS_OVERLAY_RUN:-0}" == "0" ]]; then
   backup=$(mktemp)
   cp firestore.rules "$backup"
   trap 'cp "$backup" firestore.rules; rm -f "$backup"' EXIT
-  cp "$candidate" firestore.rules
+  # Never modify the historical release. Replace only the announcement block
+  # in the disposable second-pass ruleset, then verify the complete result.
+  python3 - "$candidate" "$backup" <<'PYTHON'
+from pathlib import Path
+import sys
+
+def announcement_block(text):
+    marker = "    match /paraAnnouncements/{id} {"
+    if text.count(marker) != 1:
+        raise SystemExit("Expected one announcement rule")
+    start = text.index(marker)
+    end = text.index("\n    }", start) + len("\n    }")
+    return text[start:end]
+
+candidate, reviewed = (Path(name).read_text() for name in sys.argv[1:])
+overlay = candidate.replace(announcement_block(candidate), announcement_block(reviewed))
+Path("firestore.rules").write_text(overlay)
+PYTHON
+  echo '5222070f1f33e7578a29dd9941d25a286de025a23ed33db1960929d525ec1b20  firestore.rules' | sha256sum -c -
   COMMUNICATIONS_OVERLAY_RUN=1 bash scripts/quick-messages-ci.sh "$jar"
 fi

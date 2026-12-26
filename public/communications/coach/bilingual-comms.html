@@ -352,6 +352,14 @@
 
       </div>
 
+      <div class="field"><label for="pc-facility">Facility</label>
+        <select id="pc-facility" required><option value="">Select facility</option></select></div>
+      <div class="field"><label for="pc-journey">Enrolled journey</label>
+        <select id="pc-journey"><option value="all">All journeys</option>
+          <option value="road2champion">Road to Champion</option>
+          <option value="path2legend">Path to Legend</option>
+          <option value="quest2mastery">Quest to Mastery</option></select></div>
+      <p id="pc-preview" aria-live="polite">Checking facility permissions…</p>
       <div class="field"><label for="pc-expires-on">Visible through (optional, Pacific date)</label><input id="pc-expires-on" type="date"><small>Blank uses the standard 14-day bulletin window.</small></div>
       <div class="field">
 
@@ -393,10 +401,11 @@
             Boxing
           </option>
 
-          <option value="kickboxing">
-            Kickboxing
+          <option value="muay-thai">
+            Muay Thai
           </option>
 
+          <option value="fitness">Fitness</option>
           <option value="mma">
             MMA
           </option>

@@ -300,7 +300,7 @@
 
     <p class="sub">
       Post announcements to athletes and parents,
-      either system-wide or by combat discipline.
+      by facility and enrolled program.
     </p>
 
   </section>
@@ -451,10 +451,11 @@
             Boxing
           </option>
 
-          <option value="kickboxing">
-            Kickboxing
+          <option value="muay-thai">
+            Muay Thai
           </option>
 
+          <option value="fitness">Fitness</option>
           <option value="mma">
             MMA
           </option>
@@ -467,6 +468,14 @@
       </div>
 
       <div class="field" id="bc-resource-field" hidden><label for="bc-resource-url">Published resource path</label><input id="bc-resource-url" type="text" placeholder="/parent/system/handouts/new-guide.html"><small>Only announce a guide after it is published. Parents see a direct link in Family Resources.</small></div>
+      <div class="field"><label for="bc-facility">Facility</label>
+        <select id="bc-facility" required><option value="">Select facility</option></select></div>
+      <div class="field"><label for="bc-journey">Enrolled journey</label>
+        <select id="bc-journey"><option value="all">All journeys</option>
+          <option value="road2champion">Road to Champion</option>
+          <option value="path2legend">Path to Legend</option>
+          <option value="quest2mastery">Quest to Mastery</option></select></div>
+      <p id="bc-preview" aria-live="polite">Checking facility permissions…</p>
       <div class="field"><label for="bc-expires-on">Visible through (optional, Pacific date)</label><input id="bc-expires-on" type="date"><small>Routine notices archive after 14 days. Set event notices to the final event date.</small></div>
       <div class="field field-full">
 

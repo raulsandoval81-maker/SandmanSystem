@@ -34,7 +34,7 @@ const fullItems = [
   ["Arsenal", "/athletes/arsenal/"],
   ["Combat_IQ", "/athletes/combat-iq/"],
   ["Schedule", "/communications/athlete/schedule.html"],
-  ["Announcements", "/athletes/bulletin/announcements.html"],
+  ["Bulletin", "/athletes/bulletin/announcements.html"],
   ["Leaderboard", "/athletes/leaderboard/"]
 ];
 
@@ -200,7 +200,6 @@ async function hydrateNavigation(){
     }
     const links=drawer.querySelector("[data-athlete-links]");
     if(messageAllowed)items=[...items,["Message Coach","/communications/athlete/messages.html"]];
-    if(!isAdult(resolved.athlete))items=items.map(item=>item[0]==="Announcements"?["Bulletin",...item.slice(1)]:item);
     const alertKeys={"My Progress":"progress","Arsenal":"arsenal","Announcements":"bulletin","Bulletin":"bulletin","Message Coach":"messages","Schedule":"schedule"};
     const linkMarkup=([label,path,kind,discipline])=>`<a data-athlete-label="${label}" class="${kind?"athlete-nav__child":""}" href="${route(path,discipline)}" ${alertKeys[label]?`data-member-alert="${alertKeys[label]}"`:""} ${active(path)&&kind!=="child-secondary"?'aria-current="page"':""}><span data-athlete-link-text>${t(label)}</span></a>`;
     if(experience==="full"){
@@ -220,9 +219,9 @@ async function hydrateNavigation(){
     menu.disabled=false;
     applyLanguage(language());
     {
-      const refresh = () => isAdult(resolved.athlete)
-        ? import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})).catch(()=>{})
-        : import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true,messages:messageAllowed})).catch(()=>{});
+      const refresh = () => !isAdult(resolved.athlete)
+        ? import("./athlete-attention.js").then(m=>m.refreshAthleteAttention(resolved,experience,sport,{bulletin:true,messages:messageAllowed})).catch(()=>{})
+        : import("./notice-attention.js").then(m=>m.refreshCommunications("athlete",id,{messages:messageAllowed,schedule:experience==="full"})).catch(()=>{});
       const {drawerRefresh}=await import("./notice-attention.js");
       const openCounts=drawerRefresh(refresh);
       if(location.pathname.startsWith("/athletes/hub/")){
