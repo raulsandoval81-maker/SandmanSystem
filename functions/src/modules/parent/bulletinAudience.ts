@@ -98,8 +98,14 @@ export function historical(row: Row) {
 const current = (row: Row) =>
   row.active === true ||
   statuses(row).some((v) => ["active", "current", "enrolled"].includes(v));
-const uncertain = (row: Row) =>
-  statuses(row).some((v) => !["active", "current", "enrolled"].includes(v)) ||
+// The roster switch changes only rosterStatus. Descriptive profile status
+// cannot countermand current placement. historical() still checks all denials.
+export const currentRoster = (row: Row) => row.rosterStatus === "current";
+const uncertain = (row: Row, rosterControlled = false) =>
+  (row.rosterStatus != null && !currentRoster(row)) ||
+  statuses(
+    rosterControlled ? { ...row, status: undefined, state: undefined } : row,
+  ).some((v) => !["active", "current", "enrolled"].includes(v)) ||
   (row.active != null && typeof row.active !== "boolean") ||
   (row.enabled != null && typeof row.enabled !== "boolean");
 const valid = (id: unknown): id is string =>
@@ -143,6 +149,10 @@ export function enrollmentScopes(
       records.set(id, (record ?? { active: false }) as Row);
     }
   if (primary && !records.size) records.set(primary, {});
+  // Practice includes the primary enrollment alongside additional disciplines.
+  // Never grant a selected UI discipline or override an inactive record.
+  if (currentRoster(a) && a.primaryDiscipline && !records.has(primary))
+    records.set(primary, {});
   const home = athleteHomeLocationId(a);
   for (const [id, r] of records) {
     if (
@@ -169,8 +179,12 @@ export function enrollmentScopes(
       typeof r.createdAt?.toMillis === "function" &&
       r.createdAt.toMillis() > 0 &&
       r.createdAt.toMillis() <= now.getTime();
+    if (!current(a) && !current(r) && !activated) {
+      rejected.push("unverified");
+      continue;
+    }
     if (
-      uncertain(a) ||
+      uncertain(a, currentRoster(a) || activated) ||
       uncertain(r) ||
       duplicates.has(id) ||
       !valid(locationId) ||
@@ -179,10 +193,6 @@ export function enrollmentScopes(
       (r.discipline && disciplineId(r.discipline) !== id)
     ) {
       rejected.push("conflict");
-      continue;
-    }
-    if (!current(a) && !current(r) && !activated) {
-      rejected.push("unverified");
       continue;
     }
     const track = journey(

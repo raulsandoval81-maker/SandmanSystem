@@ -292,6 +292,11 @@ def inventory(t):
 
 def facility():
     report = p.audit_report()
+    # Additional evidence only. Keep every project permission check intact.
+    exact = report.get("readScope") == "projects/" + p.PROJECT + "/databases/(default)"
+    emit("effective default database transaction, queries and projected get",
+         "PASS" if exact else "BLOCK", grantsReleaseAuthority=False)
+    p.need(exact, "database mismatch")
     # Only the existing aggregate projection, never document paths or raw labels.
     p.need(
         type(report["stop"]) is bool

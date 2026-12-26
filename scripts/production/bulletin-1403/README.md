@@ -101,7 +101,10 @@ Release rechecks the baseline before staging and leaves publishing held.
   diagnostic mode as a separate policy discrepancy. It is not authority to
   replace these older functions. Any production drift blocks the candidate.
   Recheck these witnesses after each phase. No Youth or XP action is authorized.
-* Run 51972215097 reported 22 unsafe matches across 70 athlete documents.
+* Diagnostic 51976187623 reconciled the previous 22 matches into nine
+  verified and thirteen denied. It also reported 24 reviewCurrent flags
+  and 15 conflicts. These counters overlap. Repeat the protected diagnostic
+  before any release decision. The old snapshot used the earlier reader.
   These are enrollment matches. One athlete may have multiple disciplines.
   Run the protected diagnostic again. On the new snapshot compare
   previous.unsafeMatch with previous.verified plus previous.denied (missing
@@ -109,7 +112,16 @@ Release rechecks the baseline before staging and leaves publishing held.
   The old projection is comparison-only. A different snapshot cannot prove
   identity with the original population. Review denied.conflict,
   enrollment.reviewCurrent and enrollment.unsafeMatch before preflight.
-  The gate stops on these counters and possible reader losses.
+  The gate stops on these counters, enrollment.conflictingAuthority
+  and possible reader losses. A declined legacy match alone is informational.
+* public/coaches/roster/roster.js writes current and archived to rosterStatus.
+  Archived athletes and their guardians lose Bulletin access on the next
+  request. Restore re-evaluates existing enrollment and live approvals.
+  Profile progression text has no authority over current placement. Explicit
+  denial, contradictory enrollment or an expired assignment still excludes
+  delivery. A canonical marker alone proves neither current nor historical
+  enrollment. Confirm individual placements privately in Management. Never
+  use a selected discipline, attendance event or public URL as evidence.
 * Enrollment scopes come from the same compiled reader for audit and delivery.
   Current roster, member or enrollment evidence must agree. In the absence
   of an explicit flag, approveAndActivate.ts writes canonical non-dev athletes
@@ -148,7 +160,12 @@ metadata on paraAnnouncements, athletes, parentAthleteLinks, staff,
 athleteCrossTrainingAssignments and the
 notices collection group. Log aggregate counts only. If database conditions
 are used, project-level testIamPermissions can underreport conditional access.
-Stop for review in that case. Do not expand access to satisfy the probe.
+The protected diagnostic separately checks the default database via the
+read-only transaction, projected queries and a single rosterStatus get on
+an already projected document. It requires the same update time. No names,
+document paths or content are logged. Successful database reads do not
+clear project permission failures. Reconcile each negative probe with the
+IAM owner before preflight. Do not expand access to satisfy the probe.
 Read-only preflight currently checks all deployment permissions too. Keep
 the deployment window closed until specifically approved. Expire any temporary
 access and verify removal after the window.
