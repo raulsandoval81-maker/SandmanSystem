@@ -27,8 +27,8 @@ before(async () => {
     db.doc("staff/coach-phase2").set({ role: "coach", status: "active", locationIds: ["santa-ynez-valley"] }),
     db.doc("staff/coach-wrong-phase2").set({ role: "coach", status: "active", locationIds: ["lompoc"] }),
     db.doc("staff/admin-phase2").set({ role: "admin", status: "active" }),
-    db.doc("athletes/F8_PHASE2_A").set({ fullName: "Athlete A", locationId: "santa-ynez-valley", rosterStatus: "current", journey: "Z2H", rank: "White", tier: "T0" }),
-    db.doc("athletes/F8_PHASE2_B").set({ fullName: "Athlete B", locationId: "santa-ynez-valley", rosterStatus: "current", journey: "Z2H", rank: "White", tier: "T0" }),
+    db.doc("athletes/F8_PHASE2_A").set({ fullName: "Athlete A", locationId: "santa-ynez-valley", disciplineIds: ["wrestling"], rosterStatus: "current", journey: "Z2H", rank: "White", tier: "T0" }),
+    db.doc("athletes/F8_PHASE2_B").set({ fullName: "Athlete B", locationId: "santa-ynez-valley", disciplineIds: ["wrestling"], rosterStatus: "current", journey: "Z2H", rank: "White", tier: "T0" }),
     db.doc("athletes/F4_PHASE2_VISITOR").set({ fullName: "Lompoc Visitor", locationId: "lompoc", disciplineIds: ["wrestling"], rosterStatus: "current", journey: "P2L", rank: "White", tier: "T0" }),
     db.doc("athletes/F4_PHASE2_UNAUTHORIZED").set({ fullName: "Unauthorized Visitor", locationId: "lompoc", disciplineIds: ["wrestling"], rosterStatus: "current", journey: "P2L", rank: "White", tier: "T0", membershipStatus: "active", financialStatus: "current", visitorAuthorized: true }),
     db.doc("athleteCrossTrainingAssignments/F4_PHASE2_VISITOR_santa-ynez-valley_general").set({

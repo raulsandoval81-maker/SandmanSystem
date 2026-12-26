@@ -258,7 +258,7 @@ test("Bulletin audience, permissions and receipts", async (t) => {
 
 test("cross-city Bulletin follows approved practice scope for child and guardian", async () => {
   const id = "Visitor",
-    home = "santa-ynez",
+    home = "santa-ynez-valley",
     host = "lompoc";
   await member(
     id,
