@@ -149,13 +149,27 @@ def asset(origin, path):
         raise
 
 
-def public(plan, after=False):
+# These bytes stay on Hosting. The Git source manifest remains independent.
+PRESERVED = {
+    "/assets/css/athlete-ui.css": "72a0fcb7247c2a51c72c5c7b8f8238572c6a1f4d6efa6360fa2a8a84f06ef432",
+    "/assets/js/f8-strength-honor-access.js": "38f7dd1f0ca11eebeab7bcb95f5146c47426448d866d86c3f9ff20d1ca5b455c",
+}
+
+
+def origin_hashes(plan, after=False):
     expected = {
         p[6:]: v[int(after)]
         for p, v in plan["changes"].items()
         if p.startswith("public/")
     }
-    expected.update(plan["dependencies"])
+    deps = plan["dependencies"]
+    need(PRESERVED.keys() <= deps.keys() and not expected.keys() & deps.keys(),
+         "preserved scope")
+    return {**expected, **deps, **PRESERVED}
+
+
+def public(plan, after=False):
+    expected = origin_hashes(plan, after)
 
     def check(job):
         origin, p = job
