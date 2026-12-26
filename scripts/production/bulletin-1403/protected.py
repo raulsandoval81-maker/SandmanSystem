@@ -27,16 +27,20 @@ firebaserules.releases.get firebaserules.releases.update datastore.databases.get
 
 
 DATABASE = "projects/" + PROJECT + "/databases/(default)"
+# Cloud Asset Inventory identifies Firestore databases by project number.
+# IAM condition context still uses the project ID matching the exact owner binding.
+DATABASE_ASSET = "projects/889326401061/databases/(default)"
 DATABASE_READS = frozenset(("datastore.databases.get", "datastore.entities.get", "datastore.entities.list"))
 
 
 def database_iam(token, permission):
     """Require Google's explicit policy verdict for the exact protected identity and database."""
     need(permission in DATABASE_READS, "invalid permission scope")
+    need(read.PROJECT == PROJECT and read.NUMBER == "889326401061", "wrong project identity")
     resource = {"name": DATABASE, "service": "firestore.googleapis.com",
                 "type": "firestore.googleapis.com/Database"}
     query = {"principal": host.PRODUCTION_PRINCIPAL,
-             "fullResourceName": "//firestore.googleapis.com/" + DATABASE,
+             "fullResourceName": "//firestore.googleapis.com/" + DATABASE_ASSET,
              "permission": permission,
              "conditionContext": {"resource": resource,
                                   "request": {"receiveTime": datetime.now(timezone.utc).isoformat()}}}
