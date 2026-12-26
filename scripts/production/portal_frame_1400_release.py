@@ -1,4 +1,4 @@
-"""Protected 18-file #1400 Portal Frame Hosting overlay."""
+"""Protected 17-file #1400 Portal Frame Hosting overlay."""
 import gzip
 import hashlib
 import json
@@ -20,13 +20,18 @@ REPO = "raulsandoval81-maker/SandmanSystem"
 WORKFLOW = ".github/workflows/portal-frame-1400-production.yml"
 RELEASE_ID = "portal-frame-1400"
 TARGET = "7f6a975ff9bb88f993ece77426dd8f15517eb6eb"
-APPROVAL = "APPROVE_PORTAL_FRAME_1400_PRODUCTION"
+APPROVAL = "APPROVE_PORTAL_FRAME_1400_17_FILES_PRODUCTION"
 PRIOR_VERSION = "sites/sandman-main/versions/c528b1363f575896"
 ORIGINS = ("https://sandmancombat.com", "https://sandman-main.web.app")
 # Protected run 51860539586. Confirm these pins against live before writing.
 PRIOR = ("1798240159038000", PRIOR_VERSION)
 CONFIG = "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a"
 TREE = "a30a976157bfe0a66d7aeffc2ff2d00c1d93341b"
+# Preserve the live pre-#1012 page. Its planning module has never been
+# part of this approved overlay. Neither path may enter the upload set.
+CEREMONY = "/coaches/ceremonies/index.html"
+PLANNER = "/coaches/ceremonies/ceremony-planning-state.js"
+LIVE_CEREMONY = "a8ee77c0cf03933d7a589ad55e70ee969c02f692"
 PATHS = {
     "/admin/gatekeeper/index.html": ('1161e80d9edd43937905a7ae54fa20878c9b0fbd', 'c4904240a0de50fbd552a8c4c2c7e528ad429b02'),
     "/admin/hub/dashboard.html": ('c7c239fcc549eef1bbe33d850ea8a78776052a23', '2a967f5dca16fac1c7380be6f9f4eb333f30da33'),
@@ -40,7 +45,6 @@ PATHS = {
     "/athletes/hub/mini-hub.html": ('9a0a11a816d665c4555fdbbcab7cff008d7b097e', '180506c2cbb7a8613ef17e547ecb510bd8aa3c7d'),
     "/coaches/_ui/coach-shell.js": ('a07675b1dd2df31b47093aa11b3f3fa12945c6fc', '033d38efb505adc3ddb05020f1cc3dbb0261aa09'),
     "/coaches/ceremonies/certificates/generator.html": ('5717b1e9f1ce10ce8f7fac97ab1d24873206acc2', '30341e0cda45afc99aac7ef5a600936f4f354dfd'),
-    "/coaches/ceremonies/index.html": ('5369d53b740eeb8ce313d00f945134ade6b3c184', '45357866bf8f4d96ea02271d1e32421fa3228d3c'),
     "/coaches/management-notice/index.html": ('c0b993395b03700f5b16168970236141ca2ec471', '94365f1de51874f461a74c030d879ee68c063fb3'),
     "/communications/coach/coach-thread.html": ('6043a633f19a60e06606488cc02a266cab954bf3', '66ee20487942a09947116dac2b913c4401bda4fe'),
     "/management/hub/index.html": ('ac3c954f9095354d5cb5203e1ce19b4f7ac0902c', 'a690d7bc82899078d76705e7c90394ded7fdfb46'),
@@ -75,7 +79,7 @@ def guard(env):
         "GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main",
         "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1",
         "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@refs/heads/main",
-        "CONFIRM_PROJECT": PROJECT, "RELEASE_ID": RELEASE_ID, "RELEASE_APPROVAL": APPROVAL if mode == "release" else "CHECK_PORTAL_FRAME_1400",
+        "CONFIRM_PROJECT": PROJECT, "RELEASE_ID": RELEASE_ID, "RELEASE_APPROVAL": APPROVAL if mode == "release" else "CHECK_PORTAL_FRAME_1400_17_FILES",
     }
     sha = env.get("GITHUB_SHA", "")
     require(re.fullmatch(r"[a-f0-9]{40}", sha) and sha == env.get("CONFIRM_HEAD")
@@ -89,14 +93,16 @@ def candidate(root):
     require(tree == TREE, "App tree mismatch")
     assets = {path: (root / "public" / path.lstrip("/")).read_bytes() for path in PATHS}
     require(all(0 < len(raw) <= CAP and git_blob(raw) == PATHS[path][1] for path, raw in assets.items()),
-            "Candidate bytes differ from the 18 approved #1400 files")
+            "Candidate bytes differ from the 17 approved #1400 files")
+    require(all(b"ceremony-planning-state.js" not in data for data in assets.values()),
+            "Candidate requires the excluded planner")
     return assets
 
 
-def live_bytes(origin, path):
-    require(origin in ORIGINS and path in PATHS, "Unapproved asset read")
+def live_bytes(origin, path, *, direct=False):
+    require(origin in ORIGINS and (path in PATHS or path in (CEREMONY, PLANNER)), "Unapproved asset read")
     # Firebase serves directory index assets at their canonical trailing-slash URL.
-    served_path = path.removesuffix("index.html") if path.endswith("/index.html") else path
+    served_path = path.removesuffix("index.html") if not direct and path.endswith("/index.html") else path
     url = origin + served_path + "?" + urlencode({"portalFrame1400": time.time_ns()})
     req = Request(url, headers={"Accept-Encoding": "identity", "Cache-Control": "no-cache"})
     with build_opener(read.NoRedirect()).open(req, timeout=35) as res:
@@ -105,7 +111,28 @@ def live_bytes(origin, path):
         return raw
 
 
+def verify_ceremony():
+    for origin in ORIGINS:
+        for direct in (False, True):
+            require(git_blob(live_bytes(origin, CEREMONY, direct=direct)) == LIVE_CEREMONY,
+                    f"Excluded ceremony page drift at {origin}, direct={direct}")
+        try:
+            live_bytes(origin, PLANNER)
+        except HTTPError as error:
+            if error.code == 404:
+                continue
+            raise
+        raise RuntimeError(f"Unexpected ceremony planner at {origin}")
+
+
+def preserve(inventory, result):
+    require(CEREMONY in inventory and result.get(CEREMONY) == inventory[CEREMONY]
+            and PLANNER not in inventory and PLANNER not in result,
+            "Excluded ceremony inventory drift")
+
+
 def overlay(inventory, assets):
+    require(len(PATHS) == 17 and not {CEREMONY, PLANNER}.intersection(PATHS), "Unsafe release scope")
     require(set(assets) == set(PATHS), "Wrong change scope")
     require(all((path in inventory) == (baseline is not None) for path, (baseline, _) in PATHS.items()),
             "Expected exact existing and new asset scope")
@@ -116,7 +143,8 @@ def overlay(inventory, assets):
         updated[path] = digest
         uploads[digest] = compressed
     require(set(inventory) <= set(updated) and {path for path in updated if updated[path] != inventory.get(path)} == set(PATHS),
-            "Expected exactly 18 approved #1400 assets to change")
+            "Expected exactly 17 approved #1400 assets to change")
+    preserve(inventory, updated)
     return updated, uploads
 
 
@@ -182,8 +210,10 @@ def preflight(token):
     files=host.inventory(token,PRIOR_VERSION)
     require(len(files)>500 and all((p in files) == bool(old) for p, (old, _) in PATHS.items()),"Rollback inventory incomplete")
     require(len(files) == int(version["fileCount"]),"Rollback inventory count differs")
+    preserve(files, files)
+    verify_ceremony()
     verify_public_baseline()
-    log("PASS_16_PREVIOUS_AND_TWO_ABSENT_BOTH_ORIGINS")
+    log("PASS_15_PREVIOUS_AND_TWO_ABSENT_BOTH_ORIGINS")
     require(host.latest(token)==prior,"Hosting changed during baseline verification")
     return prior,version["config"],files
 
@@ -222,6 +252,7 @@ def release(token, assets, expected):
     require(host.latest(token) == prior and host.inventory(token, PRIOR_VERSION) == inventory
             and read.request(token, read.HOST + PRIOR_VERSION).get("config") == config,
             "Live Hosting or rollback drifted before publishing")
+    verify_ceremony()
     current_main()
     require(host.latest(token) == PRIOR, "Release changed during rollback check")
     log("HOSTING_PROMOTION_ATTEMPT", version=version, rollback=PRIOR_VERSION)
@@ -243,11 +274,15 @@ def release(token, assets, expected):
     else:
         raise RuntimeError("Published files were not confirmed on both domains")
     require(host.latest(token) == (receipt, version), "Hosting changed after readback")
-    require(host.inventory(token, version) == target and host.inventory(token, PRIOR_VERSION) == inventory
+    verify_ceremony()
+    published_files = host.inventory(token, version)
+    preserve(inventory, published_files)
+    require(published_files == target and host.inventory(token, PRIOR_VERSION) == inventory
             and read.request(token, read.HOST + version)["config"] == config
             and host.latest(token) == (receipt, version), "Post-release inventory or configuration drift")
     log("PASS_LIVE_PORTAL_FRAME_1400", release=receipt, version=version,
-        rollback=PRIOR_VERSION, paths=sorted(PATHS), signedInAcceptance=False, functionsChanged=0, recordWrites=0)
+        rollback=PRIOR_VERSION, paths=sorted(PATHS), preservedCeremony=LIVE_CEREMONY, plannerAbsent=True,
+        signedInAcceptance=False, functionsChanged=0, recordWrites=0)
 
 
 def selftest():
@@ -273,6 +308,32 @@ def selftest():
                 with self.assertRaisesRegex(RuntimeError, "baseline drift"):
                     verify_public_baseline()
 
+        def test_excluded_inventory(self):
+            self.assertEqual(len(PATHS), 17)
+            self.assertFalse({CEREMONY, PLANNER}.intersection(PATHS))
+            before = {CEREMONY: "a"*64}
+            preserve(before, dict(before))
+            for bad in ({}, {CEREMONY: "b"*64}, {**before, PLANNER: "c"*64}):
+                with self.assertRaises(RuntimeError):
+                    preserve(before, bad)
+            with self.assertRaises(RuntimeError):
+                preserve({}, {})
+
+        def test_excluded_public_bytes_and_absence(self):
+            module = sys.modules[__name__]
+            missing = HTTPError("", 404, "", {}, None)
+            good = [b"page", b"page", missing] * 2
+            with patch.object(module, "LIVE_CEREMONY", git_blob(b"page")), patch.object(module, "live_bytes") as fetch:
+                fetch.side_effect = good
+                verify_ceremony()
+                self.assertEqual(fetch.call_count, 6)
+                for i in range(6):
+                    bad = good.copy()
+                    bad[i] = b"unexpected"
+                    fetch.side_effect = bad
+                    with self.assertRaises(RuntimeError):
+                        verify_ceremony()
+
         def test_main_moved(self):
             with patch.dict(os.environ, CONFIRM_HEAD="a"*40), patch.object(
                 sys.modules[__name__], "github", return_value={"object": {"sha": "b"*40}}
@@ -288,7 +349,7 @@ def selftest():
                    "CONFIRM_PROJECT": PROJECT, "RELEASE_ID": RELEASE_ID, "RELEASE_APPROVAL": APPROVAL,
                    "CONFIRM_HEAD": "a" * 40, "GITHUB_SHA": "a" * 40}
             guard(env)
-            check = {**env, "MODE": "preflight", "RELEASE_APPROVAL": "CHECK_PORTAL_FRAME_1400", "BASELINE_DIGEST": ""}
+            check = {**env, "MODE": "preflight", "RELEASE_APPROVAL": "CHECK_PORTAL_FRAME_1400_17_FILES", "BASELINE_DIGEST": ""}
             guard(check)
             with self.assertRaises(RuntimeError):
                 guard({**check, "MODE": "release", "BASELINE_DIGEST": "0"*64})
@@ -298,7 +359,7 @@ def selftest():
 
         def test_overlay_preserves_every_other_path(self):
             assets = {p: ("candidate" + p).encode() for p in PATHS}
-            before = dict.fromkeys((*[p for p, (baseline, _) in PATHS.items() if baseline is not None], "/unrelated"), "0" * 64)
+            before = dict.fromkeys((*[p for p, (baseline, _) in PATHS.items() if baseline is not None], CEREMONY, "/unrelated"), "0" * 64)
             after, uploads = overlay(before, assets)
             self.assertEqual(after["/unrelated"], before["/unrelated"])
             self.assertEqual(set(after), set(before) | set(PATHS))
@@ -316,7 +377,7 @@ def selftest():
                 overlay(before, {**assets, "/unrelated": b"no"})
 
         def test_readonly_and_digest_mismatch_never_stage(self):
-            before = {p: "0"*64 for p, (old, _) in PATHS.items() if old}
+            before = {p: "0"*64 for p, (old, _) in PATHS.items() if old} | {CEREMONY: "1"*64}
             assets = {p: p.encode() for p in PATHS}
             module = sys.modules[__name__]
             with patch.object(module, "preflight", return_value=(PRIOR, {}, before)), patch.object(module, "log"), patch.object(host, "post_host") as write:
@@ -350,12 +411,13 @@ def selftest():
                     self.assertFalse(any("/releases" in call.args[1] for call in write.call_args_list))
 
         def test_rollback_drift_after_stage_blocks_promotion(self):
-            before = {p: "0"*64 for p, (old, _) in PATHS.items() if old}
+            before = {p: "0"*64 for p, (old, _) in PATHS.items() if old} | {CEREMONY: "1"*64}
             assets = {p: p.encode() for p in PATHS}
             module = sys.modules[__name__]
             with (
                 patch.object(module, "preflight", return_value=(PRIOR, {}, before)),
                 patch.object(module, "current_main"),
+                patch.object(module, "verify_ceremony"),
                 patch.object(module, "stage", return_value="inactive"),
                 patch.object(module, "log"),
                 patch.object(host, "latest", return_value=PRIOR),
@@ -388,7 +450,7 @@ def main():
     require(len(sys.argv) == 3 and sys.argv[1] in {"verify", "protected"}, "Unknown release mode")
     assets = candidate(Path(sys.argv[2]))
     if sys.argv[1] == "verify":
-        print("PASS_OFFLINE_PORTAL_FRAME_1400_18_ASSETS")
+        print("PASS_OFFLINE_PORTAL_FRAME_1400_17_ASSETS")
         return
     guard(os.environ)
     token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
