@@ -1,3 +1,6 @@
+import { guardianRoster } from "./getMyAthlete";
+import { matchesEnrollment, staffMatches } from "./bulletinAudience";
+import { manageBulletin } from "./bulletinPublisher";
 import { signalAttention } from "./attentionSignal";
 import { bulletinArchived, resourceNotice, resourceArchived, millis } from "./notificationPolicy";
 import { scheduleNoticeForAthlete } from "./scheduleNoticePolicy";
@@ -68,6 +71,9 @@ export const bulletin = onCall(async (req) => {
   const db = getFirestore();
   return db.runTransaction(async (tx) => {
     const coach = role === "coach";
+    const family = role==="parent" && req.data.family===true && !resourceSurface && !scheduleSurface;
+    const consoleView = coach && req.data.consoleView===true;
+    let roster: {id:string,data:DocumentData}[]=[];
     let profile: DocumentData;
     if (coach) {
       profile = (await tx.get(db.doc("staff/" + uid))).data() || {};
@@ -76,6 +82,11 @@ export const bulletin = onCall(async (req) => {
           ["coach", "admin"].includes(profile.role),
         "coach_access",
       );
+      if(req.data.action)return manageBulletin(tx,db,uid,profile,req.data);
+    } else if(family){
+      roster=(await guardianRoster(db,tx,uid)).filter(({id,data})=>id!==uid && data.authUid!==uid);
+      allow(roster.length,"guardian_not_authorized");
+      profile=roster[0].data;
     } else {
       allow(typeof athleteId === "string" && /^[\w-]{1,128}$/.test(athleteId), "invalid_athlete_id");
       const athlete = (await tx.get(db.doc("athletes/" + athleteId))).data();
@@ -90,7 +101,7 @@ export const bulletin = onCall(async (req) => {
         const relationship = guardianLinkDecision(links.docs.map((d) => d.data()));
         allow(relationship ?? athlete.parentUid === uid,
           relationship === false ? "guardian_explicit_denial" : "guardian_not_authorized");
-        allow((athlete.authUid ?? athleteId) !== uid, "parent_self_account");
+        allow(athleteId !== uid && (athlete.authUid ?? athleteId) !== uid, "parent_self_account");
       } else
         allow(role === "athlete" && (athlete.authUid ?? athleteId) === uid, "athlete_role_or_account");
     }
@@ -100,14 +111,9 @@ export const bulletin = onCall(async (req) => {
         (!["teen", "adult"].includes(norm(profile.profileType)) &&
           (/^F8_/i.test(athleteId) ||
             ["road2champion", "r2c", "z2h", "zero2hero"].includes(
-              norm(profile.journey),
+              norm(profile.programTrack||profile.journey||profile.trackCode),
             ))));
-    const discipline = sport(
-      profile.activeDiscipline ||
-        profile.primaryDiscipline ||
-        profile.discipline ||
-        profile.sport,
-    );
+    if(!family&&!coach)roster=[{id:athleteId,data:profile}];
     const locations = [
       profile.locationId,
       ...[profile.locations, profile.locationIds].flatMap((x) =>
@@ -167,7 +173,7 @@ export const bulletin = onCall(async (req) => {
           "audienceType",
           "kind",
           "scope",
-          "discipline",
+          "discipline","journey",
           "archived",
           "active",
           "expiresAt",
@@ -200,17 +206,15 @@ export const bulletin = onCall(async (req) => {
         continue;
       }
       // A resource release is never also a general Bulletin notification.
-      if (n.category === "Family Resource" && (!resourceSurface || !resourceNotice(n))) continue;
+      if (!consoleView && n.category === "Family Resource" && (!resourceSurface || !resourceNotice(n))) continue;
       if (resourceSurface && !resourceNotice(n)) continue;
-      if (
-        n.teamId !== "law" ||
-        n.deleted ||
-        (n.locationId && !locations.includes(n.locationId)) ||
-        (n.academyId && n.academyId !== profile.academyId)
-      )
-        continue;
-      const target = n.athleteId || n.athleteUid;
+      if(n.teamId!=="law"||n.deleted)continue;
+      if(!resourceSurface && n.discipline && n.scope!=="discipline")continue;
+      const target=n.athleteId||n.athleteUid;
+      if(n.athleteId&&n.athleteUid&&n.athleteId!==n.athleteUid)continue;
       if (coach) {
+        if(!staffMatches(profile,n))continue;
+        if(consoleView&&(target||norm(n.kind)==="lane"))continue;
         if (target) {
           if (typeof target !== "string" || !/^[\w-]+$/.test(target)) continue;
           if (!targetAccess.has(target))
@@ -221,8 +225,7 @@ export const bulletin = onCall(async (req) => {
           const a = targetAccess.get(target);
           if (
             !a ||
-            !locations.includes(a.locationId) ||
-            (a.academyId && profile.academyId !== a.academyId) ||
+            !matchesEnrollment(a,n) ||
             !(
               a.coachUid === uid ||
               (Array.isArray(a.coachIds) && a.coachIds.includes(uid))
@@ -237,17 +240,14 @@ export const bulletin = onCall(async (req) => {
           )
         )
           continue;
-        if (target && (youth || target !== athleteId)) continue;
-        if (norm(n.kind) === "lane" && (youth || role === "parent")) continue;
-        const scope = norm(n.scope || "all");
-        if (
-          scope !== "all" &&
-          !(
-            scope === "discipline" &&
-            (resourceSurface ? athleteScheduleDisciplineIds(profile).map(sport).includes(sport(n.discipline)) : discipline && sport(n.discipline) === discipline)
-          )
-        )
-          continue;
+        if(target&&youth)continue;
+        if(norm(n.kind)==="lane"&&(youth||role==="parent"||!target))continue;
+        if(resourceSurface){
+          if((target&&target!==athleteId)||(n.locationId&&!locations.includes(n.locationId))||
+             (n.academyId&&n.academyId!==profile.academyId))continue;
+          const scope=norm(n.scope||"all");
+          if(scope!=="all"&&!(scope==="discipline"&&athleteScheduleDisciplineIds(profile).map(sport).includes(sport(n.discipline))))continue;
+        }else if(!roster.some(({id,data})=>(!target||target===id)&&matchesEnrollment(data,n)))continue;
       }
       const archived = resourceSurface ? resourceArchived(n,now) : bulletinArchived(n,now);
       authorized.push({
@@ -284,8 +284,8 @@ export const bulletin = onCall(async (req) => {
     );
     // Hydrate only older active pins, never all archived bodies for a badge.
     const pins =
-      countOnly && (includePins || (includeUnread && role === "athlete")) && !scheduleSurface
-        ? authorized.filter((n) => !n.archived && (n.pinned === true || (includeUnread && role === "athlete" && (!seen.has(n.id) || authorized.filter(x=>!x.archived).slice(0,Math.max(0,Math.min(2,Number.isInteger(recentNeeded)?recentNeeded:0))).some(x=>x.id===n.id)))))
+      countOnly && (includePins || (includeUnread && !resourceSurface)) && !scheduleSurface
+        ? authorized.filter((n) => !n.archived && (n.pinned === true || (includeUnread && !resourceSurface && (!seen.has(n.id) || authorized.filter(x=>!x.archived).slice(0,Math.max(0,Math.min(2,Number.isInteger(recentNeeded)?recentNeeded:0))).some(x=>x.id===n.id)))))
         : [];
     const items = countOnly
       ? pins.length
@@ -302,7 +302,7 @@ export const bulletin = onCall(async (req) => {
         : []
       : authorized
           .filter((n) =>
-            archiveOnly ? n.archived : role !== "athlete" || !n.archived,
+            archiveOnly ? n.archived : (req.data.activeOnly!==true && role !== "athlete") || !n.archived,
           )
           .map((n) => ({ ...n, unread: !n.archived && !seen.has(n.id) }));
     const unreadIds = ids.filter((id) => !seen.has(id));

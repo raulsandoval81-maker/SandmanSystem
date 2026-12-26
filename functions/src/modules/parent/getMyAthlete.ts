@@ -1,6 +1,6 @@
 import { guardianLinkDecision } from "../../services/guardianRelationship";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { getFirestore, type DocumentData } from "firebase-admin/firestore";
+import { getFirestore, type Firestore, type Transaction, type DocumentData } from "firebase-admin/firestore";
 
 const summaryFields = [
   "uid", "athleteUid", "publicName", "fullName", "displayName", "name", "athleteName",
@@ -50,14 +50,7 @@ function parentAthleteSummary(id: string, record: DocumentData) {
   return summary;
 }
 
-export const getMyAthlete = onCall(async (request) => {
-  const parentUid = request.auth?.uid;
-  if (!parentUid || request.auth?.token.firebase?.sign_in_provider === "anonymous") {
-    throw new HttpsError("unauthenticated", "Parent must be signed in.");
-  }
-
-  const db = getFirestore();
-  return db.runTransaction(async (tx) => {
+export async function guardianRoster(db: Firestore, tx: Transaction, parentUid:string) {
     const [links, legacy] = await Promise.all([
       tx.get(db.collection("parentAthleteLinks").where("parentUid", "==", parentUid)),
       tx.get(db.collection("athletes").where("parentUid", "==", parentUid)),
@@ -76,11 +69,22 @@ export const getMyAthlete = onCall(async (request) => {
       ...[...linkStatus].filter(([, active]) => active).map(([id]) => id),
       ...legacy.docs.filter((record) => linkStatus.get(record.id) === undefined).map((record) => record.id),
     ]);
-    const athletes = (await Promise.all([...ids].map(async (id) => {
+    return (await Promise.all([...ids].map(async (id) => {
       const record = legacyById.get(id) ?? await tx.get(db.collection("athletes").doc(id));
       const data = record.data();
-      return data ? parentAthleteSummary(record.id, data) : null;
+      return data ? { id:record.id, data } : null;
     }))).filter((record) => record !== null);
+}
+
+export const getMyAthlete = onCall(async (request) => {
+  const parentUid = request.auth?.uid;
+  if (!parentUid || request.auth?.token.firebase?.sign_in_provider === "anonymous") {
+    throw new HttpsError("unauthenticated", "Parent must be signed in.");
+  }
+
+  const db = getFirestore();
+  return db.runTransaction(async (tx) => {
+    const athletes = (await guardianRoster(db,tx,parentUid)).map(({id,data})=>parentAthleteSummary(id,data));
     const athlete = athletes[0] ?? null;
     return { ok: true, linked: athlete !== null, parentUid, athleteId: athlete?.id ?? null, athlete, athletes };
   }, { readOnly: true });

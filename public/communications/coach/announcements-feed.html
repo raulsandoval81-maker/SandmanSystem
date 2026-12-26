@@ -8,7 +8,7 @@
     content="width=device-width,initial-scale=1"
   />
 
-  <title>Announcements Feed · Coach</title>
+  <title>Bulletin · Coach</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2" />
 
@@ -209,66 +209,22 @@
     }
   </style>
   <link rel="stylesheet" href="/communications/coach/coach-comms-shell.css?v=2" />
+<link rel="stylesheet" href="/communications/shared/bulletin.css">
 </head>
 
-<body class="coach-shell-page" data-coach-page="Announcements Feed" data-coach-area="communications">
+<body class="bulletin-page coach-shell-page" data-coach-page="Bulletin" data-coach-area="communications">
 
 <main class="wrap coach-comms" data-coach-shell-content>
 
   <section class="panel page-intro">
 
-    <h1>
-      Announcements Feed
-    </h1>
-
-    <p class="sub">
-      Review all active and archived coach broadcasts.
-    </p>
-
-    <div class="scope-note">
-      <strong>Coach view:</strong>
-      this feed shows every announcement.
-      Audience and discipline labels identify who each broadcast targets.
-    </div>
-
-    <div class="top">
-
-      <a
-        class="btn btn-gold"
-        href="/communications/coach/broadcast.html"
-      >
-        + Post Announcement
-      </a>
-
-      <button
-        id="toggle-archived"
-        class="btn btn-utility"
-        type="button"
-      >
-        Show Archived
-      </button>
-
-    </div>
-
-    <div
-      id="status"
-      class="status"
-      aria-live="polite"
-    ></div>
-
-    <div id="feed"></div>
-
-    <div
-      id="empty"
-      class="empty"
-      style="display:none;"
-    >
-      No announcements yet.
-    </div>
-
-  </section>
-
-</main>
+    <h1>Bulletin</h1>
+      <div class="top"><a class="btn" href="/communications/coach/broadcast.html">Post Announcement</a></div>
+      <div id="empty" class="empty" role="status">Loading notices…</div>
+      <div id="feed"></div>
+      <a class="archive-link" href="#archive">View archive</a>
+    </section>
+  </main>
 
 <script src="/coaches/_ui/coach-shell.js?v=2"></script>
 

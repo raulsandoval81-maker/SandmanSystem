@@ -34,14 +34,10 @@ async function loadSchedule(athlete){
 }
 export async function refreshParentAttention(){
  const {athletes, defaultAthlete}=await getParentRoster();
- const params=new URLSearchParams(location.search);
- const bulletinId=cleanId(params.get("athleteUid")||params.get("id")||localStorage.getItem("currentAthleteId")||sessionStorage.getItem("currentAthleteId"));
- const bulletinAthlete=athletes.find(a=>cleanId(a.id)===bulletinId)||defaultAthlete;
-
  const tasks=[
   call("getParentInbox",{countOnly:true}).then(async r=>{publishAttention("updates",Number(r.data?.updatesUnreadCount ?? r.data?.unreadCount)||0); publishAttention("schedule",(Number(r.data?.scheduleUnreadCount)||0)+await parentScheduleCounts(athletes));}),
   parentThreads(athletes).then(items=>{const known=items.every(x=>x.verified);const count=known?unreadConversations(items):0;publishAttention("messages",count);copy("parentCommunicationStatus",known?"Message your athlete’s coach":"Open coach conversations",known?"Mensaje al entrenador":"Abrir conversaciones");}),
-  loadNotices("parent",bulletinAthlete.id,{countOnly:true}),
+  loadNotices("parent",null,{countOnly:true}),
   parentResourceCounts(athletes).then(count=>publishAttention("resources",count)),
   loadSchedule(defaultAthlete).catch(()=>copy("parentScheduleStatus","Schedule unavailable","Horario no disponible")),
  ];

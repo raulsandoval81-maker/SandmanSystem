@@ -21,7 +21,7 @@ test("synthetic communications", async (t) => {
       timezone: "America/Los_Angeles",
     }),
     set("athletes/a", {
-      locationId: "west",
+      locationId: "west", discipline: "wrestling",
       coachUid: "c",
       authUid: "kid",
       dob: dob(13),
@@ -146,7 +146,7 @@ test("receipts are per account, independent of pin state and shared across sessi
   const session = (uid, role, athleteId) => (data) =>
     bulletin.run({ auth: { uid }, data: { role, athleteId, ...data } });
   const base = {
-    teamId: "law",
+    teamId: "law", locationId: "west",
     audienceType: "all",
     createdAt: new Date(),
     title: "Practice",
@@ -312,7 +312,7 @@ test("notice pages bound receipt lookups, preserve pins and accept a single auth
   const batch = db.batch();
   for (let i = 0; i < 66; i++) {
     batch.set(db.doc("paraAnnouncements/test" + String(i).padStart(2, "0")), {
-      teamId: "law",
+      teamId: "law", locationId: "west",
       audienceType: "all",
       title: "Synthetic",
       message: "Training",

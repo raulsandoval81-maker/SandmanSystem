@@ -21,14 +21,8 @@ import { academyNoticeExpiry } from "/assets/js/schedule-notice-date.js";
 //   mma | submission-grappling
 // ---------------------------------------------------------
 
-import {
-  db,
-  ensureSignedIn,
-  collection,
-  addDoc,
-  serverTimestamp
-} from "/assets/js/firebase-init-para.js";
-
+import {ensureSignedIn} from "/assets/js/firebase-init-para.js";
+import {targets} from "./bulletin-console.js";
 await ensureSignedIn();
 
 /* =========================
@@ -685,11 +679,7 @@ btnCopyBoth?.addEventListener(
    POST ANNOUNCEMENT
 ========================= */
 
-const announcementsCol =
-  collection(
-    db,
-    "paraAnnouncements"
-  );
+const publish = await targets("pc");
 
 async function postToBulletin() {
   const subject =
@@ -777,37 +767,7 @@ async function postToBulletin() {
     const expiration=document.getElementById("pc-expires-on")?.value;
     const expiresAt=expiration?academyNoticeExpiry(expiration,"America/Los_Angeles"):null;
     if(expiresAt&&Date.parse(expiresAt)<=Date.now())throw Error("Choose today or a future expiration date.");
-    await addDoc(
-      announcementsCol,
-      {
-        teamId: TEAM_ID,
-
-        category:
-          "Bilingual Update",
-
-        title: subject,
-        subject,
-        message,
-
-        en: enText,
-        es: esText,
-
-        audienceType,
-        scope,
-        discipline,
-
-        ...(expiresAt?{expiresAt}:{}),
-        pinned: false,
-        archived: false,
-        deleted: false,
-
-        createdAt:
-          serverTimestamp(),
-
-        from: "coach",
-        fromName: "Coach"
-      }
-    );
+    await publish({category:"Bilingual Update",title:subject,message,audienceType,scope,discipline,expiresAt});
 
     if (subjectEl) {
       subjectEl.value = "";

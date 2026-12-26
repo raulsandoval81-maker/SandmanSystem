@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bulletin • Announcements</title>
+  <title>Bulletin</title>
 
   <link rel="stylesheet" href="/communications/shared/comms.css">
   <link rel="stylesheet" href="/assets/css/athlete-ui.css">
@@ -160,19 +160,16 @@
   </style>
   <link rel="stylesheet" href="/assets/css/f4-athlete.css">
   <link rel="stylesheet" href="/communications/athlete/athlete-communications.css">
+<link rel="stylesheet" href="/communications/shared/bulletin.css">
 </head>
-<body class="athlete-app athlete-comms-page">
+<body class="bulletin-page athlete-app athlete-comms-page">
   <main class="wrap athlete-comms">
-    <section class="athlete-comms__hero">
-      <p class="athlete-comms__eyebrow">Team updates</p>
-      <h1>Announcements</h1>
-      <p>Coach updates and team notices.</p>
-    </section>
+    <h1>Bulletin</h1>
 
-    <div class="panel">
+      <div id="empty" class="empty" role="status">Loading notices…</div>
       <div id="feed"></div>
-      <div id="empty" class="empty" style="display:none;">No announcements yet.</div>
-    </div>
+      <a class="archive-link" href="/athletes/bulletin/archive.html">View archive</a>
+
   </main>
 
   <script type="module" src="/communications/athlete/announcements-feed.js"></script>

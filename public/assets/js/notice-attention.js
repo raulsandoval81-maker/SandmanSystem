@@ -9,7 +9,8 @@ import {
 import { publishAttention } from "./member-attention-badges.js";
 import { esc } from "/communications/shared/announcements-ui.js";
 
-const bulletin = httpsCallable(functions, "bulletin");
+const callBulletin = httpsCallable(functions, "bulletin");
+const bulletin = data => callBulletin({...data, family:data.role==="parent"&&!data.athleteId});
 let revision = 0,
   pending = Promise.resolve();
 // Per-document cache of authorized unread IDs only. Never store post bodies or
@@ -49,8 +50,8 @@ export async function loadNotices(role, athleteId, options = {}) {
         ...query,
         countOnly: !!query.countOnly || metadataOnly,
         includePins: metadataOnly && !query.archiveOnly,
-        includeUnread: metadataOnly && !query.archiveOnly && role === "athlete" && !!query.includeUnread,
-        recentNeeded: metadataOnly && role === "athlete" && query.includeUnread ? Math.max(0,2-items.length) : 0,
+        includeUnread: metadataOnly && !query.archiveOnly && !!query.includeUnread,
+        recentNeeded: metadataOnly && query.includeUnread ? Math.max(0,2-items.length) : 0,
         after,
       });
       if (metadataOnly) older.push(after);

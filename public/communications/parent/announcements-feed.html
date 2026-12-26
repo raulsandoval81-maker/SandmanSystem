@@ -374,54 +374,18 @@
     }
   </style>
   <link rel="stylesheet" href="/parent/messages/parent-communications.css?v=1">
+<link rel="stylesheet" href="/communications/shared/bulletin.css">
 </head>
 
-<body>
+<body class="bulletin-page ">
   <main class="wrap parent-communications">
     <div class="panel">
 
-      <section class="hero">
-        <p class="eyebrow">Parent Messages</p>
+      <h1>Bulletin</h1>
 
-        <h1>Bulletin</h1>
-
-        <p class="hero-sub">
-          Coach updates, reminders, schedule notes, and important program announcements.
-        </p>
-
-        <p
-          id="announcement-scope"
-          class="hero-scope"
-          aria-live="polite"
-        >
-          Loading announcements…
-        </p>
-      </section>
-
-
-      <div id="empty" class="empty">
-        No bulletin posts yet.
-      </div>
-
-      <div
-        id="feed"
-        class="bulletin-stack"
-      ></div>
-
-      <div
-        id="bulletin-more-wrap"
-        class="bulletin-more-wrap"
-        hidden
-      >
-        <button
-          id="bulletin-more-btn"
-          class="bulletin-more-btn"
-          type="button"
-        >
-          Show More
-        </button>
-      </div>
-
+      <div id="empty" class="empty" role="status">Loading notices…</div>
+      <div id="feed"></div>
+      <a class="archive-link" href="#archive">View archive</a>
     </div>
   </main>
 
