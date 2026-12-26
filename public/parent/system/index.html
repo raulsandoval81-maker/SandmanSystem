@@ -6,6 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="/parent/parent.css">
   <link rel="stylesheet" href="/parent/system/system.css">
+  <style>
+    .system-overview-grid > .card {
+      display:flex;flex-direction:column;gap:12px;min-width:0;
+      padding:clamp(18px,2vw,26px);margin:0;
+      background:var(--panel);border:1px solid var(--line);
+      border-radius:18px;box-shadow:var(--shadow);color:var(--text);
+    }
+    .system-overview-grid .card h3 {margin:0;font-size:1.08rem;line-height:1.3;color:var(--text)}
+    .system-overview-grid .card :is(p,ul){margin:0;font-size:.96rem;line-height:1.55;color:var(--muted)}
+    .system-overview-grid .card ul{padding-left:1.2em}
+    .system-overview-grid .card li{margin:0;padding:0}
+    .system-overview-grid .card li::marker{color:var(--gold-deep)}
+    .system-overview-grid .card .handout-link{background:none;border:0;padding:0;margin:auto 0 0;min-height:24px;font-size:.89rem;color:var(--gold-deep)}
+    .system-overview-grid a.card:is(:hover,:focus-visible){border-color:var(--gold);transform:none}
+    .system-overview-grid a.card:hover .handout-link{text-decoration:underline}
+    @media(min-width:861px){
+      .system-overview-grid > .card{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start}
+    }
+  </style>
 </head>
 <body>
   <main class="wrap parent-resources">
@@ -22,7 +41,7 @@
         <div class="system-overview-grid">
           <article class="card"><h3><span class="en">Long-term development</span><span class="es">Desarrollo a largo plazo</span></h3><p><span class="en">The Sandman System develops the complete athlete. Progress is built through effort, discipline, and consistency rather than shortcuts or quick results.</span><span class="es">El Sistema Sandman desarrolla al atleta completo. El progreso se construye con esfuerzo, disciplina y constancia, no con atajos ni resultados rápidos.</span></p></article>
           <article class="card"><h3><span class="en">What families reinforce</span><span class="es">Lo que refuerzan las familias</span></h3><ul class="en"><li>Encourage effort over results.</li><li>Support discipline and focus.</li><li>Respect the coaching process.</li><li>Help athletes stay consistent.</li></ul><ul class="es"><li>Fomentar el esfuerzo por encima del resultado.</li><li>Apoyar la disciplina y el enfoque.</li><li>Respetar el proceso del coach.</li><li>Ayudar al atleta a mantenerse constante.</li></ul></article>
-          <a class="handout-card handout-card--featured" href="/parent/system/handouts/how-the-system-works.html"><div class="handout-top"><div class="handout-icon" aria-hidden="true">◆</div><div class="handout-meta"><p class="handout-type"><span class="en">Family Guide</span><span class="es">Guía Familiar</span></p><h3><span class="en">How the System Works</span><span class="es">Cómo Funciona el Sistema</span></h3></div></div><p><span class="en">See how Combat, Strength, and Honor work together to build skill, discipline, and character.</span><span class="es">Vea cómo Combat, Strength y Honor trabajan juntos para desarrollar habilidad, disciplina y carácter.</span></p><span class="handout-link"><span class="en">Open Guide →</span><span class="es">Abrir Guía →</span></span></a>
+          <a class="card handout-card" href="/parent/system/handouts/how-the-system-works.html"><h3><span style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"><span class="en">Family Guide</span><span class="es">Guía Familiar</span> </span><span class="en">How the System Works</span><span class="es">Cómo Funciona el Sistema</span></h3><p><span class="en">See how Combat, Strength, and Honor work together to build skill, discipline, and character.</span><span class="es">Vea cómo Combat, Strength y Honor trabajan juntos para desarrollar habilidad, disciplina y carácter.</span></p><span class="handout-link"><span class="en">Open Guide →</span><span class="es">Abrir Guía →</span></span></a>
         </div>
       </section>
 
