@@ -36,10 +36,10 @@ class Diagnostic(unittest.TestCase):
             query = json.loads(request.data)["accessTuple"]
             self.assertEqual(query["principal"],p.host.PRODUCTION_PRINCIPAL)
             self.assertEqual(query["permission"],permission)
-            self.assertEqual(query["fullResourceName"],"//firestore.googleapis.com/projects/889326401061/databases/(default)")
+            self.assertEqual(query["fullResourceName"],p.IAM_PROJECT_RESOURCE)
             self.assertEqual(query["conditionContext"]["resource"],{
-                "name":"projects/sandmandashboard/databases/(default)",
-                "service":"firestore.googleapis.com","type":"firestore.googleapis.com/Database"})
+                "name":"projects/sandmandashboard/databases/(default)"})
+            self.assertEqual(request.get_header("X-goog-user-project"),p.PROJECT)
             query.update(changes)
             return io.BytesIO(json.dumps(dict(overallAccessState=state,accessTuple=query)).encode())
 
@@ -52,8 +52,24 @@ class Diagnostic(unittest.TestCase):
                 ("CAN_ACCESS",{"fullResourceName":"other"},False),
                 ("CAN_ACCESS",{"fullResourceName":"//firestore.googleapis.com/projects/889326401061/databases/other"},False),
                 ("CAN_ACCESS",{"conditionContext":{"resource":{"name":"projects/sandmandashboard/databases/other"}}},False),
-                ("CAN_ACCESS",{"conditionContext":{}},False)]:
+                ("CAN_ACCESS",{"conditionContext":{}},False),
+                ("CAN_ACCESS",{"conditionContext":{"resource":{"name":p.DATABASE},"request":{"receiveTime":"2020-01-01T00:00:00Z"}}},False)]:
                 self.assertEqual(p.database_iam("token",permission),expected)
+
+    def test_rules_iam_requires_exact_permission_and_time(self):
+        permission = "firebaserules.releases.update"
+        def answer(request, timeout):
+            query = json.loads(request.data)["accessTuple"]
+            self.assertEqual(query["fullResourceName"],p.IAM_PROJECT_RESOURCE)
+            self.assertEqual(query["permission"],permission)
+            self.assertNotIn("resource",query["conditionContext"])
+            return io.BytesIO(json.dumps({"overallAccessState":state,"accessTuple":query}).encode())
+        with patch.object(p,"build_opener") as opener:
+            opener.return_value.open.side_effect=answer
+            for state in ("CAN_ACCESS","CANNOT_ACCESS","UNKNOWN_CONDITIONAL"):
+                self.assertEqual(p.rules_iam("token",permission),state=="CAN_ACCESS")
+        with self.assertRaises(RuntimeError):
+            p.rules_iam("token","datastore.entities.get")
 
     def test_iam_http_error_stays_blocked_and_redacted(self):
         error = {"error":{"status":"INVALID_ARGUMENT","message":"secret raw text",
@@ -102,7 +118,7 @@ class Diagnostic(unittest.TestCase):
     def test_troubleshooter_inferred_scope_is_evidence_only(self):
         for database,permission,full_name in [
             (False,"firebaserules.rulesets.create","//cloudresourcemanager.googleapis.com/projects/sandmandashboard"),
-            (True,"datastore.entities.list","//firestore.googleapis.com/projects/889326401061/databases/(default)"),
+            (True,"datastore.entities.list",p.IAM_PROJECT_RESOURCE),
         ]:
             for verdict in ("CAN_ACCESS","CANNOT_ACCESS","UNKNOWN_INFO"):
                 log = io.StringIO()
@@ -112,6 +128,8 @@ class Diagnostic(unittest.TestCase):
                     self.assertEqual(q["fullResourceName"],full_name)
                     self.assertEqual(q["principal"],p.host.PRODUCTION_PRINCIPAL)
                     self.assertEqual(q["permission"],permission)
+                    if database:
+                        self.assertEqual(q["conditionContext"]["resource"], {"name":p.DATABASE})
                     return {"overallAccessState":verdict,"accessTuple":q}
                 with patch.object(d,"google_iam_read",side_effect=answer),contextlib.redirect_stdout(log):
                     d.troubleshoot_evidence("token",permission,database)
@@ -124,9 +142,15 @@ class Diagnostic(unittest.TestCase):
         with patch.object(p,"database_iam",return_value=True) as check:
             p.verify_permissions("token",project)
             self.assertEqual({call.args[1] for call in check.call_args_list},p.DATABASE_READS)
-            for name in project:
+            for name in project-p.RULES_WRITES:
                 with self.assertRaises(RuntimeError):
                     p.verify_permissions("token",set(p.PERMISSIONS)-{name})
+        for name in p.RULES_WRITES:
+            with patch.object(p,"rules_iam",return_value=True) as check:
+                p.verify_permissions("token",set(p.PERMISSIONS)-{name})
+                check.assert_called_once_with("token",name)
+            with patch.object(p,"rules_iam",return_value=False),self.assertRaises(RuntimeError):
+                p.verify_permissions("token",set(p.PERMISSIONS)-{name})
         for denied in p.DATABASE_READS:
             with patch.object(p,"database_iam",side_effect=lambda token,name:name!=denied),self.assertRaises(RuntimeError):
                 p.verify_permissions("token",project)
