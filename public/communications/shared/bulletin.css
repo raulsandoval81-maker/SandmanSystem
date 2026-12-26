@@ -39,7 +39,8 @@ body.bulletin-page.theme-night {
 .bulletin-page main.wrap #feed,
 .bulletin-page .papers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 940px;
   gap: 22px 16px;
   align-items: start;
   margin: 20px auto;
@@ -55,7 +56,7 @@ body.bulletin-page.theme-night {
   background: color-mix(in srgb, var(--edge) 8%, var(--bulletin-paper));
   box-shadow: 0 5px 10px #402e1314;
 }
-.paper[data-feature="true"],
+.bulletin-page #feed > .paper[data-feature="true"]:first-child,
 .bulletin-page .older {
   grid-column: 1/-1;
 }
@@ -200,10 +201,21 @@ body.bulletin-page main.wrap #feed article.paper :focus-visible {
   outline: 3px solid var(--bulletin-ink);
   outline-offset: 2px;
 }
-body.bulletin-page main.wrap #feed {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+
+/* Match combatFamilyClass in both schedule adapters and the family rims
+   in assets/css/member-schedule-compact.css. MMA and Fitness stay neutral. */
+.paper:is([data-sport="wrestling"], [data-sport="submission-grappling"]) {
+  --edge: #60a5fa;
 }
-body.bulletin-page main.wrap #feed,
-body.bulletin-page main.wrap .papers {
-  max-width: 1080px;
+.paper:is([data-sport="boxing"], [data-sport="muay-thai"]) {
+  --edge: #d97706;
+}
+.paper:is(
+    [data-sport="wrestling"],
+    [data-sport="submission-grappling"],
+    [data-sport="boxing"],
+    [data-sport="muay-thai"]
+  )
+  .band {
+  color: #181818;
 }

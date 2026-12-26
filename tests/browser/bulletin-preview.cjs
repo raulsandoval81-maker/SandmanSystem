@@ -93,7 +93,7 @@ const db = use("firebase-admin/firestore").getFirestore(),
       const before = (
         await db.collection("bulletinReaders/" + uid + "/notices").get()
       ).size;
-      for (const width of [390, 1280, 320]) {
+      for (const width of [390, 1280, 1440, 320]) {
         const mode = width === 320 ? "night" : "day";
         await page.setViewportSize({ width, height: 860 });
         await page.goto(url + "?discipline=wrong&mode=" + mode);
@@ -113,6 +113,47 @@ const db = use("firebase-admin/firestore").getFirestore(),
         ]);
         console.log(role, width, state, errors);
         assert.ok(state[0] <= width && state[1] <= state[2] + 1);
+        const layout = await page.evaluate(() => {
+          const drawer = document.querySelector("[data-portal-drawer]");
+          const feed = document.querySelector("#feed").getBoundingClientRect();
+          const cards = [...document.querySelectorAll("#feed > .paper")];
+          const [first, second, third] = cards.map((card) =>
+            card.getBoundingClientRect(),
+          );
+          return {
+            board: feed.width,
+            lead: first.width,
+            card: second.width,
+            paired: second.top === third.top && third.left >= second.right,
+            persistent: drawer.hasAttribute("data-persistent"),
+            inert: drawer.inert,
+            open:
+              document
+                .querySelector("[data-portal-toggle]")
+                .getAttribute("aria-expanded") === "true",
+            overlaps: drawer.getBoundingClientRect().right > feed.left,
+            colors: cards.map((card) => [
+              card.dataset.sport,
+              getComputedStyle(card.querySelector(".band")).backgroundColor,
+            ]),
+          };
+        });
+        const desktop = width >= 1280;
+        console.log(role, width, layout);
+        assert.equal(layout.open, false);
+        assert.equal(layout.persistent, desktop && coach);
+        assert.equal(layout.inert, !(desktop && coach));
+        if (desktop && coach) assert.equal(layout.overlaps, false);
+        assert.equal(layout.paired, desktop);
+        assert.equal(layout.lead, layout.board);
+        if (desktop) assert.equal(layout.board, 940);
+        assert.equal(layout.card, desktop ? 462 : layout.board);
+        for (const [sport, color] of layout.colors) {
+          if (["wrestling", "submission-grappling"].includes(sport))
+            assert.equal(color, "rgb(96, 165, 250)");
+          if (["boxing", "muay-thai"].includes(sport))
+            assert.equal(color, "rgb(217, 119, 6)");
+        }
         await page.screenshot({
           path: output + "/" + role + "-" + width + ".jpg",
           fullPage: true,
