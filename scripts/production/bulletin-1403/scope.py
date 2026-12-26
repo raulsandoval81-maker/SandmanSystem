@@ -198,4 +198,6 @@ def public(plan, after=False):
 if __name__ == "__main__":
     plan = manifest()
     need(plan == json.loads((HERE / "inventory.json").read_text()), "manifest drift")
-    public(plan)
+    import sys
+    need(sys.argv[1:] in ([], ["after"]), "phase")
+    public(plan, after=bool(sys.argv[1:]))

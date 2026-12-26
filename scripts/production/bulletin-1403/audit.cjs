@@ -29,60 +29,145 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     (s) => s.status === "active" && ["admin", "coach"].includes(s.role),
   )) {
     bump("staff.active");
-    if (!facilities(s).length || academy(s) === null) bump("staff.ambiguous");
+    if (s.role === "admin" && !facilities(s).length) bump("staff.systemAdmin");
+    else if (!facilities(s).length || academy(s) === null)
+      bump("staff.ambiguous");
     else for (const id of facilities(s)) bump("staff." + site(id));
   }
-  const ids = new Set(athletes.map((a) => a.id));
-  for (const l of links) {
-    if (!l.parentUid || !ids.has(l.athleteUid)) {
-      bump("links.invalid");
-      continue;
-    }
-    const key = JSON.stringify([l.parentUid, l.athleteUid]);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(l);
-  }
-  for (const [key, rows] of groups) {
-    const [parent, id] = JSON.parse(key);
-    const a = athletes.find((row) => row.id === id);
-    if (parent === id || parent === a.authUid) bump("links.self");
-    else
-      bump(
-        guardianLinkDecision(rows) === true ? "links.active" : "links.excluded",
-      );
-  }
+  const byId = new Map(athletes.map((a) => [a.id, a]));
+  const eligible = new Set();
+  const positive = row => row.active === true || status(row).some(v=>["active","enrolled","current"].includes(v));
+  const valid = (id) =>
+    typeof id === "string" && !!id && id.trim() === id && !id.includes("/");
+  const status = (row) =>
+    [row.status, row.state, row.enrollmentStatus, row.rosterStatus]
+      .filter((v) => v != null && v !== "")
+      .map((v) => String(v).trim().toLowerCase());
+  const historical = (row) =>
+    row.active === false ||
+    row.enabled === false ||
+    !!row.deleted ||
+    row.revokedAt != null ||
+    status(row).some((v) =>
+      [
+        "archived",
+        "cancelled",
+        "canceled",
+        "disabled",
+        "dropped",
+        "frozen",
+        "inactive",
+        "paused",
+        "removed",
+        "revoked",
+        "suspended",
+        "withdrawn",
+        "pending",
+        "expired",
+      ].includes(v),
+    );
+  const ambiguous = (row) =>
+    status(row).some((v) => !["active", "enrolled", "current"].includes(v));
   for (const a of athletes) {
     bump("athletes.total");
+    const rows = Object.values(a.disciplines || {}).filter(
+      (r) => r && typeof r === "object",
+    );
     const locations = new Set(
       [
         a.locationId,
         a.location?.id,
         a.academyLocationId,
-        ...Object.values(a.disciplines || {}).map((r) => r?.locationId),
+        ...rows.map((r) => r.locationId),
       ].filter(Boolean),
     );
-    let found = false;
+    const academies = new Set([
+      a.academyId || "",
+      ...rows.map((r) => r.academyId || a.academyId || ""),
+    ]);
+    const seen = new Set();
     for (const locationId of locations)
-      for (const discipline of disciplines) {
-        const n = {
-          locationId,
-          academyId: a.academyId,
-          discipline,
-          scope: "discipline",
-        };
-        if (!matchesEnrollment(a, n)) continue;
-        found = true;
-        const journey = journeys.find((j) =>
-          matchesEnrollment(a, { ...n, journey: j }),
-        );
-        bump(
-          ["enrolled", site(locationId), discipline, journey || "unknown"].join(
-            ".",
-          ),
-        );
-        if (!journey) bump("enrollment.unknownJourney");
-      }
-    if (!found) bump("enrollment.unresolved");
+      for (const academyId of academies)
+        for (const discipline of disciplines) {
+          const n = { locationId, academyId, discipline, scope: "discipline" };
+          if (!matchesEnrollment(a, n)) continue;
+          const records = Array.isArray(a.disciplines)
+            ? []
+            : Object.entries(a.disciplines || {})
+                .filter(([key]) => disciplineId(key) === discipline)
+                .map(([, r]) => r);
+          const r = records[0] || {};
+          // If the unchanged reader could deliver despite conflicting evidence,
+          // stop the release. Never count a projection as a runtime permission.
+          if (
+            (!positive(a) && !positive(r)) ||
+            !valid(locationId) ||
+            (academyId && !valid(academyId)) ||
+            historical(a) ||
+            ambiguous(a) ||
+            historical(r) ||
+            ambiguous(r) ||
+            records.length > 1 ||
+            (records.length &&
+              (!records[0] || typeof r !== "object" || Array.isArray(r))) ||
+            (r.academyId && a.academyId && r.academyId !== a.academyId)
+          ) {
+            bump("enrollment.unsafeMatch");
+            continue;
+          }
+          const journey = journeys.find((j) =>
+            matchesEnrollment(a, { ...n, journey: j }),
+          );
+          const key = JSON.stringify([locationId, academyId, discipline]);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          bump(
+            [
+              "enrolled",
+              site(locationId),
+              discipline,
+              journey || "unknown",
+            ].join("."),
+          );
+          if (!journey) bump("enrollment.noVerifiedJourney");
+        }
+    if (seen.size) {
+      eligible.add(a.id);
+      bump("athletes.eligible");
+    } else if (historical(a)) bump("athletes.historical");
+    else bump("athletes.unverified");
+  }
+  for (const l of links) {
+    const id = String(l.athleteUid ?? "").trim();
+    if (!valid(l.parentUid) || !valid(id) || !byId.has(id)) {
+      bump(
+        guardianLinkDecision([l]) === true
+          ? "links.orphan"
+          : "links.historical",
+      );
+      continue;
+    }
+    if (l.athleteUid !== id && eligible.has(id)) bump("links.unsafeMatch");
+    const key = JSON.stringify([l.parentUid, id]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(l);
+  }
+  for (const a of athletes)
+    if (valid(a.parentUid)) {
+      const key = JSON.stringify([a.parentUid, a.id]);
+      if (!groups.has(key)) groups.set(key, []);
+    }
+  for (const [key, rows] of groups) {
+    const [parent, id] = JSON.parse(key),
+      a = byId.get(id);
+    const decision = guardianLinkDecision(rows);
+    if (parent === id || parent === a.authUid) bump("links.selfDenied");
+    else if (!(decision ?? a.parentUid === parent)) bump("links.excluded");
+    else if (!eligible.has(id)) bump("links.noEnrollment");
+    else {
+      bump("links.active");
+      if (decision === undefined) bump("links.legacy");
+    }
   }
   for (const n of posts) {
     if (n.teamId !== "law" || n.deleted || n.category === "Family Resource")
@@ -109,6 +194,7 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     // including a formerly selected discipline or an uncertain legacy scope.
     if (
       athletes.some((a) => {
+        if (!eligible.has(a.id)) return false;
         const target = n.athleteId || n.athleteUid;
         const locations = [
           a.locationId,
@@ -133,17 +219,17 @@ function summarize({ posts, athletes, staff, links, receipts }) {
     )
       bump("possibleLoss." + age);
   }
+  if (counts["scoped.active"] && !eligible.size) bump("notice.noVerifiedRoster");
   counts.receipts = receipts.length;
   const stop = [
     "unscoped.active",
     "possibleLoss.active",
     "possibleLoss.archived",
     "notice.ambiguous",
+    "notice.noVerifiedRoster",
     "staff.ambiguous",
-    "links.invalid",
-    "links.self",
-    "enrollment.unknownJourney",
-    "enrollment.unresolved",
+    "links.unsafeMatch",
+    "enrollment.unsafeMatch",
   ].some((k) => counts[k]);
   return { counts, stop };
 }
@@ -165,7 +251,7 @@ async function audit(db) {
         ),
         athletes: await read(
           db.collection("athletes"),
-          "authUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted revokedAt",
+          "authUid parentUid locationId academyLocationId location.id locations locationIds academyId disciplineIds disciplines discipline primaryDiscipline activeDiscipline art sport programTrack journey trackCode track status state rosterStatus enrollmentStatus enabled active deleted revokedAt",
         ),
         links: await read(
           db.collection("parentAthleteLinks"),
@@ -190,7 +276,8 @@ async function audit(db) {
       report.version = createHash("sha256")
         .update(
           JSON.stringify(
-            [...docs.posts, ...docs.receipts]
+            Object.values(docs)
+              .flat()
               .map((d) => [
                 d.ref.path,
                 d.updateTime.seconds,
