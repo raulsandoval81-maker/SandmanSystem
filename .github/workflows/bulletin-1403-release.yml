@@ -11,8 +11,12 @@ on:
       mode:
         type: choice
         required: true
-        options: [preflight, diagnostic, release]
-        description: Read-only preflight, blocker diagnostic or release gate (activation locked)
+        options: [preflight, diagnostic, release, activate, rollback]
+        description: Read-only checks or separately approved production transitions
+      window_confirmation:
+        description: Required exact maintenance confirmation for production changes
+        required: false
+        type: string
       confirm_project:
         required: true
         type: string
@@ -57,6 +61,7 @@ jobs:
           npm --prefix functions run build
           python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
           python3 "$KIT/test_release.py"
+          python3 "$KIT/test_executor.py"
           python3 "$KIT/test_diagnostic.py"
           node --test "$KIT/test_audit.cjs"
       - name: Rehearse both rules baselines and synthetic family access
@@ -91,6 +96,13 @@ jobs:
       (inputs.mode == 'preflight' && inputs.approval == 'BULLETIN_1403_PREFLIGHT' &&
       inputs.preflight_run == '' && inputs.baseline_digest == '') ||
       (inputs.mode == 'release' && inputs.approval == 'BULLETIN_1403_RELEASE' &&
+      inputs.window_confirmation == 'STAGED_TESTS_PASSED_WRITERS_FROZEN' &&
+      inputs.preflight_run != '' && inputs.baseline_digest != '') ||
+      (inputs.mode == 'activate' && inputs.approval == 'BULLETIN_1403_ACTIVATE' &&
+      inputs.window_confirmation == 'HELD_VERIFIED_OPEN_SCOPED_POSTING' &&
+      inputs.preflight_run != '' && inputs.baseline_digest != '') ||
+      (inputs.mode == 'rollback' && inputs.approval == 'BULLETIN_1403_ROLLBACK' &&
+      inputs.window_confirmation == 'RESTORE_HELD_AND_PREVIOUS_HOSTING' &&
       inputs.preflight_run != '' && inputs.baseline_digest != ''))
     needs: verify
     environment: production
@@ -98,8 +110,9 @@ jobs:
       group: sandman-production-hosting
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     env:
+      WINDOW: ${{ inputs.window_confirmation }}
       MODE: ${{ inputs.mode }}
       CONFIRM_HEAD: ${{ inputs.confirm_head }}
       CONFIRM_PROJECT: ${{ inputs.confirm_project }}
@@ -123,18 +136,23 @@ jobs:
           npm ci --prefix functions --ignore-scripts
           npm --prefix functions run build
           python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
-          if [[ "$MODE" != diagnostic ]]; then python3 "$KIT/scope.py"; fi
+          case "$MODE" in
+            activate|rollback) python3 "$KIT/scope.py" after ;;
+            preflight|release) python3 "$KIT/scope.py" ;;
+            diagnostic) : ;;
+            *) exit 1 ;;
+          esac
       - uses: google-github-actions/auth@v2
         with:
           project_id: sandmandashboard
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
       - uses: google-github-actions/setup-gcloud@v2
-      - name: Verify protected release prerequisites without production mutations
+      - name: Run independently approved Bulletin mode
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$MODE" == diagnostic ]]; then
             python3 -u "$KIT/diagnostic.py"
           else
-            python3 "$KIT/protected.py" inspect
+            python3 -u "$KIT/protected.py" inspect
           fi

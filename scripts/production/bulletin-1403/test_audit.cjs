@@ -15,7 +15,7 @@ const row = {
 const fixture = {
   posts: [row],
   athletes: [
-    { id: athleteUid, locationId, discipline: "wrestling", journey: "r2c" },
+    { id: athleteUid, active:true, locationId, discipline: "wrestling", journey: "r2c" },
   ],
   staff: [{ status: "active", role: "coach", locationId }],
   links: [{ parentUid, athleteUid, status: "active" }],
@@ -52,4 +52,59 @@ test("journey conflict, absent scope, missing athlete and stale enrollment stop"
     { athletes: [{ ...fixture.athletes[0], active: false }] },
   ])
     assert.equal(summarize({ ...fixture, ...patch }).stop, true);
+});
+test("historical and unmatched records confer no coverage, global admin needs no site", () => {
+  const r = summarize({
+    ...fixture,
+    posts: [],
+    staff: [{ status: "active", role: "admin" }],
+    athletes: [
+      ...fixture.athletes,
+      { id: "old", active: false },
+      { id: "unknown" },
+    ],
+    links: [
+      ...fixture.links,
+      { parentUid, athleteUid: "old", status: "active" },
+      { parentUid, athleteUid: "gone", status: "inactive" },
+      { parentUid, athleteUid: "unknown", status: "active" },
+    ],
+  });
+  assert.equal(r.stop, false);
+  for (const key of [
+    "staff.systemAdmin",
+    "athletes.eligible",
+    "athletes.historical",
+    "athletes.unverified",
+    "links.active",
+    "links.historical",
+  ])
+    assert.equal(r.counts[key], 1);
+  assert.equal(r.counts["links.noEnrollment"], 2);
+});
+test("revocation dominates legacy, duplicate guardians count once and self is denied", () => {
+  const a = { ...fixture.athletes[0], parentUid, authUid: "self" };
+  const link = fixture.links[0];
+  const check = (links) =>
+    summarize({ ...fixture, athletes: [a], links }).counts;
+  assert.equal(check([])["links.legacy"], 1);
+  assert.equal(check([link, link])["links.active"], 1);
+  assert.equal(
+    check([link, { ...link, revokedAt: 1 }])["links.active"],
+    undefined,
+  );
+  assert.equal(check([{ ...link, parentUid: "self" }])["links.selfDenied"], 1);
+});
+test("journey unknown excludes journey targeting, conflicting eligible status blocks release", () => {
+  const a = { ...fixture.athletes[0], journey: null };
+  assert.equal(
+    summarize({ ...fixture, posts: [], athletes: [a] }).counts[
+      "enrollment.noVerifiedJourney"
+    ],
+    1,
+  );
+  assert.equal(
+    summarize({ ...fixture, athletes: [{ ...a, status: "unclear" }] }).stop,
+    true,
+  );
 });

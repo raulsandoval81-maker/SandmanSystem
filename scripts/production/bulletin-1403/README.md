@@ -1,9 +1,7 @@
 # Bulletin 1403 protected release kit
 
-Review only. No production writer is enabled. The protected release gate stops before
-any mutation. There is no credential, IAM, owner-shell or manual override path.
-
-## Inputs and evidence
+PR checks are offline. Only separately approved manual production transitions
+can write release resources. Never dispatch on a PR branch.
 
 ## Coordinated candidate for owner review
 
@@ -37,6 +35,8 @@ with Node 22 and Python 3.12. Use a new output directory outside the checkout.
 
     python3 -B kit.py /tmp/bulletin-review-kit
     python3 -B test_release.py
+    python3 -B test_executor.py
+    python3 -B test_diagnostic.py
     node --test test_audit.cjs
 
 The PR job also runs both Quick Messages passes and the family emulator suite.
@@ -73,7 +73,7 @@ by getathleteready. First attempt only. Prior Hosting evidence is run 5187398027
 sites/sandman-main/versions/5d38e0450a8c83fd, release 1798246813490000.
 The separate release gate requires the same pinned main, a successful preflight_run,
 its baseline_digest and BULLETIN_1403_RELEASE with independent production review.
-This gate rechecks the baseline and **stops**. It cannot publish.
+Release rechecks the baseline before staging and leaves publishing held.
 
 ## Preserved public dependencies and activation requirements
 
@@ -99,14 +99,18 @@ This gate rechecks the baseline and **stops**. It cannot publish.
   diagnostic mode as a separate policy discrepancy. It is not authority to
   replace these older functions. Any production drift blocks the candidate.
   Recheck these witnesses after each phase. No Youth or XP action is authorized.
-* The facility audit failed to return evidence in 51905295767. Treat coverage
-  and visibility as unknown. A successful audit is required before cutover,
-  again after the hold is established and before lifting it. Use the same
-  aggregate-only read transaction. Reconcile any post or receipt digest change.
-  Facility ordinals are snapshot-local. Possible reader loss is a conservative
-  screening signal, not proof of equivalence. Require independent review of
-  targeted, archived, ambiguous and unsupported identities. Preserve all legacy
-  data. An active unscoped notice stops release. Never infer facility or journey.
+* Run 51909858672 returned aggregates with the older classification.
+  Repeat diagnostic before requesting preflight. The audit compares actual
+  callable matches against explicit current status and location evidence.
+  A potentially deliverable but unverified enrollment blocks the release.
+  Historical, orphaned, revoked and self links cannot establish guardian
+  coverage. Check legacy parentUid through the same revocation decision.
+  System Admin oversight requires no location. Review aggregate exceptions
+  separately. No repair or assignment occurs. This is a release gate, not
+  continuous roster enforcement. Freeze roster and privileged writer changes
+  during transition. Snapshot drift including receipt changes stops the phase.
+  Review live access separately if ongoing enforcement needs application changes.
+
 ## Owner permission plan, no grants in this PR
 
 The protected principal is github-action-1258739245@sandmandashboard.iam.gserviceaccount.com.
@@ -117,8 +121,8 @@ bindings, creates roles or substitutes credentials.
 | Purpose | Minimum requested permission set | Limit |
 | --- | --- | --- |
 | Read current Rules release and source | firebaserules.releases.get, firebaserules.rulesets.get | Already verified in the diagnostic |
-| Create reviewed ruleset and move existing release | firebaserules.rulesets.create, firebaserules.releases.update | Missing. Only for the separately approved change window in sandmandashboard |
-| Facility audit queries and read transaction | datastore.entities.get, datastore.entities.list, datastore.databases.get | First two missing. Verify transaction access independently. Restrict to (default) and a short audit window |
+| Create reviewed ruleset and move existing release | firebaserules.rulesets.create, firebaserules.releases.update | Probe negative. Only for the separately approved change window in sandmandashboard |
+| Facility audit queries and read transaction | datastore.entities.get, datastore.entities.list, datastore.databases.get | Probe negative despite successful aggregate read in 51909858672. Reconcile effective permissions independently. Restrict to (default) and a short audit window |
 
 No Rules release creation or deletion, Firestore document mutations, index
 management, impersonation changes or broad Admin/Editor roles. Rules permissions
@@ -135,38 +139,38 @@ access and verify removal after the window.
 
 ## Coordinated sequence and rollback
 
-The dry-run phase interpreter cannot write to Google. No production executor
-is enabled. The following is the required contract for a later approved
-operator. Verify immutable artifacts, project, current main, independent
-review, receipt and notice evidence, exact predecessor and unrelated resources
-at each transition. Halt on uncertainty and reconcile operation IDs before retry.
+Keep the same current main SHA, project, owner and independent reviewer
+for every dispatch. Use a fresh first attempt. Leave window_confirmation empty
+for diagnostic and preflight. Resolve permission and audit failures first.
+Check isolated portal, cache, reader, receipt, negative access and hold results.
+Confirm old callable cannot publish and freeze independent writers, Admin SDK
+jobs and competing deployments. Stop if any writer cannot be excluded.
+A typed acknowledgement alone cannot stop external writers.
 
-1. Before changes, prove the old revision cannot publish through Admin SDK,
-   inventory other privileged writers and verify facility audit clearance.
-   A failure to establish exclusivity blocks the window. Never rely on UI hiding.
-2. Install only the reconciled Rules block. Wait for enforcement including
-   existing sessions. Prove old direct create, edit and delete are denied
-   while active Admin reads remain. Never reinstate broad Coach permissions.
-3. Stage only held-bulletin.zip for bulletin. Confirm 100% traffic, no tagged
-   or in-flight older reader/writer, unchanged runtime/IAM, and re-audit.
-   No posting hold may be claimed before both enforcement paths are verified.
-4. Stage getMyAthlete.zip. Verify linked-family boundaries and scoped reads,
-   then overlay the 19 Hosting files. Verify both origins, full inventory,
-   client compatibility, five roles, pings, archive, messages, schedule and
-   resources on isolated accounts. No synthetic production posts or receipts.
-5. After independent clearance of all evidence, switch bulletin to the exact
-   normal archive to lift the hold. Reverify scoped access, unrelated function
-   identities, notices and receipts. No Youth or XP revision may change.
-6. For recovery keep restrictive Rules, return to held-bulletin.zip and drain
-   publishing traffic. Check notice integrity. Restore the prior Hosting version
-   only after proving old client compatibility under that scoped reader.
-   Otherwise leave the held reader and serving UI in place for forward repair.
-   Do not automatically restore either old callable or replay database records.
-   Old generation pins are recovery evidence only.
+For each transition enter the successful predecessor ID as preflight_run and
+its printed digest as baseline_digest. Compare the predecessor logs with
+the requested inputs before approving. Each phase checks current state again.
 
-The packaged hold does not exclude independently privileged Admin SDK callers
-or prove live propagation. Those checks and the missing audit remain blockers.
-No production release can be inferred from passing emulator tests.
+| Mode | approval | window_confirmation | Prior evidence |
+| --- | --- | --- | --- |
+| release | BULLETIN_1403_RELEASE | STAGED_TESTS_PASSED_WRITERS_FROZEN | preflight baseline |
+| activate | BULLETIN_1403_ACTIVATE | HELD_VERIFIED_OPEN_SCOPED_POSTING | verified phase release |
+| rollback | BULLETIN_1403_ROLLBACK | RESTORE_HELD_AND_PREVIOUS_HOSTING | verified phase release or verified phase activate matching current state |
+
+Release stages inactive Hosting and Rules, switches only cloud.firestore to
+the isolated candidate, waits for propagation, installs and drains held
+Bulletin, updates getMyAthlete and promotes Hosting. Inspect both origins,
+Rules, traffic, frozen publishing, audit and unchanged witnesses before
+activation. Never create production test records. Only activate installs the
+normal publisher. Verify again before ending maintenance.
+
+Rollback retains restrictive Rules and scoped callables. It re-establishes
+the hold when needed and restores the pinned prior Hosting version.
+Do not restore broad Rules, old readers or data. On partial failure, drift,
+unknown operation outcome or missing success seal keep external writers frozen,
+reconcile live pointers, revisions, operation IDs and audit evidence with the
+owner and stop for separate recovery review. Never blindly retry. A failed
+normal patch may have opened posting. Verify hold independently.
 
 ## One protected diagnostic
 

@@ -24,6 +24,9 @@ cloudfunctions.functions.getIamPolicy firebaserules.rulesets.get firebaserules.r
 firebaserules.releases.get firebaserules.releases.update datastore.databases.get datastore.entities.get datastore.entities.list""".split()
 
 
+PREVIOUS = {"release":"preflight", "activate":"release", "rollback":"activate"}
+
+
 def guard(e):
     owner = "raulsandoval81-maker"
     fixed = {
@@ -44,16 +47,16 @@ def guard(e):
     )
     mode = e["MODE"]
     need(
-        mode in ("preflight", "release", "diagnostic")
+        mode in ("preflight", "diagnostic", *PREVIOUS)
         and e["APPROVAL"] == "BULLETIN_1403_" + mode.upper(),
         "confirmation",
     )
     need(
-        re.fullmatch("[a-f0-9]{64}" if mode == "release" else "", e["BASELINE"]),
+        re.fullmatch("[a-f0-9]{64}" if mode in PREVIOUS else "", e["BASELINE"]),
         "digest required",
     )
     need(
-        re.fullmatch("[0-9]+" if mode == "release" else "", e["PREFLIGHT_RUN"]),
+        re.fullmatch("[0-9]+" if mode in PREVIOUS else "", e["PREFLIGHT_RUN"]),
         "preflight required",
     )
 
@@ -71,7 +74,7 @@ def approval(e):
         "prior release",
     )
     for rid in [e["GITHUB_RUN_ID"]] + (
-        [e["PREFLIGHT_RUN"]] if e["MODE"] == "release" else []
+        [e["PREFLIGHT_RUN"]] if e["MODE"] in PREVIOUS else []
     ):
         r = frame.github("actions/runs/" + rid)
         need(
@@ -95,9 +98,11 @@ def approval(e):
         if rid != e["GITHUB_RUN_ID"]:
             need(
                 r["conclusion"] == "success"
-                and r["display_title"] == "Bulletin 1403 preflight",
+                and (r["display_title"] == "Bulletin 1403 " + PREVIOUS[e["MODE"]]
+                     or (e["MODE"] == "rollback" and r["display_title"] == "Bulletin 1403 release")),
                 "invalid prior run",
             )
+            return r["display_title"]
 
 
 def overlay(base, plan):
@@ -428,14 +433,13 @@ def main():
     need(e["MODE"] != "diagnostic", "diagnostic cannot supply a baseline")
     t = access_token(e)
     plan = checked()
+    if e["MODE"] in PREVIOUS:
+        import executor
+        executor.execute(t, plan, e)
+        return
     digest = inspect(t, plan)
     frame.current_main()
     print("baseline", digest)
-    if e["MODE"] == "release":
-        need(digest == e["BASELINE"] and inspect(t, plan) == digest, "drift")
-        # The package exists, but only live enforcement and drain evidence count. No flag
-        # can stand in for technical exclusion or a live caller inventory.
-        raise RuntimeError("STOP: no verified live hold or revision drain")
     print("READ ONLY. No activation authority.")
 
 
