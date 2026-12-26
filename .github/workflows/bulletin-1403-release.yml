@@ -1,0 +1,131 @@
+name: Bulletin 1403 protected release preparation
+run-name: Bulletin 1403 ${{ inputs.mode || 'offline' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/bulletin-1403-release.yml
+      - scripts/production/bulletin-1403/**
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        required: true
+        options: [preflight, release]
+        description: Read-only preflight or separate release gate (activation locked)
+      confirm_project:
+        required: true
+        type: string
+      confirm_head:
+        required: true
+        type: string
+      approval:
+        required: true
+        type: string
+      preflight_run:
+        required: false
+        type: string
+      baseline_digest:
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+env:
+  KIT: scripts/production/bulletin-1403
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Compile pinned application and test isolated package
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix functions --ignore-scripts
+          npm --prefix functions run build
+          python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
+          python3 "$KIT/test_release.py"
+          node --test "$KIT/test_audit.cjs"
+      - name: Rehearse both rules baselines and synthetic family access
+        run: |
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
+          bash scripts/quick-messages-ci.sh
+          java -jar /tmp/fire.jar --host 127.0.0.1 --port 8187 --rules "$RUNNER_TEMP/kit/firestore.rules" > "$RUNNER_TEMP/demo.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          export FIRESTORE_EMULATOR_HOST=127.0.0.1:8187
+          for i in {1..30}; do
+            kill -0 "$pid"
+            if curl -fsS "http://$FIRESTORE_EMULATOR_HOST/" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node --test functions/tests/bulletinFamily.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-bulletin-1403-${{ github.run_id }}
+          path: ${{ runner.temp }}/kit
+          if-no-files-found: error
+          retention-days: 7
+  protected:
+    if: >-
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' &&
+      inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha &&
+      ((inputs.mode == 'preflight' && inputs.approval == 'BULLETIN_1403_PREFLIGHT' &&
+      inputs.preflight_run == '' && inputs.baseline_digest == '') ||
+      (inputs.mode == 'release' && inputs.approval == 'BULLETIN_1403_RELEASE' &&
+      inputs.preflight_run != '' && inputs.baseline_digest != ''))
+    needs: verify
+    environment: production
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MODE: ${{ inputs.mode }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      PREFLIGHT_RUN: ${{ inputs.preflight_run }}
+      APPROVAL: ${{ inputs.approval }}
+      BASELINE: ${{ inputs.baseline_digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify owner, main and independent production review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$KIT/protected.py" guard
+      - name: Reproduce pinned candidate before authentication
+        run: |
+          npm ci --prefix functions --ignore-scripts
+          npm --prefix functions run build
+          python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
+          python3 "$KIT/scope.py"
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Verify protected release prerequisites without production mutations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$KIT/protected.py" inspect
