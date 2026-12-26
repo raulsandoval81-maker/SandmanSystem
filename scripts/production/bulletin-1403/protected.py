@@ -33,37 +33,65 @@ DATABASE_ASSET = "projects/889326401061/databases/(default)"
 DATABASE_READS = frozenset(("datastore.databases.get", "datastore.entities.get", "datastore.entities.list"))
 
 
-def database_iam(token, permission):
-    """Require Google's explicit policy verdict for the exact protected identity and database."""
-    need(permission in DATABASE_READS, "invalid permission scope")
-    need(read.PROJECT == PROJECT and read.NUMBER == "889326401061", "wrong project identity")
-    resource = {"name": DATABASE, "service": "firestore.googleapis.com",
-                "type": "firestore.googleapis.com/Database"}
+RULES_WRITES = frozenset(("firebaserules.rulesets.create", "firebaserules.releases.update"))
+IAM_PROJECT_RESOURCE = "//cloudresourcemanager.googleapis.com/projects/" + PROJECT
+
+
+def conditional_iam(token, permission, database):
+    """Use Google's verified project-binding query and exact request context."""
+    need(permission in (DATABASE_READS if database else RULES_WRITES),
+         "invalid permission scope")
+    need(read.PROJECT == PROJECT and read.NUMBER == "889326401061",
+         "wrong project identity")
+    now = datetime.now(timezone.utc)
+    context = {"request": {"receiveTime": now.isoformat()}}
+    # The IAM binding is on the project; the condition is evaluated with the
+    # exact database name, as in the owner-verified gcloud request.
+    if database:
+        context["resource"] = {"name": DATABASE}
     query = {"principal": host.PRODUCTION_PRINCIPAL,
-             "fullResourceName": "//firestore.googleapis.com/" + DATABASE_ASSET,
-             "permission": permission,
-             "conditionContext": {"resource": resource,
-                                  "request": {"receiveTime": datetime.now(timezone.utc).isoformat()}}}
+             "fullResourceName": IAM_PROJECT_RESOURCE,
+             "permission": permission, "conditionContext": context}
     request = Request("https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot",
                       data=json.dumps({"accessTuple": query}).encode(),
-                      headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
-    # Never log the policy explanation, bindings or resource contents.
+                      headers={"Authorization": "Bearer " + token,
+                               "Content-Type": "application/json",
+                               "x-goog-user-project": PROJECT})
     with build_opener(read.NoRedirect()).open(request, timeout=25) as response:
         verdict = json.load(response)
     echoed = verdict.get("accessTuple", {})
+    actual = echoed.get("conditionContext", {})
+    try:
+        received = datetime.fromisoformat(actual["request"]["receiveTime"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
     return (verdict.get("overallAccessState") == "CAN_ACCESS"
             and all(echoed.get(k) == query[k] for k in ("principal", "fullResourceName", "permission"))
-            and echoed.get("conditionContext", {}).get("resource") == resource)
+            and received == now
+            and (not database or actual.get("resource", {}).get("name") == DATABASE))
+
+
+def database_iam(token, permission):
+    return conditional_iam(token, permission, True)
+
+
+def rules_iam(token, permission):
+    return conditional_iam(token, permission, False)
 
 
 def verify_permissions(token, granted):
-    # Every permission requires an affirmative IAM decision. The project
-    # cannot evaluate database conditions. Reads alone never grant authority.
+    # No missing permission is waived. Only the five reviewed conditional
+    # bindings may use a fresh, explicit Google verdict for the pinned scope.
     missing = sorted(set(PERMISSIONS) - set(granted))
     print("project probe negatives", missing)
     for permission in missing:
-        need(permission in DATABASE_READS and database_iam(token, permission),
-             "protected identity insufficient: " + permission)
+        if permission in DATABASE_READS:
+            confirmed = database_iam(token, permission)
+        elif permission in RULES_WRITES:
+            confirmed = rules_iam(token, permission)
+        else:
+            confirmed = False
+        need(confirmed, "protected identity insufficient: " + permission)
 
 
 PREVIOUS = {"release":"preflight", "activate":"release", "rollback":"activate"}
