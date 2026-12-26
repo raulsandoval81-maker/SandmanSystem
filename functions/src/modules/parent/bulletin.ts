@@ -1,5 +1,5 @@
 import { guardianRoster } from "./getMyAthlete";
-import { matchesEnrollment, staffMatches } from "./bulletinAudience";
+import { enrollmentScopes, matchesEnrollment, staffMatches } from "./bulletinAudience";
 import { manageBulletin } from "./bulletinPublisher";
 import { signalAttention } from "./attentionSignal";
 import { bulletinArchived, resourceNotice, resourceArchived, millis } from "./notificationPolicy";
@@ -123,6 +123,15 @@ export const bulletin = onCall(async (req) => {
     const posts = db.collection(scheduleSurface ? "scheduleNotices" : "paraAnnouncements");
     const assignments = scheduleSurface ? (await tx.get(db.collection("athleteCrossTrainingAssignments").where("athleteId","==",athleteId).where("status","==","active"))).docs.map(d=>d.data()) : [];
     const now = Date.now();
+    // Assignment reads share the same transaction as the guardian check and
+    // receipt writes. Never reuse a sibling's host or accept client scopes.
+    const scopes = new Map<string,ReturnType<typeof enrollmentScopes>["scopes"]>();
+    async function training(id:string,data:DocumentData) {
+      const snapshot=await tx.get(db.collection("athleteCrossTrainingAssignments").where("athleteId","==",id));
+      scopes.set(id,enrollmentScopes(data,id,snapshot.docs.map(d=>d.data()),new Date(now)).scopes);
+    }
+    if(!scheduleSurface&&!resourceSurface)
+      await Promise.all(roster.map(({id,data})=>training(id,data)));
     const receipts = db
       .collection("bulletinReaders")
       .doc(uid)
@@ -223,9 +232,10 @@ export const bulletin = onCall(async (req) => {
               (await tx.get(db.doc("athletes/" + target))).data() || {},
             );
           const a = targetAccess.get(target);
+          if(a && !scopes.has(target)) await training(target,a);
           if (
             !a ||
-            !matchesEnrollment(a,n) ||
+            !matchesEnrollment(scopes.get(target)??[],n) ||
             !(
               a.coachUid === uid ||
               (Array.isArray(a.coachIds) && a.coachIds.includes(uid))
@@ -247,7 +257,7 @@ export const bulletin = onCall(async (req) => {
              (n.academyId&&n.academyId!==profile.academyId))continue;
           const scope=norm(n.scope||"all");
           if(scope!=="all"&&!(scope==="discipline"&&athleteScheduleDisciplineIds(profile).map(sport).includes(sport(n.discipline))))continue;
-        }else if(!roster.some(({id,data})=>(!target||target===id)&&matchesEnrollment(data,n)))continue;
+        }else if(!roster.some(({id})=>(!target||target===id)&&matchesEnrollment(scopes.get(id)??[],n)))continue;
       }
       const archived = resourceSurface ? resourceArchived(n,now) : bulletinArchived(n,now);
       authorized.push({

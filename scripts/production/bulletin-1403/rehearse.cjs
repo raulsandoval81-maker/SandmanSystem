@@ -148,6 +148,7 @@ async function run() {
       seed("staff/admin", { ...staff, role: "admin" }),
       seed("staff/east", { ...staff, locationId: "east" }),
       seed("athletes/kid", {
+        rosterStatus: "current",
         authUid: "kidAccount",
         parentUid: "parent",
         profileType: "youth",

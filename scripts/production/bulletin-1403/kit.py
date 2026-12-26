@@ -56,7 +56,11 @@ def assemble(out):
     plan = checked()
     out.mkdir(exist_ok=False)
     source = ROOT / "functions"
-    for name in ("src", "package.json", "package-lock.json", "tsconfig.json"):
+    pins = json.loads((HERE / "reader.json").read_text())
+    allowed = {"functions/src/modules/parent/" + n + ".ts" for n in ("bulletin","bulletinAudience")}
+    need(set(pins) == allowed == set(git("diff","--no-renames","--name-only",APP,"--","functions/src").decode().splitlines()), "reader scope drift")
+    need(all(sha((ROOT / path).read_bytes()) == digest for path,digest in pins.items()), "reader source drift")
+    for name in ("package.json", "package-lock.json", "tsconfig.json"):
         need(not git("diff", APP, "--", "functions/" + name), "source drift")
     need(not git("ls-files", "--others", "--", "functions/src"), "untracked sources")
     pack.MODULES = TARGETS

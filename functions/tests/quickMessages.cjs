@@ -21,7 +21,7 @@ test("synthetic communications", async (t) => {
       timezone: "America/Los_Angeles",
     }),
     set("athletes/a", {
-      locationId: "west", discipline: "wrestling",
+      rosterStatus: "current", locationId: "west", discipline: "wrestling",
       coachUid: "c",
       authUid: "kid",
       dob: dob(13),
@@ -166,7 +166,7 @@ test("receipts are per account, independent of pin state and shared across sessi
   for (const profileType of ["youth", "teen", "adult"]) {
     await set("athletes/" + profileType, {
       profileType,
-      authUid: "user-" + profileType,
+      rosterStatus: "current", authUid: "user-" + profileType,
       locationId: "west",
       discipline: "wrestling",
       coachUid: "c",
@@ -441,7 +441,7 @@ test("document-ID notice cursors work without timestamps and preserve guardian d
   const uid = "cursor-parent", locationId = "cursor-west";
   const ids = ["CursorChild", "cursorSibling"];
   for (const id of ids) {
-    await set("athletes/" + id, { authUid: id + "-self", parentUid: uid, locationId, age: 12, discipline: "wrestling" });
+    await set("athletes/" + id, { rosterStatus: "current", authUid: id + "-self", parentUid: uid, locationId, age: 12, discipline: "wrestling" });
     await set("parentAthleteLinks/" + id, { parentUid: uid, athleteUid: id, status: "active" });
   }
   const roster = await getMyAthlete.run({ auth: { uid, token: {} }, data: {} });
@@ -528,7 +528,7 @@ test("Parent Bulletin uses the exact linked Youth ID and a separate account", as
   const { getMyAthlete } = require("../lib/modules/parent/getMyAthlete");
   const uid = "family-review", id = "YouthReview", locationId = "review-west";
   const auth = { uid, token: {} };
-  await set("athletes/" + id, { authUid: "review-child", locationId, age: 12, discipline: "wrestling" });
+  await set("athletes/" + id, { rosterStatus: "current", authUid: "review-child", locationId, age: 12, discipline: "wrestling" });
   await set("parentAthleteLinks/review", { parentUid: uid, athleteUid: id, status: "active" });
   await set("paraAnnouncements/review", {
     locationId, teamId: "law", audienceType: "parents", createdAt: new Date(),

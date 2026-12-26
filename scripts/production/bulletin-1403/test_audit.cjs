@@ -15,7 +15,13 @@ const row = {
 const fixture = {
   posts: [row],
   athletes: [
-    { id: athleteUid, active:true, locationId, discipline: "wrestling", journey: "r2c" },
+    {
+      id: athleteUid,
+      active: true,
+      locationId,
+      discipline: "wrestling",
+      journey: "r2c",
+    },
   ],
   staff: [{ status: "active", role: "coach", locationId }],
   links: [{ parentUid, athleteUid, status: "active" }],
@@ -107,4 +113,71 @@ test("journey unknown excludes journey targeting, conflicting eligible status bl
     summarize({ ...fixture, athletes: [{ ...a, status: "unclear" }] }).stop,
     true,
   );
+});
+
+test("reconcile old unsafe candidates from the same snapshot without inferring access", () => {
+  const active = {
+    id: "canonical",
+    state: "CA",
+    isCanonical: true,
+    isDev: false,
+    disciplineIds: ["bjj"],
+    locationId,
+    disciplines: {
+      bjj: {
+        discipline: "bjj",
+        createdAt: { toMillis: () => 100 },
+        locationId,
+      },
+    },
+  };
+  const athletes = [
+    active,
+    { ...fixture.athletes[0], state: "CA" },
+    ...Array.from({ length: 20 }, (_, i) => ({
+      id: "unknown" + i,
+      discipline: "boxing",
+      locationId,
+    })),
+  ];
+  const result = summarize({
+    ...fixture,
+    posts: [],
+    athletes,
+    assignments: [
+      {
+        athleteId: "canonical",
+        approvedBy: "staff",
+        homeLocationId: locationId,
+        hostLocationId: "visitor",
+        status: "active",
+        disciplineIds: ["submission-grappling"],
+      },
+    ],
+  });
+  assert.equal(result.stop, false);
+  assert.equal(result.counts["previous.unsafeMatch"], 22);
+  assert.equal(result.counts["previous.denied"], 20);
+  assert.equal(result.counts["previous.verified"], 2);
+  assert.equal(result.counts["athletes.eligible"], 2);
+  assert.equal(
+    result.counts["enrolled.facility-2.submission-grappling.unknown"],
+    1,
+  );
+  assert.equal(result.counts["links.active"], 1);
+  for (const patch of [
+    { archived: true },
+    { memberStatus: "inactive" },
+    { rosterStatus: "former" },
+    { active: false },
+    { isDev: true },
+    { disciplineIds: [] },
+  ]) {
+    const denied = summarize({
+      ...fixture,
+      posts: [],
+      athletes: [{ ...active, ...patch }],
+    });
+    assert.equal(denied.counts["athletes.eligible"], undefined);
+  }
 });

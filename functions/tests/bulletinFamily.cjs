@@ -30,6 +30,7 @@ const member = (id, profileType, disciplines, more = {}) =>
   set("athletes/" + id, {
     ...west,
     authUid: id + "Account",
+    rosterStatus: "current",
     profileType,
     disciplines,
     ...more,
@@ -253,4 +254,85 @@ test("Bulletin audience, permissions and receipts", async (t) => {
       );
     },
   );
+});
+
+test("cross-city Bulletin follows approved practice scope for child and guardian", async () => {
+  const id = "Visitor",
+    home = "santa-ynez",
+    host = "lompoc";
+  await member(
+    id,
+    "teen",
+    { wrestling: { journey: "p2l" }, boxing: { journey: "p2l" } },
+    {
+      state: "CA",
+      locationId: home,
+      locations: [host, "other"],
+      parentUid: "visitorParent",
+    },
+  );
+  const read = (args = {}) => family("visitorParent", args);
+  const assignment = {
+    athleteId: id,
+    homeLocationId: home,
+    hostLocationId: host,
+    disciplineIds: ["wrestling"],
+    approvedBy: "staff",
+    status: "active",
+    activeFrom: new Date(0),
+  };
+  const assign = (props) =>
+    set("athleteCrossTrainingAssignments/cross", { ...assignment, ...props });
+  await notice("homeCity", { locationId: home });
+  await notice("hostCity", {
+    locationId: host,
+    scope: "discipline",
+    discipline: "wrestling",
+    journey: "path2legend",
+  });
+  await notice("hostOther", {
+    locationId: host,
+    scope: "discipline",
+    discipline: "boxing",
+  });
+  await notice("hostForeign", { locationId: host, academyId: "foreign" });
+  assert.deepEqual(ids(await read()), ["homeCity"]);
+  for (const props of [
+    { approvedBy: "" },
+    { athleteId: "Teen" },
+    { homeLocationId: "other" },
+    { activeTo: new Date(1) },
+    { activeFrom: new Date("2100-01-01") },
+    { activeTo: "bad" },
+    { status: "inactive" },
+    { academyId: "other" },
+    { revokedAt: new Date() },
+  ]) {
+    await assign(props);
+    await deny(self(id, { readId: "hostCity" }));
+    await deny(read({ readId: "hostCity" }));
+  }
+  await assign({});
+  assert.deepEqual(ids(await self(id)), ["homeCity", "hostCity"]);
+  assert.deepEqual(ids(await read()), ["homeCity", "hostCity"]);
+  assert.equal((await read()).unreadCount, 2);
+  await read({ readId: "hostCity" });
+  assert.equal((await read()).unreadCount, 1);
+  assert.equal((await self(id)).unreadCount, 2);
+  await set("parentAthleteLinks/visitor", {
+    athleteUid: id,
+    parentUid: "visitorParent",
+    status: "inactive",
+  });
+  await deny(read());
+  await db.doc("athletes/" + id).update({ rosterStatus: "inactive" });
+  assert.deepEqual(ids(await self(id)), []);
+  await deny(self(id, { readId: "hostCity" }));
+  await member(
+    "Unknown",
+    "adult",
+    { wrestling: {} },
+    { rosterStatus: null, locationId: home },
+  );
+  await deny(self("Unknown", { readId: "homeCity" }));
 });

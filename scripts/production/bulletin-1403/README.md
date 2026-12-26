@@ -13,7 +13,9 @@ generation and archive bytes before relying on those pins. No data was exported.
 
 The application merge 08e0bf02e4be3dc99672313f5f1e39ef064d1993 matches reviewed
 head 5bef8f5f0efc813084f3c61c5fe7542a360c6d3b. inventory.json records all 35
-merge paths and Git hashes. Apply only the 19 non-null public outputs (16 edits,
+merge paths and Git hashes. reader.json pins the only permitted source
+overlay on that merge, bulletin.ts and bulletinAudience.ts. receipt.json
+pins the resulting compiled modules and both normal and held archives. Apply only the 19 non-null public outputs (16 edits,
 3 additions). Defer the Git deletion. Keep /athletes/bulletin/archive.js at
 d18f56484e94b68cfce7e8acb3b1360463a3ad7022fba003db014411aa1f7091.
 The old HTML imports it. No cache expiry or dynamic caller evidence authorizes
@@ -99,17 +101,30 @@ Release rechecks the baseline before staging and leaves publishing held.
   diagnostic mode as a separate policy discrepancy. It is not authority to
   replace these older functions. Any production drift blocks the candidate.
   Recheck these witnesses after each phase. No Youth or XP action is authorized.
-* Run 51909858672 returned aggregates with the older classification.
-  Repeat diagnostic before requesting preflight. The audit compares actual
-  callable matches against explicit current status and location evidence.
-  A potentially deliverable but unverified enrollment blocks the release.
-  Historical, orphaned, revoked and self links cannot establish guardian
-  coverage. Check legacy parentUid through the same revocation decision.
-  System Admin oversight requires no location. Review aggregate exceptions
-  separately. No repair or assignment occurs. This is a release gate, not
-  continuous roster enforcement. Freeze roster and privileged writer changes
-  during transition. Snapshot drift including receipt changes stops the phase.
-  Review live access separately if ongoing enforcement needs application changes.
+* Run 51972215097 reported 22 unsafe matches across 70 athlete documents.
+  These are enrollment matches. One athlete may have multiple disciplines.
+  Run the protected diagnostic again. On the new snapshot compare
+  previous.unsafeMatch with previous.verified plus previous.denied (missing
+  counters mean zero). Investigate any difference from 22 before sign-off.
+  The old projection is comparison-only. A different snapshot cannot prove
+  identity with the original population. Review denied.conflict,
+  enrollment.reviewCurrent and enrollment.unsafeMatch before preflight.
+  The gate stops on these counters and possible reader losses.
+* Enrollment scopes come from the same compiled reader for audit and delivery.
+  Current roster, member or enrollment evidence must agree. In the absence
+  of an explicit flag, approveAndActivate.ts writes canonical non-dev athletes
+  with a listed, timestamped discipline placement. addDisciplineToAthlete.ts
+  uses the same placement shape. Practice defaults omitted rosterStatus to
+  current. A postal state is geographic. No bare selection, home city string,
+  attendance event or unsourced discipline label proves active membership.
+  Approved visitor assignments use classifyPracticeAthleteEligibility in
+  schedules/crossTrainingPolicy.ts and require a matching enrolled discipline.
+  Direct placement, visitor authorization and guardian validity are checked
+  at read time. No change to attendance or assignment records.
+* Review active coverage and valid guardian counts separately. Missing
+  evidence cannot be repaired by releasing the package. Freeze roster and
+  privileged writer changes during transition. Assignment, receipt and
+  roster snapshot changes stop the phase.
 
 ## Owner permission plan, no grants in this PR
 
@@ -129,7 +144,8 @@ management, impersonation changes or broad Admin/Editor roles. Rules permissions
 are project-level. Enforce the exact cloud.firestore pointer and isolated
 paraAnnouncements diff in reviewed tooling. Firestore IAM cannot restrict a
 server reader to individual collections. The audit projects only approved
-metadata on paraAnnouncements, athletes, parentAthleteLinks, staff and the
+metadata on paraAnnouncements, athletes, parentAthleteLinks, staff,
+athleteCrossTrainingAssignments and the
 notices collection group. Log aggregate counts only. If database conditions
 are used, project-level testIamPermissions can underreport conditional access.
 Stop for review in that case. Do not expand access to satisfy the probe.
