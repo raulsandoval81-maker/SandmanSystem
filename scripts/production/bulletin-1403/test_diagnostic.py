@@ -4,6 +4,7 @@ import json
 import os
 import unittest
 from urllib.error import HTTPError
+from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
 
 import diagnostic as d
@@ -71,6 +72,52 @@ class Diagnostic(unittest.TestCase):
         self.assertEqual(row["googleReasons"],["INVALID_RESOURCE_NAME"])
         self.assertNotIn("secret",log.getvalue())
         self.assertNotIn("private",log.getvalue())
+
+    def test_exact_owner_bindings(self):
+        now = datetime(2026,12,26,19,30,tzinfo=timezone.utc)
+        for rid, (perms,prefix) in d.OWNER_ROLES.items():
+            with self.subTest(rid=rid):
+                name = "projects/sandmandashboard/roles/" + rid
+                role = {"name":name,"includedPermissions":list(perms),"stage":"ALPHA"}
+                binding = {"role":name,"members":["serviceAccount:"+p.host.PRODUCTION_PRINCIPAL],
+                           "condition":{"expression":prefix+'request.time < timestamp("2026-12-26T21:15:00Z")'}}
+                policy = {"version":3,"bindings":[binding]}
+                self.assertEqual(d.match_binding(policy,role,rid,now),"2026-12-26T21:15:00+00:00")
+                for invalid in [
+                    {"version":1,"bindings":[binding]},
+                    {"version":3,"bindings":[]},
+                    {"version":3,"bindings":[binding,binding]},
+                    {"version":3,"bindings":[{**binding,"condition":{"expression":"true"}}]},
+                    {"version":3,"bindings":[{**binding,"members":["user:other@example.com"]}]},
+                ]:
+                    with self.assertRaises(RuntimeError):
+                        d.match_binding(invalid,role,rid,now)
+                with self.assertRaises(RuntimeError):
+                    d.match_binding(policy,{**role,"includedPermissions":[*perms,"datastore.entities.create"]},rid,now)
+                with self.assertRaises(RuntimeError):
+                    d.match_binding(policy,role,rid,now+timedelta(hours=2))
+                with self.assertRaises(RuntimeError):
+                    d.match_binding(policy,role,rid,now-timedelta(hours=1))
+
+    def test_troubleshooter_inferred_scope_is_evidence_only(self):
+        for database,permission,full_name in [
+            (False,"firebaserules.rulesets.create","//cloudresourcemanager.googleapis.com/projects/sandmandashboard"),
+            (True,"datastore.entities.list","//firestore.googleapis.com/projects/889326401061/databases/(default)"),
+        ]:
+            for verdict in ("CAN_ACCESS","CANNOT_ACCESS","UNKNOWN_INFO"):
+                log = io.StringIO()
+                def answer(token,url,body):
+                    self.assertEqual(url,"https://policytroubleshooter.googleapis.com/v3/iam:troubleshoot")
+                    q=body["accessTuple"]
+                    self.assertEqual(q["fullResourceName"],full_name)
+                    self.assertEqual(q["principal"],p.host.PRODUCTION_PRINCIPAL)
+                    self.assertEqual(q["permission"],permission)
+                    return {"overallAccessState":verdict,"accessTuple":q}
+                with patch.object(d,"google_iam_read",side_effect=answer),contextlib.redirect_stdout(log):
+                    d.troubleshoot_evidence("token",permission,database)
+                row=json.loads(log.getvalue())
+                self.assertEqual(row["status"],"PASS" if verdict=="CAN_ACCESS" else "BLOCK")
+                self.assertFalse(row["grantsReleaseAuthority"])
 
     def test_every_permission_required(self):
         project=set(p.PERMISSIONS)-p.DATABASE_READS
@@ -184,6 +231,7 @@ class Diagnostic(unittest.TestCase):
                 )
             )
             ctx.enter_context(patch.object(p,"database_iam",return_value=False))
+            ctx.enter_context(patch.object(d,"conditional_permission_evidence"))
             d.collect("secret", {})
         self.assertEqual(functions.call_count, len(p.TARGETS) + len(p.POLICY_ENTRY))
         output = log.getvalue()
