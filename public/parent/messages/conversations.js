@@ -102,7 +102,9 @@ async function detail(id) {
     root.append(
       el(
         "p",
-        "Your guardian can read this conversation and receives an update for each message.",
+        view === "parent" && t.role === "parent"
+          ? "Guardian view only. You can read this Athlete–Coach conversation and receive updates for each message."
+          : "Your guardian can read this conversation and receives an update for each message.",
       ),
     );
   for (const m of t.messages) {
@@ -229,18 +231,43 @@ async function list() {
       );
     }
   }
+  // Only the Parent page separates the private composer from guardian history.
+  let privatePanel;
+  if (view === "parent") {
+    privatePanel = el("div", "", "private-panel");
+    const composer = root.querySelector("form");
+    if (composer) {
+      const draft = el("details", "", "draft");
+      draft.open = params.has("id");
+      draft.append(el("summary","New Conversation"),composer);
+      root.querySelector("h2").replaceWith(draft);
+    }
+    privatePanel.append(el("h2","Parent–Coach"),el("small","Private conversations"),...root.childNodes);
+    root.append(privatePanel);
+  }
   for (const teen of view === "parent" ? [false, true] : [false]) {
-    root.append(el("h2", teen ? "Teen conversations" : "Conversation history"));
+    let history = privatePanel || root;
+    if (!privatePanel) root.append(el("h2", "Conversation history"));
     if (teen) {
-      root.append(
-        el(
-          "p",
-          "Guardian view only. Private Parent–Coach history stays separate.",
-        ),
-      );
+      const panel = el("div", "", "guardian-panel");
+      panel.append(el("h2","Athlete–Coach"), el("small","Read-only guardian view"));
+      root.append(panel);
+      history = el("div","","guardian-history");
+      history.id = "guardian-history";
+      const toggle = el("button","Hide","overview-toggle");
+      toggle.type = "button";
+      toggle.setAttribute("aria-controls",history.id);
+      toggle.setAttribute("aria-expanded","true");
+      toggle.onclick = () => {
+        history.hidden = !history.hidden;
+        toggle.textContent = history.hidden ? "Show" : "Hide";
+        toggle.setAttribute("aria-expanded", String(!history.hidden));
+      };
+      const heading = el("div","","overview-heading");
+      heading.append(el("h3","Teen conversations"), toggle);
       const { athletes } = roster;
       for (const a of athletes.filter((a) => a.age >= 14 && a.age < 18)) {
-        const controls = el("div", "", "controls");
+        const controls = el("div", "", "permission");
         const name = a.fullName || a.publicName || a.id;
         const change = (enabled) => async () => {
           if (
@@ -255,17 +282,27 @@ async function list() {
           await call("consent", { athleteId: a.id, enabled });
           location.reload();
         };
-        controls.append(
-          button("Allow for " + name, change(true)),
-          button("Revoke for " + name, change(false)),
-        );
-        root.append(controls);
+        // The API exposes consent actions, not a reliable current state.
+        const permission = el("select");
+        permission.setAttribute("aria-label", "Messaging permission for " + name);
+        permission.add(new Option("Messaging permission…",""));
+        permission.add(new Option("Allow messaging","allow"));
+        permission.add(new Option("Revoke messaging","revoke"));
+        permission.onchange = guard(async () => {
+          const action = permission.value;
+          permission.value = "";
+          if (action === "allow") await change(true)();
+          if (action === "revoke" && confirm("Revoke messaging permission for " + name + "?")) await change(false)();
+        });
+        controls.append(el("strong",name),permission);
+        panel.append(controls);
       }
+      panel.append(heading,history);
     }
     const group = rows.filter(
       (t) => view !== "parent" || (t.mode === "teen") === teen,
     );
-    if (!group.length) root.append(el("p", "No conversations yet."));
+    if (!group.length) history.append(el("p", "No conversations yet."));
     for (const t of group) {
       const row = button("", () => go(t.id));
       row.className = "history";
@@ -279,7 +316,7 @@ async function list() {
         ),
         el("strong", t.subject),
       );
-      root.append(row);
+      history.append(row);
     }
   }
 }
