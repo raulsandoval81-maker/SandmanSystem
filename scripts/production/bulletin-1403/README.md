@@ -119,3 +119,42 @@ rollback authorization. Keep restrictive rules. Do not restore the old reader
 or broad Coach access against scoped data. Revert Hosting only if old-client
 compatibility and all dependencies are proven under hold. Otherwise keep posting
 closed, preserve data and require a separately reviewed forward correction.
+
+## One protected diagnostic
+
+After independent merge approval, use GitHub Actions → Bulletin 1403 protected
+release preparation → Run workflow. The dispatch account is raulsandoval81-maker.
+Choose main and enter the following inputs.
+
+| Input | Value |
+| --- | --- |
+| mode | diagnostic |
+| confirm_project | sandmandashboard |
+| confirm_head | Full 40-character current main SHA containing this diagnostic |
+| approval | BULLETIN_1403_DIAGNOSTIC |
+| preflight_run | Leave empty |
+| baseline_digest | Leave empty |
+
+Use a fresh dispatch, attempt 1. The production reviewer getathleteready must
+approve independently. Never approve an older waiting run for this purpose.
+Owner, checkout, reviewed kit, authentication and project identity are required
+before collecting private evidence. Preflight and release still require public
+hash verification before authentication. Diagnostic checks those same public
+paths during collection so a failed public request cannot hide independent checks.
+
+Read the protected job's final step. JSON lines report PASS, BLOCK, UNKNOWN
+or OBSERVED. The last activation BLOCK and nonzero exit are intentional.
+A missing final activation line means collection was incomplete. A diagnostic
+can never qualify as a preflight or authorize activation. No diagnostic data
+is uploaded. A read failure means evidence is unavailable, never an empty result.
+
+Review every extra public script or markup path. Literal matching covers the
+20 Hosting targets including archive.js, resolving relative strings against
+the caller path on both origins. No literal found cannot exclude dynamic URLs,
+cached clients or indirect calls. Unreadable responses are unknown. Neither
+case clears a caller. Read aggregate facility counts only. Account identifiers,
+source bodies and raw exceptions stay out of diagnostic logs. Posting remains
+uncontrolled by the pinned Admin SDK publisher and cached-client drain remains
+unverified. Keep both blockers until separately reviewed technical evidence exists.
+
+Offline tests also include python3 -B test_diagnostic.py in this directory.

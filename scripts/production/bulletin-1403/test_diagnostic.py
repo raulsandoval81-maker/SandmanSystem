@@ -1,0 +1,177 @@
+import contextlib
+import io
+import json
+import os
+import unittest
+from unittest.mock import patch
+
+import diagnostic as d
+import protected as p
+import scope
+import test_release
+
+
+class Diagnostic(unittest.TestCase):
+    def test_mode_isolation(self):
+        original = test_release.Release()
+        original.setUp()
+        env = dict(original.env, MODE="diagnostic", APPROVAL="BULLETIN_1403_DIAGNOSTIC")
+        p.guard(env)
+        for change in [
+            dict(APPROVAL="BULLETIN_1403_PREFLIGHT"),
+            dict(BASELINE="a" * 64),
+            dict(PREFLIGHT_RUN="1"),
+            dict(GITHUB_RUN_ATTEMPT="2"),
+        ]:
+            with self.assertRaises(RuntimeError):
+                p.guard({**env, **change})
+        with patch.dict(os.environ, env), patch.object(p, "approval"), patch.object(
+            p.sys, "argv", ["protected.py", "inspect"]
+        ), patch.object(p, "inspect") as inspect:
+            with self.assertRaises(RuntimeError):
+                p.main()
+            inspect.assert_not_called()
+        with patch.dict(os.environ, env), patch.object(
+            p, "approval", side_effect=RuntimeError
+        ), patch.object(p, "access_token") as token:
+            with self.assertRaises(RuntimeError):
+                d.main()
+            token.assert_not_called()
+
+    def test_caller_paths(self):
+        plan = p.checked()
+        files = {
+            "/older/foo.js": "x",
+            "/older/other.htm": "y",
+            scope.DELETE: "z",
+            "/assets/js/athlete-nav.js": "a",
+            "/image.png": "b",
+        }
+
+        def fetch(origin, path):
+            if origin == scope.ORIGINS[1]:
+                raise PermissionError("secret")
+            if path.endswith("htm"):
+                return b"nothing"
+            return b'import "../athletes/bulletin/archive.js?v=1"; fetch("/communications/shared/bulletin.css")'
+
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log), patch.object(
+            scope, "asset", side_effect=fetch
+        ):
+            d.callers(files, plan)
+        rows = [json.loads(line) for line in log.getvalue().splitlines()]
+        self.assertEqual(rows[0]["count"], 2)
+        self.assertEqual(
+            {r["path"] for r in rows[1:]}, {"/older/foo.js", "/older/other.htm"}
+        )
+        self.assertTrue(all(r["status"] == "BLOCK" for r in rows))
+        self.assertIn(scope.DELETE, log.getvalue())
+        self.assertIn("/communications/shared/bulletin.css", log.getvalue())
+        self.assertIn("no literal found", log.getvalue())
+        self.assertIn("unknown", log.getvalue())
+        self.assertNotIn("secret", log.getvalue())
+
+    def test_combined_failures(self):
+        log = io.StringIO()
+        with contextlib.ExitStack() as ctx:
+            ctx.enter_context(contextlib.redirect_stdout(log))
+            for obj, name in (
+                (d, "inventory"),
+                (d, "rules"),
+                (p.frame, "verify_ceremony"),
+                (scope, "public"),
+                (p.host, "latest"),
+                (p.frame, "current_main"),
+            ):
+                ctx.enter_context(
+                    patch.object(obj, name, side_effect=RuntimeError("secret"))
+                )
+            functions = ctx.enter_context(
+                patch.object(d, "function", side_effect=ValueError("secret"))
+            )
+            ctx.enter_context(
+                patch.object(
+                    p.read, "request", return_value={"permissions": p.PERMISSIONS[1:]}
+                )
+            )
+            ctx.enter_context(
+                patch.object(
+                    p,
+                    "audit_report",
+                    return_value={
+                        "stop": True,
+                        "counts": {"unscoped.active": 2},
+                        "version": "secret",
+                    },
+                )
+            )
+            d.collect("secret", {})
+        self.assertEqual(functions.call_count, len(p.TARGETS) + len(p.POLICY_ENTRY))
+        output = log.getvalue()
+        for part in (
+            "posting hold",
+            "cached clients",
+            "Hosting baseline",
+            "Rules",
+            "Functions inventory",
+            "unscoped.active",
+            "current main",
+            *p.PERMISSIONS,
+            *p.TARGETS,
+            *p.POLICY_ENTRY,
+        ):
+            self.assertIn(part, output)
+        self.assertNotIn("secret", output)
+        self.assertEqual(json.loads(output.splitlines()[-1])["status"], "BLOCK")
+
+    def test_missing_archive_keeps_iam_checks(self):
+        log = io.StringIO()
+        f = {
+            "buildConfig": {
+                "serviceAccount": "projects/x/serviceAccounts/b@x.gserviceaccount.com"
+            },
+            "serviceConfig": {"serviceAccountEmail": "r@x.gserviceaccount.com"},
+        }
+        with contextlib.redirect_stdout(log), patch.object(
+            p.api, "j", return_value=f
+        ), patch.object(
+            p, "active_archive", side_effect=RuntimeError("traffic split")
+        ), patch.object(
+            p.read,
+            "request",
+            side_effect=[{}, {"permissions": ["iam.serviceAccounts.actAs"]}],
+        ):
+            d.function("token", "bulletin")
+        statuses = {
+            r["check"]: r["status"]
+            for r in map(json.loads, log.getvalue().splitlines())
+        }
+        self.assertEqual(statuses["bulletin runtime actAs"], "BLOCK")
+        self.assertEqual(statuses["bulletin build actAs"], "PASS")
+        self.assertEqual(statuses["bulletin rollback"], "UNKNOWN")
+        self.assertNotIn("gserviceaccount", log.getvalue())
+
+    def test_rules_drift_still_reads_live_source(self):
+        log = io.StringIO()
+        with contextlib.redirect_stdout(log), patch.object(
+            p.api,
+            "j",
+            side_effect=[
+                {"rulesetName": "projects/sandmandashboard/rulesets/different"},
+                {
+                    "source": {
+                        "files": [{"name": "firestore.rules", "content": "secret"}]
+                    }
+                },
+            ],
+        ):
+            d.attempt("rules", lambda: d.rules("token"))
+        self.assertIn("Rules pointer", log.getvalue())
+        self.assertIn("Rules rollback", log.getvalue())
+        self.assertIn("unrecognized live rules", log.getvalue())
+        self.assertNotIn("secret", log.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

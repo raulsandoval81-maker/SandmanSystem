@@ -11,8 +11,8 @@ on:
       mode:
         type: choice
         required: true
-        options: [preflight, release]
-        description: Read-only preflight or separate release gate (activation locked)
+        options: [preflight, diagnostic, release]
+        description: Read-only preflight, blocker diagnostic or release gate (activation locked)
       confirm_project:
         required: true
         type: string
@@ -57,6 +57,7 @@ jobs:
           npm --prefix functions run build
           python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
           python3 "$KIT/test_release.py"
+          python3 "$KIT/test_diagnostic.py"
           node --test "$KIT/test_audit.cjs"
       - name: Rehearse both rules baselines and synthetic family access
         run: |
@@ -84,7 +85,9 @@ jobs:
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       github.run_attempt == 1 && github.actor == 'raulsandoval81-maker' &&
       inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha &&
-      ((inputs.mode == 'preflight' && inputs.approval == 'BULLETIN_1403_PREFLIGHT' &&
+      ((inputs.mode == 'diagnostic' && inputs.approval == 'BULLETIN_1403_DIAGNOSTIC' &&
+      inputs.preflight_run == '' && inputs.baseline_digest == '') ||
+      (inputs.mode == 'preflight' && inputs.approval == 'BULLETIN_1403_PREFLIGHT' &&
       inputs.preflight_run == '' && inputs.baseline_digest == '') ||
       (inputs.mode == 'release' && inputs.approval == 'BULLETIN_1403_RELEASE' &&
       inputs.preflight_run != '' && inputs.baseline_digest != ''))
@@ -119,7 +122,7 @@ jobs:
           npm ci --prefix functions --ignore-scripts
           npm --prefix functions run build
           python3 "$KIT/kit.py" "$RUNNER_TEMP/kit"
-          python3 "$KIT/scope.py"
+          if [[ "$MODE" != diagnostic ]]; then python3 "$KIT/scope.py"; fi
       - uses: google-github-actions/auth@v2
         with:
           project_id: sandmandashboard
@@ -128,4 +131,9 @@ jobs:
       - name: Verify protected release prerequisites without production mutations
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 "$KIT/protected.py" inspect
+        run: |
+          if [[ "$MODE" == diagnostic ]]; then
+            python3 -u "$KIT/diagnostic.py"
+          else
+            python3 "$KIT/protected.py" inspect
+          fi
