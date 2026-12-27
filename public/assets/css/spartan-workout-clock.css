@@ -176,9 +176,6 @@
 /* Keep the lesson briefing compact. The full clock appears when Start is used. */
 [data-spartan-clock][data-view="setup"] :is(.spartan-clock-rim,.spartan-clock-phase,
   .spartan-clock-round,.spartan-clock-move,.spartan-clock-next) { display: none; }
-[data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-settings] {
-  grid-row: 1;
-}
 [data-spartan-clock] .spartan-logging-preference {
   margin: 0; font-weight: 600;
 }
@@ -218,16 +215,30 @@
   cursor: pointer;
 }
 [data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-settings] {
-  grid-column: 1 / -1; grid-row: 1; justify-self: end; width: auto;
+  grid-column: 1; grid-row: 2; width: 100%;
   background: transparent; color: var(--athlete-ink);
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls:has([data-clock-gym][hidden]) [data-clock-settings] {
+  grid-column: 1 / -1;
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-gym] {
+  grid-column: 2; grid-row: 2; display: inline-flex; flex-direction: column;
+  align-items: center; justify-content: center; background: transparent;
+  color: var(--athlete-ink); text-decoration: none; width: 100%;
+}
+[data-clock-gym] .spartan-gym-season { font-size: .76rem; font-weight: 600; }
+.spartan-clock-board [data-clock-gym], [data-spartan-clock]:not([data-view="setup"]) [data-clock-gym] { display: none !important; }
+.athlete-lane-page #lane-root .spartan-assignment-status {
+  margin: 0 0 .65rem; padding: .3rem .15rem; font-weight: 750;
+  color: var(--athlete-ink); opacity: 1; font-size: .92rem; line-height: 1.4;
 }
 [data-spartan-clock][data-view="setup"] .spartan-voice-setup .lesson-action {
   width: auto; background: transparent; color: var(--athlete-ink);
 }
 [data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-start] {
-  min-height: 52px; grid-row: 3; width: 100%;
+  min-height: 52px; grid-row: 1; width: 100%;
 }
-[data-spartan-clock][data-view="setup"] .spartan-clock-settings { grid-row: 2; }
+[data-spartan-clock][data-view="setup"] .spartan-clock-settings { grid-row: 3; }
 [data-spartan-clock] .spartan-clock-settings[hidden] { display: none; }
 
 .athlete-lane-page .spartan-clock-board [data-spartan-clock],

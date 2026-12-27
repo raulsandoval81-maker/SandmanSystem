@@ -14,7 +14,8 @@ export const SPARTAN_CLOCK = `
     <div class="spartan-clock-controls">
     <button type="button" class="lesson-action" data-clock-start>Start Workout</button>
     <button type="button" class="lesson-action" data-clock-reset hidden disabled>Stop</button>
-    <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>
+    <button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">Settings</button>
+    <a class="lesson-action spartan-gym-access" data-clock-gym hidden>Gym Access</a>
     <div class="spartan-clock-settings" id="spartan-clock-options" data-clock-options hidden>
     <button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Audio cues on</button>
     <!-- Future music control belongs here, after its playback design is approved. -->

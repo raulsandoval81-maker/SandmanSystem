@@ -1,4 +1,4 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=voice-default-1";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=training-polish-1";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js?v=coach-pass-1";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
@@ -384,15 +384,18 @@ backBtn?.addEventListener("click", () => {
 
 
     if (spartan?.workout && container.isConnected) {
-      const workoutCard = container.querySelector(".lane-card");
+      const iron = container.querySelector("[data-clock-gym]");
       readCoachedStrengthPhase().then(({ phase, source }) => {
         const season = ironWorkPhase(phase, source);
-        if (!season || !workoutCard?.isConnected) return;
-        const iron = document.createElement("a");
+        if (!season || !iron?.isConnected) return;
         iron.href = `/athletes/lanes/strength/?id=${encodeURIComponent(athleteId)}`;
-        iron.textContent = `Optional Iron Work · ${season.label}`;
-        iron.className = "lesson-iron";
-        workoutCard.append(iron);
+        iron.textContent = "Gym Access";
+        const phaseLabel = document.createElement("span");
+        phaseLabel.className = "spartan-gym-season";
+        phaseLabel.textContent = season.label;
+        iron.append(phaseLabel);
+        iron.setAttribute("aria-label", `Gym Access · Iron Work · ${season.label}`);
+        iron.hidden = false;
       }).catch(() => {});
     }
 
@@ -414,7 +417,8 @@ backBtn?.addEventListener("click", () => {
 
     if (spartan) {
       const progress = document.createElement("p");
-      progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
+      progress.className = "spartan-assignment-status";
+      progress.textContent = `Level ${spartan.state.level} · Coach supervised`;
       container.prepend(progress);
     }
     const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing, preferenceKey: athleteId }) : null;
