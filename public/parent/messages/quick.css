@@ -108,3 +108,33 @@ body[data-view="athlete"] .athlete-message-heading{padding:clamp(20px,4vw,28px);
 body[data-view="athlete"] .athlete-message-heading h1{color:#f2f5fc;margin:.2rem 0 .4rem}
 
 body.athlete-app[data-view="athlete"] .quick.wrap{max-width:min(740px,calc(100% - 24px))}
+
+/* Older messages are folded for the viewer only; the conversation is never deleted. */
+.quick .message-history {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.quick .message-history > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1px solid var(--line, #385171);
+  border-radius: 12px;
+  background: var(--panel-soft, #172f50);
+  color: var(--text, #f2f5fc);
+  font-size: .9rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.quick .message-history > summary:focus-visible {
+  outline: 3px solid #e9bc61;
+  outline-offset: 2px;
+}
+.quick .message-history-rows {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 4px;
+  min-width: 0;
+}
+.quick .message-history:not([open]) .message-history-rows { display: none; }
