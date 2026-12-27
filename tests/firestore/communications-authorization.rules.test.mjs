@@ -173,3 +173,36 @@ test("schedule change notices cannot be directly read or forged by any client",a
   await assertFails(getDoc(ref));await assertFails(getDocs(collection(db,"scheduleNotices")));await assertFails(setDoc(ref,{message:"Forged"}));await assertFails(deleteDoc(ref));
  }
 });
+
+const profilePassOnly = {skip:process.env.COMMUNICATIONS_OVERLAY_RUN === "1"};
+const newsletter = (extra={}) => ({
+  email:"subscriber@example.invalid", organization:"sandman-academy", source:"public-homepage",
+  status:"ACTIVE", interests:["combat","fitness","community-events","promotions"], language:"en", consent:true,
+  pagePath:"/", createdAt:serverTimestamp(), updatedAt:serverTimestamp(), ...extra
+});
+test("newsletter optional profile accepts legacy, selected interests, and empty preferences",profilePassOnly,async()=>{
+  const db=env.authenticatedContext("subscriber").firestore();
+  for(const [id,extra] of [
+    ["legacy",{}],["profile",{firstName:"Alex",city:"Santa Maria",interests:["academy","combat","fitness"]}],["empty",{interests:[]}]
+  ]) await assertSucceeds(setDoc(doc(db,"newsletter_subscribers",id),newsletter(extra)));
+});
+test("newsletter profile rejects invalid fields and unauthorized clients",profilePassOnly,async()=>{
+  const db=env.authenticatedContext("subscriber").firestore();
+  for(const [id,extra] of [
+    ["long-name",{firstName:"x".repeat(81)}],["bad-name",{firstName:123}],
+    ["long-city",{city:"x".repeat(121)}],["bad-city",{city:[]}],
+    ["bad-interest",{interests:["boxing"]}],["too-many",{interests:Array(6).fill("academy")}],
+    ["phone",{phone:"123"}],["no-consent",{consent:false}]
+  ]) await assertFails(setDoc(doc(db,"newsletter_subscribers",id),newsletter(extra)));
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(),"newsletter_subscribers","unauth"),newsletter({firstName:"Alex"})));
+  const ref=doc(db,"newsletter_subscribers","protected");
+  await assertSucceeds(setDoc(ref,newsletter({firstName:"Alex",city:"Santa Maria",interests:["academy"]})));
+  for(const uid of ["subscriber","random","admin","coach-syv"]){
+    const context=env.authenticatedContext(uid).firestore();
+    const d=doc(context,"newsletter_subscribers","protected");
+    await assertFails(getDoc(d));
+    await assertFails(getDocs(collection(context,"newsletter_subscribers")));
+    await assertFails(updateDoc(d,{firstName:"Changed"}));
+    await assertFails(deleteDoc(d));
+  }
+});
