@@ -1,0 +1,128 @@
+name: Clock Alignment 1417 protected ten-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/clock-alignment-1417-production.yml'
+      - 'scripts/production/clock_alignment_1417_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_CLOCK_ALIGNMENT_1417_TEN_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/athletes/shadow-trainer/bootstrap.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.css
+            /public/athletes/shadow-trainer/index.html
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/js/spartan-workout-clock.js
+            /public/assets/css/spartan-workout-clock.css
+      - uses: actions/checkout@v5
+        with:
+          ref: 9008d71803ec17f934954c0327f150e69c37f2bb
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/shadow-trainer/bootstrap.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.css
+            /public/athletes/shadow-trainer/index.html
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/js/spartan-workout-clock.js
+            /public/assets/css/spartan-workout-clock.css
+      - name: Verify exact ten assets and release guards offline
+        run: |
+          python3 scripts/production/clock_alignment_1417_release.py selftest
+          python3 scripts/production/clock_alignment_1417_release.py verify reviewed
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_CLOCK_ALIGNMENT_1417_TEN_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/athletes/shadow-trainer/bootstrap.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.css
+            /public/athletes/shadow-trainer/index.html
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/js/spartan-workout-clock.js
+            /public/assets/css/spartan-workout-clock.css
+      - uses: actions/checkout@v5
+        with:
+          ref: 9008d71803ec17f934954c0327f150e69c37f2bb
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/shadow-trainer/bootstrap.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.js
+            /public/athletes/shadow-trainer/pilot-timer-v1.css
+            /public/athletes/shadow-trainer/index.html
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/js/spartan-workout-clock.js
+            /public/assets/css/spartan-workout-clock.css
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/clock_alignment_1417_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish ten files only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/clock_alignment_1417_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clock-alignment-1417-journal-${{ github.run_id }}
+          path: clock-alignment-1417-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
