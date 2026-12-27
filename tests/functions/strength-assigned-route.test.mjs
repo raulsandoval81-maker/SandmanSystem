@@ -228,7 +228,7 @@ test('Session 1 preview only reads the signed-in record and never renders a subm
   assert.deepEqual(controls,[
     '<button type="button" class="lesson-action" data-clock-start>Start Workout</button>',
     '<button type="button" class="lesson-action" data-clock-reset hidden disabled>Stop</button>',
-    '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">⚙ Settings</button>',
+    '<button type="button" class="lesson-action" data-clock-settings aria-expanded="false" aria-controls="spartan-clock-options">Settings</button>',
     '<button type="button" class="lesson-action" data-clock-sound aria-pressed="true">Audio cues on</button>',
     '<button type="button" class="lesson-action" data-clock-exit hidden>Back to lesson</button>',
   ]);
