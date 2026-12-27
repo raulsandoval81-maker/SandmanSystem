@@ -1174,6 +1174,19 @@ match /newsletter_subscribers/{subscriberId} {
    * They may create a subscription, but may never
    * read, list, update, or delete subscriber data.
    */
+  // Optional public signup preferences; never grant client read/update/delete.
+  function validNewsletterProfile(data) {
+    return data.get("firstName", "") is string
+      && data.get("firstName", "").size() <= 80
+      && data.get("city", "") is string
+      && data.get("city", "").size() <= 120
+      && data.interests is list
+      && data.interests.size() <= 5
+      && data.interests.hasOnly([
+        "combat", "academy", "fitness", "community-events", "promotions"
+      ]);
+  }
+
   allow create: if request.auth != null
 
     && request.resource.data.keys().hasOnly([
@@ -1182,6 +1195,8 @@ match /newsletter_subscribers/{subscriberId} {
       "source",
       "status",
       "interests",
+      "firstName",
+      "city",
       "language",
       "consent",
       "pagePath",
@@ -1202,13 +1217,7 @@ match /newsletter_subscribers/{subscriberId} {
     && request.resource.data.status ==
       "ACTIVE"
 
-    && request.resource.data.interests is list
-    && request.resource.data.interests.hasOnly([
-      "combat",
-      "fitness",
-      "community-events",
-      "promotions"
-    ])
+    && validNewsletterProfile(request.resource.data)
 
     && request.resource.data.language in [
       "en",
