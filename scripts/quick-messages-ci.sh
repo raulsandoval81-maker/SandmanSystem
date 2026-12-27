@@ -16,7 +16,7 @@ npm --prefix functions run build
 node --test functions/tests/quickMessages.cjs
 node --test functions/tests/safetyReports.cjs
 node --test tests/firestore/communications-authorization.rules.test.mjs
-node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs
+node --test tests/parent/member-attention.test.mjs tests/parent/next-training-day.test.mjs tests/public/contact-newsletter-routing.test.mjs
 
 # Test the pinned #1374 reconciliation plus the reviewed Bulletin restriction.
 # Only executes against the loopback demo project; the production release is not authorized by this check.
