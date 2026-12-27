@@ -79,6 +79,47 @@ const WRESTLING_ROUNDS = Object.freeze([
   }) })
 ]);
 
+// First pass of Coach Sandoval's Warrior Wrestling command library.
+ // Scoped to path2legend/t1; other ranks and sports keep their authored plans.
+const wrestlingChain = (id, label, category, cue, commands) =>
+  action(id, label, category, cue, { spokenCommands: Object.freeze(commands) });
+
+export const WARRIOR_WRESTLING_ROUNDS = Object.freeze([
+  Object.freeze({
+    ...round("footwork-foundation", "Discipline + Footwork", [
+      footworkAction("warrior-circle-left", "Circle Left", "Establish square stance and circle left without crossing your feet.", {
+        stanceChange: "square", movements: ["Circle Left"]
+      }),
+      footworkAction("warrior-circle-right-left", "Circle Right → Circle Left", "Stay square and change your direction under control.", {
+        movements: ["Circle Right", "Circle Left"]
+      }),
+      footworkAction("warrior-forward-back-pivot", "Forward → Back → Pivot", "Establish staggered stance; finish balanced after the pivot.", {
+        stanceChange: "staggered", movements: ["Forward", "Back", "Pivot"]
+      }),
+      footworkAction("warrior-quick-feet", "Quick Feet", "Stay staggered and keep your feet moving.", { movements: ["Quick Feet"] }),
+      footworkAction("warrior-free-feet", "Move Your Feet", "Keep range, posture and a ready stance.", { movements: ["Move Your Feet"], selfDirected: true })
+    ]), mode: "footwork", movementMatrix: FOUNDATIONAL_FOOTWORK
+  }),
+  round("level", "Level", [
+    wrestlingChain("level-change-shoot", "Level Change → Shoot", "position", "Lower your level, then shoot under control and recover stance.", ["Level change", "Shoot"]),
+    wrestlingChain("fake-go", "Fake → Go", "attack", "Show a convincing fake, then attack when the opening appears.", ["Fake", "Go"]),
+    wrestlingChain("fake-snap-go", "Fake → Snap → Go", "attack", "Fake, snap down with control, then attack from a balanced stance.", ["Fake", "Snap", "Go"])
+  ]),
+  round("attack", "Attack", [
+    wrestlingChain("snap-shoot", "Snap → Shoot", "attack", "Snap, reset your posture, and shoot into the opening.", ["Snap", "Shoot"]),
+    wrestlingChain("post-shoot", "Post → Shoot", "attack", "Show the post before changing level for the shot.", ["Post", "Shoot"]),
+    wrestlingChain("touch-go", "Touch and Go", "attack", "Touch to create an opening, then go.", ["Touch", "Go"]),
+    wrestlingChain("shoot-spinout", "Shoot → Spin Out", "attack", "Finish the motion and spin out to a balanced stance.", ["Shoot", "Spin out"]),
+    wrestlingChain("shoot-recover-shoot", "Shoot → Recover → Shoot", "attack", "Recover a clean stance before taking the second shot.", ["Shoot", "Recover", "Shoot"])
+  ]),
+  round("defense", "Defense", [
+    wrestlingChain("downblock-shoot", "Down Block → Shoot", "response", "Down block, recover base, then attack back.", ["Down block", "Shoot"]),
+    wrestlingChain("sprawl-shoot", "Sprawl → Shoot", "response", "Sprawl, bring your feet underneath you, and shoot.", ["Sprawl", "Shoot"]),
+    wrestlingChain("sprawl-spin", "Sprawl → Spin", "response", "Sprawl and spin around with control.", ["Sprawl", "Spin"])
+  ]),
+  WRESTLING_ROUNDS[4]
+]);
+
 const SUBMISSION_GRAPPLING_ROUNDS = Object.freeze([
   ...WRESTLING_ROUNDS.slice(0, 4),
   Object.freeze({ ...round("grappling-recovery", "Grappling Recovery", [

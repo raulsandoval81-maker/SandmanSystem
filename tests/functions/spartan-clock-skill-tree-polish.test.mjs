@@ -17,7 +17,9 @@ function setup(work = 45, rest = 15) {
     showModal(){this.open=true;}, close(){this.open=false;},
     focus(){}, addEventListener(k,v){this[k]=v;},
   });
-  let now=0, tick;
+  let now=0, tick, nextTimer=0;
+  const timers=new Map();
+  const timeout=(fn,delay)=>{const id=++nextTimer;timers.set(id,{fn,at:now+delay});return id;};
   const host=create();
   host.querySelector=(k)=>{if(!nodes.has(k))nodes.set(k,create());return nodes.get(k);};
   const select=(name)=>host.querySelector("[data-clock-"+name+"]");
@@ -36,11 +38,11 @@ function setup(work = 45, rest = 15) {
     document:{body,createComment:create,createElement:()=>board,addEventListener(){}},
     window:{addEventListener:(k,v)=>event.set(k,v),AudioContext:Audio,
       SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},
-      speechSynthesis:{cancel(){},speak:u=>sounds.push(u.text)}},
-    performance:{now:()=>now},setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=undefined;},clearTimeout(){},
+      speechSynthesis:{cancel(){},speak:u=>{sounds.push(u.text);u.onend?.();}}},
+    performance:{now:()=>now},setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=undefined;},setTimeout:timeout,clearTimeout:id=>timers.delete(id),
   });
   return { host,board,sounds,select,phase:()=>host.dataset.phase,time:()=>select("time").textContent,
-    advance(ms){now+=ms;tick?.();} };
+    advance(ms){const target=now+ms;while(now<target){now=Math.min(target,now+100);tick?.();for(const [id,t] of [...timers]) if(t.at<=now && timers.delete(id))t.fn();}} };
 }
 test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>{
   const c=setup();
@@ -82,10 +84,16 @@ test("clock opens on start, uses the prescribed phases, and pauses on exit",()=>
 test("sound is optional, cues announce moves, and zero-rest has no false break",()=>{
   const c=setup(45,0);
   c.select("start").click();
+  c.advance(499);
+  assert.deepEqual(c.sounds,[]);
+  c.advance(1);
+  assert.deepEqual(c.sounds,["Work"]);
+  c.advance(500);
+  assert.deepEqual(c.sounds,["Work","Push-ups"]);
   c.advance(45000);
   assert.equal(c.phase(),"work");
-  assert.deepEqual(c.sounds,["Work. Push-ups","Work. Air Squats"]);
-  c.advance(135000);
+  assert.deepEqual(c.sounds,["Work","Push-ups","Work","Air Squats"]);
+  c.advance(134500);
   assert.equal(c.phase(),"complete");
   assert.equal(c.sounds.at(-1),"Workout complete");
 });
@@ -98,4 +106,15 @@ test("all six supported simplified skill trees load the shared athlete navigatio
     assert.match(html,/class="skilltree-back" href="\/athletes\/arsenal\/">/);
     assert.equal((html.match(/athlete-nav\.js/g)||[]).length,1);
   }
+});
+
+test("pause and stop cancel delayed movement cues without changing workout time",()=>{
+  const c=setup();
+  c.select("start").click(); c.advance(500);
+  assert.deepEqual(c.sounds,["Work"]);
+  c.select("start").click(); c.advance(1500);
+  assert.equal(c.phase(),"paused"); assert.equal(c.time(),"0:45");
+  assert.deepEqual(c.sounds,["Work"]);
+  c.select("reset").click(); c.advance(1000);
+  assert.equal(c.phase(),"ready");assert.deepEqual(c.sounds,["Work"]);
 });

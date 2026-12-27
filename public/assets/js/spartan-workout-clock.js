@@ -1,4 +1,4 @@
-import { mountWorkoutResults, repCount } from "./spartan-workout-results.js";
+import { mountWorkoutResults, repCount } from "./spartan-workout-results.js?v=coach-pass-1";
 
 export const SPARTAN_CLOCK = `
   <section class="lesson-inset" data-spartan-clock hidden aria-label="Workout clock">
@@ -71,6 +71,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let recognition = null;
   let voiceEpoch = 0;
   let voiceTimer;
+  let cueTimer;
+  let cueEpoch = 0;
   let voiceFor = "";
   let voiceButton;
   let voiceSetup;
@@ -157,7 +159,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     voiceFor = key;
     stopListening();
     const epoch = voiceEpoch;
-    const deadline = performance.now() + Math.min(8500, restLeft * 1000 - 800);
+    const hardDeadline = performance.now() + Math.max(0, restLeft * 1000 - 800);
+    let deadline = hardDeadline;
     const valid = () => epoch === voiceEpoch && presented &&
       (final ? complete && host.dataset.phase === "complete" : startedAt !== null && host.dataset.phase === "rest") &&
       lastCue === key && performance.now() < deadline &&
@@ -165,6 +168,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     micStatus.textContent = "How many reps? Say one number.";
     const listen = () => {
       if (!valid()) return;
+      deadline = Math.min(hardDeadline, performance.now() + 8500);
       try {
         const input = new Speech();
         input.processLocally = true;
@@ -211,10 +215,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     };
     if (soundEnabled && window.speechSynthesis && window.SpeechSynthesisUtterance) {
       try {
-        const prompt = new window.SpeechSynthesisUtterance(final ? "Workout complete. How many reps in the last set?" : "Rest. How many reps?");
-        prompt.onend = listen;
-        prompt.onerror = listen;
-        window.speechSynthesis.speak(prompt);
+        speakPaced(final ? ["Workout complete", "How many reps in the last set?"] : ["Rest", "How many reps?"], valid, listen);
         return;
       } catch (_) {}
     }
@@ -231,7 +232,35 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   }
 
   function stopVoice() {
+    ++cueEpoch;
+    clearTimeout(cueTimer);
     try { window.speechSynthesis?.cancel(); } catch (_) {}
+  }
+
+  // Voice pacing is presentation-only. Cancel stale phrases as phases change.
+  // The interval clock never waits for speech or recognition.
+  function speakPaced(parts, valid, done = () => {}, lead = 250) {
+    const epoch = cueEpoch;
+    const active = () => epoch === cueEpoch && valid();
+    const say = index => {
+      if (!active()) return;
+      if (index >= parts.length) { done(); return; }
+      try {
+        const utterance = new window.SpeechSynthesisUtterance(parts[index]);
+        let ended = false;
+        const next = () => {
+          if (ended || !active()) return;
+          ended = true;
+          if (index + 1 >= parts.length) done();
+          else cueTimer = setTimeout(() => say(index + 1), 500);
+        };
+        utterance.onend = next;
+        utterance.onerror = next;
+        window.speechSynthesis.speak(utterance);
+      } catch (_) { if (active()) done(); }
+    };
+    if (lead > 0) cueTimer = setTimeout(() => say(0), lead);
+    else say(0);
   }
 
   function stopTone() {
@@ -247,12 +276,14 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (micStatus) micStatus.hidden = !prompt;
     if (prompt) { stopTone(); stopVoice(); listenForReps(key, index, restLeft, phase === "complete"); }
     if (!soundEnabled || prompt) return;
-    const spoken = phase === "complete" ? "Workout complete" :
-      phase === "rest" ? "Rest. " + nextLabel.textContent : "Work. " + moveLabel.textContent;
+    const parts = phase === "complete" ? ["Workout complete"] :
+      phase === "rest" ? ["Rest", nextLabel.textContent] : ["Work", moveLabel.textContent];
     try {
       if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
         stopVoice();
-        window.speechSynthesis.speak(new window.SpeechSynthesisUtterance(spoken));
+        const active = () => soundEnabled && lastCue === key && host.dataset.phase === phase &&
+          (phase === "complete" ? complete : startedAt !== null) && document.visibilityState !== "hidden";
+        speakPaced(parts, active, undefined, 500);
       }
     } catch (_) { /* The visual cues always remain available. */ }
     if (!audio || audio.state !== "running") return;
@@ -447,7 +478,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       sound.disabled = true;
     }
   });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopListening(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { stopListening(); stopVoice(); } });
   window.addEventListener("pagehide", event => {
     stopListening();
     pause();

@@ -484,3 +484,15 @@ body[data-shadow-athlete="true"][data-shadow-polish] .training-stage .round-purp
 body[data-shadow-athlete="true"][data-shadow-polish]:is([data-training-state="working"],[data-training-state="transitioning"],[data-short-time="true"]) .training-stage .clock {
   --shadow-track: #c9c9c4;
 }
+
+/* Use the available screen for the briefing; do not stretch the active clock. */
+body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] {
+  min-height: 100dvh; display: flex; flex-direction: column;
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .training-app:not([hidden]) {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: max(16px,env(safe-area-inset-bottom));
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .shadow-brief:not([hidden]) {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .controls { margin-top: 0; }

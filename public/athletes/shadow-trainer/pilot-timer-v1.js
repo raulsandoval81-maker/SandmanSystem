@@ -1,6 +1,6 @@
 import { buildShadowTrainingPlan } from "/lab/timer-engine/engine/shadow-sequence-builder.js";
 import { ShadowTrainingEngine } from "/lab/timer-engine/engine/shadow-training-engine.js";
-import { resolveCombatTrainingPreset, resolveCombatTrainingPresetFromSearch } from "/lab/timer-engine/engine/combat-training-preset-resolver.js";
+import { resolveCombatTrainingPreset, resolveCombatTrainingPresetFromSearch } from "/lab/timer-engine/engine/combat-training-preset-resolver.js?v=coach-pass-1";
 
 const byId = id => document.getElementById(id);
 const ui = {
@@ -21,6 +21,7 @@ const preset = hasVerifiedLaunch ? resolveCombatTrainingPreset({
   discipline: assigned.assignedSport, journey: assigned.assignedJourney, tier: assigned.assignedTier
 }) : resolveCombatTrainingPresetFromSearch(window.location.search);
 const plan = buildShadowTrainingPlan(preset);
+const warriorWrestling = preset.discipline === "wrestling" && preset.journey === "path2legend" && preset.tier === "t1";
 document.title = `${preset.label} Training`;
 document.querySelector(".training-header h1").textContent = preset.label;
 // First presentation pass only. The plan, timer, rank and launch policy are unchanged.
@@ -47,6 +48,7 @@ if (polished) {
   )].join(" · ");
 }
 let cueGeneration = 0;
+let sequenceTimer;
 let lastAnnouncement = "";
 
 function formatTime(seconds) {
@@ -56,6 +58,7 @@ function formatTime(seconds) {
 
 function cancelCues() {
   cueGeneration += 1;
+  clearTimeout(sequenceTimer);
   try { window.speechSynthesis?.cancel(); } catch (_) {}
 }
 
@@ -67,6 +70,28 @@ function speak(text, generation = cueGeneration) {
     utterance.volume = Number(ui.volume.value || .9);
     window.speechSynthesis.speak(utterance);
   } catch (_) { /* Spoken coaching is optional. */ }
+}
+
+// Keep cadence local to the Warrior wrestling first pass. Preserve other sport cues.
+function speakCommands(commands, generation) {
+  if (!warriorWrestling || commands.length < 2) { commands.forEach(command => speak(command, generation)); return; }
+  const next = index => {
+    if (generation !== cueGeneration || index >= commands.length || !ui.voice.checked ||
+        document.hidden || !("speechSynthesis" in window)) return;
+    try {
+      const utterance = new SpeechSynthesisUtterance(commands[index]);
+      utterance.rate = 1; utterance.volume = Number(ui.volume.value || .9);
+      let ended = false;
+      const advance = () => {
+        if (ended || generation !== cueGeneration) return;
+        ended = true;
+        sequenceTimer = setTimeout(() => next(index + 1), 500);
+      };
+      utterance.onend = advance; utterance.onerror = advance;
+      window.speechSynthesis.speak(utterance);
+    } catch (_) { /* The timer and visual movements continue independently. */ }
+  };
+  sequenceTimer = setTimeout(() => next(0), 500);
 }
 
 function signal(generation = cueGeneration) {
@@ -86,9 +111,10 @@ function announce(view) {
   const key = `${view.reason}:${view.state}:${view.roundIndex}:${view.action.actionId}:${view.bottomCountdown ?? ""}`;
   if (key === lastAnnouncement || view.reason === "tick") return;
   lastAnnouncement = key;
+  if (warriorWrestling) cancelCues();
   const generation = cueGeneration;
   if (["work-started", "round-started", "action-started"].includes(view.reason)) {
-    signal(generation); view.spokenCommands.forEach(command => speak(command, generation));
+    signal(generation); speakCommands(view.spokenCommands, generation);
   } else if (["bottom-cue-started", "bottom-countdown"].includes(view.reason)) {
     view.spokenCommands.forEach(command => speak(command, generation));
   } else if (view.reason === "bottom-action-started") {
@@ -192,7 +218,7 @@ function render(view) {
 }
 
 const engine = new ShadowTrainingEngine(plan, { onChange: render });
-byId("briefVoice").addEventListener("click", () => {
+byId("briefVoice")?.addEventListener("click", () => {
   if (!polished || engine.state !== "idle") return;
   const cue = plan.rounds[0].actions[0].spokenCommands[0] || plan.rounds[0].actions[0].label;
   if (!ui.voice.checked || Number(ui.volume.value) === 0) {

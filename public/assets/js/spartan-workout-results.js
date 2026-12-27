@@ -57,83 +57,140 @@ export function splitSpartanEvidence(stored) {
   return { response:rows.length ? (at >= 0 ? evidence.slice(0,at) : "") : evidence, manual:manual?.[1] || "", rows };
 }
 
+// Recorded totals are distinct from fully recorded rounds; null is not zero.
+export function recordedRoundTotals(rows) {
+  return rows.map(row => {
+    const counts = row.filter(valid);
+    return { total: counts.reduce((sum, n) => sum + n, 0), count: counts.length, expected: row.length };
+  });
+}
+
 export function mountWorkoutResults(root, moves, rounds, results) {
   if (!root) return null;
   const { editable, rows: saved = [] } = results;
   const rows = Array.from({length:rounds}, (_,i) =>
     moves.map((_,j) => valid(saved[i]?.[j]) ? saved[i][j] : null));
-  const fields = [];
-  const heading = document.createElement("h3");
-  heading.textContent = "Workout summary";
-  const hint = document.createElement("p");
-  hint.textContent = editable
+  const fields = [], values = [], bars = [], totals = [];
+  const create = (tag, text = "", className = "") => {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  };
+  const heading = create("h3", "Workout summary");
+  const hint = create("p", editable
     ? "Review or fill in reps before sending to Coach. Leave uncounted sets blank."
-    : "Reps recorded with this workout.";
-  const best = document.createElement("p");
-  function refresh() {
-    const top = bestReps(moves, rows);
-    const round=bestRound(moves,rows);
-    best.textContent = (round ? `Best round: ${round.i+1} · ${round.total} reps.` : "Best round: no fully recorded round.") + (top.length ? " Best per move: " + top.join(" · ") : " No reps recorded.");
-    values.forEach((v,i)=>{const r=Math.floor(i/moves.length),m=i%moves.length; v.textContent=rows[r][m]??"—"; const max=Math.max(-1,...rows.map(row=>valid(row[m])?row[m]:-1)); v.style.fontWeight=valid(rows[r][m])&&rows[r][m]===max?"800":"normal";});
-  }
-  root.append(heading, hint);
-  const edit = document.createElement("button");
-  edit.type = "button"; edit.className="lesson-action"; edit.textContent="Edit Results";
-  const values=[];
-  let editing=false;
-  const updateEdit=()=>{fields.forEach(input=>input.hidden=!editing); values.forEach(value=>value.hidden=editing); edit.textContent=editing?"Done Editing":"Edit Results";};
-  edit.addEventListener("click",()=>{if(editing && fields.some(input=>!input.validity.valid)) return; editing=!editing; updateEdit();});
-  if(editable) root.append(edit);
-  const list = document.createElement("div");
-  list.className = "spartan-results-grid";
+    : "Reps recorded with this workout.");
+  const overall = create("p", "", "spartan-results-total");
+  const best = create("p", "", "spartan-results-best");
+  const chart = create("div", "", "spartan-results-chart");
+  chart.setAttribute("aria-label", "Recorded reps by round");
   for (let r = 0; r < rounds; r++) {
-    const group = document.createElement("fieldset");
-    const title = document.createElement("legend");
-    title.textContent = `Round ${r+1}`;
-    group.append(title);
-    moves.forEach((move,m) => {
-      const label = document.createElement("label");
-      label.textContent = move;
+    const row = create("div", "", "spartan-results-chart-row");
+    const name = create("span", "R" + (r + 1));
+    const track = create("span", "", "spartan-results-track");
+    const bar = create("span", "", "spartan-results-bar");
+    track.setAttribute("aria-hidden", "true");
+    track.append(bar);
+    const amount = create("span", "—", "spartan-results-amount");
+    row.append(name, track, amount); chart.append(row);
+    bars.push({bar, amount});
+  }
+  root.append(heading, hint, overall, chart);
+  const edit = create("button", "Edit Results", "lesson-action");
+  edit.type = "button";
+  let editing = false;
+  const updateEdit = () => {
+    fields.forEach(input => input.hidden = !editing);
+    if (editable) values.forEach(value => value.hidden = editing);
+    edit.textContent = editing ? "Done Editing" : "Edit Results";
+  };
+  edit.addEventListener("click", () => {
+    if (editing && fields.some(input => !input.validity.valid)) return;
+    editing = !editing; updateEdit();
+  });
+  if (editable) root.append(edit);
+
+  const wrapper = create("div", "", "spartan-results-table-wrap");
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", "Workout rep table, scroll to see all rounds");
+  const table = create("table", "", "spartan-results-table");
+  const header = create("thead"), headerRow = create("tr");
+  const exerciseHead = create("th", "Exercise"); exerciseHead.scope = "col";
+  headerRow.append(exerciseHead);
+  for (let r = 0; r < rounds; r++) {
+    const label = create("th", "R" + (r + 1)); label.scope = "col"; headerRow.append(label);
+  }
+  header.append(headerRow); table.append(header);
+  const body = create("tbody");
+  moves.forEach((move, m) => {
+    const row = create("tr"), label = create("th", move); label.scope = "row"; row.append(label);
+    for (let r = 0; r < rounds; r++) {
+      const index = r * moves.length + m, cell = create("td");
+      const value = create("span", "—"); values[index] = value; cell.append(value);
       if (editable) {
-        const input = document.createElement("input");
-        input.type = "number";
-        input.inputMode = "numeric";
-        input.min = "0";
-        input.max = "999";
-        input.step = "1";
-        input.setAttribute("aria-label",`Round ${r+1}, ${move} reps`);
-        input.placeholder = "—";
-        input.value = rows[r][m] ?? "";
-        input.addEventListener("input",() => {
+        const input = create("input");
+        input.type = "number"; input.inputMode = "numeric";
+        input.min = "0"; input.max = "999"; input.step = "1";
+        input.setAttribute("aria-label", `Round ${r+1}, ${move} reps`);
+        input.placeholder = "—"; input.value = rows[r][m] ?? "";
+        input.addEventListener("input", () => {
           rows[r][m] = /^\d{1,3}$/.test(input.value) ? Number(input.value) : null;
           refresh();
         });
-        const value=document.createElement("span"); values[r*moves.length+m]=value;
-        label.append(value,input);
-        fields[r*moves.length+m] = input;
-      } else {
-        const value = document.createElement("span");
-        value.textContent = rows[r][m] ?? "—";
-        label.append(value);
+        fields[index] = input; cell.append(input);
       }
-      group.append(label);
-    });
-    list.append(group);
+      row.append(cell);
+    }
+    body.append(row);
+  });
+  table.append(body);
+  const footer = create("tfoot"), totalRow = create("tr"), totalLabel = create("th", "Recorded"); totalLabel.scope = "row";
+  totalRow.append(totalLabel);
+  for (let r = 0; r < rounds; r++) {
+    const cell = create("td", "—"); totals.push(cell); totalRow.append(cell);
   }
-  root.append(list,best);
-  if(editable) updateEdit();
+  footer.append(totalRow); table.append(footer); wrapper.append(table);
+  root.append(wrapper, best);
+
+  function refresh() {
+    const stats = recordedRoundTotals(rows);
+    const sum = stats.reduce((n, r) => n + r.total, 0);
+    const count = stats.reduce((n, r) => n + r.count, 0);
+    const expected = rounds * moves.length;
+    overall.textContent = count ? `${sum} recorded reps · ${count}/${expected} sets` : "No reps recorded.";
+    const max = Math.max(1, ...stats.map(r => r.total));
+    stats.forEach((r, i) => {
+      const partial = r.count > 0 && r.count < r.expected;
+      const display = r.count ? String(r.total) + (partial ? "*" : "") : "—";
+      totals[i].textContent = display;
+      bars[i].amount.textContent = display;
+      bars[i].amount.setAttribute("aria-label", r.count ? `${r.total} reps, ${r.count} of ${r.expected} sets recorded` : "No sets recorded");
+      bars[i].bar.style.width = (r.count ? r.total / max * 100 : 0) + "%";
+      bars[i].bar.dataset.partial = String(partial);
+    });
+    const top = bestReps(moves, rows), round = bestRound(moves, rows);
+    best.textContent = (stats.some(r => r.count && r.count < r.expected) ? "* Partial round. " : "")
+      + (round ? `Best round: ${round.i+1} · ${round.total} reps.` : "Best round: no fully recorded round.")
+      + (top.length ? " Best per move: " + top.join(" · ") : "");
+    values.forEach((v, i) => {
+      const r = Math.floor(i/moves.length), m = i % moves.length;
+      v.textContent = rows[r][m] ?? "—";
+      const max = Math.max(-1, ...rows.map(row => valid(row[m]) ? row[m] : -1));
+      v.style.fontWeight = valid(rows[r][m]) && rows[r][m] === max ? "800" : "normal";
+    });
+  }
+  if (editable) updateEdit();
   refresh();
   return {
     log(index, value) {
       const r = Math.floor(index/moves.length), m = index % moves.length;
       if (!editable || !valid(value) || rows[r]?.[m] !== null || !fields[index]) return false;
-      rows[r][m] = value;
-      fields[index].value = value;
-      refresh();
-      return true;
+      rows[r][m] = value; fields[index].value = value; refresh(); return true;
     },
-    evidence: () => workoutEvidence(moves,rows),
-    lock() {editing=false; fields.forEach(input=>input.disabled=true); edit.disabled=true; if(editable) updateEdit();},
+    evidence: () => workoutEvidence(moves, rows),
+    lock() { editing = false; fields.forEach(input => input.disabled = true); edit.disabled = true; if (editable) updateEdit(); },
     hasInvalid: () => fields.some(input => !input.validity.valid),
     focus() { heading.tabIndex = -1; heading.focus(); },
   };

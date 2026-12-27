@@ -248,3 +248,22 @@
   background: radial-gradient(circle, #0b1119 0 61%, transparent 62%),
     conic-gradient(from 0deg, var(--spartan-accent) var(--spartan-progress), #384355 0);
 }
+
+/* Results: compact round chart and responsive exercise-by-round matrix. */
+.spartan-results-total { font-size: 1.05rem; font-weight: 850; margin: .8rem 0 .45rem; }
+.spartan-results-chart { display: grid; gap: .4rem; margin: .55rem 0 .8rem; }
+.spartan-results-chart-row { display: grid; grid-template-columns: 2rem minmax(0,1fr) 3.5rem; align-items: center; gap: .5rem; font-size: .88rem; }
+.spartan-results-track { display: block; background: color-mix(in srgb,var(--athlete-ink) 10%,transparent); height: .65rem; border-radius: 9px; overflow: hidden; }
+.spartan-results-bar { display: block; height: 100%; background: #31744c; border-radius: 9px; }
+.spartan-results-bar[data-partial="true"] { background: #ac7a24; }
+.spartan-results-amount { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.spartan-results-table-wrap { overflow-x: auto; max-width: 100%; margin: .65rem 0; }
+.spartan-results-table-wrap:focus-visible { outline: 2px solid var(--athlete-gold); outline-offset: 3px; }
+.spartan-results-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .9rem; font-variant-numeric: tabular-nums; color: inherit; }
+.spartan-results-table :is(th,td) { padding: .45rem .45rem; border-bottom: 1px solid var(--athlete-line); text-align: center; min-width: 2.65rem; }
+.spartan-results-table th:first-child { text-align: left; min-width: 6rem; overflow-wrap: anywhere; }
+.spartan-results-table thead th { background: color-mix(in srgb,var(--athlete-panel) 90%,var(--athlete-gold)); }
+.spartan-results-table tfoot th, .spartan-results-table tfoot td { font-weight: 850; }
+.spartan-results-table input { width: 3.6rem; min-height: 44px; border: 1px solid var(--athlete-line); border-radius: .35rem; font: inherit; text-align: center; }
+.spartan-results-table input[hidden], .spartan-results-table span[hidden] { display: none !important; }
+.spartan-results-best { font-size: .84rem; line-height: 1.45; color: var(--athlete-muted); }
