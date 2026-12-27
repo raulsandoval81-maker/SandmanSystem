@@ -1,0 +1,144 @@
+name: Search-first newsletter protected Rules and five-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/search-first-newsletter-production.yml'
+      - 'scripts/production/search_first_newsletter_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_SEARCH_FIRST_NEWSLETTER_RULES_FIVE_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /package.json
+            /package-lock.json
+            /tests/firestore/communications-authorization.rules.test.mjs
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/assets/js/home-newsletter.js
+            /public/assets/css/home-newsletter.css
+            /firestore.rules
+            /scripts/production/communications-1374/candidate.firestore.rules
+      - uses: actions/checkout@v5
+        with:
+          ref: 2d2db2c761e44ba60003ec063af4d17fc183a66f
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/assets/js/home-newsletter.js
+            /public/assets/css/home-newsletter.css
+            /firestore.rules
+            /scripts/production/communications-1374/candidate.firestore.rules
+      - name: Verify exact five assets and isolated newsletter Rules and release guards offline
+        run: |
+          python3 scripts/production/search_first_newsletter_release.py selftest
+          python3 scripts/production/search_first_newsletter_release.py verify reviewed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test exact reversible production overlay on isolated emulator
+        run: |
+          set -euo pipefail
+          unset GOOGLE_APPLICATION_CREDENTIALS FIREBASE_CONFIG FIREBASE_TOKEN
+          export GCLOUD_PROJECT=demo-sandman-communications FIRESTORE_EMULATOR_HOST=127.0.0.1:8187
+          npm ci --ignore-scripts
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o /tmp/fire.jar
+          echo "9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d  /tmp/fire.jar" | sha256sum -c -
+          cp candidate-newsletter.firestore.rules firestore.rules
+          java -jar /tmp/fire.jar --host 127.0.0.1 --port 8187 --project_id "$GCLOUD_PROJECT" --rules firestore.rules >/tmp/newsletter-emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..30}; do
+            kill -0 "$pid" || { cat /tmp/newsletter-emulator.log; exit 1; }
+            if curl -fsS "http://$FIRESTORE_EMULATOR_HOST/" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node --test tests/firestore/communications-authorization.rules.test.mjs
+  hosting-and-newsletter-rules:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_SEARCH_FIRST_NEWSLETTER_RULES_FIVE_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/assets/js/home-newsletter.js
+            /public/assets/css/home-newsletter.css
+            /firestore.rules
+            /scripts/production/communications-1374/candidate.firestore.rules
+      - uses: actions/checkout@v5
+        with:
+          ref: 2d2db2c761e44ba60003ec063af4d17fc183a66f
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/assets/js/home-newsletter.js
+            /public/assets/css/home-newsletter.css
+            /firestore.rules
+            /scripts/production/communications-1374/candidate.firestore.rules
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/search_first_newsletter_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish only five files and newsletter Rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/search_first_newsletter_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-first-newsletter-journal-${{ github.run_id }}
+          path: search-first-newsletter-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
