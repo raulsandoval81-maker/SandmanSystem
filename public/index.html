@@ -495,6 +495,56 @@ html[data-theme="light"] .gateway-title{
     box-shadow:0 0 0 3px rgba(212,175,55,.10);
   }
 
+  .academy-expansion-interests{
+    min-width:0;
+    margin:0;
+    padding:0;
+    border:0;
+    color:#fff;
+    font-size:.78rem;
+    font-weight:800;
+  }
+
+  .academy-expansion-interests legend{
+    margin-bottom:.5rem;
+  }
+
+  .academy-expansion-options{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+  }
+
+  .academy-expansion-form .academy-expansion-options label,
+  .academy-expansion-form .academy-expansion-consent{
+    display:flex;
+    align-items:flex-start;
+    gap:.5rem;
+  }
+
+  .academy-expansion-options label{
+    align-items:center !important;
+    padding:.6rem .7rem;
+    border:1px solid rgba(212,175,55,.36);
+    border-radius:10px;
+  }
+
+  .academy-expansion-form input[type="checkbox"]{
+    appearance:auto;
+    flex:0 0 auto;
+    width:18px;
+    height:18px;
+    min-height:0;
+    margin:0;
+    padding:0;
+    accent-color:var(--gold);
+  }
+
+  .academy-expansion-form input[type="checkbox"]:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
   .academy-expansion-submit{
     grid-column:1 / -1;
     min-height:50px;
@@ -750,6 +800,7 @@ html[data-theme="light"] .gateway-title{
           class="finder__input"
           type="text"
           autocomplete="address-level2"
+          maxlength="120"
           placeholder="Example: Solvang, California"
           aria-label="Enter city"
         >
@@ -823,35 +874,59 @@ html[data-theme="light"] .gateway-title{
         <input id="academyExpansionCity" name="city" type="hidden">
 
         <label>
-          Name
-          <input name="contactName" type="text" autocomplete="name" required>
+          <span data-lang-block="en">Name</span>
+          <span data-lang-block="es" class="hidden-lang">Nombre</span>
+          <input name="contactName" type="text" autocomplete="name" maxlength="120" required>
         </label>
 
         <label>
-          Email
-          <input name="email" type="email" autocomplete="email" required>
+          <span data-lang-block="en">Email</span>
+          <span data-lang-block="es" class="hidden-lang">Correo electrónico</span>
+          <input name="email" type="email" autocomplete="email" maxlength="254" required>
         </label>
 
         <label>
-          Phone
-          <input name="phone" type="tel" autocomplete="tel">
+          <span data-lang-block="en">Phone (optional)</span>
+          <span data-lang-block="es" class="hidden-lang">Teléfono (opcional)</span>
+          <input name="phone" type="tel" autocomplete="tel" maxlength="40">
         </label>
 
         <label>
-          City
+          <span data-lang-block="en">City</span>
+          <span data-lang-block="es" class="hidden-lang">Ciudad</span>
           <input id="academyExpansionCityDisplay" type="text" readonly>
         </label>
 
+        <fieldset class="academy-expansion-interests full">
+          <legend>
+            <span data-lang-block="en">I'm interested in (optional)</span>
+            <span data-lang-block="es" class="hidden-lang">Me interesa (opcional)</span>
+          </legend>
+          <div class="academy-expansion-options">
+            <label><input name="expansionInterest" type="checkbox" value="combat"><span data-lang-block="en">Combat</span><span data-lang-block="es" class="hidden-lang">Combate</span></label>
+            <label><input name="expansionInterest" type="checkbox" value="academy"><span data-lang-block="en">Academy</span><span data-lang-block="es" class="hidden-lang">Academia</span></label>
+            <label><input name="expansionInterest" type="checkbox" value="fitness"><span>Fitness</span></label>
+          </div>
+        </fieldset>
+
         <label class="full">
-          Tell us about your community
-          <textarea name="message" placeholder="Local demand, available facilities, community interest, or anything else you'd like us to know."></textarea>
+          <span data-lang-block="en">Tell us about your community (optional)</span>
+          <span data-lang-block="es" class="hidden-lang">Cuéntanos sobre tu comunidad (opcional)</span>
+          <textarea name="message" maxlength="3400" placeholder="Local demand, available facilities, community interest"></textarea>
+        </label>
+
+        <label class="academy-expansion-consent full">
+          <input id="academyExpansionConsent" name="contactConsent" type="checkbox" value="yes" required>
+          <span data-lang-block="en">I agree Sandman may contact me about this request.</span>
+          <span data-lang-block="es" class="hidden-lang">Autorizo a Sandman a comunicarse conmigo sobre esta solicitud.</span>
         </label>
 
         <button id="academyExpansionSubmit" class="academy-expansion-submit" type="submit">
-          Send to Sandman Administration
+          <span data-lang-block="en">Send to Sandman Administration</span>
+          <span data-lang-block="es" class="hidden-lang">Enviar a la Administración de Sandman</span>
         </button>
 
-        <p id="academyExpansionStatus" class="academy-expansion-status" aria-live="polite"></p>
+        <p id="academyExpansionStatus" class="academy-expansion-status" role="status" aria-live="polite"></p>
       </form>
 
     </section>
@@ -988,17 +1063,6 @@ html[data-theme="light"] .gateway-title{
           </label>
         </div>
 
-        <fieldset class="home-connect__interests">
-          <legend>
-            <span data-lang-block="en">I'm interested in (optional)</span>
-            <span data-lang-block="es" class="hidden-lang">Me interesa (opcional)</span>
-          </legend>
-          <div class="home-connect__interest-options">
-            <label><input name="homeNewsletterInterest" type="checkbox" value="combat"><span data-lang-block="en">Combat</span><span data-lang-block="es" class="hidden-lang">Combate</span></label>
-            <label><input name="homeNewsletterInterest" type="checkbox" value="academy"><span data-lang-block="en">Academy</span><span data-lang-block="es" class="hidden-lang">Academia</span></label>
-            <label><input name="homeNewsletterInterest" type="checkbox" value="fitness"><span>Fitness</span></label>
-          </div>
-        </fieldset>
 
         <label class="home-connect__consent">
 
@@ -1159,6 +1223,13 @@ html[data-theme="light"] .gateway-title{
       function hideResults() {
         resultCard.hidden = true;
         noResult.classList.remove("is-visible");
+        const expansionForm = document.getElementById("academyExpansionForm");
+        if (expansionForm) {
+          expansionForm.hidden = true;
+          expansionForm.reset();
+        }
+        const status = document.getElementById("academyExpansionStatus");
+        if (status) status.textContent = "";
       }
 
       function statusLabel(location = {}) {
@@ -1266,6 +1337,7 @@ html[data-theme="light"] .gateway-title{
 
       form.addEventListener("submit", async event => {
         event.preventDefault();
+        if (document.getElementById("academyExpansionSubmit")?.disabled) return;
 
         const city = normalize(input.value);
 
@@ -1327,16 +1399,19 @@ html[data-theme="light"] .gateway-title{
     const expansionStatus = document.getElementById("academyExpansionStatus");
     const showExpansionBtn = document.getElementById("showAcademyExpansionForm");
     const showExpansionBtnEs = document.getElementById("showAcademyExpansionFormEs");
+    const cityInput = document.getElementById("academyExpansionCity");
+    const cityDisplay = document.getElementById("academyExpansionCityDisplay");
+    const interestLabels = new Map([["combat","Combat"],["academy","Academy"],["fitness","Fitness"]]);
+    const language = () => document.documentElement.lang === "es" ? "es" : "en";
+    const clean = value => String(value || "").trim();
+    const announce = (en,es) => { expansionStatus.textContent = language() === "es" ? es : en; };
 
     function showExpansionForm() {
-      if (!expansionForm) return;
+      if (!expansionForm || !clean(cityInput?.value)) return;
       expansionForm.hidden = false;
       showExpansionBtn?.setAttribute("hidden", "");
       showExpansionBtnEs?.setAttribute("hidden", "");
-      expansionForm.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
+      expansionForm.scrollIntoView({ behavior: "smooth", block: "center" });
       expansionForm.querySelector('input[name="contactName"]')?.focus();
     }
 
@@ -1345,53 +1420,87 @@ html[data-theme="light"] .gateway-title{
 
     expansionForm?.addEventListener("submit", async event => {
       event.preventDefault();
+      if (expansionSubmit.disabled || !expansionForm.reportValidity()) return;
 
-      if (!expansionForm.reportValidity()) return;
+      const data = new FormData(expansionForm);
+      const contactName = clean(data.get("contactName"));
+      const email = clean(data.get("email")).toLowerCase();
+      const phone = clean(data.get("phone"));
+      const city = clean(data.get("city"));
+      const notes = clean(data.get("message"));
+      const interests = [...new Set(data.getAll("expansionInterest").filter(value => interestLabels.has(value)))];
+      const consent = data.get("contactConsent") === "yes";
+      if (!contactName || contactName.length > 120 || email.length <= 3 || email.length > 254 ||
+          phone.length > 40 || !city || city.length > 120 || notes.length > 3400 || !consent) {
+        announce("Please check your contact information, city and consent.",
+          "Revisa tus datos de contacto, ciudad y consentimiento.");
+        return;
+      }
 
       expansionSubmit.disabled = true;
-      expansionStatus.textContent = "Sending to Sandman Administration…";
+      announce("Sending to Sandman Administration…","Enviando a la Administración de Sandman…");
 
       try {
         await ensureSignedIn();
-
-        const data = new FormData(expansionForm);
-
+        // Use the existing public contact contract. An unrecognized city is
+        // evidence for expansion, not an authorized management location.
         await addDoc(collection(db, "general_messages"), {
           organization: "sandman-system",
-          pipeline: "academy-expansion",
-          source: "root-academy-finder",
-
+          pipeline: "general-messaging",
+          source: "public-message-page",
           status: "NEW",
           messageStatus: "NEW",
-
-          contactName: String(data.get("contactName") || "").trim(),
-          email: String(data.get("email") || "").trim().toLowerCase(),
-          phone: String(data.get("phone") || "").trim(),
-          topic: "academy-expansion",
-          message: String(data.get("message") || "").trim(),
-
-          requestedCity: String(data.get("city") || "").trim(),
-          preferredLocation: String(data.get("city") || "").trim(),
-
           routingStage: "ADMIN_REVIEW",
           nextRoutingStage: "MANAGEMENT_TRIAGE",
-          routingPolicy: "PUBLIC_TO_SYSTEM_ADMIN",
-          requiredManagerLevel: "SYSTEM_ADMIN",
+          routingPolicy: "ADMIN_TO_ORGANIZATION_LOCATION_MANAGER",
+          requiredManagerLevel: "LOCATION_MANAGER",
           assignmentStatus: "UNASSIGNED",
-
+          contactName,
+          email,
+          phone,
+          topic: "academy-expansion",
+          passType: "",
+          message: [
+            "Requested city: " + city,
+            interests.length ? "Interests: " + interests.map(value => interestLabels.get(value)).join(", ") : "",
+            notes ? "Community notes: " + notes : ""
+          ].filter(Boolean).join("\n"),
+          preferredOrganization: "sandman-academy",
+          preferredLocation: "not-sure",
+          contactConsent: true,
+          language: language(),
           pagePath: window.location.pathname,
+          organizationId: null,
+          organizationName: "",
+          academyId: null,
+          academyName: "",
+          locationId: null,
+          locationName: "",
+          assignedAdminUid: null,
+          assignedManagerUid: null,
+          assignedCoachUid: null,
+          respondedByUid: null,
+          respondedByRole: null,
+          respondedAt: null,
+          closedByUid: null,
+          closedAt: null,
+          escalated: false,
+          escalationReason: "",
+          coachNotes: "",
+          managementNotes: "",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         });
 
-        expansionStatus.textContent =
-          "Received. Sandman Administration will review this opportunity.";
-
         expansionForm.reset();
+        cityInput.value = city;
+        cityDisplay.value = city;
+        announce("Received. Sandman Administration will review this opportunity.",
+          "Recibido. La Administración de Sandman revisará esta oportunidad.");
       } catch (error) {
         console.error("[academy-expansion] submission failed", error);
-        expansionStatus.textContent =
-          "We could not send your request. Please try again.";
+        announce("We could not send your request. Please try again.",
+          "No pudimos enviar tu solicitud. Inténtalo de nuevo.");
       } finally {
         expansionSubmit.disabled = false;
       }
