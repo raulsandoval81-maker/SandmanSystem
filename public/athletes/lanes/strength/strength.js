@@ -645,16 +645,6 @@ if (isFoundry8(athleteId)) {
             <div>${esc(session.standard || "No lazy reps. No fake range. No quitting when it burns.")}</div>
           </div>
 
-          <div style="margin-top:.65rem;opacity:.85;">
-            <div style="font-weight:800;">Quote</div>
-            <div style="font-style:italic;">
-              ${esc(session.quote || "He who conquers himself is the mightiest warrior.")}
-            </div>
-            <div style="opacity:.7;font-size:.8rem;margin-top:.25rem;">
-              ${esc(session.quoteAuthor || "— Confucius")}
-            </div>
-          </div>
-
           <div style="margin-top:.7rem;white-space:pre-wrap;line-height:1.5;">
             ${esc(session.prompt || session.body || "")}
           </div>
@@ -720,8 +710,23 @@ if (isFoundry8(athleteId)) {
                   : ""
           }
         </div>
+        <section id="strength-closing" class="strength-work-card" tabindex="-1" aria-labelledby="strength-closing-title"
+          style="margin-top:1rem;padding:1rem;${isPending || isApproved ? "" : "display:none;"}">
+          <div id="strength-closing-title" style="font-weight:800;">Closing Reflection</div>
+          <div style="margin-top:.5rem;font-style:italic;">
+            ${esc(session.quote || "He who conquers himself is the mightiest warrior.")}
+          </div>
+          <div style="margin-top:.25rem;font-size:.85rem;">
+            ${esc(session.quoteAuthor || "— Confucius")}
+          </div>
+          <button type="button" id="strength-closing-continue"
+            style="margin-top:.85rem;padding:.6rem 1rem;background:#ffd633;color:#000;font-weight:800;border:none;border-radius:8px;cursor:pointer;">Back to Hub</button>
+        </section>
       </div>
     `;
+
+    const closing = document.getElementById("strength-closing");
+    document.getElementById("strength-closing-continue")?.addEventListener("click", goToHub);
 
     // 🔥 CORRECT placement (outside HTML)
 const requestRemoteBtn = document.getElementById("request-remote-btn");
@@ -880,7 +885,13 @@ Assistance: ${assistance}${conditioning.trim() ? "\nConditioning Finish (previou
           submitBtn.textContent = "Submitted";
           if (statusEl) statusEl.textContent = "Submitted. Awaiting coach review.";
 
-          goToHub();
+          if (closing) {
+            closing.style.removeProperty("display");
+            closing.focus();
+            closing.scrollIntoView({ block: "nearest" });
+          } else {
+            goToHub();
+          }
         } catch (err) {
           console.error("Strength submit error:", err);
           if (statusEl) statusEl.textContent = "Error submitting (see console).";
