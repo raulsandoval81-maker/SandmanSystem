@@ -29,6 +29,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       target.innerHTML = await response.text();
 
+      // Only the existing active public academy has a direct local route.
+      // Other pages retain the shared Administration contact.
+      if (componentPath === "/components/footer.html" &&
+          /^\/locations\/santa-ynez-valley(?:\/|$)/.test(window.location.pathname)) {
+        const contact = target.querySelector("[data-footer-contact]");
+        const email = target.querySelector("[data-footer-email]");
+        const destination = "/connect/message.html?location=santa-ynez-valley";
+        if (contact) {
+          contact.href = destination;
+          contact.querySelector('[data-lang-block="en"]').textContent = "Contact Local Management";
+          contact.querySelector('[data-lang-block="es"]').textContent = "Contactar a Gerencia Local";
+        }
+        if (email) email.href = destination;
+      }
+
       /*
        * Tell navigation, language, and theme scripts that
        * a shared component has been inserted into the page.
