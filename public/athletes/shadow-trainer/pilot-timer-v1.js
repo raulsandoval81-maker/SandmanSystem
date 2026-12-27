@@ -30,6 +30,7 @@ const finish = byId("shadowFinish");
 const stage = document.querySelector(".training-stage");
 let completedRounds = 0;
 let lastPhaseAnnouncement = "";
+let displayedClockDuration = 0;
 if (polished) {
   document.body.dataset.shadowPolish = "true";
   document.querySelector(".shadow-now").hidden = false;
@@ -138,6 +139,14 @@ function render(view) {
   if (view.state === "stopped") { action = "Session Stopped"; cue = "Start again when you are ready."; next = plan.rounds[0].actions[0].label; }
   ui.action.textContent = action; ui.cue.textContent = cue; ui.next.textContent = next;
   ui.clock.textContent = formatTime(view.remaining);
+  // Presentation only: the displayed round/recovery countdown remains authoritative.
+  if (view.state === "preparing") displayedClockDuration = plan.prerollDuration;
+  else if (view.state === "working" || view.state === "transitioning") displayedClockDuration = view.round.roundDuration;
+  else if (view.state === "resting") displayedClockDuration = plan.restDuration;
+  else if (view.state !== "paused") displayedClockDuration = 0;
+  const progress = view.state === "completed" ? 1 : displayedClockDuration > 0
+    ? Math.max(0, Math.min(1, 1 - view.remaining / displayedClockDuration)) : 0;
+  ui.clock.style.setProperty("--shadow-progress", `${progress * 100}%`);
   ui.completion.hidden = polished || view.state !== "completed";
 
   if (polished) {

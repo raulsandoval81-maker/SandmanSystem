@@ -464,3 +464,23 @@ body[data-shadow-polish] .shadow-finish-count{color:#fff;font-weight:850;font-si
 body[data-shadow-polish] .shadow-finish>.icon-btn{margin-top:1rem}
 body[data-shadow-polish] .shadow-outline{display:grid;gap:.25rem;margin:0 0 1rem;color:#dcdce2;line-height:1.35;font-size:.88rem}
 body[data-shadow-polish] .shadow-outline strong{color:#fff}
+
+/* Match Spartan's circular countdown while preserving the existing Shadow
+   phase surfaces, cues and independent round markers. */
+body[data-shadow-athlete="true"][data-shadow-polish] .training-stage .clock {
+  --shadow-progress: 0%;
+  --shadow-track: #41464d;
+  display: grid; place-items: center;
+  width: min(100%, 17rem, 34vh); min-width: min(8rem, 60vw);
+  aspect-ratio: 1; justify-self: center; margin: .4rem 0 .75rem;
+  border-radius: 50%;
+  font-size: clamp(2.2rem, 10vw, 4.75rem);
+  line-height: 1; letter-spacing: 0; text-shadow: none;
+  background: radial-gradient(circle, var(--state-surface) 0 61%, transparent 62%),
+    conic-gradient(from 0deg, var(--state-rim) var(--shadow-progress), var(--shadow-track) 0);
+}
+body[data-shadow-athlete="true"][data-shadow-polish] .training-stage .shadow-now { color: var(--state-muted); }
+body[data-shadow-athlete="true"][data-shadow-polish] .training-stage .round-purpose { color: var(--state-muted); }
+body[data-shadow-athlete="true"][data-shadow-polish]:is([data-training-state="working"],[data-training-state="transitioning"],[data-short-time="true"]) .training-stage .clock {
+  --shadow-track: #c9c9c4;
+}
