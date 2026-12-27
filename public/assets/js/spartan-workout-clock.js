@@ -84,6 +84,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let cueTimer;
   let cueEpoch = 0;
   let voiceFor = "";
+  let repLoggedKey = "";
+  let halfwayFor = "";
+  let countdownFor = "";
+  let countdownSecond = null;
   let voiceButton;
   let setupStatus;
   let loggingPreference;
@@ -220,6 +224,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       stopListening();
       micStatus.textContent = "Add any missing reps in the summary.";
     };
+    let attempted = false;
     const listen = () => {
       if (!valid()) return;
       if (!voiceEnabled || !voiceWanted) { micStatus.textContent = "Enter your reps in the summary."; return; }
@@ -233,10 +238,13 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
         input.continuous = false;
         input.interimResults = false;
         recognition = input;
-        micStatus.textContent = "Opening microphone…";
+        if (!attempted) {
+          micStatus.textContent = "Opening microphone…";
+          attempted = true;
+        }
         const listening = () => {
-          if (valid() && recognition === input)
-            micStatus.textContent = final ? "Listening for your last set…" : "Listening until the break ends…";
+          const message = final ? "Listening for your last set…" : "Listening until the break ends…";
+          if (valid() && recognition === input && micStatus.textContent !== message) micStatus.textContent = message;
         };
         input.onstart = listening;
         input.onaudiostart = listening;
@@ -244,7 +252,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
           if (!valid() || recognition !== input) return;
           recognition = null;
           if (deadline - performance.now() > 300) {
-            micStatus.textContent = "Still listening…";
+            // Keep the existing listening status steady between short attempts.
             voiceRetry = setTimeout(listen, 250);
           }
         };
@@ -258,6 +266,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
             micStatus.textContent = saved ? count + " reps logged." : "Review your reps after the workout.";
             stopListening();
             if (saved) {
+              repLoggedKey = key;
               lastRepStatus.textContent = moves[index % moves.length] + " · " + count + " reps logged ✓";
               lastRepStatus.hidden = false;
               if (soundEnabled && window.speechSynthesis && window.SpeechSynthesisUtterance) {
@@ -402,6 +411,37 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     } catch (_) { /* Timing is independent of sound. */ }
   }
 
+  // Timing cues observe the same monotonic clock. They never change work/rest
+  // length, and spoken countdown numbers may not be captured as athlete reps.
+  function timingCues(key, phase, offset) {
+    if (!presented || startedAt === null || document.visibilityState === "hidden") return;
+    const canSpeak = soundEnabled && !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
+    const active = () => soundEnabled && lastCue === key && host.dataset.phase === phase &&
+      startedAt !== null && document.visibilityState !== "hidden";
+    if (phase === "work") {
+      if (offset < work * 500 || halfwayFor === key || work * 1000 - offset <= 1000) return;
+      // Preserve an interrupted rep acknowledgement being replayed after Work.
+      if (pendingAck) return;
+      halfwayFor = key;
+      if (canSpeak) {
+        stopVoice();
+        speakPaced(["Halfway"], active, undefined, 0);
+      }
+      return;
+    }
+    if (phase !== "rest") return;
+    if (countdownFor !== key) { countdownFor = key; countdownSecond = null; }
+    const remaining = Math.ceil((cycle * 1000 - offset) / 1000);
+    if (remaining < 1 || remaining > 5 || countdownSecond === remaining) return;
+    countdownSecond = remaining;
+    // While voice reps may still capture an unresolved set, the numeric
+    // clock is the countdown. An explicitly unavailable mic is safe to coach.
+    // A just-recorded count also gets priority over a concurrent timing cue.
+    if (!canSpeak || pendingAck || recognition || (voiceWanted && voiceCheck !== "unavailable" && repLoggedKey !== key)) return;
+    stopVoice();
+    speakPaced([String(remaining)], active, undefined, 0);
+  }
+
   function presentBoard() {
     if (presented) return;
     document.body.append(board);
@@ -501,7 +541,11 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000),
       phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move,
       working ? offset / (work * 1000) : (offset - work * 1000) / (rest * 1000));
-    if (startedAt !== null) signal(phase + ":" + index, phase, index, (cycle * 1000 - offset) / 1000);
+    if (startedAt !== null) {
+      const key = phase + ":" + index;
+      signal(key, phase, index, (cycle * 1000 - offset) / 1000);
+      timingCues(key, phase, offset);
+    }
   }
 
   function idle() {
@@ -511,6 +555,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     complete = false;
     lastCue = "";
     voiceFor = "";
+    repLoggedKey = "";
+    halfwayFor = "";
+    countdownFor = "";
+    countdownSecond = null;
     pendingAck = null;
     if (lastRepStatus) { lastRepStatus.hidden = true; lastRepStatus.textContent = ""; }
     stopListening();
