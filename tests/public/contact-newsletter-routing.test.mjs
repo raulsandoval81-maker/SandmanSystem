@@ -271,6 +271,7 @@ test("profile fields and interests are optional; local legacy forms keep existin
   writes=await simulateSignup("/locations/santa-ynez-valley/");
   assert.deepEqual(Array.from(writes[0].payload.interests),["combat","fitness","community-events","promotions"]);
   routingCheck(writes[1].payload,true);
+  assert.equal(writes[1].payload.message,"Homepage Stay Connected subscription");
   const root=read("public/index.html");
   assert.match(root,/id="homeNewsletterFirstName"[^>]*maxlength="80"/);
   assert.match(root,/id="homeNewsletterCity"[^>]*maxlength="120"/);
