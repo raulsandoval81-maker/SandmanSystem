@@ -222,35 +222,41 @@ async function mockFinder(registry,search){
   const inline=root.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
   let submit;
   const nodes={};
-  for(const id of ["academyFinder","academyCity","academyResultCard","academyResultStatus","academyResultName","academyResultSummary","academyResultOfferings","academyResultArea","academyResultLink","academyNoResult","academyExpansionCity","academyExpansionCityDisplay","academyExpansionForm","showAcademyExpansionForm","showAcademyExpansionFormEs"]){
+  for(const id of ["academyFinder","academyCity","academyResultCard","academyResultStatus","academyResultName","academyResultSummary","academyResultOfferings","academyResultArea","academyResultLink","academyNoResult","academyExpansionCity","academyExpansionCityDisplay","academyExpansionForm","academyExpansionStatus","showAcademyExpansionForm","showAcademyExpansionFormEs"]){
     nodes[id]={hidden:true,textContent:"",value:"",href:"",classList:{add:noOp,remove:noOp,toggle:noOp},scrollIntoView:noOp,removeAttribute:noOp,focus:noOp};
   }
+  nodes.academyExpansionForm.reset=noOp;
   nodes.academyFinder.addEventListener=(name,fn)=>submit=fn;
   nodes.academyCity.value=search;
   runInNewContext(inline,{document:{getElementById:id=>nodes[id]},fetch:async()=>({ok:true,json:async()=>registry}),console});
   await submit({preventDefault:noOp});
-  return nodes;
+  return {nodes,submit};
 }
 test("City Finder renders registry offerings and areas in one full dynamic card",async()=>{
   const registry=JSON.parse(read("public/locations/locations.json"));
-  const nodes=await mockFinder(registry,"Solvang");
+  const {nodes}=await mockFinder(registry,"Solvang");
   assert.equal(nodes.academyResultCard.hidden,false);
   assert.equal(nodes.academyResultName.textContent,"Santa Ynez Valley, CA");
   assert.equal(nodes.academyResultOfferings.textContent,"Wrestling · Muay Thai · Boxing · Fitness");
   assert.match(nodes.academyResultArea.textContent,/Solvang/);
   assert.equal(nodes.academyResultLink.href,"/locations/santa-ynez-valley/");
   const onlyBoxing={locations:[{...registry.locations[0],programs:["Path2Legend Boxing"],serviceAreas:["Santa Ynez Valley"]}]};
-  const boxing=await mockFinder(onlyBoxing,"Santa Ynez Valley");
+  const {nodes:boxing}=await mockFinder(onlyBoxing,"Santa Ynez Valley");
   assert.equal(boxing.academyResultOfferings.textContent,"Boxing");
-  const lompoc=await mockFinder(registry,"Lompoc");
+  const {nodes:lompoc}=await mockFinder(registry,"Lompoc");
   assert.equal(lompoc.academyResultStatus.textContent,"Coming Soon");
   assert.equal(lompoc.academyResultOfferings.textContent,"Programs vary by location.");
-  const unknown=await mockFinder(registry,"Santa Maria");
+  const {nodes:unknown,submit}=await mockFinder(registry,"Santa Maria");
   assert.equal(unknown.academyResultCard.hidden,true);
   assert.equal(unknown.academyExpansionCity.value,"Santa Maria");
+  unknown.academyExpansionForm.hidden=false;
+  unknown.academyCity.value="Solvang";
+  await submit({preventDefault:noOp});
+  assert.equal(unknown.academyExpansionForm.hidden,true);
+  assert.equal(unknown.academyResultCard.hidden,false);
 });
 
-test("national signup saves optional profile and interests without changing routing",async()=>{
+test("previous cached national signup remains compatible with selected interests",async()=>{
   const writes=await simulateSignup("/",true,{firstName:" Alex ",city:" Santa Maria ",boxes:[
     {value:"combat",checked:true},{value:"academy",checked:true},{value:"fitness",checked:false},
     {value:"bad",checked:true},{value:"combat",checked:true}
@@ -264,8 +270,15 @@ test("national signup saves optional profile and interests without changing rout
   assert.match(writes[1].payload.message,/Interests: combat, academy/);
   routingCheck(writes[1].payload,false);
 });
-test("profile fields and interests are optional; local legacy forms keep existing preferences",async()=>{
-  let writes=await simulateSignup("/",true,{firstName:"",city:"",boxes:[{value:"academy",checked:false}]});
+test("simple national newsletter saves optional name and city, not interest preferences",async()=>{
+  let writes=await simulateSignup("/",true,{firstName:" Alex ",city:" Santa Maria ",boxes:[]});
+  assert.equal(writes[0].payload.firstName,"Alex");
+  assert.equal(writes[0].payload.city,"Santa Maria");
+  assert.deepEqual(Array.from(writes[0].payload.interests),[]);
+  routingCheck(writes[1].payload,false);
+  assert.match(writes[1].payload.message,/City: Santa Maria/);
+  assert.doesNotMatch(writes[1].payload.message,/Interests:/);
+  writes=await simulateSignup("/",true,{firstName:"",city:"",boxes:[]});
   assert.deepEqual(Array.from(writes[0].payload.interests),[]);
   assert.ok(!("firstName" in writes[0].payload));assert.ok(!("city" in writes[0].payload));
   writes=await simulateSignup("/locations/santa-ynez-valley/");
@@ -275,8 +288,56 @@ test("profile fields and interests are optional; local legacy forms keep existin
   const root=read("public/index.html");
   assert.match(root,/id="homeNewsletterFirstName"[^>]*maxlength="80"/);
   assert.match(root,/id="homeNewsletterCity"[^>]*maxlength="120"/);
+  assert.doesNotMatch(root,/name="homeNewsletterInterest"|name="homeNewsletterPhone"/);
   for(const option of ["combat","academy","fitness"]){
-    assert.match(root,new RegExp('name="homeNewsletterInterest" type="checkbox" value="'+option+'"'));
+    assert.match(root,new RegExp('name="expansionInterest" type="checkbox" value="'+option+'"'));
   }
-  assert.doesNotMatch(root,/name="homeNewsletterPhone"/);
+});
+
+async function simulateExpansion(values={},interests=[],lang="en",valid=true){
+  const root=read("public/index.html");
+  const script=root.match(/<script type="module">\s*([\s\S]*?)<\/script>/)[1]
+    .replace(/^\s*import\s*\{[\s\S]*?\}\s*from\s*"[^"]+";\s*/,"");
+  let handler,auth=0,reset=0;
+  const writes=[];
+  const form={hidden:false,reportValidity:()=>valid,addEventListener:(_,fn)=>handler=fn,reset:()=>reset++};
+  const nodes={academyExpansionForm:form,academyExpansionSubmit:{disabled:false},academyExpansionStatus:{textContent:""},
+    academyExpansionCity:{value:"Santa Maria"},academyExpansionCityDisplay:{value:"Santa Maria"},
+    showAcademyExpansionForm:{addEventListener:noOp},showAcademyExpansionFormEs:{addEventListener:noOp}};
+  class Data {
+    get(key){return Object.hasOwn(values,key)?values[key]:({contactName:"Alex",email:"fixture@example.invalid",phone:"",city:"Santa Maria",message:"Two facilities available",contactConsent:"yes"})[key];}
+    getAll(){return interests;}
+  }
+  runInNewContext(script,{document:{documentElement:{lang},getElementById:id=>nodes[id]},window:{location:{pathname:"/"}},
+    FormData:Data,db:{},collection:(_,name)=>name,addDoc:async(name,payload)=>{writes.push({name,payload});},
+    ensureSignedIn:async()=>auth++,serverTimestamp:()=>123,console});
+  await handler({preventDefault:noOp});
+  return {writes,auth,reset,nodes};
+}
+test("expansion inquiry submits once to Admin with actual requested city and valid interests",async()=>{
+  const {writes,auth,reset,nodes}=await simulateExpansion({},["combat","academy","combat","bogus","fitness"]);
+  assert.equal(auth,1);assert.equal(reset,1);assert.equal(writes.length,1);
+  assert.equal(writes[0].name,"general_messages");
+  const payload=writes[0].payload;
+  routingCheck(payload,false);
+  assert.equal(payload.pipeline,"general-messaging");assert.equal(payload.source,"public-message-page");
+  assert.equal(payload.topic,"academy-expansion");assert.equal(payload.assignmentStatus,"UNASSIGNED");
+  assert.match(payload.message,/Requested city: Santa Maria/);
+  assert.match(payload.message,/Interests: Combat, Academy, Fitness/);
+  assert.match(payload.message,/Community notes: Two facilities available/);
+  assert.ok(!("requestedCity" in payload));
+  assert.equal(nodes.academyExpansionCity.value,"Santa Maria");
+  assert.match(nodes.academyExpansionStatus.textContent,/Received/);
+});
+test("expansion consent, city and field constraints reject invalid requests before auth",async()=>{
+  for(const values of [{contactConsent:""},{city:""},{contactName:" "},{email:"a"},{phone:"x".repeat(41)},{message:"x".repeat(3401)}]){
+    const result=await simulateExpansion(values);
+    assert.equal(result.writes.length,0);assert.equal(result.auth,0);
+  }
+  const invalid=await simulateExpansion({},[],"en",false);
+  assert.equal(invalid.writes.length,0);assert.equal(invalid.auth,0);
+  const optional=await simulateExpansion({message:"",phone:""},[],"es");
+  assert.equal(optional.writes.length,1);assert.equal(optional.writes[0].payload.language,"es");
+  assert.equal(optional.writes[0].payload.message,"Requested city: Santa Maria");
+  assert.match(optional.nodes.academyExpansionStatus.textContent,/Recibido/);
 });
