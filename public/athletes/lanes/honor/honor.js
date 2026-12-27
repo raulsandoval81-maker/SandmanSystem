@@ -61,6 +61,113 @@ function getSessionList(active) {
   if (Array.isArray(active?.data?.sessions) && active.data.sessions.length) return active.data.sessions;
   return [];
 }
+// Explicit, local-only browser speech when supported. On iPhone and other
+// unsupported browsers, the editable response supports the OS keyboard mic.
+// Spoken text is never a submission; the athlete reviews it before Submit.
+function mountHonorDictation(root) {
+  const fields = Array.from(root.querySelectorAll(".honor-answer, #honor-response")).filter(field => !field.disabled);
+  const buttons = [];
+  let active = null;
+  let epoch = 0;
+  let timer;
+  let locked = false;
+  const Speech = window.SpeechRecognition;
+  const request = { langs: ["en-US"], processLocally: true };
+  const keyboard = "Tap your keyboard’s microphone to dictate, then review your response.";
+  function stop(message = "Review your response before submitting.") {
+    ++epoch;
+    clearTimeout(timer);
+    if (!active) return;
+    const previous = active;
+    active = null;
+    try { previous.recognition?.abort(); } catch (_) {}
+    previous.button.textContent = "Speak response";
+    previous.status.textContent = message;
+  }
+  for (const field of fields) {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.4rem 0;";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lesson-action";
+    button.style.minHeight = "44px";
+    button.textContent = "Speak response";
+    const status = document.createElement("span");
+    status.setAttribute("role", "status");
+    status.style.fontSize = ".85rem";
+    row.append(button, status);
+    field.after(row);
+    buttons.push(button);
+    button.addEventListener("click", async () => {
+      if (locked || field.disabled) return;
+      if (active?.field === field) {
+        const current = active;
+        if (!current.recognition || current.stopping) { stop(); field.focus(); return; }
+        current.stopping = true;
+        current.status.textContent = "Finishing dictation…";
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (active === current) stop(); }, 5000);
+        try { current.recognition.stop(); } catch (_) { stop(); }
+        return;
+      }
+      stop();
+      // Focusing directly from the tap opens the native keyboard on mobile.
+      field.focus();
+      if (!Speech || !("processLocally" in Speech.prototype) || typeof Speech.available !== "function") {
+        status.textContent = keyboard;
+        return;
+      }
+      const token = ++epoch;
+      const state = { field, button, status, recognition: null };
+      active = state;
+      button.textContent = "Stop dictation";
+      status.textContent = "Checking on-device microphone…";
+      const valid = () => token === epoch && active === state && !locked && !field.disabled &&
+        field.isConnected && document.visibilityState !== "hidden";
+      timer = setTimeout(() => { if (valid()) stop(keyboard); }, 10000);
+      try {
+        const availability = await Speech.available(request);
+        if (!valid()) return;
+        clearTimeout(timer);
+        if (availability !== "available") { stop(keyboard); return; }
+        const input = new Speech();
+        input.processLocally = true;
+        if (input.processLocally !== true) { stop(keyboard); return; }
+        input.lang = "en-US";
+        input.continuous = true;
+        input.interimResults = false;
+        state.recognition = input;
+        input.onresult = event => {
+          if (!valid()) return;
+          const chunks = [];
+          for (let i = event.resultIndex ?? 0; i < event.results.length; i++) {
+            if (event.results[i].isFinal) chunks.push(event.results[i][0].transcript.trim());
+          }
+          const spoken = chunks.filter(Boolean).join(" ");
+          if (spoken) {
+            field.value += (field.value && !/\s$/.test(field.value) ? " " : "") + spoken;
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+            status.textContent = "Listening… stop when finished.";
+          }
+        };
+        input.onerror = () => { if (valid()) stop(keyboard); };
+        input.onend = () => { if (valid()) stop(); };
+        timer = setTimeout(() => { if (valid()) stop("Review your text, or tap Speak response to continue."); }, 120000);
+        input.start();
+        status.textContent = "Listening… stop when finished.";
+      } catch (_) {
+        if (valid()) stop(keyboard);
+      }
+    });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stop(); });
+  window.addEventListener("pagehide", () => stop());
+  return {
+    isActive: () => !!active,
+    lock(value) { locked = value; if (value) stop(); buttons.forEach(button => { button.disabled = value; }); },
+  };
+}
+
 async function loadHonorSession() {
   if (!container) return;
   try {
@@ -481,8 +588,10 @@ container.innerHTML = `
     const btn = document.getElementById("honor-submit");
     const status = document.getElementById("honor-status");
     const singleResponseEl = document.getElementById("honor-response");
+    const dictation = mountHonorDictation(container);
 
     btn.onclick = async () => {
+      if (dictation.isActive()) { status.textContent = "Stop dictation and review your response before submitting."; return; }
       let body = "";
 
       const answerEls = Array.from(document.querySelectorAll(".honor-answer"));
@@ -504,6 +613,7 @@ container.innerHTML = `
       }
 
       btn.disabled = true;
+      dictation.lock(true);
       status.textContent = "Submitting...";
 
       try {
@@ -533,6 +643,7 @@ container.innerHTML = `
         console.error("Honor submit error:", err);
         status.textContent = "Error submitting (see console).";
         btn.disabled = false;
+        dictation.lock(false);
       }
     };
   } catch (e) {
