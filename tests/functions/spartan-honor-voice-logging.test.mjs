@@ -30,7 +30,7 @@ function setupNodes() {
     get processLocally(){return this.local;}
     set processLocally(v){this.local=v;}
     constructor(){captures.push(this);}
-    start(){this.started=true;}
+    start(){this.started=true;this.onstart?.();}
     abort(){this.aborted=true;}
     stop(){this.stopped=true;}
     result(text){const result=[{transcript:text}];result.isFinal=true;this.onresult?.({results:[result],resultIndex:0});}
@@ -52,7 +52,7 @@ async function setupClock({supported=true,voice=true,rest=25}={}) {
     localStorage:{getItem:()=>voice?"on":"off"},});
   if(!supported)delete c.context.window.SpeechRecognition;
   runInNewContext(mount+"\nmountSpartanClock(root,workout,opts)",c.context);
-  select("start").click(); await Promise.resolve();await Promise.resolve();
+  select("start").click(); await new Promise(resolve=>setImmediate(resolve));
   return {...c,host,select,writes};
 }
 test("Spartan listens beyond the old limit without stopping or extending the clock",async()=>{
@@ -106,4 +106,77 @@ test("Honor unsupported browser focuses keyboard and never opens a speech servic
   const helper=runInNewContext(honorMount+"\nmountHonorDictation(root)",c.context);
   const [button,status]=field.afterNodes[0].children;await button.click();assert.equal(field.focused,true);
   assert.match(status.textContent,/keyboard’s microphone/);assert.equal(helper.isActive(),false);assert.equal(c.captures.length,0);
+});
+
+const resultsSource = readFileSync("public/assets/js/spartan-workout-results.js","utf8").replaceAll("export function","function");
+async function setupVoiceFeedback({supported=true,availability="available",promptHangs=false}={}) {
+  const c=setupNodes(), host=c.node(), nodes=new Map(), resultRoot=c.node(), post=c.node();
+  host.querySelector=k=>{if(!nodes.has(k))nodes.set(k,c.node());return nodes.get(k);};
+  const select=name=>host.querySelector("[data-clock-"+name+"]");
+  const says=[],canceled=[];
+  let speaking=null;
+  const {setTimeout,clearTimeout}=c.context;
+  c.context.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  c.context.window.speechSynthesis={
+    cancel(){if(speaking){canceled.push(speaking.u.text);clearTimeout(speaking.job);speaking=null;}},
+    speak(u){says.push(u.text);if(promptHangs&&u.text==="Rest. Reps?"){speaking={u};return;}
+      const job=setTimeout(()=>{speaking=null;u.onend?.();},600);speaking={u,job};},
+  };
+  if(!supported) delete c.context.window.SpeechRecognition;
+  else c.context.window.SpeechRecognition.available=async()=>availability;
+  Object.assign(c.context,{root:{querySelector:k=>k==="[data-spartan-clock]"?host:k==="[data-spartan-results]"?resultRoot:post},
+    workout:{rounds:1,interval:{workSec:5,restSec:25},sequence:["Push-ups","Squats"]},
+    opts:{editable:true,preferenceKey:"test"},localStorage:{getItem:()=>"on"}});
+  const summary=runInNewContext(resultsSource+"\n"+mount+"\nmountSpartanClock(root,workout,opts)",c.context);
+  await new Promise(resolve=>setImmediate(resolve));
+  const setup=c.made.find(n=>n.className==="spartan-rep-preference");
+  const mic=c.made.find(n=>n.className==="spartan-mic-status");
+  const last=c.made.find(n=>n.className==="spartan-mic-status spartan-last-rep");
+  const total=c.made.find(n=>n.className==="spartan-results-total");
+  select("start").click();
+  return {...c,host,select,summary,setup,mic,last,total,says,canceled};
+}
+test("single-shot recognition logs to the actual rep table and keeps confirmation visible",async()=>{
+  const c=await setupVoiceFeedback();
+  assert.match(c.setup.textContent,/On-device voice available/);
+  c.advance(5000);c.advance(20000);
+  assert.equal(c.captures.length,1);assert.equal(c.captures[0].continuous,false);
+  assert.equal(c.captures[0].processLocally,true);
+  c.captures[0].result("twenty five reps");
+  assert.match(c.mic.textContent,/25 reps logged/);assert.match(c.last.textContent,/Push-ups · 25 reps logged/);
+  assert.equal(c.last.hidden,false);assert.match(c.total.textContent,/25 recorded reps/);
+  assert.match(c.summary.evidence(),/Round 1: 25, —/);assert.ok(c.says.includes("25 logged"));
+  assert.equal(c.select("time").textContent,"0:05");
+  c.advance(5000);assert.equal(c.host.dataset.phase,"work");assert.equal(c.last.hidden,false);
+});
+test("a stalled rest prompt opens the microphone via watchdog without changing time",async()=>{
+  const c=await setupVoiceFeedback({promptHangs:true});c.advance(5000);c.advance(2000);
+  assert.equal(c.captures.length,1);assert.ok(c.canceled.includes("Rest. Reps?"));
+  c.captures[0].result("14");assert.match(c.summary.evidence(),/Round 1: 14, —/);
+  c.advance(23000);assert.equal(c.host.dataset.phase,"work");
+});
+test("late confirmation is visible and replayed after the next move call, not delaying work",async()=>{
+  const c=await setupVoiceFeedback();c.advance(5000);c.advance(24700);
+  c.captures[0].result("19");assert.match(c.last.textContent,/19 reps logged/);
+  c.advance(300);assert.equal(c.host.dataset.phase,"work");assert.equal(c.select("time").textContent,"0:05");
+  assert.ok(c.canceled.includes("19 logged"));assert.equal(c.last.hidden,false);
+  c.advance(3200);
+  assert.equal(c.says.filter(s=>s==="19 logged").length,2);
+  assert.equal(c.host.dataset.phase,"work");assert.match(c.summary.evidence(),/Round 1: 19, —/);
+});
+test("unavailable local microphone is explicit; missing reps remain blank",async()=>{
+  const c=await setupVoiceFeedback({supported:false});
+  assert.match(c.setup.textContent,/recognition unavailable/);
+  c.advance(5000);c.advance(3000);
+  assert.equal(c.captures.length,0);assert.match(c.mic.textContent,/Enter your reps in the summary/);
+  assert.equal(c.last.hidden,true);assert.match(c.summary.evidence(),/Round 1: —, —/);
+});
+test("an ambiguous single-shot result retries and accepts a later valid count",async()=>{
+  const c=await setupVoiceFeedback();c.advance(5000);c.advance(1000);
+  c.captures[0].result("twenty or thirty");c.captures[0].onend();
+  assert.match(c.summary.evidence(),/Round 1: —, —/);
+  c.advance(1000);assert.equal(c.captures.length,2);
+  c.captures[1].result("21");
+  assert.match(c.summary.evidence(),/Round 1: 21, —/);
+  assert.match(c.last.textContent,/21 reps logged/);
 });
