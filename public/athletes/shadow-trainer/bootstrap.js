@@ -16,9 +16,10 @@ async function loadAssignedTrainer() {
     return;
   }
   Object.assign(document.body.dataset, { assignedSport: route.discipline, assignedJourney: route.journey, assignedTier: route.tier });
-  await import("/athletes/shadow-trainer/pilot-timer-v1.js?v=coach-pass-1");
+  await import("/athletes/shadow-trainer/pilot-timer-v1.js?v=training-polish-1");
   if (auth.currentUser?.uid !== user.uid) return;
   message.hidden = true;
+  document.getElementById("shadowAccess").hidden = true;
   content.hidden = false;
   onAuthStateChanged(auth, next => {
     if (next?.uid !== user.uid) window.location.replace("/athletes/arsenal/");
