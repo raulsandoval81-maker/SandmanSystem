@@ -1,4 +1,4 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=3";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=visual-align-1";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
@@ -285,8 +285,6 @@ backBtn?.addEventListener("click", () => {
             <b>Moves:</b> ${esc(String(session.movesPerCycle || sequence.length || ""))}
           </div>
 
-          ${spartan ? SPARTAN_CLOCK : ""}
-
           ${
             sequence.length
               ? `
@@ -310,6 +308,7 @@ backBtn?.addEventListener("click", () => {
               `
               : ""
           }
+          ${spartan ? SPARTAN_CLOCK : ""}
         </div>
       </div>
 
@@ -565,8 +564,8 @@ async function renderFirstSpartanPreview() {
         <div class="session-block">
           <h3>Session Plan</h3>
           <p>${workout.rounds} rounds · ${workout.interval.workSec}s work / ${workout.interval.restSec}s rest</p>
-          ${SPARTAN_CLOCK}
           <ul>${workout.sequence.map(move => `<li>${esc(move)}</li>`).join("")}</ul>
+          ${SPARTAN_CLOCK}
         </div>
       </section>`;
     mountSpartanClock(container, workout);

@@ -182,3 +182,69 @@
 [data-spartan-clock] .spartan-logging-preference {
   margin: 0; font-weight: 600;
 }
+
+/* A compact lesson setup; a self-contained, room-readable workout board.
+   Override the lesson-shell inset only in this clock, never in the review. */
+.athlete-lane-page [data-spartan-clock][data-view="setup"],
+.athlete-lane-page[data-lesson-shell] [data-spartan-clock][data-view="setup"] {
+  /* Keep the F8 and F4 setup compact without adding a lesson-shell dependency. */
+  margin: .8rem 0 0;
+  padding: .8rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--athlete-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--athlete-ink);
+}
+[data-spartan-clock][data-view="setup"] h3 { margin: 0 0 .5rem; font-size: 1rem; color: var(--athlete-ink); }
+[data-spartan-clock][data-view="setup"] .spartan-voice-setup {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .4rem .7rem; width: 100%; margin: .3rem 0; padding: 0; border: 0;
+}
+[data-spartan-clock][data-view="setup"] .spartan-voice-setup[hidden] { display: none; }
+[data-spartan-clock][data-view="setup"] .spartan-voice-setup p {
+  margin: 0; color: var(--athlete-muted); font-size: .88rem; text-align: left;
+}
+[data-spartan-clock][data-view="setup"] .spartan-mic-status {
+  margin: .35rem 0; color: var(--athlete-muted); text-align: left;
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls {
+  width: 100%; margin-top: .5rem;
+}
+[data-spartan-clock][data-view="setup"] .lesson-action {
+  margin: 0; min-width: 0; min-height: 44px; padding: .55rem .85rem;
+  border: 1px solid var(--athlete-line); border-radius: .65rem;
+  background: var(--athlete-navy); color: #fff; font: inherit; font-weight: 750;
+  cursor: pointer;
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-settings] {
+  grid-column: 1 / -1; grid-row: 1; justify-self: end; width: auto;
+  background: transparent; color: var(--athlete-ink);
+}
+[data-spartan-clock][data-view="setup"] .spartan-voice-setup .lesson-action {
+  width: auto; background: transparent; color: var(--athlete-ink);
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-controls [data-clock-start] {
+  min-height: 52px; grid-row: 3; width: 100%;
+}
+[data-spartan-clock][data-view="setup"] .spartan-clock-settings { grid-row: 2; }
+[data-spartan-clock] .spartan-clock-settings[hidden] { display: none; }
+
+.athlete-lane-page .spartan-clock-board [data-spartan-clock],
+.athlete-lane-page[data-lesson-shell] .spartan-clock-board [data-spartan-clock] {
+  background: #111924; color: #f7f5ed; border-color: #344051;
+  margin: 0; padding: clamp(14px, 4vw, 28px); border-radius: 24px;
+}
+.spartan-clock-board [data-spartan-clock] [data-clock-time] {
+  color: #fff; font-size: clamp(2.2rem, 10vw, 4.75rem); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.spartan-clock-board [data-spartan-clock] .spartan-clock-move { color: #fff; }
+.spartan-clock-board [data-spartan-clock] :is(.spartan-clock-round,.spartan-clock-next) { color: #cfd7e4; }
+.spartan-clock-board [data-spartan-clock] .spartan-clock-rim {
+  /* Match the countdown ring proportions on Shadow Training. */
+  width: min(100%, 17rem, 34vh);
+  min-width: min(8rem, 60vw);
+  background: radial-gradient(circle, #0b1119 0 61%, transparent 62%),
+    conic-gradient(from 0deg, var(--spartan-accent) var(--spartan-progress), #384355 0);
+}

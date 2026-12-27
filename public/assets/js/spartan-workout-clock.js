@@ -104,7 +104,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     voiceSetup = document.createElement("div");
     voiceSetup.className = "spartan-voice-setup";
     const setupHint = document.createElement("p");
-    setupHint.textContent = "Want to say your rep count instead of typing it? Turn on voice reps before you start.";
+    setupHint.textContent = "Voice reps are optional.";
     voiceSetup.append(setupHint, voiceButton);
     loggingPreference = document.createElement("p");
     loggingPreference.className = "spartan-logging-preference";

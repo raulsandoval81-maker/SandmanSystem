@@ -1,4 +1,4 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=3";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=visual-align-1";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
@@ -542,10 +542,9 @@ ${esc(coachReminder)}
               `
               : ""
           }
+          ${spartan ? SPARTAN_CLOCK : ""}
         </div>
       </div>
-
-      ${spartan ? `<div class="lane-card">${SPARTAN_CLOCK}</div>` : ""}
       <div class="lane-card" style="margin-top:14px;" ${spartan ? `data-spartan-post ${existing ? "" : "hidden"}` : ""}>
         <div style="font-weight:900;margin-bottom:.4rem;">${spartan ? 'Post-workout summary' : 'Respond'}</div>
         ${spartan ? '<section class="lesson-inset" data-spartan-results></section>' : ""}
