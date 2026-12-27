@@ -1,0 +1,189 @@
+/* Management Home only. Existing workspace pages keep their own layout. */
+.management-home .workspace-heading {
+  margin-bottom: 12px;
+}
+.management-home .workspace-heading h2 {
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  margin: 0 0 3px;
+}
+.management-home .workspace-heading p {
+  margin: 0;
+}
+.management-home .scope-strip {
+  margin-bottom: 22px;
+  box-shadow: none;
+}
+.management-home .scope-item {
+  padding: 11px 14px;
+}
+.management-home .scope-item p {
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+.management-home-workspace {
+  min-width: 0;
+}
+.management-home-workspace [hidden] {
+  display: none !important;
+}
+.management-quick-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line, #e5d8b9);
+  border-radius: 15px;
+  background: var(--surface-soft, #faf6ec);
+}
+.management-quick-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 47px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text, #111827);
+  font-weight: 780;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.management-quick-tabs button:hover {
+  border-color: var(--gold-strong, #c9a227);
+}
+.management-quick-tabs button[aria-selected="true"] {
+  color: #fffdf8;
+  background: #141922;
+  border-color: #c9a227;
+  box-shadow: inset 0 -2px 0 #c9a227;
+}
+.management-quick-tabs button:focus-visible,
+.management-quick-link:focus-visible {
+  outline: 2px solid var(--gold-strong, #c9a227);
+  outline-offset: 3px;
+}
+.management-quick-panel {
+  min-width: 0;
+  padding: clamp(15px, 2.8vw, 24px) 0 0;
+  margin-bottom: 12px;
+}
+.management-quick-heading {
+  margin-bottom: 12px;
+}
+.management-quick-heading h2 {
+  margin: 0 0 3px;
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+.management-quick-heading p {
+  margin: 0;
+  color: var(--muted, #68707c);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.management-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.management-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 86px;
+  padding: 15px;
+  border: 1px solid var(--line, #e5d8b9);
+  border-radius: 12px;
+  background: var(--surface, #fffdf8);
+  color: var(--text, #111827);
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.management-quick-link:hover {
+  border-color: var(--gold-strong, #c9a227);
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+.management-quick-link-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.management-quick-link h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 850;
+}
+.management-quick-link p {
+  margin: 0;
+  color: var(--muted, #68707c);
+  font-size: .81rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.management-quick-link p.management-quick-detail {
+  margin-top: 5px;
+  color: var(--text, #111827);
+  font-weight: 650;
+}
+.management-quick-metric {
+  flex: 0 0 auto;
+  max-width: 94px;
+  text-align: right;
+}
+.management-quick-metric strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.management-quick-metric span {
+  display: block;
+  color: var(--muted, #68707c);
+  font-size: .68rem;
+  line-height: 1.25;
+}
+.management-quick-arrow {
+  flex: 0 0 auto;
+  font-size: 1.2rem;
+  font-weight: 850;
+  color: #8a6b17;
+}
+.management-home #status {
+  margin-top: 12px;
+  min-height: 0;
+  font-size: .78rem;
+}
+@media (max-width: 780px) {
+  .management-quick-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .management-quick-tabs button {
+    flex: 1 1 28%;
+    font-size: .88rem;
+  }
+  .management-home .scope-strip {
+    grid-template-columns: 1fr;
+    margin-bottom: 16px;
+  }
+  .management-home .scope-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .management-home .scope-title {
+    flex: 0 0 64px;
+    margin: 0;
+  }
+  .management-home .scope-item p {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .management-quick-link { transition: none; }
+}
