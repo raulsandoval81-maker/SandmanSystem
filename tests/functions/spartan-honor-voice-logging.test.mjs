@@ -42,7 +42,7 @@ function setupNodes() {
   };
   return {node,made,captures,context,advance(ms){const target=now+ms;while(now<target){now=Math.min(target,now+100);tick?.();for(const [id,t] of [...timers])if(t.at<=now&&timers.delete(id))t.fn();}}};
 }
-async function setupClock({supported=true,voice=true,rest=5}={}) {
+async function setupClock({supported=true,voice=true,rest=25}={}) {
   const c=setupNodes(), host=c.node(), nodes=new Map(), writes=[];
   host.querySelector=k=>{if(!nodes.has(k))nodes.set(k,c.node());return nodes.get(k);};
   const select=name=>host.querySelector("[data-clock-"+name+"]");
@@ -53,37 +53,38 @@ async function setupClock({supported=true,voice=true,rest=5}={}) {
   if(!supported)delete c.context.window.SpeechRecognition;
   runInNewContext(mount+"\nmountSpartanClock(root,workout,opts)",c.context);
   select("start").click(); await Promise.resolve();await Promise.resolve();
-  const panel=c.made.find(n=>n.className==="spartan-rep-panel");
-  return {...c,host,select,panel,input:panel.children[0],listen:panel.children[1],confirm:panel.children[2],skip:panel.children[3],writes};
+  return {...c,host,select,writes};
 }
-test("Spartan holds at every rest with no forced continuation; reviews voice then resumes full rest",async()=>{
-  const c=await setupClock(); c.advance(4000);
-  assert.equal(c.panel.hidden,false);assert.equal(c.select("state-label").textContent,"Log reps");assert.equal(c.select("time").textContent,"0:05");
+test("Spartan listens beyond the old limit without stopping or extending the clock",async()=>{
+  const c=await setupClock();c.advance(4000);
+  assert.equal(c.host.dataset.phase,"rest");assert.equal(c.select("time").textContent,"0:25");
   c.advance(20000);assert.equal(c.captures.length,1);assert.equal(c.captures[0].aborted,undefined);
-  c.captures[0].result("twenty five");assert.equal(c.input.value,"25");assert.deepEqual(c.writes,[]);
-  c.advance(45000);assert.equal(c.select("time").textContent,"0:05");assert.equal(c.panel.hidden,false);
-  c.input.value="26";c.confirm.click();assert.deepEqual(c.writes,[[0,26]]);assert.equal(c.panel.hidden,true);
-  c.advance(5000);assert.equal(c.select("move").textContent,"Squats");
-  c.advance(4000);assert.equal(c.panel.hidden,false);c.advance(60000);assert.equal(c.panel.hidden,false);
-  c.skip.click();assert.deepEqual(c.writes,[[0,26]]);assert.equal(c.panel.hidden,true);
+  assert.equal(c.select("time").textContent,"0:05");
+  c.captures[0].result("twenty five");assert.deepEqual(c.writes,[[0,25]]);
+  c.advance(5000);assert.equal(c.host.dataset.phase,"work");assert.equal(c.select("move").textContent,"Squats");
+  c.advance(4000);assert.equal(c.host.dataset.phase,"complete");
+  c.advance(19000);c.captures[1].result("twenty six");assert.deepEqual(c.writes,[[0,25],[1,26]]);
 });
-test("Spartan unsupported local voice stays manual and exit never starts the next set",async()=>{
-  const c=await setupClock({supported:false,rest:2});c.advance(4000);assert.equal(c.panel.hidden,false);
-  c.select("settings").click(); c.select("exit").click();assert.equal(c.panel.hidden,true);c.advance(30000);
-  c.select("start").click();assert.equal(c.panel.hidden,false);
-  c.listen.click();assert.equal(c.input.focused,true);
-  c.input.value="zero";c.confirm.click();assert.deepEqual(c.writes,[[0,0]]);
-  c.advance(2000);assert.equal(c.select("move").textContent,"Squats");
+test("Spartan rest silence restarts the recognizer and the exact work transition cancels stale speech",async()=>{
+  const c=await setupClock({rest:5});c.advance(4000);
+  const first=c.captures[0];first.onerror({error:"no-speech"});first.onend();
+  c.advance(1000);assert.equal(c.captures.length,2);
+  c.advance(4000);assert.equal(c.host.dataset.phase,"work");assert.equal(c.captures[1].aborted,true);
+  first.result("17");c.captures[1].result("18");assert.deepEqual(c.writes,[]);
+});
+test("Spartan unsupported local voice does not delay the workout",async()=>{
+  const c=await setupClock({supported:false,rest:2});c.advance(4000);assert.equal(c.host.dataset.phase,"rest");
+  c.advance(2000);assert.equal(c.select("move").textContent,"Squats");assert.equal(c.captures.length,0);
 });
 test("Spartan voice off leaves workout timing unchanged",async()=>{
-  const c=await setupClock({voice:false});c.advance(4000);assert.equal(c.panel.hidden,true);
+  const c=await setupClock({voice:false,rest:5});c.advance(4000);assert.equal(c.host.dataset.phase,"rest");
   c.advance(5000);assert.equal(c.select("move").textContent,"Squats");
-  c.advance(4000);assert.equal(c.host.dataset.phase,"complete");assert.equal(c.panel.hidden,true);assert.deepEqual(c.writes,[]);
+  c.advance(4000);assert.equal(c.host.dataset.phase,"complete");assert.equal(c.captures.length,0);assert.deepEqual(c.writes,[]);
 });
 test("zero-rest workouts keep their continuous interval and prompt only at finish",async()=>{
-  const c=await setupClock({rest:0});c.advance(4000);assert.equal(c.panel.hidden,true);
-  c.advance(4000);assert.equal(c.panel.hidden,false);
-  c.input.value="20"; c.confirm.click();assert.deepEqual(c.writes,[[1,20]]);
+  const c=await setupClock({rest:0});c.advance(4000);assert.equal(c.host.dataset.phase,"work");assert.equal(c.captures.length,0);
+  c.advance(4000);assert.equal(c.host.dataset.phase,"complete");c.captures[0].result("20");
+  assert.deepEqual(c.writes,[[1,20]]);
 });
 test("Honor dictation appends only final text, waits for stop, and leaves submission to athlete",async()=>{
   const c=setupNodes(), first=c.node("textarea"), second=c.node("textarea"), locked=c.node("textarea");locked.disabled=true;first.value="Existing";

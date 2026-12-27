@@ -79,11 +79,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let recognition = null;
   let voiceEpoch = 0;
   let voiceTimer;
+  let voiceRetry;
   let cueTimer;
   let cueEpoch = 0;
   let voiceFor = "";
-  let pendingRep = null;
-  let repPanel, repInput, repListen, repConfirm, repSkip;
   let voiceButton;
   let setupStatus;
   let loggingPreference;
@@ -116,43 +115,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     micStatus.setAttribute("role", "status");
     micStatus.className = "spartan-mic-status";
     micStatus.hidden = true;
-    repPanel = document.createElement("div");
-    repPanel.className = "spartan-rep-panel";
-    repPanel.hidden = true;
-    repInput = document.createElement("input");
-    repInput.type = "text";
-    repInput.inputMode = "text";
-    repInput.maxLength = 12;
-    repInput.placeholder = "Reps";
-    repInput.setAttribute("aria-label", "Reps for completed set");
-    repListen = document.createElement("button");
-    repConfirm = document.createElement("button");
-    repSkip = document.createElement("button");
-    for (const [button, caption] of [[repListen, "Speak reps"], [repConfirm, "Confirm reps"], [repSkip, "Skip"]]) {
-      button.type = "button";
-      button.className = "lesson-action";
-      button.textContent = caption;
-    }
-    repPanel.append(repInput, repListen, repConfirm, repSkip);
-    repListen.addEventListener("click", () => {
-      stopVoice();
-      if (pendingRep) {
-        if (!voiceEnabled) repInput.focus();
-        listenForReps(pendingRep.key, pendingRep.index);
-      }
-    });
-    repConfirm.addEventListener("click", () => {
-      const count = repCount(repInput.value);
-      if (count === null) { micStatus.textContent = "Enter one number from 0 to 999."; return; }
-      if (!pendingRep || !results.log(pendingRep.index, count)) {
-        micStatus.textContent = "This set already has a count. You can edit it in the summary, or skip.";
-        return;
-      }
-      finishRep();
-    });
-    repSkip.addEventListener("click", finishRep);
     options.prepend(loggingPreference, voiceButton);
-    host.querySelector(".spartan-clock-controls").before(setupStatus, micStatus, repPanel);
+    host.querySelector(".spartan-clock-controls").before(setupStatus, micStatus);
     renderVoicePreference();
     voiceButton.addEventListener("click", () => {
       voiceWanted = !voiceWanted;
@@ -164,8 +128,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       voiceButton.disabled = false;
       setVoice(false);
       stopVoice();
-      micStatus.hidden = !pendingRep;
-      if (pendingRep) micStatus.textContent = "Enter your count or skip.";
+      micStatus.hidden = true;
       renderVoicePreference();
       if (voiceWanted) prepareVoice(true);
     });
@@ -177,8 +140,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (loggingPreference) loggingPreference.textContent = !voiceWanted
       ? "Rep prompts off. Enter reps manually in the summary."
       : voiceEnabled
-        ? "Voice reps on. Confirm each count before continuing. Audio is not saved or sent."
-        : "Rep prompts on. Confirm or skip each count; use your keyboard if local speech is unavailable.";
+        ? "Voice reps on. Say one number anytime during the rest break. Audio is not saved or sent."
+        : "Rep prompts on. Local voice capture requires browser microphone permission and support; otherwise enter reps in the summary.";
     if (setupStatus) setupStatus.textContent = voiceWanted ? "Rep prompts on · microphone permission may be needed" : "Rep prompts off · manual entry";
   }
 
@@ -217,116 +180,92 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   function stopListening() {
     ++voiceEpoch;
     clearTimeout(voiceTimer);
+    clearTimeout(voiceRetry);
     const active = recognition;
     recognition = null;
     try { active?.abort(); } catch (_) {}
   }
 
-  function showRepPanel() {
-    if (!pendingRep || !presented) return;
-    repPanel.hidden = false;
-    micStatus.hidden = false;
-    micStatus.textContent = "How many reps? Speak or enter a number, then confirm.";
-    start.disabled = true;
-    if (review) review.hidden = true;
-  }
-
-  function finishRep() {
-    const item = pendingRep;
-    if (!item) return;
-    pendingRep = null;
-    stopListening();
-    stopVoice();
-    repPanel.hidden = true;
-    micStatus.hidden = true;
-    repInput.value = "";
-    if (item.final) {
-      if (review) review.hidden = false;
-      review?.click();
-      return;
-    }
-    start.disabled = false;
-    start.textContent = "Pause Workout";
-    startedAt = performance.now();
-    tick();
-    if (!complete && startedAt !== null) job = setInterval(tick, 100);
-  }
-
-  function beginRep(key, index, final) {
-    if (!voiceWanted || voiceFor === key || !presented) return false;
+  function listenForReps(key, index, restLeft, final = false) {
+    if (!voiceWanted || voiceFor === key || restLeft <= 0 || document.visibilityState === "hidden") return;
     voiceFor = key;
     stopListening();
-    stopVoice();
-    stopTone();
-    // No work or rest time is consumed while confirming the completed set.
-    elapsed = final ? duration : (index * cycle + work) * 1000;
-    startedAt = null;
-    clearInterval(job);
-    pendingRep = { key, index, final };
-    repInput.value = "";
-    showRepPanel();
-    label.textContent = final ? "Log your final set" : "Log reps before rest";
-    stateLabel.textContent = "Log reps";
-    const valid = () => pendingRep?.key === key && presented && document.visibilityState !== "hidden";
-    if (soundEnabled && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-      speakPaced(final ? ["Workout complete", "How many reps in the last set?"] : ["Rest", "How many reps?"], valid,
-        () => listenForReps(key, index));
-    } else listenForReps(key, index);
-    return true;
-  }
-
-  function listenForReps(key, index) {
-    if (!pendingRep || pendingRep.key !== key || pendingRep.index !== index || !presented ||
-        document.visibilityState === "hidden") return;
-    stopListening();
     const epoch = voiceEpoch;
-    const valid = () => epoch === voiceEpoch && presented && pendingRep?.key === key &&
+    // Include the entire available rest interval, rather than an 8.5s cap.
+    // Work/rest timing remains authoritative; the next work cue cancels capture.
+    const deadline = performance.now() + Math.max(0, restLeft * 1000);
+    const valid = () => epoch === voiceEpoch && presented &&
+      (final ? complete && host.dataset.phase === "complete" : startedAt !== null && host.dataset.phase === "rest") &&
+      lastCue === key && performance.now() < deadline &&
       document.visibilityState !== "hidden";
-    if (!voiceWanted || !voiceEnabled) {
-      micStatus.textContent = "Enter your reps or use your keyboard microphone, then confirm.";
-      return;
+    micStatus.textContent = voiceEnabled ? "How many reps? Say one number during the break." : "How many reps? Enter the count in the summary.";
+    const finish = () => {
+      stopListening();
+      micStatus.textContent = "Add any missing reps in the summary.";
+    };
+    const listen = () => {
+      if (!valid()) return;
+      if (!voiceEnabled || !voiceWanted) { micStatus.textContent = "Enter your reps in the summary."; return; }
+      try {
+        const input = new Speech();
+        input.processLocally = true;
+        if (input.processLocally !== true) throw new Error("Local-only recognition unavailable");
+        input.lang = lang;
+        input.continuous = true;
+        input.interimResults = false;
+        recognition = input;
+        micStatus.textContent = final ? "Listening for your last set…" : "Listening until the break ends…";
+        input.onresult = event => {
+          if (!valid() || recognition !== input) return;
+          for (let i = event.resultIndex ?? 0; i < (event.results?.length ?? 0); i++) {
+            if (event.results[i].isFinal === false) continue;
+            const count = repCount(event.results[i]?.[0]?.transcript);
+            if (count === null) continue;
+            const saved = results.log(index, count);
+            micStatus.textContent = saved ? count + " reps logged." : "Review your reps after the workout.";
+            stopListening();
+            if (saved && soundEnabled && window.SpeechSynthesisUtterance) {
+              try { window.speechSynthesis?.speak(new window.SpeechSynthesisUtterance(count + " logged")); } catch (_) {}
+            }
+            return;
+          }
+          micStatus.textContent = "Say one number. Still listening…";
+        };
+        input.onerror = event => {
+          if (!valid() || recognition !== input) return;
+          if (["not-allowed","service-not-allowed","language-not-supported","audio-capture"].includes(event.error)) {
+            setVoice(false);
+            micStatus.textContent = "Microphone unavailable. Add your reps in the summary.";
+          } else if (event.error !== "no-speech") {
+            stopListening();
+            micStatus.textContent = "No count heard. Add it in the summary.";
+          }
+          // A silent recognizer may end before the rest does; onend retries.
+        };
+        input.onend = () => {
+          if (!valid() || recognition !== input) return;
+          recognition = null;
+          if (deadline - performance.now() > 300) {
+            voiceRetry = setTimeout(listen, 250);
+          }
+        };
+        input.start();
+      } catch (_) {
+        setVoice(false);
+        micStatus.textContent = "On-device voice couldn’t start. Add your reps in the summary.";
+      }
+    };
+    voiceTimer = setTimeout(() => {
+      if (epoch === voiceEpoch) finish();
+    }, Math.max(0, deadline - performance.now()));
+    if (soundEnabled && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      try {
+        // One brief prompt, with no artificial lead or pause before listening.
+        speakPaced(final ? ["Workout complete. Reps?"] : ["Rest. Reps?"], valid, listen, 0);
+        return;
+      } catch (_) {}
     }
-    micStatus.textContent = "Listening… say one number. Confirm or try again when ready.";
-    try {
-      const input = new Speech();
-      input.processLocally = true;
-      if (input.processLocally !== true) throw new Error("Local-only recognition unavailable");
-      input.lang = lang;
-      input.continuous = false;
-      input.interimResults = false;
-      recognition = input;
-      input.onresult = event => {
-        if (!valid() || recognition !== input) return;
-        const count = repCount(event.results?.[event.resultIndex || 0]?.[0]?.transcript);
-        if (count !== null) repInput.value = String(count);
-        micStatus.textContent = count !== null ? "Review the count, then confirm." : "No number recognized. Try again or enter it.";
-        stopListening();
-      };
-      input.onerror = event => {
-        if (!valid() || recognition !== input) return;
-        if (["not-allowed","service-not-allowed","language-not-supported","audio-capture"].includes(event.error)) {
-          setVoice(false);
-          micStatus.textContent = "Microphone unavailable. Enter reps or use your keyboard microphone.";
-        } else {
-          stopListening();
-          micStatus.textContent = "Try again or enter your reps.";
-        }
-      };
-      input.onend = () => {
-        if (!valid() || recognition !== input) return;
-        stopListening();
-        micStatus.textContent = "No number heard. Try again or enter it.";
-      };
-      voiceTimer = setTimeout(() => {
-        if (!valid()) return;
-        stopListening();
-        micStatus.textContent = "Take your time. Tap Speak reps again or enter your number.";
-      }, 30000);
-      input.start();
-    } catch (_) {
-      setVoice(false);
-      micStatus.textContent = "Use your keyboard microphone or enter reps manually.";
-    }
+    listen();
   }
 
   function wakeAudio() {
@@ -344,7 +283,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   }
 
   // Voice pacing is presentation-only. Cancel stale phrases as phases change.
-  // Spoken cues never alter the prescribed interval durations.
+  // The interval clock never waits for speech or recognition.
   function speakPaced(parts, valid, done = () => {}, lead = 250) {
     const epoch = cueEpoch;
     const active = () => epoch === cueEpoch && valid();
@@ -378,10 +317,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (lastCue === key) return;
     stopListening();
     lastCue = key;
-    const prompt = voiceWanted && (phase === "complete" || phase === "rest");
-    if (prompt && beginRep(key, index, phase === "complete")) return;
-    if (micStatus) micStatus.hidden = true;
-    if (!soundEnabled) return;
+    const prompt = voiceWanted && (phase === "complete" || phase === "rest" && restLeft > 0);
+    if (micStatus) micStatus.hidden = !prompt;
+    if (prompt) { stopTone(); stopVoice(); listenForReps(key, index, restLeft, phase === "complete"); }
+    if (!soundEnabled || prompt) return;
     const parts = phase === "complete" ? ["Workout complete"] :
       phase === "rest" ? ["Rest", nextLabel.textContent] : ["Work", moveLabel.textContent];
     try {
@@ -457,8 +396,6 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     heading.textContent = elapsed || complete ? "Workout Clock" : "Workout Setup";
     host.dataset.view = elapsed || complete ? "workout" : "setup";
     if (micStatus) micStatus.hidden = true;
-    if (repPanel) repPanel.hidden = true;
-    if (pendingRep) { start.disabled = false; start.textContent = "Resume Workout"; }
     exit.hidden = true;
     if (setupStatus) setupStatus.hidden = false;
     options.hidden = true;
@@ -482,7 +419,6 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
 
   function tick() {
     if (!host.isConnected) { clearInterval(job); return; }
-    if (pendingRep) return;
     const ms = elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
     if (ms >= duration) {
       complete = true;
@@ -492,8 +428,8 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       start.disabled = !!results;
       if (review) review.hidden = false;
       display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 1);
-      signal("complete", "complete", totalMoves - 1, 9);
-      if (results && !pendingRep) setTimeout(()=>{if(complete && presented && host.isConnected && !pendingRep){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, 500);
+      signal("complete", "complete", totalMoves - 1, 30);
+      if (results) setTimeout(()=>{if(complete && presented && host.isConnected){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, voiceEnabled ? 30500 : voiceWanted ? 3500 : 500);
       return;
     }
     const index = Math.floor(ms / (cycle * 1000));
@@ -508,7 +444,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     display(text, Math.ceil(((working ? work : cycle) * 1000 - offset) / 1000),
       phase, round, working ? move : "Catch your breath", working ? following : "Next: " + move,
       working ? offset / (work * 1000) : (offset - work * 1000) / (rest * 1000));
-    if (startedAt !== null) signal(phase + ":" + index, phase, index, Math.ceil((cycle * 1000 - offset) / 1000));
+    if (startedAt !== null) signal(phase + ":" + index, phase, index, (cycle * 1000 - offset) / 1000);
   }
 
   function idle() {
@@ -518,9 +454,6 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     complete = false;
     lastCue = "";
     voiceFor = "";
-    pendingRep = null;
-    if (repPanel) repPanel.hidden = true;
-    if (micStatus) micStatus.hidden = true;
     stopListening();
     if (review) review.hidden = true;
     stopTone();
@@ -536,7 +469,6 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
 
   start.addEventListener("click", () => {
     if (startedAt !== null) { pause(); return; }
-    if (pendingRep) { presentBoard(); showRepPanel(); return; }
     if (complete) { if (!results) idle(); else return; }
     presentBoard();
     prepareVoice();
@@ -548,7 +480,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     reset.hidden = false;
     start.textContent = "Pause Workout";
     tick();
-    if (!complete && startedAt !== null) job = setInterval(tick, 100);
+    if (!complete) job = setInterval(tick, 100);
   });
   reset.addEventListener("click", () => {
     idle();
@@ -569,11 +501,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     soundEnabled = !soundEnabled;
     sound.setAttribute("aria-pressed", String(soundEnabled));
     sound.textContent = soundEnabled ? "Audio cues on" : "Audio cues off";
-    if (!soundEnabled) {
-      stopTone(); stopVoice();
-      if (pendingRep && !recognition) listenForReps(pendingRep.key, pendingRep.index);
-      return;
-    }
+    if (!soundEnabled) { stopTone(); stopVoice(); return; }
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) throw new Error("Audio unavailable");

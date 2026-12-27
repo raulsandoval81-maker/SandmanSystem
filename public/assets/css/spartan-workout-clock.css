@@ -284,10 +284,3 @@
 [data-spartan-clock] .spartan-rep-preference[hidden] { display: none !important; }
 [data-spartan-clock] .spartan-logging-preference { font-size: .88rem; line-height: 1.4; text-align: left; }
 .spartan-clock-board [data-spartan-clock] .spartan-logging-preference { color: #cfd7e4; }
-
-/* The log gate stays visible until the athlete confirms or skips the set. */
-[data-spartan-clock] .spartan-rep-panel { display:grid; grid-template-columns: 1fr 1fr; gap:.5rem; width:100%; margin:.65rem 0; }
-[data-spartan-clock] .spartan-rep-panel[hidden] { display:none !important; }
-[data-spartan-clock] .spartan-rep-panel input { min-width:0; grid-column:1 / -1; font:inherit; font-size:1.2rem; min-height:48px; text-align:center; border-radius:.65rem; color:#fff; background:#0b1119; border:1px solid #cfd7e4; }
-[data-spartan-clock] .spartan-rep-panel .lesson-action { min-height:44px; margin:0; }
-[data-spartan-clock] .spartan-rep-panel .lesson-action:last-child { grid-column:1 / -1; }
