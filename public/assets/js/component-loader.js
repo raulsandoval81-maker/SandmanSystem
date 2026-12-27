@@ -38,8 +38,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         const destination = "/connect/message.html?location=santa-ynez-valley";
         if (contact) {
           contact.href = destination;
-          contact.querySelector('[data-lang-block="en"]').textContent = "Contact Local Management";
-          contact.querySelector('[data-lang-block="es"]').textContent = "Contactar a Gerencia Local";
+          contact.setAttribute("aria-label", "Contact Local Management");
+          contact.setAttribute("title", "Contact Local Management");
+          // Older cached footer fragments may still have both translated text labels.
+          const en = contact.querySelector('[data-lang-block="en"]');
+          const es = contact.querySelector('[data-lang-block="es"]');
+          if (en) en.textContent = "Contact Local Management";
+          if (es) es.textContent = "Contactar a Gerencia Local";
         }
         if (email) email.href = destination;
       }
