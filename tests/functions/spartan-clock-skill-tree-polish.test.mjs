@@ -92,7 +92,7 @@ test("sound is optional, cues announce moves, and zero-rest has no false break",
   assert.deepEqual(c.sounds,["Work","Push-ups"]);
   c.advance(45000);
   assert.equal(c.phase(),"work");
-  assert.deepEqual(c.sounds,["Work","Push-ups","Work","Air Squats"]);
+  assert.deepEqual(c.sounds,["Work","Push-ups","Halfway","Work","Air Squats"]);
   c.advance(134500);
   assert.equal(c.phase(),"complete");
   assert.equal(c.sounds.at(-1),"Workout complete");
@@ -117,4 +117,23 @@ test("pause and stop cancel delayed movement cues without changing workout time"
   assert.deepEqual(c.sounds,["Work"]);
   c.select("reset").click(); c.advance(1000);
   assert.equal(c.phase(),"ready");assert.deepEqual(c.sounds,["Work"]);
+});
+
+test("halfway and five-to-one rest cues use the exact scheduled clock",()=>{
+  const c=setup(45,15);c.select("start").click();
+  c.advance(22400);assert.ok(!c.sounds.includes("Halfway"));
+  c.advance(100);assert.equal(c.sounds.at(-1),"Halfway");
+  c.advance(22500);assert.equal(c.phase(),"rest");assert.equal(c.time(),"0:15");
+  c.advance(10000);assert.equal(c.time(),"0:05");assert.equal(c.sounds.at(-1),"5");
+  for(const n of [4,3,2,1]){c.advance(1000);assert.equal(c.sounds.at(-1),String(n));}
+  c.advance(1000);assert.equal(c.phase(),"work");assert.equal(c.time(),"0:45");
+  assert.equal(c.sounds.filter(s=>s==="Halfway").length,1);
+  assert.deepEqual(c.sounds.filter(s=>/^[1-5]$/.test(s)),["5","4","3","2","1"]);
+});
+test("pause/resume cannot repeat an already spoken countdown second",()=>{
+  const c=setup(10,10);c.select("start").click();c.advance(15000);
+  assert.equal(c.sounds.at(-1),"5");c.select("start").click();
+  c.advance(3000);assert.equal(c.phase(),"paused");
+  c.select("start").click();c.advance(1000);
+  assert.deepEqual(c.sounds.filter(s=>/^[1-5]$/.test(s)),["5","4"]);
 });

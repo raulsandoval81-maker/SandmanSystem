@@ -180,3 +180,31 @@ test("an ambiguous single-shot result retries and accepts a later valid count",a
   assert.match(c.summary.evidence(),/Round 1: 21, —/);
   assert.match(c.last.textContent,/21 reps logged/);
 });
+
+test("the spoken countdown waits until the completed set was recorded",async()=>{
+  const c=await setupVoiceFeedback();c.advance(5000);c.advance(1000);
+  c.captures[0].result("12");
+  c.advance(19000);assert.equal(c.select("time").textContent,"0:05");
+  c.advance(4000);assert.deepEqual(c.says.filter(s=>/^[1-5]$/.test(s)),["5","4","3","2","1"]);
+  c.advance(1000);assert.equal(c.host.dataset.phase,"work");assert.equal(c.select("time").textContent,"0:05");
+  assert.match(c.summary.evidence(),/Round 1: 12, —/);
+});
+test("unresolved rep recognition keeps the final five seconds visual-only and never logs the countdown",async()=>{
+  const c=await setupVoiceFeedback();c.advance(5000);c.advance(20000);
+  assert.equal(c.select("time").textContent,"0:05");assert.equal(c.mic.textContent,"Listening until the break ends…");
+  c.advance(4000);assert.equal(c.select("time").textContent,"0:01");
+  assert.deepEqual(c.says.filter(s=>/^[1-5]$/.test(s)),[]);
+  c.advance(1000);assert.equal(c.host.dataset.phase,"work");assert.match(c.summary.evidence(),/Round 1: —, —/);
+});
+test("unavailable microphone allows audible five-to-one with no recorded numbers",async()=>{
+  const c=await setupVoiceFeedback({supported:false});c.advance(5000);c.advance(24000);
+  assert.deepEqual(c.says.filter(s=>/^[1-5]$/.test(s)),["5","4","3","2","1"]);
+  assert.equal(c.captures.length,0);assert.match(c.summary.evidence(),/Round 1: —, —/);
+});
+test("silent recognition retries keep the same status rather than flash",async()=>{
+  const c=await setupVoiceFeedback();c.advance(5000);c.advance(1000);
+  const status=c.mic.textContent;assert.equal(status,"Listening until the break ends…");
+  c.captures[0].onerror({error:"no-speech"});assert.equal(c.mic.textContent,status);
+  c.advance(300);assert.equal(c.captures.length,2);assert.equal(c.mic.textContent,status);
+  c.captures[1].onend();c.advance(300);assert.equal(c.captures.length,3);assert.equal(c.mic.textContent,status);
+});
