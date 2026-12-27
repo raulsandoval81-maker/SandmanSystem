@@ -18,6 +18,15 @@ const statusEl =
 const languageInput =
   document.getElementById("preferredLanguage");
 
+const localManagement =
+  new URLSearchParams(window.location.search).get("location") === "santa-ynez-valley";
+if (localManagement) {
+  document.getElementById("messageRoutingEn").textContent =
+    "Your message goes to Santa Ynez Valley Management.";
+  document.getElementById("messageRoutingEs").textContent =
+    "Tu mensaje llega a la gerencia del Valle de Santa Ynez.";
+}
+
 function clean(value) {
   return String(value || "").trim();
 }
@@ -140,52 +149,20 @@ form?.addEventListener(
         pagePath:
           window.location.pathname,
 
-        /*
-         * Public Message Us has no location context.
-         * Every public message enters Admin Review.
-         */
-        routingStage:
-          "ADMIN_REVIEW",
-
-        nextRoutingStage:
-          "MANAGEMENT_TRIAGE",
-
-        routingPolicy:
-          "PUBLIC_TO_SYSTEM_ADMIN",
-
-        requiredManagerLevel:
-          "SYSTEM_ADMIN",
-
-        assignmentStatus:
-          "UNASSIGNED",
-
-        /*
-         * Admin determines the final academy/location
-         * only when routing is actually needed.
-         */
-        preferredOrganization:
-          "sandman-system",
-
-        preferredLocation:
-          "",
-
-        organizationId:
-          null,
-
-        organizationName:
-          "",
-
-        academyId:
-          null,
-
-        academyName:
-          "",
-
-        locationId:
-          null,
-
-        locationName:
-          "",
+        // Use the existing public general_messages rules contract.
+        routingStage: localManagement ? "MANAGEMENT_TRIAGE" : "ADMIN_REVIEW",
+        nextRoutingStage: localManagement ? "COACH_ASSIGNED" : "MANAGEMENT_TRIAGE",
+        routingPolicy: localManagement ? "LOCAL_TO_LOCATION_MANAGER" : "ADMIN_TO_ORGANIZATION_LOCATION_MANAGER",
+        requiredManagerLevel: "LOCATION_MANAGER",
+        assignmentStatus: localManagement ? "PENDING_MANAGEMENT" : "UNASSIGNED",
+        preferredOrganization: "sandman-academy",
+        preferredLocation: localManagement ? "santa-ynez-valley" : "not-sure",
+        organizationId: localManagement ? "sandman-academy" : null,
+        organizationName: localManagement ? "Sandman Academy of Combat & Fitness" : "",
+        academyId: localManagement ? "sandman-academy" : null,
+        academyName: localManagement ? "Sandman Academy of Combat & Fitness" : "",
+        locationId: localManagement ? "santa-ynez-valley" : null,
+        locationName: localManagement ? "Santa Ynez Valley" : "",
 
         assignedAdminUid:
           null,
@@ -248,8 +225,8 @@ form?.addEventListener(
 
       setStatus(
         currentLanguage() === "es"
-          ? "Mensaje recibido. La Administración del Sistema Sandman lo revisará y lo dirigirá si es necesario."
-          : "Message received. Sandman System Administration will review it and route it if needed.",
+          ? (localManagement ? "Mensaje recibido por la gerencia del Valle de Santa Ynez." : "Mensaje recibido por la Administración de Sandman.")
+          : (localManagement ? "Message received by Santa Ynez Valley Management." : "Message received by Sandman Administration."),
         "success"
       );
     } catch (error) {
