@@ -1,4 +1,4 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=coach-pass-1";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=voice-default-1";
 import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js?v=coach-pass-1";
 import { canPreviewFirstSpartan, isUnstartedSpartan, loadFirstSpartanWorkout } from "/assets/js/spartan-first-session.js";
 import { athleteArsenalPage } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
@@ -417,7 +417,7 @@ backBtn?.addEventListener("click", () => {
       progress.textContent = `Level ${spartan.state.level} · Session ${sessionN} of 120 · Coach supervised`;
       container.prepend(progress);
     }
-    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing }) : null;
+    const results = spartan ? mountSpartanClock(container, session, { editable:isEditable, rows:resultsEvidence.rows, historical:!!existing, preferenceKey: athleteId }) : null;
     if (!isEditable) return;
 
     const submitBtn = document.getElementById("conditioning-submit");

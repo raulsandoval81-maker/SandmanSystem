@@ -267,3 +267,9 @@
 .spartan-results-table input { width: 3.6rem; min-height: 44px; border: 1px solid var(--athlete-line); border-radius: .35rem; font: inherit; text-align: center; }
 .spartan-results-table input[hidden], .spartan-results-table span[hidden] { display: none !important; }
 .spartan-results-best { font-size: .84rem; line-height: 1.45; color: var(--athlete-muted); }
+
+/* Voice preference stays in Settings; the setup only discloses the default. */
+[data-spartan-clock] .spartan-rep-preference { font-size: .84rem; color: var(--athlete-muted); margin: .2rem 0 .5rem; }
+[data-spartan-clock] .spartan-rep-preference[hidden] { display: none !important; }
+[data-spartan-clock] .spartan-logging-preference { font-size: .88rem; line-height: 1.4; text-align: left; }
+.spartan-clock-board [data-spartan-clock] .spartan-logging-preference { color: #cfd7e4; }

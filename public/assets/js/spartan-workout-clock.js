@@ -67,7 +67,14 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   const results = resultOptions && totalMoves <= 120
     ? mountWorkoutResults(root.querySelector("[data-spartan-results]"), moves, rounds, resultOptions)
     : null;
-  let voiceEnabled = false;
+  let voiceEnabled = false; // actual on-device recognition readiness, not consent
+  let voiceWanted = !!(results && resultOptions?.editable);
+  const preferenceKey = resultOptions?.preferenceKey ? "sandman-spartan-voice-reps:" + resultOptions.preferenceKey : null;
+  if (voiceWanted && preferenceKey) {
+    try { voiceWanted = localStorage.getItem(preferenceKey) !== "off"; } catch (_) {}
+  }
+  let prepareEpoch = 0;
+  let voicePrepared = false;
   let recognition = null;
   let voiceEpoch = 0;
   let voiceTimer;
@@ -75,7 +82,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   let cueEpoch = 0;
   let voiceFor = "";
   let voiceButton;
-  let voiceSetup;
+  let setupStatus;
   let loggingPreference;
   let micStatus;
   const Speech = window.SpeechRecognition;
@@ -98,52 +105,74 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     voiceButton = document.createElement("button");
     voiceButton.type = "button";
     voiceButton.className = "lesson-action";
-    voiceButton.textContent = "Enable voice reps";
-    voiceButton.setAttribute("aria-pressed", "false");
-    micStatus = document.createElement("p");
-    micStatus.setAttribute("role", "status");
-    micStatus.textContent = "Optional. Listens for one rep count during rest and after the final set. No audio is saved or sent.";
-    voiceSetup = document.createElement("div");
-    voiceSetup.className = "spartan-voice-setup";
-    const setupHint = document.createElement("p");
-    setupHint.textContent = "Voice reps are optional.";
-    voiceSetup.append(setupHint, voiceButton);
     loggingPreference = document.createElement("p");
     loggingPreference.className = "spartan-logging-preference";
-    loggingPreference.textContent = "Rep logging: Manual";
-    options.prepend(loggingPreference);
-    host.querySelector(".spartan-clock-controls").before(voiceSetup, micStatus);
+    setupStatus = document.createElement("p");
+    setupStatus.className = "spartan-rep-preference";
+    micStatus = document.createElement("p");
+    micStatus.setAttribute("role", "status");
     micStatus.className = "spartan-mic-status";
     micStatus.hidden = true;
-    voiceButton.addEventListener("click", async () => {
-      micStatus.hidden = false;
-      if (voiceEnabled) { setVoice(false); micStatus.textContent = "Microphone off."; return; }
-      if (!Speech || !("processLocally" in Speech.prototype) || typeof Speech.available !== "function") {
-        micStatus.textContent = "On-device voice isn’t available. Add your reps in the summary.";
-        return;
+    options.prepend(loggingPreference, voiceButton);
+    host.querySelector(".spartan-clock-controls").before(setupStatus, micStatus);
+    renderVoicePreference();
+    voiceButton.addEventListener("click", () => {
+      voiceWanted = !voiceWanted;
+      if (preferenceKey) {
+        try { localStorage.setItem(preferenceKey, voiceWanted ? "on" : "off"); } catch (_) {}
       }
-      voiceButton.disabled = true;
-      try {
-        const request = { langs: [lang], processLocally: true };
-        let state = await Speech.available(request);
-        if (state === "downloadable" && typeof Speech.install === "function" && await Speech.install(request)) {
-          state = await Speech.available(request);
-        }
-        if (state !== "available" || !host.isConnected || document.visibilityState === "hidden") throw new Error("not ready");
-        setVoice(true);
-        micStatus.textContent = "Voice reps on. Say one number after the rest prompt.";
-      } catch (_) {
-        micStatus.textContent = "On-device voice isn’t ready. Add your reps in the summary.";
-      } finally { voiceButton.disabled = false; }
+      ++prepareEpoch;
+      voicePrepared = false;
+      voiceButton.disabled = false;
+      setVoice(false);
+      stopVoice();
+      micStatus.hidden = true;
+      renderVoicePreference();
+      if (voiceWanted) prepareVoice(true);
     });
+  }
+
+  function renderVoicePreference() {
+    voiceButton?.setAttribute("aria-pressed", String(voiceWanted));
+    if (voiceButton) voiceButton.textContent = voiceWanted ? "Voice reps: On" : "Voice reps: Off";
+    if (loggingPreference) loggingPreference.textContent = !voiceWanted
+      ? "Rep prompts off. Enter reps manually in the summary."
+      : voiceEnabled
+        ? "Voice reps on. One number after each rest prompt. Audio is not saved or sent."
+        : "Rep prompts on. Local voice capture requires browser microphone permission and support; otherwise enter reps in the summary.";
+    if (setupStatus) setupStatus.textContent = voiceWanted ? "Rep prompts on · microphone permission may be needed" : "Rep prompts off · manual entry";
   }
 
   function setVoice(value) {
     voiceEnabled = value;
-    voiceButton?.setAttribute("aria-pressed", String(value));
-    if (voiceButton) voiceButton.textContent = value ? "Turn voice reps off" : "Enable voice reps";
-    if (loggingPreference) loggingPreference.textContent = value ? "Rep logging: Voice auto-log" : "Rep logging: Manual";
     if (!value) stopListening();
+    renderVoicePreference();
+  }
+
+  async function prepareVoice(allowInstall = false) {
+    if (!voiceWanted || voicePrepared || !voiceButton) return;
+    voicePrepared = true;
+    const epoch = ++prepareEpoch;
+    if (!Speech || !("processLocally" in Speech.prototype) || typeof Speech.available !== "function") {
+      setVoice(false);
+      return;
+    }
+    voiceButton.disabled = true;
+    try {
+      const request = { langs: [lang], processLocally: true };
+      let state = await Speech.available(request);
+      // The default checks an installed local recognizer. Download only on an explicit Settings toggle.
+      if (allowInstall && voiceWanted && epoch === prepareEpoch && state === "downloadable" &&
+          typeof Speech.install === "function" && await Speech.install(request)) {
+        state = await Speech.available(request);
+      }
+      if (epoch !== prepareEpoch || !voiceWanted || !host.isConnected) return;
+      setVoice(state === "available" && document.visibilityState !== "hidden");
+    } catch (_) {
+      if (epoch === prepareEpoch) setVoice(false);
+    } finally {
+      if (epoch === prepareEpoch) voiceButton.disabled = false;
+    }
   }
 
   function stopListening() {
@@ -155,7 +184,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   }
 
   function listenForReps(key, index, restLeft, final = false) {
-    if (!voiceEnabled || voiceFor === key || restLeft < 4 || document.visibilityState === "hidden") return;
+    if (!voiceWanted || voiceFor === key || restLeft < 4 || document.visibilityState === "hidden") return;
     voiceFor = key;
     stopListening();
     const epoch = voiceEpoch;
@@ -165,9 +194,10 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       (final ? complete && host.dataset.phase === "complete" : startedAt !== null && host.dataset.phase === "rest") &&
       lastCue === key && performance.now() < deadline &&
       document.visibilityState !== "hidden";
-    micStatus.textContent = "How many reps? Say one number.";
+    micStatus.textContent = voiceEnabled ? "How many reps? Say one number." : "How many reps? Enter the count in the summary.";
     const listen = () => {
       if (!valid()) return;
+      if (!voiceEnabled || !voiceWanted) { micStatus.textContent = "Enter your reps in the summary."; return; }
       deadline = Math.min(hardDeadline, performance.now() + 8500);
       try {
         const input = new Speech();
@@ -272,7 +302,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (lastCue === key) return;
     stopListening();
     lastCue = key;
-    const prompt = voiceEnabled && (phase === "complete" || phase === "rest" && restLeft >= 4);
+    const prompt = voiceWanted && (phase === "complete" || phase === "rest" && restLeft >= 4);
     if (micStatus) micStatus.hidden = !prompt;
     if (prompt) { stopTone(); stopVoice(); listenForReps(key, index, restLeft, phase === "complete"); }
     if (!soundEnabled || prompt) return;
@@ -316,10 +346,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
     exit.hidden = false;
-    if (voiceSetup) {
-      options.append(voiceButton);
-      voiceSetup.hidden = true;
-    }
+    if (setupStatus) setupStatus.hidden = true;
     start.focus();
   }
 
@@ -355,10 +382,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     host.dataset.view = elapsed || complete ? "workout" : "setup";
     if (micStatus) micStatus.hidden = true;
     exit.hidden = true;
-    if (voiceSetup) {
-      voiceSetup.append(voiceButton);
-      voiceSetup.hidden = false;
-    }
+    if (setupStatus) setupStatus.hidden = false;
     options.hidden = true;
     settings.setAttribute("aria-expanded", "false");
     start.focus();
@@ -390,7 +414,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
       if (review) review.hidden = false;
       display("Workout complete", 0, "complete", rounds, "Workout complete", "Return to the lesson when ready.", 1);
       signal("complete", "complete", totalMoves - 1, 9);
-      if (results) setTimeout(()=>{if(complete && presented && host.isConnected){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, voiceEnabled ? 10000 : 500);
+      if (results) setTimeout(()=>{if(complete && presented && host.isConnected){returnToLesson();root.querySelector("[data-spartan-post]")?.removeAttribute("hidden");results.focus();}}, voiceEnabled ? 10000 : voiceWanted ? 3500 : 500);
       return;
     }
     const index = Math.floor(ms / (cycle * 1000));
@@ -432,6 +456,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
     if (startedAt !== null) { pause(); return; }
     if (complete) { if (!results) idle(); else return; }
     presentBoard();
+    prepareVoice();
     heading.textContent = "Workout Clock";
     host.dataset.view = "workout";
     wakeAudio();
@@ -450,11 +475,7 @@ export function mountSpartanClock(root, workout, resultOptions = null) {
   settings.addEventListener("click", () => {
     options.hidden = !options.hidden;
     settings.setAttribute("aria-expanded", String(!options.hidden));
-    if (voiceSetup && !presented) {
-      if (options.hidden) voiceSetup.append(voiceButton);
-      else options.append(voiceButton);
-      voiceSetup.hidden = !options.hidden;
-    }
+
   });
   exit.addEventListener("click", returnToLesson);
   board.addEventListener("cancel", event => {
