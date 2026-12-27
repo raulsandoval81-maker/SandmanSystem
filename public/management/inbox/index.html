@@ -46,9 +46,26 @@
 
   <main class="inbox-layout">
 
-    <details class="management-page-guide">
+    <div class="inbox-toolbar">
+      <div class="management-page-actions" aria-label="Page actions">
+<button
+        id="refreshButton"
+        class="button button-secondary"
+        type="button"
+      >
+        Refresh
+      </button>
+<button
+        id="signOutButton"
+        class="button button-secondary"
+        type="button"
+      >
+        Sign Out
+      </button>
+    </div>
+      <details class="management-page-guide">
       <summary>
-        <span>How this page works</span>
+        <span>Guide</span>
         <span
           class="management-page-guide__hint"
           aria-hidden="true"
@@ -81,26 +98,14 @@
           <strong>Important</strong>
           <p>Inbox is a communication workspace, not a lifecycle stage and not a second place to change proposal, payment, enrollment, athlete, or XP state.</p>
         </div>
+        <div class="management-page-guide__section">
+          <strong>Response authority</strong>
+          <p>Handle local matters directly. Request System Admin guidance for policy, system access, account support, unusual billing, or matters outside local authority. Use Coach Input only when coaching expertise is needed.</p>
+          <p>Send Email sends the response draft. Mark Responded records a reply handled elsewhere. Close / Archive removes a resolved conversation from the working inbox without deleting its record.</p>
+        </div>
       </div>
     </details>
-
-    <div class="management-page-actions" aria-label="Page actions">
-<button
-        id="refreshButton"
-        class="button button-secondary"
-        type="button"
-      >
-        Refresh
-      </button>
-<button
-        id="signOutButton"
-        class="button button-secondary"
-        type="button"
-      >
-        Sign Out
-      </button>
     </div>
-
 
     <!-- ==============================
          MESSAGE QUEUE
@@ -241,6 +246,147 @@
         </div>
 
 
+        <div class="message-card">
+          <p class="section-label">
+            Message
+          </p>
+
+          <p id="detailMessage">
+            No message provided.
+          </p>
+        </div>
+
+        <section id="passPaymentPanel" class="message-card" hidden aria-label="Pass payment">
+          <p class="section-label">Pass Payment</p>
+          <p id="passAttendanceStatus" role="status">Attendance not confirmed</p>
+          <p id="passPaymentStatus" role="status">No payment started</p>
+          <div id="passPaymentLinkPanel" hidden>
+            <label for="passPaymentUrl">Hosted Stripe checkout link</label>
+            <input id="passPaymentUrl" type="url" readonly style="width:100%" />
+            <div class="form-actions">
+              <a id="openPassPaymentLink" class="button button-secondary" target="_blank" rel="noopener noreferrer">Open Payment Link</a>
+              <button id="copyPassPaymentLink" class="button button-secondary" type="button">Copy Link</button>
+            </div>
+          </div>
+          <div class="management-action-group management-action-group--pass">
+            <p class="management-action-label">
+              Pass Actions
+            </p>
+
+            <div class="form-actions">
+              <button
+                id="confirmPassAttendanceButton"
+                class="button button-secondary"
+                type="button"
+                hidden
+              >
+                Confirm Attendance
+              </button>
+
+              <button
+                id="collectPassPaymentButton"
+                class="button button-primary"
+                type="button"
+                hidden
+              >
+                Collect Payment
+              </button>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ==============================
+             MANAGEMENT RESPONSE
+        =============================== -->
+
+        <section class="management-response">
+
+          <div class="management-suggested-response">
+            <div class="management-suggested-response__header">
+              <div>
+                <p class="section-label">
+                  Response Draft
+                </p>
+
+                <p
+                  id="suggestedResponseLabel"
+                  class="muted"
+                >
+                  Editable response
+                </p>
+              </div>
+            </div>
+
+            <label>
+              Response Type
+
+              <select id="suggestedResponseSelect">
+                <option value="">
+                  Select a response
+                </option>
+              </select>
+            </label>
+
+            <textarea
+              id="suggestedResponseText"
+              rows="5"
+              aria-label="Suggested management response"
+            ></textarea>
+
+            <div class="form-actions">
+              <button
+                id="copySuggestedResponseButton"
+                class="button button-secondary"
+                type="button"
+              >
+                Copy Response
+              </button>
+            </div>
+          </div>
+
+          <div class="management-action-group management-action-group--primary">
+            <div class="form-actions management-primary-actions">
+              <button
+                id="managementReplyEmail"
+                class="button button-primary"
+                type="button"
+              >
+                Send Email
+              </button>
+
+              <button
+                id="markRespondedButton"
+                class="button button-secondary"
+                type="button"
+              >
+                Mark Responded
+              </button>
+
+              <button
+                id="closeMessageButton"
+                class="button button-secondary"
+                type="button"
+              >
+                Close / Archive
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ==============================
+             ADDITIONAL MESSAGE OPTIONS
+        =============================== -->
+
+
+        <section class="inbox-more-options" aria-labelledby="inboxMoreHeading">
+          <h3 id="inboxMoreHeading" class="section-label">More Options</h3>
+          <div class="inbox-option-grid">
+            <details class="inbox-option">
+              <summary>Contact &amp; Routing Details</summary>
+              <div class="inbox-option-body">
         <dl class="detail-grid">
 
           <div>
@@ -303,212 +449,11 @@
         </dl>
 
 
-        <div class="message-card">
-          <p class="section-label">
-            Message
-          </p>
-
-          <p id="detailMessage">
-            No message provided.
-          </p>
-        </div>
-
-        <section id="passPaymentPanel" class="message-card" hidden aria-label="Pass payment">
-          <p class="section-label">Pass Payment</p>
-          <p id="passAttendanceStatus" role="status">Attendance not confirmed</p>
-          <p id="passPaymentStatus" role="status">No payment started</p>
-          <div id="passPaymentLinkPanel" hidden>
-            <label for="passPaymentUrl">Hosted Stripe checkout link</label>
-            <input id="passPaymentUrl" type="url" readonly style="width:100%" />
-            <div class="form-actions">
-              <a id="openPassPaymentLink" class="button button-secondary" target="_blank" rel="noopener noreferrer">Open Payment Link</a>
-              <button id="copyPassPaymentLink" class="button button-secondary" type="button">Copy Link</button>
-            </div>
-          </div>
-        </section>
-
-
-        <!-- ==============================
-             MANAGEMENT RESPONSE
-        =============================== -->
-
-        <section class="management-response">
-
-          <p class="section-label">
-            Management Response
-          </p>
-
-          <div class="management-guidance-note">
-            <strong>
-              Management owns this response.
-            </strong>
-
-            <p>
-              Handle the message directly when it falls
-              within local authority. Request System Admin
-              guidance for policy, system access, account
-              support, unusual billing, or matters outside
-              local authority. Use Coach Input only when
-              coaching expertise is needed.
-            </p>
-          </div>
-
-          <div class="management-suggested-response">
-            <div class="management-suggested-response__header">
-              <div>
-                <p class="section-label">
-                  Response Draft
-                </p>
-
-                <p
-                  id="suggestedResponseLabel"
-                  class="muted"
-                >
-                  Editable response
-                </p>
               </div>
-            </div>
-
-            <label>
-              Response Type
-
-              <select id="suggestedResponseSelect">
-                <option value="">
-                  Select a response
-                </option>
-              </select>
-            </label>
-
-            <textarea
-              id="suggestedResponseText"
-              rows="8"
-              aria-label="Suggested management response"
-            ></textarea>
-
-            <div class="form-actions">
-              <button
-                id="copySuggestedResponseButton"
-                class="button button-secondary"
-                type="button"
-              >
-                Copy Response
-              </button>
-            </div>
-          </div>
-
-          <div class="management-action-group management-action-group--primary">
-            <p class="management-action-label">
-              Primary Actions
-            </p>
-
-            <p class="management-action-help management-action-help--primary">
-              <strong>Send Email</strong> sends the response draft above from Sandman.
-              <strong>Mark Responded</strong> is for a reply you handled by phone, text, or another channel.
-              <strong>Close / Archive</strong> removes a resolved conversation from the working inbox without deleting its record.
-            </p>
-
-            <div class="form-actions management-primary-actions">
-              <button
-                id="managementReplyEmail"
-                class="button button-primary"
-                type="button"
-              >
-                Send Email
-              </button>
-
-              <button
-                id="markRespondedButton"
-                class="button button-primary"
-                type="button"
-              >
-                Mark Responded
-              </button>
-
-              <button
-                id="closeMessageButton"
-                class="button button-secondary"
-                type="button"
-              >
-                Close / Archive
-              </button>
-            </div>
-          </div>
-
-          <div class="management-action-group management-action-group--pass">
-            <p class="management-action-label">
-              Pass Actions
-            </p>
-
-            <div class="form-actions">
-              <button
-                id="confirmPassAttendanceButton"
-                class="button button-secondary"
-                type="button"
-                hidden
-              >
-                Confirm Attendance
-              </button>
-
-              <button
-                id="collectPassPaymentButton"
-                class="button button-primary"
-                type="button"
-                hidden
-              >
-                Collect Payment
-              </button>
-            </div>
-          </div>
-
-          <div class="management-action-group management-action-group--support">
-            <p class="management-action-label">
-              Need Help?
-            </p>
-
-            <p class="management-action-help">
-              Use this when policy, system access, unusual billing,
-              or another issue is outside local Management authority.
-            </p>
-
-            <div class="form-actions">
-              <button
-                id="requestAdminGuidanceButton"
-                class="button button-secondary"
-                type="button"
-              >
-                Request System Admin Guidance
-              </button>
-            </div>
-          </div>
-
-          <div class="management-action-group management-action-group--danger">
-            <p class="management-action-label">
-              Danger Zone
-            </p>
-
-            <p class="management-action-help">
-              Permanently remove test messages, duplicates, or junk only.
-              Old or completed conversations should use Close / Archive instead.
-            </p>
-
-            <div class="form-actions">
-              <button
-                id="deleteMessageButton"
-                class="button button-secondary management-delete-button"
-                type="button"
-              >
-                Delete Message
-              </button>
-            </div>
-          </div>
-
-        </section>
-
-
-        <!-- ==============================
-             COACH INPUT
-        =============================== -->
-
+            </details>
+            <details class="inbox-option">
+              <summary>Coach Input</summary>
+              <div class="inbox-option-body">
         <form id="assignmentForm">
 
           <input
@@ -518,13 +463,6 @@
 
 
           <div>
-            <p class="section-label">
-              Management Action
-            </p>
-
-            <h3>
-              Coach Input
-            </h3>
 
             <p class="muted">
               Assign a coach only when coaching
@@ -568,17 +506,68 @@
           </div>
 
 
-          <p
-            id="formStatus"
-            class="form-status"
-            aria-live="polite"
-          ></p>
-
         </form>
+              </div>
+            </details>
+            <details class="inbox-option inbox-admin-option">
+              <summary>Admin Guidance</summary>
+              <div class="inbox-option-body">
+          <div class="management-action-group management-action-group--support">
+            <p class="management-action-label">
+              Need Help?
+            </p>
 
+            <p class="management-action-help">
+              Use this when policy, system access, unusual billing,
+              or another issue is outside local Management authority.
+            </p>
+
+            <div class="form-actions">
+              <button
+                id="requestAdminGuidanceButton"
+                class="button button-secondary"
+                type="button"
+              >
+                Request System Admin Guidance
+              </button>
+            </div>
+          </div>
+
+              </div>
+            </details>
+            <details class="inbox-option">
+              <summary>Advanced Actions</summary>
+              <div class="inbox-option-body">
+          <div class="management-action-group management-action-group--danger">
+            <p class="management-action-label">
+              Danger Zone
+            </p>
+
+            <p class="management-action-help">
+              Permanently remove test messages, duplicates, or junk only.
+              Old or completed conversations should use Close / Archive instead.
+            </p>
+
+            <div class="form-actions">
+              <button
+                id="deleteMessageButton"
+                class="button button-secondary management-delete-button"
+                type="button"
+              >
+                Delete Message
+              </button>
+            </div>
+          </div>
+
+              </div>
+            </details>
+          </div>
+        </section>
       </div>
 
     </section>
+
+    <p id="formStatus" class="form-status inbox-action-status" role="status" aria-live="polite" aria-atomic="true"></p>
 
   </main>
 
