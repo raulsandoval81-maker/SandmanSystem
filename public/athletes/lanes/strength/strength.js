@@ -189,6 +189,13 @@ function resolveRemoteHiitPreset(session, hiitData) {
   };
 }
 
+function historicalIronConditioning(existing) {
+  // Preserve previously submitted content on read-only views and revisions.
+  if (typeof existing?.conditioning === "string" && existing.conditioning.trim()) return existing.conditioning;
+  const older = /(?:^|\n)Conditioning Finish(?: \(previously recorded\))?:[ \t]*([\s\S]*)$/.exec(existing?.body || "");
+  return older?.[1] || "";
+}
+
 function renderResponseBlock(session, existing, isEditable, desc = {}) {
   const g = session?.generated;
   const explosive = g?.explosive;
@@ -234,7 +241,7 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
 
     return `
       <div style="margin-top:1rem;">
-        <div style="padding:1rem;border:1px solid #3b82f6;border-radius:12px;background:#0b1220;">
+        <div class="strength-work-card" style="padding:1rem;">
 
           <div style="font-weight:900;margin-bottom:.4rem;">Remote Conditioning Session</div>
 
@@ -304,7 +311,7 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
       ${
         explosive
           ? `
-          <div style="padding:1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
+          <div class="strength-work-card" style="padding:1rem;">
             <div style="font-weight:900;margin-bottom:.4rem;">Explosive</div>
             ${
               desc?.explosive?.desc
@@ -326,7 +333,7 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
       ${
         seasonBlock?.mainLift?.length
           ? `
-          <div style="padding:1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
+          <div class="strength-work-card" style="padding:1rem;">
             <div style="font-weight:900;margin-bottom:.4rem;">Main Lift</div>
             ${
               desc?.mainLift?.desc
@@ -348,7 +355,7 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
       ${
         seasonBlock?.secondaryLift?.length
           ? `
-          <div style="padding:1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
+          <div class="strength-work-card" style="padding:1rem;">
             <div style="font-weight:900;margin-bottom:.4rem;">Secondary Lift</div>
             ${
               desc?.secondaryLift?.desc
@@ -370,7 +377,7 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
       ${
         seasonBlock?.assistance?.length
           ? `
-          <div style="padding:1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
+          <div class="strength-work-card" style="padding:1rem;">
             <div style="font-weight:900;margin-bottom:.4rem;">Assistance</div>
             ${
               desc?.assistance?.desc
@@ -389,27 +396,12 @@ function renderResponseBlock(session, existing, isEditable, desc = {}) {
           : ""
       }
 
-      ${
-        seasonBlock?.conditioning?.options?.length
-          ? `
-          <div style="padding:1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
-            <div style="font-weight:900;margin-bottom:.4rem;">Conditioning Finish</div>
-            ${
-              desc?.conditioning?.desc
-                ? `<div style="opacity:.85;margin-bottom:.5rem;">${esc(desc.conditioning.desc)}</div>`
-                : ""
-            }
-            ${renderList(seasonBlock.conditioning.options)}
-            <textarea
-              id="strength-conditioning"
-              placeholder="${esc(desc?.conditioning?.prompt || "How did you finish? Did you complete it clean?")}"
-              style="width:100%;min-height:90px;margin-top:.75rem;padding:.75rem;border-radius:8px;border:1px solid #27304a;background:#111827;color:#e8eef7;"
-              ${!isEditable ? "disabled" : ""}
-            >${esc(existing?.conditioning || "")}</textarea>
-          </div>
-          `
-          : ""
-      }
+      ${historicalIronConditioning(existing).trim()
+          ? `<div class="strength-work-card" style="padding:.8rem 1rem;">
+              <div style="font-weight:800;margin-bottom:.35rem;">Previously recorded conditioning</div>
+              <div style="white-space:pre-wrap;overflow-wrap:anywhere;">${esc(historicalIronConditioning(existing))}</div>
+            </div>`
+          : ""}
 
     </div>
   `;
@@ -603,6 +595,9 @@ if (isFoundry8(athleteId)) {
     const isPending = status === "pending";
     const isApproved = status === "approved" || status === "closed";
     const isRevision = status === "needs_revision";
+    const ironWorkout = ["iron","explosive"].includes(session.type) && Array.isArray(session.workout)
+      ? session.workout.filter(item => typeof item !== "string" || !/^(short burst finish|conditioning finish)$/i.test(item.trim()))
+      : session.workout;
 
     container.innerHTML = `
 
@@ -620,7 +615,7 @@ if (isFoundry8(athleteId)) {
       ? `
         <button
           id="request-remote-btn"
-          style="font-size:.75rem;padding:.3rem .55rem;border-radius:8px;border:1px solid #27304a;background:#0b1017;color:#9aa4b1;cursor:pointer;opacity:.85;"
+          style="font-size:.75rem;padding:.3rem .55rem;border-radius:8px;border:1px solid var(--athlete-line);background:var(--athlete-panel);color:var(--athlete-ink);cursor:pointer;"
         >
           Request Remote
         </button>
@@ -635,8 +630,8 @@ if (isFoundry8(athleteId)) {
           ${session.rotation ? ` • Rotation: ${esc(session.rotation)}` : ""}
         </div>
 
-        <div style="margin-top:.9rem;padding:.9rem 1rem 1.1rem;border:1px solid #1f2937;border-radius:12px;background:#0b1017;">
-          <div style="font-weight:900;color:#facc15;margin-bottom:.45rem;">
+        <div class="strength-work-card" style="margin-top:.9rem;padding:.9rem 1rem 1.1rem;">
+          <div style="font-weight:900;color:var(--strength-accent);margin-bottom:.45rem;">
             STRENGTH
           </div>
 
@@ -665,11 +660,11 @@ if (isFoundry8(athleteId)) {
           </div>
 
           ${
-            session.workout?.length
+            ironWorkout?.length
               ? `
               <div style="margin-top:.85rem;">
                 <div style="font-weight:800;">Workout</div>
-                ${renderList(session.workout)}
+                ${renderList(ironWorkout)}
               </div>
             `
               : ""
@@ -701,7 +696,7 @@ if (isFoundry8(athleteId)) {
         ${renderResponseBlock(session, existing, isEditable, desc)}
 
         ${isRevision && existing?.coachNote ? `
-          <div style="margin-top:.5rem;color:#ffcc00;">
+          <div style="margin-top:.5rem;color:var(--strength-accent);">
             Coach: ${esc(existing.coachNote)}
           </div>
         ` : ""}
@@ -819,7 +814,7 @@ Remote HIIT: ${conditioning}
           const main = (document.getElementById("strength-main")?.value || "").trim();
           const secondary = (document.getElementById("strength-secondary")?.value || "").trim();
           const assistance = (document.getElementById("strength-assistance")?.value || "").trim();
-          const conditioning = (document.getElementById("strength-conditioning")?.value || "").trim();
+          const conditioning = historicalIronConditioning(existing);
 
           if (!main) {
             if (statusEl) statusEl.textContent = "Main Lift required.";
@@ -830,8 +825,7 @@ Remote HIIT: ${conditioning}
 Explosive: ${explosive}
 Main Lift: ${main}
 Secondary Lift: ${secondary}
-Assistance: ${assistance}
-Conditioning Finish: ${conditioning}
+Assistance: ${assistance}${conditioning.trim() ? "\nConditioning Finish (previously recorded): " + conditioning : ""}
           `.trim();
 
           payload = {

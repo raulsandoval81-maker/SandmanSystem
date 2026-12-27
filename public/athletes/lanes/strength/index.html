@@ -8,6 +8,14 @@
   <link rel="stylesheet" href="/communications/shared/comms.css" />
   <link rel="stylesheet" href="/assets/css/athlete-ui.css" />
   <link rel="stylesheet" href="/assets/css/athlete-lanes.css" />
+  <style>
+    body[data-athlete-lane="strength"] { --strength-accent:#725315; }
+    html[data-athlete-theme="night"] body[data-athlete-lane="strength"] { --strength-accent:#f0cf67; }
+    body[data-athlete-lane="strength"] .strength-work-card {
+      background:var(--athlete-panel); color:var(--athlete-ink);
+      border:1px solid var(--athlete-line); border-radius:12px;
+    }
+  </style>
   <script type="module" src="/assets/js/athlete-nav.js"></script>
   <link rel="icon" href="data:," />
 </head>
@@ -33,6 +41,6 @@
 
   </div>
 
-  <script type="module" src="/athletes/lanes/strength/strength.js"></script>
+  <script type="module" src="/athletes/lanes/strength/strength.js?v=iron-focus-1"></script>
 </body>
 </html>

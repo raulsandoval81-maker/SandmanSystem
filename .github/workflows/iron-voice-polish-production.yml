@@ -1,0 +1,120 @@
+name: Iron Work and voice polish protected eight-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/iron-voice-polish-production.yml'
+      - 'scripts/production/iron_voice_polish_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_IRON_VOICE_POLISH_EIGHT_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/athletes/lanes/strength/index.html
+            /public/athletes/lanes/strength/strength.js
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/css/spartan-workout-clock.css
+            /public/assets/js/spartan-workout-clock.js
+      - uses: actions/checkout@v5
+        with:
+          ref: 64c175989fe505717f19133891a119608e1649a2
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/lanes/strength/index.html
+            /public/athletes/lanes/strength/strength.js
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/css/spartan-workout-clock.css
+            /public/assets/js/spartan-workout-clock.js
+      - name: Verify exact eight assets and release guards offline
+        run: |
+          python3 scripts/production/iron_voice_polish_release.py selftest
+          python3 scripts/production/iron_voice_polish_release.py verify reviewed
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_IRON_VOICE_POLISH_EIGHT_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/athletes/lanes/strength/index.html
+            /public/athletes/lanes/strength/strength.js
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/css/spartan-workout-clock.css
+            /public/assets/js/spartan-workout-clock.js
+      - uses: actions/checkout@v5
+        with:
+          ref: 64c175989fe505717f19133891a119608e1649a2
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/athletes/lanes/strength/index.html
+            /public/athletes/lanes/strength/strength.js
+            /public/athletes/lanes/f8-conditioning/index.html
+            /public/athletes/lanes/f8-conditioning/f8-conditioning.js
+            /public/athletes/lanes/f4-conditioning/index.html
+            /public/athletes/lanes/f4-conditioning/f4-conditioning.js
+            /public/assets/css/spartan-workout-clock.css
+            /public/assets/js/spartan-workout-clock.js
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/iron_voice_polish_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish eight files only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/iron_voice_polish_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iron-voice-polish-journal-${{ github.run_id }}
+          path: iron-voice-polish-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
