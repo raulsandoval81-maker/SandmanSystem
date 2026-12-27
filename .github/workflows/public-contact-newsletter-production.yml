@@ -1,0 +1,116 @@
+name: Public contact and newsletter protected seven-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-contact-newsletter-production.yml'
+      - 'scripts/production/public_contact_newsletter_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PUBLIC_CONTACT_NEWSLETTER_SEVEN_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/locations/santa-ynez-valley/index.html
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/connect/message.html
+            /public/connect/message.js
+            /public/parent/system/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: 6cd87f04359082f36b3a1537553fb42490738c84
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/locations/santa-ynez-valley/index.html
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/connect/message.html
+            /public/connect/message.js
+            /public/parent/system/index.html
+      - name: Verify exact seven assets and release guards offline
+        run: |
+          python3 scripts/production/public_contact_newsletter_release.py selftest
+          python3 scripts/production/public_contact_newsletter_release.py verify reviewed
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_PUBLIC_CONTACT_NEWSLETTER_SEVEN_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/locations/santa-ynez-valley/index.html
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/connect/message.html
+            /public/connect/message.js
+            /public/parent/system/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: 6cd87f04359082f36b3a1537553fb42490738c84
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/locations/santa-ynez-valley/index.html
+            /public/index.html
+            /public/components/footer.html
+            /public/assets/js/component-loader.js
+            /public/connect/message.html
+            /public/connect/message.js
+            /public/parent/system/index.html
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/public_contact_newsletter_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish seven files only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/public_contact_newsletter_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-contact-newsletter-journal-${{ github.run_id }}
+          path: public-contact-newsletter-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
