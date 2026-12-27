@@ -52,11 +52,14 @@ test("known academy contact goes to local Management", async () => {
 });
 test("unknown location cannot route to arbitrary Management", async () => routingCheck((await simulateMessage("?location=other")).payload,false));
 
-async function simulateSignup(pathname, consent=true) {
+async function simulateSignup(pathname, consent=true, profile=null) {
   let handler;
-  const writes = [], form = {addEventListener: (_, fn) => handler=fn, reset:noOp}, nodes={
+  const writes = [], form = {addEventListener: (_, fn) => handler=fn, reset:noOp,
+    querySelectorAll:()=>profile?.boxes??[]}, nodes={
     homeNewsletterForm:form, homeNewsletterEmail:{value:"fixture@example.invalid",checkValidity:()=>true,focus:noOp},
-    homeNewsletterConsent:{checked:consent,focus:noOp}, homeNewsletterSubmit:{}, homeNewsletterStatus:status()
+    homeNewsletterConsent:{checked:consent,focus:noOp}, homeNewsletterSubmit:{}, homeNewsletterStatus:status(),
+    homeNewsletterFirstName:profile?{value:profile.firstName}:undefined,
+    homeNewsletterCity:profile?{value:profile.city}:undefined
   };
   runInNewContext(moduleBody("public/assets/js/home-newsletter.js"), {
     document:{documentElement:{lang:"en"},getElementById:id=>nodes[id]},
@@ -245,4 +248,34 @@ test("City Finder renders registry offerings and areas in one full dynamic card"
   const unknown=await mockFinder(registry,"Santa Maria");
   assert.equal(unknown.academyResultCard.hidden,true);
   assert.equal(unknown.academyExpansionCity.value,"Santa Maria");
+});
+
+test("national signup saves optional profile and interests without changing routing",async()=>{
+  const writes=await simulateSignup("/",true,{firstName:" Alex ",city:" Santa Maria ",boxes:[
+    {value:"combat",checked:true},{value:"academy",checked:true},{value:"fitness",checked:false},
+    {value:"bad",checked:true},{value:"combat",checked:true}
+  ]});
+  assert.equal(writes.length,2);
+  assert.equal(writes[0].payload.firstName,"Alex");
+  assert.equal(writes[0].payload.city,"Santa Maria");
+  assert.deepEqual(Array.from(writes[0].payload.interests),["combat","academy"]);
+  assert.equal(writes[1].payload.contactName,"Alex");
+  assert.match(writes[1].payload.message,/City: Santa Maria/);
+  assert.match(writes[1].payload.message,/Interests: combat, academy/);
+  routingCheck(writes[1].payload,false);
+});
+test("profile fields and interests are optional; local legacy forms keep existing preferences",async()=>{
+  let writes=await simulateSignup("/",true,{firstName:"",city:"",boxes:[{value:"academy",checked:false}]});
+  assert.deepEqual(Array.from(writes[0].payload.interests),[]);
+  assert.ok(!("firstName" in writes[0].payload));assert.ok(!("city" in writes[0].payload));
+  writes=await simulateSignup("/locations/santa-ynez-valley/");
+  assert.deepEqual(Array.from(writes[0].payload.interests),["combat","fitness","community-events","promotions"]);
+  routingCheck(writes[1].payload,true);
+  const root=read("public/index.html");
+  assert.match(root,/id="homeNewsletterFirstName"[^>]*maxlength="80"/);
+  assert.match(root,/id="homeNewsletterCity"[^>]*maxlength="120"/);
+  for(const option of ["combat","academy","fitness"]){
+    assert.match(root,new RegExp('name="homeNewsletterInterest" type="checkbox" value="'+option+'"'));
+  }
+  assert.doesNotMatch(root,/name="homeNewsletterPhone"/);
 });
