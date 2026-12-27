@@ -73,6 +73,33 @@ const labels = {
   parent: "Private · Parent & Coach",
   adult: "Adult · Coach",
 };
+// Presentation only: the server supplies authorized history in chronological order.
+// It reports unread state per thread, not per-message. On an unread open,
+// show all older messages so an unseen message can never be folded away.
+function renderMessageHistory(target, thread) {
+  const messages = thread.messages;
+  const split = Math.max(0, messages.length - 10);
+  const bubble = (m) => {
+    const node = el("article", "", "bubble" + (m.from === thread.role ? " mine" : ""));
+    node.append(
+      el("small", m.from + "  ·  " + new Date(m.at).toLocaleString()),
+      el("div", m.body),
+    );
+    return node;
+  };
+  if (split) {
+    const history = el("details", "", "message-history");
+    history.open = thread.unread === true;
+    const count = split + (split === 1 ? " earlier message" : " earlier messages");
+    const summary = el("summary", "View History · " + count);
+    const rows = el("div", "", "message-history-rows");
+    for (const m of messages.slice(0, split)) rows.append(bubble(m));
+    history.append(summary, rows);
+    target.append(history);
+  }
+  for (const m of messages.slice(split)) target.append(bubble(m));
+}
+
 async function detail(id) {
   const back = new URL(location.href);
   back.searchParams.delete("thread");
@@ -107,18 +134,7 @@ async function detail(id) {
           : "Your guardian can read this conversation and receives an update for each message.",
       ),
     );
-  for (const m of t.messages) {
-    const bubble = el(
-      "article",
-      "",
-      "bubble" + (m.from === t.role ? " mine" : ""),
-    );
-    bubble.append(
-      el("small", m.from + "  ·  " + new Date(m.at).toLocaleString()),
-      el("div", m.body),
-    );
-    root.append(bubble);
-  }
+  renderMessageHistory(root, t);
   if (["resolved", "closed", "email"].includes(t.status)) {
     root.append(
       el("h3", t.status === "email" ? "Continue by email" : "Resolved"),
