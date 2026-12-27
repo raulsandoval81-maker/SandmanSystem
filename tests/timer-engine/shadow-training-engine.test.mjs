@@ -17,7 +17,7 @@ const resolverSource = readFileSync(
   "public/lab/timer-engine/engine/combat-training-preset-resolver.js",
   "utf8"
 ).replace("/lab/timer-engine/data/combat-training-policy.js", policyUrl)
-  .replace("/lab/timer-engine/data/combat-discipline-library.js", libraryUrl);
+  .replace(/\/lab\/timer-engine\/data\/combat-discipline-library\.js(?:\?[^"]*)?/, libraryUrl);
 const resolverUrl = `data:text/javascript;base64,${Buffer.from(resolverSource).toString("base64")}`;
 const { resolveCombatTrainingPreset } = await import(resolverUrl);
 const { buildShadowTrainingPlan } = await importBrowserModule(
@@ -519,4 +519,19 @@ test("one Start runs continuously through Round 10 and completes after ten recov
     assert.equal(harness.events.filter(event => event.reason === "rest-started").length, 10);
     assert.equal(harness.events.filter(event => event.reason === "session-start").length, 1);
   }
+});
+
+test("Warrior Wrestling uses Coach's chains while retaining ten 90-second rounds and 60-second recovery",()=>{
+  const preset=resolveCombatTrainingPreset({discipline:"wrestling",journey:"path2legend",tier:"t1"});
+  const warrior=buildShadowTrainingPlan(preset);
+  assert.equal(warrior.rounds.length,10);
+  assert.equal(warrior.restDuration,60);
+  assert.ok(warrior.rounds.every(r=>r.roundDuration===90));
+  const commands=warrior.rounds.slice(0,4).flatMap(r=>r.actions.map(a=>a.spokenCommands.join(" / ")));
+  for(const chain of ["Square stance / Circle Left","Circle Right / Circle Left","Snap / Shoot","Down block / Shoot","Sprawl / Shoot","Level change / Shoot","Post / Shoot","Touch / Go","Shoot / Spin out","Sprawl / Spin","Shoot / Recover / Shoot","Fake / Snap / Go","Fake / Go"]) assert.ok(commands.includes(chain),chain);
+  assert.deepEqual(warrior.rounds[4].actions.map(a=>a.label),["Stand Up","Switch","Granby","Stand Up"]);
+  const apprentice=resolveCombatTrainingPreset({discipline:"wrestling",journey:"path2legend",tier:"t0"});
+  assert.equal(apprentice.rounds[0].actions[0][1],"Left");
+  const boxing=resolveCombatTrainingPreset({discipline:"boxing",journey:"path2legend",tier:"t1"});
+  assert.equal(boxing.rounds[0].actions[0][1],"Left");
 });

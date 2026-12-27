@@ -2,7 +2,7 @@ import {
   COMBAT_TRAINING_DEFAULTS,
   COMBAT_TRAINING_TIMING
 } from "/lab/timer-engine/data/combat-training-policy.js";
-import { COMBAT_DISCIPLINE_LIBRARY } from "/lab/timer-engine/data/combat-discipline-library.js";
+import { COMBAT_DISCIPLINE_LIBRARY, WARRIOR_WRESTLING_ROUNDS } from "/lab/timer-engine/data/combat-discipline-library.js?v=coach-pass-1";
 
 const JOURNEY_ALIASES = Object.freeze({
   road2champion: "road2champion",
@@ -69,7 +69,9 @@ export function resolveCombatTrainingPreset({ discipline, journey, track, tier }
   const timing = COMBAT_TRAINING_TIMING[journeyKey]?.[tierKey];
   if (!disciplineDefinition || !timing) throw new RangeError("No complete combat training preset is available");
 
-  const rounds = Object.freeze(disciplineDefinition.rounds.map(round =>
+  const authoredRounds = disciplineKey === "wrestling" && journeyKey === "path2legend" && tierKey === "t1"
+    ? WARRIOR_WRESTLING_ROUNDS : disciplineDefinition.rounds;
+  const rounds = Object.freeze(authoredRounds.map(round =>
     resolveRound(round, timing.roundDuration, disciplineDefinition.transition.duration)
   ));
 

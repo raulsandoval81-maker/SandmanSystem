@@ -1,5 +1,5 @@
-import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=visual-align-1";
-import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js";
+import { SPARTAN_CLOCK, mountSpartanClock } from "/assets/js/spartan-workout-clock.js?v=coach-pass-1";
+import { splitSpartanEvidence } from "/assets/js/spartan-workout-results.js?v=coach-pass-1";
 import { loadAssignedSpartanWorkout, spartanAction } from "/assets/js/spartan-session-client.js?v=spartan-revision-1";
 import { resolveSignedInSelfAthlete } from "/assets/js/athlete-dashboard-data.js";
 import {
