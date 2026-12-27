@@ -122,5 +122,83 @@ test("signup is present once and clearly scoped on both pages",()=>{
   }
   assert.match(root,/Sandman-wide news, new academy locations/);
   assert.match(local,/your Santa Ynez Valley academy/);
-  assert.ok(root.indexOf('id="academyResultCard"')<root.indexOf('id="homeNewsletterForm"'));
+  const featured = root.indexOf('class="academy-card academy-card--featured"');
+  const signup = root.indexOf('id="homeNewsletterForm"');
+  const finder = root.indexOf('id="academyFinder"');
+  const result = root.indexOf('id="academyResultCard"');
+  assert.ok(featured >= 0 && featured < signup && signup < finder && finder < result);
+});
+
+test("shared footer puts the brand slogan above the centered badge, not in Connect",()=>{
+  const footer=read("public/components/footer.html");
+  const brand=footer.match(/<div class="site-footer__brand">([\s\S]*?)<!-- Headquarters -->/);
+  const connect=footer.match(/<div class="site-footer__connect">([\s\S]*?)<!-- Legal -->/);
+  assert.ok(brand && connect);
+  assert.match(brand[1],/footer-brand-line">Built in the Shadows\.<\/div>[\s\S]*?site-footer__seal-image/);
+  assert.doesNotMatch(connect[1],/Built in the Shadows/);
+  assert.equal((footer.match(/Built in the Shadows\./g)||[]).length,1);
+});
+
+test("contact form uses full width and only necessary fields",()=>{
+  const page=read("public/connect/message.html");
+  assert.match(page,/\.message-layout\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(page,/\.message-panel\s*\{\s*width: 100%;/);
+  assert.doesNotMatch(page,/id="preferredOrganization"|id="preferredLocation"|message-sidebar/);
+  assert.match(page,/\.message-field\[hidden\][\s\S]*?display: none !important/);
+  for(const id of ["contactName","email","phone","messageTopic","message","contactConsent","passType"]){
+    assert.ok(page.includes('id="'+id+'"'));
+  }
+  assert.match(page,/id="contactAdministrationLink" hidden/);
+  for (const [id,max] of [["contactName",120],["email",254],["phone",40],["message",4000]]) {
+    assert.match(page,new RegExp(`id="${id}"[^>]*maxlength="${max}"`));
+  }
+  for(const price of ["1 Day Pass — $25", "2 Day Pass — $40", "1 Day Drop-In — $15"]){
+    assert.ok(page.includes(price));
+  }
+});
+async function contactFormUI(search){
+  const html=read("public/connect/message.html");
+  const inline=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+  const events={};
+  const admin={hidden:false,disabled:false};
+  const options=["","request-pass","admissions","academy-expansion","other"].map(value=>({value,disabled:false,closest:()=>value==="academy-expansion"?admin:null}));
+  const nodes={
+    messageTopic:{value:"",options,addEventListener:(name,fn)=>events[name]=fn},
+    passTypeField:{hidden:true}, passType:{value:"",required:false,disabled:false},
+    administrationTopics:admin,contactAdministrationLink:{hidden:true},
+    messageRoutingEn:{textContent:"Your message goes to Sandman Administration."}, messageRoutingEs:{textContent:""},
+    messageForm:{addEventListener:(name,fn)=>events[name]=fn}
+  };
+  runInNewContext(inline,{document:{getElementById:id=>nodes[id]},window:{location:{search}},URLSearchParams,queueMicrotask});
+  return {nodes,events};
+}
+test("local topics and Admin link match contact destination",async()=>{
+  const {nodes:local}=await contactFormUI("?location=santa-ynez-valley&topic=academy-expansion");
+  assert.equal(local.administrationTopics.hidden,true);
+  assert.equal(local.administrationTopics.disabled,true);
+  assert.equal(local.contactAdministrationLink.hidden,false);
+  assert.match(local.messageRoutingEn.textContent,/Santa Ynez Valley Management/);
+  assert.equal(local.messageTopic.value,"");
+  const {nodes:system}=await contactFormUI("?topic=academy-expansion");
+  assert.equal(system.administrationTopics.disabled,false);
+  assert.equal(system.contactAdministrationLink.hidden,true);
+  assert.equal(system.messageTopic.value,"academy-expansion");
+});
+test("visitor pass appears and clears correctly, including legacy links and reset",async()=>{
+  for(const topic of ["request-pass","visitor-pass"]){
+    const {nodes,events}=await contactFormUI("?topic="+topic);
+    assert.equal(nodes.messageTopic.value,"request-pass");
+    assert.equal(nodes.passTypeField.hidden,false);
+    assert.equal(nodes.passType.required,true);
+    assert.equal(nodes.passType.disabled,false);
+    nodes.passType.value="combat-dropin-1day";
+    nodes.messageTopic.value="other"; events.change();
+    assert.equal(nodes.passTypeField.hidden,true);
+    assert.equal(nodes.passType.required,false);
+    assert.equal(nodes.passType.disabled,true);
+    assert.equal(nodes.passType.value,"");
+    nodes.messageTopic.value="request-pass"; events.change();
+    events.reset(); nodes.messageTopic.value=""; await Promise.resolve();
+    assert.equal(nodes.passTypeField.hidden,true);
+  }
 });

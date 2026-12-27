@@ -783,6 +783,136 @@ html[data-theme="light"] .gateway-title{
       </div>
     </article>
 
+    <section
+      class="home-connect"
+      aria-label="Stay Connected with Sandman"
+    >
+
+      <div class="home-connect__icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 64 64"
+          role="img"
+          aria-hidden="true"
+        >
+          <rect
+            x="8"
+            y="14"
+            width="48"
+            height="36"
+            rx="4"
+          ></rect>
+
+          <path d="M10 18l22 18 22-18"></path>
+        </svg>
+      </div>
+
+      <div class="home-connect__content">
+
+        <div data-lang-block="en">
+          <p class="home-connect__eyebrow">
+            Stay Connected · Sandman
+          </p>
+
+          <p>
+            Get Sandman-wide news, new academy locations, program launches,
+            community announcements and special promotions.
+          </p>
+        </div>
+
+        <div
+          data-lang-block="es"
+          class="hidden-lang"
+        >
+          <p class="home-connect__eyebrow">
+            Mantente Conectado · Sandman
+          </p>
+
+          <p>
+            Recibe noticias de Sandman, nuevas sedes, lanzamientos de programas,
+            anuncios comunitarios y promociones especiales.
+          </p>
+        </div>
+
+      </div>
+
+      <form
+        id="homeNewsletterForm"
+        class="home-connect__form"
+        novalidate
+      >
+
+        <div class="home-connect__field">
+
+          <label
+            class="sr-only"
+            for="homeNewsletterEmail"
+          >
+            Email Address
+          </label>
+
+          <input
+            id="homeNewsletterEmail"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="Email Address"
+            required
+          />
+
+          <button
+            id="homeNewsletterSubmit"
+            type="submit"
+          >
+            <span data-lang-block="en">
+              Keep Me Updated
+            </span>
+
+            <span
+              data-lang-block="es"
+              class="hidden-lang"
+            >
+              Manténme Informado
+            </span>
+          </button>
+
+        </div>
+
+        <label class="home-connect__consent">
+
+          <input
+            id="homeNewsletterConsent"
+            name="consent"
+            type="checkbox"
+            required
+          />
+
+          <span data-lang-block="en">
+            I agree to receive occasional Sandman-wide updates and understand that I may unsubscribe
+            at any time.
+          </span>
+
+          <span
+            data-lang-block="es"
+            class="hidden-lang"
+          >
+            Acepto recibir actualizaciones ocasionales de Sandman y entiendo que puedo cancelar
+            mi suscripción en cualquier momento.
+          </span>
+
+        </label>
+
+        <p
+          id="homeNewsletterStatus"
+          class="home-connect__status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+    </section>
+
     <!-- FIND YOUR ACADEMY -->
 
     <section class="finder">
@@ -959,137 +1089,6 @@ html[data-theme="light"] .gateway-title{
       </a>
     </article>
 
-
-
-    <section
-      class="home-connect"
-      aria-label="Stay Connected with Sandman"
-    >
-
-      <div class="home-connect__icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 64 64"
-          role="img"
-          aria-hidden="true"
-        >
-          <rect
-            x="8"
-            y="14"
-            width="48"
-            height="36"
-            rx="4"
-          ></rect>
-
-          <path d="M10 18l22 18 22-18"></path>
-        </svg>
-      </div>
-
-      <div class="home-connect__content">
-
-        <div data-lang-block="en">
-          <p class="home-connect__eyebrow">
-            Stay Connected · Sandman
-          </p>
-
-          <p>
-            Get Sandman-wide news, new academy locations, program launches,
-            community announcements and special promotions.
-          </p>
-        </div>
-
-        <div
-          data-lang-block="es"
-          class="hidden-lang"
-        >
-          <p class="home-connect__eyebrow">
-            Mantente Conectado · Sandman
-          </p>
-
-          <p>
-            Recibe noticias de Sandman, nuevas sedes, lanzamientos de programas,
-            anuncios comunitarios y promociones especiales.
-          </p>
-        </div>
-
-      </div>
-
-      <form
-        id="homeNewsletterForm"
-        class="home-connect__form"
-        novalidate
-      >
-
-        <div class="home-connect__field">
-
-          <label
-            class="sr-only"
-            for="homeNewsletterEmail"
-          >
-            Email Address
-          </label>
-
-          <input
-            id="homeNewsletterEmail"
-            name="email"
-            type="email"
-            autocomplete="email"
-            inputmode="email"
-            placeholder="Email Address"
-            required
-          />
-
-          <button
-            id="homeNewsletterSubmit"
-            type="submit"
-          >
-            <span data-lang-block="en">
-              Keep Me Updated
-            </span>
-
-            <span
-              data-lang-block="es"
-              class="hidden-lang"
-            >
-              Manténme Informado
-            </span>
-          </button>
-
-        </div>
-
-        <label class="home-connect__consent">
-
-          <input
-            id="homeNewsletterConsent"
-            name="consent"
-            type="checkbox"
-            required
-          />
-
-          <span data-lang-block="en">
-            I agree to receive occasional Sandman-wide updates and understand that I may unsubscribe
-            at any time.
-          </span>
-
-          <span
-            data-lang-block="es"
-            class="hidden-lang"
-          >
-            Acepto recibir actualizaciones ocasionales de Sandman y entiendo que puedo cancelar
-            mi suscripción en cualquier momento.
-          </span>
-
-        </label>
-
-        <p
-          id="homeNewsletterStatus"
-          class="home-connect__status"
-          role="status"
-          aria-live="polite"
-        ></p>
-
-      </form>
-
-    </section>
 
   </main>
 
