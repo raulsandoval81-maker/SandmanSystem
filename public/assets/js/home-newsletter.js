@@ -18,13 +18,16 @@ const legacyInterests = ["combat", "fitness", "community-events", "promotions"];
 
 function readProfile() {
   const boxes = Array.from(form?.querySelectorAll?.('input[name="homeNewsletterInterest"]') || []);
+  // Older cached national forms can still submit previously selected interests.
+  // New national forms have optional profile fields but no interest controls.
+  const hasProfile = Boolean(firstNameInput || cityInput || boxes.length);
   return {
-    hasProfile: boxes.length > 0,
+    hasProfile,
     firstName: String(firstNameInput?.value || "").trim().slice(0, 80),
     city: String(cityInput?.value || "").trim().slice(0, 120),
     interests: boxes.length
       ? [...new Set(boxes.filter(box => box.checked && allowedProfileInterests.has(box.value)).map(box => box.value))]
-      : [...legacyInterests]
+      : hasProfile ? [] : [...legacyInterests]
   };
 }
 
