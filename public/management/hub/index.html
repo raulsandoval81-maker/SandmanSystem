@@ -20,6 +20,8 @@
     href="/management/hub/management.css"
   />
 
+  <link rel="stylesheet" href="/management/hub/home-workspace.css" />
+
   <!-- Sandman Home Screen / PWA — managed -->
   <link rel="manifest" href="/manifest-management.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180"
@@ -54,138 +56,34 @@
       </div>
 
       <nav class="sidebar-nav">
-
-        <a
-          class="sidebar-link active"
-          href="/management/hub/"
-        >
-          <span>Overview</span>
-        </a>
-
-        <p class="sidebar-section-label">
-          Pipeline
-        </p>
-
-        <a
-          class="sidebar-link"
-          href="/connect/leads/"
-        >
-          <span>Leads</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/connect/appointments/"
-        >
-          <span>Appointments</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/connect/proposals/"
-        >
-          <span>Proposals</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/intake-management/"
-        >
-          <span>Management Enrollment</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/management/enrollment-flow/"
-        >
-          <span>Enrollment Flow</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/members/">
-          <span>Members</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/pipeline-history/">
-          <span>Pipeline History</span>
-        </a>
-
-        <p class="sidebar-section-label">
-          Communication
-        </p>
-
-        <a class="sidebar-link" href="/management/hub/messages.html">Management CC</a>
-        <a class="sidebar-link" href="/communications/safety-review.html">Assigned safety reports</a>
-        <a
-          class="sidebar-link"
-          href="/management/inbox/"
-        >
-          <span>Inbox</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/connect/admissions-requests/"
-        >
-          <span>Promotions</span>
-        </a>
-
-        <p class="sidebar-section-label">
-          Operations
-        </p>
-
-        <a
-          class="sidebar-link"
-          href="/management/schedule/"
-        >
-          <span>Schedule</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/billing/">
-          <span>Billing</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/competition/">
-          <span>Competition Schedule</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/attendance/">
-          <span>Attendance</span>
-        </a>
-
-        <a class="sidebar-link" href="/management/logistics/">
-          <span>Logistics</span>
-        </a>
-
+        <a class="sidebar-link active" href="/management/hub/" aria-current="page"><span>Management Home</span></a>
+        <p class="sidebar-section-label">Inbox</p>
+        <a class="sidebar-link" href="/management/inbox/"><span>Inbox</span></a>
+        <a class="sidebar-link" href="/management/hub/messages.html"><span>Management CC</span></a>
+        <a class="sidebar-link" href="/communications/safety-review.html"><span>Assigned safety reports</span></a>
+        <p class="sidebar-section-label">Admissions</p>
+        <a class="sidebar-link" href="/connect/leads/"><span>Leads</span></a>
+        <a class="sidebar-link" href="/connect/appointments/"><span>Appointments</span></a>
+        <a class="sidebar-link" href="/connect/proposals/"><span>Proposals</span></a>
+        <a class="sidebar-link" href="/intake-management/"><span>Enrollment</span></a>
+        <a class="sidebar-link" href="/management/enrollment-flow/"><span>Enrollment Flow</span></a>
+        <a class="sidebar-link" href="/connect/admissions-requests/"><span>Promotional Deals</span></a>
+        <a class="sidebar-link" href="/management/pricing/"><span>Pricing &amp; Enrollment Setup</span></a>
+        <a class="sidebar-link" href="/management/pipeline-history/"><span>Pipeline History</span></a>
+        <p class="sidebar-section-label">Members</p>
+        <a class="sidebar-link" href="/management/members/"><span>Members</span></a>
+        <a class="sidebar-link" href="/management/xp-adjustments/"><span>XP Management</span></a>
+        <a class="sidebar-link" href="/management/membership-tools/"><span>Membership &amp; Competition Tools</span></a>
+        <p class="sidebar-section-label">Operations</p>
+        <a class="sidebar-link" href="/management/schedule/"><span>Schedule</span></a>
+        <a class="sidebar-link" href="/management/competition/"><span>Competition Schedule</span></a>
+        <a class="sidebar-link" href="/management/attendance/"><span>Attendance</span></a>
+        <a class="sidebar-link" href="/management/logistics/"><span>Logistics</span></a>
         <a class="sidebar-link" href="/management/inventory/"><span>Inventory</span></a>
-        <a class="sidebar-link" href="/management/reports/">
-          <span>Reports</span>
-        </a>
-
-        <p class="sidebar-section-label">
-          Tools
-        </p>
-
-        <a
-          class="sidebar-link"
-          href="/management/xp-adjustments/"
-        >
-          <span>XP Management</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/management/pricing/"
-        >
-          <span>Pricing &amp; Enrollment Setup</span>
-        </a>
-
-        <a
-          class="sidebar-link"
-          href="/management/membership-tools/"
-        >
-          <span>Membership &amp; Competition Tools</span>
-        </a>
-
+        <a class="sidebar-link" href="/management/reports/"><span>Reports</span></a>
+        <p class="sidebar-section-label">Billing</p>
+        <a class="sidebar-link" href="/management/billing/"><span>Billing</span></a>
+        <a class="sidebar-link" href="/management/manual-edge-case-proposal/"><span>Manual Edge-Case Proposal</span></a>
       </nav>
 
       <div class="sidebar-footer">
@@ -249,7 +147,7 @@
 
       </header>
 
-      <main class="management-wrap">
+      <main class="management-wrap management-home">
         <section class="portal-arrival">
           <img src="/assets/images/brand/parent-overseer-garden.webp" width="192" height="192" alt="">
           <h2>Welcome home<span id="arrivalName"></span></h2>
@@ -257,18 +155,8 @@
 
         <section class="workspace-heading">
           <div>
-            <p class="section-label">
-              Overview
-            </p>
-
-            <h2>
-              Your Management Area
-            </h2>
-
-            <p>
-              Communications, admissions, enrollment, finance,
-              and academy operations within your assigned scope.
-            </p>
+            <h2>Management Workspace</h2>
+            <p>Keep your academy running.</p>
           </div>
         </section>
 
@@ -306,442 +194,226 @@
 
         </section>
 
-        <section class="dashboard-section">
-
-          <div class="section-heading">
-            <div>
-              <p class="section-label">
-                Active Workflow
-              </p>
-
-              <h2>
-                Admissions Pipeline
-              </h2>
+        <section class="management-home-workspace" aria-label="Management workspaces">
+          <div class="management-quick-tabs" aria-label="Quick tabs" role="tablist" hidden>
+            <button type="button" id="management-tab-inbox" role="tab" aria-selected="true" aria-controls="management-panel-inbox" tabindex="0">Inbox</button>
+            <button type="button" id="management-tab-admissions" role="tab" aria-selected="false" aria-controls="management-panel-admissions" tabindex="-1">Admissions</button>
+            <button type="button" id="management-tab-members" role="tab" aria-selected="false" aria-controls="management-panel-members" tabindex="-1">Members</button>
+            <button type="button" id="management-tab-operations" role="tab" aria-selected="false" aria-controls="management-panel-operations" tabindex="-1">Operations</button>
+            <button type="button" id="management-tab-billing" role="tab" aria-selected="false" aria-controls="management-panel-billing" tabindex="-1">Billing</button>
+          </div>
+          <section class="management-quick-panel" id="management-panel-inbox" aria-labelledby="management-heading-inbox">
+            <div class="management-quick-heading">
+              <h2 id="management-heading-inbox">Inbox</h2>
+              <p>Keep local questions and staff conversations moving.</p>
             </div>
-          </div>
-
-          <div class="dashboard-grid">
-
-            <a
-              class="dashboard-tile"
-              href="/management/inbox/"
-            >
-
-              <h3>
-                Inbox
-              </h3>
-
-              <div class="tile-pulse">
-                <strong
-                  id="dashboardInboxCount"
-                  class="tile-number"
-                >—</strong>
-
-                <span class="tile-metric">
-                  messages waiting
-                </span>
-              </div>
-
-              <p
-                id="dashboardInboxDetail"
-                class="tile-detail"
-              >
-                Loading inbox activity…
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/connect/leads/"
-            >
-
-              <h3>
-                Leads
-              </h3>
-
-              <div class="tile-pulse">
-                <strong
-                  id="dashboardLeadCount"
-                  class="tile-number"
-                >—</strong>
-
-                <span class="tile-metric">
-                  leads in your scope
-                </span>
-              </div>
-
-              <p
-                id="dashboardLeadDetail"
-                class="tile-detail"
-              >
-                Loading admissions activity…
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-<a
-              class="dashboard-tile"
-              href="/connect/appointments/"
-            >
-
-              <h3>
-                Appointments
-              </h3>
-
-              <div class="tile-pulse">
-                <strong
-                  id="dashboardAppointmentCount"
-                  class="tile-number"
-                >—</strong>
-
-                <span class="tile-metric">
-                  upcoming appointments
-                </span>
-              </div>
-
-              <p
-                id="dashboardAppointmentDetail"
-                class="tile-detail"
-              >
-                Loading appointment activity…
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/connect/proposals/"
-            >
-
-              <h3>
-                Proposals
-              </h3>
-
-              <div class="tile-pulse">
-                <strong
-                  id="dashboardProposalCount"
-                  class="tile-number"
-                >—</strong>
-
-                <span class="tile-metric">
-                  proposals
-                </span>
-              </div>
-
-              <p
-                id="dashboardProposalDetail"
-                class="tile-detail"
-              >
-                Loading proposal activity…
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile dashboard-tile--primary"
-              href="/intake-management/"
-            >
-
-              <h3>
-                Enrollment
-              </h3>
-
-              <div class="tile-pulse">
-                <strong
-                  id="dashboardEnrollmentCount"
-                  class="tile-number"
-                >—</strong>
-
-                <span class="tile-metric">
-                  paid enrollments
-                </span>
-              </div>
-
-              <p
-                id="dashboardEnrollmentDetail"
-                class="tile-detail"
-              >
-                Loading enrollment activity…
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-
-            <a class="dashboard-tile" href="/management/members/">
-            
-            <h3>
-            Members
-            </h3>
-            
-            <p>
-            Manage Parent and Athlete account
-            access for existing Sandman members.
-            </p>
-            
-            <span class="tile-action">
-            Open →
-            </span>
-            </a>
-
-          </div>
-
-        </section>
-
-        <section class="dashboard-section admissions-support-section">
-          <div class="section-heading">
-            <div>
-              <p class="section-label">Optional Admissions Support</p>
-              <h2>Promotions &amp; Trial Visits</h2>
+            <div class="management-quick-grid">
+              <a class="management-quick-link" href="/management/inbox/">
+                <div class="management-quick-link-main">
+                  <h3>Inbox</h3>
+                  <p>Public and local academy messages.</p>
+                  <p class="management-quick-detail" id="dashboardInboxDetail">Loading inbox activity…</p>
+                </div>
+                <div class="management-quick-metric">
+                  <strong id="dashboardInboxCount">—</strong>
+                  <span>messages waiting</span>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/hub/messages.html">
+                <div class="management-quick-link-main">
+                  <h3>Management CC</h3>
+                  <p>Internal conversations and follow-through.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
-          </div>
-          <div class="admissions-support-grid">
-            <a
-              class="dashboard-tile"
-              href="/connect/admissions-requests/"
-            >
-              <h3>
-                Promotions
-              </h3>
-
-              <p>
-                Manage Try a Class, promotional visits,
-                and approved Open Practice access.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section class="dashboard-section">
-
-          <div class="section-heading">
-            <div>
-              <p class="section-label">
-                Operations
-              </p>
-
-              <h2>
-                Operations
-              </h2>
+          </section>
+          <section class="management-quick-panel" id="management-panel-admissions" aria-labelledby="management-heading-admissions">
+            <div class="management-quick-heading">
+              <h2 id="management-heading-admissions">Admissions</h2>
+              <p>Move families through the existing admissions process.</p>
             </div>
-          </div>
-
-          <div class="pending-grid">
-
-<a
-              class="dashboard-tile"
-              href="/management/billing/"
-            >
-              <span class="tile-category">
-                Finance
-              </span>
-
-              <h3>
-                Billing
-              </h3>
-
-              <p>
-                Review Review &amp; Confirm handoffs,
-                payment activity, and billing follow-through.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/management/schedule/"
-            >
-              <span class="tile-category">
-                Operations
-              </span>
-
-              <h3>
-                Schedule
-              </h3>
-
-              <p>
-                Manage classes, providers,
-                rooms, and published availability.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/management/competition/"
-            >
-              <span class="tile-category">
-                Operations
-              </span>
-
-              <h3>
-                Competition Schedule
-              </h3>
-
-              <p>
-                Review the competitive calendar and provide
-                Management fallback event support when required.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/management/attendance/"
-            >
-              <span class="tile-category">
-                Operations
-              </span>
-
-              <h3>
-                Attendance
-              </h3>
-
-              <p>
-                Review active practices, pending review,
-                and finalized attendance.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a
-              class="dashboard-tile"
-              href="/management/logistics/"
-            >
-              <span class="tile-category">
-                Operations
-              </span>
-
-              <h3>
-                Logistics
-              </h3>
-
-              <p>
-                Review active practice operations,
-                exceptions, and follow-through.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-            <a class="dashboard-tile" href="/management/inventory/"><span class="tile-category">Operations</span><h3>Inventory</h3><p>Track shirt stock, athlete issuance and restocking.</p><span class="tile-action">Open →</span></a>
-            <a
-              class="dashboard-tile"
-              href="/management/reports/"
-            >
-              <span class="tile-category">
-                Intelligence
-              </span>
-
-              <h3>
-                Reports
-              </h3>
-
-              <p>
-                Review finalized participation,
-                discipline, and attendance trends.
-              </p>
-
-              <span class="tile-action">
-                Open →
-              </span>
-            </a>
-
-          </div>
-
-        </section>
-
-        <section class="dashboard-section">
-
-          <div class="section-heading">
-            <div>
-              <p class="section-label">
-                Governance &amp; Support
-              </p>
-
-              <h2>
-                Management Tools
-              </h2>
+            <div class="management-quick-grid">
+              <a class="management-quick-link" href="/connect/leads/">
+                <div class="management-quick-link-main">
+                  <h3>Leads</h3>
+                  <p>Review interest and route new inquiries.</p>
+                  <p class="management-quick-detail" id="dashboardLeadDetail">Loading admissions activity…</p>
+                </div>
+                <div class="management-quick-metric">
+                  <strong id="dashboardLeadCount">—</strong>
+                  <span>leads in scope</span>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/connect/appointments/">
+                <div class="management-quick-link-main">
+                  <h3>Appointments</h3>
+                  <p>Manage introductory visits and admissions decisions.</p>
+                  <p class="management-quick-detail" id="dashboardAppointmentDetail">Loading appointment activity…</p>
+                </div>
+                <div class="management-quick-metric">
+                  <strong id="dashboardAppointmentCount">—</strong>
+                  <span>upcoming</span>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/connect/proposals/">
+                <div class="management-quick-link-main">
+                  <h3>Proposals</h3>
+                  <p>Review offers and the next approved step.</p>
+                  <p class="management-quick-detail" id="dashboardProposalDetail">Loading proposal activity…</p>
+                </div>
+                <div class="management-quick-metric">
+                  <strong id="dashboardProposalCount">—</strong>
+                  <span>active proposals</span>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/intake-management/">
+                <div class="management-quick-link-main">
+                  <h3>Enrollment</h3>
+                  <p>Review intake and activate paid enrollments.</p>
+                  <p class="management-quick-detail" id="dashboardEnrollmentDetail">Loading enrollment activity…</p>
+                </div>
+                <div class="management-quick-metric">
+                  <strong id="dashboardEnrollmentCount">—</strong>
+                  <span>paid enrollments</span>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/enrollment-flow/">
+                <div class="management-quick-link-main">
+                  <h3>Enrollment Flow</h3>
+                  <p>See the current stage of each case.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/connect/admissions-requests/">
+                <div class="management-quick-link-main">
+                  <h3>Promotions</h3>
+                  <p>Manage introductory offers and trial visits.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/pricing/">
+                <div class="management-quick-link-main">
+                  <h3>Pricing &amp; Enrollment Setup</h3>
+                  <p>Prepare membership pricing using approved policy.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/pipeline-history/">
+                <div class="management-quick-link-main">
+                  <h3>Pipeline History</h3>
+                  <p>Find a case and resume its workflow.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
-          </div>
-
-          <div class="pending-grid">
-
-            <a class="dashboard-tile" href="/management/xp-adjustments/">
-              <span class="tile-category">Progression</span>
-              <h3>XP Management</h3>
-              <p>
-                Review Coach-verified experience, manage approved XP
-                adjustments when needed, and finalize starting placement.
-              </p>
-              <span class="tile-action">Open →</span>
-            </a>
-
-            <a class="dashboard-tile" href="/management/pricing/">
-              <span class="tile-category">Enrollment</span>
-              <h3>Pricing &amp; Enrollment Setup</h3>
-              <p>
-                Use the approved pricing catalog and authorized
-                adjustments to prepare membership pricing.
-              </p>
-              <span class="tile-action">Open →</span>
-            </a>
-
-            <a class="dashboard-tile" href="/management/membership-tools/">
-              <span class="tile-category">Membership</span>
-              <h3>Membership &amp; Competition Tools</h3>
-              <p>
-                Open official sanctioning, credential, renewal,
-                registration, and competition resources.
-              </p>
-              <span class="tile-action">Open →</span>
-            </a>
-
-            <a class="dashboard-tile" href="/management/pipeline-history/">
-              <span class="tile-category">Audit</span>
-              <h3>Pipeline History</h3>
-              <p>
-                Find a case, review its lifecycle activity, and
-                resume work in the canonical owning workspace.
-              </p>
-              <span class="tile-action">Open →</span>
-            </a>
-
-          </div>
-
+          </section>
+          <section class="management-quick-panel" id="management-panel-members" aria-labelledby="management-heading-members">
+            <div class="management-quick-heading">
+              <h2 id="management-heading-members">Members</h2>
+              <p>Support existing athletes and families.</p>
+            </div>
+            <div class="management-quick-grid">
+              <a class="management-quick-link" href="/management/members/">
+                <div class="management-quick-link-main">
+                  <h3>Member Access</h3>
+                  <p>Manage Parent and Athlete account access.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/xp-adjustments/">
+                <div class="management-quick-link-main">
+                  <h3>XP Management</h3>
+                  <p>Review verified experience and authorized corrections.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/membership-tools/">
+                <div class="management-quick-link-main">
+                  <h3>Membership &amp; Competition Tools</h3>
+                  <p>Access official memberships and credentials.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+          <section class="management-quick-panel" id="management-panel-operations" aria-labelledby="management-heading-operations">
+            <div class="management-quick-heading">
+              <h2 id="management-heading-operations">Operations</h2>
+              <p>Keep the academy ready for training.</p>
+            </div>
+            <div class="management-quick-grid">
+              <a class="management-quick-link" href="/management/schedule/">
+                <div class="management-quick-link-main">
+                  <h3>Schedule</h3>
+                  <p>Manage classes, providers and locations.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/competition/">
+                <div class="management-quick-link-main">
+                  <h3>Competition Schedule</h3>
+                  <p>Review events and provide authorized fallback support.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/attendance/">
+                <div class="management-quick-link-main">
+                  <h3>Attendance</h3>
+                  <p>See open, pending and finalized practices.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/logistics/">
+                <div class="management-quick-link-main">
+                  <h3>Logistics</h3>
+                  <p>Coordinate daily operations and exceptions.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/inventory/">
+                <div class="management-quick-link-main">
+                  <h3>Inventory</h3>
+                  <p>Manage shirt stock and movements.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/reports/">
+                <div class="management-quick-link-main">
+                  <h3>Reports</h3>
+                  <p>Review finalized participation and attendance.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+          <section class="management-quick-panel" id="management-panel-billing" aria-labelledby="management-heading-billing">
+            <div class="management-quick-heading">
+              <h2 id="management-heading-billing">Billing</h2>
+              <p>Monitor payments and financial follow-through.</p>
+            </div>
+            <div class="management-quick-grid">
+              <a class="management-quick-link" href="/management/billing/">
+                <div class="management-quick-link-main">
+                  <h3>Billing</h3>
+                  <p>Review payment activity and billing follow-through.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="management-quick-link" href="/management/manual-edge-case-proposal/">
+                <div class="management-quick-link-main">
+                  <h3>Exception Resolution</h3>
+                  <p>Resolve an existing case using the authorized workflow.</p>
+                </div>
+                <span class="management-quick-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
         </section>
 
         <p
@@ -798,6 +470,8 @@
     </section>
 
   </div>
+
+  <script type="module" src="/management/hub/home-workspace.js"></script>
 
   <script
     type="module"
