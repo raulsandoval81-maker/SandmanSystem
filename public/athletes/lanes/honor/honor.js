@@ -329,21 +329,6 @@ container.innerHTML = `
            </div>`
         : ""
     }
-          ${
-        scripture.text
-          ? `<div class="section-block" style="margin-top:.8rem; opacity:.75;">
-               <div style="font-weight:800;">Scripture</div>
-               <div style="font-style:italic;">${esc(scripture.text)}</div>
-               ${
-                 scripture.ref
-                   ? `<div style="font-size:.8rem; opacity:.6;">${esc(scripture.ref)}</div>`
-                   : ""
-               }
-             </div>`
-          : ""
-      }
-
-
     <div class="session-block">
       ${
         session.prompt
@@ -462,8 +447,21 @@ container.innerHTML = `
           `
       }
     </div>
+    ${scripture.text ? `
+      <section id="honor-closing" class="session-block" tabindex="-1" aria-labelledby="honor-closing-title"
+        style="margin-top:1rem;padding:1rem;${isPending || isApproved ? "" : "display:none;"}">
+        <div id="honor-closing-title" style="font-weight:800;">Closing Scripture</div>
+        <div style="margin-top:.5rem;font-style:italic;">${esc(scripture.text)}</div>
+        ${scripture.ref ? `<div style="margin-top:.25rem;font-size:.85rem;">${esc(scripture.ref)}</div>` : ""}
+        <button type="button" class="lesson-action" id="honor-closing-continue">Back to Hub</button>
+      </section>
+    ` : ""}
   </div>
 `;
+    const closing = document.getElementById("honor-closing");
+    const returnToHub = () => window.location.replace(`/athletes/hub/index.html?id=${encodeURIComponent(athleteId)}`);
+    document.getElementById("honor-closing-continue")?.addEventListener("click", returnToHub);
+
     if (Array.isArray(session.questions) && session.questions.length && existingBody) {
       const chunks = String(existingBody)
         .split(/\n\s*\n/)
@@ -524,9 +522,13 @@ container.innerHTML = `
         status.textContent = "Submitted. Awaiting coach review.";
         btn.textContent = "Submitted";
 
-        setTimeout(() => {
-          window.location.replace(`/athletes/hub/index.html?id=${encodeURIComponent(athleteId)}`);
-        }, 500);
+        if (closing) {
+          closing.style.removeProperty("display");
+          closing.focus();
+          closing.scrollIntoView({ block: "nearest" });
+        } else {
+          setTimeout(returnToHub, 500);
+        }
       } catch (err) {
         console.error("Honor submit error:", err);
         status.textContent = "Error submitting (see console).";
