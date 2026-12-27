@@ -19,6 +19,7 @@ const legacyInterests = ["combat", "fitness", "community-events", "promotions"];
 function readProfile() {
   const boxes = Array.from(form?.querySelectorAll?.('input[name="homeNewsletterInterest"]') || []);
   return {
+    hasProfile: boxes.length > 0,
     firstName: String(firstNameInput?.value || "").trim().slice(0, 80),
     city: String(cityInput?.value || "").trim().slice(0, 120),
     interests: boxes.length
@@ -244,7 +245,7 @@ form?.addEventListener("submit", async (event) => {
           [
             "Homepage Stay Connected subscription",
             profile.city ? "City: " + profile.city : "",
-            profile.interests.length ? "Interests: " + profile.interests.join(", ") : ""
+            profile.hasProfile && profile.interests.length ? "Interests: " + profile.interests.join(", ") : ""
           ].filter(Boolean).join("\n"),
 
         preferredOrganization:
