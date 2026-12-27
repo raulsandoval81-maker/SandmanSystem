@@ -137,3 +137,22 @@ test("responsive home-only styles include hidden handling, focus, and reduced mo
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(tabsSource,/firebase|fetch\s*\(|localStorage|sessionStorage/);
 });
+
+
+test("compact commitment preserves the exact four approved lines and tagline", () => {
+  const commitment = html.match(/<section class="portal-commitment"[\s\S]*?<\/section>/)[0];
+  const statements = [...commitment.matchAll(/<li>([^<]+)<\/li>/g)].map(m => m[1]);
+  assert.deepEqual(statements, ["We take responsibility for the promises we make.","Protect private information, keep accurate records, and follow through on every handoff.","Answer questions in words families can understand.","Coordinate people, facilities, and daily operations so coaches can teach and athletes can train."]);
+  assert.match(commitment, /<p>Character today <span>A stronger tomorrow<\/span><\/p>/);
+});
+test("scope display is collapsed in the drawer outside the rebuilt navigation", () => {
+  const drawer=html.match(/<aside[\s\S]*?<\/aside>/)[0];
+  const footer=drawer.match(/<div class="sidebar-footer">[\s\S]*?<\/details>/)[0];
+  assert.match(footer, /<details class="management-home-scope">/);
+  assert.match(footer, /<summary>Assigned access<\/summary>/);
+  for(const id of ["locationScope","programScope","accessScope"]) {
+    assert.match(footer,new RegExp('id="' + id + '"'));
+    assert.doesNotMatch(html.match(/<main[\s\S]*?<\/main>/)[0],new RegExp('id="' + id + '"'));
+  }
+  assert.match(css,/\.management-sidebar \.management-home-scope summary:focus-visible/);
+});
