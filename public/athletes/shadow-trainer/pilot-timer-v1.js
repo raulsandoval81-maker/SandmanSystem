@@ -201,6 +201,14 @@ function render(view) {
   }
 
   const active = ["preparing", "working", "transitioning", "resting", "paused"].includes(view.state);
+  const previewActions = byId("shadowPreviewActions");
+  if (hasVerifiedLaunch && previewActions) {
+    document.body.dataset.shadowActive = String(active);
+    document.querySelector(".training-header").hidden = active;
+    previewActions.hidden = active;
+    if (active) ui.settings.hidden = true;
+  }
+  const startHadFocus = document.activeElement === ui.start;
   ui.start.disabled = active;
   if (polished) {
     ui.start.hidden = active;
@@ -210,6 +218,7 @@ function render(view) {
   ui.start.textContent = ["completed", "stopped"].includes(view.state) ? "Start Again" : polished ? "Start session" : "Start";
   ui.pause.disabled = !active; ui.pause.textContent = view.state === "paused" ? "Resume" : "Pause";
   ui.stop.disabled = !active;
+  if (active && startHadFocus) ui.pause.focus();
   ui.dots.forEach((dot, index) => {
     dot.classList.toggle("is-complete", index < view.roundIndex || view.state === "completed");
     dot.classList.toggle("is-current", index === view.roundIndex && view.state !== "completed");
@@ -241,7 +250,7 @@ ui.pause.addEventListener("click", () => {
   cancelCues(); engine.state === "paused" ? engine.resume() : engine.pause();
 });
 ui.stop.addEventListener("click", () => { cancelCues(); engine.stop(); });
-ui.gear.addEventListener("click", () => { ui.settings.hidden = false; });
+ui.gear.addEventListener("click", () => { if (document.body.dataset.shadowActive !== "true") ui.settings.hidden = false; });
 ui.close.addEventListener("click", () => { ui.settings.hidden = true; });
 ui.settings.addEventListener("click", event => { if (event.target === ui.settings) ui.settings.hidden = true; });
 document.addEventListener("visibilitychange", () => engine.handleVisibilityChange(document.hidden));
