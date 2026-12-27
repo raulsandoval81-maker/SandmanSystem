@@ -493,6 +493,35 @@ body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"]
   flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: max(16px,env(safe-area-inset-bottom));
 }
 body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .shadow-brief:not([hidden]) {
-  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-start;
 }
 body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .controls { margin-top: 0; }
+
+/* Training-only shell alignment: use the shared header/footer on preview and summary.
+   During a session, preserve the entire screen for the existing clock and controls. */
+body[data-shadow-athlete="true"] #shadowAccess[hidden],
+body[data-shadow-athlete="true"] .training-header[hidden],
+body[data-shadow-athlete="true"] .shadow-preview-actions[hidden] { display: none !important; }
+body[data-shadow-athlete="true"][data-shadow-active="true"] > :is(.athlete-shell-header,.athlete-shell-footer,.athlete-drawer,.athlete-drawer-backdrop,[data-portal-header],[data-portal-stamp],[data-portal-drawer]) { display: none !important; }
+body[data-shadow-athlete="true"][data-shadow-active="true"][data-lesson-shell="combat"] .training-app {
+  padding-top: max(12px,env(safe-area-inset-top)); padding-bottom: max(12px,env(safe-area-inset-bottom));
+}
+body[data-shadow-athlete="true"][data-lesson-shell="combat"] .shadow-preview-actions {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 10px;
+}
+body[data-shadow-athlete="true"][data-lesson-shell="combat"] .shadow-preview-actions .icon-btn {
+  min-height: 44px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--athlete-line); border-radius: 11px;
+  background: transparent; color: var(--athlete-ink); text-decoration: none;
+  font: 750 .95rem/1.3 system-ui,sans-serif; padding: 10px; box-shadow: none;
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-lesson-shell="combat"] .training-header {
+  margin-bottom: 12px; padding: clamp(16px,3vw,24px);
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-lesson-shell="combat"] .shadow-brief {
+  padding: clamp(16px,3vw,24px); min-height: 0;
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-lesson-shell="combat"][data-training-state="idle"] .training-app {
+  flex: 0 0 auto; padding-top: 16px; padding-bottom: 20px;
+}
+body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .shadow-outline { margin-bottom: 0; }
