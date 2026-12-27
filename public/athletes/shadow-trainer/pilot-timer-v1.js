@@ -50,6 +50,28 @@ if (polished) {
 let cueGeneration = 0;
 let sequenceTimer;
 let lastAnnouncement = "";
+let audioContext;
+
+// iOS requires audio activation inside the button gesture, not a later timer tick.
+const needsSpeechGesture = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function activateAudio() {
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (Context && (!audioContext || audioContext.state === "closed")) audioContext = new Context();
+    if (audioContext && audioContext.state !== "running") {
+      audioContext.resume().catch(() => {});
+    }
+  } catch (_) { /* Visual timing remains available. */ }
+  if (ui.voice.checked) {
+    try { window.speechSynthesis?.resume(); } catch (_) {}
+  }
+}
+function closeAudio() {
+  const context = audioContext;
+  audioContext = undefined;
+  try { if (context && context.state !== "closed") context.close().catch(() => {}); } catch (_) {}
+}
 
 function formatTime(seconds) {
   const value = Math.max(0, Math.ceil(seconds));
@@ -97,13 +119,16 @@ function speakCommands(commands, generation) {
 function signal(generation = cueGeneration) {
   if (generation !== cueGeneration) return;
   try {
-    const context = new (window.AudioContext || window.webkitAudioContext)();
+    const context = audioContext;
+    if (!context || context.state !== "running") return;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.connect(gain); gain.connect(context.destination);
     oscillator.frequency.value = 880; gain.gain.value = .1;
     oscillator.start(); oscillator.stop(context.currentTime + .12);
-    oscillator.addEventListener("ended", () => context.close(), { once: true });
+    oscillator.addEventListener("ended", () => {
+      oscillator.disconnect(); gain.disconnect();
+    }, { once: true });
   } catch (_) { /* Timing never depends on audio support. */ }
 }
 
@@ -245,13 +270,25 @@ byId("shadowOverview").addEventListener("click", () => {
   engine.reset();
   ui.start.focus();
 });
-ui.start.addEventListener("click", () => { cancelCues(); lastAnnouncement = ""; engine.start(); });
+ui.start.addEventListener("click", () => {
+  cancelCues(); lastAnnouncement = "";
+  activateAudio();
+  engine.start();
+  // The existing Get Ready phase is spoken directly in the iOS Start gesture.
+  // Subsequent commands retain their authored timing and cadence.
+  if (needsSpeechGesture) speak("Get Ready");
+});
 ui.pause.addEventListener("click", () => {
-  cancelCues(); engine.state === "paused" ? engine.resume() : engine.pause();
+  cancelCues();
+  if (engine.state === "paused") {
+    activateAudio();
+    engine.resume();
+  } else engine.pause();
 });
 ui.stop.addEventListener("click", () => { cancelCues(); engine.stop(); });
 ui.gear.addEventListener("click", () => { if (document.body.dataset.shadowActive !== "true") ui.settings.hidden = false; });
 ui.close.addEventListener("click", () => { ui.settings.hidden = true; });
 ui.settings.addEventListener("click", event => { if (event.target === ui.settings) ui.settings.hidden = true; });
 document.addEventListener("visibilitychange", () => engine.handleVisibilityChange(document.hidden));
-window.addEventListener("pagehide", () => { cancelCues(); engine.pause(); });
+window.addEventListener("pagehide", () => { cancelCues(); engine.pause(); closeAudio(); });
+

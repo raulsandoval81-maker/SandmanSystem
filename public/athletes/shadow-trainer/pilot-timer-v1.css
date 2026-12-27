@@ -525,3 +525,33 @@ body[data-shadow-athlete="true"][data-shadow-polish][data-lesson-shell="combat"]
   flex: 0 0 auto; padding-top: 16px; padding-bottom: 20px;
 }
 body[data-shadow-athlete="true"][data-shadow-polish][data-training-state="idle"] .shadow-outline { margin-bottom: 0; }
+
+
+
+/* Standalone iPhone layout: reserve the actual status-bar space, keep the
+   existing shared header and footer, and never cover the active controls. */
+@media (max-width: 640px) {
+  body.athlete-app[data-shadow-athlete="true"][data-lesson-shell="combat"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  body.athlete-app[data-shadow-athlete="true"][data-lesson-shell="combat"]:not([data-shadow-active="true"]) {
+    padding-top: calc(var(--athlete-header-height) + env(safe-area-inset-top, 0px));
+  }
+  body[data-shadow-athlete="true"][data-lesson-shell="combat"] > .athlete-shell-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  body[data-shadow-athlete="true"][data-lesson-shell="combat"] > .athlete-drawer {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-shadow-athlete="true"][data-lesson-shell="combat"] > .athlete-shell-footer {
+    margin-top: auto;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  body.athlete-app[data-shadow-athlete="true"][data-shadow-active="true"][data-lesson-shell="combat"] {
+    padding-top: 0;
+  }
+}
