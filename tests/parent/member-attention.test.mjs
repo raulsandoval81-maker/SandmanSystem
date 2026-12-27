@@ -65,8 +65,14 @@ test("safety reporting never passes private context to a coach or academy mailbo
   }
   for(const path of ["parent/messages/index","communications/athlete/messages"]){assert.doesNotMatch(read("public/"+path+".html"),/Report a safety concern|communications\/safety\.html/);}
   const publicFooter=read("public/components/footer.html");
-  assert.match(publicFooter,/href="\/connect\/message\.html">Contact Management/);
-  assert.match(publicFooter,/href="\/communications\/safety\.html" referrerpolicy="no-referrer"/);
+  assert.match(publicFooter,/data-footer-contact href="\/connect\/message\.html"/);
+  assert.match(publicFooter,/Contact Administration/);
+  // The public footer must reach a public contact page; safety reporting
+  // is accessible there without signing in or submitting a message.
+  for (const path of ["public/connect/message.html", "public/parent/system/index.html"]) {
+    assert.match(read(path),/href="\/communications\/safety\.html" referrerpolicy="no-referrer"/);
+  }
+  assert.doesNotMatch(publicFooter,/mailto:|Safety &amp; Support/);
   for(const path of ["public/assets/js/parent-shell.js","public/assets/js/athlete-nav.js"]){assert.doesNotMatch(read(path),/Report a safety concern|Contact Management|Safety & Support|Safety &amp; Support|communications\/safety\.html|connect\/message\.html/);}
   const page=read("public/communications/safety.html");
   assert.doesNotMatch(page,/mailto:|<script|<form|firebase/i);
