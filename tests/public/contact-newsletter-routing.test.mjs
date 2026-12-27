@@ -52,11 +52,14 @@ test("known academy contact goes to local Management", async () => {
 });
 test("unknown location cannot route to arbitrary Management", async () => routingCheck((await simulateMessage("?location=other")).payload,false));
 
-async function simulateSignup(pathname, consent=true) {
+async function simulateSignup(pathname, consent=true, profile=null) {
   let handler;
-  const writes = [], form = {addEventListener: (_, fn) => handler=fn, reset:noOp}, nodes={
+  const writes = [], form = {addEventListener: (_, fn) => handler=fn, reset:noOp,
+    querySelectorAll:()=>profile?.boxes??[]}, nodes={
     homeNewsletterForm:form, homeNewsletterEmail:{value:"fixture@example.invalid",checkValidity:()=>true,focus:noOp},
-    homeNewsletterConsent:{checked:consent,focus:noOp}, homeNewsletterSubmit:{}, homeNewsletterStatus:status()
+    homeNewsletterConsent:{checked:consent,focus:noOp}, homeNewsletterSubmit:{}, homeNewsletterStatus:status(),
+    homeNewsletterFirstName:profile?{value:profile.firstName}:undefined,
+    homeNewsletterCity:profile?{value:profile.city}:undefined
   };
   runInNewContext(moduleBody("public/assets/js/home-newsletter.js"), {
     document:{documentElement:{lang:"en"},getElementById:id=>nodes[id]},
@@ -82,25 +85,27 @@ test("newsletter without opt-in writes nothing",async()=>assert.equal((await sim
 
 async function simulateFooter(pathname) {
   let handler;
-  const dest="/connect/message.html", en={textContent:"Contact Administration"}, es={textContent:"Contactar a Administración"};
-  const contact={href:dest,querySelector:s=>s.includes('"en"')?en:es}, email={href:dest};
-  const target={getAttribute:()=>"/components/footer.html",querySelector:s=>s.includes("email")?email:contact};
+  const dest="/connect/message.html", attrs={"aria-label":"Contact Administration",title:"Contact Administration"};
+  const contact={href:dest,querySelector:()=>null,setAttribute:(k,v)=>attrs[k]=v};
+  const email=contact;
+  const target={getAttribute:()=>"/components/footer.html",querySelector:()=>contact};
   runInNewContext(read("public/assets/js/component-loader.js"),{
     document:{addEventListener:(_,fn)=>handler=fn,querySelectorAll:()=>[target],dispatchEvent:noOp},
     window:{location:{pathname}},fetch:async()=>({ok:true,text:async()=>read("public/components/footer.html")}),
     CustomEvent:class {},console
   });
   await handler();
-  return {contact,email,en};
+  return {contact,email,attrs};
 }
-test("footer link and email icon agree on both entry points",async()=>{
+test("single footer contact icon routes correctly on both entry points",async()=>{
   for (const [path,dest,label] of [
     ["/","/connect/message.html","Contact Administration"],
     ["/locations/santa-ynez-valley/","/connect/message.html?location=santa-ynez-valley","Contact Local Management"],
     ["/locations/unknown/","/connect/message.html","Contact Administration"]
   ]) {
-    const {contact,email,en}=await simulateFooter(path);
-    assert.equal(contact.href,dest); assert.equal(email.href,dest); assert.equal(en.textContent,label);
+    const {contact,email,attrs}=await simulateFooter(path);
+    assert.equal(contact,email); assert.equal(contact.href,dest);
+    assert.equal(attrs["aria-label"],label); assert.equal(attrs.title,label);
   }
 });
 test("public and family reporting remain independently accessible",()=>{
@@ -126,7 +131,10 @@ test("signup is present once and clearly scoped on both pages",()=>{
   const signup = root.indexOf('id="homeNewsletterForm"');
   const finder = root.indexOf('id="academyFinder"');
   const result = root.indexOf('id="academyResultCard"');
-  assert.ok(featured >= 0 && featured < signup && signup < finder && finder < result);
+  assert.ok(finder >= 0 && finder < result && result < signup);
+  assert.ok(result < featured && featured < signup);
+  assert.equal((root.match(/class="academy-card academy-card--featured"/g)||[]).length,1);
+  assert.doesNotMatch(root,/Rooted in Solvang|PRIMARY ACTIVE ACADEMY/);
 });
 
 test("shared footer puts the brand slogan above the centered badge, not in Connect",()=>{
@@ -201,4 +209,74 @@ test("visitor pass appears and clears correctly, including legacy links and rese
     events.reset(); nodes.messageTopic.value=""; await Promise.resolve();
     assert.equal(nodes.passTypeField.hidden,true);
   }
+});
+
+test("footer has one contact destination and preserves social links",()=>{
+  const footer=read("public/components/footer.html");
+  assert.equal((footer.match(/href="\/connect\/message\.html"/g)||[]).length,1);
+  assert.match(footer,/aria-label="Contact Administration"[^>]*data-footer-email data-footer-contact href="\/connect\/message.html"/);
+  assert.match(footer,/<span class="site-footer__social-label">Contact<\/span>/);
+});
+async function mockFinder(registry,search){
+  const root=read("public/index.html");
+  const inline=root.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+  let submit;
+  const nodes={};
+  for(const id of ["academyFinder","academyCity","academyResultCard","academyResultStatus","academyResultName","academyResultSummary","academyResultOfferings","academyResultArea","academyResultLink","academyNoResult","academyExpansionCity","academyExpansionCityDisplay","academyExpansionForm","showAcademyExpansionForm","showAcademyExpansionFormEs"]){
+    nodes[id]={hidden:true,textContent:"",value:"",href:"",classList:{add:noOp,remove:noOp,toggle:noOp},scrollIntoView:noOp,removeAttribute:noOp,focus:noOp};
+  }
+  nodes.academyFinder.addEventListener=(name,fn)=>submit=fn;
+  nodes.academyCity.value=search;
+  runInNewContext(inline,{document:{getElementById:id=>nodes[id]},fetch:async()=>({ok:true,json:async()=>registry}),console});
+  await submit({preventDefault:noOp});
+  return nodes;
+}
+test("City Finder renders registry offerings and areas in one full dynamic card",async()=>{
+  const registry=JSON.parse(read("public/locations/locations.json"));
+  const nodes=await mockFinder(registry,"Solvang");
+  assert.equal(nodes.academyResultCard.hidden,false);
+  assert.equal(nodes.academyResultName.textContent,"Santa Ynez Valley, CA");
+  assert.equal(nodes.academyResultOfferings.textContent,"Wrestling · Muay Thai · Boxing · Fitness");
+  assert.match(nodes.academyResultArea.textContent,/Solvang/);
+  assert.equal(nodes.academyResultLink.href,"/locations/santa-ynez-valley/");
+  const onlyBoxing={locations:[{...registry.locations[0],programs:["Path2Legend Boxing"],serviceAreas:["Santa Ynez Valley"]}]};
+  const boxing=await mockFinder(onlyBoxing,"Santa Ynez Valley");
+  assert.equal(boxing.academyResultOfferings.textContent,"Boxing");
+  const lompoc=await mockFinder(registry,"Lompoc");
+  assert.equal(lompoc.academyResultStatus.textContent,"Coming Soon");
+  assert.equal(lompoc.academyResultOfferings.textContent,"Programs vary by location.");
+  const unknown=await mockFinder(registry,"Santa Maria");
+  assert.equal(unknown.academyResultCard.hidden,true);
+  assert.equal(unknown.academyExpansionCity.value,"Santa Maria");
+});
+
+test("national signup saves optional profile and interests without changing routing",async()=>{
+  const writes=await simulateSignup("/",true,{firstName:" Alex ",city:" Santa Maria ",boxes:[
+    {value:"combat",checked:true},{value:"academy",checked:true},{value:"fitness",checked:false},
+    {value:"bad",checked:true},{value:"combat",checked:true}
+  ]});
+  assert.equal(writes.length,2);
+  assert.equal(writes[0].payload.firstName,"Alex");
+  assert.equal(writes[0].payload.city,"Santa Maria");
+  assert.deepEqual(Array.from(writes[0].payload.interests),["combat","academy"]);
+  assert.equal(writes[1].payload.contactName,"Alex");
+  assert.match(writes[1].payload.message,/City: Santa Maria/);
+  assert.match(writes[1].payload.message,/Interests: combat, academy/);
+  routingCheck(writes[1].payload,false);
+});
+test("profile fields and interests are optional; local legacy forms keep existing preferences",async()=>{
+  let writes=await simulateSignup("/",true,{firstName:"",city:"",boxes:[{value:"academy",checked:false}]});
+  assert.deepEqual(Array.from(writes[0].payload.interests),[]);
+  assert.ok(!("firstName" in writes[0].payload));assert.ok(!("city" in writes[0].payload));
+  writes=await simulateSignup("/locations/santa-ynez-valley/");
+  assert.deepEqual(Array.from(writes[0].payload.interests),["combat","fitness","community-events","promotions"]);
+  routingCheck(writes[1].payload,true);
+  assert.equal(writes[1].payload.message,"Homepage Stay Connected subscription");
+  const root=read("public/index.html");
+  assert.match(root,/id="homeNewsletterFirstName"[^>]*maxlength="80"/);
+  assert.match(root,/id="homeNewsletterCity"[^>]*maxlength="120"/);
+  for(const option of ["combat","academy","fitness"]){
+    assert.match(root,new RegExp('name="homeNewsletterInterest" type="checkbox" value="'+option+'"'));
+  }
+  assert.doesNotMatch(root,/name="homeNewsletterPhone"/);
 });

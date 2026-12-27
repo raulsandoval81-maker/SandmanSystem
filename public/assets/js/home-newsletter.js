@@ -11,6 +11,22 @@ const emailInput = document.getElementById("homeNewsletterEmail");
 const consentInput = document.getElementById("homeNewsletterConsent");
 const submitButton = document.getElementById("homeNewsletterSubmit");
 const statusElement = document.getElementById("homeNewsletterStatus");
+const firstNameInput = document.getElementById("homeNewsletterFirstName");
+const cityInput = document.getElementById("homeNewsletterCity");
+const allowedProfileInterests = new Set(["combat", "academy", "fitness"]);
+const legacyInterests = ["combat", "fitness", "community-events", "promotions"];
+
+function readProfile() {
+  const boxes = Array.from(form?.querySelectorAll?.('input[name="homeNewsletterInterest"]') || []);
+  return {
+    hasProfile: boxes.length > 0,
+    firstName: String(firstNameInput?.value || "").trim().slice(0, 80),
+    city: String(cityInput?.value || "").trim().slice(0, 120),
+    interests: boxes.length
+      ? [...new Set(boxes.filter(box => box.checked && allowedProfileInterests.has(box.value)).map(box => box.value))]
+      : [...legacyInterests]
+  };
+}
 
 function language() {
   return document.documentElement.lang === "es" ? "es" : "en";
@@ -106,6 +122,7 @@ form?.addEventListener("submit", async (event) => {
     await ensureSignedIn();
 
     const location = resolveLocation();
+    const profile = readProfile();
 
     const result = await addDoc(
       collection(db, "newsletter_subscribers"),
@@ -114,12 +131,9 @@ form?.addEventListener("submit", async (event) => {
         organization: "sandman-academy",
         source: "public-homepage",
         status: "ACTIVE",
-        interests: [
-          "combat",
-          "fitness",
-          "community-events",
-          "promotions"
-        ],
+        interests: profile.interests,
+        ...(profile.firstName ? { firstName: profile.firstName } : {}),
+        ...(profile.city ? { city: profile.city } : {}),
         language: language(),
         consent: Boolean(consentInput?.checked),
         pagePath: window.location.pathname,
@@ -220,7 +234,7 @@ form?.addEventListener("submit", async (event) => {
           : "UNASSIGNED",
 
         contactName:
-          "Stay Connected Subscriber",
+          profile.firstName || "Stay Connected Subscriber",
 
         email,
         phone: "",
@@ -228,7 +242,11 @@ form?.addEventListener("submit", async (event) => {
         topic: "stay-connected",
 
         message:
-          "Homepage Stay Connected subscription",
+          [
+            "Homepage Stay Connected subscription",
+            profile.city ? "City: " + profile.city : "",
+            profile.hasProfile && profile.interests.length ? "Interests: " + profile.interests.join(", ") : ""
+          ].filter(Boolean).join("\n"),
 
         preferredOrganization:
           "sandman-academy",

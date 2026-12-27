@@ -434,3 +434,98 @@ html[data-theme="light"] .home-connect__field input{
 html[data-theme="light"] .home-connect__consent{
   color:#4b5563 !important;
 }
+
+/* City Finder's expanded opt-in card only. Older location cards are unchanged. */
+.home-connect.home-connect--profile{
+  grid-template-columns:76px minmax(0,1fr) !important;
+  gap:18px !important;
+}
+.home-connect--profile .home-connect__form{
+  grid-column:1 / -1 !important;
+}
+.home-connect--profile .home-connect__field{
+  grid-template-columns:minmax(0,1fr) !important;
+}
+.home-connect__profile-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.home-connect__profile-label{
+  display:grid;
+  gap:6px;
+  min-width:0;
+  color:#d4d4d8;
+  font-size:.82rem;
+  text-align:left;
+}
+.home-connect__profile-label input{
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  padding:10px 12px;
+  background:#171a20;
+  color:#fff;
+  border:1px solid rgba(212,175,55,.48);
+  border-radius:10px;
+  font:inherit;
+}
+.home-connect__interests{
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  text-align:left;
+  color:#d4d4d8;
+  font-size:.82rem;
+}
+.home-connect__interests legend{padding:0 0 8px;}
+.home-connect__interest-options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.home-connect__interest-options label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 11px;
+  border:1px solid rgba(212,175,55,.45);
+  border-radius:10px;
+  cursor:pointer;
+}
+.home-connect__interest-options input{
+  flex:none;
+  width:18px;
+  height:18px;
+  accent-color:#d4af37;
+}
+.home-connect__submit{
+  border:1px solid #e7c552;
+  border-radius:12px;
+  min-height:50px;
+  width:100%;
+  padding:10px 18px;
+  color:#111;
+  background:linear-gradient(180deg,#e7c552,#c99b22);
+  font:inherit;
+  font-weight:900;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.home-connect__submit:disabled{opacity:.65;cursor:wait;}
+.home-connect--profile input:focus-visible,
+.home-connect__submit:focus-visible{
+  outline:2px solid #e7c552 !important;
+  outline-offset:2px !important;
+}
+html[data-theme="light"] .home-connect__profile-label,
+html[data-theme="light"] .home-connect__interests{color:#374151;}
+html[data-theme="light"] .home-connect__profile-label input{
+  background:#fff;color:#171717;border-color:#b99a4d;
+}
+@media(max-width:620px){
+  .home-connect.home-connect--profile{grid-template-columns:minmax(0,1fr) !important;}
+  .home-connect__profile-grid{grid-template-columns:1fr;}
+  .home-connect--profile .home-connect__field{gap:0 !important;}
+}

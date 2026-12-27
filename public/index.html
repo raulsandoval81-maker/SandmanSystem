@@ -207,48 +207,18 @@ html[data-theme="light"] .gateway-title{
   }
 
 
-  /* ACTIVE ACADEMY — direct entry ahead of optional city search */
-  /* Feature uses the existing academy card design; search results are compact. */
+  /* Dynamic city result uses the full academy card presentation. */
   .academy-card--featured{
     margin-top:2rem;
     text-align:center;
+  }
+  .academy-card--featured[hidden]{
+    display:none !important;
   }
   .academy-card--featured .academy-card__tagline{
     margin:.7rem 0 0;
     color:var(--gold-light);
     font-weight:800;
-  }
-  .academy-card--compact{
-    padding:1.15rem 1.35rem;
-    border-color:rgba(212,175,55,.32);
-    box-shadow:none;
-  }
-  .academy-card--compact h2{
-    font-size:clamp(1.35rem,4vw,1.8rem);
-  }
-  .academy-card--compact .academy-program{
-    padding:.6rem 0;
-  }
-  .academy-card--compact .academy-summary,
-  .academy-card--compact .local-note{
-    display:none;
-  }
-  .academy-card--compact .academy-button{
-    min-height:44px;
-    margin-top:.35rem;
-    background:transparent;
-    color:var(--gold-light);
-  }
-  .academy-card--compact .academy-status.is-open{
-    background:#226a42;
-    color:#fff;
-  }
-  body.day-mode .academy-card--compact .academy-button{
-    color:#59400b;
-  }
-  body.day-mode .academy-card--compact .academy-status.is-open{
-    background:#226a42;
-    color:#fff;
   }
   body.day-mode .academy-card--featured .academy-card__tagline{
     color:#78570f;
@@ -672,7 +642,7 @@ html[data-theme="light"] .gateway-title{
         content="Sandman">
   <!-- /Sandman Home Screen / PWA -->
 
-  <link rel="stylesheet" href="/assets/css/home-newsletter.css?v=2">
+  <link rel="stylesheet" href="/assets/css/home-newsletter.css?v=3">
 </head>
 
 <body>
@@ -754,164 +724,6 @@ html[data-theme="light"] .gateway-title{
 
     </section>
 
-
-    <!-- PRIMARY ACTIVE ACADEMY — direct entry for our current location -->
-    <article class="academy-card academy-card--featured">
-      <div data-lang-block="en">
-        <div class="academy-card__header">
-          <h2>Santa Ynez Valley, CA</h2>
-          <p class="academy-card__tagline">Rooted in Solvang.</p>
-        </div>
-        <section class="academy-program">
-          <p class="academy-summary">Combat &amp; Fitness training currently available in your area.</p>
-          <p class="academy-offerings">Wrestling · Muay Thai · Boxing · Fitness</p>
-        </section>
-        <p class="local-note">Serving Santa Ynez Valley · Santa Ynez · Solvang · Buellton · Los Olivos · Ballard</p>
-        <a class="academy-button" href="/locations/santa-ynez-valley/">ENTER ACADEMY →</a>
-      </div>
-      <div data-lang-block="es" class="hidden-lang">
-        <div class="academy-card__header">
-          <h2>Valle de Santa Ynez, CA</h2>
-          <p class="academy-card__tagline">Con raíces en Solvang.</p>
-        </div>
-        <section class="academy-program">
-          <p class="academy-summary">Entrenamiento de combate y fitness disponible en tu zona.</p>
-          <p class="academy-offerings">Lucha · Muay Thai · Boxeo · Fitness</p>
-        </section>
-        <p class="local-note">Atendiendo a Santa Ynez Valley · Santa Ynez · Solvang · Buellton · Los Olivos · Ballard</p>
-        <a class="academy-button" href="/locations/santa-ynez-valley/">ENTRAR A LA ACADEMIA →</a>
-      </div>
-    </article>
-
-    <section
-      class="home-connect"
-      aria-label="Stay Connected with Sandman"
-    >
-
-      <div class="home-connect__icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 64 64"
-          role="img"
-          aria-hidden="true"
-        >
-          <rect
-            x="8"
-            y="14"
-            width="48"
-            height="36"
-            rx="4"
-          ></rect>
-
-          <path d="M10 18l22 18 22-18"></path>
-        </svg>
-      </div>
-
-      <div class="home-connect__content">
-
-        <div data-lang-block="en">
-          <p class="home-connect__eyebrow">
-            Stay Connected · Sandman
-          </p>
-
-          <p>
-            Get Sandman-wide news, new academy locations, program launches,
-            community announcements and special promotions.
-          </p>
-        </div>
-
-        <div
-          data-lang-block="es"
-          class="hidden-lang"
-        >
-          <p class="home-connect__eyebrow">
-            Mantente Conectado · Sandman
-          </p>
-
-          <p>
-            Recibe noticias de Sandman, nuevas sedes, lanzamientos de programas,
-            anuncios comunitarios y promociones especiales.
-          </p>
-        </div>
-
-      </div>
-
-      <form
-        id="homeNewsletterForm"
-        class="home-connect__form"
-        novalidate
-      >
-
-        <div class="home-connect__field">
-
-          <label
-            class="sr-only"
-            for="homeNewsletterEmail"
-          >
-            Email Address
-          </label>
-
-          <input
-            id="homeNewsletterEmail"
-            name="email"
-            type="email"
-            autocomplete="email"
-            inputmode="email"
-            placeholder="Email Address"
-            required
-          />
-
-          <button
-            id="homeNewsletterSubmit"
-            type="submit"
-          >
-            <span data-lang-block="en">
-              Keep Me Updated
-            </span>
-
-            <span
-              data-lang-block="es"
-              class="hidden-lang"
-            >
-              Manténme Informado
-            </span>
-          </button>
-
-        </div>
-
-        <label class="home-connect__consent">
-
-          <input
-            id="homeNewsletterConsent"
-            name="consent"
-            type="checkbox"
-            required
-          />
-
-          <span data-lang-block="en">
-            I agree to receive occasional Sandman-wide updates and understand that I may unsubscribe
-            at any time.
-          </span>
-
-          <span
-            data-lang-block="es"
-            class="hidden-lang"
-          >
-            Acepto recibir actualizaciones ocasionales de Sandman y entiendo que puedo cancelar
-            mi suscripción en cualquier momento.
-          </span>
-
-        </label>
-
-        <p
-          id="homeNewsletterStatus"
-          class="home-connect__status"
-          role="status"
-          aria-live="polite"
-        ></p>
-
-      </form>
-
-    </section>
 
     <!-- FIND YOUR ACADEMY -->
 
@@ -1049,18 +861,12 @@ html[data-theme="light"] .gateway-title{
 
     <article
       id="academyResultCard"
-      class="academy-card academy-card--compact"
+      class="academy-card academy-card--featured"
       hidden
     >
       <div class="academy-card__header">
-        <span
-          id="academyResultStatus"
-          class="academy-status"
-        >
-          Academy
-        </span>
-
         <h2 id="academyResultName"></h2>
+        <p id="academyResultStatus" class="academy-card__tagline"></p>
       </div>
 
       <section class="academy-program">
@@ -1089,6 +895,162 @@ html[data-theme="light"] .gateway-title{
       </a>
     </article>
 
+    <section
+      class="home-connect home-connect--profile"
+      aria-label="Stay Connected with Sandman"
+    >
+
+      <div class="home-connect__icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 64 64"
+          role="img"
+          aria-hidden="true"
+        >
+          <rect
+            x="8"
+            y="14"
+            width="48"
+            height="36"
+            rx="4"
+          ></rect>
+
+          <path d="M10 18l22 18 22-18"></path>
+        </svg>
+      </div>
+
+      <div class="home-connect__content">
+
+        <div data-lang-block="en">
+          <p class="home-connect__eyebrow">
+            Stay Connected · Sandman
+          </p>
+
+          <p>
+            Get Sandman-wide news, new academy locations, program launches,
+            community announcements and special promotions.
+          </p>
+        </div>
+
+        <div
+          data-lang-block="es"
+          class="hidden-lang"
+        >
+          <p class="home-connect__eyebrow">
+            Mantente Conectado · Sandman
+          </p>
+
+          <p>
+            Recibe noticias de Sandman, nuevas sedes, lanzamientos de programas,
+            anuncios comunitarios y promociones especiales.
+          </p>
+        </div>
+
+      </div>
+
+      <form
+        id="homeNewsletterForm"
+        class="home-connect__form"
+        novalidate
+      >
+
+        <div class="home-connect__field">
+
+          <label
+            class="sr-only"
+            for="homeNewsletterEmail"
+          >
+            Email Address
+          </label>
+
+          <input
+            id="homeNewsletterEmail"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="Email Address"
+            maxlength="254"
+            required
+          />
+
+        </div>
+
+        <div class="home-connect__profile-grid">
+          <label class="home-connect__profile-label" for="homeNewsletterFirstName">
+            <span data-lang-block="en">First name (optional)</span>
+            <span data-lang-block="es" class="hidden-lang">Nombre (opcional)</span>
+            <input id="homeNewsletterFirstName" name="firstName" type="text" autocomplete="given-name" maxlength="80">
+          </label>
+          <label class="home-connect__profile-label" for="homeNewsletterCity">
+            <span data-lang-block="en">Your city (optional)</span>
+            <span data-lang-block="es" class="hidden-lang">Tu ciudad (opcional)</span>
+            <input id="homeNewsletterCity" name="city" type="text" autocomplete="address-level2" maxlength="120">
+          </label>
+        </div>
+
+        <fieldset class="home-connect__interests">
+          <legend>
+            <span data-lang-block="en">I'm interested in (optional)</span>
+            <span data-lang-block="es" class="hidden-lang">Me interesa (opcional)</span>
+          </legend>
+          <div class="home-connect__interest-options">
+            <label><input name="homeNewsletterInterest" type="checkbox" value="combat"><span data-lang-block="en">Combat</span><span data-lang-block="es" class="hidden-lang">Combate</span></label>
+            <label><input name="homeNewsletterInterest" type="checkbox" value="academy"><span data-lang-block="en">Academy</span><span data-lang-block="es" class="hidden-lang">Academia</span></label>
+            <label><input name="homeNewsletterInterest" type="checkbox" value="fitness"><span>Fitness</span></label>
+          </div>
+        </fieldset>
+
+        <label class="home-connect__consent">
+
+          <input
+            id="homeNewsletterConsent"
+            name="consent"
+            type="checkbox"
+            required
+          />
+
+          <span data-lang-block="en">
+            I agree to receive occasional Sandman-wide updates and understand that I may unsubscribe
+            at any time.
+          </span>
+
+          <span
+            data-lang-block="es"
+            class="hidden-lang"
+          >
+            Acepto recibir actualizaciones ocasionales de Sandman y entiendo que puedo cancelar
+            mi suscripción en cualquier momento.
+          </span>
+
+        </label>
+
+          <button
+            id="homeNewsletterSubmit"
+            class="home-connect__submit"
+            type="submit"
+          >
+            <span data-lang-block="en">
+              Keep Me Updated
+            </span>
+
+            <span
+              data-lang-block="es"
+              class="hidden-lang"
+            >
+              Manténme Informado
+            </span>
+          </button>
+
+        <p
+          id="homeNewsletterStatus"
+          class="home-connect__status"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+    </section>
 
   </main>
 
@@ -1221,7 +1183,7 @@ html[data-theme="light"] .gateway-title{
         }
 
         if (location.enrollment === "open") {
-          return "Combat & Fitness training currently available in this area.";
+          return "Training currently available in your area.";
         }
 
         return "Explore Sandman Academy programs and training for this area.";
@@ -1229,7 +1191,6 @@ html[data-theme="light"] .gateway-title{
 
       function renderLocation(location = {}) {
         resultStatus.textContent = statusLabel(location);
-        resultStatus.classList.toggle("is-open", location.enrollment === "open");
         resultName.textContent = `${location.name || "Sandman Academy"}, CA`;
         resultSummary.textContent = summaryText(location);
 
@@ -1257,15 +1218,18 @@ html[data-theme="light"] .gateway-title{
           : [];
 
         resultArea.textContent =
-          areas.length > 1
+          areas.length
             ? `Serving ${areas.slice(0, 8).join(" · ")}${areas.length > 8 ? " · surrounding communities" : ""}`
             : "";
+        resultArea.hidden = !areas.length;
 
         resultLink.href = location.url || "/locations/";
         resultLink.textContent =
           location.status === "concept"
             ? "Preview Academy →"
-            : "Visit Academy →";
+            : location.enrollment === "open"
+              ? "Enter Academy →"
+              : "Visit Academy →";
 
         resultCard.hidden = false;
         resultCard.scrollIntoView({
