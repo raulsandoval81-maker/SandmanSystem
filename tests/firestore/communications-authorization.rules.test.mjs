@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import test, { after, before, beforeEach } from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { addDoc, collection, doc, getDoc, getDocs, deleteDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
@@ -205,4 +207,37 @@ test("newsletter profile rejects invalid fields and unauthorized clients",profil
     await assertFails(updateDoc(d,{firstName:"Changed"}));
     await assertFails(deleteDoc(d));
   }
+});
+
+test("actual expansion form payload is accepted by Admin inbox Rules without new fields", async () => {
+  const html = fs.readFileSync("public/index.html","utf8");
+  const inline = html.match(/<script type="module">\s*([\s\S]*?)<\/script>/)[1]
+    .replace(/^\s*import\s*\{[\s\S]*?\}\s*from\s*"[^"]+";\s*/,"");
+  let submit, saved;
+  const form={addEventListener:(_,fn)=>submit=fn,reportValidity:()=>true,reset:()=>{}};
+  const nodes={academyExpansionForm:form,academyExpansionSubmit:{disabled:false},academyExpansionStatus:{},
+    academyExpansionCity:{value:"Santa Maria"},academyExpansionCityDisplay:{value:"Santa Maria"},
+    showAcademyExpansionForm:{addEventListener:()=>{}},showAcademyExpansionFormEs:{addEventListener:()=>{}}};
+  const values={contactName:"Synthetic Tester",email:"fixture@example.invalid",phone:"",city:"Santa Maria",message:"",contactConsent:"yes"};
+  const db=env.authenticatedContext("expansion-fixture").firestore();
+  const ref=doc(db,"general_messages","expansion-fixture");
+  class Data {get(k){return values[k];} getAll(){return ["academy","fitness"];}}
+  runInNewContext(inline,{document:{documentElement:{lang:"en"},getElementById:id=>nodes[id]},window:{location:{pathname:"/"}},
+    FormData:Data,db:null,collection:(_,name)=>name,serverTimestamp:()=>null,ensureSignedIn:async()=>{},
+    addDoc:async(name,payload)=>{
+      assert.equal(name,"general_messages");
+      saved={...JSON.parse(JSON.stringify(payload)),createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+      await assertSucceeds(setDoc(ref,saved));
+    },
+    console:{error:()=>{}}
+  });
+  await submit({preventDefault:()=>{}});
+  assert.match(nodes.academyExpansionStatus.textContent,/Received/);
+  assert.equal(saved.routingStage,"ADMIN_REVIEW");
+  assert.equal(saved.locationId,null);
+  const admin=env.authenticatedContext("admin").firestore();
+  const snapshot=await assertSucceeds(getDoc(doc(admin,"general_messages","expansion-fixture")));
+  assert.match(snapshot.data().message,/Requested city: Santa Maria/);
+  assert.match(snapshot.data().message,/Interests: Academy, Fitness/);
+  assert.equal(snapshot.data().contactConsent,true);
 });
