@@ -122,5 +122,19 @@ test("signup is present once and clearly scoped on both pages",()=>{
   }
   assert.match(root,/Sandman-wide news, new academy locations/);
   assert.match(local,/your Santa Ynez Valley academy/);
-  assert.ok(root.indexOf('id="academyResultCard"')<root.indexOf('id="homeNewsletterForm"'));
+  const featured = root.indexOf('class="academy-card academy-card--featured"');
+  const signup = root.indexOf('id="homeNewsletterForm"');
+  const finder = root.indexOf('id="academyFinder"');
+  const result = root.indexOf('id="academyResultCard"');
+  assert.ok(featured >= 0 && featured < signup && signup < finder && finder < result);
+});
+
+test("shared footer puts the brand slogan above the centered badge, not in Connect",()=>{
+  const footer=read("public/components/footer.html");
+  const brand=footer.match(/<div class="site-footer__brand">([\s\S]*?)<!-- Headquarters -->/);
+  const connect=footer.match(/<div class="site-footer__connect">([\s\S]*?)<!-- Legal -->/);
+  assert.ok(brand && connect);
+  assert.match(brand[1],/footer-brand-line">Built in the Shadows\.<\/div>[\s\S]*?site-footer__seal-image/);
+  assert.doesNotMatch(connect[1],/Built in the Shadows/);
+  assert.equal((footer.match(/Built in the Shadows\./g)||[]).length,1);
 });
