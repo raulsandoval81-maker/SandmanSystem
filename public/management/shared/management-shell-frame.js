@@ -1,35 +1,43 @@
 const NAV_GROUPS = Object.freeze([
-  ["Communication / Admissions", [
-    ["inbox", "Inbox", "/management/inbox/"],
-    ["promotions", "Promotional Deals", "/connect/admissions-requests/"],
+  ["Inbox", [
+    ["inbox","Inbox","/management/inbox/"],
+    ["management-cc","Management CC","/management/hub/messages.html"],
+    ["assigned-safety","Assigned safety reports","/communications/safety-review.html"],
+  ]],
+  ["Admissions", [
+    ["leads","Leads","/connect/leads/"],
+    ["appointments","Appointments","/connect/appointments/"],
+    ["proposals","Proposals","/connect/proposals/"],
+    ["enrollment","Enrollment","/intake-management/"],
+    ["enrollment-flow","Enrollment Flow","/management/enrollment-flow/"],
+    ["promotions","Promotional Deals","/connect/admissions-requests/"],
+    ["pricing","Pricing & Enrollment Setup","/management/pricing/"],
+    ["pipeline-history","Pipeline History","/management/pipeline-history/"],
+  ]],
+  ["Members", [
+    ["members","Members","/management/members/"],
+    ["xp-management","XP Management","/management/xp-adjustments/"],
+    ["membership-tools","Membership & Competition Tools","/management/membership-tools/"],
   ]],
   ["Operations", [
-    ["billing", "Billing", "/management/billing/"],
-    ["schedule", "Schedule", "/management/schedule/"],
-    ["competition", "Competition Schedule", "/management/competition/"],
-    ["attendance", "Attendance", "/management/attendance/"],
-    ["logistics", "Logistics", "/management/logistics/"],
-    ["inventory", "Inventory", "/management/inventory/"],
-    ["reports", "Reports", "/management/reports/"],
+    ["schedule","Schedule","/management/schedule/"],
+    ["competition","Competition Schedule","/management/competition/"],
+    ["attendance","Attendance","/management/attendance/"],
+    ["logistics","Logistics","/management/logistics/"],
+    ["inventory","Inventory","/management/inventory/"],
+    ["reports","Reports","/management/reports/"],
   ]],
-  ["Tools", [
-    ["xp-management", "XP Management", "/management/xp-adjustments/"],
-    ["pricing", "Pricing & Enrollment Setup", "/management/pricing/"],
-    ["membership-tools", "Membership & Competition Tools", "/management/membership-tools/"],
-    ["manual-edge-case-proposal", "Manual Edge-Case Proposal", "/management/manual-edge-case-proposal/"],
-  ]],
-  ["Pipeline / Core", [
-    ["leads", "Leads", "/connect/leads/"],
-    ["appointments", "Appointments", "/connect/appointments/"],
-    ["proposals", "Proposals", "/connect/proposals/"],
-    ["enrollment", "Enrollment", "/intake-management/"],
-    ["members", "Members", "/management/members/"],
-    ["pipeline-history", "Pipeline History", "/management/pipeline-history/"],
+  ["Billing", [
+    ["billing","Billing","/management/billing/"],
+    ["manual-edge-case-proposal","Manual Edge-Case Proposal","/management/manual-edge-case-proposal/"],
   ]],
 ]);
 
 function areaForPath(pathname = window.location.pathname) {
   return [
+    ["/management/hub/messages.html", "management-cc"],
+    ["/communications/safety-review.html", "assigned-safety"],
+    ["/management/enrollment-flow/", "enrollment-flow"],
     ["/management/hub/", "home"],
     ["/connect/leads/", "leads"],
     ["/connect/appointments/", "appointments"],
