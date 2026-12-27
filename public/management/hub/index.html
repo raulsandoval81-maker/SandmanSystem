@@ -87,6 +87,23 @@
       </nav>
 
       <div class="sidebar-footer">
+        <details class="management-home-scope">
+          <summary>Assigned access</summary>
+          <section class="scope-strip" aria-label="Assigned scope">
+            <div class="scope-item">
+              <span class="scope-title">Locations</span>
+              <p id="locationScope">Loading...</p>
+            </div>
+            <div class="scope-item">
+              <span class="scope-title">Programs</span>
+              <p id="programScope">Loading...</p>
+            </div>
+            <div class="scope-item">
+              <span class="scope-title">Access</span>
+              <p id="accessScope">Loading...</p>
+            </div>
+          </section>
+        </details>
         <button
           id="sidebarSignOutBtn"
           class="sidebar-signout"
@@ -158,40 +175,6 @@
             <h2>Management Workspace</h2>
             <p>Keep your academy running.</p>
           </div>
-        </section>
-
-        <section class="scope-strip">
-
-          <div class="scope-item">
-            <span class="scope-title">
-              Locations
-            </span>
-
-            <p id="locationScope">
-              Loading...
-            </p>
-          </div>
-
-          <div class="scope-item">
-            <span class="scope-title">
-              Programs
-            </span>
-
-            <p id="programScope">
-              Loading...
-            </p>
-          </div>
-
-          <div class="scope-item">
-            <span class="scope-title">
-              Access
-            </span>
-
-            <p id="accessScope">
-              Loading...
-            </p>
-          </div>
-
         </section>
 
         <section class="management-home-workspace" aria-label="Management workspaces">
@@ -428,38 +411,26 @@
           <div class="commitment-pillars">
             <div>
               <h3>Creed</h3>
-              <p>Our beliefs</p>
               <ul>
-                <li>We keep the academy ready for every athlete and family.</li>
-                <li>We listen before we offer help.</li>
                 <li>We take responsibility for the promises we make.</li>
               </ul>
             </div>
             <div>
               <h3>Code</h3>
-              <p>Our daily practice</p>
               <ul>
-                <li>Protect private information, keep accurate records and follow through on each handoff.</li>
-                <li>Tell families what changed and when.</li>
-                <li>Confirm who will follow up and by when.</li>
+                <li>Protect private information, keep accurate records, and follow through on every handoff.</li>
               </ul>
             </div>
             <div>
               <h3>Goal</h3>
-              <p>Our focus</p>
               <ul>
-                <li>Give every family a clear next step and every coach a prepared training space.</li>
-                <li>Have equipment ready before class.</li>
-                <li>Answer questions in words families understand.</li>
+                <li>Answer questions in words families can understand.</li>
               </ul>
             </div>
             <div>
               <h3>Mission</h3>
-              <p>Our impact</p>
               <ul>
-                <li>Coordinate people, facilities and daily operations so coaches can teach and athletes can train.</li>
-                <li>Follow each request through to an answer.</li>
-                <li>Use family feedback to improve daily service.</li>
+                <li>Coordinate people, facilities, and daily operations so coaches can teach and athletes can train.</li>
               </ul>
             </div>
           </div>

@@ -9,17 +9,6 @@
 .management-home .workspace-heading p {
   margin: 0;
 }
-.management-home .scope-strip {
-  margin-bottom: 22px;
-  box-shadow: none;
-}
-.management-home .scope-item {
-  padding: 11px 14px;
-}
-.management-home .scope-item p {
-  font-size: .86rem;
-  overflow-wrap: anywhere;
-}
 .management-home-workspace {
   min-width: 0;
 }
@@ -166,24 +155,63 @@
     flex: 1 1 28%;
     font-size: .88rem;
   }
-  .management-home .scope-strip {
-    grid-template-columns: 1fr;
-    margin-bottom: 16px;
-  }
-  .management-home .scope-item {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 8px 10px;
-  }
-  .management-home .scope-title {
-    flex: 0 0 64px;
-    margin: 0;
-  }
-  .management-home .scope-item p {
-    min-width: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .management-quick-link { transition: none; }
+}
+
+/* Home-only drawer disclosure: preserve the existing live scope hooks. */
+.management-sidebar .management-home-scope {
+  min-width: 0;
+  border: 1px solid rgba(212,175,55,.24);
+  border-radius: 10px;
+  color: rgba(255,255,255,.9);
+}
+.management-sidebar .management-home-scope summary {
+  min-height: 44px;
+  padding: 11px 10px;
+  font-size: .82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.management-sidebar .management-home-scope summary:focus-visible {
+  outline: 2px solid #d6b559;
+  outline-offset: -3px;
+}
+.management-sidebar .management-home-scope .scope-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0 10px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  max-height: min(220px, 30vh);
+  overflow: auto;
+}
+.management-sidebar .management-home-scope .scope-item {
+  padding: 0;
+  background: transparent;
+}
+.management-sidebar .management-home-scope .scope-title {
+  color: #d6b559;
+  margin: 0 0 2px;
+}
+.management-sidebar .management-home-scope .scope-item p {
+  font-size: .78rem;
+  color: inherit;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+/* Compact the existing Commitment poster without changing its style or tagline. */
+.management-home .portal-commitment .commitment-pillars > div {
+  padding: 14px clamp(10px, 3cqi, 24px);
+}
+.management-home .portal-commitment .commitment-pillars ul {
+  margin-top: 8px;
+}
+.management-home .portal-commitment .commitment-pillars li {
+  margin-top: 0;
 }
