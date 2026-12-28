@@ -21,3 +21,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Compact, read-only reporting; all underlying totals and breakdowns stay unchanged. */
+.reports-wrap{margin-top:20px}
+.reports-wrap .reports-header{margin-bottom:12px}
+.reports-wrap .reports-header h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+.reports-wrap .reports-header .identity{font-size:.82rem;margin:7px 0 0}
+.reports-wrap .metric-grid,.reports-wrap .report-grid{gap:10px;margin-top:12px}
+.reports-wrap .metric-card,.reports-wrap .report-panel{padding:14px;min-width:0}
+.reports-wrap .metric-card strong{font-size:1.55rem;margin-top:4px}
+.reports-wrap .metric-card small{display:block;font-size:.76rem;color:var(--management-muted);line-height:1.35}
+.reports-wrap .report-panel h2{margin:3px 0 10px}
+.reports-wrap .recent-panel{margin-top:12px}
+.reports-wrap .breakdown-list{gap:5px}
+.reports-wrap .breakdown-row{padding:8px 0;gap:10px}
+@media(max-width:700px){.reports-wrap{margin-top:12px}.reports-wrap .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-wrap .metric-card,.reports-wrap .report-panel{padding:12px}}
+@media(max-width:340px){.reports-wrap .metric-grid{grid-template-columns:1fr}}

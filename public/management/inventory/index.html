@@ -7,14 +7,14 @@
 <title>Shirt Inventory | Sandman Management</title>
 <link rel="stylesheet" href="/assets/css/management-ui.css">
 <link rel="stylesheet" href="/management/hub/management.css">
-<link rel="stylesheet" href="./inventory.css">
+<link rel="stylesheet" href="./inventory.css?v=inventory-compact-20261227">
 </head>
 <body data-management-area="inventory">
 <main class="inventory-wrap">
   <header class="inventory-heading">
     <p class="eyebrow">Operations · Physical Stock</p>
     <h1>Shirt Inventory</h1>
-    <p>Count shirts by group, color and size. Every receipt and issue is recorded in a location-specific ledger.</p>
+    <p>Review stock by group, color and size. Record receipts, issues and corrections in the location ledger.</p>
     <p id="inventoryScope" class="identity">Verifying Management access…</p>
   </header>
   <p class="inventory-status" id="inventoryStatus" role="status" aria-live="polite">Loading inventory…</p>
@@ -23,14 +23,6 @@
     <article><span>Youth shirts</span><strong id="youthStock">—</strong></article>
     <article><span>Adult shirts</span><strong id="adultStock">—</strong></article>
     <article><span>Low-stock variants</span><strong id="lowStock">—</strong></article>
-  </section>
-  <section class="inventory-panel" id="openingPanel">
-    <div class="inventory-panel-heading">
-      <div><p class="eyebrow">Initial count</p><h2>November 23, 2026 physical inventory</h2>
-        <p>Owner-verified: <strong>147 shirts</strong> (84 Youth, 63 Adult). This import can only be applied once per location.</p></div>
-      <button type="button" class="button" id="importOpening" disabled>Import opening count</button>
-    </div>
-    <p id="openingState" class="inventory-hint">Checking current stock before import…</p>
   </section>
   <section class="inventory-panel">
     <div class="inventory-panel-heading"><div><p class="eyebrow">Stockroom</p><h2>Available shirts</h2></div></div>
@@ -71,6 +63,15 @@
       <tbody id="movementRows"><tr><td colspan="5">Loading…</td></tr></tbody>
     </table></div>
   </section>
+  <details class="inventory-panel inventory-opening-disclosure" id="openingPanel">
+    <summary>Opening inventory · one-time setup</summary>
+    <div class="inventory-panel-heading">
+      <div><p class="eyebrow">Initial count</p><h2>November 23, 2026 physical inventory</h2>
+        <p>Owner-verified: <strong>147 shirts</strong> (84 Youth, 63 Adult). This import can only be applied once per location.</p></div>
+      <button type="button" class="button" id="importOpening" disabled>Import opening count</button>
+    </div>
+    <p id="openingState" class="inventory-hint">Checking current stock before import…</p>
+  </details>
 </main>
 <script type="module" src="/management/shared/management-shell.js"></script>
 <script type="module" src="./inventory.js"></script>
