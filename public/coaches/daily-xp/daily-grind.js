@@ -104,7 +104,11 @@ const btnHon10   = document.getElementById("btnHon10");
 const btnHon5    = document.getElementById("btnHon5");
 
 
+const clinicOnly = new URLSearchParams(window.location.search).get("category") === "weekend-clinic"
+  && !requestedAttendanceSessionId();
+const clinicButton = document.getElementById("weekendClinic");
 const ALL_PILLS = [
+  clinicButton,
   btnGrind20,
   btnGrind15,
   btnGrind10,
@@ -161,7 +165,7 @@ function selectedJourneyDiscipline() {
   return disciplines[journey] || "";
 }
 
-function requestCoachVerifiedPracticeEvidence() {
+function requestCoachVerifiedPracticeEvidence(clinic = false) {
   const discipline = normalizeDisciplineId(
     selectedJourneyDiscipline()
   );
@@ -192,17 +196,31 @@ function requestCoachVerifiedPracticeEvidence() {
     return null;
   }
 
+  let durationMinutes;
+  if (clinic) {
+    const day = new Date(sessionDateKey + "T12:00:00Z").getUTCDay();
+    if (sessionDateKey !== pacificDateKey() || ![6, 0].includes(day)) {
+      setStatus("Verify a Weekend Clinic on its Saturday or Sunday (Pacific time).");
+      return null;
+    }
+    durationMinutes = Number(window.prompt("Completed clinic minutes verified by Coach"));
+    if (!Number.isSafeInteger(durationMinutes) || durationMinutes < 60) {
+      setStatus("A clinic requires at least 60 verified minutes for XP.");
+      return null;
+    }
+  }
   const confirmed = window.confirm(
     "Confirm Coach-Verified Practice\n" +
     `Date: ${sessionDateKey}\n` +
     `Discipline: ${discipline}\n` +
-    `Practice: ${practiceKey}`
+    `Practice: ${practiceKey}` + (clinic ? `\nWeekend Clinic: ${durationMinutes} minutes` : "")
   );
   return confirmed ? {
     source: COACH_VERIFIED_PRACTICE_SOURCE,
     sessionDateKey,
     discipline,
-    practiceKey
+    practiceKey,
+    ...(clinic ? { durationMinutes } : {})
   } : null;
 }
 
@@ -648,7 +666,7 @@ async function loadApprovedAttendance() {
 }
 
 async function initializeDailyGrind() {
-  const loadedSession = await loadApprovedAttendance();
+  const loadedSession = !clinicOnly && await loadApprovedAttendance();
 
   if (loadedSession) {
     return;
@@ -709,7 +727,15 @@ function syncPillsToLane() {
 
   ALL_PILLS.forEach((b) => setPillVisible(b, false));
 
+  if (clinicOnly) {
+    if (laneEl) laneEl.disabled = true;
+    if (modeEl) modeEl.disabled = true;
+    setPillVisible(clinicButton, true);
+    if (awardHintEl) awardHintEl.textContent = "Weekend Clinic · 60–89 minutes: 10 XP · 90–119: 15 XP · 120+: 20 XP";
+    return;
+  }
   if (lane === "combat") {
+    setPillVisible(clinicButton, !activeAttendanceSession.id);
     const duration =
       Number(activeAttendanceSession.durationMinutes || 60);
 
@@ -842,11 +868,12 @@ async function issueAwardForSelection(award) {
   if (isSaving) return;
 
   const isAttendanceAward =
+    award.kind === "WEEKEND_CLINIC" ||
     award.kind === "DAILY_GRIND" ||
     award.kind === "ATTENDANCE";
   const coachVerifiedEvidence =
     isAttendanceAward && !activeAttendanceSession.id
-      ? requestCoachVerifiedPracticeEvidence()
+      ? (award.clinic ? requestCoachVerifiedPracticeEvidence(true) : requestCoachVerifiedPracticeEvidence())
       : null;
 
   if (isAttendanceAward && !activeAttendanceSession.id && !coachVerifiedEvidence) {
@@ -1032,6 +1059,9 @@ async function bootstrapDailyGrind() {
     syncPillsToLane();
     subscribe();
 
+    clinicButton?.addEventListener("click", () => {
+      if (!activeAttendanceSession.id) issueAwardForSelection({ kind: "WEEKEND_CLINIC", clinic: true });
+    });
     bindPill(btnGrind20);
     bindPill(btnGrind15);
     bindPill(btnGrind10);
