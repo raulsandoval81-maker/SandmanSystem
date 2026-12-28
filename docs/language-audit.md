@@ -100,3 +100,5 @@ Contrast assertions cover selected solid backgrounds on Coach and Admin controls
 ### Focused messaging checkpoint
 
 The subsequent #1474 update extends shared message labels, history, composer hints and screen colors to Parent, Athlete and Coach. Rechecked only conversations.js and quick.css against both origins. The extended management_display.py passed at 360 and 1366 pixels with synthetic list results. It verifies that names and subjects survive Spanish rendering, text drafts survive a simulated preference change, and sampled history metadata meets 4.5:1 contrast. The other browser and Node results above belong to the previous checkpoint. No send, consent, real authentication or account changes were exercised. Guardian permission prompts, message detail history, server errors and other role workflows still require review.
+
+Management operations checkpoint d65d961 covers Member Access, Inventory, Schedule, Attendance and Reports. Five offline status round trips passed, including English restoration and inventory note preservation. Generated rows, count-dependent messages and authenticated submissions remain outstanding.
