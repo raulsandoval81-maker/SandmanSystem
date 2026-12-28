@@ -16,8 +16,7 @@ const originalRoutes = [
   "/management/billing/", "/management/schedule/", "/management/competition/",
   "/management/attendance/", "/management/logistics/", "/management/inventory/",
   "/management/reports/", "/management/xp-adjustments/", "/management/pricing/",
-  "/management/membership-tools/", "/management/pipeline-history/",
-  "/management/manual-edge-case-proposal/"
+  "/management/membership-tools/", "/management/pipeline-history/"
 ];
 const restored = ["/management/hub/messages.html", "/communications/safety-review.html", "/management/enrollment-flow/"];
 function links(s) {
@@ -39,7 +38,7 @@ test("exact five controls and five distinct panels, with accessible identifiers"
   assert.doesNotMatch(html, /class="management-quick-panel"[^>]*\bhidden\b/);
 });
 
-test("all original Home and drawer destinations remain reachable; no ambiguous duplicates", () => {
+test("Home and drawer preserve primary destinations; no ambiguous duplicates", () => {
   const n = nav();
   const generated = links(n.navMarkup("home"));
   const fallback = links(html.match(/<nav class="sidebar-nav">[\s\S]+?<\/nav>/)[0]);
@@ -155,4 +154,36 @@ test("scope display is collapsed in the drawer outside the rebuilt navigation", 
     assert.doesNotMatch(html.match(/<main[\s\S]*?<\/main>/)[0],new RegExp('id="' + id + '"'));
   }
   assert.match(css,/\.management-sidebar \.management-home-scope summary:focus-visible/);
+});
+
+test("Exception Resolution is subordinate to Billing and retains the existing route", () => {
+  const route = "/management/manual-edge-case-proposal/";
+  const n = nav();
+  assert.ok(!links(n.navMarkup("home")).includes(route));
+  assert.ok(!links(html).includes(route));
+  assert.match(n.navMarkup("manual-edge-case-proposal"), /class="sidebar-link active" href="\/management\/billing\/" aria-current="page"/);
+  const billing = read("public/management/billing/index.html");
+  const advanced = billing.match(/<details class="billing-advanced-tools">[\s\S]*?<\/details>/)[0];
+  assert.match(advanced, /href="\/management\/manual-edge-case-proposal\/">Exception Resolution<\/a>/);
+  assert.equal(links(billing).filter(x=>x===route).length, 1);
+  for (const id of ["refreshBilling","billingSearch","billingQueue","countNeedsAction","countWaiting","countPaidReady","countClosed"]) assert.match(billing,new RegExp('id="' + id + '"'));
+});
+test("Parent / Guardian Connection is collapsed under Member Access and returns there", () => {
+  const route = "/intake-management/parent-link-tool.html";
+  const member = read("public/management/members/index.html");
+  assert.ok(!links(nav().navMarkup("members")).includes(route));
+  assert.match(member, /<details class="management-page-guide">\s*<summary><span>Parent \/ Guardian Connection<\/span>[\s\S]*?href="\/intake-management\/parent-link-tool.html"[\s\S]*?<\/details>/);
+  for(const id of ["memberSearchForm","memberSearch","searchButton","searchStatus","searchResults","memberDetail"]) assert.match(member,new RegExp('id="' + id + '"'));
+  const parent = read("public/intake-management/parent-link-tool.html");
+  assert.match(parent, /href="\/management\/members\/">← Back to Member Access/);
+  for(const id of ["parentLinkForm","athleteUid","parentEmail","submitBtn","openMyAthleteBtn","copyMyAthleteBtn","resultBox"]) assert.match(parent,new RegExp('id="' + id + '"'));
+  assert.match(parent, /src="\.\/parent-link-tool.js"/);
+});
+test("Experience Validation remains an alias, not a separate drawer or Home destination", () => {
+  const old="/management/experience-validation/";
+  assert.ok(!links(nav().navMarkup("home")).includes(old));
+  assert.ok(!links(html).includes(old));
+  const page=read("public/management/experience-validation/index.html");
+  assert.match(page, /http-equiv="refresh" content="0; url=\/management\/xp-adjustments\/"/);
+  assert.match(page, /window.location.replace\("\/management\/xp-adjustments\/"\)/);
 });
