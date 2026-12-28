@@ -75,3 +75,14 @@ body.admin-app{min-height:100vh;margin:0;background:var(--admin-bg);color:var(--
 .admin-app .admin-doctrine-content .top-nav{margin-bottom:18px}.admin-app .admin-doctrine-content .section,.admin-app .admin-doctrine-content .hero{background:var(--admin-surface);color:var(--admin-text)}.admin-app .admin-doctrine-content h1,.admin-app .admin-doctrine-content h2{color:var(--admin-text)}.admin-app .admin-doctrine-content pre{border-color:var(--admin-border);background:#2c302b;color:#fffdf7}.admin-app .admin-doctrine-content blockquote{background:#fff6dc;color:var(--admin-text)}
 
 @media(max-width:700px){.admin-app .filters>*{width:100%;min-width:0}.admin-app .actions>*{flex:1 1 150px}.admin-app .reception-header{align-items:flex-start}.admin-app .admin-doctrine-content{padding:0}}
+
+/* Admin desktop workspace: use the available viewport, not the reading-width cap.
+   The mobile drawer and standalone sign-in/reference surfaces keep their existing layout. */
+@media(min-width:801px){
+  body.admin-app:has(.admin-shell > .admin-workspace){padding:0}
+  .admin-shell > .admin-header > .admin-header__inner{width:100%;max-width:none;margin:0;padding-inline:24px}
+  .admin-shell > .admin-workspace{width:100%;max-width:none;margin:0;grid-template-columns:250px minmax(0,1fr)}
+  .admin-shell > .admin-workspace > .admin-sidebar{max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .admin-shell > .admin-workspace > .admin-wrap{width:100%;max-width:none;min-width:0;margin:0;padding-inline:clamp(18px,2vw,32px)}
+  .admin-shell > .admin-workspace + .admin-footer{width:calc(100% - 250px);max-width:none;margin:0 0 0 250px;padding-inline:24px}
+}
