@@ -22,19 +22,33 @@
 
   <link
     rel="stylesheet"
-    href="/connect/leads/leads.css?v=2"
+    href="/connect/leads/leads.css?v=3"
   />
   <link rel="stylesheet" href="/assets/css/management-ui.css" />
   <link rel="stylesheet" href="/management/hub/management.css" />
 </head>
 
-<body>
+<body class="management-leads-page">
   <main class="leads-page">
 
 
-    <details class="management-page-guide">
+    <header class="leads-header management-workspace-header">
+      <div>
+        <p class="eyebrow">
+          Academy Management
+        </p>
+
+        <h1>
+          Interest Leads
+        </h1>
+
+<p>
+  Review new families, confirm their interests, and schedule Admissions Appointments.
+</p>
+      </div>
+      <details class="management-page-guide">
       <summary>
-        <span>How this page works</span>
+        <span>Guide</span>
         <span
           class="management-page-guide__hint"
           aria-hidden="true"
@@ -69,44 +83,22 @@
         </div>
       </div>
     </details>
-
-    <header class="leads-header management-workspace-header">
-      <div>
-        <p class="eyebrow">
-          Academy Management
-        </p>
-
-        <h1>
-          Interest Leads
-        </h1>
-
-<p>
-  Review new families, confirm their interests, and schedule Admissions Appointments.
-</p>
-      </div>
     </header>
 
 
-    <section class="summary-grid">
-      <article class="summary-card">
-        <span>All Active</span>
-        <strong id="countAll">0</strong>
-      </article>
-
-      <article class="summary-card">
-        <span>New</span>
-        <strong id="countNew">0</strong>
-      </article>
-
-      <article class="summary-card">
-        <span>Waiting</span>
-        <strong id="countWaiting">0</strong>
-      </article>
-
-      <article class="summary-card">
-        <span>Issue</span>
-        <strong id="countIssue">0</strong>
-      </article>
+    <section class="summary-grid" aria-label="Lead status filters">
+      <button type="button" class="summary-card lead-filter is-active" data-lead-filter="all" aria-pressed="true" aria-controls="leadList">
+        <span>All Active</span><strong id="countAll">0</strong>
+      </button>
+      <button type="button" class="summary-card lead-filter" data-lead-filter="new" aria-pressed="false" aria-controls="leadList">
+        <span>New</span><strong id="countNew">0</strong>
+      </button>
+      <button type="button" class="summary-card lead-filter" data-lead-filter="waiting" aria-pressed="false" aria-controls="leadList">
+        <span>Waiting</span><strong id="countWaiting">0</strong>
+      </button>
+      <button type="button" class="summary-card lead-filter" data-lead-filter="issue" aria-pressed="false" aria-controls="leadList">
+        <span>Needs Attention</span><strong id="countIssue">0</strong>
+      </button>
     </section>
 
     <section class="toolbar">
@@ -120,43 +112,42 @@
         />
       </label>
 
-      <label>
+      <label hidden>
         Attention
 
         <select id="statusFilter">
           <option value="all">All Active</option>
           <option value="new">New</option>
           <option value="waiting">Waiting</option>
-          <option value="issue">Issue</option>
+          <option value="issue">Needs Attention</option>
         </select>
       </label>
 
       <label>
-        Journey
+        Program
 
 
 <select id="programFilter">
-<option value="all">All Journeys</option>
+<option value="all">All Programs</option>
 
   <option value="zero2hero-wrestling">
-    Road2Champion Wrestling
+    Wrestling · Road2Champion
   </option>
 
   <option value="zero2hero-kickboxing">
-    Road2Champion Muay Thai
+    Muay Thai · Road2Champion
   </option>
 
   <option value="path2legend-wrestling">
-    Path2Legend Wrestling
+    Wrestling · Path2Legend
   </option>
 
   <option value="path2legend-boxing">
-    Path2Legend Boxing
+    Boxing · Path2Legend
   </option>
 
-  <option value="fitness">
-    Everyday Fitness
-  </option>
+  <option value="fitness">Fitness</option>
+  <option value="learning-more">Learning More</option>
 </select>
       </label>
     </section>
