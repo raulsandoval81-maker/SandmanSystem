@@ -60,6 +60,9 @@ function active(path){
 }
 
 const spanish = {
+  "Athlete menu unavailable in this view":"El menú del deportista no está disponible en esta vista",
+  "Journey unavailable":"Recorrido no disponible",
+  "Athlete access unavailable":"Acceso del deportista no disponible",
   "Message Coach":"Mensaje al entrenador","Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
   "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios","Bulletin":"Boletín",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
@@ -80,6 +83,11 @@ function chooserLabels(chosen) {
   document.querySelector("select[data-athlete-language]")?.setAttribute("aria-label", spanish ? "Idioma del deportista" : "Athlete display language");
   document.querySelector(".athlete-drawer-close")?.setAttribute("aria-label", spanish ? "Cerrar menú" : "Close menu");
 }
+function showNavigationStatus(message) {
+  const links = document.querySelector("#athleteDrawer [data-athlete-links]");
+  links.dataset.navigationStatus = message;
+  links.textContent = t(message);
+}
 function applyLanguage(value){
   const chosen=value==="es"?"es":"en";
   document.documentElement.dataset.athleteLanguage=chosen;
@@ -87,6 +95,8 @@ function applyLanguage(value){
   if(drawer) drawer.lang=chosen;
   for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
   chooserLabels(chosen);
+  const status = drawer?.querySelector("[data-navigation-status]")?.dataset.navigationStatus;
+  if (status) showNavigationStatus(status);
   const chooser=document.querySelector("select[data-athlete-language]");
   if(chooser) chooser.value=chosen;
   const labels=[
@@ -182,7 +192,7 @@ async function hydrateNavigation(){
       // These shared Profile pages are also used by scoped Coach viewers.
       // No Athlete drawer links without Athlete ownership, but leave the
       // existing Coach-controlled page to enforce its own Firestore scope.
-      drawer.querySelector("[data-athlete-links]").textContent="Athlete menu unavailable in this view";
+      showNavigationStatus("Athlete menu unavailable in this view");
       return;
     }
     id=resolved.athleteId;
@@ -190,7 +200,7 @@ async function hydrateNavigation(){
     const experience=athleteExperience(resolved.athlete,id);
     if(!experience){
       clearUnverifiedAthleteId();
-      drawer.querySelector("[data-athlete-links]").textContent="Journey unavailable";
+      showNavigationStatus("Journey unavailable");
       return;
     }
     const iqAccess = combatIqAgeAccess(resolved.athlete);
@@ -259,7 +269,7 @@ async function hydrateNavigation(){
     // Preserve Coach view context on a shared page; never grant Athlete nav.
     menu.disabled=true;
     console.error("[Athlete navigation] verified lookup failed:", error?.code || "runtime-error");
-    drawer.querySelector("[data-athlete-links]").textContent="Athlete access unavailable";
+    showNavigationStatus("Athlete access unavailable");
   }
 }
 hydrateNavigation();
