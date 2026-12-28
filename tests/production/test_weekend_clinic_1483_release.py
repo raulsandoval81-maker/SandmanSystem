@@ -37,3 +37,29 @@ class OverlayTests(unittest.TestCase):
         self.assertNotEqual(p.ENGINE_NEW,p.STAGE_ENGINE_NEW)
     def test_stage_hosting_bytes(self):
         self.assertEqual(p.sha((root/"stage-practice.html").read_bytes()),p.STAGE_PRACTICE_HASH)
+
+class AcceptanceFixtureTests(unittest.TestCase):
+    def stage_module(self):
+        # Stage installer dependencies are available in the reviewed repository.
+        import stage_accept
+        return stage_accept
+    def test_three_athletes_two_assignments(self):
+        s=self.stage_module();ids,rows=s.fixtures("123456789","staging-coach-wrestling")
+        self.assertEqual(len(ids),3);self.assertEqual(len(rows),5)
+        self.assertEqual(sum(k.startswith("athletes/") for k in rows),3)
+        self.assertTrue(all(v["synthetic"]=={"booleanValue":True} for v in rows.values()))
+        self.assertTrue(all("lompoc"==v["locationId"]["stringValue"] for k,v in rows.items() if k.startswith("athletes/")))
+        self.assertNotIn("athleteCrossTrainingAssignments/"+ids["denied"]+"_santa-ynez-valley",rows)
+    def test_cleanup_refuses_changed_document(self):
+        s=self.stage_module();_,rows=s.fixtures("123456789","staging-coach-wrestling")
+        with patch.object(s,"read",return_value=(200,{"fields":{"synthetic":{"booleanValue":False}},"updateTime":"now"})),patch.object(s,"http") as h:
+            with self.assertRaises(RuntimeError):s.cleanup("fake",rows)
+            h.assert_not_called()
+    def test_cleanup_uses_exact_update_time_precondition(self):
+        s=self.stage_module();_,rows=s.fixtures("123456789","staging-coach-wrestling")
+        responses=[(200,{"fields":v,"updateTime":"2026-12-28T00:00:00Z"}) for v in rows.values()]+[(404,{})]*len(rows)
+        with patch.object(s,"read",side_effect=responses),patch.object(s,"http",return_value=(200,{})) as h:
+            s.cleanup("fake",rows)
+            writes=h.call_args.args[2]["writes"]
+            self.assertEqual(len(writes),5)
+            self.assertTrue(all(w["currentDocument"]["updateTime"]=="2026-12-28T00:00:00Z" for w in writes))
