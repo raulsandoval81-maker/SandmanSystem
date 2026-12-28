@@ -1,0 +1,32 @@
+name: Competition workflow staging read-only checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
+      - '.github/workflows/competition-flow-staging-checks.yml'
+      - 'scripts/releases/competition-flow-1495/**'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/releases/competition-flow-1495/competition_flow_staging_readonly.py selftest
+      - name: Confirm trusted staging workflow has only the one new read-only job
+        run: |
+          python3 - <<'PY'
+          import subprocess,pathlib
+          old=subprocess.check_output(["git","show","HEAD:.github/workflows/staging-xp-http-bootstrap.yml"]).decode()
+          assert old.count("  competition-flow-1495-readonly:")==1
+          assert old.count("          - competition-flow-1495-readonly\n")==1
+          new=old[old.index("  competition-flow-1495-readonly:"):]
+          assert "environment: staging" in new
+          assert "sandmandashboard" not in new
+          assert "competition_flow_staging_readonly.py audit" in new
+          assert "firebase deploy" not in new and "functions deploy" not in new
+          PY

@@ -43,6 +43,7 @@ on:
           - weekend-clinic-1483-readonly
           - weekend-clinic-1483-stage-install
           - weekend-clinic-1483-stage-accept
+          - competition-flow-1495-readonly
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2374,3 +2375,48 @@ jobs:
           name: clinic-1483-staging-acceptance
           path: ${{ runner.temp }}/clinic-stage-acceptance.json
           if-no-files-found: warn
+
+
+  competition-flow-1495-readonly:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'competition-flow-1495-readonly' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == '52e6126a77614abc540fd6edf46e520498b09732'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test scoped read-only inventory
+        run: python3 scripts/releases/competition-flow-1495/competition_flow_staging_readonly.py selftest
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read exact staging callable revisions, rules, Hosting rollback and reviewed assets
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.bootstrap_approval }}
+          AUDIT_ACTION: ${{ inputs.action }}
+          COMPETITION_STAGE_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+        run: python3 scripts/releases/competition-flow-1495/competition_flow_staging_readonly.py audit "$RUNNER_TEMP/competition-stage-audit"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: competition-flow-1495-staging-readonly-${{ github.run_id }}
+          path: ${{ runner.temp }}/competition-stage-audit
+          retention-days: 7
