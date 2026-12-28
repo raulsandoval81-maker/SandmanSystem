@@ -49,3 +49,31 @@
 .flow-empty{padding:30px 18px;border:1px dashed var(--management-border);border-radius:var(--management-radius-lg);color:var(--management-muted);text-align:center}
 @media(max-width:1050px){.flow-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.flow-layout{grid-template-columns:1fr}.flow-detail{position:static}}
 @media(max-width:700px){.flow-wrap{width:min(100% - 20px,1400px);margin-top:18px}.flow-header,.flow-toolbar{flex-direction:column;align-items:stretch}.flow-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-finance{grid-template-columns:1fr}.flow-toolbar input{width:100%}#flowVisibleCount{white-space:normal}}
+
+/* Compact, read-only enrollment case overview. */
+.flow-wrap .flow-summary { margin-top:12px; gap:8px; }
+.flow-wrap .flow-summary-card { padding:10px 12px; box-shadow:none; }
+.flow-wrap .flow-summary-card strong { font-size:1.45rem; }
+.flow-wrap .flow-toolbar { margin-top:14px; }
+.flow-wrap .flow-card { padding:12px; box-shadow:none; }
+.flow-wrap .flow-next { margin-top:8px; padding-top:8px; }
+.flow-wrap .flow-card-top > div { min-width:0; overflow-wrap:anywhere; }
+.flow-wrap .flow-badge { white-space:normal; align-self:flex-start; overflow-wrap:anywhere; }
+.flow-wrap .flow-detail { padding:16px; min-height:180px; }
+.flow-wrap .flow-current-stage { margin-top:8px; }
+.flow-wrap .flow-alert { margin:10px 0; padding:10px 12px; }
+.flow-wrap .flow-actions { gap:8px; margin:10px 0 14px; }
+.flow-wrap .flow-actions > a { min-height:42px; }
+.flow-wrap .flow-finance { margin:12px 0; gap:8px; }
+.flow-wrap .flow-metric { padding:9px; min-width:0; overflow-wrap:anywhere; }
+.flow-wrap .flow-rail { margin:12px 0; }
+.flow-wrap .flow-step { padding-bottom:12px; }
+.flow-wrap .flow-history-disclosure { padding:10px 12px; border:1px solid var(--management-border); border-radius:10px; background:var(--management-surface-soft); }
+.flow-wrap .flow-history-disclosure > summary { font-weight:800; cursor:pointer; }
+.flow-wrap .flow-history { margin-top:10px; }
+@media(max-width:700px){
+ .flow-wrap .flow-detail{padding:13px}
+ .flow-wrap .flow-actions > a{flex:1 1 100%;text-align:center}
+ .flow-wrap .flow-finance{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flow-wrap .flow-metric:last-child{grid-column:1/-1}
+}
