@@ -15,7 +15,7 @@ const NAV_GROUPS = Object.freeze([
     ["pipeline-history","Pipeline History","/management/pipeline-history/"],
   ]],
   ["Members", [
-    ["members","Members","/management/members/"],
+    ["members","Member Access","/management/members/"],
     ["xp-management","XP Management","/management/xp-adjustments/"],
     ["membership-tools","Membership & Competition Tools","/management/membership-tools/"],
   ]],
@@ -29,7 +29,6 @@ const NAV_GROUPS = Object.freeze([
   ]],
   ["Billing", [
     ["billing","Billing","/management/billing/"],
-    ["manual-edge-case-proposal","Manual Edge-Case Proposal","/management/manual-edge-case-proposal/"],
   ]],
 ]);
 
@@ -63,6 +62,7 @@ function areaForPath(pathname = window.location.pathname) {
 }
 
 function navMarkup(activeArea) {
+  if (activeArea === "manual-edge-case-proposal") activeArea = "billing";
   const homeActive = activeArea === "home";
   const groups = NAV_GROUPS.map(([label, links]) => {
     const items = links.map(([area, text, href, pending]) => {
