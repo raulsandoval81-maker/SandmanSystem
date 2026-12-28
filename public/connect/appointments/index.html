@@ -28,13 +28,27 @@
   <link rel="stylesheet" href="/management/hub/management.css" />
 </head>
 
-<body>
+<body class="management-appointments-page">
   <main class="appointments-page">
 
 
-    <details class="management-page-guide">
+    <header class="appointments-header management-workspace-header">
+      <div>
+        <p class="eyebrow">
+          Academy Management
+        </p>
+
+        <h1>
+          Admissions Appointments
+        </h1>
+
+<p>
+Review and manage upcoming family visits. Gatekeeper handles appointment confirmations.
+</p>
+      </div>
+      <details class="management-page-guide">
       <summary>
-        <span>How this page works</span>
+        <span>Guide</span>
         <span
           class="management-page-guide__hint"
           aria-hidden="true"
@@ -69,45 +83,14 @@
         </div>
       </div>
     </details>
-
-    <header class="appointments-header management-workspace-header">
-      <div>
-        <p class="eyebrow">
-          Academy Management
-        </p>
-
-        <h1>
-          Admissions Appointments
-        </h1>
-
-<p>
-Review prospective athletes, schedule Admissions Appointments,
-and send confirmed appointment details through Gatekeeper.
-</p>
-      </div>
     </header>
 
 
     <p
       id="pageStatus"
       class="page-status"
+      role="status" aria-live="polite"
     ></p>
-
-
-    <section class="info-card">
-      <h2>Admissions Appointment</h2>
-
-      <p>
-Review the selected lead, schedule the Admissions Appointment, and coordinate Coach technical verification only when needed.
-      </p>
-
-      <ul>
-        <li>Review Lead</li>
-        <li>Choose Date &amp; Time</li>
-        <li>Confirm Appointment</li>
-        <li>Send Appointment Confirmation</li>
-      </ul>
-    </section>
 
 
     <section
@@ -120,84 +103,43 @@ Review the selected lead, schedule the Admissions Appointment, and coordinate Co
       <div id="selectedLeadSummary"></div>
 
       <form id="scheduleForm">
-        <label for="appointmentDate">
-          Appointment Date
-        </label>
-        <input
-          id="appointmentDate"
-          type="date"
-          required
-        />
-
-        <label for="appointmentTime">
-          Appointment Time
-        </label>
-        <input
-          id="appointmentTime"
-          type="time"
-          required
-        />
-
-        <label>
-          Academy Location
-        </label>
-
-        <div
-          id="appointmentLocationDisplay"
-          class="management-field-display"
-        >
-          —
+        <div class="appointment-form-field">
+          <label for="appointmentDate">Appointment Date</label>
+          <input id="appointmentDate" type="date" required />
         </div>
-
-        <input
-          id="appointmentLocation"
-          type="hidden"
-          value=""
-        />
-
-        <p
-          id="appointmentLocationNote"
-          class="optional"
-        >
-          Assigned from lead.
-        </p>
-
-        <label for="appointmentCoach">
-          Appointment Host
-        </label>
-        <input
-          id="appointmentCoach"
-          type="text"
-          autocomplete="name"
-          placeholder="Name of staff member meeting with family"
-        />
-        <p class="optional">
-          Management, coach, or other authorized staff member.
-        </p>
-
-        <label for="appointmentNotes">
-          Private Management Notes
-          <span class="optional">Optional</span>
-        </label>
-        <textarea
-          id="appointmentNotes"
-          rows="4"
-        ></textarea>
-
-        <button
-          id="scheduleBtn"
-          class="btn btn-primary"
-          type="submit"
-        >
-          Schedule &amp; Send Confirmation
-        </button>
+        <div class="appointment-form-field">
+          <label for="appointmentTime">Appointment Time</label>
+          <input id="appointmentTime" type="time" required />
+        </div>
+        <div class="appointment-form-field">
+          <label>Academy Location</label>
+          <div id="appointmentLocationDisplay" class="management-field-display">—</div>
+          <input id="appointmentLocation" type="hidden" value="" />
+          <p id="appointmentLocationNote" class="optional">Assigned from lead.</p>
+        </div>
+        <div class="appointment-form-field">
+          <label for="appointmentCoach">Appointment Host</label>
+          <input id="appointmentCoach" type="text" autocomplete="name" placeholder="Name of staff member meeting with family" />
+          <p class="optional">Management, coach, or other authorized staff member.</p>
+        </div>
+        <details class="appointment-form-notes">
+          <summary>Private Management Notes (optional)</summary>
+          <div class="appointment-form-field">
+            <label for="appointmentNotes">Private Management Notes</label>
+            <textarea id="appointmentNotes" rows="4"></textarea>
+          </div>
+        </details>
+        <button id="scheduleBtn" class="btn btn-primary" type="submit">Schedule &amp; Send Confirmation</button>
       </form>
     </section>
 
-    <section
-      id="appointmentList"
-      class="appointment-list"
-    ></section>
+    <section class="appointments-upcoming" aria-labelledby="upcomingAppointmentHeading">
+      <div class="appointments-upcoming-head">
+        <h2 id="upcomingAppointmentHeading">Upcoming Appointments</h2>
+        <span id="appointmentCount" class="appointment-count" aria-live="polite"></span>
+      </div>
+      <div id="appointmentList" class="appointment-list"></div>
+    </section>
 
   </main>
 
