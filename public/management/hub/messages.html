@@ -15,13 +15,25 @@ body[data-view="management"] #coachConversationList{gap:9px}
 body[data-view="management"] #coachConversationList .history{padding:10px 12px;min-height:44px}
 body[data-view="management"] .quick a:focus-visible,body[data-view="management"] .quick button:focus-visible{outline:3px solid #e9bc61;outline-offset:2px}
 </style>
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head><body data-view="management">
 <main class="quick wrap" data-coach-shell-content>
-<header class="cc-heading">
+<header class="management-guide-group cc-heading">
 <small>SANDMAN &nbsp; / &nbsp; COMMUNICATIONS</small><h1>Management CC</h1>
 <p>Review conversations shared with Management. Public inquiries remain in the Management Inbox.</p>
 <div class="cc-safeguarding"><a href="/communications/safety.html" referrerpolicy="no-referrer">Report a safety concern ↗</a>
 <p>Reporting options are available even when messaging is closed or limited.</p></div>
+
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review shared conversations</strong><p>Open conversations shared with Management. Keep public inquiries in Management Inbox.</p></div>
+    <div class="management-page-guide__section"><strong>Follow up appropriately</strong><p>Use the established communication path; use the reporting link when a safety concern needs reporting, even if messaging is closed or limited.</p></div>
+    <div class="management-page-guide__section"><strong>Protect privacy</strong><p>Review only conversations you are authorized to see; do not copy private details into unrelated messages.</p></div>
+    </div>
+  </details>
+</div>
 </header>
 <section><p id="coachConversationStatus" role="status">Loading conversations…</p>
 <div id="coachConversationList"></div></section></main>
