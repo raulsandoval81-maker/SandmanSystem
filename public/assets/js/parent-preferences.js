@@ -1,4 +1,4 @@
-const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"];
+const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 export function savedDisplayLanguage() {
   for (const key of displayLanguageKeys) {
     const value = localStorage.getItem(key);
@@ -32,6 +32,7 @@ export function setParentLanguage(value) {
 
 export function setParentTheme(value) {
   const theme = value === "day" ? "day" : "night";
+  localStorage.setItem("sandman-theme", theme === "day" ? "light" : "dark");
   localStorage.setItem("parent-theme", theme);
   localStorage.setItem("theme", theme);
   document.body.classList.toggle("day", theme === "day");

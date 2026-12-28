@@ -19,7 +19,6 @@
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
   const activeArea = (currentPath === "/coaches/" ? "system" : routeArea) || body.dataset.coachArea || "";
-  const bilingual = body.hasAttribute("data-coach-bilingual");
   const home = currentPath === "/coaches/hub/";
   const navGroups = [
     { links: [["Coach Home", "/coaches/hub/", "home"]] },
@@ -98,7 +97,10 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    localStorage.setItem("coachHubLanguage", selected);
+    for (const key of ["sandman-language", "coachHubLanguage", "sandman-public-lang", "sandman-athlete-language", "lang"]) {
+      localStorage.setItem(key, selected);
+    }
+    document.dispatchEvent(new CustomEvent("coach:display-language", {detail: selected}));
   }
   function setTheme(theme) {
     const light = theme === "light";
@@ -109,6 +111,7 @@
       themeToggle.title = light ? "Switch to dark theme" : "Switch to light theme";
     }
     localStorage.setItem("coachHubTheme", light ? "light" : "dark");
+    localStorage.setItem("sandman-theme", light ? "light" : "dark");
   }
   function closeDrawer({ restoreFocus = false } = {}) {
     body.classList.remove("coach-shell-nav-open");
@@ -163,8 +166,9 @@
   languageToggles.forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.coachLanguage)));
   window.addEventListener("coach-shell-language-change", (event) => setLanguage(event.detail?.language));
   window.addEventListener("coach-shell-theme-change", (event) => setTheme(event.detail?.theme));
-  if (bilingual) setLanguage(localStorage.getItem("coachHubLanguage") === "es" ? "es" : "en");
-  const savedTheme = localStorage.getItem("coachHubTheme");
-  setTheme(savedTheme === "dark" ? "dark" : "light");
+  const savedLanguage = localStorage.getItem("sandman-language") || localStorage.getItem("coachHubLanguage") || localStorage.getItem("lang");
+  setLanguage(["es", "sp"].includes(savedLanguage) ? "es" : "en");
+  const savedTheme = localStorage.getItem("sandman-theme") || localStorage.getItem("coachHubTheme");
+  setTheme(["night", "dark"].includes(savedTheme) ? "dark" : "light");
   closeDrawer();
 })();

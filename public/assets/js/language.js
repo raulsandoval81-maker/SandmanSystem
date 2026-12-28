@@ -4,6 +4,7 @@
     "sandman-public-lang",
     "sandman-athlete-language",
     "lang",
+    "coachHubLanguage",
   ];
 
   function normalizeLanguage(value) {
@@ -138,6 +139,9 @@
       });
 
     saveLanguage(selectedLanguage);
+    document.querySelectorAll("[data-lang-block]").forEach(block => {
+      block.lang = normalizeLanguage(block.dataset.langBlock);
+    });
 
     document.dispatchEvent(
       new CustomEvent(

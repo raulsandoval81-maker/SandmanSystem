@@ -9,7 +9,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-aut
 
 const THEME_KEY = "sandman-athlete-theme";
 const MOTION_KEY = "sandman-athlete-motion";
-const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"];
+const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 function savedDisplayLanguage() {
   for (const key of displayLanguageKeys) {
     const value = localStorage.getItem(key);
@@ -95,6 +95,7 @@ function applyLanguage(value){
   if(drawer) drawer.lang=chosen;
   for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
   chooserLabels(chosen);
+  document.dispatchEvent(new CustomEvent("athlete:display-language", {detail: chosen}));
   const status = drawer?.querySelector("[data-navigation-status]")?.dataset.navigationStatus;
   if (status) showNavigationStatus(status);
   const chooser=document.querySelector("select[data-athlete-language]");
@@ -163,7 +164,8 @@ const backdrop=document.createElement("button");backdrop.type="button";backdrop.
 document.body.prepend(backdrop);document.body.prepend(drawer);document.body.prepend(header);
 
 const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience";document.body.append(footer);
-applyTheme(localStorage.getItem(THEME_KEY) || "day");
+const shared = localStorage.getItem("sandman-theme");
+applyTheme(shared ? (["dark", "night"].includes(shared) ? "night" : "day") : localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
 applyLanguage(savedDisplayLanguage());
 const menu=header.querySelector(".athlete-menu-button");
@@ -177,7 +179,11 @@ function closeDrawer(){drawer.classList.remove("is-open");backdrop.classList.rem
 menu.addEventListener("click",openDrawer);closeButton.addEventListener("click",closeDrawer);backdrop.addEventListener("click",closeDrawer);
 // Drawer links are inserted only after authenticated ownership resolution.
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&drawer.classList.contains("is-open"))closeDrawer();if(event.key==="Tab"&&drawer.classList.contains("is-open")){const focusable=[...drawer.querySelectorAll('a:not([hidden]),button:not([disabled]),summary,select')].filter(element=>element.getClientRects().length>0);const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
-drawer.querySelector("[data-athlete-theme]").addEventListener("click",()=>applyTheme(document.documentElement.dataset.athleteTheme==="night"?"day":"night"));
+drawer.querySelector("button[data-athlete-theme]").addEventListener("click", () => {
+  const night = document.documentElement.dataset.athleteTheme !== "night";
+  applyTheme(night ? "night" : "day");
+  localStorage.setItem("sandman-theme", night ? "dark" : "light");
+});
 drawer.querySelector("[data-athlete-motion]").addEventListener("click",()=>applyMotion(document.documentElement.dataset.athleteMotion==="reduced"?"standard":"reduced"));
 drawer.querySelector("select[data-athlete-language]").addEventListener("change",event=>applyLanguage(event.target.value));
 drawer.querySelector("[data-athlete-signout]").addEventListener("click",async()=>{try{await signOut(auth)}finally{ID_KEYS.forEach((key)=>localStorage.removeItem(key));sessionStorage.removeItem("currentAthleteId");location.replace("/athletes/auth/")}});
