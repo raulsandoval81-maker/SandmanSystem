@@ -5,29 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Emergency Lookup · Safety</title>
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
-  <link rel="stylesheet" href="/coaches/safety/safety.css?v=2">
+  <link rel="stylesheet" href="/coaches/safety/safety.css?v=emergency-polish-1">
   <link rel="icon" href="data:,">
 </head>
 
 <body class="coach-shell-page" data-coach-page="Emergency Lookup" data-coach-area="emergency">
 <main class="wrap safety-page" data-coach-shell-content>
-
-  <header class="hero">
+  <a class="safety-back" href="/coaches/safety/">← Emergency Operations</a>
+  <header class="safety-heading">
     <div class="kicker">Emergency Lookup</div>
     <h1>Athlete Safety Profile</h1>
-    <p>Search athlete UID, dog tag, or public name.</p>
+    <p>Search an athlete by UID, dog tag or public name.</p>
   </header>
-
-  <section class="panel">
+  <section class="panel lookup-panel" aria-label="Athlete safety lookup">
+    <label for="athleteSearch">Athlete name or ID</label>
     <div class="row">
-      <input id="athleteSearch" placeholder="F4_0001, dog tag, or athlete name">
+      <input id="athleteSearch" placeholder="UID, dog tag, or athlete name" autocomplete="off">
       <button id="lookupBtn" type="button">Lookup</button>
     </div>
-
-    <div id="status" class="status">Ready.</div>
+    <p class="safety-note">The existing scoped lookup displays information already recorded. Missing information is not confirmation that no medical alert exists.</p>
+    <div id="status" class="status" role="status" aria-live="polite">Ready.</div>
     <div id="profileBox" class="profile hidden"></div>
   </section>
-
+  <a class="safety-secondary" href="/coaches/safety/protocols.html">Emergency Protocols ›</a>
 </main>
 
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>

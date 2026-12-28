@@ -6,111 +6,38 @@
   <title>Emergency Operations · Sandman</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
-  <link rel="stylesheet" href="/coaches/safety/safety.css?v=2">
+  <link rel="stylesheet" href="/coaches/safety/safety.css?v=emergency-polish-1">
   <link rel="icon" href="data:,">
 </head>
 
 <body class="coach-shell-page" data-coach-page="Emergency Operations" data-coach-area="emergency">
 
 <main class="wrap safety-page" data-coach-shell-content>
-
-  <header class="hero">
-
-
-<div class="kicker">
-  Coach Safety
-</div>
-
-<h1>
-  Emergency Operations
-</h1>
-
-<p>
-  Fast access to emergency lookup, protocols, medical alerts,
-  and facility safety information.
-</p>
-
-
+  <a class="safety-back" href="/coaches/hub/">← Coach Home</a>
+  <header class="safety-heading">
+    <div class="kicker">Coach Safety</div>
+    <h1>Emergency Operations</h1>
+    <p>Find the information you need quickly. Choose a tool below.</p>
   </header>
-
-  <section class="grid">
-
-
-<a class="card urgent" href="/coaches/safety/lookup.html">
-
-  <h2>
-    🚨 Emergency Lookup
-  </h2>
-
-  <p>
-    Find athlete parent contact,
-    emergency contact,
-    and medical notes immediately.
-  </p>
-
-</a>
-
-<a class="card" href="/coaches/safety/protocols.html">
-
-  <h2>
-    Emergency Protocols
-  </h2>
-
-  <p>
-    Medical emergency,
-    head injury,
-    bleeding,
-    missing athlete,
-    and evacuation procedures.
-  </p>
-
-</a>
-
-<a class="card" href="/coaches/safety/medical.html">
-
-  <h2>
-    Medical Alerts
-  </h2>
-
-  <p>
-    Read-only medical information
-    sourced directly from athlete intake records.
-  </p>
-
-</a>
-
-<a class="card" href="/coaches/safety/facility.html">
-
-  <h2>
-    Facility Safety
-  </h2>
-
-  <p>
-    Facility address,
-    emergency exits,
-    first aid,
-    AED,
-    and hospital information.
-  </p>
-
-</a>
-
-
+  <aside class="emergency-banner" aria-label="Emergency assistance">
+    <strong>Immediate danger?</strong>
+    <p>Call 911 for serious injury, immediate danger, fire, or life-threatening emergency.</p>
+  </aside>
+  <section class="grid safety-grid" aria-label="Emergency tools">
+    <a class="card safety-link" href="/coaches/safety/lookup.html">
+      <div><h2>Athlete Safety Profile</h2><p>Find an athlete, parent contact, emergency contact and recorded medical information.</p></div><span aria-hidden="true">›</span>
+    </a>
+    <a class="card safety-link" href="/coaches/safety/protocols.html">
+      <div><h2>Emergency Protocols</h2><p>Open the existing emergency response reference.</p></div><span aria-hidden="true">›</span>
+    </a>
+    <a class="card safety-link" href="/coaches/safety/medical.html">
+      <div><h2>Medical Alerts</h2><p>Review medical information topics and open the athlete safety lookup.</p></div><span aria-hidden="true">›</span>
+    </a>
+    <a class="card safety-link" href="/coaches/safety/facility.html">
+      <div><h2>Facility Safety</h2><p>Review facility safety requirements and identify information not yet recorded.</p></div><span aria-hidden="true">›</span>
+    </a>
   </section>
-
-  <section class="hero">
-
-
-<div class="kicker">
-
-<h2>
-  Stop · Secure · Assess · Call · Contact · Document
-</h2>
-
-
-
-  </section>
-
+  <p class="safety-footnote">Stop · Secure · Assess · Call · Contact · Document</p>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>
 

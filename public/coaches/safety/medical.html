@@ -6,28 +6,25 @@
   <title>Medical Alerts · Safety</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
-  <link rel="stylesheet" href="/coaches/safety/safety.css?v=2">
+  <link rel="stylesheet" href="/coaches/safety/safety.css?v=emergency-polish-1">
   <link rel="icon" href="data:,">
 </head>
 
 <body class="coach-shell-page" data-coach-page="Medical Safety" data-coach-area="emergency">
 
 <main class="wrap safety-page" data-coach-shell-content>
-
-  <header class="hero">
+  <a class="safety-back" href="/coaches/safety/">← Emergency Operations</a>
+  <header class="safety-heading">
     <div class="kicker">Medical Alerts</div>
-
-    <h1>
-      Medical Review
-    </h1>
-
-    <p>
-      Review medical information collected during intake.
-      Medical alerts should be known before training begins.
-    </p>
+    <h1>Medical Review</h1>
+    <p>Review the existing reference topics before training.</p>
   </header>
-
-  <section class="grid">
+  <aside class="notice-panel" aria-label="Medical alerts availability">
+    <h2>Reference only</h2>
+    <p>This page is not a live list of athlete medical alerts. Open the Athlete Safety Profile to review recorded information for an authorized athlete.</p>
+    <a class="safety-secondary" href="/coaches/safety/lookup.html">Open Athlete Safety Profile ›</a>
+  </aside>
+<section class="grid safety-grid" aria-label="Medical review topics">
 
     <article class="card">
       <h2>Asthma</h2>
@@ -72,24 +69,7 @@
     </article>
 
   </section>
-
-  <section class="hero">
-
-    <div class="kicker">
-      Medical Rule
-    </div>
-
-    <h2>
-      Review Before Training
-    </h2>
-
-    <p>
-      Medical alerts are reviewed before practice.
-      Emergency Lookup is used during incidents.
-    </p>
-
-  </section>
-
+  <p class="safety-note">Medical alerts should be reviewed before practice. Emergency Lookup is available during incidents.</p>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>
 
