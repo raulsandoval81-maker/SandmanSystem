@@ -715,3 +715,23 @@ body {
     display: none !important;
   }
 }
+
+/* Management-screen presentation only, never the printed family estimate. */
+@media screen{
+.pricing-wrap .pricing-panel{padding:15px;margin-bottom:12px}
+.pricing-wrap .pricing-header{margin-bottom:12px}
+.pricing-wrap .pricing-section-heading{margin-bottom:10px;gap:9px}
+.pricing-wrap .pricing-athlete{padding:14px;margin-top:12px}
+.pricing-wrap .pricing-athlete+.pricing-athlete{margin-top:12px}
+.pricing-wrap .athlete-head{margin-bottom:12px}
+.pricing-wrap .pricing-field-grid{gap:10px}
+.pricing-wrap .pricing-summary-row{padding-block:8px}
+.pricing-wrap .pricing-optional-panel{margin:10px 0;padding:10px 12px;border:1px solid var(--management-border,#d8cbae);border-radius:12px;background:var(--management-surface-soft,#faf6ec);color:var(--management-text,#172033)}
+.pricing-wrap .pricing-optional-panel summary{cursor:pointer;font-size:.9rem;font-weight:800;min-height:28px}
+.pricing-wrap .pricing-optional-panel summary:focus-visible{outline:3px solid var(--management-gold,#b38a16);outline-offset:2px}
+.pricing-wrap .pricing-optional-panel[open]>.pricing-field-grid{margin-top:10px}
+.pricing-wrap .pricing-optional-panel[open]>.pricing-transition-action{margin-top:10px}
+.pricing-wrap .pricing-optional-panel .pricing-transition-payment{margin-top:10px}
+.pricing-wrap #managementHistoricalFields:not([hidden]),.pricing-wrap #enrollmentExistingLookup:not([hidden]){margin-top:12px}
+@media(max-width:700px){.pricing-wrap .pricing-panel{padding:12px}.pricing-wrap .pricing-athlete{padding:11px}.pricing-wrap .pricing-optional-panel{padding:9px 10px}}
+}
