@@ -4,11 +4,25 @@
 <meta name="robots" content="noindex,nofollow"><title>Management CC | Sandman</title>
 <link rel="stylesheet" href="/parent/parent.css">
 <link rel="stylesheet" href="/parent/messages/quick.css">
+<style>
+/* Isolated Management CC presentation; shared conversation styles stay intact. */
+body[data-view="management"] .quick.wrap{width:min(100% - 24px,740px);max-width:740px;box-sizing:border-box;padding:22px 14px 48px}
+body[data-view="management"] .cc-heading{margin:0 0 12px}
+body[data-view="management"] .cc-heading h1{margin:3px 0 5px}
+body[data-view="management"] .cc-safeguarding{font-size:.84rem;line-height:1.5;margin-top:10px}
+body[data-view="management"] .quick section{margin:12px 0;padding:clamp(12px,3vw,22px);gap:9px}
+body[data-view="management"] #coachConversationList{gap:9px}
+body[data-view="management"] #coachConversationList .history{padding:10px 12px;min-height:44px}
+body[data-view="management"] .quick a:focus-visible,body[data-view="management"] .quick button:focus-visible{outline:3px solid #e9bc61;outline-offset:2px}
+</style>
 </head><body data-view="management">
 <main class="quick wrap" data-coach-shell-content>
+<header class="cc-heading">
 <small>SANDMAN &nbsp; / &nbsp; COMMUNICATIONS</small><h1>Management CC</h1>
-<a href="/communications/safety.html" referrerpolicy="no-referrer">Report a safety concern ↗</a>
-<p>Reporting options are available even when messaging is closed or limited.</p>
+<p>Review conversations shared with Management. Public inquiries remain in the Management Inbox.</p>
+<div class="cc-safeguarding"><a href="/communications/safety.html" referrerpolicy="no-referrer">Report a safety concern ↗</a>
+<p>Reporting options are available even when messaging is closed or limited.</p></div>
+</header>
 <section><p id="coachConversationStatus" role="status">Loading conversations…</p>
 <div id="coachConversationList"></div></section></main>
 
