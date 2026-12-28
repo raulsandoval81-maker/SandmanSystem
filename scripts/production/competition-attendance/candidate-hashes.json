@@ -1,0 +1,9 @@
+{
+  "public/coaches/competition/index.html": "e322ecd249787cff3763dc79e29c681d3bff5bc5d11c9bde879c1aa6ac70deee",
+  "public/coaches/competition-schedule/index.html": "c22713bcb2cad2ae5d6ba7c919f5d40bbb8058fb1415cf4bfdad658a03a9e028",
+  "public/coaches/competition-schedule/competition-schedule.js": "b4bd28d990bdee8e0c42ba9e6eac59319cfab1804aa2ffe1f4dafde4a7364857",
+  "listCompetitionEvents/lib/competitions/listCompetitionEvents.js": "745958bb9c374f573f49105c798d389eb2c7a47d180ff18bb52254fb362eedea",
+  "listCompetitionEvents/lib/competitions/competitionAttendance.js": "d22ee004a08f169460bd923e6d098b457d230f5e560cab6ee64120fec76de927",
+  "upsertCompetitionEvent/lib/competitions/upsertCompetitionEvent.js": "6c863f730977b952b089da678c6a21dc5574d20915483dd6091f8adddb46bcc8",
+  "upsertCompetitionEvent/lib/competitions/competitionAttendance.js": "d22ee004a08f169460bd923e6d098b457d230f5e560cab6ee64120fec76de927"
+}

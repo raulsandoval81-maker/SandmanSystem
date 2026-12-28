@@ -1,0 +1,33 @@
+{
+  "functions": {
+    "listCompetitionEvents": {
+      "lib/competitions/competitionAcademy.js": "0aa600620554b502aaaa555f6e14a0287e391cc67d4d202142a7f4ace19d61d4",
+      "lib/competitions/competitionAudience.js": "bcba6988d9344ca7c56a192ab4b07ac314168eba15a17903ddb7696c953429c8",
+      "lib/competitions/competitionAudienceService.js": "69658bb27da091c67d79c29ebbabb45e0d697e4d6897d4439a3d8161a140e5de",
+      "lib/competitions/competitionEligibility.js": "e05be666a19e1630795b0cd8151d73c957660ef5d7eb5020df582b8f0c9c2e07",
+      "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+      "lib/competitions/competitionScope.js": "d775f8ff4d18e49a86f7aeb4810f488abf1bf290c819c1d1ad6613e485e04850",
+      "lib/competitions/competitionStage1Review.js": "ff635fc6087b84e4b042a19d1f01be9738ac880bdc572448b0dd61caa117a1e4",
+      "lib/competitions/listCompetitionEvents.js": "e3d8fc079af3e31260fc47f23d051fa9cd22f426d60f39017d6f2f2fd7a19ec8",
+      "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2",
+      "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+    },
+    "upsertCompetitionEvent": {
+      "lib/competitions/competitionAcademy.js": "0aa600620554b502aaaa555f6e14a0287e391cc67d4d202142a7f4ace19d61d4",
+      "lib/competitions/competitionAudience.js": "bcba6988d9344ca7c56a192ab4b07ac314168eba15a17903ddb7696c953429c8",
+      "lib/competitions/competitionAudienceService.js": "69658bb27da091c67d79c29ebbabb45e0d697e4d6897d4439a3d8161a140e5de",
+      "lib/competitions/competitionEligibility.js": "e05be666a19e1630795b0cd8151d73c957660ef5d7eb5020df582b8f0c9c2e07",
+      "lib/competitions/competitionPolicy.js": "e3ab6cbbd0a5406c37b09bc9b925853736155ccb7092d18abb53f92529272d8a",
+      "lib/competitions/competitionScope.js": "d775f8ff4d18e49a86f7aeb4810f488abf1bf290c819c1d1ad6613e485e04850",
+      "lib/competitions/competitionStage1Review.js": "ff635fc6087b84e4b042a19d1f01be9738ac880bdc572448b0dd61caa117a1e4",
+      "lib/competitions/upsertCompetitionEvent.js": "516c95f7eadb4ebe33ba0cfce56a3b7bfc9c51ace8904d7b45599bc222a15969",
+      "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2",
+      "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+    }
+  },
+  "hosting": {
+    "public/coaches/competition-schedule/competition-schedule.js": "ad6d3470155d253218082e1ef3805536812f500c8033fb1f0d9d224e8d2634e3",
+    "public/coaches/competition/index.html": "2aba1ba19b32939ed6b9b148973e863fe0025cd4bda1ee411e5a95263414a531",
+    "public/coaches/competition-schedule/index.html": "262f1360aa7dac9e29d46be3712d68f7dc1430ca9f5f23a686e6ae5790aec35e"
+  }
+}
