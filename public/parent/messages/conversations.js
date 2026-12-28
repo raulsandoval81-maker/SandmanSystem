@@ -18,10 +18,69 @@ const el = (tag, label = "", cls = "") =>
     textContent: label,
     className: cls,
   });
+// Bind only application-owned copy. Message bodies, names and subjects never enter this map.
+const translations = new Map([
+  ["Message Coach","Enviar mensaje al entrenador"], ["Conversation","Conversación"],
+  ["Send a quick note to your coach and review their replies.","Envía una nota breve a tu entrenador y consulta sus respuestas."],
+  ["Conversation history","Historial de conversaciones"], ["No conversations yet.","Aún no hay conversaciones."],
+  ["New Conversation","Nueva conversación"], ["Parent–Coach","Padres y entrenador"],
+  ["Private conversations","Conversaciones privadas"], ["Athlete–Coach","Deportista y entrenador"],
+  ["Read-only guardian view","Vista del tutor de solo lectura"], ["Teen conversations","Conversaciones de adolescentes"],
+  ["Unread","Sin leer"], ["open","abierta"], ["resolved","resuelta"], ["closed","cerrada"], ["email","correo electrónico"],
+  ["Teen · Guardian visible","Adolescente · Visible para el tutor"], ["Private · Parent & Coach","Privada · Padres y entrenador"],
+  ["Adult · Coach","Adulto · Entrenador"], ["← Conversations","← Conversaciones"],
+  ["Management CC is active for new messages.","La copia a Gestión está activa para los mensajes nuevos."],
+  ["Continue by email","Continuar por correo electrónico"], ["Resolved","Resuelto"],
+  ["Write a new email. History is never attached.","Escriba un correo nuevo. Nunca se adjunta el historial."],
+  ["Send message","Enviar mensaje"], ["Message","Mensaje"], ["Subject","Asunto"], ["Athlete","Deportista"],
+  ["Write a quick message…","Escriba un mensaje breve…"],
+  ["Quick Messages are for brief training questions. Avoid sensitive details. For emergencies, contact local emergency services.",
+   "Los mensajes rápidos son para consultas breves sobre entrenamiento. Evite incluir datos confidenciales. En caso de emergencia, contacte a los servicios de emergencia locales."],
+  ["Message your assigned coach directly.","Envía un mensaje directo a tu entrenador asignado."],
+  ["Your guardian sees every message and receives notifications. One new request per day. The limit resets at midnight at your academy.",
+   "Tu tutor ve todos los mensajes y recibe notificaciones. Se permite una nueva solicitud al día. El límite se restablece a medianoche según la hora de tu academia."],
+  ["Ask your guardian to contact your coach. Direct messaging requires an eligible, verified account.",
+   "Pide a tu tutor que contacte a tu entrenador. Los mensajes directos requieren una cuenta verificada que cumpla los requisitos."],
+  ["Show","Mostrar"], ["Hide","Ocultar"], ["Loading conversations…","Cargando conversaciones…"],
+  ["Sign in to open conversations.","Inicie sesión para abrir las conversaciones."], ["Please try again.","Vuelva a intentarlo."]
+]);
+let locale = "en";
+const bindings = [];
+function bindCopy(node, property = "textContent") {
+  const source = node[property];
+  if (view !== "management" && translations.has(source)) {
+    const render = () => { node[property] = locale === "es" ? translations.get(source) : source; };
+    bindings.push(render);
+    render();
+  }
+  return node;
+}
+function applyDisplay() {
+  const page = document.querySelector("main.quick");
+  const language = localStorage.getItem("sandman-language") || localStorage.getItem("lang");
+  locale = ["es","sp"].includes(language) ? "es" : "en";
+  page.lang = locale;
+  const theme = localStorage.getItem("sandman-theme");
+  if (theme) page.dataset.quickTheme = ["light","day"].includes(theme) ? "day" : "night";
+  bindings.forEach(render => render());
+  const toggle = page.querySelector(".overview-toggle");
+  if (toggle) toggle.textContent = toggle.getAttribute("aria-expanded") === "true"
+    ? (locale === "es" ? "Ocultar" : "Hide") : (locale === "es" ? "Mostrar" : "Show");
+}
+if (view !== "management" && document.querySelector("main.quick")) {
+  document.querySelectorAll("main.quick > h1,.athlete-message-heading :is(h1,p)").forEach(node => bindCopy(node));
+  document.addEventListener("athlete:display-language", applyDisplay);
+  document.addEventListener("coach:display-language", applyDisplay);
+  window.addEventListener("parent:language-change", applyDisplay);
+  window.addEventListener("parent:theme-change", applyDisplay);
+  new MutationObserver(applyDisplay).observe(document.documentElement, {attributes:true,attributeFilter:["data-athlete-theme","data-theme"]});
+  applyDisplay();
+}
+
 // Mark application copy at its source, never subjects, names or message bodies.
 function interfaceLabel(node) {
   if (view === "management") node.dataset.ccLabel = "";
-  return node;
+  return bindCopy(node);
 }
 function link(label, href) {
   return Object.assign(el("a", label), { href });
@@ -41,6 +100,7 @@ function guard(fn) {
       await fn();
     } catch (e) {
       status.textContent = e.message || "Please try again.";
+      if (locale === "es") status.textContent = translations.get(status.textContent) || status.textContent;
       status.scrollIntoView();
     } finally {
       if (button) button.disabled = false;
@@ -69,7 +129,9 @@ function compose(fields, submit) {
   });
   body.setAttribute("aria-label", "Message");
   body.oninput = () => (count.textContent = body.value.length + " / 500");
-  form.append(note, ...fields, body, count, el("button", "Send message"));
+  bindCopy(body, "placeholder");
+  bindCopy(body, "ariaLabel");
+  form.append(bindCopy(note), ...fields, body, count, bindCopy(el("button", "Send message")));
   form.onsubmit = guard(() => submit(body.value));
   root.append(form);
 }
@@ -211,6 +273,9 @@ async function list() {
       required: true,
     });
     subject.setAttribute("aria-label", "Subject");
+    bindCopy(subject, "placeholder");
+    bindCopy(subject, "ariaLabel");
+    bindCopy(select, "ariaLabel");
     let mode = "parent";
     if (view === "parent") {
       const { athletes } = roster;
@@ -223,23 +288,23 @@ async function list() {
         mode = options.mode;
         select.add(new Option(options.name, options.athleteId));
         root.append(
-          el(
+          bindCopy(el(
             "p",
             mode === "teen"
               ? "Your guardian sees every message and receives notifications. One new request per day. The limit resets at midnight at your academy."
               : "Message your assigned coach directly.",
-          ),
+          )),
         );
       } else
         root.append(
-          el(
+          bindCopy(el(
             "p",
             "Ask your guardian to contact your coach. Direct messaging requires an eligible, verified account.",
-          ),
+          )),
         );
     }
     if (select.length) {
-      root.append(el("h2", "New Conversation"));
+      root.append(bindCopy(el("h2", "New Conversation")));
       compose([select, subject], async (body) =>
         go(
           (
@@ -262,10 +327,10 @@ async function list() {
     if (composer) {
       const draft = el("details", "", "draft");
       draft.open = params.has("id");
-      draft.append(el("summary","New Conversation"),composer);
+      draft.append(bindCopy(el("summary","New Conversation")),composer);
       root.querySelector("h2").replaceWith(draft);
     }
-    privatePanel.append(el("h2","Parent–Coach"),el("small","Private conversations"),...root.childNodes);
+    privatePanel.append(bindCopy(el("h2","Parent–Coach")),bindCopy(el("small","Private conversations")),...root.childNodes);
     root.append(privatePanel);
   }
   for (const teen of view === "parent" ? [false, true] : [false]) {
@@ -273,7 +338,7 @@ async function list() {
     if (!privatePanel) root.append(interfaceLabel(el("h2", "Conversation history")));
     if (teen) {
       const panel = el("div", "", "guardian-panel");
-      panel.append(el("h2","Athlete–Coach"), el("small","Read-only guardian view"));
+      panel.append(bindCopy(el("h2","Athlete–Coach")), bindCopy(el("small","Read-only guardian view")));
       root.append(panel);
       history = el("div","","guardian-history");
       history.id = "guardian-history";
@@ -281,13 +346,14 @@ async function list() {
       toggle.type = "button";
       toggle.setAttribute("aria-controls",history.id);
       toggle.setAttribute("aria-expanded","true");
+      if (locale === "es") toggle.textContent = "Ocultar";
       toggle.onclick = () => {
         history.hidden = !history.hidden;
-        toggle.textContent = history.hidden ? "Show" : "Hide";
+        toggle.textContent = history.hidden ? (locale === "es" ? "Mostrar" : "Show") : (locale === "es" ? "Ocultar" : "Hide");
         toggle.setAttribute("aria-expanded", String(!history.hidden));
       };
       const heading = el("div","","overview-heading");
-      heading.append(el("h3","Teen conversations"), toggle);
+      heading.append(bindCopy(el("h3","Teen conversations")), toggle);
       const { athletes } = roster;
       for (const a of athletes.filter((a) => a.age >= 14 && a.age < 18)) {
         const controls = el("div", "", "permission");

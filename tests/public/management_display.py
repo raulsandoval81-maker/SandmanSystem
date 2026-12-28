@@ -19,12 +19,13 @@ def route(request):
     if file.suffix != ".html":
         return request.fulfill(path=file)
     body = re.sub(r"<script\b.*?</script>", "", file.read_text(), flags=re.S | re.I)
-    if u.path == "/" + CC:
+    if u.path == "/" + CC or u.path.endswith(("/messages/index.html","/athlete/messages.html","/coach-thread.html")):
         script = (ROOT / "parent/messages/conversations.js").read_text()
         script = script[script.index("const params ="):]
         fixture = """const functions={}, requireRealUser=async()=>true, publishAttention=()=>{};
-        const httpsCallable=()=>async()=>({data:{threads:location.search ? [
-          {role:'management', athleteName:'Guide',subject:'Messages',status:'open',id:'fixture'}
+        const getParentRoster=async()=>({athletes:[{id:"fixture",fullName:"Guide",age:15}]});
+        const httpsCallable=()=>async()=>({data:{athleteId:"fixture",mode:"teen",name:"Guide",threads:location.search || view!=="management" ? [
+          {role:view, athleteName:'Guide',subject:'Messages',status:'open',id:'fixture'}
         ]:[]}});"""
         body += '<script type="module">'+fixture+script+'</script>'
     else:
@@ -99,6 +100,26 @@ def check(page,width):
         page.emulate_media(media="print")
         assert not page.locator(".management-preferences").is_visible()
         page.emulate_media(media="screen")
+    for path in ["parent/messages/index.html","communications/athlete/messages.html","communications/coach/coach-thread.html"]:
+        page.goto(ORIGIN+path)
+        page.wait_for_selector(".history",state="attached")
+        assert page.locator(".history strong").text_content()=="Messages"
+        assert "Guide" in page.locator(".history small").text_content()
+        assert page.locator("main.quick").get_attribute("lang")=="es"
+        if page.locator("textarea").count():
+            page.locator("textarea").evaluate("e=>e.value='FEAR · Messages'")
+            assert page.locator("textarea").get_attribute("placeholder")=="Escriba un mensaje breve…"
+            page.evaluate("""() => {
+              localStorage.setItem('sandman-language','en');
+              localStorage.setItem('sandman-theme','dark');
+              window.dispatchEvent(new Event('parent:language-change'));
+            }""")
+            assert page.locator("textarea").input_value()=="FEAR · Messages"
+            assert page.locator("textarea").get_attribute("placeholder")=="Write a quick message…"
+            assert page.locator("main.quick").get_attribute("data-quick-theme")=="night"
+            page.evaluate("localStorage.setItem('sandman-language','es'); localStorage.setItem('sandman-theme','light')")
+        assert_contrast(page,'.history small')
+    print("PASS shared messages",width)
     print("PASS Inbox, CC, standalone guides",width)
 
 with sync_playwright() as w:

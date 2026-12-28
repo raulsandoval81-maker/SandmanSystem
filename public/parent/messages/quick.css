@@ -138,3 +138,23 @@ body.athlete-app[data-view="athlete"] .quick.wrap{max-width:min(740px,calc(100% 
   min-width: 0;
 }
 .quick .message-history:not([open]) .message-history-rows { display: none; }
+
+@media screen {
+  body:has(main.quick[data-quick-theme="day"]) { background:#f4f1e8; color:#172033; }
+  body main.quick[data-quick-theme] {
+    --panel:#13233a; --panel-soft:#203857; --text:#f2f5fc;
+    color:var(--text); overflow-wrap:anywhere;
+  }
+  body main.quick[data-quick-theme="day"] {
+    color-scheme:light;
+    --panel:#fffdf8; --panel-soft:#f6f0e2; --text:#172033;
+  }
+  body main.quick[data-quick-theme] :is(section,.private-panel,.guardian-panel,.athlete-message-heading,.bubble,.history,input,textarea,select) {
+    color:var(--text); background:var(--panel); border-color:#8893a4;
+    min-width:0; max-width:100%; box-sizing:border-box;
+  }
+  body main.quick[data-quick-theme] :is(.history,.bubble.mine) { background:var(--panel-soft) }
+  body main.quick[data-quick-theme] :is(h1,h2,h3,small,p,summary) { color:var(--text) }
+  body main.quick[data-quick-theme="day"] a { color:#704d00 }
+  body main.quick[data-quick-theme="day"] :is(input,textarea)::placeholder { color:#505c70 }
+}
