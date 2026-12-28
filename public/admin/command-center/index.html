@@ -4,7 +4,8 @@
   <title>Command Center | Sandman Admin</title>
   <link rel="stylesheet" href="/assets/css/admin-ui.css"><link rel="stylesheet" href="/admin/command-center/command-center.css">
   <script src="/assets/js/admin-nav.js" defer></script><script type="module" src="/admin/command-center/command-center.js"></script>
-</head><body class="admin-app">
+<link rel="stylesheet" href="/admin/workspace-polish.css">
+</head><body class="admin-app admin-polished admin-polished--command">
 <section id="accessDenied" class="cc-denied" hidden><p class="admin-section-label">Founder-only infrastructure</p><h1>Command Center unavailable</h1><p id="accessDeniedMessage">Verifying founder access…</p><a class="admin-button" href="/admin/hub/dashboard.html">Return to Admin</a></section>
 <div id="adminShell" class="admin-shell" hidden>
   <header class="admin-header"><div class="admin-header__inner"><div><p class="admin-eyebrow">Sandman Founder OS</p><h1>Command Center</h1><p class="admin-identity">Executive oversight, accountability and verified completion</p></div><button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="adminSidebar"><span aria-hidden="true">☰</span><span>Menu</span></button></div></header>
@@ -30,6 +31,6 @@
       <p id="formStatus" class="admin-status" role="status"></p><div class="admin-actions"><button id="saveProject" class="admin-button admin-button--primary" type="submit">Save project</button><button id="cancelEdit" class="admin-button" type="button">Cancel</button></div></form></section>
       <div id="projectList" class="cc-project-list"></div>
     </section>
-    <section class="admin-section"><div class="admin-section__heading"><p class="admin-section-label">Recovery &amp; Reconciliation</p><h2>Read-only evidence inventory</h2><p>Snapshots reference existing registries, conflict IDs, pull requests and release manifests. Stale or unsupported states remain unverified.</p></div><div id="reconciliationInventory" class="cc-project-list"><p class="admin-status">Loading reconciled inventory…</p></div></section>
+    <section class="admin-section"><div class="admin-section__heading"><p class="admin-section-label">Recovery &amp; Reconciliation</p><h2>Read-only evidence inventory</h2><p>Snapshots reference existing registries, conflict IDs, pull requests and release manifests. Stale or unsupported states remain unverified.</p></div><details class="admin-disclosure"><summary>View reconciliation inventory</summary><div id="reconciliationInventory" class="cc-project-list"><p class="admin-status">Loading reconciled inventory…</p></div></details></section>
   </main></div><footer class="admin-footer">Sandman Founder OS · Command Center</footer>
 </div></body></html>

@@ -172,13 +172,21 @@ function renderProjects() {
     const legacy = !project.lifecycleStatus;
     titleWrap.append(text("p", `${DIVISION_LABELS[project.division] || project.division || "Unclassified"} · ${project.priority}`, "admin-card__label"), text("h3", project.title));
     head.append(titleWrap, text("span", legacy ? `Legacy · ${project.status || "Unknown"}` : `${LIFECYCLE_LABELS[project.lifecycleStatus] || project.lifecycleStatus} · ${project.workState}`, `cc-status cc-status--${legacy ? "blocked" : project.workState}`));
-    card.append(head, text("p", project.summary || "No summary recorded.", "cc-project__summary"));
+    card.append(head);
+    const next = document.createElement("div"); next.className = "admin-next-action";
+    next.append(text("strong", "Next action"), text("p", project.nextAction));
+    if (project.blockers?.length) next.append(text("p", "Blockers: " + project.blockers.join("; ")));
+    card.append(next);
+    card.append(text("p", project.summary || "No summary recorded.", "cc-project__summary"));
     const facts = document.createElement("dl"); facts.className = "cc-facts";
     [["Module", MODULE_LABELS[project.module] || project.module], ["Registry product", project.productId || "Portfolio-only record"], ["Owner", project.projectOwner], ["Team", (project.teamAssignments || []).join(", ") || "Unassigned"],
       ["Repository", project.repository || "Non-engineering"], ["Branch", project.branch || "Not assigned"], ["Environment", project.environment],
       ["Dependencies", (project.dependencies || []).join("; ") || "None"], ["Last activity", formatDate(project.updatedAt)],
-      ["Blockers", (project.blockers || []).join("; ") || "None"], ["Next action", project.nextAction]].forEach(([label, value]) => facts.append(text("dt", label), text("dd", value)));
-    card.append(facts);
+      ["Blockers", (project.blockers || []).join("; ") || "None"]].forEach(([label, value]) => facts.append(text("dt", label), text("dd", value)));
+    const projectDetails = document.createElement("details");
+    projectDetails.className = "admin-disclosure";
+    projectDetails.append(text("summary", "Project details"), facts);
+    card.append(projectDetails);
     if (project.prUrl) { const link = text("a", "Open pull request", "admin-button"); link.href = project.prUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; card.append(link); }
     const plan = document.createElement("details"); plan.append(text("summary", "Milestones, sprints, tasks & evidence"), renderHierarchy(project)); card.append(plan);
     const decisions = document.createElement("details"); decisions.append(text("summary", `Approvals & decisions (${project.approvals?.length || 0})`));

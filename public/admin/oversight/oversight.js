@@ -28,6 +28,7 @@ function locationCard(location) {
   const exceptions = Number(location.exceptions?.count || 0);
   return `<article class="location-health">
     <header class="location-health__header"><div><h2>${esc(location.locationName)}</h2><p>${esc(location.locationId)}</p></div><span class="health-pill ${exceptions ? "is-attention" : "is-clear"}">${exceptions ? `${exceptions} attention` : "Clear"}</span></header>
+    <section class="health-detail admin-exceptions"><h3>Exceptions</h3>${exceptionList(location.exceptions?.categories)}</section>
     <div class="metric-grid">
       <div class="metric"><span>Inbox open</span><strong>${Number(location.inbox?.totalOpen || 0)}</strong><small>${Number(location.inbox?.escalated || 0)} escalated</small></div>
       <div class="metric"><span>Pipeline</span><strong>${Number(location.pipeline?.leads || 0) + Number(location.pipeline?.admissionsRequests || 0) + Number(location.pipeline?.appointments || 0) + Number(location.pipeline?.proposals || 0)}</strong><small>${Number(location.pipeline?.paidAwaitingIntake || 0)} paid awaiting intake</small></div>
@@ -35,14 +36,14 @@ function locationCard(location) {
       <div class="metric"><span>Attendance</span><strong>${Number(location.attendance?.openPractices || 0)}</strong><small>${Number(location.attendance?.pendingReview || 0)} pending review</small></div>
       <div class="metric"><span>Schedule</span><strong>${esc(label(location.schedule?.status || "missing"))}</strong><small>${esc(dateText(location.schedule?.publishedAt || location.schedule?.updatedAt))}</small></div>
     </div>
+    <details class="admin-disclosure"><summary>Location details</summary>
     <div class="health-detail-grid">
       <section class="health-detail"><h3>Admissions &amp; Enrollment</h3><p>Leads: ${Number(location.pipeline?.leads || 0)} · Requests: ${Number(location.pipeline?.admissionsRequests || 0)}</p><p>Appointments: ${Number(location.pipeline?.appointments || 0)} · Proposals: ${Number(location.pipeline?.proposals || 0)}</p><p>Pending intakes: ${Number(location.pipeline?.pendingIntakes || 0)}</p></section>
       <section class="health-detail"><h3>Member Access</h3><p>Active: ${Number(location.members?.active || 0)} · Inactive: ${Number(location.members?.inactive || 0)}</p><p>Parent Managed: ${Number(location.members?.parentManaged || 0)} · Hybrid: ${Number(location.members?.hybrid || 0)} · Self Managed: ${Number(location.members?.selfManaged || 0)}</p></section>
       <section class="health-detail"><h3>Attendance</h3><p>Open practices: ${Number(location.attendance?.openPractices || 0)}</p><p>Finalized today: ${Number(location.attendance?.finalizedToday || 0)} · Recent: ${Number(location.attendance?.recentFinalized || 0)}</p></section>
       <section class="health-detail"><h3>Assigned Management</h3>${staffList(location.staffing?.management, "No active Management assigned.")}</section>
       <section class="health-detail"><h3>Assigned Coaches</h3>${staffList(location.staffing?.coaches, "No active Coach assigned.")}</section>
-      <section class="health-detail"><h3>Exceptions</h3>${exceptionList(location.exceptions?.categories)}</section>
-    </div>
+    </div></details>
   </article>`;
 }
 

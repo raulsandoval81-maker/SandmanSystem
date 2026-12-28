@@ -1,0 +1,67 @@
+/* Scope to the reviewed Admin pages only. Admin authorization, navigation and actions are unchanged. */
+.admin-polished .admin-hero,
+.admin-polished .hero,
+.admin-polished .reception-header {padding:clamp(16px,2.6vw,24px); margin-bottom:16px}
+.admin-polished .admin-hero h1,
+.admin-polished .hero h1,
+.admin-polished .reception-header h1,
+.admin-polished .topbar h1 {font-size:clamp(1.35rem,3vw,1.95rem);line-height:1.2}
+.admin-polished .admin-wrap {padding-top:20px}
+.admin-polished .admin-disclosure {margin:12px 0;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface);padding:10px 14px;min-width:0}
+.admin-polished .admin-disclosure > summary {cursor:pointer;font-weight:800;line-height:1.45;padding:5px 0}
+.admin-polished .admin-disclosure > summary:focus-visible,.admin-polished .table-wrap:focus-visible {outline:2px solid var(--admin-gold);outline-offset:3px}
+.admin-polished--command .cc-counters {margin-bottom:16px;gap:10px}
+.admin-polished--command .cc-counter {padding:12px}
+.admin-polished--command .cc-counter strong {font-size:1.55rem}
+.admin-polished--command .cc-toolbar {grid-template-columns:minmax(160px,1.4fr) repeat(3,minmax(120px,1fr)) auto}
+.admin-polished--command .cc-project {padding:16px}
+.admin-polished--command .admin-next-action {margin:12px 0;border-left:3px solid var(--admin-gold);padding:8px 12px;background:var(--admin-soft);border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+.admin-polished--command .admin-next-action p {margin:3px 0 0}
+.admin-polished--command .cc-project__summary {margin:8px 0}
+.admin-polished--staff .admin-staff-search {display:grid;grid-template-columns:auto minmax(180px,380px) 1fr;gap:12px;align-items:center;margin-bottom:16px}
+.admin-polished--staff .admin-staff-search label {font-weight:800}
+.admin-polished--staff .admin-staff-search input {width:100%;min-height:42px;padding:8px 12px}
+.admin-polished--staff .table-wrap {max-width:100%;overflow:auto}
+.admin-polished--staff .table-wrap th {white-space:nowrap}
+.admin-polished--staff tr[hidden] {display:none!important}
+.admin-polished--oversight .admin-exceptions {margin:0 0 14px}
+.admin-polished--oversight .location-health {padding:16px}
+.admin-polished--oversight .metric {padding:10px}
+.admin-polished--oversight .health-detail-grid {margin-top:10px}
+.admin-polished--reception .reception-filters {grid-template-columns:minmax(140px,1fr) minmax(180px,2fr);align-items:end}
+.admin-polished--reception .reception-advanced-filters {grid-column:1/-1;margin:0}
+.admin-polished--reception .reception-advanced-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.admin-polished--reception .reception-summary-card {padding:12px}
+.admin-polished--reception .reception-summary-card__value {font-size:1.65rem}
+.admin-polished--reception .reception-contact-details .reception-detail-grid {margin:8px 0 0}
+.admin-polished--audit .audit-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.admin-polished--audit .audit-count {font-size:2.15rem}
+.admin-polished--audit .audit-count.good {color:var(--admin-success)}
+.admin-polished--audit .audit-count.warn {color:#865900}
+.admin-polished--audit .audit-count.bad {color:var(--admin-danger)}
+.admin-polished--ledger .filters {display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(110px,1fr)) auto auto;padding:12px}
+.admin-polished--ledger .filters>* {min-width:0;width:100%}
+.admin-polished--ledger .table-wrap {max-width:100%;overflow:auto}
+.admin-polished--adjustments .admin-step-heading {font-size:1rem;margin:0;padding:8px 0;border-bottom:1px solid var(--admin-border)}
+.admin-polished--adjustments .admin-adjustment-fields {gap:12px}
+.admin-polished--adjustments .admin-adjustment-fields label {color:var(--admin-text)}
+.admin-polished--adjustments .athlete-preview:empty {display:none}
+.admin-polished--doctrine .doctrine-index ul {columns:2;column-gap:2rem;margin:8px 0;padding-left:1.2rem}
+.admin-polished--doctrine .doctrine-index li {break-inside:avoid;margin-bottom:6px}
+.admin-polished--doctrine .section h2[id] {scroll-margin-top:100px}
+.admin-polished--documents .admin-card {min-height:0}
+@media(max-width:1100px) {
+  .admin-polished--command .cc-toolbar {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-polished--command .cc-toolbar input {grid-column:1/-1}
+  .admin-polished--ledger .filters {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .admin-polished--ledger .filters #q {grid-column:1/-1}
+}
+@media(max-width:650px) {
+  .admin-polished .admin-wrap {padding-top:14px}
+  .admin-polished--command .cc-counters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-polished--command .cc-toolbar,.admin-polished--staff .admin-staff-search,.admin-polished--reception .reception-filters,.admin-polished--reception .reception-advanced-grid {grid-template-columns:1fr}
+  .admin-polished--command .cc-toolbar>* {min-width:0;width:100%}
+  .admin-polished--ledger .filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-polished--doctrine .doctrine-index ul {columns:1}
+}
+@media print {.admin-polished--doctrine .doctrine-index {display:none}}
