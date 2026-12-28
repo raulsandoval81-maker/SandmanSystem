@@ -11,10 +11,7 @@ function setLang(lang) {
   const isSpanish =
     normalized === "es";
 
-  localStorage.setItem(
-    "lang",
-    normalized
-  );
+  for (const key of ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"]) localStorage.setItem(key, normalized);
 
   document.body.classList.toggle(
     "lang-es",
@@ -351,8 +348,9 @@ function initParentShell() {
   );
 
   setLang(
-    localStorage.getItem("lang") ||
-    "en"
+    ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"]
+      .map(key => localStorage.getItem(key))
+      .find(value => ["en", "es", "sp"].includes(value)) || "en"
   );
 
   setTheme(
@@ -376,7 +374,7 @@ document.addEventListener(
 async function initMemberExperience() {
   const preferences = await import("/assets/js/parent-preferences.js");
   const navigation = await import("/assets/js/parent-nav.js");
-  preferences.setParentLanguage(localStorage.getItem("lang") || "en");
+  preferences.setParentLanguage(preferences.savedDisplayLanguage());
   preferences.setParentTheme(localStorage.getItem("parent-theme") || localStorage.getItem("theme") || "day");
   navigation.initParentNavigation();
 }

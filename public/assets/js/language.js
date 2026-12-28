@@ -2,6 +2,8 @@
   const LANGUAGE_KEYS = [
     "sandman-language",
     "sandman-public-lang",
+    "sandman-athlete-language",
+    "lang",
   ];
 
   function normalizeLanguage(value) {
@@ -12,6 +14,7 @@
     for (const key of LANGUAGE_KEYS) {
       const value = localStorage.getItem(key);
 
+      if (value === "sp") return "es";
       if (value === "en" || value === "es") {
         return value;
       }

@@ -9,7 +9,15 @@ import { signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-aut
 
 const THEME_KEY = "sandman-athlete-theme";
 const MOTION_KEY = "sandman-athlete-motion";
-const LANGUAGE_KEY = "sandman-athlete-language";
+const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"];
+function savedDisplayLanguage() {
+  for (const key of displayLanguageKeys) {
+    const value = localStorage.getItem(key);
+    if (value === "sp" || value === "es") return "es";
+    if (value === "en") return "en";
+  }
+  return "en";
+}
 const ID_KEYS = ["sandman_lastAthleteUid", "currentAthleteId"];
 const params = new URLSearchParams(location.search);
 
@@ -67,12 +75,18 @@ function t(value){
   if(value.startsWith("Skill Tree · ")) return (language()==="es"?spanish["Skill Tree"]:"Skill Tree")+value.slice("Skill Tree".length);
   return language()==="es"?(spanish[value]||value):value;
 }
+function chooserLabels(chosen) {
+  const spanish = chosen === "es";
+  document.querySelector("[data-athlete-language]")?.setAttribute("aria-label", spanish ? "Idioma del deportista" : "Athlete display language");
+  document.querySelector(".athlete-drawer-close")?.setAttribute("aria-label", spanish ? "Cerrar menú" : "Close menu");
+}
 function applyLanguage(value){
   const chosen=value==="es"?"es":"en";
   document.documentElement.dataset.athleteLanguage=chosen;
   const drawer=document.querySelector("#athleteDrawer");
   if(drawer) drawer.lang=chosen;
-  localStorage.setItem(LANGUAGE_KEY,chosen);
+  for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
+  chooserLabels(chosen);
   const chooser=document.querySelector("[data-athlete-language]");
   if(chooser) chooser.value=chosen;
   const labels=[
@@ -141,7 +155,7 @@ document.body.prepend(backdrop);document.body.prepend(drawer);document.body.prep
 const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience";document.body.append(footer);
 applyTheme(localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
-applyLanguage(localStorage.getItem(LANGUAGE_KEY) || "en");
+applyLanguage(savedDisplayLanguage());
 const menu=header.querySelector(".athlete-menu-button");
   import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
     role:"Athlete", header, row:header.firstElementChild, toggle:menu, drawer, footer
