@@ -549,3 +549,24 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Compact working queue; exceptional proposal entry is secondary. */
+.billing-wrap{margin-top:20px}
+.billing-wrap .billing-header h1{font-size:clamp(1.85rem,4vw,2.5rem)}
+.billing-wrap .billing-header-actions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.billing-wrap .billing-advanced-tools{min-width:0;max-width:100%}
+.billing-wrap .billing-advanced-tools summary{box-sizing:border-box;min-height:44px;display:list-item;list-style-position:inside;cursor:pointer;padding:10px 12px;border:1px solid var(--management-border);border-radius:10px;background:var(--management-surface-soft);color:var(--management-text);font-size:.84rem;font-weight:800}
+.billing-wrap .billing-advanced-tools summary:focus-visible{outline:3px solid var(--management-gold);outline-offset:2px}
+.billing-wrap .billing-advanced-links{display:grid;gap:7px;margin-top:7px}
+.billing-wrap .billing-status{margin:12px 0 0}
+.billing-wrap .billing-summary{gap:8px;margin-top:12px}
+.billing-wrap .billing-summary-card{padding:12px;min-width:0}
+.billing-wrap .billing-summary-card strong{font-size:1.5rem;margin-top:3px}
+.billing-wrap .billing-toolbar{margin-top:12px;gap:9px}
+.billing-wrap .billing-queue{gap:10px;margin-top:12px}
+.billing-wrap .billing-row{padding:13px;gap:10px;min-width:0}
+.billing-wrap .billing-person,.billing-wrap .billing-cell{min-width:0;overflow-wrap:anywhere}
+.billing-wrap .billing-action{white-space:normal;text-align:center;overflow-wrap:anywhere;min-height:44px}
+.billing-wrap .billing-prior-payments{padding:10px;gap:6px}
+@media(max-width:720px){.billing-wrap{margin-top:12px}.billing-wrap .billing-header-actions>.button{flex:1 1 auto}.billing-wrap .billing-advanced-tools{flex:1 1 100%}.billing-wrap .billing-row{grid-template-columns:repeat(2,minmax(0,1fr))}.billing-wrap .billing-person,.billing-wrap .billing-actions{grid-column:1/-1}.billing-wrap .billing-actions{min-width:0}.billing-wrap .billing-prior-payments{grid-column:1/-1}}
+@media(max-width:380px){.billing-wrap .billing-row{grid-template-columns:1fr}}
