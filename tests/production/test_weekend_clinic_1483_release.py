@@ -1,4 +1,4 @@
-import importlib.util,io,json,sys,unittest,zipfile
+import importlib.util,io,json,subprocess,sys,unittest,zipfile
 from pathlib import Path
 from unittest.mock import patch
 root=Path(__file__).resolve().parents[2]/"scripts/releases/weekend-clinic-1483"
@@ -39,6 +39,8 @@ class OverlayTests(unittest.TestCase):
         self.assertEqual(p.sha((root/"stage-practice.html").read_bytes()),p.STAGE_PRACTICE_HASH)
 
 class AcceptanceFixtureTests(unittest.TestCase):
+    def test_browser_route_guard(self):
+        subprocess.run(["node","--test",str(root/"stage_browser_policy.test.mjs")],check=True,timeout=30)
     def stage_module(self):
         # Stage installer dependencies are available in the reviewed repository.
         import stage_accept
