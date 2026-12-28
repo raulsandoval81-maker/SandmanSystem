@@ -125,11 +125,41 @@ function normalizeShell(shell, activeArea) {
   return shell;
 }
 
+// A page's existing guide is the only header guide. Retain the original
+// sign-out node for legacy handlers; hide it only when the drawer has its
+// own sign-out control. Pages without a guide or drawer keep their fallback.
+function mountHeaderGuide(shell) {
+  const header = shell.querySelector(".management-main > .management-header");
+  const actions = header?.querySelector(".header-actions");
+  const headerSignOut = actions?.querySelector("#signOutBtn");
+  const drawerSignOut = shell.querySelector(".management-sidebar #sidebarSignOutBtn");
+  const slot = shell.querySelector(".management-guide-slot");
+  const guide = slot?.querySelector("details.management-page-guide");
+  const summary = guide?.querySelector("summary");
+  if (!header || !actions || !headerSignOut || !drawerSignOut || !slot || !guide || !summary) return;
+  if (slot.parentElement === actions) return;
+
+  header.classList.add("management-header--guide");
+  actions.classList.add("management-guide-header-actions");
+  slot.classList.add("management-guide-slot--header");
+  actions.append(slot);
+  headerSignOut.hidden = true;
+
+  guide.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && guide.open) {
+      guide.open = false;
+      summary.focus();
+    }
+  });
+}
+
 function ensureManagementShellFrame() {
   ensureStyles();
   const activeArea = document.body.dataset.managementArea || areaForPath();
   const shell = document.querySelector(".management-shell");
-  return shell ? normalizeShell(shell, activeArea) : buildLegacyShell(activeArea);
+  const frame = shell ? normalizeShell(shell, activeArea) : buildLegacyShell(activeArea);
+  mountHeaderGuide(frame);
+  return frame;
 }
 
 ensureManagementShellFrame();
