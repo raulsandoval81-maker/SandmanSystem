@@ -1,0 +1,119 @@
+name: Management Members History Promotions protected six-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/management-members-history-promotions-production.yml'
+      - 'scripts/production/management_members_history_promotions_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_MANAGEMENT_MEMBERS_HISTORY_PROMOTIONS_SIX_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/management/members/index.html
+            /public/management/members/members.css
+            /public/management/pipeline-history/index.html
+            /public/management/pipeline-history/pipeline-history.css
+            /public/connect/admissions-requests/index.html
+            /public/connect/admissions-requests/admissions-requests.css
+            /tests/public/management-members-history-promotions.test.mjs
+      - uses: actions/checkout@v5
+        with:
+          ref: 21623516e3bfcc5ead3fb8c47f8ad76675ad576d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/management/members/index.html
+            /public/management/members/members.css
+            /public/management/pipeline-history/index.html
+            /public/management/pipeline-history/pipeline-history.css
+            /public/connect/admissions-requests/index.html
+            /public/connect/admissions-requests/admissions-requests.css
+            /tests/public/management-members-history-promotions.test.mjs
+      - name: Verify exact six assets and release guards offline
+        run: |
+          python3 scripts/production/management_members_history_promotions_release.py selftest
+          python3 scripts/production/management_members_history_promotions_release.py verify reviewed
+          cd reviewed
+          node --test tests/public/management-members-history-promotions.test.mjs
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_MANAGEMENT_MEMBERS_HISTORY_PROMOTIONS_SIX_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/management/members/index.html
+            /public/management/members/members.css
+            /public/management/pipeline-history/index.html
+            /public/management/pipeline-history/pipeline-history.css
+            /public/connect/admissions-requests/index.html
+            /public/connect/admissions-requests/admissions-requests.css
+            /tests/public/management-members-history-promotions.test.mjs
+      - uses: actions/checkout@v5
+        with:
+          ref: 21623516e3bfcc5ead3fb8c47f8ad76675ad576d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/management/members/index.html
+            /public/management/members/members.css
+            /public/management/pipeline-history/index.html
+            /public/management/pipeline-history/pipeline-history.css
+            /public/connect/admissions-requests/index.html
+            /public/connect/admissions-requests/admissions-requests.css
+            /tests/public/management-members-history-promotions.test.mjs
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/management_members_history_promotions_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish six files only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/management_members_history_promotions_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: management-members-history-promotions-journal-${{ github.run_id }}
+          path: management-members-history-promotions-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
