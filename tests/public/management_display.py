@@ -122,8 +122,35 @@ def check(page,width):
     print("PASS shared messages",width)
     print("PASS Inbox, CC, standalone guides",width)
 
+def check_operations(page):
+    page.set_default_timeout(2500)
+    page.route("**/*",route)
+    for area,selector,source,target in [
+        ("members","#searchStatus","Searching existing athletes…","Buscando deportistas registrados…"),
+        ("inventory","#movementGuidance","Subtracts unusable shirts and requires a reason.","Descuenta camisetas inutilizables y requiere un motivo."),
+        ("schedule","#scheduleViewLabel","Daily Schedule","Horario diario"),
+        ("attendance","#attendanceStatus","Attendance could not be loaded.","No se pudo cargar la asistencia."),
+        ("reports","#reportsStatus","Loading reports…","Cargando informes…"),
+    ]:
+        page.goto(ORIGIN+"management/"+area+"/index.html")
+        chooser = page.locator('.management-preferences [name=language]')
+        chooser.select_option("es",force=True)
+        page.locator(selector).evaluate("(e,text)=>e.textContent=text",source)
+        page.wait_for_function("([s,t])=>document.querySelector(s).textContent.trim()===t",arg=[selector,target])
+        if area=="inventory":
+            assert page.locator("#movementAction option[value=issued]").text_content().strip()=="Entrega"
+            page.fill("#movementNote","FEAR · Guide")
+        if area=="members":
+            assert "nombre" in page.locator("#memberSearch").get_attribute("placeholder")
+        chooser.select_option("en",force=True)
+        assert page.locator(selector).text_content().strip()==source
+        if area=="inventory":
+            assert page.input_value("#movementNote")=="FEAR · Guide"
+    print("PASS five Management forms and status round trips")
+
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path=shutil.which("chromium"))
     for width in [360,1366]:
         check(browser.new_page(),width)
+    check_operations(browser.new_page())
     browser.close()

@@ -156,6 +156,104 @@ function mountHeaderGuide(shell) {
 const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 const themeKey = "sandman-management-theme";
 const spanish = new Map([
+  ["Athlete ID or name", "ID o nombre del deportista"],
+  ["Find Athlete", "Buscar deportista"],
+  ["Searching existing athletes…", "Buscando deportistas registrados…"],
+  ["No athlete found in your Management scope.", "No se encontró ningún deportista dentro de su ámbito de gestión."],
+  ["Existing athlete found. Review Member Access below.", "Deportista encontrado. Revise el acceso de miembros a continuación."],
+  ["Existing athlete selected. Review Member Access below.", "Deportista seleccionado. Revise el acceso de miembros a continuación."],
+  ["Shirt Inventory", "Inventario de camisetas"],
+  ["Operations · Physical Stock", "Operaciones · Existencias físicas"],
+  ["Loading inventory…", "Cargando inventario…"],
+  ["Shirts on hand", "Camisetas disponibles"],
+  ["Youth shirts", "Camisetas juveniles"],
+  ["Adult shirts", "Camisetas para adultos"],
+  ["Low-stock variants", "Variantes con pocas existencias"],
+  ["Stockroom", "Almacén"],
+  ["Available shirts", "Camisetas disponibles"],
+  ["Group", "Grupo"],
+  ["All groups", "Todos los grupos"],
+  ["Youth", "Juvenil"],
+  ["Adult", "Adulto"],
+  ["All colors", "Todos los colores"],
+  ["Color / item", "Color / artículo"],
+  ["Size", "Talla"],
+  ["On hand", "Disponible"],
+  ["Status", "Estado"],
+  ["Audited stock movement", "Movimiento de inventario auditado"],
+  ["Receive, issue or adjust shirts", "Recibir, entregar o ajustar camisetas"],
+  ["Action", "Acción"],
+  ["Received / purchased", "Recepción / compra"],
+  ["Issued", "Entrega"],
+  ["Returned", "Devolución"],
+  ["Damaged / discarded", "Daño / descarte"],
+  ["Count correction (+ or −)", "Corrección del recuento (+ o −)"],
+  ["Age group", "Grupo de edad"],
+  ["Quantity", "Cantidad"],
+  ["Athlete ID", "ID del deportista"],
+  ["(required to link to athlete)", "(obligatorio para vincular al deportista)"],
+  ["Note / reason", "Nota / motivo"],
+  ["Record movement", "Registrar movimiento"],
+  ["Audit trail", "Registro de auditoría"],
+  ["Recent movements", "Movimientos recientes"],
+  ["When", "Fecha y hora"],
+  ["Shirt", "Camiseta"],
+  ["Athlete / note", "Deportista / nota"],
+  ["Invalid quantity.", "Cantidad no válida."],
+  ["Recording movement…", "Registrando movimiento…"],
+  ["Importing opening stock…", "Importando inventario inicial…"],
+  ["Opening stock was already imported.", "Ya se importó el inventario inicial."],
+  ["Received stock increases inventory.", "Las recepciones aumentan las existencias."],
+  ["Adds purchased or received shirts to available stock.", "Añade las camisetas compradas o recibidas a las existencias disponibles."],
+  ["Subtracts shirts. Supply an existing athlete ID, or explain the operational issue.", "Descuenta camisetas. Indique el ID de un deportista registrado o explique el motivo operativo de la entrega."],
+  ["Adds returned shirts; optionally link to an existing athlete.", "Añade camisetas devueltas. Puede vincularlas a un deportista registrado."],
+  ["Subtracts unusable shirts and requires a reason.", "Descuenta camisetas inutilizables y requiere un motivo."],
+  ["Adds or subtracts stock using a signed quantity; requires a reason.", "Suma o resta existencias según el signo de la cantidad. Se requiere un motivo."],
+  ["Daily", "Diario"],
+  ["Weekly", "Semanal"],
+  ["All", "Todos"],
+  ["Combat", "Combate"],
+  ["Daily Schedule", "Horario diario"],
+  ["Weekly Schedule", "Horario semanal"],
+  ["Print Schedule", "Imprimir horario"],
+  ["+ Add Class", "+ Añadir clase"],
+  ["No schedule yet", "Aún no hay horario"],
+  ["No schedule has been created for this location.", "No se ha creado un horario para esta sede."],
+  ["Class", "Clase"],
+  ["Category", "Categoría"],
+  ["Provider", "Proveedor"],
+  ["Time", "Hora"],
+  ["Actions", "Acciones"],
+  ["Schedule Notice", "Aviso de horario"],
+  ["Save Draft", "Guardar borrador"],
+  ["Preview", "Vista previa"],
+  ["Publish", "Publicar"],
+  ["Draft", "Borrador"],
+  ["Unpublished", "Sin publicar"],
+  ["Published copy loaded", "Versión publicada cargada"],
+  ["Loading location schedule…", "Cargando el horario de la sede…"],
+  ["Review this draft, then save or publish explicitly.", "Revise el borrador y elija guardar o publicar."],
+  ["This location has no draft or published schedule.", "Esta sede no tiene borrador ni horario publicado."],
+  ["Draft saved. Published audiences are unchanged.", "Borrador guardado. No cambió el público del horario publicado."],
+  ["Published successfully. All schedule audiences now read this version.", "Publicado correctamente. Todos los destinatarios del horario ya ven esta versión."],
+  ["Attendance Reports", "Informes de asistencia"],
+  ["Attendance Visibility", "Consulta de asistencia"],
+  ["Loading attendance…", "Cargando asistencia…"],
+  ["Loading reports…", "Cargando informes…"],
+  ["Attendance could not be loaded.", "No se pudo cargar la asistencia."],
+  ["Reports could not be loaded.", "No se pudieron cargar los informes."],
+  ["Pending Review", "Pendiente de revisión"],
+  ["Open Practices", "Entrenamientos abiertos"],
+  ["Finalized Sessions", "Sesiones finalizadas"],
+  ["Recent Finalized Sessions", "Sesiones finalizadas recientes"],
+  ["Participation", "Participación"],
+  ["Total recorded attendances", "Total de asistencias registradas"],
+  ["Attendance Totals", "Totales de asistencia"],
+  ["Participation Breakdown", "Desglose de participación"],
+  ["By Day", "Por día"],
+  ["By Discipline", "Por disciplina"],
+  ["History", "Historial"],
+
   ["No accessible reports on this page.", "No hay informes accesibles en esta página."],
   ["Report unavailable.", "Informe no disponible."],
   ["Assigned reports unavailable.", "Informes asignados no disponibles."],
@@ -529,6 +627,8 @@ function mountPreferences(shell) {
   renderPreferences(shell, settings);
 }
 
+// Only fixed template controls and application feedback. Never scan result rows or editable values.
+const operationFeedback = "#searchStatus,#inventoryStatus,#movementGuidance,#scheduleMessage,#scheduleViewLabel,#scheduleLocationStatus,#reportsStatus,#attendanceStatus";
 const originalLabels = new WeakMap();
 function renderPreferences(shell, settings) {
   const lang = settings.querySelector('[name="language"]').value;
@@ -547,6 +647,15 @@ function renderPreferences(shell, settings) {
     es ? "Abrir navegación de gestión" : "Open management navigation");
   // Only owned static labels. Never translate identity, scope values or records.
   const labels = shell.querySelectorAll(`
+    ${operationFeedback}, #memberSearchForm :is(label,button),
+    #movementForm :is(label,small,button), :is(#movementAction,#movementGroup,#filterGroup) option[value],
+    #filterColor option[value=""], label:has(> :is(#filterGroup,#filterColor)),
+    .management-page-content:has(#movementForm) :is(h1,h2,thead th,.eyebrow,article > span:first-child),
+    .management-main:has(#scheduleLocation) :is(.schedule-filter,thead th,label[for="scheduleLocation"]),
+    #printScheduleBtn,#addClassBtn,#scheduleNoticeBtn,#saveDraftBtn,#previewScheduleBtn,#publishScheduleBtn,
+    #scheduleEmptyState > :is(h2,h3,p),#openHeading,#pendingHeading,#historyHeading,
+    .management-page-content:has(#reportsStatus,#attendanceStatus,#memberSearchForm) h1,
+    .management-page-content:has(#reportsStatus) :is(.metric-card > span,.report-panel > h2,.report-panel > .eyebrow),
     .portal-arrival h2,.workspace-heading > div:first-child :is(h2,p),.management-quick-tabs button,
     .management-quick-heading :is(h2,p),.management-quick-link-main :is(h3,p),.management-quick-metric span,
     .inbox-header :is(h1,.eyebrow,button),.inbox-layout :is(button:not(.message-item),label,dt,summary,.section-label,.management-action-label,.management-action-help),
@@ -575,6 +684,9 @@ function renderPreferences(shell, settings) {
     }
   }
   for (const [selector, en, translated] of [
+    ["#memberSearch", "F4_0001 or athlete name", "F4_0001 o nombre del deportista"],
+    ["#movementAthlete", "Existing athlete ID", "ID de un deportista registrado"],
+    ["#movementNote", "e.g. New shipment, athlete issue, damaged shirt", "Ej. nuevo envío, entrega a deportista, camiseta dañada"],
     ["#messageSearch", "Name, email, topic...", "Nombre, correo, tema…"],
     ['.inbox-layout textarea[placeholder]', "Add internal notes for the coach...", "Añada notas internas para el entrenador…"]
   ]) {
@@ -593,7 +705,7 @@ function watchDisplay(shell) {
     const settings = shell.querySelector(".management-preferences");
     if (settings) renderPreferences(shell, settings);
   });
-  for (const target of shell.querySelectorAll("#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
+  for (const target of shell.querySelectorAll(operationFeedback + ",#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
     observer.observe(target, {childList:true, subtree:true});
   }
 }
