@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Prospect Builder 3.0 | Sandman Combat</title>
 
-    <link rel="stylesheet" href="./calculator.css" />
+    <link rel="stylesheet" href="./calculator.css?v=compact-admissions-20261227" />
     <link rel="stylesheet" href="/management/hub/management.css" />
     <link rel="stylesheet" href="/management/shared/management-engine-workspace.css" />
 
@@ -28,9 +28,9 @@
     }
 
     .metric-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 0;
-      margin-bottom: 28px;
+      margin-bottom: 16px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,.10);
       border-radius: 16px;
@@ -40,7 +40,7 @@
       min-width: 0;
       border: 0 !important;
       border-radius: 0 !important;
-      padding: 18px 20px;
+      padding: 12px 14px;
       box-shadow: none !important;
     }
 
@@ -59,7 +59,7 @@
     .builder-shell {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 22px;
+      gap: 14px;
     }
 
     .builder-section,
@@ -93,7 +93,7 @@
     }
 
     .athlete-card {
-      padding: 20px;
+      padding: 14px;
     }
 
     .athlete-head {
@@ -182,7 +182,7 @@
     }
 
     .summary-box {
-      padding: 22px;
+      padding: 16px;
     }
 
     .summary-box > h2 {
@@ -561,8 +561,7 @@
         <p class="management-engine-kicker">Engine 01 · Configure · Prospect Builder</p>
         <h1>Prospect Builder</h1>
         <p class="lead management-engine-summary">
-          Build a family athlete by athlete, compare membership paths,
-          apply approved adjustments, and prepare the enrollment proposal.
+          Configure the family, training access, and payment terms before preparing the offer.
         </p>
       </div>
 
@@ -685,39 +684,6 @@
     </section>
 
     <section class="builder-shell">
-
-<article class="card builder-section pricing-reference">
-        <div class="card-head">
-          <div>
-            <h2>Membership pricing reference</h2>
-            <p>Current Sandman Academy Combat and Fitness membership rates.</p>
-          </div>
-        </div>
-
-        <div class="compare-grid">
-          <div class="compare-card">
-            <strong id="standardCompare">Combat Memberships</strong>
-            <p>
-              5 Combat access levels • 1 or 2 approved disciplines •
-              month-to-month, 6-month, or 12-month agreement.
-            </p>
-          </div>
-
-          <div class="compare-card">
-            <strong id="unlimitedCompare">Family Combat</strong>
-            <p>
-              Family pricing is calculated from household size,
-              training access, and agreement term using the current
-              Sandman pricing catalog.
-            </p>
-          </div>
-        </div>
-
-        <p class="help" style="margin-top:12px;">
-          Fitness is $60 for 2 days/week or $80 for 3 days/week.
-          Annual enrollment is $30 per eligible athlete, with no household cap. Fitness-only athletes are excluded. Families purchase required AAU or other governing-body membership separately.
-        </p>
-      </article>
 
       <article class="card builder-section">
         <div class="card-head">
@@ -875,36 +841,6 @@
         </div>
       </article>
 
-      <article class="card builder-section">
-        <div class="card-head">
-          <div>
-            <h2>Price breakdown</h2>
-            <p>Every charge and adjustment remains visible.</p>
-          </div>
-        </div>
-
-        <div id="breakdown" class="breakdown"></div>
-      </article>
-
-
-
-      <article class="summary-box">
-        <span class="proposal-preview-label">Proposal preview</span>
-        <h2>Prospect summary</h2>
-        <div id="summary"></div>
-
-        <div class="summary-actions">
-          <button
-            id="printButton"
-            class="button secondary"
-            type="button"
-          >
-            Print proposal
-          </button>
-        </div>
-      </article>
-
-
       <details class="builder-reference-accordion">
         <summary>
           <span>
@@ -1008,6 +944,72 @@
       </article>
       </details>
 
+
+      <article class="card builder-section">
+        <div class="card-head">
+          <div>
+            <h2>Price breakdown</h2>
+            <p>Every charge and adjustment remains visible.</p>
+          </div>
+        </div>
+
+        <div id="breakdown" class="breakdown"></div>
+      </article>
+
+
+
+      <article class="summary-box">
+        <span class="proposal-preview-label">Proposal preview</span>
+        <h2>Prospect summary</h2>
+        <div id="summary"></div>
+
+        <div class="summary-actions">
+          <button
+            id="printButton"
+            class="button secondary"
+            type="button"
+          >
+            Print proposal
+          </button>
+        </div>
+      </article>
+
+
+      <details class="builder-reference-accordion">
+        <summary><span><strong>Membership pricing reference</strong><small>Current rates and enrollment terms</small></span><span class="builder-reference-accordion__hint" aria-hidden="true">Open</span></summary>
+<article class="card builder-section pricing-reference">
+        <div class="card-head">
+          <div>
+            <h2>Membership pricing reference</h2>
+            <p>Current Sandman Academy Combat and Fitness membership rates.</p>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <strong id="standardCompare">Combat Memberships</strong>
+            <p>
+              5 Combat access levels • 1 or 2 approved disciplines •
+              month-to-month, 6-month, or 12-month agreement.
+            </p>
+          </div>
+
+          <div class="compare-card">
+            <strong id="unlimitedCompare">Family Combat</strong>
+            <p>
+              Family pricing is calculated from household size,
+              training access, and agreement term using the current
+              Sandman pricing catalog.
+            </p>
+          </div>
+        </div>
+
+        <p class="help" style="margin-top:12px;">
+          Fitness is $60 for 2 days/week or $80 for 3 days/week.
+          Annual enrollment is $30 per eligible athlete, with no household cap. Fitness-only athletes are excluded. Families purchase required AAU or other governing-body membership separately.
+        </p>
+      </article>
+      </details>
 
       <section class="proposal-action-zone">
         <p id="proposalActionInstructions" role="status" aria-live="polite">
