@@ -18,3 +18,16 @@ preconditions in one commit. The absent-path readback must pass before new
 fixtures are created. The signed-in browser allowlist and production/XP blocks
 remain unchanged. No application files, cloud permissions or release gates
 are modified.
+
+### Exact authenticated access rejection (run 81 follow-up)
+
+Run 81 verified both exact cleanups and the authorized roster, but stopped on
+the generic unauthorized HTTP-status assertion. The installed staging callable
+already rejects a Coach with missing, unsupported, or multiple academy
+assignments using FAILED_PRECONDITION (HTTP 400), before reading an event.
+Before testing that fixture, read only the known synthetic active outsider
+Coach's assigned locations and verify the host is absent. Derive the exact
+expected error from the existing academy precondition; the athlete must still
+receive 403 PERMISSION_DENIED. Require both HTTP and callable error code,
+reject any success or unrelated error, and log only sanitized status codes.
+Do not modify staff, app code, access rules, browser policy, or deployment.
