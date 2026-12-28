@@ -6,3 +6,17 @@
 .access-lane .access-title{margin-bottom:0}
 .access-lane .status-badge{display:inline-flex;align-items:center;min-height:26px;padding:3px 9px;border-radius:999px;background:var(--management-neutral-soft,#eef1f4);color:var(--management-muted);font-size:.72rem;font-weight:850}
 .access-lane .invitation-result[hidden]{display:none}
+
+/* Compact account-access workspace; both role lanes and actions remain intact. */
+.members-wrap{margin-top:22px}
+.members-wrap .members-header{margin-bottom:12px}
+.members-wrap .members-header .identity{margin:7px 0 0;font-size:.82rem}
+.members-wrap .search-panel,.members-wrap .member-card{padding:16px}
+.members-wrap .summary-grid{gap:8px;margin:12px 0}
+.members-wrap .summary-item{padding:10px}
+.members-wrap .access-panel{padding:14px;background:var(--management-surface-soft)}
+.members-wrap .access-panel>.muted-note{margin:0 0 10px}
+.members-wrap .access-lane{min-width:0;overflow-wrap:anywhere}
+.members-wrap .status-line:empty{display:none}
+@media(min-width:900px){.members-wrap .member-access-lanes{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:680px){.members-wrap{margin-top:14px}.members-wrap .search-panel,.members-wrap .member-card{padding:13px}.members-wrap .access-panel{padding:10px}.members-wrap .action-row>.button{flex:1 1 auto}}
