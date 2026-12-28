@@ -12,7 +12,6 @@ on:
         description: Exact read-only target
         required: true
         options:
-          - sandman-combat-staging
           - sandmandashboard
       confirm_application:
         type: string
@@ -53,66 +52,6 @@ jobs:
           npm run build --prefix baseline/functions
           npm run build --prefix candidate/functions
           python3 scripts/staging/weekend-clinic-1483-preflight.py offline baseline candidate
-  staging:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && inputs.confirm_application == '06aff60cfcc379189d54750e3d7de91edba5ad9a'
-    needs: verify
-    runs-on: ubuntu-24.04
-    environment: staging
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 3463f561872a4a1f28a3828a2a018dd087eb6ae9
-          path: baseline
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 06aff60cfcc379189d54750e3d7de91edba5ad9a
-          path: candidate
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: |
-          set -euo pipefail
-          npm ci --prefix baseline/functions --ignore-scripts --no-audit --no-fund
-          npm ci --prefix candidate/functions --ignore-scripts --no-audit --no-fund
-          npm run build --prefix baseline/functions
-          npm run build --prefix candidate/functions
-      - uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
-      - uses: google-github-actions/setup-gcloud@v3
-      - id: publisher
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 1800s
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Capture staging rollback hashes and compatibility evidence (no writes)
-        env:
-          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
-          CONFIRM_APP: ${{ inputs.confirm_application }}
-          CLINIC_STAGING_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
-        run: python3 scripts/staging/weekend-clinic-1483-preflight.py sandman-combat-staging baseline candidate "$RUNNER_TEMP/clinic-preflight.json"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: clinic-1483-staging-readonly
-          path: ${{ runner.temp }}/clinic-preflight.json
-          if-no-files-found: warn
   production:
     if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '06aff60cfcc379189d54750e3d7de91edba5ad9a'
     needs: verify
