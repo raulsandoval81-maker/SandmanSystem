@@ -8,10 +8,11 @@
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="/management/hub/management.css">
   <link rel="stylesheet" href="/management/enrollment-flow/enrollment-flow.css?v=compact-enrollment-20261227">
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 <body data-management-area="enrollment-flow">
   <main class="flow-wrap">
-    <header class="flow-header">
+    <header class="management-guide-group flow-header">
       <div>
         <p class="eyebrow">Management · Enrollment</p>
         <h1>Enrollment Flow</h1>
@@ -21,16 +22,19 @@
         <a class="button button-secondary" href="/management/billing/">Billing</a>
         <button id="refreshFlow" class="button button-secondary" type="button">Refresh</button>
       </div>
-    </header>
-    <details class="management-page-guide">
-      <summary><span>How this page works</span><span class="management-page-guide__hint">Instructions</span></summary>
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section"><strong>Purpose</strong><p>See the complete operational state of paid and active enrollment cases without reconstructing the story across separate pages.</p></div>
-        <div class="management-page-guide__section"><strong>Financial authority</strong><p>Stripe establishes Stripe payment state. Approved Management cash recording establishes cash payment state.</p></div>
-        <div class="management-page-guide__section"><strong>Enrollment authority</strong><p>Management controls the handoff, intake review, and activation. Payment does not by itself equal athlete activation.</p></div>
-        <div class="management-page-guide__section"><strong>Next action</strong><p>The selected case always shows the operational next step. If a step is complete, attention moves to the next unresolved handoff.</p></div>
-      </div>
-    </details>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review the case</strong><p>Select a paid or active enrollment case to see its complete state and next unresolved handoff.</p></div>
+    <div class="management-page-guide__section"><strong>Continue in the owning workspace</strong><p>Use the indicated next step rather than performing the same action twice. Stripe establishes Stripe payment state; approved Management cash recording establishes cash payment state.</p></div>
+    <div class="management-page-guide__section"><strong>Respect authority</strong><p>Management controls Intake handoff, review and activation. Payment does not itself activate an athlete.</p></div>
+    </div>
+  </details>
+</div>
+</header>
+    
     <p id="flowStatus" class="flow-status" aria-live="polite">Loading enrollment flow…</p>
     <section class="flow-summary" aria-label="Enrollment flow summary">
       <button class="flow-summary-card is-active" data-filter="ALL" type="button"><span>All Active</span><strong id="countAll">0</strong></button>

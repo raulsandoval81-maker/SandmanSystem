@@ -1,0 +1,75 @@
+/* Compact, native Management guide: opt-in pages only. */
+.management-guide-slot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 8px auto;
+  flex: 0 0 auto;
+}
+.management-guide-group { flex-wrap: wrap; }
+.management-guide-slot:has(> details[open]) { flex: 1 0 100%; width: 100%; grid-column: 1 / -1; }
+.management-guide-slot > .management-page-guide {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: fit-content;
+  margin: 0;
+  background: var(--management-surface-soft, #f8f5ec);
+  color: var(--management-text, #172134);
+  border: 1px solid var(--management-border, #e1d4b8);
+  border-radius: 12px;
+  overflow: visible;
+}
+.management-guide-slot > .management-page-guide[open] { width: 100%; }
+.management-guide-slot > .management-page-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 12px;
+  box-sizing: border-box;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.2;
+  list-style: none;
+  color: inherit;
+  white-space: nowrap;
+}
+.management-guide-slot > .management-page-guide > summary::-webkit-details-marker { display: none; }
+.management-guide-slot > .management-page-guide > summary::marker { content: ""; }
+.management-guide-slot > .management-page-guide > summary::before {
+  content: "＋";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--management-border-strong, #d3bf90);
+  border-radius: 7px;
+  color: var(--management-gold, #996e0e);
+  font-weight: 900;
+  line-height: 1;
+}
+.management-guide-slot > .management-page-guide[open] > summary::before { content: "−"; }
+.management-guide-slot > .management-page-guide[open] > summary { border-bottom: 1px solid var(--management-border, #e1d4b8); }
+.management-guide-slot > .management-page-guide > summary:focus-visible { outline: 2px solid var(--management-gold, #996e0e); outline-offset: 3px; border-radius: 10px; }
+.management-guide-slot .management-page-guide__body { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+.management-guide-slot .management-page-guide__section { min-width: 0; padding: 12px; border: 1px solid var(--management-border, #e1d4b8); border-radius: 10px; background: var(--management-surface, #fffdf7); color: var(--management-text, #172134); text-align: left; }
+.management-guide-slot .management-page-guide__section strong { display: block; margin: 0 0 5px; font-size: .9rem; color: inherit; }
+.management-guide-slot .management-page-guide__section p { margin: 0; font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; color: inherit; }
+@media (max-width: 800px) {
+  .management-guide-slot:has(> details[open]) { flex: 1 1 100%; }
+  .management-guide-slot .management-page-guide__body { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .management-guide-slot { margin-bottom: 5px; }
+}
+@media print { .management-guide-slot { display: none !important; } }
+/* Keep the accepted Inbox/Leads/Appointments button aligned with neighboring controls. */
+.inbox-toolbar > .management-guide-slot,
+.leads-header > .management-guide-slot,
+.appointments-header > .management-guide-slot { margin: 0 0 0 auto; }

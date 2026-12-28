@@ -21,6 +21,7 @@
     rel="stylesheet"
     href="/management/inbox/inbox.css"
   />
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 
 <body class="management-inbox-page">
@@ -59,48 +60,16 @@
         Sign Out
       </button>
     </div>
-      <details class="management-page-guide">
-      <summary>
-        <span>Guide</span>
-        <span
-          class="management-page-guide__hint"
-          aria-hidden="true"
-        >
-          Instructions
-        </span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Handle Management communications for academy locations within your assigned scope while keeping the underlying case in its canonical workspace.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Review incoming messages, open the conversation that needs attention, respond through the appropriate workflow, and use the case context to determine where any actual operational action belongs.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>Communication may support a lead, appointment, admissions decision, proposal, billing issue, enrollment case, or existing member, but the case continues in the workspace that owns that stage.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>Management owns communication handling within its assigned scope. Messages may inform another workflow, but authority to change proposal, billing, enrollment, athlete, or XP state remains with the workspace that owns that state.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Inbox is a communication workspace, not a lifecycle stage and not a second place to change proposal, payment, enrollment, athlete, or XP state.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Response authority</strong>
-          <p>Handle local matters directly. Request System Admin guidance for policy, system access, account support, unusual billing, or matters outside local authority. Use Coach Input only when coaching expertise is needed.</p>
-          <p>Send Email sends the response draft. Mark Responded records a reply handled elsewhere. Close / Archive removes a resolved conversation from the working inbox without deleting its record.</p>
-        </div>
-      </div>
-    </details>
+      <div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review and respond</strong><p>Open the message that needs attention. Handle local matters directly; use Coach Input only for coaching expertise and request System Admin guidance for policy, access, unusual billing or other matters outside local authority.</p></div>
+    <div class="management-page-guide__section"><strong>Choose the right response</strong><p>Send Email sends the draft; Mark Responded records a reply handled elsewhere. Close / Archive a resolved conversation rather than deleting its record.</p></div>
+    <div class="management-page-guide__section"><strong>Keep the case in its owning workspace</strong><p>Inbox is for communication within assigned locations. Open the appropriate lead, appointment, proposal, billing, enrollment, member or XP workflow for actual changes.</p></div>
+    </div>
+  </details>
+</div>
     </div>
   </header>
 
