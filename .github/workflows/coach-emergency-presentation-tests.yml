@@ -1,0 +1,38 @@
+name: Coach Emergency presentation tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/safety/**'
+      - 'tests/public/coach-emergency-presentation*'
+      - '.github/workflows/coach-emergency-presentation-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify routes, unchanged protocols and lookup contract
+        run: node --test tests/public/coach-emergency-presentation.test.mjs
+      - name: Prepare isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/emergency-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/emergency-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test only offline fixtures at five viewport widths and both themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/emergency-browser
+          SCREENSHOT_DIR: ${{ runner.temp }}/emergency-screens
+        run: node tests/public/coach-emergency-presentation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-emergency-presentation-previews
+          path: ${{ runner.temp }}/emergency-screens
+          if-no-files-found: ignore
