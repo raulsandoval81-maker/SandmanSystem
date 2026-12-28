@@ -377,3 +377,35 @@
     border-color:#777 !important;
   }
 }
+
+/* Management-only working calendar. Keep print output and publishing handlers untouched. */
+@media screen{
+.schedule-workspace-heading{margin-bottom:12px}
+.schedule-toolbar,.schedule-panel,.schedule-publish-bar{background:var(--surface,#fffdf8);border:1px solid var(--line,#e5d8b9);color:var(--text,#111827)}
+.schedule-toolbar{padding:12px;margin-bottom:10px;gap:10px}
+.schedule-field label,.schedule-status-label{color:var(--muted,#68707c)}
+.schedule-field select{background:var(--surface,#fffdf8);color:var(--text,#111827);border-color:var(--line,#e5d8b9)}
+.schedule-status-block strong{color:#765600}
+.schedule-filter-row{gap:7px;margin-bottom:9px}
+.schedule-filter{background:var(--surface,#fffdf8);color:var(--text,#111827);border-color:var(--line,#e5d8b9);min-height:40px}
+.schedule-filter:hover{background:var(--surface-soft,#faf6ec);color:var(--text,#111827)}
+.schedule-filter.is-active{background:#f5e5b9;border-color:#b38a16;color:#604700}
+.schedule-panel-heading{padding:12px 14px;border-color:var(--line,#e5d8b9)}
+.schedule-table th,.schedule-table td{padding:10px 12px;border-color:var(--line,#e5d8b9);color:var(--text,#111827)}
+.schedule-table th{color:var(--muted,#68707c)}
+.schedule-class-name{color:var(--text,#111827)}
+.schedule-table small,.schedule-empty p{color:var(--muted,#68707c)}
+.schedule-type--combat{color:#982222;background:#fae8e8;border-color:#d99c9c}
+.schedule-type--fitness{color:#1c5964;background:#e4f2f4;border-color:#a9cdd2}
+.schedule-provider--sandman{color:#725600;background:#faf2d7;border-color:#cbb66e}
+.schedule-provider--yesc{color:#34424f;background:#edf1f4;border-color:#bdc6ce}
+.schedule-action-btn{color:#3f4e65;min-height:40px}
+.schedule-action-btn:hover{color:#111827}
+.schedule-publish-bar{padding:12px 14px;align-items:flex-start}
+.schedule-publish-bar p{color:var(--muted,#68707c)}
+.schedule-publish-tools{min-width:0;max-width:100%}
+.schedule-publish-tools summary{min-height:42px;padding:10px 12px;box-sizing:border-box;cursor:pointer;font-weight:800;color:var(--text,#111827);background:var(--surface-soft,#faf6ec);border:1px solid var(--line,#e5d8b9);border-radius:10px}
+.schedule-publish-tools summary:focus-visible{outline:3px solid var(--gold,#b38a16);outline-offset:2px}
+.schedule-publish-tools .schedule-publish-actions{margin-top:9px}
+@media(max-width:760px){.schedule-toolbar,.schedule-panel-heading,.schedule-publish-bar{padding:10px}.schedule-view-summary{margin-left:0}.schedule-heading-actions{justify-content:stretch}.schedule-heading-actions>.button{flex:1 1 auto}.schedule-publish-tools{width:100%}}
+}
