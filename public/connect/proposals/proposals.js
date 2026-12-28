@@ -834,6 +834,22 @@ function proposalQueueStyles() {
       flex-wrap:wrap;
     }
 
+    /* Compact proposal presentation; action bindings and status rules are unchanged. */
+    .proposal-card{gap:10px;padding:14px}
+    .proposal-card-id{margin:4px 0 0;overflow-wrap:anywhere}
+    .proposal-stage-strip{padding:10px;gap:8px}
+    .proposal-card-grid{gap:8px}
+    .proposal-card-grid div{padding:8px 10px}
+    .proposal-alternative{flex:1 1 100%;min-width:0;border:1px solid var(--management-border);border-radius:10px;padding:8px 11px;color:var(--management-text);background:var(--management-surface-soft)}
+    .proposal-alternative > summary{cursor:pointer;font-weight:750;font-size:.83rem}
+    .proposal-alternative[open] > summary{margin-bottom:8px}
+    .proposal-alternative .proposal-open-btn{max-width:100%;white-space:normal;text-align:center}
+    .proposal-alternative ul{margin:8px 0;padding-inline-start:20px}
+    @media(max-width:640px){
+      .proposal-card-actions > .proposal-open-btn{flex:1 1 100%;box-sizing:border-box}
+      .proposal-card{padding:11px}
+    }
+
     .proposal-delete-test-btn{
       margin-left:auto;
       border-color:var(--management-border-strong);
@@ -857,7 +873,7 @@ function proposalQueueStyles() {
       border:1px solid var(--management-gold);
       border-radius:10px;
       background:var(--management-gold);
-      color:#fffdf8;
+      color:#172033;
       font-weight:850;
       font:inherit;
       cursor:pointer;
@@ -1118,7 +1134,7 @@ function proposalActionHtml(status, id, proposal = {}) {
     return `
       <button class="proposal-open-btn" type="button" data-proposal-action="open-client-review" data-proposal-id="${esc(id)}">Open In-Person Review</button>
       <button class="proposal-open-btn" type="button" data-proposal-action="email-client-review" data-proposal-id="${esc(id)}">Send Remote Review</button>
-      <button class="proposal-open-btn" type="button" data-proposal-action="copy-client-review" data-proposal-id="${esc(id)}">Copy Secure Link — Alternative Delivery</button>
+      <details class="proposal-alternative"><summary>Alternative delivery</summary><button class="proposal-open-btn" type="button" data-proposal-action="copy-client-review" data-proposal-id="${esc(id)}">Copy Secure Link — Alternative Delivery</button></details>
     `;
   }
 
@@ -1132,13 +1148,16 @@ function proposalActionHtml(status, id, proposal = {}) {
       ${hasActiveMembershipChoice(proposal) ? "" : `
       <button class="proposal-open-btn" type="button" data-proposal-action="open-client-review" data-proposal-id="${esc(id)}">Open In-Person Review</button>
       <button class="proposal-open-btn" type="button" data-proposal-action="email-client-review" data-proposal-id="${esc(id)}">Send Remote Review</button>
-      <button class="proposal-open-btn" type="button" data-proposal-action="copy-client-review" data-proposal-id="${esc(id)}">Copy Secure Link — Alternative Delivery</button>
+      
 
       `}
 
+      <details class="proposal-alternative"><summary>More options</summary>
+      ${hasActiveMembershipChoice(proposal) ? "" : `<button class="proposal-open-btn" type="button" data-proposal-action="copy-client-review" data-proposal-id="${esc(id)}">Copy Secure Link — Alternative Delivery</button>`}
       <button class="proposal-open-btn" type="button" data-proposal-action="record-manual-signature" data-proposal-id="${esc(id)}">
         Record Manual Signature · Safeguard
       </button>
+      </details>
     `;
   }
 
@@ -1153,25 +1172,27 @@ function proposalActionHtml(status, id, proposal = {}) {
         Open In-Person Approval
       </button>
 
-      <button class="proposal-open-btn" type="button" data-proposal-action="copy-enrollment-verification" data-proposal-id="${esc(id)}">
-        Copy Alternative Secure Link
-      </button>
+      
 
       <button class="proposal-open-btn" type="button" data-proposal-action="email-enrollment-verification" data-proposal-id="${esc(id)}">
         Send Approval Email
       </button>
 
+      
+
+      <details class="proposal-action-note proposal-alternative"><summary>More options &amp; delivery guide</summary>
+      <button class="proposal-open-btn" type="button" data-proposal-action="copy-enrollment-verification" data-proposal-id="${esc(id)}">
+        Copy Alternative Secure Link
+      </button>
       <button class="proposal-open-btn" type="button" data-proposal-action="correct-proposal" data-proposal-id="${esc(id)}">
         Management: Edit Proposal
       </button>
-
-      <div class="proposal-action-note">
         <ul>
           <li><strong>In Person:</strong> Opens the secure Review & Confirm page for the guardian to approve with staff present.</li>
           <li><strong>Email:</strong> Sends the same secure Review & Confirm page to the guardian remotely.</li>
           <li><strong>Alternative Secure Link:</strong> Copies the secure link for a manual handoff.</li>
         </ul>
-      </div>
+      </details>
     `;
   }
 
@@ -1927,13 +1948,12 @@ function proposalCardHtml(
     >
       <div class="proposal-card-top">
         <div>
-          <span class="proposal-card-id">
-            ${esc(id)}
-          </span>
-
           <h4>
             ${esc(familyName)}
           </h4>
+          <span class="proposal-card-id">
+            ${esc(id)}
+          </span>
         </div>
 
         <span class="proposal-status">
@@ -2089,6 +2109,7 @@ function proposalCardHtml(
           canDeleteTestProposal &&
           String(status || "").toUpperCase() !== "PAID"
             ? `
+              <details class="proposal-alternative"><summary>Test record actions</summary>
               <button
                 class="proposal-open-btn proposal-delete-test-btn"
                 type="button"
@@ -2097,7 +2118,7 @@ function proposalCardHtml(
                 data-family-name="${esc(familyName)}"
               >
                 Delete Test Proposal
-              </button>
+              </button></details>
             `
             : ""
         }

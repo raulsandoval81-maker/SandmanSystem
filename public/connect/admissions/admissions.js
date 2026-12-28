@@ -131,6 +131,7 @@ function renderAdmissionsLifecycle(record = {}) {
       decision === "undecided"
     );
 
+  const historyOpen = admissionsLifecycle?.querySelector("details")?.open || false;
   renderManagementLifecycle(
     admissionsLifecycle,
     {
@@ -173,6 +174,18 @@ function renderAdmissionsLifecycle(record = {}) {
             : "Admissions outcome saved. This case is not advancing to Prospect Builder."
     }
   );
+  // Presentation only: retain the shared stage list behind a disclosure.
+  const list = admissionsLifecycle?.querySelector(".management-lifecycle__list");
+  if (list) {
+    const details = document.createElement("details");
+    details.className = "decision-disclosure lifecycle-history";
+    details.open = historyOpen;
+    const summary = document.createElement("summary");
+    summary.textContent = "View case history";
+    list.replaceWith(details);
+    details.append(summary, list);
+    admissionsLifecycle.append(details);
+  }
 }
 
 renderAdmissionsLifecycle();
@@ -689,6 +702,8 @@ function fillDecisionForm(record) {
 
   privateNotes.value =
     record.privateAdmissionsNotes || "";
+  const notesDisclosure = document.getElementById("privateNotesDisclosure");
+  if (notesDisclosure && privateNotes.value.trim()) notesDisclosure.open = true;
 
   admissionsDecisionSaved =
     Boolean(

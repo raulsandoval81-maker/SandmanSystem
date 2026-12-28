@@ -1261,3 +1261,24 @@ textarea:focus {
     margin: 0 !important;
   }
 }
+
+/* Compact internal builder only. Never affect the family's printed agreement. */
+@media screen {
+  main.page .builder-section { padding: 16px; }
+  main.page .builder-section .card-head { margin-bottom: 12px; }
+  main.page .metric-grid .metric-label { min-height:0; }
+  main.page .metric-grid .metric-note { font-size:.76rem; }
+  main.page .proposal-workflow { margin-bottom:14px; }
+  main.page .builder-reference-accordion { margin:0; background:var(--engine-surface,#fffdf8); color:var(--engine-text,#172033); border-color:var(--engine-border,#e3dac5); }
+  main.page .builder-reference-accordion > summary { padding:12px 16px; }
+  main.page .builder-reference-accordion > summary span { overflow-wrap:anywhere; }
+  main.page .proposal-action-zone { padding:16px; }
+  main.page .workflow-actions .button { white-space:normal; }
+}
+@media screen and (max-width:640px) {
+  main.page .builder-section { padding:14px; }
+  main.page .metric-grid .metric { padding:11px; }
+  main.page .metric-grid .metric:last-child:nth-child(odd) { grid-column:1/-1; border-left:0 !important; }
+  main.page .workflow-actions { grid-template-columns:1fr !important; }
+  main.page .workflow-actions > button { grid-column:1/-1 !important; grid-row:auto !important; }
+}
