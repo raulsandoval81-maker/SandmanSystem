@@ -265,3 +265,28 @@ transform:rotate(90deg);
     grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
   }
 }
+
+/* Proposal-only spacing: runtime-generated queues use their existing actions and states. */
+@media screen {
+  #proposalQueue {
+    box-sizing: border-box;
+    padding: clamp(16px, 2.2vw, 24px);
+    gap: 18px;
+  }
+  #proposalQueue .proposal-queue-header { padding: 0 0 4px; }
+  #proposalQueue .proposal-queue-counts { gap: 12px !important; }
+  #proposalQueue .proposal-count { box-sizing: border-box; min-width: 0; padding: 12px 14px; min-height: 72px !important; overflow-wrap: anywhere; }
+  #proposalQueueBody { display: grid; gap: 14px; min-width: 0; }
+  #proposalQueue .proposal-group { box-sizing: border-box; min-width: 0; padding: 15px; }
+  #proposalQueue .proposal-group-head { padding-bottom: 11px; }
+  #proposalQueue .proposal-group[data-group="CLOSED"]:not([open]) > summary { padding-bottom: 0; }
+  #proposalQueue .proposal-list { gap: 12px; }
+  #proposalQueue .proposal-card { padding: clamp(12px, 1.8vw, 17px); }
+  @media (max-width: 700px) {
+    #proposalQueue { padding: 12px; gap: 12px; }
+    #proposalQueue .proposal-group { padding: 10px; }
+    #proposalQueue .proposal-queue-counts { gap: 8px !important; }
+    #proposalQueue .proposal-count { padding: 9px; min-height: 64px !important; }
+    #proposalQueueBody { gap: 10px; }
+  }
+}
