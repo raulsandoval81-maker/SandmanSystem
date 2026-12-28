@@ -1,6 +1,8 @@
-# Sandman language audit at cc51354
+# Sandman language audit at 3463f56
 
 [Hosting inventory](language-coverage.csv) includes all 1,787 HTML sources, even fragments, labs and 19 meta redirects. Paths are source paths. Presence does not establish production reachability. Counts come from HTML tags before scripts run. Script references and snippets are leads for manual review. No marker does not exclude a runtime import. Dynamic review flags inline DOM writes and dialogs only. Legal matches are a minimum review queue. No legal copy approved here.
+
+## Baseline before the two UI drafts
 
 |Experience|Existing evidence|Remaining review|
 |---|---|---|
@@ -36,8 +38,8 @@ Source is tests/public/management-page-guide-polish.test.mjs. The isolated frame
 |/management/members/index.html|Shared shell tested|
 |/management/pipeline-history/index.html|Shared shell tested|
 |/connect/admissions-requests/index.html|Shared shell tested|
-|/management/hub/messages.html|Separate layout, no drawer or shared preference support|
-|/communications/safety-review.html|Separate layout, no drawer or shared preference support|
+|/management/hub/messages.html|Standalone settings and guide tested without a drawer|
+|/communications/safety-review.html|Standalone settings and guide tested without a drawer|
 |/management/billing/index.html|Shared shell tested|
 |/management/schedule/index.html|Shared shell tested|
 |/management/competition/index.html|Shared shell tested|
@@ -49,7 +51,48 @@ Source is tests/public/management-page-guide-polish.test.mjs. The isolated frame
 |/management/pricing/index.html|Shared shell tested|
 |/management/membership-tools/index.html|Shared shell tested|
 |/management/manual-edge-case-proposal/index.html|Shared shell tested|
-|/intake-management/parent-link-tool.html|Separate layout, no drawer or shared preference support|
+|/intake-management/parent-link-tool.html|Standalone settings and guide tested without a drawer|
 |/management/experience-validation/index.html|Redirects to XP Management|
 
-The four non-shell files matched both live origins. The optional management/shared/management-engine-workspace.js returned HTTP 404 on both. Exclude it from release inventories. Review existing production preservation hunks in scripts/production/management_page_guides_release.py before changing page HTML. No blanket Hosting sync.
+The four non-shell HTML files matched both origins in the earlier inventory. The candidate changes do not include these HTML files. The optional management/shared/management-engine-workspace.js returned HTTP 404 on both. Exclude it from release inventories. Review existing production preservation hunks in scripts/production/management_page_guides_release.py before changing page HTML. No blanket Hosting sync.
+
+## Follow-up review of #1473 and #1474
+
+[Exact asset inventory](language-release-assets.csv) lists 10 Hosting paths in #1473 and eight in #1474. #1472 is documentation only. Both UI diffs applied without overlap to a separate local checkout of 3463f56. Each candidate blob matches the tested checkout. All 17 existing files matched GitHub on both production origins at the last comparison. The new standalone stylesheet returned 404 on both. No production edits or release authorization. Recheck all hashes before considering a release. Keep all non-listed paths unchanged, including live-only competition login recovery, proposals, promotions, intake, Mini Arsenal, Honor and Coach tool overlays.
+
+The table distinguishes observations in local Chromium fixtures from outstanding work. No row certifies an entire role. Shell coverage cannot establish behavior in course content, authenticated handlers or server-generated errors.
+
+|Experience|Checked in these drafts|Remaining coverage|
+|---|---|---|
+|Public|Paired language blocks, translated theme action, synthetic city lookup, switching language with results visible, input and link preservation, Night after reload|Location-specific notices, media alternatives, expansion and newsletter response translation after a locale change|
+|Youth|Synthetic age 10, mini home and drawer labels, Day/Night, unchanged Home destination and no direct message link in fixture|Progress, lessons, ranks in context, age-gated Arsenal and shared Coach views|
+|Teen|Synthetic age 15, full hub, translated navigation, message link retained and reversible appearance|Actual profile resolution, guardian messaging, training and testing results|
+|Adult|Synthetic age 30, full hub, translated navigation, message link retained and reversible appearance|Adult-specific Quest, profile and journey-generated instructions|
+|Parent|Legacy sp value, Settings dropdown, transition to athlete and back, refresh, translated save feedback in source|Family switching, messages, independent legacy scripts, account recovery and sign-in|
+|Coach|Settings, Spanish drawer and Daily Operations, dynamically inserted empty list, Night persistence, sampled contrast|Practice tools, card content, live counts, competition and backend errors|
+|Management|26 direct frame templates plus three standalone guides, all 78 guide sections, Inbox gutters, status and search, CC empty and populated lists, appearance, print hiding|Authenticated workflows, generated detail panels, all per-page forms and statuses, confirmation dialogs with data, live-only pages|
+|Admin|Dashboard drawer, Reception options and synthetic validation, preserved filter values and input, Day/Night, print hiding|Command Center internals, staff lookup, XP pages, dynamic reports, authenticated access checks|
+
+### Preference behavior
+
+The adapters share sandman-language and sandman-theme in same-origin browser storage. Existing aliases remain in use. Shared values have priority when present. This is device-local, not account or cross-domain synchronization. Legacy writers that only update their own keys can still disagree. Missing catalog entries retain English. Management matches exact source text for guides so a changed English paragraph requires a new review.
+
+### Legal review
+
+Filter the inventory evidence column by “legal review” for 27 candidate HTML sources. This is a conservative keyword queue, not a legal determination. In particular, route all three waiver pages, enrollment and proposal agreements, Parent handouts and Coach policy copies to the authorized reviewer before publishing translated terms. No waiver, agreement, policy, rate, price, rank or XP rule was edited. Guide descriptions of existing procedures still need bilingual subject-matter review.
+
+### Reproduction and limitations
+
+Run from the repository root with both reviewed UI diffs on the baseline above. The Python fixtures use Playwright and local Chromium with intercepted requests. They omit or stub backend, profile and authorization dependencies. Tests use local HTML and generated records. A simulated age is not an authorization test.
+
+|Check|Result|
+|---|---|
+|python tests/public/language_bridge.py|Passed preference migration and Parent round trip|
+|python tests/public/portal_display.py|Passed at 375 and 1366 CSS pixels|
+|python tests/public/management_preferences.py|Passed all 26 templates at 390 and 1366 CSS pixels|
+|python tests/public/management_display.py|Passed Inbox, CC and standalone checks at 360 and 1366 CSS pixels|
+|Node regression selection|180 passed and six failed on both clean 3463f56 and the combined candidate|
+
+The Node command was `node --test tests/public/*.test.mjs tests/parent/*.test.mjs tests/browser/management-inbox-state.test.mjs tests/browser/management-pass-inbox-wiring.test.mjs` with TypeScript 5.9.3 available to the wiring test. The same six assertions failed on both runs. They concern Parent Home destinations, Parent Method images and hotspots, Management Reports, Member Access, Pipeline History and Attendance. No baseline assertions were removed.
+
+Contrast assertions cover selected solid backgrounds on Coach and Admin controls, Inbox search and active tab, CC headings, select and history metadata. They do not measure all surfaces, gradients, hover states or disabled controls. Print checks verify hidden controls, not full document pagination. Screen reader behavior, long translated workflows, real sign-in and production data were not tested.
