@@ -29,3 +29,24 @@
 button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:800px){.inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.inventory-wrap{width:min(100% - 20px,1250px)}.inventory-panel{padding:14px}.inventory-form{grid-template-columns:1fr}.inventory-form-footer .button{width:100%}}
+
+/* Stock first, movement second, history below; initialization is a secondary tool. */
+.inventory-wrap{margin-top:20px}
+.inventory-wrap .inventory-heading h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+.inventory-wrap .inventory-heading .identity{font-size:.82rem;margin:7px 0 0}
+.inventory-wrap .inventory-status{margin:12px 0}
+.inventory-wrap .inventory-summary{gap:9px}
+.inventory-wrap .inventory-summary article{padding:12px;min-width:0}
+.inventory-wrap .inventory-summary strong{font-size:1.55rem}
+.inventory-wrap .inventory-panel{padding:14px;margin-top:12px}
+.inventory-wrap .inventory-panel-heading{gap:10px}
+.inventory-wrap .inventory-panel h2{margin:2px 0 6px}
+.inventory-wrap .inventory-filters{margin:9px 0;gap:9px}
+.inventory-wrap .inventory-form{gap:10px;margin-top:10px}
+.inventory-wrap .inventory-form label{min-width:0}
+.inventory-wrap .inventory-table th,.inventory-wrap .inventory-table td{padding:9px 10px}
+.inventory-wrap .inventory-table-scroll{overscroll-behavior-inline:contain}
+.inventory-wrap .inventory-opening-disclosure summary{cursor:pointer;font-size:.9rem;font-weight:800;color:var(--management-text);min-height:38px;padding:7px 0}
+.inventory-wrap .inventory-opening-disclosure summary:focus-visible{outline:3px solid var(--management-gold);outline-offset:2px}
+.inventory-wrap .inventory-opening-disclosure[open] .inventory-panel-heading{margin-top:10px}
+@media(max-width:540px){.inventory-wrap{margin-top:12px}.inventory-wrap .inventory-panel{padding:12px}.inventory-wrap .inventory-summary article{padding:11px}.inventory-wrap .inventory-form-footer{gap:8px}}
