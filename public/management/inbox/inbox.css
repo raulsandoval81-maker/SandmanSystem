@@ -1010,3 +1010,119 @@ dd {
   clip-path: inset(50%);
   pointer-events: none;
 }
+
+/* Inbox follows the shared Management day palette. These overrides are
+   page-scoped so other roles, navigation and future theme settings stay intact. */
+body.management-inbox-page {
+  color-scheme: light;
+  --text: var(--management-text);
+  --muted: var(--management-muted);
+  --panel: var(--management-surface);
+  --panel-soft: var(--management-surface-soft);
+  --line: var(--management-border);
+  --gold: #795807;
+  --danger: var(--management-danger);
+  --success: var(--management-success);
+}
+body.management-inbox-page .management-header h1,
+body.management-inbox-page .inbox-header h1,
+body.management-inbox-page .inbox-layout :is(h2,h3,#detailMessage,.message-card,.detail-grid > div,.management-suggested-response,.inbox-option summary) {
+  color: var(--management-text) !important;
+  -webkit-text-fill-color: var(--management-text) !important;
+}
+body.management-inbox-page .inbox-layout :is(.section-label,.message-item__topic),
+body.management-inbox-page .inbox-header .eyebrow {
+  color: #795807 !important;
+}
+body.management-inbox-page .inbox-layout .message-card .section-label {
+  color: #795807 !important;
+  -webkit-text-fill-color: #795807 !important;
+}
+body.management-inbox-page .inbox-layout :is(.queue-panel,.detail-panel,.message-card,.detail-grid > div,.management-suggested-response,.inbox-option,.message-item-wrap) {
+  background: var(--management-surface) !important;
+  border-color: var(--management-border) !important;
+}
+body.management-inbox-page .inbox-layout :is(.message-card,.inbox-option,.detail-grid > div) {
+  background: var(--management-surface-soft) !important;
+}
+body.management-inbox-page .inbox-layout .inbox-view {
+  color: var(--management-text);
+  background: var(--management-surface-soft);
+  border-color: var(--management-border-strong);
+}
+body.management-inbox-page .inbox-layout .inbox-view.is-active {
+  color: #59440b;
+  background: var(--management-gold-soft);
+  border-color: #795807;
+}
+body.management-inbox-page .inbox-layout .message-item__chevron {
+  color: #795807;
+  background: var(--management-surface);
+  border-color: var(--management-border-strong);
+}
+body.management-inbox-page .inbox-layout :is(#suggestedResponseText,#suggestedResponseSelect,#coachSelect,#messageSearch,#managementNotes,#passPaymentUrl) {
+  background: #fff !important;
+  color: var(--management-text) !important;
+  -webkit-text-fill-color: var(--management-text) !important;
+  border-color: var(--management-border-strong) !important;
+}
+body.management-inbox-page .inbox-layout #messageSearch::placeholder {
+  color: #667085 !important;
+  -webkit-text-fill-color: #667085 !important;
+}
+body.management-inbox-page :is(.inbox-layout,.inbox-header) .button-secondary {
+  background: var(--management-surface-soft) !important;
+  color: var(--management-text) !important;
+  -webkit-text-fill-color: var(--management-text) !important;
+  border-color: var(--management-border-strong) !important;
+}
+body.management-inbox-page .inbox-layout :is(.button-primary,#managementReplyEmail) {
+  background: #d1aa55 !important;
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+  border-color: #795807 !important;
+}
+body.management-inbox-page .inbox-layout #deleteMessageButton {
+  background: var(--management-danger-soft) !important;
+  color: var(--management-danger) !important;
+  -webkit-text-fill-color: var(--management-danger) !important;
+  border-color: #b42318 !important;
+}
+body.management-inbox-page .inbox-layout .management-primary-actions .button:disabled {
+  opacity: .55;
+}
+body.management-inbox-page .inbox-action-status:not(:empty) {
+  background: var(--management-surface);
+  color: var(--management-text);
+  border-color: var(--management-border-strong);
+}
+body.management-inbox-page .inbox-action-status.is-error { color: var(--management-danger); border-color: var(--management-danger); }
+body.management-inbox-page .inbox-action-status.is-success { color: var(--management-success); border-color: var(--management-success); }
+body.management-inbox-page .inbox-header {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  padding: 1rem 0 .85rem;
+}
+body.management-inbox-page .inbox-header .inbox-toolbar {
+  grid-column: 2;
+  align-items: center;
+  justify-content: flex-end;
+}
+body.management-inbox-page .inbox-header:has(.management-page-guide[open]) .inbox-toolbar { grid-column: 1 / -1; }
+body.management-inbox-page:has(#sidebarSignOutBtn) .inbox-toolbar #signOutButton { display: none !important; }
+body.management-inbox-page .inbox-header .management-page-guide summary { color: var(--management-text); }
+body.management-inbox-page .inbox-header .management-page-guide { background: var(--management-surface-soft); }
+@media(max-width: 700px) {
+  body.management-inbox-page .inbox-header { grid-template-columns: minmax(0,1fr); }
+  body.management-inbox-page .inbox-header .inbox-toolbar { grid-column: 1; justify-content: flex-start; }
+  body.management-inbox-page .inbox-header h1 { font-size: 1.75rem !important; }
+}
+body.management-inbox-page .inbox-layout :is(#markRespondedButton,#closeMessageButton) {
+  background: var(--management-surface-soft) !important;
+  color: var(--management-text) !important;
+  -webkit-text-fill-color: var(--management-text) !important;
+  border-color: var(--management-border-strong) !important;
+}
