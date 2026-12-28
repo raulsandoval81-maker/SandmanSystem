@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <title>Admin Hub | Sandman System</title>
   <link rel="stylesheet" href="/assets/css/admin-ui.css" />
+  <link rel="stylesheet" href="/admin/hub/home-workspace.css?v=20261227" />
   <script src="/assets/js/admin-nav.js" defer></script>
 
   <!-- Sandman Home Screen / PWA — managed -->
@@ -42,7 +43,7 @@
       </aside>
       <button class="admin-sidebar-backdrop" type="button" aria-label="Close Admin navigation" tabindex="-1"></button>
 
-      <main class="admin-wrap">
+      <main class="admin-wrap admin-home">
         <section class="portal-arrival">
           <img src="/assets/images/brand/parent-overseer-garden.webp" width="192" height="192" alt="">
           <h2>Welcome home<span id="arrivalName"></span></h2>
@@ -54,43 +55,48 @@
           <p class="admin-status is-verified" role="status">Admin access verified.</p>
         </section>
 
-        <section class="admin-section">
-          <div class="admin-section__heading"><p class="admin-section-label">Owner Infrastructure</p><h2>Coordinate ecosystem delivery</h2></div>
-          <div class="admin-grid">
-            <article class="admin-card"><p class="admin-card__label">Owner only</p><h3>Command Center</h3><p>Track roadmaps, recovery work, releases, evidence, approvals and verified outcomes behind a backend-enforced owner boundary.</p><a class="admin-button admin-button--primary" href="/admin/command-center/">Open Command Center</a></article>
+        <section class="admin-home-workspace" aria-label="Admin workspaces">
+          <div class="admin-quick-tabs" role="tablist" aria-label="Quick tabs" hidden>
+            <button type="button" id="admin-tab-command" role="tab" aria-selected="true" aria-controls="admin-panel-command" tabindex="0">Command Center</button>
+            <button type="button" id="admin-tab-governance" role="tab" aria-selected="false" aria-controls="admin-panel-governance" tabindex="-1">Governance &amp; Access</button>
+            <button type="button" id="admin-tab-oversight" role="tab" aria-selected="false" aria-controls="admin-panel-oversight" tabindex="-1">Oversight</button>
+            <button type="button" id="admin-tab-system" role="tab" aria-selected="false" aria-controls="admin-panel-system" tabindex="-1">System Integrity</button>
+            <button type="button" id="admin-tab-reference" role="tab" aria-selected="false" aria-controls="admin-panel-reference" tabindex="-1">Reference</button>
+          </div>
+        <section class="admin-section admin-quick-panel" id="admin-panel-command" aria-labelledby="admin-heading-command">
+          <div class="admin-section__heading"><p class="admin-section-label">Owner Infrastructure</p><h2 id="admin-heading-command">Coordinate ecosystem delivery</h2></div>
+          <div class="admin-quick-grid">
+            <a class="admin-quick-link" href="/admin/command-center/"><div class="admin-quick-link-main"><p class="admin-quick-label">Owner only</p><h3>Command Center</h3><p>Track roadmaps, recovery work, releases, evidence, approvals and verified outcomes behind a backend-enforced owner boundary.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
           </div>
         </section>
-
-        <section class="admin-section">
-          <div class="admin-section__heading"><p class="admin-section-label">Governance &amp; Access</p><h2>Protect system access</h2></div>
-          <div class="admin-grid">
-            <article class="admin-card"><p class="admin-card__label">Access Control</p><h3>Staff &amp; Roles</h3><p>Review staff profiles and administer approved staff roles.</p><a class="admin-button" href="/admin/people/staff.html">Open Staff &amp; Roles</a></article>
+        <section class="admin-section admin-quick-panel" id="admin-panel-governance" aria-labelledby="admin-heading-governance">
+          <div class="admin-section__heading"><p class="admin-section-label">Governance &amp; Access</p><h2 id="admin-heading-governance">Protect system access</h2></div>
+          <div class="admin-quick-grid">
+            <a class="admin-quick-link" href="/admin/people/staff.html"><div class="admin-quick-link-main"><p class="admin-quick-label">Access Control</p><h3>Staff &amp; Roles</h3><p>Review staff profiles and administer approved staff roles.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
           </div>
         </section>
-
-        <section class="admin-section">
-          <div class="admin-section__heading"><p class="admin-section-label">Operations Oversight</p><h2>Review system-level routing</h2></div>
-          <div class="admin-grid">
-            <article class="admin-card"><p class="admin-card__label">Operational Health</p><h3>Admin Oversight</h3><p>Inspect location-level inbox, pipeline, member, attendance, schedule, and staffing health without entering operational workflows.</p><a class="admin-button admin-button--primary" href="/admin/oversight/">Open Oversight</a></article>
-            <article class="admin-card"><p class="admin-card__label">Oversight</p><h3>Reception</h3><p>Review and route unresolved public messages requiring system oversight.</p><a class="admin-button" href="/admin/reception/">Open Reception</a></article>
+        <section class="admin-section admin-quick-panel" id="admin-panel-oversight" aria-labelledby="admin-heading-oversight">
+          <div class="admin-section__heading"><p class="admin-section-label">Operations Oversight</p><h2 id="admin-heading-oversight">Review system-level routing</h2></div>
+          <div class="admin-quick-grid">
+            <a class="admin-quick-link" href="/admin/oversight/"><div class="admin-quick-link-main"><p class="admin-quick-label">Operational Health</p><h3>Admin Oversight</h3><p>Inspect location-level inbox, pipeline, member, attendance, schedule, and staffing health without entering operational workflows.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+            <a class="admin-quick-link" href="/admin/reception/"><div class="admin-quick-link-main"><p class="admin-quick-label">Oversight</p><h3>Reception</h3><p>Review and route unresolved public messages requiring system oversight.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
           </div>
         </section>
-
-        <section class="admin-section">
-          <div class="admin-section__heading"><p class="admin-section-label">System</p><h2>Inspect system integrity</h2></div>
-          <div class="admin-grid">
-            <article class="admin-card"><p class="admin-card__label">Integrity</p><h3>Progression Audit</h3><p>Inspect existing cooldown, XP, stripe, and tier integrity checks.</p><a class="admin-button" href="/admin/system/progression-audit.html">Open Progression Audit</a></article>
-            <article class="admin-card"><p class="admin-card__label">Audit</p><h3>XP Master Log</h3><p>Review the established read-only XP ledger and receipts.</p><a class="admin-button" href="/admin/system/xp-master-log.html">Open XP Master Log</a></article>
-            <article class="admin-card"><p class="admin-card__label">Controlled Intervention</p><h3>XP Adjustments</h3><p>Open the existing Admin correction lane for authorized reconciliation.</p><a class="admin-button" href="/admin/system/xp-adjustments.html">Open XP Adjustments</a></article>
+        <section class="admin-section admin-quick-panel" id="admin-panel-system" aria-labelledby="admin-heading-system">
+          <div class="admin-section__heading"><p class="admin-section-label">System</p><h2 id="admin-heading-system">Inspect system integrity</h2></div>
+          <div class="admin-quick-grid">
+            <a class="admin-quick-link" href="/admin/system/progression-audit.html"><div class="admin-quick-link-main"><p class="admin-quick-label">Integrity</p><h3>Progression Audit</h3><p>Inspect existing cooldown, XP, stripe, and tier integrity checks.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+            <a class="admin-quick-link" href="/admin/system/xp-master-log.html"><div class="admin-quick-link-main"><p class="admin-quick-label">Audit</p><h3>XP Master Log</h3><p>Review the established read-only XP ledger and receipts.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+            <a class="admin-quick-link" href="/admin/system/xp-adjustments.html"><div class="admin-quick-link-main"><p class="admin-quick-label">Controlled Intervention</p><h3>XP Adjustments</h3><p>Open the existing Admin correction lane for authorized reconciliation.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
           </div>
         </section>
-
-        <section class="admin-section">
-          <div class="admin-section__heading"><p class="admin-section-label">Reference</p><h2>Governance guidance</h2></div>
-          <div class="admin-grid">
-            <article class="admin-card"><p class="admin-card__label">Doctrine</p><h3>Creed · Code · Goal · Mission</h3><p>Review the governance principles that define the Admin role.</p><a class="admin-button" href="/admin/hub/">Open Doctrine</a></article>
-            <article class="admin-card"><p class="admin-card__label">Documents</p><h3>Policies &amp; Templates</h3><p>Open the existing Admin policy, waiver, and reference documents.</p><a class="admin-button" href="/admin/docs/">Open Documents</a></article>
+        <section class="admin-section admin-quick-panel" id="admin-panel-reference" aria-labelledby="admin-heading-reference">
+          <div class="admin-section__heading"><p class="admin-section-label">Reference</p><h2 id="admin-heading-reference">Governance guidance</h2></div>
+          <div class="admin-quick-grid">
+            <a class="admin-quick-link" href="/admin/hub/"><div class="admin-quick-link-main"><p class="admin-quick-label">Doctrine</p><h3>Creed · Code · Goal · Mission</h3><p>Review the governance principles that define the Admin role.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
+            <a class="admin-quick-link" href="/admin/docs/"><div class="admin-quick-link-main"><p class="admin-quick-label">Documents</p><h3>Policies &amp; Templates</h3><p>Open the existing Admin policy, waiver, and reference documents.</p></div><span class="admin-quick-arrow" aria-hidden="true">→</span></a>
           </div>
+        </section>
         </section>
         <section class="portal-commitment" aria-labelledby="commitment-title">
           <img src="/assets/img/brand/sandman-combat-shield-transparent.png" width="84" height="108" alt="" loading="lazy">
@@ -98,38 +104,26 @@
           <div class="commitment-pillars">
             <div>
               <h3>Creed</h3>
-              <p>Protect the standard</p>
               <ul>
-                <li>We protect the principles at the heart of the system.</li>
-                <li>We safeguard the whole system and respect each role.</li>
-                <li>We explain our decisions and take responsibility for them.</li>
+                <li>Protect the principles at the heart of the system and respect each role.</li>
               </ul>
             </div>
             <div>
               <h3>Code</h3>
-              <p>Maintain trust</p>
               <ul>
-                <li>Maintain trust by applying the same rules fairly.</li>
-                <li>Protect private information and keep access secure.</li>
-                <li>Record who made each decision and why.</li>
+                <li>Apply the rules fairly, protect private information, and keep decisions accountable.</li>
               </ul>
             </div>
             <div>
               <h3>Goal</h3>
-              <p>Support execution</p>
               <ul>
-                <li>Remove obstacles that slow teams across the system.</li>
-                <li>Keep academy decisions with academy teams.</li>
-                <li>Make responsibilities clear across roles.</li>
+                <li>Remove obstacles and keep academy decisions with academy teams.</li>
               </ul>
             </div>
             <div>
               <h3>Mission</h3>
-              <p>Protect the future</p>
               <ul>
-                <li>Protect the future by building systems that last.</li>
-                <li>Audit the system and correct what falls short.</li>
-                <li>Document essential work so the next team can carry it forward.</li>
+                <li>Audit, correct, and document systems that last.</li>
               </ul>
             </div>
           </div>
@@ -140,6 +134,7 @@
     <footer class="admin-footer">Sandman System Admin · Governance and oversight</footer>
   </div>
 
+  <script type="module" src="/admin/hub/home-workspace.js"></script>
   <script type="module">
     import { requireAdmin } from "/assets/js/admin-guard.js";
     const shell = document.getElementById("adminShell");
