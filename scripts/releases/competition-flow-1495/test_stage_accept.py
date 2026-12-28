@@ -20,6 +20,41 @@ class Tests(unittest.TestCase):
         with patch.object(s,"get",side_effect=get),patch.object(s,"http") as h:
             with self.assertRaises(RuntimeError):s.cleanup("synthetic",self.records,self.fixture)
             h.assert_not_called()
+    def test_empty_array_rest_round_trip(self):
+        event=self.records["events/"+self.fixture["eventId"]]
+        actual={**event,"teamIds":{"arrayValue":{}}}
+        self.assertTrue(s.same_fixture_fields(actual,event))
+        self.assertTrue(s.same_fixture_fields(event,event))
+        for bad in ({"arrayValue":{"values":[s.val("other")]}},{"mapValue":{}},{"arrayValue":{"values":None}},None):
+            self.assertFalse(s.same_fixture_fields({**event,"teamIds":bad},event))
+        self.assertFalse(s.same_fixture_fields({k:v for k,v in event.items() if k!="teamIds"},event))
+        self.assertFalse(s.same_fixture_fields({**actual,"unexpected":s.val(True)},event))
+        self.assertFalse(s.same_fixture_fields({**actual,"synthetic":s.val(False)},event))
+        self.assertFalse(s.same_fixture_fields({**actual,"seasonYear":{"stringValue":"2026"}},event))
+    def test_recover_exact_failed_run(self):
+        f,records=s.fixtures(s.FAILED_RUN,"staging-coach-wrestling",s.FAILED_DATE)
+        current={p:{"fields":d,"updateTime":"fixture-"+str(i)} for i,(p,d) in enumerate(records.items())}
+        current["events/"+f["eventId"]]["fields"]={**records["events/"+f["eventId"]],"teamIds":{"arrayValue":{}}}
+        def get(token,p):
+            return (200,current[p]) if p in current else (404,{})
+        def commit(token,url,data):
+            self.assertEqual(url,s.DOCS+":commit")
+            self.assertEqual(len(data["writes"]),9)
+            for w in data["writes"]:
+                p=w["delete"].split("/documents/",1)[1]
+                self.assertEqual(w["currentDocument"],{"updateTime":current[p]["updateTime"]})
+                del current[p]
+            return 200,{}
+        with patch.object(s,"get",side_effect=get),patch.object(s,"http",side_effect=commit):
+            s.clean_failed_run("synthetic")
+        self.assertEqual(current,{})
+    def test_recovery_refuses_private_attendance(self):
+        f,records=s.fixtures(s.FAILED_RUN,"staging-coach-wrestling",s.FAILED_DATE)
+        def get(token,p):
+            return (200,{"fields":records[p],"updateTime":"fixture"}) if p in records else (200,{"fields":{},"updateTime":"fixture"})
+        with patch.object(s,"get",side_effect=get),patch.object(s,"http") as h:
+            with self.assertRaises(RuntimeError):s.clean_failed_run("synthetic")
+            h.assert_not_called()
     def test_private_wrong_owner(self):
         f=self.fixture
         d={"synthetic":True,"eventId":f["eventId"],"academyId":f["host"],"boundEvent":{"eventId":f["eventId"],"name":f["eventName"],"locationIds":[s.HOST]},"revision":1,

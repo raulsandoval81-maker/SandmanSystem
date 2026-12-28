@@ -19,6 +19,7 @@ REPO="raulsandoval81-maker/SandmanSystem";APP="52e6126a77614abc540fd6edf46e52049
 INSTALL_DIGEST="81d8b8c99a64925b7ecdad800bc09a61300c355161f09e1838efbe0c665fdc4a"
 WORKFLOW=REPO+"/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"
 ACTION="competition-flow-1495-stage-accept"
+FAILED_RUN="52406962809";FAILED_DATE="2026-12-28"
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise RuntimeError("Unexpected redirect")
 def need(ok,msg):
@@ -105,19 +106,34 @@ def private_row(row,fixture,complete=False):
             need(x["planned"] is True and x["attendance"]==("absent" if k=="absent" else "present") and x["result"]["state"]==expected,"Fixture evidence differed")
         local=rs[fixture["ids"]["local"]]["result"]
         need(local["podium"] and local["note"]=="Synthetic local match observation","Saved match observation missing")
-def cleanup(token,records,fixture):
+def same_fixture_fields(actual,expected):
+    # The Firestore REST response omits the repeated values member for an
+    # empty array. Only the synthetic event's intentionally empty teamIds
+    # has that shape. Everything else, including field types, is exact.
+    if not isinstance(actual,dict):return False
+    actual=dict(actual)
+    if expected.get("teamIds")=={"arrayValue":{"values":[]}} and actual.get("teamIds")=={"arrayValue":{}}:
+        actual["teamIds"]={"arrayValue":{"values":[]}}
+    return json.dumps(actual,sort_keys=True)==json.dumps(expected,sort_keys=True)
+def cleanup(token,records,fixture,allow_attendance=True):
     deletes=[]
     for p,d in records.items():
         status,row=get(token,p)
         if status==404:continue
-        need(status==200 and row.get("fields")==d and row.get("updateTime"),"Fixture differs; no cleanup attempted")
+        need(status==200 and same_fixture_fields(row.get("fields"),d) and row.get("updateTime"),"Fixture differs; no cleanup attempted")
         deletes.append({"delete":DB+"/documents/"+p,"currentDocument":{"updateTime":row["updateTime"]}})
     path="competitionEventAttendance/"+fixture["eventId"];status,row=get(token,path)
     if status!=404:
-        need(status==200 and row.get("updateTime"),"Unverified private attendance entry")
+        need(allow_attendance and status==200 and row.get("updateTime"),"Unexpected private attendance entry; no cleanup attempted")
         private_row(row,fixture);deletes.append({"delete":DB+"/documents/"+path,"currentDocument":{"updateTime":row["updateTime"]}})
     if deletes:need(http(token,DOCS+":commit",{"writes":deletes})[0]==200,"Exact cleanup failed")
     need(all(get(token,p)[0]==404 for p in (*records,path)),"Cleanup readback failed")
+def clean_failed_run(token):
+    # The failed attempt stopped on initial readback, before browser launch.
+    # Do not accept an attendance document or any modified/mismatched fixture.
+    fixture,records=fixtures(FAILED_RUN,"staging-coach-wrestling",FAILED_DATE)
+    cleanup(token,records,fixture,allow_attendance=False)
+    print("Exact previous failed-run staging fixture cleanup verified",flush=True)
 def main(installed,output):
     run=guard(os.environ);last=receipt(installed)
     sys.path.insert(0,str(ROOT.parent/"honor-1129"))
@@ -143,11 +159,13 @@ def main(installed,output):
     fixture,records=fixtures(run,coach)
     path="competitionEventAttendance/"+fixture["eventId"]
     need(all(get(publisher,k)[0]==404 for k in (*records,path)),"Existing fixture path; no changes")
+    need(run!=FAILED_RUN,"A fresh acceptance run is required")
+    clean_failed_run(publisher)
     finished=False
     try:
         create(publisher,records)
         for k,d in records.items():
-            status,row=get(publisher,k);need(status==200 and row.get("fields")==d,"Temporary fixture readback differed")
+            status,row=get(publisher,k);need(status==200 and same_fixture_fields(row.get("fields"),d),"Temporary fixture readback differed")
         endpoint=f"https://us-central1-{PROJECT}.cloudfunctions.net/listCompetitionEvents"
         req={"data":{"scopeAction":"competition-attendance","locationId":HOST,"eventId":fixture["eventId"]}}
         headers={"Origin":ORIGIN}
@@ -166,12 +184,12 @@ def main(installed,output):
         private_row(saved,fixture,True)
         # No athlete changes, including XP, are allowed in the browser test.
         for k,d in records.items():
-            status,actual=get(publisher,k);need(status==200 and actual.get("fields")==d,"Original temporary fixture was modified")
+            status,actual=get(publisher,k);need(status==200 and same_fixture_fields(actual.get("fields"),d),"Original temporary fixture was modified")
         finished=True
     finally:
         cleanup(publisher,records,fixture)
         result={"status":"PASS_COMPETITION_STAGING_ACCEPTANCE" if finished else "STOP_NO_RETRY_COMPETITION_ACCEPTANCE_FAILED","project":PROJECT,"application":APP,"installedRun":52404822281,
-          "syntheticFixtureDocuments":len(records),"cleanupVerified":True,"browserSixStep":finished,"authorizedVisitor":finished,"deniedAndArchivedExcluded":finished,"unauthorizedCoachAndAthleteDenied":finished,
+          "syntheticFixtureDocuments":len(records),"cleanupVerified":True,"priorFixtureCleanupVerified":True,"priorFixtureRun":FAILED_RUN,"browserSixStep":finished,"authorizedVisitor":finished,"deniedAndArchivedExcluded":finished,"unauthorizedCoachAndAthleteDenied":finished,
           "actualResultsPersisted":finished,"xpRequests":0,"productionTouched":False}
         output.write_text(json.dumps(result,sort_keys=True)+"\n");print("Exact temporary staging cleanup verified",flush=True)
 if __name__=="__main__":main(Path(sys.argv[1]),Path(sys.argv[2]))
