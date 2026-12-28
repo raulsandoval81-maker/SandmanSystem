@@ -748,3 +748,20 @@ html:not([data-theme="dark"]) .coach-xp-queue > button:focus-visible {
   outline: 3px solid #9a7110;
   outline-offset: 3px;
 }
+
+/* Athlete-first UI: leave every validation/correction field and existing handler intact. */
+.xp-adjustments-wrap .workspace-heading{margin-bottom:12px}
+.xp-adjustments-wrap .adjustment-card{padding:15px;margin-top:12px}
+.xp-adjustments-wrap .xp-mode-switch{gap:9px;margin-bottom:10px}
+.xp-adjustments-wrap .xp-mode-card{padding:12px}
+.xp-adjustments-wrap .xp-step-panel{padding:14px}
+.xp-adjustments-wrap .adjustment-grid{gap:10px}
+.xp-adjustments-wrap .xp-coach-report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
+.xp-adjustments-wrap .coach-xp-queue{min-width:0;overflow-wrap:anywhere}
+.xp-adjustments-wrap .coach-xp-queue>p{margin:8px 0;font-size:.86rem}
+.xp-adjustments-wrap .xp-inactivity-disclosure{margin-top:14px;padding:10px 12px;border:1px solid var(--management-border,#d8cbae);border-radius:12px;background:var(--management-surface-soft,#faf6ec);color:var(--management-text,#172033)}
+.xp-adjustments-wrap .xp-inactivity-disclosure summary{font-size:.9rem;font-weight:800;cursor:pointer}
+.xp-adjustments-wrap .xp-inactivity-disclosure summary:focus-visible{outline:3px solid var(--management-gold,#b38a16);outline-offset:2px}
+.xp-adjustments-wrap .xp-inactivity-disclosure[open] form{margin-top:11px}
+.xp-adjustments-wrap #selectedAthlete[hidden],.xp-adjustments-wrap #adjustmentPanel[hidden],.xp-adjustments-wrap .xp-step-panel[hidden]{display:none!important}
+@media(max-width:760px){.xp-adjustments-wrap .adjustment-card{padding:12px}.xp-adjustments-wrap .xp-step-panel{padding:11px}}
