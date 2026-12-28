@@ -6,15 +6,15 @@
   <title>Promotions | Sandman</title>
   <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="/assets/css/site.css">
-  <link rel="stylesheet" href="/connect/admissions-requests/admissions-requests.css">
+  <link rel="stylesheet" href="/connect/admissions-requests/admissions-requests.css?v=promotions-compact-20261227">
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="/management/hub/management.css">
   <style>
     /* Promotions campaign card: contrast-safe within the light Management shell. */
     /* Explicit opaque light-mode colors avoid inherited dark-mode and shell overrides. */
     .requests-page .seasonal-campaign-panel {
-      margin: 20px 0;
-      padding: 20px;
+      margin: 12px 0;
+      padding: 12px 14px;
       border: 2px solid #b5a377 !important;
       border-radius: 14px;
       background: #fffdf8 !important;
@@ -28,7 +28,7 @@
       color: #172033 !important;
       opacity: 1 !important;
     }
-    .requests-page .seasonal-campaign-panel > .btn {
+    .requests-page .seasonal-campaign-content > .btn {
       background: #172033 !important;
       border-color: #172033 !important;
       color: #fffdf8 !important;
@@ -40,12 +40,19 @@
     .requests-page .seasonal-campaign-panel .eyebrow {
       color: var(--management-gold, #956c0c) !important;
     }
-    .requests-page .seasonal-campaign-panel > .btn {
+    .requests-page .seasonal-campaign-content > .btn {
       margin: 8px 10px 0 0;
     }
+    .requests-page .seasonal-campaign-panel > summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: #172033 !important;
+    }
+    .requests-page .seasonal-campaign-content { padding-top: 14px; }
+    .requests-page .seasonal-campaign-content h2 { font-size: 1.15rem; }
     @media (max-width: 620px) {
-      .requests-page .seasonal-campaign-panel { padding: 16px; }
-      .requests-page .seasonal-campaign-panel > .btn {
+      .requests-page .seasonal-campaign-panel { padding: 12px; }
+      .requests-page .seasonal-campaign-content > .btn {
         width: 100%;
         margin-right: 0;
       }
@@ -56,7 +63,7 @@
 <body>
   <main class="requests-page">
     <header class="requests-header management-workspace-header">
-      <div><p class="eyebrow">Academy Management</p><h1>Promotions</h1><p>Review promotional offers and seasonal campaign interest in one Management workspace.</p></div>
+      <div><p class="eyebrow">Academy Management</p><h1>Promotions</h1><p>Review current promotional requests and open seasonal campaign details when needed.</p></div>
 
     </header>
     <details class="management-page-guide">
@@ -97,7 +104,17 @@
       </div>
     </details>
 
-    <section class="seasonal-campaign-panel" aria-label="Seasonal campaigns">
+    <h2>Promotional Offers &amp; Requests</h2>
+    <div class="management-page-actions" aria-label="Page actions">
+<a class="btn" href="/connect/try-a-class/">Open Try a Class Form</a>
+<button id="refreshBtn" class="btn" type="button">Refresh</button>
+    </div>
+
+    <section class="summary-grid"><article class="summary-card"><span>All</span><strong id="countAll">0</strong></article><article class="summary-card"><span>New</span><strong id="countNew">0</strong></article><article class="summary-card"><span>Approved</span><strong id="countApproved">0</strong></article><article class="summary-card"><span>Scheduled</span><strong id="countScheduled">0</strong></article></section>
+    <section class="toolbar"><label>Search<input id="searchInput" type="search" placeholder="Search contact, athlete, email, phone, or program..."></label><label>Request Type<select id="typeFilter"><option value="all">All Types</option><option value="REQUESTED_INTRO">Requested Intro</option><option value="PROMOTIONAL_INTRO">Promotional Intro</option><option value="OPEN_PRACTICE">Open Practice</option><option value="SEASONAL_INTEREST">Seasonal Interest</option></select></label><label>Status<select id="statusFilter"><option value="all">All Statuses</option><option value="new">New</option><option value="under_review">Under Review</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="proposal_ready">Proposal Ready</option><option value="enrolled">Enrolled</option><option value="closed">Closed</option></select></label></section>
+    <details class="seasonal-campaign-panel" aria-label="Seasonal campaigns">
+      <summary>Seasonal campaigns · Winter Wrestling</summary>
+      <div class="seasonal-campaign-content">
       <p class="eyebrow">Seasonal Campaigns</p>
       <h2>Winter Wrestling · November 16, 2026–February 27, 2027</h2>
       <p><strong>Four free introductory days:</strong> November 16–19, 2026. <strong>Core season:</strong> November 30, 2026–February 27, 2027. Ages 7–13. Limited to the first 40 athletes, subject to confirmation.</p>
@@ -108,15 +125,8 @@
       <p>Competition fees and competition attire are separate. Family pricing, scholarships, availability, and late-enrollment adjustments require Management review. Saved request offer labels are historical and must not override current server-side proposal pricing.</p>
       <p><strong>Management process:</strong> Confirm campaign attribution and the family's details. Route qualified seasonal inquiries to the verified Prospect Builder; do not apply a trial-offer discount or a monthly membership checkout automatically. An interest request does not reserve a roster space.</p>
       <a class="btn" href="/promotions/winter-wrestling/">Open Winter Wrestling Interest Form</a><a class="btn" href="/connect/interest/">General Interest Form</a>
-    </section>
-    <h2>Promotional Offers &amp; Requests</h2>
-    <div class="management-page-actions" aria-label="Page actions">
-<a class="btn" href="/connect/try-a-class/">Open Try a Class Form</a>
-<button id="refreshBtn" class="btn" type="button">Refresh</button>
-    </div>
-
-    <section class="summary-grid"><article class="summary-card"><span>All</span><strong id="countAll">0</strong></article><article class="summary-card"><span>New</span><strong id="countNew">0</strong></article><article class="summary-card"><span>Approved</span><strong id="countApproved">0</strong></article><article class="summary-card"><span>Scheduled</span><strong id="countScheduled">0</strong></article></section>
-    <section class="toolbar"><label>Search<input id="searchInput" type="search" placeholder="Search contact, athlete, email, phone, or program..."></label><label>Request Type<select id="typeFilter"><option value="all">All Types</option><option value="REQUESTED_INTRO">Requested Intro</option><option value="PROMOTIONAL_INTRO">Promotional Intro</option><option value="OPEN_PRACTICE">Open Practice</option><option value="SEASONAL_INTEREST">Seasonal Interest</option></select></label><label>Status<select id="statusFilter"><option value="all">All Statuses</option><option value="new">New</option><option value="under_review">Under Review</option><option value="approved">Approved</option><option value="declined">Declined</option><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="proposal_ready">Proposal Ready</option><option value="enrolled">Enrolled</option><option value="closed">Closed</option></select></label></section>
+      </div>
+    </details>
     <p id="pageStatus" class="page-status" role="status" aria-live="polite"></p>
     <section id="requestList" class="request-list"></section>
   </main>
