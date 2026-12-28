@@ -1,0 +1,63 @@
+name: Competition source protected read-only audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/competition-source-readonly.yml'
+      - 'scripts/production/competition_source_audit.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      audit_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: competition-source-readonly
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/production
+      - run: python3 scripts/production/competition_source_audit.py selftest
+  read-source:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.audit_approval == 'AUDIT_COMPETITION_SOURCE_READ_ONLY'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      AUDIT_APPROVAL: ${{ inputs.audit_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/production
+            scripts/staging
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Read four exact callable archives and public Hosting hashes
+        run: python3 scripts/production/competition_source_audit.py audit "$RUNNER_TEMP/competition-source-audit"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: competition-source-readonly-${{ github.run_id }}
+          path: ${{ runner.temp }}/competition-source-audit
+          retention-days: 7
