@@ -67,3 +67,27 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 40); do if curl -s --max-time 1 http://127.0.0.1:8878/ >/dev/null; then break; fi; sleep .5; done
           FIRESTORE_EMULATOR_HOST=127.0.0.1:8878 GCLOUD_PROJECT=demo-competition-rules python3 scripts/releases/competition-flow-1495/test_stage_rules.py
+
+
+  signed-in-acceptance-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact installed receipt and synthetic browser/cleanup policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/releases/competition-flow-1495/download_install.sh "$RUNNER_TEMP/competition-install.zip"
+          python3 scripts/releases/competition-flow-1495/test_stage_accept.py "$RUNNER_TEMP/competition-install.zip"
+          node --test scripts/releases/competition-flow-1495/browser_policy.test.mjs
+          node --check scripts/releases/competition-flow-1495/stage_browser.mjs
