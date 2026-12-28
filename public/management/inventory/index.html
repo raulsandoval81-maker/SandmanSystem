@@ -8,15 +8,27 @@
 <link rel="stylesheet" href="/assets/css/management-ui.css">
 <link rel="stylesheet" href="/management/hub/management.css">
 <link rel="stylesheet" href="./inventory.css?v=inventory-compact-20261227">
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 <body data-management-area="inventory">
 <main class="inventory-wrap">
-  <header class="inventory-heading">
+  <header class="management-guide-group inventory-heading">
     <p class="eyebrow">Operations · Physical Stock</p>
     <h1>Shirt Inventory</h1>
     <p>Review stock by group, color and size. Record receipts, issues and corrections in the location ledger.</p>
     <p id="inventoryScope" class="identity">Verifying Management access…</p>
-  </header>
+  
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review stock</strong><p>Filter existing shirts by age group, color and size. Review totals, low stock and recent movements.</p></div>
+    <div class="management-page-guide__section"><strong>Record a verified movement</strong><p>Use the existing receipt, issue, return, damage or count-correction workflow. Link an existing athlete ID only when appropriate. The opening count can be imported only once per location.</p></div>
+    <div class="management-page-guide__section"><strong>Respect authority</strong><p>Only authorized location inventory is managed here. Issuing a shirt never changes XP, stripes, rank, enrollment or billing.</p></div>
+    </div>
+  </details>
+</div>
+</header>
   <p class="inventory-status" id="inventoryStatus" role="status" aria-live="polite">Loading inventory…</p>
   <section class="inventory-summary" aria-label="Current inventory totals">
     <article><span>Shirts on hand</span><strong id="totalStock">—</strong></article>
