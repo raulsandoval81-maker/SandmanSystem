@@ -31,13 +31,39 @@ def route(request):
         body += f'<script type="module" src="{FRAME}"></script>'
     request.fulfill(body=body,content_type="text/html")
 
+def assert_contrast(page, selector):
+    """Check solid backgrounds on the named controls, including inherited colors."""
+    colors = page.locator(selector).first.evaluate("""el => {
+        const fg = getComputedStyle(el).color;
+        for (let node=el; node; node=node.parentElement) {
+          const bg = getComputedStyle(node).backgroundColor;
+          if (bg.startsWith('rgb(')) return [fg,bg];
+        }
+        return [fg,'rgb(255, 255, 255)'];
+    }""")
+    def luminance(rgb):
+        channels = [int(value)/255 for value in re.findall(r"\d+",rgb)]
+        return sum(weight*(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4)
+                   for v,weight in zip(channels,[0.2126,0.7152,0.0722],strict=True))
+    low, high = sorted(map(luminance, colors))
+    assert (high+0.05)/(low+0.05)>=4.5, (selector,colors)
+
 def check(page,width):
     page.set_default_timeout(4000)
     page.set_viewport_size({"width":width,"height":800})
     page.route("**/*",route)
     page.goto(ORIGIN+INBOX)
+    page.evaluate("""async () => {
+      const {mountFrame} = await import('/assets/js/portal-frame.js');
+      mountFrame({role:"Management", header:document.querySelector(".management-header"),
+        toggle:document.querySelector("#menuToggleBtn"), drawer:document.querySelector("#managementSidebar"),
+        host:document.querySelector(".management-main")});
+    }""")
+    page.wait_for_function("Array.from(document.styleSheets).some(s => s.href?.endsWith('/portal-frame.css'))")
     page.select_option('.management-preferences [name=language]', 'es', force=True)
     page.select_option('.management-preferences [name=appearance]', 'night', force=True)
+    assert_contrast(page,"#messageSearch")
+    assert_contrast(page,".inbox-view.is-active")
     page.fill('#messageSearch','Guide · FEAR')
     page.evaluate("""() => {
       document.querySelector('#formStatus').textContent='Select a message first.';
@@ -55,12 +81,16 @@ def check(page,width):
     page.wait_for_selector('.management-preferences')
     page.wait_for_function("document.querySelector('#coachConversationList').textContent.includes('Aún no hay conversaciones.')")
     assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(12, 16, 23)"
+    assert_contrast(page,".cc-heading h1")
+    assert_contrast(page,".standalone-management select")
     page.goto(ORIGIN+CC+"?sample=1")
     page.wait_for_selector('.management-preferences')
     assert page.locator('.history strong').text_content()=='Messages'
     assert 'Guide' in page.locator('.history small').text_content()
     page.select_option('.management-preferences [name=appearance]', 'day', force=True)
     assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(244, 241, 232)"
+    assert_contrast(page,".history small")
+    assert_contrast(page,".cc-heading h1")
     for path in [CC,'communications/safety-review.html','intake-management/parent-link-tool.html']:
         page.goto(ORIGIN+path)
         page.wait_for_selector('.management-preferences')

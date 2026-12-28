@@ -1061,14 +1061,14 @@ body.management-inbox-page .inbox-layout .message-item__chevron {
   border-color: var(--management-border-strong);
 }
 body.management-inbox-page .inbox-layout :is(#suggestedResponseText,#suggestedResponseSelect,#coachSelect,#messageSearch,#managementNotes,#passPaymentUrl) {
-  background: #fff !important;
+  background: var(--inbox-field-bg, #fff) !important;
   color: var(--management-text) !important;
   -webkit-text-fill-color: var(--management-text) !important;
   border-color: var(--management-border-strong) !important;
 }
 body.management-inbox-page .inbox-layout #messageSearch::placeholder {
-  color: #667085 !important;
-  -webkit-text-fill-color: #667085 !important;
+  color: var(--inbox-placeholder, #667085) !important;
+  -webkit-text-fill-color: var(--inbox-placeholder, #667085) !important;
 }
 body.management-inbox-page :is(.inbox-layout,.inbox-header) .button-secondary {
   background: var(--management-surface-soft) !important;
@@ -1149,6 +1149,9 @@ body.management-inbox-page .inbox-layout :is(#markRespondedButton,#closeMessageB
     --gold: #fed77c;
     --management-success: #a8d9ad;
     --management-danger: #ffaca4;
+    --management-danger-soft: #431d24;
+    --inbox-field-bg: var(--management-surface-soft);
+    --inbox-placeholder: #bdc8d8;
     background: var(--management-bg) !important;
   }
   :root[data-management-theme="night"] .management-inbox-page :is(.section-label,.eyebrow,.message-item__topic,.inbox-view.is-active,.message-item__chevron) {
