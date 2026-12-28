@@ -1,4 +1,4 @@
-name: Competition workflow staging read-only checks
+name: Competition workflow staging compatibility checks
 on:
   pull_request:
     branches: [main]
@@ -24,9 +24,46 @@ jobs:
           old=subprocess.check_output(["git","show","HEAD:.github/workflows/staging-xp-http-bootstrap.yml"]).decode()
           assert old.count("  competition-flow-1495-readonly:")==1
           assert old.count("          - competition-flow-1495-readonly\n")==1
-          new=old[old.index("  competition-flow-1495-readonly:"):]
+          new=old[old.index("  competition-flow-1495-readonly:"):old.index("  competition-flow-1495-stage-install:")]
           assert "environment: staging" in new
           assert "sandmandashboard" not in new
           assert "competition_flow_staging_readonly.py audit" in new
           assert "firebase deploy" not in new and "functions deploy" not in new
           PY
+
+
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify exact stage candidate and synthetic-only guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/releases/competition-flow-1495/download_audits.sh "$RUNNER_TEMP/competition-audits"
+          python3 scripts/releases/competition-flow-1495/test_stage_package.py "$RUNNER_TEMP/competition-audits/stage.zip" "$RUNNER_TEMP/competition-audits/competition.zip" scripts/production/competition-attendance
+      - name: Test exact active staging rules locally; no cloud database
+        run: |
+          set -euo pipefail
+          unzip -p "$RUNNER_TEMP/competition-audits/stage.zip" active.firestore.rules > "$RUNNER_TEMP/staging.firestore.rules"
+          echo "ac2dc2ad20d61011ede1fdefc00f52837867495a0b1c32338c219b13be774c74  $RUNNER_TEMP/staging.firestore.rules" | sha256sum -c
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/competition-rules-emulator.jar"
+          java -jar "$RUNNER_TEMP/competition-rules-emulator.jar" --host=127.0.0.1 --port=8878 --project_id=demo-competition-rules --rules="$RUNNER_TEMP/staging.firestore.rules" >"$RUNNER_TEMP/rules-emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -s --max-time 1 http://127.0.0.1:8878/ >/dev/null; then break; fi; sleep .5; done
+          FIRESTORE_EMULATOR_HOST=127.0.0.1:8878 GCLOUD_PROJECT=demo-competition-rules python3 scripts/releases/competition-flow-1495/test_stage_rules.py
