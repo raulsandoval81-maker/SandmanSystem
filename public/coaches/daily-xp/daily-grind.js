@@ -1,10 +1,10 @@
+import { subscribeScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js";
+import { XP_URL } from "/assets/js/coach-endpoints.js";
 // public/coaches/daily-xp/daily-grind.js
 
 import {
   db,
-  auth,
   collection,
-  onSnapshot,
   getDocs,
   getDoc,
   query,
@@ -107,6 +107,56 @@ const btnHon5    = document.getElementById("btnHon5");
 const clinicOnly = new URLSearchParams(window.location.search).get("category") === "weekend-clinic"
   && !requestedAttendanceSessionId();
 const clinicButton = document.getElementById("weekendClinic");
+const clinicSetup = document.getElementById("clinicSetup");
+const clinicHost = document.getElementById("clinicHost");
+const clinicHostOptions = document.getElementById("clinicHostOptions");
+const clinicDiscipline = document.getElementById("clinicDiscipline");
+let clinicRosterSequence = 0;
+let loadedClinicContext = null;
+
+function currentClinicContext() {
+  return { hostLocationId: String(clinicHost?.value || "").trim().toLowerCase(),
+    discipline: String(clinicDiscipline?.value || "").trim() };
+}
+
+function escapeClinicText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+}
+async function reloadClinicRoster() {
+  if (isSaving) return;
+  const seq = ++clinicRosterSequence;
+  loadedClinicContext = null;
+  roster = []; filtered = []; render(filtered);
+  if (clinicButton) clinicButton.disabled = true;
+  const context = currentClinicContext();
+  if (!context.hostLocationId || !context.discipline) {
+    setStatus("Choose the host academy and clinic discipline.");
+    return;
+  }
+  setStatus("Loading authorized clinic roster…");
+  try {
+    const access = await requireDailyGrindCoach();
+    const token = await access.user.getIdToken();
+    const response = await fetch(XP_URL, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ data: { action: "listWeekendClinicRoster", ...context } }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok || !Array.isArray(data.athletes) ||
+        data.hostLocationId !== context.hostLocationId || data.discipline !== context.discipline) {
+      throw new Error(data.error || "Clinic roster could not be verified.");
+    }
+    if (seq !== clinicRosterSequence || JSON.stringify(context) !== JSON.stringify(currentClinicContext())) return;
+    roster = data.athletes;
+    loadedClinicContext = context;
+    if (clinicButton) clinicButton.disabled = false;
+    applyFilterAndRender();
+  } catch (error) {
+    if (seq !== clinicRosterSequence) return;
+    setStatus(error?.message || "Unable to load the authorized clinic roster.");
+  }
+}
 const ALL_PILLS = [
   clinicButton,
   btnGrind20,
@@ -167,7 +217,7 @@ function selectedJourneyDiscipline() {
 
 function requestCoachVerifiedPracticeEvidence(clinic = false) {
   const discipline = normalizeDisciplineId(
-    selectedJourneyDiscipline()
+    clinic ? currentClinicContext().discipline : selectedJourneyDiscipline()
   );
   if (!discipline) {
     setStatus("Coach-Verified Practice requires a selected discipline.");
@@ -197,7 +247,12 @@ function requestCoachVerifiedPracticeEvidence(clinic = false) {
   }
 
   let durationMinutes;
+  const clinicContext = clinic ? currentClinicContext() : null;
   if (clinic) {
+    if (!loadedClinicContext || JSON.stringify(loadedClinicContext) !== JSON.stringify(clinicContext)) {
+      setStatus("Load the authorized clinic roster before verifying the session.");
+      return null;
+    }
     const day = new Date(sessionDateKey + "T12:00:00Z").getUTCDay();
     if (sessionDateKey !== pacificDateKey() || ![6, 0].includes(day)) {
       setStatus("Verify a Weekend Clinic on its Saturday or Sunday (Pacific time).");
@@ -213,14 +268,14 @@ function requestCoachVerifiedPracticeEvidence(clinic = false) {
     "Confirm Coach-Verified Practice\n" +
     `Date: ${sessionDateKey}\n` +
     `Discipline: ${discipline}\n` +
-    `Practice: ${practiceKey}` + (clinic ? `\nWeekend Clinic: ${durationMinutes} minutes` : "")
+    `Practice: ${practiceKey}` + (clinic ? `\nHost: ${clinicContext.hostLocationId}\nWeekend Clinic: ${durationMinutes} minutes` : "")
   );
   return confirmed ? {
     source: COACH_VERIFIED_PRACTICE_SOURCE,
     sessionDateKey,
     discipline,
     practiceKey,
-    ...(clinic ? { durationMinutes } : {})
+    ...(clinic ? { durationMinutes, hostLocationId: clinicContext.hostLocationId } : {})
   } : null;
 }
 
@@ -382,6 +437,17 @@ function render(list) {
   }
 
 
+  if (clinicOnly) {
+    rowsEl.innerHTML = list.map(a => `<tr data-id="${escapeClinicText(a.id)}">
+      <td><input type="checkbox" class="pick" data-id="${escapeClinicText(a.id)}"></td>
+      <td><div class="ath-name">${escapeClinicText(a.publicName)}</div>
+      <div class="sub">${escapeClinicText(a.id)} · ${a.attendanceEligibility === "visitor" ? "Approved visitor · " + escapeClinicText(a.homeLocationId) : "Local athlete"}</div></td>
+      <td>${escapeClinicText(a.rankName || a.tier)} / ${escapeClinicText(a.trackBase)}</td>
+      <td><div class="coach-xp-card"><strong>Combat:</strong> ${Number(a.xp || 0)}</div></td>
+    </tr>`).join("");
+    updateSessionBar();
+    return;
+  }
   rowsEl.innerHTML = list.map((a) => {
     const uid = a.uidCode || a.uid || a.id;
     const name = a.publicName || a.fullName || uid;
@@ -425,6 +491,12 @@ const stars =
 
 function applyFilterAndRender() {
   const q = String(searchEl?.value || "").toLowerCase().trim();
+  if (clinicOnly) {
+    filtered = roster.filter(a => !q || (`${a.publicName} ${a.id}`).toLowerCase().includes(q));
+    render(filtered);
+    if (loadedClinicContext) setStatus(`Ready · ${filtered.length} eligible clinic athlete(s)`);
+    return;
+  }
   const wantedJourney = String(journeyFilterEl?.value || "all").toLowerCase();
 
   if (wantedJourney === "all") {
@@ -686,10 +758,9 @@ function subscribe() {
 
   setStatus("Loading athletes…");
 
-  const colRef = collection(db, "athletes");
+  if (clinicOnly) { void reloadClinicRoster(); return; }
 
-  unsub = onSnapshot(
-    colRef,
+  unsub = subscribeScopedCoachAthletes(
     (snap) => {
       roster = snap.docs.map((d) => ({
         id: d.id,
@@ -735,7 +806,7 @@ function syncPillsToLane() {
     return;
   }
   if (lane === "combat") {
-    setPillVisible(clinicButton, !activeAttendanceSession.id);
+    // The clinic-only link opens the location-verified roster. Ordinary Daily Grind has no clinic award button.
     const duration =
       Number(activeAttendanceSession.durationMinutes || 60);
 
@@ -881,6 +952,7 @@ async function issueAwardForSelection(award) {
   }
 
   isSaving = true;
+  if (clinicOnly) { clinicHost.disabled = true; clinicDiscipline.disabled = true; }
 
   const mode = String(modeEl?.value || "auto").toLowerCase();
 
@@ -898,7 +970,7 @@ async function issueAwardForSelection(award) {
     const a = athleteById(id);
     if (!a) continue;
 
-    const uid = a.uidCode || a.uid || a.id;
+    const uid = award.clinic ? a.id : (a.uidCode || a.uid || a.id);
 
     const amt =
       mode === "auto"
@@ -1018,6 +1090,7 @@ async function issueAwardForSelection(award) {
   });
 
   isSaving = false;
+  if (clinicOnly) { clinicHost.disabled = false; clinicDiscipline.disabled = false; }
 }
 
 function bindPill(btn) {
@@ -1054,13 +1127,24 @@ laneEl?.addEventListener("change", syncPillsToLane);
 
 async function bootstrapDailyGrind() {
   try {
-    await requireDailyGrindCoach();
+    const access = await requireDailyGrindCoach();
+    if (clinicOnly) {
+      clinicSetup.hidden = false;
+      journeyFilterEl.hidden = true;
+      const locations = [...new Set(access.scope?.locationIds || [])];
+      for (const id of locations) {
+        const option = document.createElement("option"); option.value = id; clinicHostOptions.append(option);
+      }
+      if (locations.length === 1 && !access.isSystemAdmin) clinicHost.value = locations[0];
+      clinicHost.addEventListener("change", reloadClinicRoster);
+      clinicDiscipline.addEventListener("change", reloadClinicRoster);
+    }
 
     syncPillsToLane();
     subscribe();
 
     clinicButton?.addEventListener("click", () => {
-      if (!activeAttendanceSession.id) issueAwardForSelection({ kind: "WEEKEND_CLINIC", clinic: true });
+      if (clinicOnly && loadedClinicContext && !activeAttendanceSession.id) issueAwardForSelection({ kind: "WEEKEND_CLINIC", clinic: true });
     });
     bindPill(btnGrind20);
     bindPill(btnGrind15);

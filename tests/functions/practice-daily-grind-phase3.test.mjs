@@ -31,9 +31,10 @@ test("readiness completion verifies durable attendance receipts and never closes
   assert.doesNotMatch(operation, /status:\s*"closed"|liveSessions|closePracticeSession/);
 });
 
-test("attendance receipt identity and XP policy formulas remain unchanged", async () => {
+test("attendance receipt identity and ordinary F8 amount policy remain unchanged; approved clinics are explicit", async () => {
   const source = await read("functions/src/services/authoritativeXpService.ts");
   assert.match(source, /return `attendance:\$\{requiredString\(request\.meta\.attendanceSessionId/);
-  assert.match(source, /const approved = base === "F8" \? \[\.\.\.F8_SOURCE_XP_VALUES\.combatPractice\] : \[5, 10, 15, 20\]/);
+  assert.match(source, /const approved = base === "F8" && !clinic \? \[\.\.\.F8_SOURCE_XP_VALUES\.combatPractice\] : \[5, 10, 15, 20\]/);
+  assert.match(source, /const clinic = request\.meta\.source === COACH_VERIFIED_PRACTICE_SOURCE && request\.meta\.practiceCategory === "weekend-clinic"/);
   assert.match(source, /MONTHLY_ATTENDANCE_CAP_REACHED/);
 });

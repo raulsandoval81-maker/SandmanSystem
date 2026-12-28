@@ -1,6 +1,7 @@
 import { getApp } from "firebase-admin/app";
 import { pendingSessionAutoAward } from "./sessionAutoAwardPolicy";
 import { honorSessionIdentity } from "./honorSessionIdentity";
+import { requireClinicAwardAccess } from "./weekendClinicAccess";
 import { athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
 import { staffHasLocation, normalizeStaffRole, normalizeStaffList } from "./staffAuthorization";
 import { SPARTAN_SOURCE, requireSpartanCoach, requireSpartanYouthEligibility, spartanAward, spartanRefs, spartanSessionNumber } from "./spartanSessions";
@@ -855,6 +856,7 @@ async function awardWithEvidence(
             throw new HttpsError("failed-precondition", "CLINIC_REQUIRES_CURRENT_PACIFIC_DATE");
           }
           request.amount = weekendClinicXp(trustedPracticeDayKey, request.meta.durationMinutes);
+          Object.assign(request.meta, await requireClinicAwardAccess(tx, db, coachUid, request.uid, athlete, request.meta, now.toDate()));
         } else if (!isPracticeDayAllowed(trustedPracticeDayKey)) {
           throw new HttpsError(
             "failed-precondition", "COACH_VERIFIED_PRACTICE_BLOCKED_SUNDAY"
