@@ -8,55 +8,31 @@
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="./members.css?v=member-access-20261227">
   <link rel="stylesheet" href="/management/hub/management.css">
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 <body>
   <main class="members-wrap">
 
 
-    <header class="members-header">
+    <header class="management-guide-group members-header">
       <p class="eyebrow">Academy Management · Members</p>
       <h1>Member Access</h1>
       <p>Find an existing athlete and manage Parent and Athlete login access.</p>
       <p id="managerIdentity" class="identity">Verifying Management access…</p>
-    </header>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Find an existing member</strong><p>Search by Athlete ID or name. Review Parent and Athlete access, send or resend first-time access, record Parent approval for direct Athlete access under age 14 when required, or send recovery for an active account.</p></div>
+    <div class="management-page-guide__section"><strong>Continue the access workflow</strong><p>The member uses the issued or recovered account. For a later guardian relationship, open Parent / Guardian Connection.</p></div>
+    <div class="management-page-guide__section"><strong>Respect authority</strong><p>Management administers existing account access; required Parent approval still controls direct Athlete access. Do not recreate enrollment, change pricing, billing, membership, progression, rank, XP or the athlete record here.</p></div>
+    </div>
+  </details>
+</div>
+</header>
 
-    <details class="management-page-guide">
-      <summary>
-        <span>How this page works</span>
-        <span
-          class="management-page-guide__hint"
-          aria-hidden="true"
-        >
-          Instructions
-        </span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Manage Parent and Athlete login access for a member who already exists in Sandman.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Search by Athlete ID or name, review Parent and Athlete access status, send or resend first-time access, record Parent approval for direct Athlete access under age 14 when required, and send password recovery for an active account.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>The member uses the issued or recovered account to access the appropriate Sandman experience. Any change to enrollment, membership, billing, athlete progression, or XP continues in its owning Management workflow.</p>
-        </div>
-
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>Management owns account-access administration for existing records. Parent approval controls direct Athlete access when required by policy. Account access does not grant authority to change enrollment, billing, progression, rank, or XP.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Members manages account access only. It does not recreate enrollment, change membership or pricing, alter rank or XP, change athlete progression, or replace the athlete record.</p>
-        </div>
-      </div>
-    </details>
+    
 
     <form id="memberSearchForm" class="search-panel" role="search">
       <label for="memberSearch">Athlete ID or name</label>
