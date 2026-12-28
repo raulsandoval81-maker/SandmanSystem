@@ -35,10 +35,16 @@ function language() {
   return document.documentElement.lang === "es" ? "es" : "en";
 }
 
-function setStatus(message, type = "") {
+let activeStatus;
+document.addEventListener("sandman:language-changed", () => {
+  if (activeStatus && statusElement) statusElement.textContent = activeStatus[language()];
+});
+
+function setStatus(en, es, type = "") {
   if (!statusElement) return;
 
-  statusElement.textContent = message;
+  activeStatus = { en, es };
+  statusElement.textContent = activeStatus[language()];
   statusElement.classList.remove("is-success", "is-error");
 
   if (type) {
@@ -91,9 +97,8 @@ form?.addEventListener("submit", async (event) => {
   // reportValidity() path. This gives the visitor a precise message.
   if (!email || !emailInput?.checkValidity()) {
     setStatus(
-      language() === "es"
-        ? "Ingresa un correo electrónico válido."
-        : "Enter a valid email address.",
+      "Enter a valid email address.",
+      "Ingresa un correo electrónico válido.",
       "error"
     );
 
@@ -103,9 +108,8 @@ form?.addEventListener("submit", async (event) => {
 
   if (!consentInput?.checked) {
     setStatus(
-      language() === "es"
-        ? "Acepta recibir actualizaciones para continuar."
-        : "Please agree to receive updates to continue.",
+      "Please agree to receive updates to continue.",
+      "Acepta recibir actualizaciones para continuar.",
       "error"
     );
 
@@ -116,9 +120,8 @@ form?.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
 
   setStatus(
-    language() === "es"
-      ? "Guardando tu suscripción..."
-      : "Saving your subscription..."
+    "Saving your subscription...",
+      "Guardando tu suscripción..."
   );
 
   try {
@@ -295,9 +298,8 @@ form?.addEventListener("submit", async (event) => {
     form.reset();
 
     setStatus(
-      language() === "es"
-        ? "Listo. Te mantendremos informado."
-        : "You’re subscribed. We’ll keep you updated.",
+      "You’re subscribed. We’ll keep you updated.",
+      "Listo. Te mantendremos informado.",
       "success"
     );
 
@@ -308,9 +310,8 @@ form?.addEventListener("submit", async (event) => {
     );
 
     setStatus(
-      language() === "es"
-        ? "No pudimos guardar tu correo. Inténtalo de nuevo."
-        : "We could not save your email. Please try again.",
+      "We could not save your email. Please try again.",
+      "No pudimos guardar tu correo. Inténtalo de nuevo.",
       "error"
     );
 

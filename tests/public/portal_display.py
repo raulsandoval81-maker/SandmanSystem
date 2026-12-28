@@ -115,6 +115,11 @@ def run(p, width):
         p.select_option("select[data-athlete-language]", "en",force=True)
         assert p.locator("#journeyProgress strong").text_content()=="My Progress"
     p.goto(ORIGIN+"/index.html")
+    # Exercise real public validation with an offline module and no submission.
+    newsletter = (ROOT/"assets/js/home-newsletter.js").read_text().split('from "/assets/js/firebase-init.js";',1)[1]
+    p.add_script_tag(type="module",content=newsletter)
+    p.locator("#homeNewsletterForm").evaluate("e=>e.dispatchEvent(new Event('submit',{cancelable:true}))")
+    assert p.locator("#homeNewsletterStatus").text_content()=="Enter a valid email address."
     p.fill("#academyCity","Testville")
     p.locator(".finder__button").click()
     p.wait_for_selector("#academyResultLink")
@@ -123,6 +128,7 @@ def run(p, width):
     assert p.locator("#academyResultStatus").text_content()=="Inscripciones abiertas"
     assert p.locator("#academyResultLink").get_attribute("href")=="/test-only/"
     assert p.input_value("#academyCity")=="Testville"
+    assert p.locator("#homeNewsletterStatus").text_content()=="Ingresa un correo electrónico válido."
     assert p.locator("[data-theme-toggle]").first.get_attribute("aria-label")=="Cambiar al modo noche"
     assert p.locator('[data-lang-block="en"]').first.evaluate("e=>e.classList.contains('hidden-lang')")
     p.locator("[data-theme-toggle]").first.click()

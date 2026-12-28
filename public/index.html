@@ -1426,7 +1426,16 @@ html[data-theme="light"] .gateway-title{
     const interestLabels = new Map([["combat","Combat"],["academy","Academy"],["fitness","Fitness"]]);
     const language = () => document.documentElement.lang === "es" ? "es" : "en";
     const clean = value => String(value || "").trim();
-    const announce = (en,es) => { expansionStatus.textContent = language() === "es" ? es : en; };
+    let activeAnnouncement;
+    const announce = (en, es) => {
+      activeAnnouncement = { en, es };
+      expansionStatus.textContent = activeAnnouncement[language()];
+    };
+    document.addEventListener("sandman:language-changed", () => {
+      if (activeAnnouncement && expansionStatus?.textContent) {
+        expansionStatus.textContent = activeAnnouncement[language()];
+      }
+    });
 
     function showExpansionForm() {
       if (!expansionForm || !clean(cityInput?.value)) return;
