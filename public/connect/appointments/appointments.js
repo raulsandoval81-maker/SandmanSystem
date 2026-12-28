@@ -22,6 +22,7 @@ const appointmentList =
 
 const pageStatus =
   document.getElementById("pageStatus");
+const appointmentCount = document.getElementById("appointmentCount");
 
 const refreshBtn =
   document.getElementById("refreshBtn");
@@ -116,41 +117,26 @@ function setStatus(message = "", isError = false) {
 
 function labelForProgram(program = "") {
   const labels = {
-    "zero2hero-wrestling":
-      "Road2Champion Wrestling",
-
-    "zero2hero-boxing":
-      "Road2Champion Boxing",
-
-    "zero2hero-muay-thai":
-      "Road2Champion Muay Thai",
-
-    "path2legend-wrestling":
-      "Path2Legend Wrestling",
-
-    "path2legend-boxing":
-      "Path2Legend Boxing",
-
-    "path2legend-muay-thai":
-      "Path2Legend Muay Thai",
-
-    "quest2mastery-mma":
-      "Quest2Mastery MMA",
-
-    "quest2mastery-sub-grappling":
-      "Quest2Mastery Submission Grappling",
-
-    "quest2mastery-submission-grappling":
-      "Quest2Mastery Submission Grappling",
-
-    fitness:
-      "Everyday Fitness",
-
-    "not-sure":
-      "Not Sure"
+    "zero2hero-wrestling": "Wrestling · Road2Champion",
+    "z2h-wrestling": "Wrestling · Road2Champion",
+    "zero2hero-boxing": "Boxing · Road2Champion",
+    "zero2hero-muay-thai": "Muay Thai · Road2Champion",
+    "zero2hero-kickboxing": "Muay Thai · Road2Champion",
+    "z2h-kickboxing": "Muay Thai · Road2Champion",
+    "z2h-muay-thai": "Muay Thai · Road2Champion",
+    "path2legend-wrestling": "Wrestling · Path2Legend",
+    "p2l-wrestling": "Wrestling · Path2Legend",
+    "path2legend-boxing": "Boxing · Path2Legend",
+    "p2l-boxing": "Boxing · Path2Legend",
+    "path2legend-muay-thai": "Muay Thai · Path2Legend",
+    "quest2mastery-mma": "MMA · Quest2Mastery",
+    "quest2mastery-sub-grappling": "Submission Grappling · Quest2Mastery",
+    "quest2mastery-submission-grappling": "Submission Grappling · Quest2Mastery",
+    fitness: "Fitness",
+    "learning-more": "Learning More",
+    "not-sure": "Not Sure"
   };
-
-  return labels[program] || program || "—";
+  return Object.hasOwn(labels, program) ? labels[program] : program || "—";
 }
 
 function labelForIntent(intent = "") {
@@ -578,8 +564,14 @@ async function loadSelectedLead() {
 
   if (selectedLeadSummary) {
 selectedLeadSummary.innerHTML = `
-<div class="appointment-card">
-
+<div class="appointment-card appointment-selected-source">
+  <div class="appointment-selected-heading">
+    <h3>${esc(selectedLead.athleteName || "Unnamed Athlete")}</h3>
+    <p>Guardian: ${esc(selectedLead.parentName || "—")} · ${esc(labelForProgram(selectedLead.programInterest))}</p>
+  </div>
+  <details class="appointment-details">
+    <summary>Contact, preferences &amp; experience</summary>
+    <div class="appointment-selected-details">
   <h4>Athlete Information</h4>
 
   <p>
@@ -713,7 +705,9 @@ ${esc(
         : ""
     }
 
-  </div>
+      </div>
+  </details>
+</div>
 `;
 
   }
@@ -726,6 +720,8 @@ ${esc(
 
   appointmentNotes.value =
     selectedLead.appointmentNotes || "";
+  const notesDetails = appointmentNotes?.closest("details");
+  if (notesDetails) notesDetails.open = Boolean(appointmentNotes.value);
 
 if (scheduleBtn) {
   scheduleBtn.disabled = false;
@@ -1246,12 +1242,12 @@ async function loadAppointments() {
         })
         .sort((a, b) => {
           const aDateTime =
-            `${a.appointmentDate || ""}T` +
-            `${a.appointmentTime || "00:00"}`;
+            `${a.appointmentDate || a.appointment?.date || ""}T` +
+            `${a.appointmentTime || a.appointment?.time || "00:00"}`;
 
           const bDateTime =
-            `${b.appointmentDate || ""}T` +
-            `${b.appointmentTime || "00:00"}`;
+            `${b.appointmentDate || b.appointment?.date || ""}T` +
+            `${b.appointmentTime || b.appointment?.time || "00:00"}`;
 
           return (
             new Date(aDateTime).getTime() -
@@ -1266,153 +1262,69 @@ async function loadAppointments() {
         </div>
       `;
 
-      setStatus("0 upcoming appointments.");
+      if (appointmentCount) appointmentCount.textContent = "0 upcoming appointments";
+      setStatus("");
       return;
     }
 
-    appointmentList.innerHTML =
-      appointments
-.map((lead) => `
-  <article
-    class="appointment-card"
-    data-id="${esc(lead.id)}"
-  >
-    <header class="appointment-card-head">
-      <div>
-        <h2>
-          ${esc(lead.athleteName || "Unnamed Athlete")}
-        </h2>
+    const groups = new Map();
+    for (const appointment of appointments) {
+      const date = appointment.appointmentDate || appointment.appointment?.date || "";
+      if (!groups.has(date)) groups.set(date, []);
+      groups.get(date).push(appointment);
+    }
+    appointmentList.innerHTML = [...groups].map(([date, group]) => {
+      const day = new Date(`${date}T12:00:00`);
+      const heading = Number.isFinite(day.getTime())
+        ? day.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })
+        : date;
+      return `
+        <section class="appointment-day-group">
+          <h3 class="appointment-day-heading">${esc(heading)}</h3>
+          ${group.map(lead => {
+            const confirmation = clean(lead.appointmentConfirmationStatus).toLowerCase();
+            const stateClass = ["confirmed", "sent", "declined", "cancelled"].includes(confirmation) ? confirmation : "pending";
+            const time = lead.appointmentTime || lead.appointment?.time || "";
+            const location = lead.appointmentLocation || lead.appointment?.location || lead.locationId || "";
+            const host = lead.appointmentCoach || lead.appointment?.coachName || "—";
+            return `
+              <article class="appointment-card appointment-queue-card" data-id="${esc(lead.id)}">
+                <div class="appointment-when">
+                  <span class="appointment-time">${esc(formatAppointmentTime(time))}</span>
+                  <span class="appointment-date">${esc(formatAppointmentDate(date))}</span>
+                  <span class="appointment-location">${esc(labelForLocation(location))}</span>
+                </div>
+                <div class="appointment-who">
+                  <h2>${esc(lead.athleteName || "Unnamed Athlete")}</h2>
+                  <p class="appointment-sub">Guardian: ${esc(lead.parentName || "—")}</p>
+                  <p class="appointment-program">${esc(labelForProgram(lead.programInterest))}</p>
+                  <p class="appointment-sub">Host: ${esc(host)}</p>
+                </div>
+                <div class="appointment-next">
+                  <span class="status-badge appointment-confirmation appointment-confirmation--${stateClass}">${esc(labelForConfirmationStatus(lead.appointmentConfirmationStatus))}</span>
+                  <div class="lead-actions">
+                    <a class="save-btn" href="/connect/appointments/?leadId=${esc(lead.id)}">Review Appointment</a>
+                    <a class="save-btn save-btn--admissions" href="/connect/admissions/?appointmentId=${encodeURIComponent(lead.id)}">Admissions Decision</a>
+                  </div>
+                </div>
+                <details class="appointment-details">
+                  <summary>Details</summary>
+                  <div class="appointment-grid">
+                    <div><span class="field-label">Starting Plan</span><div class="field-value">${esc(labelForPreferredPlan(lead.preferredPlan))}</div></div>
+                    <div><span class="field-label">Regular Training Schedule</span><div class="field-value">${esc(labelForTrainingPattern(lead.preferredTrainingPattern))}</div></div>
+                    <div><span class="field-label">Preferred Class Time</span><div class="field-value">${esc(formatAppointmentTime(lead.preferredClassTime))}</div></div>
+                    <div><span class="field-label">Prior Experience</span><div class="field-value">${renderReportedExperience(lead)}</div></div>
+                    <div><span class="field-label">Primary Goal</span><div class="field-value">${esc(labelForPrimaryGoal(lead.primaryGoal))}</div></div>
+                  </div>
+                </details>
+              </article>`;
+          }).join("")}
+        </section>`;
+    }).join("");
 
-        <div class="appointment-sub">
-          Parent or Guardian:
-          ${esc(lead.parentName || "—")}
-        </div>
-      </div>
-
-      <span class="status-badge">
-        ${esc(
-          labelForConfirmationStatus(
-            lead.appointmentConfirmationStatus
-          )
-        )}
-      </span>
-    </header>
-
-    <div class="appointment-grid">
-
-      <div>
-        <span class="field-label">Date</span>
-        <div class="field-value">
-          ${esc(formatAppointmentDate(lead.appointmentDate))}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Time</span>
-        <div class="field-value">
-          ${esc(formatAppointmentTime(lead.appointmentTime))}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Academy</span>
-        <div class="field-value">
-          ${esc(labelForLocation(lead.appointmentLocation))}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Appointment Host</span>
-        <div class="field-value">
-          ${esc(lead.appointmentCoach || "—")}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Journey</span>
-        <div class="field-value">
-          ${esc(labelForProgram(lead.programInterest))}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Starting Plan</span>
-        <div class="field-value">
-          ${esc(
-            labelForPreferredPlan(
-              lead.preferredPlan
-            )
-          )}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Regular Training Schedule</span>
-        <div class="field-value">
-          ${esc(
-            labelForTrainingPattern(
-              lead.preferredTrainingPattern
-            )
-          )}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Preferred Class Time</span>
-        <div class="field-value">
-          ${esc(
-            formatAppointmentTime(
-              lead.preferredClassTime
-            )
-          )}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Prior Experience</span>
-        <div class="field-value">
-          ${renderReportedExperience(lead)}
-        </div>
-      </div>
-
-      <div>
-        <span class="field-label">Primary Goal</span>
-        <div class="field-value">
-        ${esc(labelForPrimaryGoal(lead.primaryGoal))}
-        </div>
-      </div>
-
-    </div>
-
-<div class="lead-actions">
-  <a
-    class="save-btn"
-    href="/connect/appointments/?leadId=${esc(lead.id)}"
-  >
-    Review Appointment
-  </a>
-<a
-  class="save-btn save-btn--admissions"
-  href="/connect/admissions/?appointmentId=${encodeURIComponent(
-    lead.id
-  )}"
->
-  Open Admissions Decision →
-</a>
-  </div>
-    </article>
-`)
-
-      .join("");
-
-const appointmentLabel =
-  appointments.length === 1
-    ? "appointment"
-    : "appointments";
-
-setStatus(
-  `${appointments.length} ${appointmentLabel} loaded.`
-);
+    const appointmentLabel = appointments.length === 1 ? "appointment" : "appointments";
+    if (appointmentCount) appointmentCount.textContent = `${appointments.length} upcoming ${appointmentLabel}`;
+    setStatus("");
 
     } catch (error) {
     console.error(

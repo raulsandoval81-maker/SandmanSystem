@@ -444,3 +444,164 @@ h1{
 #schedulePanel > p {
   color: #4a453d;
 }
+
+/* Appointments uses the shared Management day palette and a compact queue. */
+body.management-appointments-page {
+  color-scheme: light;
+  --text: var(--management-text);
+  --muted: var(--management-muted);
+  --panel: var(--management-surface);
+  --panel-soft: var(--management-surface-soft);
+  --border: var(--management-border);
+  --gold: #795807;
+}
+body.management-appointments-page .management-header h1,
+body.management-appointments-page .appointments-page :is(h1,h2,h3,h4,.field-value,.appointment-time,.appointment-program,.appointment-details summary) {
+  color: var(--management-text) !important;
+}
+body.management-appointments-page .appointments-header {
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .9rem !important;
+}
+body.management-appointments-page .appointments-header .management-page-guide { margin: 0; }
+body.management-appointments-page .appointments-header .management-page-guide[open] { flex: 1 0 100%; }
+body.management-appointments-page .appointments-header .management-page-guide__hint { display: none; }
+body.management-appointments-page .appointments-header .management-page-guide summary { min-height: 44px; padding: .6rem .75rem; }
+body.management-appointments-page [hidden] { display: none !important; }
+body.management-appointments-page .appointments-upcoming-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: .7rem;
+}
+body.management-appointments-page .appointments-upcoming-head h2 { margin: 0; font-size: 1.4rem; }
+body.management-appointments-page .appointment-count { color: var(--management-muted); font-size: .85rem; font-weight: 700; }
+body.management-appointments-page .page-status:empty { min-height: 0; margin: 0; }
+body.management-appointments-page .appointment-day-group { display: grid; gap: .65rem; }
+body.management-appointments-page .appointments-page .appointment-day-heading {
+  margin: .5rem 0 .1rem;
+  text-transform: uppercase;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .035em;
+  color: #795807 !important;
+}
+body.management-appointments-page .appointment-queue-card {
+  display: grid;
+  grid-template-columns: minmax(92px,.75fr) minmax(0,2fr) minmax(0,2fr);
+  grid-template-areas: "when who next" "when details next";
+  gap: .65rem .85rem;
+  align-items: start;
+  padding: .9rem;
+}
+body.management-appointments-page .appointment-when {
+  grid-area: when;
+  background: var(--management-surface-soft);
+  border: 1px solid var(--management-border);
+  border-radius: .7rem;
+  text-align: center;
+  display: grid;
+  align-content: center;
+  gap: .35rem;
+  align-self: stretch;
+  min-height: 104px;
+  padding: .65rem .35rem;
+}
+body.management-appointments-page .appointment-time { font-weight: 900; font-size: 1.14rem; }
+body.management-appointments-page .appointment-date { font-weight: 800; font-size: .77rem; color: #795807; }
+body.management-appointments-page .appointment-location { color: var(--management-muted); font-size: .77rem; overflow-wrap: anywhere; }
+body.management-appointments-page .appointment-who { grid-area: who; min-width: 0; }
+body.management-appointments-page .appointment-who h2 { margin: .05rem 0 .25rem; }
+body.management-appointments-page .appointment-who p { margin: .25rem 0; overflow-wrap: anywhere; }
+body.management-appointments-page .appointment-program { font-weight: 800; font-size: .92rem; }
+body.management-appointments-page .appointment-next { grid-area: next; display: grid; justify-items: end; align-content: start; gap: .7rem; }
+body.management-appointments-page .appointment-confirmation {
+  font-size: .72rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: normal;
+  background: var(--management-warning-soft) !important;
+  color: var(--management-warning) !important;
+  border-color: #e3c973 !important;
+}
+body.management-appointments-page .appointment-confirmation--confirmed {
+  background: var(--management-success-soft) !important;
+  color: var(--management-success) !important;
+  border-color: #a9d0b7 !important;
+}
+body.management-appointments-page .appointment-confirmation--sent {
+  background: var(--management-info-soft) !important;
+  color: var(--management-info) !important;
+  border-color: #a8c7dd !important;
+}
+body.management-appointments-page :is(.appointment-confirmation--declined,.appointment-confirmation--cancelled) {
+  background: var(--management-danger-soft) !important;
+  color: var(--management-danger) !important;
+  border-color: #e2aaa6 !important;
+}
+body.management-appointments-page .lead-actions { margin: 0; gap: .5rem; justify-content: flex-end; }
+body.management-appointments-page .lead-actions .save-btn { text-align: center; min-height: 44px; padding: .6rem .65rem; font-size: .82rem; }
+body.management-appointments-page .lead-actions .save-btn--admissions,
+body.management-appointments-page #scheduleBtn {
+  background: #d1aa55 !important;
+  color: #172033 !important;
+  border-color: #795807 !important;
+}
+body.management-appointments-page .appointment-queue-card > .appointment-details { grid-area: details; }
+body.management-appointments-page .appointment-queue-card:has(> .appointment-details[open]) {
+  grid-template-areas: "when who next" "details details details";
+}
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes) {
+  border: 1px solid var(--management-border);
+  background: var(--management-surface-soft);
+  border-radius: .7rem;
+  min-width: 0;
+}
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes) summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .6rem .7rem;
+  font-size: .85rem;
+  font-weight: 850;
+  color: var(--management-text);
+  list-style: none;
+}
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes) summary::-webkit-details-marker { display: none; }
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes) summary::after { content: "›"; font-size: 1.25rem; color: #795807; }
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes)[open] summary::after { transform: rotate(90deg); }
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes)[open] summary { border-bottom: 1px solid var(--management-border); }
+body.management-appointments-page :is(.appointment-details,.appointment-form-notes) summary:focus-visible { outline: 3px solid #795807; }
+body.management-appointments-page .appointment-details .appointment-grid { margin: 0; padding: .75rem; gap: .75rem; }
+body.management-appointments-page #schedulePanel { margin-bottom: 1rem; padding: 1rem; }
+body.management-appointments-page .appointment-selected-heading h3 { margin: 0 0 .3rem; }
+body.management-appointments-page .appointment-selected-heading p { margin: .3rem 0 .7rem; }
+body.management-appointments-page .appointment-selected-details { padding: .75rem; }
+body.management-appointments-page #scheduleForm { gap: .9rem; margin-top: .9rem; }
+body.management-appointments-page .appointment-form-field { min-width: 0; display: grid; gap: .4rem; align-content: start; }
+body.management-appointments-page #scheduleForm .appointment-form-field label { margin: 0; }
+body.management-appointments-page #scheduleForm .optional { margin: 0; }
+body.management-appointments-page .appointment-form-notes { grid-column: 1 / -1; }
+body.management-appointments-page .appointment-form-notes .appointment-form-field { padding: .7rem; }
+@media (max-width: 1100px) {
+  body.management-appointments-page .appointment-queue-card { grid-template-columns: minmax(88px,.55fr) minmax(0,1.45fr); grid-template-areas: "when who" "next next" "details details"; }
+  body.management-appointments-page .appointment-queue-card:has(> .appointment-details[open]) { grid-template-areas: "when who" "next next" "details details"; }
+  body.management-appointments-page .appointment-next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  body.management-appointments-page .appointment-queue-card,
+  body.management-appointments-page .appointment-queue-card:has(> .appointment-details[open]) { grid-template-columns: minmax(0,1fr); grid-template-areas: "when" "who" "next" "details"; }
+  body.management-appointments-page .appointment-when { grid-template-columns: auto auto minmax(0,1fr); min-height: 0; text-align: left; gap: .5rem; align-items: baseline; }
+  body.management-appointments-page .appointment-location { text-align: right; }
+  body.management-appointments-page .appointment-next { display: grid; justify-items: stretch; }
+  body.management-appointments-page .appointment-confirmation { justify-self: start; }
+  body.management-appointments-page .lead-actions { display: grid; grid-template-columns: minmax(0,1fr); }
+  body.management-appointments-page .lead-actions .save-btn--admissions { order: -1; }
+  body.management-appointments-page .appointment-form-notes { grid-column: auto; }
+}
