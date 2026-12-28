@@ -28,11 +28,11 @@ async function openAttendanceEditor(record) {
     const prior=new Map(result.rows.map(r=>[r.athleteId,r])), rows=[];
     for(const athlete of result.roster){
       const row=add("fieldset","",list);row.style.cssText="margin:0 0 8px;padding:8px;min-width:0";
-      add("legend",athlete.displayName,row);
+      add("legend",athlete.displayName+(athlete.visitor?" · Approved visitor":""),row);
       if(athlete.eligibility==="review")add("small","Organizer division needs confirmation.",row);
       const old=prior.get(athlete.athleteId)||{athleteId:athlete.athleteId,planned:false,attendance:"unconfirmed"};
       const planLabel=add("label","",row);planLabel.style.display="block";
-      const planned=add("input","",planLabel);planned.type="checkbox";planned.checked=old.planned;
+      const planned=add("input","",planLabel);planned.type="checkbox";planned.checked=old.planned;planned.disabled=result.readOnly;
       planLabel.append(" Intended participant");
       const attendanceLabel=add("label","Attendance ",row);attendanceLabel.style.display="block";
       const actual=add("select","",attendanceLabel);
@@ -43,10 +43,10 @@ async function openAttendanceEditor(record) {
     if(!rows.length)add("p","No eligible current athletes for this academy and discipline.",list);
     search.oninput=()=>{for(const r of rows)r.row.hidden=!r.filter.includes(search.value.trim().toLowerCase());};
     const save=add("button","Save competition attendance",form);save.type="submit";save.className="button";
-    save.disabled=!rows.length;
+    save.disabled=!rows.length||result.readOnly;
     form.onsubmit=async e=>{
       e.preventDefault();if(save.disabled||academy!==academyLocationId)return;
-      const changed=rows.map(r=>({...r.old,planned:r.planned.checked,attendance:r.actual.value})).filter((x,i)=>x.planned!==rows[i].old.planned||x.attendance!==rows[i].old.attendance);
+      const changed=rows.map(r=>({athleteId:r.old.athleteId,planned:r.planned.checked,attendance:r.actual.value})).filter((x,i)=>x.planned!==rows[i].old.planned||x.attendance!==rows[i].old.attendance);
       if(!changed.length){output.textContent="No changes to save.";return;}
       save.disabled=true;close.disabled=true;output.textContent="Saving attendance only…";
       try{

@@ -28,6 +28,27 @@
   "hosting": {
     "public/coaches/competition-schedule/competition-schedule.js": "ad6d3470155d253218082e1ef3805536812f500c8033fb1f0d9d224e8d2634e3",
     "public/coaches/competition/index.html": "2aba1ba19b32939ed6b9b148973e863fe0025cd4bda1ee411e5a95263414a531",
-    "public/coaches/competition-schedule/index.html": "262f1360aa7dac9e29d46be3712d68f7dc1430ca9f5f23a686e6ae5790aec35e"
+    "public/coaches/competition-schedule/index.html": "262f1360aa7dac9e29d46be3712d68f7dc1430ca9f5f23a686e6ae5790aec35e",
+    "public/coaches/execution/arena-flow/index.html": "32077145474a62ab8f71b693c5f2cbe18bc2ad6dd78ffae5b8742ea3155d2728",
+    "public/coaches/tools/coaches-event-log.html": "22226eda6e3e2899173d55a636d8c060a7dc31b4f68360aa1157d4d523eadd7e",
+    "public/coaches/arena-xp/index.html": "868501b4c540a8675f729591ac7c6e137b2f12176f6861c6c7c2d927e7dbd1df",
+    "public/coaches/athletes/athlete.html": "f86f005ed280a4f63142fe0809fde56c5eddb804e282e5e7bc27923b7bebd080",
+    "public/coaches/execution/arena-flow/arena-flow.logic.js": "39462d71d177c0353e40f64f05914de7e1528f7af419d2cabfa55cab57e435c7"
+  },
+  "xp": {
+    "xpHttp": {
+      "lib/modules/xpHttp.js": "bfd5e1f7204377643adfa20b8c44bb8cedeae1c9b82946cf8b5510f95cd9a98d",
+      "lib/services/weekendClinicAccess.js": "69a96d3238769378a90004ba848be8dc33cedd1e5c88a7ddb03a4d18fe8660cc",
+      "lib/services/authoritativeXpService.js": "c229914141353739dd69d9c00b853f6f875cf19f17d9484df448651def578319",
+      "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412",
+      "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2"
+    },
+    "incrementXp": {
+      "lib/modules/incrementXp.js": "d2ab6e3904ae38a9e3099f81d2f264d6635caf6eeff50103caa20c948ecd4228",
+      "lib/services/weekendClinicAccess.js": "69a96d3238769378a90004ba848be8dc33cedd1e5c88a7ddb03a4d18fe8660cc",
+      "lib/services/authoritativeXpService.js": "c229914141353739dd69d9c00b853f6f875cf19f17d9484df448651def578319",
+      "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412",
+      "lib/schedules/crossTrainingPolicy.js": "f8590a736403786bb27e0a48f63328d7d6b7f6f7c5e78bbbda8a6eee12316af2"
+    }
   }
 }
