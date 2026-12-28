@@ -1,0 +1,126 @@
+name: Coach Emergency Daily Practice protected nine-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-three-operations-production.yml'
+      - 'scripts/production/coach_three_operations_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COACH_THREE_OPERATIONS_NINE_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+            /public/coaches/today/index.html
+            /public/coaches/today/today.css
+            /public/coaches/practice/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: fa3b13d49a8df942b20adcc83ba1bd17db10091d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+            /public/coaches/today/index.html
+            /public/coaches/today/today.css
+            /public/coaches/practice/index.html
+      - name: Verify exact nine assets and release guards offline
+        run: |
+          python3 scripts/production/coach_three_operations_release.py selftest
+          python3 scripts/production/coach_three_operations_release.py verify reviewed
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COACH_THREE_OPERATIONS_NINE_FILES'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+            /public/coaches/today/index.html
+            /public/coaches/today/today.css
+            /public/coaches/practice/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: fa3b13d49a8df942b20adcc83ba1bd17db10091d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+            /public/coaches/today/index.html
+            /public/coaches/today/today.css
+            /public/coaches/practice/index.html
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/coach_three_operations_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish nine files only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_three_operations_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-three-operations-journal-${{ github.run_id }}
+          path: coach-three-operations-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
