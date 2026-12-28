@@ -157,6 +157,7 @@ let managementContext = null;
 let allMessages = [];
 let selectedMessage = null;
 let expandedMessageId = null;
+let renderedMessageId = null;
 let coachDirectory = [];
 let currentView = "ACTIVE";
 
@@ -543,6 +544,10 @@ function createMessageItem(message) {
 function renderQueue() {
   const messages = visibleMessages();
 
+  // The compact detail panel can be inside an item about to be replaced.
+  if (detailPanel && inboxLayout && detailPanel.parentElement !== inboxLayout) {
+    inboxLayout.appendChild(detailPanel);
+  }
   messageQueue.replaceChildren();
 
   messageCount.textContent =
@@ -573,7 +578,7 @@ function renderQueue() {
 
   if (detailPanel && inboxLayout) {
     const compactLayout =
-      window.matchMedia("(max-width: 900px)").matches;
+      window.matchMedia("(max-width: 1100px)").matches;
 
     if (selectedMessage && compactLayout) {
       const selectedWrapper =
@@ -723,6 +728,7 @@ function renderSuggestedResponse(message) {
 
 function renderDetail() {
   if (!selectedMessage) {
+    renderedMessageId = null;
     if (detailPanel) {
       detailPanel.hidden = true;
     }
@@ -740,6 +746,12 @@ function renderDetail() {
   messageDetail.hidden = false;
 
   const message = selectedMessage;
+  if (renderedMessageId !== message.id) {
+    for (const option of messageDetail.querySelectorAll(".inbox-option")) {
+      option.open = false;
+    }
+    renderedMessageId = message.id;
+  }
   const actions = passActionState(message);
 
   selectedMessageId.value = message.id;
@@ -1697,11 +1709,18 @@ for (const button of viewButtons) {
 
 messageSearch.addEventListener(
   "input",
-  renderQueue
+  () => {
+    if (selectedMessage && !matchesFilters(selectedMessage)) {
+      selectedMessage = null;
+      expandedMessageId = null;
+      renderDetail();
+    }
+    renderQueue();
+  }
 );
 
 window
-  .matchMedia("(max-width: 900px)")
+  .matchMedia("(max-width: 1100px)")
   .addEventListener("change", () => {
     renderQueue();
     renderDetail();
