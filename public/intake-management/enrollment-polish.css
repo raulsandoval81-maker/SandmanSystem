@@ -425,3 +425,27 @@ body.management-enrollment-page #btn-send-intake-email {
     margin-right: 0 !important;
   }
 }
+
+/* Compact Enrollment working queue. Existing controls and token handlers are untouched. */
+body.management-enrollment-page .enrollment-inner .card { margin-bottom:14px!important; padding:16px!important; }
+body.management-enrollment-page .enrollment-inner .card-head { margin-bottom:8px!important; }
+body.management-enrollment-page .enrollment-queue-card .row { margin:8px 0 0!important; }
+body.management-enrollment-page .enrollment-inner .pending-card { padding:11px 13px; gap:10px; }
+body.management-enrollment-page .enrollment-inner .pending-card-meta,
+body.management-enrollment-page .enrollment-inner .pending-card-id { overflow-wrap:anywhere; }
+body.management-enrollment-page .enrollment-awaiting-card { border-left:4px solid var(--management-border-strong,#d2c5a8)!important; }
+body.management-enrollment-page #awaiting-intake-list { display:grid; gap:8px; margin-top:10px!important; }
+body.management-enrollment-page #enrollmentCaseStatus:empty { display:none; }
+body.management-enrollment-page .handoff-idle-hint { margin:9px 0; }
+body.management-enrollment-page .enrollment-start-card .manual-intake-delivery { border-top:1px solid var(--management-border,#e3dac5); padding-top:10px; }
+/* A hidden input's value attribute is reflected when existing handlers set .value.
+   Only the delivery controls are concealed until a token is available; error/receipt
+   feedback and all case-specific Cash/Check controls remain visible. */
+@supports selector(:has(*)) {
+  body.management-enrollment-page .enrollment-start-card:not(:has(#invite-link[value]:not([value=""]))) :is(.intake-handoff-actions,.manual-intake-delivery) { display:none!important; }
+  body.management-enrollment-page .enrollment-start-card:has(#invite-link[value]:not([value=""])) .handoff-idle-hint { display:none!important; }
+}
+@media(max-width:720px) {
+ body.management-enrollment-page .enrollment-inner .card { padding:13px!important; }
+ body.management-enrollment-page .enrollment-inner .pending-card { padding:10px; }
+}
