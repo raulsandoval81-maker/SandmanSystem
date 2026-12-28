@@ -1,0 +1,23 @@
+{
+  "incrementXp/lib/competitions/competitionParticipationPolicy.js": "517c9ff1d83337e3e8221414c4e3aafd5e05e97c21302d4ae1165abc825142aa",
+  "incrementXp/lib/modules/incrementXp.js": "8fab136a5b38622ade9aba5407e9f0f8835bf484b271f5fb45659eb46475476e",
+  "incrementXp/lib/services/authoritativeXpService.js": "a284cb0ae24fbfb6a761adaf016e6c0f4b08bcf61af7eef89fa30bf8fc9e2d1a",
+  "listCompetitionEvents/lib/competitions/competitionAttendance.js": "acd8e07b78fd7755350d7570b8fb249e99b2e58e8a633c99086280a98456b7bc",
+  "listCompetitionEvents/lib/competitions/competitionParticipationPolicy.js": "517c9ff1d83337e3e8221414c4e3aafd5e05e97c21302d4ae1165abc825142aa",
+  "listCompetitionEvents/lib/competitions/listCompetitionEvents.js": "146eeb191bc0b36ada2d0d2617a5c55304cda3eea3693bc4edb8b8e712b81236",
+  "public/coaches/arena-xp/index.html": "f0dd166cd12874370078c51e2ade1597dde9650fc2302095a48864f05009efaf",
+  "public/coaches/athletes/athlete.html": "af6c935271ba0b43e23ac4d31b41f7b58f296c5cc4b25ea53c2dc742b138c947",
+  "public/coaches/competition-schedule/competition-schedule.js": "6a0f3ff826041dde587c156e21dbfab74179d6d7dae3976ec09165fb3a2c1397",
+  "public/coaches/competition-schedule/index.html": "c22713bcb2cad2ae5d6ba7c919f5d40bbb8058fb1415cf4bfdad658a03a9e028",
+  "public/coaches/competition/index.html": "e322ecd249787cff3763dc79e29c681d3bff5bc5d11c9bde879c1aa6ac70deee",
+  "public/coaches/competition/linkedCompetition.js": "af9b137b75a39fa83cd2eb2389712b7a59a26fc1722b5422adb9a4251a6cba1f",
+  "public/coaches/execution/arena-flow/arena-flow.logic.js": "eceffe084d3b34606b00c822727b1a6d14344a54dfb0ad2bf350a84cae2d8f77",
+  "public/coaches/execution/arena-flow/index.html": "8b676e8c2998d103aa81ab8133fd0ae90c9fbc4973ff6997906dcd1139894ac0",
+  "public/coaches/tools/coaches-event-log.html": "cb65c95bf88fb954c496a5af4470ba6ec7c54cd10990be35a6cedd7b9522326e",
+  "upsertCompetitionEvent/lib/competitions/competitionAttendance.js": "acd8e07b78fd7755350d7570b8fb249e99b2e58e8a633c99086280a98456b7bc",
+  "upsertCompetitionEvent/lib/competitions/competitionParticipationPolicy.js": "517c9ff1d83337e3e8221414c4e3aafd5e05e97c21302d4ae1165abc825142aa",
+  "upsertCompetitionEvent/lib/competitions/upsertCompetitionEvent.js": "90b008c776206d4997789707b8c73b7eb963d55160ef5ca48e63e703c8e9d6cb",
+  "xpHttp/lib/competitions/competitionParticipationPolicy.js": "517c9ff1d83337e3e8221414c4e3aafd5e05e97c21302d4ae1165abc825142aa",
+  "xpHttp/lib/modules/xpHttp.js": "11cd1a286a607199379de9e77622ac1d4db081f900e0c1397fcef6c6aeeea059",
+  "xpHttp/lib/services/authoritativeXpService.js": "a284cb0ae24fbfb6a761adaf016e6c0f4b08bcf61af7eef89fa30bf8fc9e2d1a"
+}
