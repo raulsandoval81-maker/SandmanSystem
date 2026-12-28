@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/intake-management/management.intake.css?v=20261008-4" />
   <link rel="stylesheet" href="/assets/css/management-ui.css" />
   <link rel="stylesheet" href="/management/hub/management.css" />
-  <link rel="stylesheet" href="/intake-management/enrollment-polish.css" />
+  <link rel="stylesheet" href="/intake-management/enrollment-polish.css?v=compact-enrollment-20261227" />
 
   <link rel="icon" href="data:,">
 </head>
@@ -315,13 +315,44 @@
   ></div>
 </section>
 
+    <section class="card enrollment-queue-card">
+      <h3>Pending Intakes · Needs Review</h3>
+
+      <p class="muted small">
+        Submitted intakes ready for Management review and activation.
+      </p>
+
+      <div class="row">
+        <button
+          id="btn-find-intakes"
+          class="outline-blue small"
+        >
+          Refresh
+        </button>
+
+        <span
+          id="pending-count"
+          class="small muted"
+        >
+          —
+        </span>
+      </div>
+
+      <div
+        id="pending-list"
+        class="small mono muted"
+      >
+        No pending intakes.
+      </div>
+    </section>
+
     <section class="card enrollment-ready-card">
       <div class="card-head">
         <div>
           <h3>Ready for Intake</h3>
 
           <p class="small muted">
-            Paid enrollments waiting for their secure intake handoff.
+            Paid families ready for their secure Intake handoff.
           </p>
         </div>
 
@@ -347,7 +378,7 @@
           <h3>Awaiting Intake</h3>
 
           <p class="small muted">
-            Intake invitation sent. Waiting for the Parent / Guardian or Adult Athlete to submit it.
+            Invitations sent; awaiting family or adult athlete submission.
           </p>
         </div>
 
@@ -373,8 +404,7 @@
           <h3>Intake Handoff</h3>
 
           <p class="small muted">
-            Select the enrollment above. Sandman will route the handoff to the correct Parent / Guardian or Adult Athlete intake.
-            Use the handoff that matches how the family will complete Intake. In-Person opens Intake for use with the family. Remote sends the secure 48-hour Intake link by email. Copy Secure Link provides an alternate manual handoff.
+            Select a paid case to prepare or recover its secure link. Choose in-person or remote delivery when the link is ready.
           </p>
         </div>
 
@@ -386,6 +416,8 @@
         type="hidden"
         readonly
       >
+
+      <p class="handoff-idle-hint small muted">The delivery options appear when a verified secure link is ready.</p>
 
       <div class="row intake-handoff-actions" style="margin-top:14px;">
         <button
@@ -422,7 +454,7 @@
       </div>
 
       <details class="manual-intake-delivery" style="margin-top:14px;">
-        <summary class="small">Manual handoff — edge case</summary>
+        <summary class="small">Record alternate delivery · Edge case</summary>
         <p class="small muted" style="margin-top:8px;">
           Use only when the secure link was already delivered another way and Management needs to record that handoff.
         </p>
@@ -464,42 +496,11 @@
       ></div>
     </section>
 
-    <section class="card enrollment-queue-card">
-      <h3>Pending Intakes</h3>
-
-      <p class="muted small">
-        Submitted enrollments waiting for management review appear here.
-      </p>
-
-      <div class="row">
-        <button
-          id="btn-find-intakes"
-          class="outline-blue small"
-        >
-          Refresh
-        </button>
-
-        <span
-          id="pending-count"
-          class="small muted"
-        >
-          —
-        </span>
-      </div>
-
-      <div
-        id="pending-list"
-        class="small mono muted"
-      >
-        No pending intakes.
-      </div>
-    </section>
-
     <section class="card enrollment-recent-card">
       <h3>Recently Activated</h3>
 
       <p class="small muted">
-        Newest activation shown. Expand to review up to five recently activated athletes.
+        Latest activation and recent history.
       </p>
 
       <div
