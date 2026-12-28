@@ -29,13 +29,14 @@
     rel="stylesheet"
     href="/management/billing/billing.css?v=compact-billing-20261227"
   >
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 
 <body data-management-area="billing">
 
   <main class="billing-wrap">
 
-    <header class="billing-header">
+    <header class="management-guide-group billing-header">
       <div>
         <p class="eyebrow">
           Management · Finance
@@ -70,38 +71,21 @@
           </div>
         </details>
       </div>
-    </header>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review payment cases</strong><p>Use Needs Action, Waiting, Paid / Ready and Closed. Open the appropriate case and follow the next billing step.</p></div>
+    <div class="management-page-guide__section"><strong>Continue after verified payment</strong><p>Incomplete checkout stays in the Proposal or Billing workflow. Verified paid cases return to Management Enrollment for the controlled Intake handoff.</p></div>
+    <div class="management-page-guide__section"><strong>Respect payment authority</strong><p>Stripe or the approved payment-recording workflow establishes payment state. Do not manually substitute lifecycle stages, confirm for a family, activate an athlete or change account access or XP here.</p></div>
+    </div>
+  </details>
+</div>
+</header>
 
 
-    <details class="management-page-guide">
-      <summary>
-        <span>How this page works</span>
-        <span class="management-page-guide__hint" aria-hidden="true">Instructions</span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Monitor checkout and payment status so Management can resume the correct financial or enrollment step.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Review cases that need action, are waiting, are paid and ready, or are closed; open the relevant case; and resolve the next billing follow-through.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>Incomplete checkout remains in the proposal or billing workflow. Confirmed paid cases continue to Management Enrollment for the controlled Intake handoff.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>Stripe or the approved payment-recording workflow establishes payment state. Management monitors and resolves follow-through but does not manually substitute a different lifecycle stage for confirmed payment. Paid cases return to Management for Enrollment.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Billing tracks financial state and follow-through. It does not replace proposal acceptance, customer Review & Confirm, Intake, athlete activation, membership access management, or XP administration.</p>
-        </div>
-      </div>
-    </details>
+    
 
     <p
       id="billingStatus"
