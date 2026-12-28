@@ -29,8 +29,9 @@ def require(ok, why):
     if not ok: raise RuntimeError(why)
 def guard(project):
     require(project in {"sandman-combat-staging","sandmandashboard"},"Unexpected project")
+    workflow = ".github/workflows/staging-xp-http-bootstrap.yml" if project=="sandman-combat-staging" else WORKFLOW
     expected={"GITHUB_REPOSITORY":REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"workflow_dispatch",
-              "GITHUB_WORKFLOW_REF":f"{REPO}/{WORKFLOW}@refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
+              "GITHUB_WORKFLOW_REF":f"{REPO}/{workflow}@refs/heads/main","GITHUB_RUN_ATTEMPT":"1",
               "CONFIRM_PROJECT":project,"CONFIRM_APP":APP}
     require(all(os.environ.get(k)==v for k,v in expected.items()),"Wrong exact protected read-only release context")
 def file_hashes(root, entry):

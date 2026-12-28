@@ -29,6 +29,14 @@ class ClinicPreflight(unittest.TestCase):
         with patch.dict("os.environ",{},clear=True):
             with self.assertRaises(RuntimeError):m.guard("sandman-combat-staging")
         with self.assertRaises(RuntimeError):m.guard("unrelated-project")
+    def test_trusted_staging_workflow_only(self):
+        env={"GITHUB_REPOSITORY":m.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"workflow_dispatch",
+             "GITHUB_WORKFLOW_REF":m.REPO+"/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main",
+             "GITHUB_RUN_ATTEMPT":"1","CONFIRM_PROJECT":"sandman-combat-staging","CONFIRM_APP":m.APP}
+        with patch.dict("os.environ",env,clear=True): m.guard("sandman-combat-staging")
+        env["GITHUB_WORKFLOW_REF"]=m.REPO+"/"+m.WORKFLOW+"@refs/heads/main"
+        with patch.dict("os.environ",env,clear=True):
+            with self.assertRaises(RuntimeError):m.guard("sandman-combat-staging")
     def test_scope(self):
         self.assertEqual(set(m.TARGETS),{"xpHttp","incrementXp"})
         self.assertEqual(len(m.HOSTING),4)
