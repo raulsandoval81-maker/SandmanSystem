@@ -1,0 +1,98 @@
+name: Weekend Clinic 1483 protected production
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/weekend-clinic-1483-production.yml'
+      - 'scripts/releases/weekend-clinic-1483/production_install.py'
+      - 'tests/production/test_weekend_clinic_1483_production.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        required: true
+        options:
+          - sandmandashboard
+      confirm_application:
+        type: string
+        required: true
+      confirm_phase:
+        type: choice
+        required: true
+        options:
+          - APPROVE_WEEKEND_CLINIC_1483_PRODUCTION
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable application and successful staging receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/1483" | jq -e '.merged and .head.sha=="06aff60cfcc379189d54750e3d7de91edba5ad9a" and .merge_commit_sha=="ce427489ad48effc05e66c133e4e5a621741e6b5"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/52356421218" | jq -e '.head_branch=="main" and .head_sha=="691d980cec20e959a3427bb21206c0502c064bcd" and .run_attempt==1 and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/161936967033" | jq -e '.run_id==52356421218 and .name=="weekend-clinic-1483-stage-accept" and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18074953092/zip" > "$RUNNER_TEMP/clinic-acceptance.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/52346784777" | jq -e '.head_branch=="main" and .run_attempt==1 and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18073090988/zip" > "$RUNNER_TEMP/clinic-audit.zip"
+          python3 -m unittest discover -s tests/production -p test_weekend_clinic_1483_production.py
+          PYTHONPATH=scripts/releases/weekend-clinic-1483 python3 -c 'import sys; from pathlib import Path; import production_install as m; m.stage_acceptance(Path(sys.argv[1])); m.p.receipt_at(Path(sys.argv[2]),"production")' "$RUNNER_TEMP/clinic-acceptance.zip" "$RUNNER_TEMP/clinic-audit.zip"
+  production:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '06aff60cfcc379189d54750e3d7de91edba5ad9a' && inputs.confirm_phase == 'APPROVE_WEEKEND_CLINIC_1483_PRODUCTION'
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 06aff60cfcc379189d54750e3d7de91edba5ad9a
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare only the audited historical engine overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git -C candidate fetch --depth=1 origin 2004d7abecd6de229a8b9f00300659130d41acaa 91987c097e527c7c56e9010136fc2230b32ce410 3463f561872a4a1f28a3828a2a018dd087eb6ae9
+          npm ci --prefix candidate/functions --ignore-scripts --no-audit --no-fund
+          python3 scripts/releases/weekend-clinic-1483/prepare.py candidate production "$RUNNER_TEMP/clinic-prod-payload"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18074953092/zip" > "$RUNNER_TEMP/clinic-acceptance.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18073090988/zip" > "$RUNNER_TEMP/clinic-audit.zip"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Verify exact live baseline, install two Function sources and three Hosting assets
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CLINIC_PHASE: ${{ inputs.confirm_phase }}
+        run: python3 scripts/releases/weekend-clinic-1483/production_install.py "$RUNNER_TEMP/clinic-prod-payload" "$RUNNER_TEMP/clinic-audit.zip" "$RUNNER_TEMP/clinic-acceptance.zip" "$RUNNER_TEMP/clinic-production.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinic-1483-production-receipt
+          path: ${{ runner.temp }}/clinic-production.jsonl
+          if-no-files-found: warn
