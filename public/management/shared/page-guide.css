@@ -73,3 +73,60 @@
 .inbox-toolbar > .management-guide-slot,
 .leads-header > .management-guide-slot,
 .appointments-header > .management-guide-slot { margin: 0 0 0 auto; }
+
+/* Shared Management header only: keep Sign Out in the real drawer.
+   The guide body opens beneath the sticky header without increasing its height. */
+body .management-header--guide { overflow: visible; }
+body .management-header--guide > .management-header__identity { flex: 1 1 auto; min-width: 0; }
+body .management-header--guide > .management-guide-header-actions {
+  display: flex !important;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin-inline-start: auto;
+  overflow: visible;
+}
+.management-guide-header-actions > #signOutBtn[hidden] { display: none !important; }
+body .management-header--guide .management-guide-slot--header {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  position: static;
+}
+body .management-header--guide .management-guide-slot--header > details {
+  width: auto;
+  margin: 0;
+  position: static;
+  overflow: visible;
+}
+body .management-header--guide .management-guide-slot--header > details[open] > summary {
+  border-bottom: 0;
+}
+body .management-header--guide .management-guide-slot--header > details[open] > .management-page-guide__body {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  top: calc(100% + 6px);
+  box-sizing: border-box;
+  width: min(760px, calc(100% - 28px));
+  max-height: min(65vh, 480px);
+  max-height: min(65dvh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--management-surface-soft, var(--surface-soft, #f8f5ec));
+  color: var(--management-text, var(--text, #172134));
+  border: 1px solid var(--management-border, var(--line, #e1d4b8));
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(40, 32, 15, .18);
+}
+@media screen and (max-width: 640px) {
+  body .management-header--guide { gap: 8px; }
+  body .management-header--guide .management-guide-slot--header > details > summary {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  body .management-header--guide .management-guide-slot--header .management-page-guide__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print { .management-guide-header-actions { display: none !important; } }
