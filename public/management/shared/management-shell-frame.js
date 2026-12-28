@@ -153,12 +153,110 @@ function mountHeaderGuide(shell) {
   });
 }
 
+const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"];
+const themeKey = "sandman-management-theme";
+const spanish = new Map([
+  ["Settings", "Configuración"], ["Appearance", "Apariencia"], ["Language", "Idioma"],
+  ["Day", "Día"], ["Night", "Noche"], ["Sign Out", "Cerrar sesión"],
+  ["Management Home", "Inicio de gestión"], ["Academy Management", "Gestión de la academia"],
+  ["Sandman Management", "Gestión de Sandman"], ["Guide", "Guía"],
+  ["Inbox", "Bandeja de entrada"], ["Management CC", "CC de gestión"],
+  ["Assigned safety reports", "Informes de seguridad asignados"],
+  ["Admissions", "Admisiones"], ["Leads", "Contactos potenciales"],
+  ["Appointments", "Citas"], ["Proposals", "Propuestas"], ["Enrollment", "Inscripción"],
+  ["Enrollment Flow", "Proceso de inscripción"], ["Promotional Deals", "Ofertas promocionales"],
+  ["Pricing & Enrollment Setup", "Configuración de precios e inscripciones"],
+  ["Pipeline History", "Historial de admisiones"], ["Members", "Miembros"],
+  ["Member Access", "Acceso de miembros"], ["XP Management", "Gestión de XP"],
+  ["Membership & Competition Tools", "Herramientas de membresía y competición"],
+  ["Operations", "Operaciones"], ["Schedule", "Horario"],
+  ["Competition Schedule", "Calendario de competiciones"], ["Attendance", "Asistencia"],
+  ["Logistics", "Logística"], ["Inventory", "Inventario"], ["Reports", "Informes"],
+  ["Billing", "Facturación"], ["Assigned access", "Acceso asignado"],
+  ["Locations", "Sedes"], ["Programs", "Programas"], ["Access", "Acceso"],
+  ["Choose the workspace", "Elija el área de trabajo"],
+  ["Use Inbox, Admissions, Members, Operations or Billing to open the work that needs attention in your assigned academy.",
+   "Use Bandeja de entrada, Admisiones, Miembros, Operaciones o Facturación para atender las tareas pendientes de su academia asignada."],
+  ["Follow the handoff", "Continúe el proceso"],
+  ["Complete each action in the workspace that owns it; use the drawer for related tools.",
+   "Complete cada acción en el área correspondiente. Abra el menú lateral para acceder a las herramientas relacionadas."],
+  ["Stay within scope", "Respete los límites de su acceso"],
+  ["Review assigned access in the drawer. Do not substitute dashboard information for operational approvals.",
+   "Revise su acceso asignado en el menú lateral. La información del panel no sustituye las autorizaciones operativas."]
+]);
+
+function mountPreferences(shell) {
+  const drawer = shell.querySelector(".management-sidebar");
+  const exit = drawer?.querySelector("#sidebarSignOutBtn");
+  if (!exit) return;
+  let settings = drawer.querySelector(".management-preferences");
+  if (!settings) {
+    settings = document.createElement("details");
+    settings.className = "management-preferences";
+    settings.innerHTML = `<summary>Settings</summary>
+      <label><span>Appearance</span><select name="appearance">
+        <option value="day">Day</option><option value="night">Night</option>
+      </select></label>
+      <label><span>Language</span><select name="language">
+        <option lang="en" value="en">English</option><option lang="es" value="es">Español</option>
+      </select></label>`;
+    exit.before(settings);
+    const theme = settings.querySelector('[name="appearance"]');
+    const language = settings.querySelector('[name="language"]');
+    try {
+      const saved = languageKeys.map(key => localStorage.getItem(key))
+        .find(value => ["en", "es", "sp"].includes(value));
+      language.value = saved === "es" || saved === "sp" ? "es" : "en";
+      theme.value = localStorage.getItem(themeKey) === "night" ? "night" : "day";
+    } catch { /* Keep usable defaults when storage is blocked. */ }
+    settings.addEventListener("change", event => {
+      try {
+        if (event.target === theme) localStorage.setItem(themeKey, theme.value);
+        if (event.target === language) {
+          for (const key of languageKeys) localStorage.setItem(key, language.value);
+        }
+      } catch { /* Apply for this page only. */ }
+      renderPreferences(shell, settings);
+    });
+  }
+  renderPreferences(shell, settings);
+}
+
+const originalLabels = new WeakMap();
+function renderPreferences(shell, settings) {
+  const lang = settings.querySelector('[name="language"]').value;
+  const es = lang === "es";
+  document.documentElement.dataset.managementTheme = settings.querySelector('[name="appearance"]').value;
+  const drawer = shell.querySelector(".management-sidebar");
+  drawer.lang = lang;
+  drawer.setAttribute("aria-label", es ? "Navegación de gestión" : "Management navigation");
+  shell.querySelector("#menuToggleBtn")?.setAttribute("aria-label",
+    es ? "Abrir navegación de gestión" : "Open management navigation");
+  // Only owned static labels. Never translate identity, scope values or records.
+  const labels = shell.querySelectorAll(`
+    .sidebar-brand strong, .sidebar-nav .sidebar-link span, .sidebar-section-label,
+    .management-preferences summary, .management-preferences label span,
+    .management-preferences [name="appearance"] option, .management-home-scope summary,
+    .management-home-scope .scope-title, #sidebarSignOutBtn, #signOutBtn,
+    .management-header__identity h1, .management-page-guide summary span,
+    .management-page-guide__section strong, .management-page-guide__section p`);
+  for (const label of labels) {
+    if (label.children.length) continue;
+    const source = originalLabels.get(label) || label.textContent.trim();
+    if (!spanish.has(source)) continue;
+    originalLabels.set(label, source);
+    label.lang = lang;
+    label.textContent = es ? spanish.get(source) : source;
+  }
+}
+
 function ensureManagementShellFrame() {
   ensureStyles();
   const activeArea = document.body.dataset.managementArea || areaForPath();
   const shell = document.querySelector(".management-shell");
   const frame = shell ? normalizeShell(shell, activeArea) : buildLegacyShell(activeArea);
   mountHeaderGuide(frame);
+  mountPreferences(frame);
   return frame;
 }
 

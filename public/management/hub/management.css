@@ -821,3 +821,78 @@ a {
   .management-wrap .tile-pulse { flex-wrap: wrap; }
   .management-wrap .tile-metric { min-width: 0; }
 }
+
+@media screen {
+  .management-sidebar .sidebar-footer {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .management-sidebar .sidebar-section-label { color: #bcc5d3; }
+  .management-preferences { color: #fff; }
+  .management-preferences summary {
+    cursor: pointer;
+    padding: 12px 4px;
+    font-weight: 700;
+  }
+  .management-preferences label {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .management-sidebar .management-preferences select {
+    width: 100%;
+    min-height: 44px;
+    font: inherit;
+    color: #fff !important;
+    background: #202938 !important;
+    border: 1px solid #97a4b5;
+    border-radius: 6px;
+    padding: 6px;
+  }
+  :root[data-management-theme="night"] {
+    color-scheme: dark;
+    --bg: #0c1017;
+    --surface: #151b24;
+    --surface-soft: #1c2430;
+    --text: #f4f1e8;
+    --muted: #b5bdca;
+    --line: #465264;
+    --gold: #e5c568;
+    --danger: #ffaaaa;
+    --management-bg: var(--bg);
+    --management-surface: var(--surface);
+    --management-surface-soft: var(--surface-soft);
+    --management-text: var(--text);
+    --management-muted: var(--muted);
+    --management-border: var(--line);
+    --management-border-strong: #738198;
+    --management-gold: var(--gold);
+    --management-gold-soft: #302917;
+  }
+  :root[data-management-theme="night"] .management-header {
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+@media print {
+  .management-preferences { display: none; }
+}
+
+@media screen {
+  /* The optional engine uses the same stored value but has a separate toggle. */
+  .management-shell:has(.management-preferences) .management-theme-toggle {
+    display: none;
+  }
+  .management-sidebar .management-preferences :focus-visible {
+    outline: 2px solid #ffdb78 !important;
+  }
+  :root[data-management-theme="night"] .management-main :is(input, select, textarea),
+  :root[data-management-theme="night"] .management-main :is(.button, .btn, .save-btn, .outline-blue, .pill, .enrollment-back-link):is(:hover, :focus-visible) {
+    background: var(--surface-soft) !important;
+    color: var(--text) !important;
+  }
+  :root[data-management-theme="night"] .management-main :is(.button-primary, .btn-primary, .save-btn--admissions, .solid-blue, #btn-approve) {
+    background: var(--gold) !important;
+    color: #151b24 !important;
+  }
+}
