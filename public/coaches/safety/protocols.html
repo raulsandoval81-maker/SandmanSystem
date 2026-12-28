@@ -6,26 +6,26 @@
   <title>Emergency Protocols</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
-  <link rel="stylesheet" href="/coaches/safety/safety.css?v=2">
+  <link rel="stylesheet" href="/coaches/safety/safety.css?v=emergency-polish-1">
   <link rel="icon" href="data:,">
 </head>
 
 <body class="coach-shell-page" data-coach-page="Safety Protocols" data-coach-area="emergency">
 
 <main class="wrap safety-page" data-coach-shell-content>
-
-  <header class="hero">
+  <a class="safety-back" href="/coaches/safety/">← Emergency Operations</a>
+  <header class="safety-heading">
     <div class="kicker">Emergency Protocols</div>
     <h1>Safety First</h1>
-    <p>
-      Stop · Secure · Assess · Call · Contact · Document
-    </p>
+    <p>Stop · Secure · Assess · Call · Contact · Document</p>
   </header>
+  <aside class="emergency-banner" aria-label="Emergency assistance">
+    <strong>Immediate danger?</strong>
+    <p>Call 911 for serious injury, immediate danger, fire, or life-threatening emergency.</p>
+  </aside>
+<section class="protocol-grid" aria-label="Emergency response reference">
 
-  <section class="grid">
-
-    <article class="card">
-      <h2>Medical Emergency</h2>
+    <details class="card protocol-card" open><summary>Medical Emergency</summary>
       <ol class="steps">
         <li>Stop all activity.</li>
         <li>Assign coach to athlete.</li>
@@ -34,10 +34,9 @@
         <li>Contact parent/guardian.</li>
         <li>Document incident.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Head / Neck Injury</h2>
+    <details class="card protocol-card"><summary>Head / Neck Injury</summary>
       <ol class="steps">
         <li>Do not move athlete.</li>
         <li>Stabilize area.</li>
@@ -45,10 +44,9 @@
         <li>Call EMS if needed.</li>
         <li>Notify parent immediately.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Bleeding</h2>
+    <details class="card protocol-card"><summary>Bleeding</summary>
       <ol class="steps">
         <li>Stop activity.</li>
         <li>Apply pressure.</li>
@@ -56,10 +54,9 @@
         <li>Clean affected area.</li>
         <li>Follow return-to-play rules.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Asthma Attack</h2>
+    <details class="card protocol-card"><summary>Asthma Attack</summary>
       <ol class="steps">
         <li>Remove athlete from activity.</li>
         <li>Assist with inhaler if available.</li>
@@ -67,10 +64,9 @@
         <li>Call EMS if symptoms escalate.</li>
         <li>Contact parent.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Allergic Reaction</h2>
+    <details class="card protocol-card"><summary>Allergic Reaction</summary>
       <ol class="steps">
         <li>Identify symptoms.</li>
         <li>Use emergency medication if prescribed.</li>
@@ -78,10 +74,9 @@
         <li>Contact parent immediately.</li>
         <li>Document event.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Missing Athlete</h2>
+    <details class="card protocol-card"><summary>Missing Athlete</summary>
       <ol class="steps">
         <li>Stop activity.</li>
         <li>Secure facility.</li>
@@ -90,10 +85,9 @@
         <li>Contact parent.</li>
         <li>Call authorities if needed.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Fire / Evacuation</h2>
+    <details class="card protocol-card"><summary>Fire / Evacuation</summary>
       <ol class="steps">
         <li>Stop activity.</li>
         <li>Evacuate immediately.</li>
@@ -101,10 +95,9 @@
         <li>Account for all athletes.</li>
         <li>Call emergency services.</li>
       </ol>
-    </article>
+    </details>
 
-    <article class="card">
-      <h2>Facility Lockdown</h2>
+    <details class="card protocol-card"><summary>Facility Lockdown</summary>
       <ol class="steps">
         <li>Secure all entrances.</li>
         <li>Move athletes to safe area.</li>
@@ -112,10 +105,11 @@
         <li>Follow law enforcement instructions.</li>
         <li>Contact parents when safe.</li>
       </ol>
-    </article>
+    </details>
 
   </section>
-
+  <p class="safety-note">Reference only. Never delay emergency assistance to read a screen.</p>
+  <a class="safety-secondary" href="/coaches/safety/lookup.html">Athlete Safety Profile ›</a>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>
 
