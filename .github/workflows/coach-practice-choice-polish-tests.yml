@@ -1,0 +1,37 @@
+name: Coach Practice choice presentation tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/practice/index.html'
+      - 'tests/public/coach-practice-choice-polish*'
+      - '.github/workflows/coach-practice-choice-polish-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/public/coach-practice-choice-polish.test.mjs
+      - name: Prepare isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/practice-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/practice-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify static four-choice layout in both themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/practice-browser
+          SCREENSHOT_DIR: ${{ runner.temp }}/practice-screens
+        run: node tests/public/coach-practice-choice-polish-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-practice-choice-previews
+          path: ${{ runner.temp }}/practice-screens
+          if-no-files-found: ignore
