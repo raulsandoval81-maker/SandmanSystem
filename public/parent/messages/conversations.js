@@ -18,6 +18,11 @@ const el = (tag, label = "", cls = "") =>
     textContent: label,
     className: cls,
   });
+// Mark application copy at its source, never subjects, names or message bodies.
+function interfaceLabel(node) {
+  if (view === "management") node.dataset.ccLabel = "";
+  return node;
+}
 function link(label, href) {
   return Object.assign(el("a", label), { href });
 }
@@ -104,10 +109,10 @@ async function detail(id) {
   const back = new URL(location.href);
   back.searchParams.delete("thread");
   root.append(
-    link(
+    interfaceLabel(link(
       "← Conversations",
       view === "coach" ? "/communications/coach/hub.html" : back.href,
-    ),
+    )),
   );
   const t = await call("open", { id });
   if (t.unread)
@@ -120,11 +125,13 @@ async function detail(id) {
       ),
     )
     .catch(() => {});
+  const identity = el("small", t.athleteName + "  /  ");
+  identity.append(interfaceLabel(el("span", labels[t.mode])));
   root.append(
-    el("small", t.athleteName + "  /  " + labels[t.mode]),
+    identity,
     el("h2", t.subject),
   );
-  if (t.cc) root.append(el("p", "Management CC is active for new messages."));
+  if (t.cc) root.append(interfaceLabel(el("p", "Management CC is active for new messages.")));
   if (t.mode === "teen")
     root.append(
       el(
@@ -137,12 +144,12 @@ async function detail(id) {
   renderMessageHistory(root, t);
   if (["resolved", "closed", "email"].includes(t.status)) {
     root.append(
-      el("h3", t.status === "email" ? "Continue by email" : "Resolved"),
+      interfaceLabel(el("h3", t.status === "email" ? "Continue by email" : "Resolved")),
     );
     if (t.status === "email")
       root.append(
         link(email, "mailto:" + email),
-        el("p", "Write a new email. History is never attached."),
+        interfaceLabel(el("p", "Write a new email. History is never attached.")),
       );
     return;
   }
@@ -263,7 +270,7 @@ async function list() {
   }
   for (const teen of view === "parent" ? [false, true] : [false]) {
     let history = privatePanel || root;
-    if (!privatePanel) root.append(el("h2", "Conversation history"));
+    if (!privatePanel) root.append(interfaceLabel(el("h2", "Conversation history")));
     if (teen) {
       const panel = el("div", "", "guardian-panel");
       panel.append(el("h2","Athlete–Coach"), el("small","Read-only guardian view"));
@@ -318,20 +325,14 @@ async function list() {
     const group = rows.filter(
       (t) => view !== "parent" || (t.mode === "teen") === teen,
     );
-    if (!group.length) history.append(el("p", "No conversations yet."));
+    if (!group.length) history.append(interfaceLabel(el("p", "No conversations yet.")));
     for (const t of group) {
       const row = button("", () => go(t.id));
       row.className = "history";
-      row.append(
-        el(
-          "small",
-          (t.unread ? "● Unread   ·   " : "") +
-            t.athleteName +
-            "   /   " +
-            t.status,
-        ),
-        el("strong", t.subject),
-      );
+      const meta = el("small");
+      if (t.unread) meta.append("● ", interfaceLabel(el("span","Unread")), "   ·   ");
+      meta.append(t.athleteName + "   /   ", interfaceLabel(el("span", t.status)));
+      row.append(meta, el("strong", t.subject));
       history.append(row);
     }
   }
@@ -343,3 +344,8 @@ guard(async () => {
   if (id) await detail(id);
   else await list();
 })();
+
+// Optional display controls are independent of the original data workflow.
+if (location.pathname === "/management/hub/messages.html") {
+  import("/management/shared/management-shell-frame.js").catch(() => console.warn("Display settings unavailable"));
+}

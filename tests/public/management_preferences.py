@@ -31,6 +31,8 @@ with sync_playwright() as w:
                 p.select_option('.management-preferences [name=language]', 'es', force=True)
                 p.select_option('.management-preferences [name=appearance]', 'night', force=True)
             assert d.locator('summary').inner_text() == 'Configuración', f
+            if p.locator(".management-page-guide").count():
+                assert p.locator(".management-page-guide__section [lang=es]").count() == 6, f
             assert p.evaluate('document.documentElement.dataset.managementTheme') == 'night'
             assert p.locator('#sidebarSignOutBtn').inner_text().lower().strip() == 'cerrar sesión'
             assert d.locator('select').first.evaluate('e=>[getComputedStyle(e).color,getComputedStyle(e).backgroundColor]') == ['rgb(255, 255, 255)', 'rgb(32, 41, 56)'], f

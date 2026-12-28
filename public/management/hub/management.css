@@ -896,3 +896,26 @@ a {
     color: #151b24 !important;
   }
 }
+
+@media screen and (max-width: 620px) {
+  /* The generic full-width action row does not fit beside the title. */
+  body .management-header--guide > .management-guide-header-actions {
+    width: auto;
+    min-width: 0;
+  }
+}
+@media screen {
+  .management-main:has(> [data-portal-stamp]) {
+    display:flex;
+    flex-direction:column;
+    min-height:100dvh;
+  }
+  body .management-main > [data-portal-stamp] {margin-top:auto}
+  :root[data-management-theme="night"] .management-main :is(.management-quick-link,.management-quick-panel,.management-quick-heading,.management-quick-tabs) {
+    background:var(--surface);
+    color:var(--text);
+  }
+  :root[data-management-theme="night"] .management-main .management-quick-link :is(h3,p,span) {
+    color:var(--text);
+  }
+}

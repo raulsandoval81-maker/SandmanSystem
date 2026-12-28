@@ -30,6 +30,9 @@ import {
 import { inboxView, passActionState } from "/management/inbox/inbox-state.js";
 
 
+// Keep submitted messages, record values and the confirmation outcome unchanged.
+const inSpanish = () => document.documentElement.dataset.managementLanguage === "es";
+
 const managementIdentity =
   document.getElementById("managementIdentity");
 
@@ -1048,7 +1051,7 @@ async function sendManagementEmail() {
 
   const confirmed =
     window.confirm(
-      `Send this response to ${recipient}?`
+      inSpanish() ? `¿Enviar esta respuesta a ${recipient}?` : `Send this response to ${recipient}?`
     );
 
   if (!confirmed) {
@@ -1065,7 +1068,7 @@ async function sendManagementEmail() {
   }
 
   setFormStatus(
-    `Sending email to ${recipient}...`
+    inSpanish() ? `Enviando correo a ${recipient}…` : `Sending email to ${recipient}...`
   );
 
   try {
@@ -1086,7 +1089,7 @@ async function sendManagementEmail() {
     if (selectedMessage) showView(inboxView(selectedMessage));
 
     setFormStatus(
-      `Email sent to ${recipient}. Message marked responded.`,
+      inSpanish() ? `Correo enviado a ${recipient}. Mensaje marcado como respondido.` : `Email sent to ${recipient}. Message marked responded.`,
       "success"
     );
 
@@ -1187,7 +1190,7 @@ async function closeManagementMessage() {
 
   const confirmed =
     window.confirm(
-      "Close this message and send it to Management Intelligence?"
+      inSpanish() ? "¿Cerrar este mensaje y enviarlo a Management Intelligence?" : "Close this message and send it to Management Intelligence?"
     );
 
   if (!confirmed) {
@@ -1263,7 +1266,7 @@ async function deleteManagementMessage() {
   const topic = clean(selectedMessage.topic) || "this message";
 
   const confirmed = window.confirm(
-    `Permanently delete this message?\n\n${contactName}\n${topic}\n\nThis cannot be undone.`
+    inSpanish() ? `¿Eliminar este mensaje permanentemente?\n\n${contactName}\n${topic}\n\nEsta acción no se puede deshacer.` : `Permanently delete this message?\n\n${contactName}\n${topic}\n\nThis cannot be undone.`
   );
 
   if (!confirmed) return;
@@ -1322,7 +1325,7 @@ async function collectPassPayment() {
   const messageId = selectedMessage.id;
   const payerEmail = clean(selectedMessage.email);
   const confirmed = window.confirm(
-    `Create or retrieve a secure payment link for ${passLabel(selectedMessage.passType)}?\n\nPayer email: ${payerEmail || "missing"}\n\nAttendance must already be confirmed. Verify the payer email before continuing.`
+    inSpanish() ? `¿Crear o recuperar un enlace de pago seguro para ${passLabel(selectedMessage.passType)}?\n\nCorreo de quien paga: ${payerEmail || "no disponible"}\n\nLa asistencia ya debe estar confirmada. Verifique el correo antes de continuar.` : `Create or retrieve a secure payment link for ${passLabel(selectedMessage.passType)}?\n\nPayer email: ${payerEmail || "missing"}\n\nAttendance must already be confirmed. Verify the payer email before continuing.`
   );
   if (!confirmed) return;
 
@@ -1362,7 +1365,7 @@ async function confirmPassAttendance() {
     return;
   }
   const messageId = selectedMessage.id;
-  if (!window.confirm("Confirm that the athlete actually attended before collecting payment?")) return;
+  if (!window.confirm(inSpanish() ? "¿Confirma que el deportista asistió realmente antes de cobrar?" : "Confirm that the athlete actually attended before collecting payment?")) return;
 
   confirmPassAttendanceButton.disabled = true;
   setFormStatus("Confirming attendance...");

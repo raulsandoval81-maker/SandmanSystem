@@ -1,0 +1,78 @@
+"""Offline display checks. No Firebase sessions or production data."""
+from pathlib import Path
+from urllib.parse import urlparse
+import re
+import shutil
+from playwright.sync_api import sync_playwright
+
+ROOT = Path("public").resolve()
+ORIGIN = "https://fixture.test/"
+FRAME = "/management/shared/management-shell-frame.js"
+CC = "management/hub/messages.html"
+INBOX = "management/inbox/index.html"
+
+def route(request):
+    u = urlparse(request.request.url)
+    file = (ROOT / u.path.lstrip("/")).resolve()
+    if u.netloc != "fixture.test" or ROOT not in file.parents or not file.is_file():
+        return request.abort()
+    if file.suffix != ".html":
+        return request.fulfill(path=file)
+    body = re.sub(r"<script\b.*?</script>", "", file.read_text(), flags=re.S | re.I)
+    if u.path == "/" + CC:
+        script = (ROOT / "parent/messages/conversations.js").read_text()
+        script = script[script.index("const params ="):]
+        fixture = """const functions={}, requireRealUser=async()=>true, publishAttention=()=>{};
+        const httpsCallable=()=>async()=>({data:{threads:location.search ? [
+          {role:'management', athleteName:'Guide',subject:'Messages',status:'open',id:'fixture'}
+        ]:[]}});"""
+        body += '<script type="module">'+fixture+script+'</script>'
+    else:
+        body += f'<script type="module" src="{FRAME}"></script>'
+    request.fulfill(body=body,content_type="text/html")
+
+def check(page,width):
+    page.set_default_timeout(4000)
+    page.set_viewport_size({"width":width,"height":800})
+    page.route("**/*",route)
+    page.goto(ORIGIN+INBOX)
+    page.select_option('.management-preferences [name=language]', 'es', force=True)
+    page.select_option('.management-preferences [name=appearance]', 'night', force=True)
+    page.fill('#messageSearch','Guide · FEAR')
+    page.evaluate("""() => {
+      document.querySelector('#formStatus').textContent='Select a message first.';
+      document.querySelector('#detailMessage').textContent='Messages';
+    }""")
+    page.wait_for_function("document.querySelector('#formStatus').textContent==='Seleccione primero un mensaje.'")
+    assert page.locator('#emptyState').text_content().strip()=='No hay mensajes en esta vista.'
+    assert page.locator('#detailMessage').text_content()=='Messages'
+    assert page.locator('#messageSearch').input_value()=='Guide · FEAR'
+    header=page.locator('.inbox-header').bounding_box()
+    queue=page.locator('.inbox-layout').bounding_box()
+    assert abs(header['x']-queue['x'])<2,(header,queue)
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+    page.goto(ORIGIN+CC)
+    page.wait_for_selector('.management-preferences')
+    page.wait_for_function("document.querySelector('#coachConversationList').textContent.includes('Aún no hay conversaciones.')")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(12, 16, 23)"
+    page.goto(ORIGIN+CC+"?sample=1")
+    page.wait_for_selector('.management-preferences')
+    assert page.locator('.history strong').text_content()=='Messages'
+    assert 'Guide' in page.locator('.history small').text_content()
+    page.select_option('.management-preferences [name=appearance]', 'day', force=True)
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor")=="rgb(244, 241, 232)"
+    for path in [CC,'communications/safety-review.html','intake-management/parent-link-tool.html']:
+        page.goto(ORIGIN+path)
+        page.wait_for_selector('.management-preferences')
+        assert page.locator('.management-page-guide__section [lang=es]').count()==6,path
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),path
+        page.emulate_media(media="print")
+        assert not page.locator(".management-preferences").is_visible()
+        page.emulate_media(media="screen")
+    print("PASS Inbox, CC, standalone guides",width)
+
+with sync_playwright() as w:
+    browser=w.chromium.launch(executable_path=shutil.which("chromium"))
+    for width in [360,1366]:
+        check(browser.new_page(),width)
+    browser.close()

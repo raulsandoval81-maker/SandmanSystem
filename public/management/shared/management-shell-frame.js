@@ -153,9 +153,312 @@ function mountHeaderGuide(shell) {
   });
 }
 
-const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang"];
+const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 const themeKey = "sandman-management-theme";
 const spanish = new Map([
+  ["No accessible reports on this page.", "No hay informes accesibles en esta página."],
+  ["Report unavailable.", "Informe no disponible."],
+  ["Assigned reports unavailable.", "Informes asignados no disponibles."],
+  ["Message permanently deleted.", "Mensaje eliminado permanentemente."],
+  ["The message could not be deleted.", "No se pudo eliminar el mensaje."],
+  ["Paid", "Pagado"], ["Payment pending", "Pago pendiente"], ["Get Payment Link", "Obtener enlace de pago"],
+  ["ACTIVE","ACTIVOS"], ["WAITING","EN ESPERA"], ["RESPONDED","RESPONDIDOS"], ["CLOSED","CERRADOS"],
+  ["Unread","Sin leer"], ["open","abierta"], ["closed","cerrada"], ["resolved","resuelta"], ["email","correo electrónico"],
+  ["Teen · Guardian visible","Adolescente · Visible para el tutor"],
+  ["Private · Parent & Coach","Privada · Padres y entrenador"],
+  ["Adult · Coach","Adulto · Entrenador"],
+  ["Keep local questions and staff conversations moving.", "Dé seguimiento a las consultas locales y las conversaciones del personal."],
+  ["Public and local academy messages.", "Mensajes del público y de la academia local."],
+  ["Loading inbox activity…", "Cargando actividad de la bandeja de entrada…"],
+  ["messages waiting", "mensajes pendientes"],
+  ["Internal conversations and follow-through.", "Conversaciones internas y seguimiento."],
+  ["Move families through the existing admissions process.", "Acompañe a las familias durante el proceso de admisión."],
+  ["Review interest and route new inquiries.", "Revise el interés y derive nuevas consultas."],
+  ["Loading admissions activity…", "Cargando actividad de admisiones…"],
+  ["leads in scope", "contactos asignados"],
+  ["Manage introductory visits and admissions decisions.", "Gestione las visitas iniciales y las decisiones de admisión."],
+  ["Loading appointment activity…", "Cargando actividad de citas…"],
+  ["upcoming", "próximas"],
+  ["Review offers and the next approved step.", "Revise las ofertas y el siguiente paso aprobado."],
+  ["Loading proposal activity…", "Cargando actividad de propuestas…"],
+  ["active proposals", "propuestas activas"],
+  ["Review intake and activate paid enrollments.", "Revise el ingreso y active las inscripciones pagadas."],
+  ["Loading enrollment activity…", "Cargando actividad de inscripción…"],
+  ["paid enrollments", "inscripciones pagadas"],
+  ["See the current stage of each case.", "Consulte la etapa actual de cada caso."],
+  ["Promotions", "Promociones"],
+  ["Manage introductory offers and trial visits.", "Gestione las ofertas iniciales y las visitas de prueba."],
+  ["Prepare membership pricing using approved policy.", "Prepare los precios de membresía según la política aprobada."],
+  ["Find a case and resume its workflow.", "Busque un caso y reanude el proceso."],
+  ["Support existing athletes and families.", "Apoye a los deportistas y familias actuales."],
+  ["Manage Parent and Athlete account access.", "Gestione el acceso a cuentas de padres y deportistas."],
+  ["Review verified experience and authorized corrections.", "Revise la experiencia verificada y las correcciones autorizadas."],
+  ["Access official memberships and credentials.", "Acceda a las membresías y acreditaciones oficiales."],
+  ["Keep the academy ready for training.", "Mantenga la academia preparada para los entrenamientos."],
+  ["Manage classes, providers and locations.", "Gestione clases, proveedores y sedes."],
+  ["Review events and provide authorized fallback support.", "Revise los eventos y preste el apoyo autorizado cuando se necesite."],
+  ["See open, pending and finalized practices.", "Consulte entrenamientos abiertos, pendientes y finalizados."],
+  ["Coordinate daily operations and exceptions.", "Coordine las operaciones diarias y las excepciones."],
+  ["Manage shirt stock and movements.", "Gestione las existencias y los movimientos de camisetas."],
+  ["Review finalized participation and attendance.", "Revise los registros finalizados de participación y asistencia."],
+  ["Monitor payments and financial follow-through.", "Supervise pagos y seguimiento financiero."],
+  ["Review payment activity and billing follow-through.", "Revise la actividad de pagos y el seguimiento de facturación."],
+
+  ["Management Inbox", "Bandeja de entrada de Gestión"],
+  ["Refresh", "Actualizar"],
+  ["Local Communications", "Comunicaciones locales"],
+  ["Messages", "Mensajes"],
+  ["Review messages for your assigned academy locations.", "Revise los mensajes de las sedes de la academia que tiene asignadas."],
+  ["Active", "Activos"],
+  ["Waiting", "En espera"],
+  ["Responded", "Respondidos"],
+  ["Search", "Buscar"],
+  ["Loading messages...", "Cargando mensajes…"],
+  ["Messages could not be loaded.", "No se pudieron cargar los mensajes."],
+  ["No messages in this view.", "No hay mensajes en esta vista."],
+  ["Select a message to review.", "Seleccione un mensaje para revisarlo."],
+  ["Message Detail", "Detalle del mensaje"],
+  ["Contact", "Contacto"],
+  ["Submitted", "Enviado"],
+  ["Pending", "Pendiente"],
+  ["Message", "Mensaje"],
+  ["Pass Payment", "Pago del pase"],
+  ["Attendance not confirmed", "Asistencia sin confirmar"],
+  ["No payment started", "Pago sin iniciar"],
+  ["Hosted Stripe checkout link", "Enlace de pago alojado en Stripe"],
+  ["Open Payment Link", "Abrir enlace de pago"],
+  ["Copy Link", "Copiar enlace"],
+  ["Pass Actions", "Acciones del pase"],
+  ["Confirm Attendance", "Confirmar asistencia"],
+  ["Collect Payment", "Cobrar"],
+  ["Response Draft", "Borrador de respuesta"],
+  ["Editable response", "Respuesta editable"],
+  ["Response Type", "Tipo de respuesta"],
+  ["Select a response", "Seleccione una respuesta"],
+  ["Copy Response", "Copiar respuesta"],
+  ["Send Email", "Enviar correo"],
+  ["Mark Responded", "Marcar como respondido"],
+  ["Close / Archive", "Cerrar / Archivar"],
+  ["More Options", "Más opciones"],
+  ["Contact & Routing Details", "Datos de contacto y derivación"],
+  ["Email", "Correo electrónico"],
+  ["Phone", "Teléfono"],
+  ["Organization", "Organización"],
+  ["Location", "Sede"],
+  ["Routing Stage", "Etapa de derivación"],
+  ["Assignment", "Asignación"],
+  ["Coach Input", "Opinión del entrenador"],
+  ["Assign a coach only when coaching expertise is needed for the response.", "Asigne un entrenador solo si necesita su experiencia técnica para responder."],
+  ["Coach", "Entrenador"],
+  ["Select an active coach", "Seleccione un entrenador activo"],
+  ["Management Notes", "Notas de Gestión"],
+  ["Assign Coach", "Asignar entrenador"],
+  ["Admin Guidance", "Orientación administrativa"],
+  ["Need Help?", "¿Necesita ayuda?"],
+  ["Use this when policy, system access, unusual billing, or another issue is outside local Management authority.", "Use esta opción si una cuestión de políticas, acceso, facturación excepcional u otro asunto excede la autoridad de la gestión local."],
+  ["Request System Admin Guidance", "Solicitar orientación al administrador del sistema"],
+  ["Advanced Actions", "Acciones avanzadas"],
+  ["Danger Zone", "Zona de riesgo"],
+  ["Permanently remove test messages, duplicates, or junk only. Old or completed conversations should use Close / Archive instead.", "Elimine permanentemente solo mensajes de prueba, duplicados o basura. Para conversaciones antiguas o terminadas, use Cerrar / Archivar."],
+  ["Delete Message", "Eliminar mensaje"],
+  ["Internal Operations", "Operaciones internas"],
+  ["Select a message first.", "Seleccione primero un mensaje."],
+  ["This message does not have an email address.", "Este mensaje no tiene dirección de correo electrónico."],
+  ["Write a response before sending.", "Escriba una respuesta antes de enviarla."],
+  ["The email could not be sent.", "No se pudo enviar el correo."],
+  ["Marking message responded...", "Marcando el mensaje como respondido…"],
+  ["Message marked responded by Management.", "Gestión marcó el mensaje como respondido."],
+  ["The response status could not be saved.", "No se pudo guardar el estado de la respuesta."],
+  ["Closing message...", "Cerrando el mensaje…"],
+  ["Message closed and stored in Management Intelligence.", "Mensaje cerrado y guardado en Management Intelligence."],
+  ["The message could not be closed.", "No se pudo cerrar el mensaje."],
+  ["Deleting message...", "Eliminando el mensaje…"],
+  ["Select a pass request first.", "Seleccione primero una solicitud de pase."],
+  ["Preparing the secure payment link...", "Preparando el enlace de pago seguro…"],
+  ["Payment link ready. The pass remains pending until Stripe confirms payment.", "Enlace de pago listo. El pase sigue pendiente hasta que Stripe confirme el pago."],
+  ["The payment link could not be prepared.", "No se pudo preparar el enlace de pago."],
+  ["Confirming attendance...", "Confirmando la asistencia…"],
+  ["Attendance confirmed. Payment collection is now available.", "Asistencia confirmada. Ya puede cobrar."],
+  ["Attendance could not be confirmed.", "No se pudo confirmar la asistencia."],
+  ["Payment link copied.", "Enlace de pago copiado."],
+  ["Copy was unavailable. The payment link is selected for manual copy.", "No se pudo copiar. El enlace de pago está seleccionado para copiarlo manualmente."],
+  ["Requesting System Admin guidance...", "Solicitando orientación al administrador del sistema…"],
+  ["System Admin guidance requested. Management still owns the response.", "Se solicitó orientación al administrador del sistema. Gestión sigue siendo responsable de responder."],
+  ["System Admin guidance could not be requested.", "No se pudo solicitar orientación al administrador del sistema."],
+  ["Select an active coach.", "Seleccione un entrenador activo."],
+  ["Assigning coach...", "Asignando entrenador…"],
+  ["Message assigned to the selected coach.", "Mensaje asignado al entrenador seleccionado."],
+  ["Coach assignment could not be saved.", "No se pudo guardar la asignación del entrenador."],
+  ["No suggested response is available to copy.", "No hay una respuesta sugerida para copiar."],
+  ["Suggested response copied.", "Respuesta sugerida copiada."],
+  ["Copy failed. The response has been selected for manual copy.", "No se pudo copiar. La respuesta está seleccionada para copiarla manualmente."],
+  ["Management CC", "CC de gestión"],
+  ["SANDMAN / COMMUNICATIONS", "SANDMAN / COMUNICACIONES"],
+  ["Review conversations shared with Management. Public inquiries remain in the Management Inbox.", "Revise las conversaciones compartidas con Gestión. Las consultas públicas permanecen en la bandeja de entrada de Gestión."],
+  ["Report a safety concern ↗", "Informar de un problema de seguridad ↗"],
+  ["Reporting options are available even when messaging is closed or limited.", "Puede enviar informes incluso cuando la mensajería esté cerrada o limitada."],
+  ["Loading conversations…", "Cargando conversaciones…"],
+  ["Sign in to open conversations.", "Inicie sesión para abrir las conversaciones."],
+  ["Conversation history", "Historial de conversaciones"],
+  ["No conversations yet.", "Aún no hay conversaciones."],
+  ["← Conversations", "← Conversaciones"],
+  ["Management CC is active for new messages.", "La copia a Gestión está activa para los mensajes nuevos."],
+  ["Continue by email", "Continuar por correo electrónico"],
+  ["Resolved", "Resuelto"],
+  ["Write a new email. History is never attached.", "Escriba un nuevo correo. Nunca se adjunta el historial."],
+  ["Please try again.", "Vuelva a intentarlo."],
+  ["SAFEGUARDING", "PROTECCIÓN"],
+  ["Use a private screen. If you recognize a conflict, close the report and follow your external safeguarding procedure. Keep case details out of email and coaching messages.", "Use una pantalla privada. Si detecta un conflicto, cierre el informe y siga el procedimiento externo de protección. No incluya detalles del caso en correos ni en mensajes de entrenamiento."],
+  ["Sign in with the assigned reviewer account.", "Inicie sesión con la cuenta de revisión asignada."],
+  ["Load more", "Cargar más"],
+  ["Close report", "Cerrar informe"],
+  ["← Back to Member Access", "← Volver a Acceso de miembros"],
+  ["Management Tools", "Herramientas de gestión"],
+  ["Parent / Guardian Connection", "Conexión con padre, madre o tutor"],
+  ["Connect a parent or guardian to an existing athlete profile when access is added after enrollment or activation.", "Vincule a un padre, madre o tutor con el perfil existente del deportista cuando se añada el acceso después de la inscripción o activación."],
+  ["Athlete UID", "UID del deportista"],
+  ["Parent / Guardian Email", "Correo del padre, madre o tutor"],
+  ["Link Parent", "Vincular al padre, madre o tutor"],
+  ["Quick Access", "Acceso rápido"],
+  ["Open Athlete", "Abrir deportista"],
+  ["Copy Athlete Link", "Copiar enlace del deportista"],
+  ["Results", "Resultados"],
+  ["Welcome home", "Bienvenido"],
+  ["Management Workspace", "Área de gestión"],
+  ["Keep your academy running.", "Mantenga su academia en marcha."],
+  ["Review and respond", "Revisar y responder"],
+  ["Open the message that needs attention. Handle local matters directly; use Coach Input only for coaching expertise and request System Admin guidance for policy, access, unusual billing or other matters outside local authority.", "Abra el mensaje pendiente. Resuelva directamente los asuntos locales. Solicite la opinión del entrenador solo para cuestiones técnicas y la orientación del administrador del sistema para políticas, acceso, facturación excepcional u otros asuntos que excedan su autoridad local."],
+  ["Choose the right response", "Elegir la respuesta adecuada"],
+  ["Send Email sends the draft; Mark Responded records a reply handled elsewhere. Close / Archive a resolved conversation rather than deleting its record.", "Enviar correo envía el borrador. Marcar como respondido registra una respuesta enviada por otro medio. Use Cerrar / Archivar para una conversación resuelta en lugar de eliminar su registro."],
+  ["Keep the case in its owning workspace", "Gestionar cada caso en su área"],
+  ["Inbox is for communication within assigned locations. Open the appropriate lead, appointment, proposal, billing, enrollment, member or XP workflow for actual changes.", "La bandeja de entrada sirve para comunicarse dentro de las sedes asignadas. Para realizar cambios, abra el proceso correspondiente de contactos, citas, propuestas, facturación, inscripción, miembros o XP."],
+  ["Triage new interest", "Clasificar nuevas consultas"],
+  ["Review the family, program interest and contact information. Follow up and normally schedule an Admissions Appointment.", "Revise los datos de la familia, el programa de interés y la información de contacto. Haga el seguimiento y, por lo general, programe una cita de admisión."],
+  ["Route the next step", "Dirigir el siguiente paso"],
+  ["Send normally scheduled families to Appointments. Use the approved Walk-In Enrollment path only when eligible; retain the admissions history when moving directly to pricing and proposal.", "Envíe a Citas a las familias con cita programada. Use la inscripción sin cita aprobada solo si corresponde. Conserve el historial de admisión al pasar directamente a precios y propuesta."],
+  ["Respect roles", "Respetar las funciones"],
+  ["Management owns lead triage. Coach handles requested technical evaluation only. Lead review does not finalize pricing, collect payment, complete Intake or award starting XP.", "Gestión clasifica los contactos. El entrenador solo realiza la evaluación técnica solicitada. Revisar un contacto no fija precios definitivos, cobra pagos, completa el ingreso ni concede XP iniciales."],
+  ["Schedule a family visit", "Programar una visita familiar"],
+  ["Review upcoming visits or select the lead, date, time and host. Send the appointment confirmation and coordinate Coach verification if prior experience needs assessment.", "Revise las próximas visitas o seleccione el contacto, la fecha, la hora y la persona que recibirá a la familia. Envíe la confirmación y coordine la verificación del entrenador si hay que evaluar experiencia previa."],
+  ["After the visit", "Después de la visita"],
+  ["Record the outcome in Admissions Decision. Eligible families continue to Prospect Builder and Proposals.", "Registre el resultado en Decisión de admisión. Las familias que cumplan los requisitos pasan al preparador de ofertas y a Propuestas."],
+  ["Management owns scheduling, confirmation and admissions coordination. Families confirm attendance; Coaches own requested technical evaluation. This page does not approve offers, collect payment, complete Intake or set starting XP.", "Gestión programa, confirma y coordina las admisiones. Las familias confirman la asistencia y los entrenadores realizan las evaluaciones técnicas solicitadas. Aquí no se aprueban ofertas, cobran pagos, completan formularios de ingreso ni fijan XP iniciales."],
+  ["Record the outcome", "Registrar el resultado"],
+  ["Review the appointment, record the family’s enrollment decision and capture the approved Coach recommendation when applicable.", "Revise la cita, registre la decisión de inscripción de la familia e incluya la recomendación aprobada del entrenador cuando corresponda."],
+  ["Choose the next step", "Elegir el siguiente paso"],
+  ["Qualified families continue to Prospect Builder and Proposals. Keep cancellations, no-shows, reschedules and families not enrolling in the appropriate follow-up path.", "Las familias que cumplan los requisitos pasan al preparador de ofertas y a Propuestas. Mantenga las cancelaciones, ausencias, reprogramaciones y familias que no se inscriban en el seguimiento correspondiente."],
+  ["Management records the authoritative admissions decision; the family states its decision and Coach provides technical recommendations. No payment, Intake or activation happens here.", "Gestión registra la decisión oficial de admisión. La familia comunica su decisión y el entrenador aporta recomendaciones técnicas. Aquí no se realizan pagos, trámites de ingreso ni activaciones."],
+  ["Manage the issued proposal", "Gestionar la propuesta emitida"],
+  ["Open the case at its current stage. Use the appropriate Review & Confirm path; correct the proposal only when the offer needs to change.", "Abra el caso en su etapa actual. Use la vía correspondiente de Revisión y confirmación. Corrija la propuesta solo si debe cambiar la oferta."],
+  ["Follow payment and enrollment", "Seguir el pago y la inscripción"],
+  ["The guardian reviews and confirms the locked terms personally through in-person or secure email Review & Confirm. Unpaid online arrangements go to Stripe; existing cash/check Paid-in-Full arrangements go to Management reconciliation without a second charge. Verified payment leads to Management-controlled Intake.", "El tutor revisa y confirma personalmente las condiciones bloqueadas, en persona o por correo seguro. Los acuerdos en línea pendientes de pago pasan a Stripe. Los ya pagados en su totalidad en efectivo o con cheque pasan a conciliación de Gestión sin un segundo cobro. Tras verificar el pago, Gestión controla el ingreso."],
+  ["Respect authority", "Respetar las atribuciones"],
+  ["Staff cannot confirm on the guardian’s behalf. Stripe verifies online payments; Management verifies historical cash/check deposits. Proposal acceptance, Review & Confirm, payment and Intake are separate; this page does not complete waiver, medical or emergency Intake, activate athletes or award starting XP.", "El personal no puede confirmar en nombre del tutor. Stripe verifica los pagos en línea y Gestión verifica los depósitos anteriores en efectivo o cheque. La aceptación, la revisión y confirmación, el pago y el ingreso son pasos separados. Aquí no se completan exenciones ni datos médicos o de emergencia, no se activan deportistas ni se otorgan XP iniciales."],
+  ["Prepare the family offer", "Preparar la oferta familiar"],
+  ["Review each athlete, choose approved training access, disciplines and billing term, then apply only approved adjustments. Check the price summary.", "Revise a cada deportista, elija el acceso a entrenamientos aprobado, las disciplinas y el plazo de facturación. Aplique solo los ajustes aprobados y compruebe el resumen de precios."],
+  ["Issue through Proposals", "Continuar en Propuestas"],
+  ["Send the prepared package to Proposals for issuance, acceptance, guardian Review & Confirm, checkout and payment.", "Envíe el paquete preparado a Propuestas para su emisión, aceptación, revisión y confirmación por el tutor, trámite de compra y pago."],
+  ["Management owns membership configuration and approved pricing; Coach recommendations inform training access only. The family does not edit the locked offer here. No payment, waiver, medical Intake, activation or starting XP is completed here.", "Gestión configura la membresía y los precios aprobados. Las recomendaciones del entrenador solo orientan el acceso al entrenamiento. La familia no edita aquí la oferta bloqueada. Aquí no se realizan pagos, exenciones, ingresos médicos, activaciones ni asignaciones de XP iniciales."],
+  ["Manage paid enrollment", "Gestionar la inscripción pagada"],
+  ["Open the paid case, issue the correct Intake invitation, monitor delivery and submission, review the completed Intake and complete the authorized activation steps.", "Abra el caso pagado, emita la invitación de ingreso correcta, supervise la entrega y el envío de datos, revise el formulario completado y realice los pasos de activación autorizados."],
+  ["After activation", "Después de la activación"],
+  ["Continue to roster placement and any required Coach assessment. Management validates authoritative starting placement and XP where applicable.", "Continúe con la asignación al grupo y la evaluación del entrenador que corresponda. Gestión valida la ubicación inicial oficial y los XP cuando proceda."],
+  ["Payment alone does not send Intake or activate an athlete. The family or adult athlete supplies Intake information and acknowledgments. Management owns issuance, review and activation; Coach owns technical assessment. No independent XP minting here.", "El pago por sí solo no envía la invitación de ingreso ni activa al deportista. La familia o el deportista adulto aporta los datos y reconocimientos de ingreso. Gestión emite, revisa y activa. El entrenador realiza la evaluación técnica. Aquí no se generan XP de forma independiente."],
+  ["Review the case", "Revisar el caso"],
+  ["Select a paid or active enrollment case to see its complete state and next unresolved handoff.", "Seleccione un caso de inscripción pagado o activo para ver su estado completo y el próximo paso pendiente."],
+  ["Continue in the owning workspace", "Continuar en el área responsable"],
+  ["Use the indicated next step rather than performing the same action twice. Stripe establishes Stripe payment state; approved Management cash recording establishes cash payment state.", "Siga el paso indicado para evitar repetir acciones. Stripe establece el estado de los pagos realizados por Stripe. El registro de efectivo aprobado de Gestión establece el estado de los pagos en efectivo."],
+  ["Management controls Intake handoff, review and activation. Payment does not itself activate an athlete.", "Gestión controla la entrega y revisión del formulario de ingreso y la activación. El pago por sí solo no activa al deportista."],
+  ["Find an existing member", "Buscar un miembro existente"],
+  ["Search by Athlete ID or name. Review Parent and Athlete access, send or resend first-time access, record Parent approval for direct Athlete access under age 14 when required, or send recovery for an active account.", "Busque por identificador o nombre del deportista. Revise el acceso de padres y deportistas, envíe o reenvíe el primer acceso, registre cuando se requiera la aprobación parental para el acceso directo de menores de 14 años o envíe la recuperación de una cuenta activa."],
+  ["Continue the access workflow", "Continuar el proceso de acceso"],
+  ["The member uses the issued or recovered account. For a later guardian relationship, open Parent / Guardian Connection.", "El miembro usa la cuenta emitida o recuperada. Para vincular posteriormente a un tutor, abra Conexión con padre, madre o tutor."],
+  ["Management administers existing account access; required Parent approval still controls direct Athlete access. Do not recreate enrollment, change pricing, billing, membership, progression, rank, XP or the athlete record here.", "Gestión administra el acceso a cuentas existentes. La aprobación parental exigida sigue siendo necesaria para el acceso directo del deportista. No repita la inscripción ni cambie aquí precios, facturación, membresía, progreso, rango, XP ni datos del deportista."],
+  ["Locate a case", "Localizar un caso"],
+  ["Search for the family or athlete, review the current stage and activity history.", "Busque a la familia o al deportista y revise la etapa actual y el historial de actividad."],
+  ["Resume work", "Reanudar el trabajo"],
+  ["Open the owning workspace when follow-up is needed: Leads, Appointments, Proposals, Billing, Enrollment or Member Access as appropriate.", "Para dar seguimiento, abra el área correspondiente de contactos potenciales, citas, propuestas, facturación, inscripción o acceso de miembros."],
+  ["Read-only context", "Consulta de solo lectura"],
+  ["Pipeline History reflects recorded lifecycle state. Perform changes only in the workspace authorized to make them.", "El historial de admisiones refleja las etapas registradas. Haga cambios únicamente en el área autorizada para ello."],
+  ["Review promotional requests", "Revisar solicitudes promocionales"],
+  ["Confirm the campaign or visit type, update status, respond and route a qualified family into formal admissions.", "Confirme la campaña o el tipo de visita, actualice el estado, responda y derive a la familia que cumpla los requisitos al proceso formal de admisión."],
+  ["Continue formal admissions", "Continuar la admisión formal"],
+  ["Use the appropriate Lead or Appointment path, then Admissions Decision, Prospect Builder, Proposal, Review & Confirm, payment and Enrollment as applicable.", "Siga la vía correspondiente de contacto o cita y, según proceda, la decisión de admisión, la preparación de la oferta, la propuesta, la revisión y confirmación, el pago y la inscripción."],
+  ["Management owns review, response and routing. Promotional interest or status does not authorize proposal acceptance, payment, Intake, activation, roster placement or progression.", "Gestión revisa, responde y deriva las solicitudes. El interés o estado promocional no autoriza la aceptación de propuestas, pagos, ingreso, activación, asignación a un grupo ni progreso."],
+  ["Review shared conversations", "Revisar conversaciones compartidas"],
+  ["Open conversations shared with Management. Keep public inquiries in Management Inbox.", "Abra las conversaciones compartidas con Gestión. Mantenga las consultas públicas en la bandeja de entrada de Gestión."],
+  ["Follow up appropriately", "Dar seguimiento adecuado"],
+  ["Use the established communication path; use the reporting link when a safety concern needs reporting, even if messaging is closed or limited.", "Use el canal de comunicación establecido. Si debe informar de un problema de seguridad, use el enlace de informes aunque la mensajería esté cerrada o limitada."],
+  ["Protect privacy", "Proteger la privacidad"],
+  ["Review only conversations you are authorized to see; do not copy private details into unrelated messages.", "Revise solo las conversaciones autorizadas. No copie datos privados en mensajes ajenos al asunto."],
+  ["Review assigned reports", "Revisar los informes asignados"],
+  ["Use a private screen and sign in with your assigned reviewer account. Open only the reports assigned to you.", "Use una pantalla privada e inicie sesión con su cuenta de revisión asignada. Abra solo los informes que tenga asignados."],
+  ["Close when necessary", "Cerrar cuando sea necesario"],
+  ["If you recognize a conflict, close the report and follow your external safeguarding procedure.", "Si detecta un conflicto, cierre el informe y siga el procedimiento externo de protección."],
+  ["Keep report details out of email and coaching messages. The existing assigned-reviewer access and reporting procedures still apply.", "No incluya detalles de informes en correos ni mensajes de entrenamiento. Siguen vigentes los procedimientos de acceso para revisores asignados y de notificación."],
+  ["Review payment cases", "Revisar casos de pago"],
+  ["Use Needs Action, Waiting, Paid / Ready and Closed. Open the appropriate case and follow the next billing step.", "Use Requiere atención, En espera, Pagado / Listo y Cerrado. Abra el caso correspondiente y siga el próximo paso de facturación."],
+  ["Continue after verified payment", "Continuar tras verificar el pago"],
+  ["Incomplete checkout stays in the Proposal or Billing workflow. Verified paid cases return to Management Enrollment for the controlled Intake handoff.", "Las compras incompletas permanecen en Propuestas o Facturación. Los casos con pago verificado vuelven a Inscripción de Gestión para el trámite controlado de ingreso."],
+  ["Respect payment authority", "Respetar las atribuciones de pago"],
+  ["Stripe or the approved payment-recording workflow establishes payment state. Do not manually substitute lifecycle stages, confirm for a family, activate an athlete or change account access or XP here.", "Stripe o el proceso aprobado de registro de pagos establece el estado del pago. No sustituya etapas manualmente, confirme por la familia, active deportistas ni cambie el acceso a cuentas o los XP aquí."],
+  ["Manage the academy calendar", "Gestionar el calendario de la academia"],
+  ["Select the authorized location and review classes, type, provider, day, time and availability. Edit only when a schedule change is needed.", "Seleccione la sede autorizada y revise las clases, tipo, proveedor, día, hora y disponibilidad. Edite solo si se necesita un cambio de horario."],
+  ["Publish the current schedule", "Publicar el horario actual"],
+  ["Use the existing draft and publish controls. The published schedule is the operational reference for staff and applicable athlete-facing views.", "Use los controles de borrador y publicación existentes. El horario publicado es la referencia operativa para el personal y las vistas aplicables de los deportistas."],
+  ["Management owns schedule publication; Coaches and providers may supply class information and availability. Schedule does not record attendance, finalize competition plans, change membership or progression.", "Gestión publica el horario. Los entrenadores y proveedores pueden aportar información sobre clases y disponibilidad. El horario no registra asistencia, finaliza planes de competición ni cambia membresías o progreso."],
+  ["Review upcoming events", "Revisar próximos eventos"],
+  ["Review the authorized program schedule. Provide fallback support when needed; maintain event details, dates, sanction information and status using the existing editor.", "Revise el calendario autorizado del programa. Preste apoyo cuando sea necesario y mantenga los datos del evento, fechas, información de homologación y estado con el editor existente."],
+  ["Publish only when appropriate", "Publicar solo cuando corresponda"],
+  ["New events are drafts; saving does not change publication state. Use the existing publication workflow for the correct authorized schedule.", "Los eventos nuevos son borradores. Guardar no cambia su estado de publicación. Use el proceso de publicación existente para el calendario autorizado correcto."],
+  ["Coach normally owns competition planning, readiness and technical entry decisions. Management has fallback authority for event maintenance and publication, not Coach technical decisions.", "El entrenador suele encargarse de los planes de competición, la preparación y las decisiones técnicas de participación. Gestión puede suplirlo en el mantenimiento y la publicación de eventos, pero no en decisiones técnicas."],
+  ["Review practices", "Revisar entrenamientos"],
+  ["Review open practices, sessions awaiting Coach review and finalized attendance for assigned locations.", "Revise los entrenamientos abiertos, las sesiones pendientes de revisión del entrenador y la asistencia finalizada de las sedes asignadas."],
+  ["Follow up in the owning workflow", "Dar seguimiento en el proceso correspondiente"],
+  ["Open or pending sessions continue through Coach attendance review. Finalized sessions become part of the attendance and reporting record.", "Las sesiones abiertas o pendientes continúan en la revisión de asistencia del entrenador. Las finalizadas pasan al registro de asistencia e informes."],
+  ["Coaches own corrections and finalization; Management has location-scoped visibility and operational oversight. No independent XP award or adjustment here.", "Los entrenadores corrigen y finalizan la asistencia. Gestión tiene visibilidad y supervisión operativa de sus sedes. Aquí no se otorgan ni ajustan XP de forma independiente."],
+  ["Coordinate daily operations", "Coordinar las operaciones diarias"],
+  ["Review active practices, attendance exceptions, the location schedule and shirt stockroom.", "Revise los entrenamientos activos, las excepciones de asistencia, el horario de la sede y el almacén de camisetas."],
+  ["Open the owning workspace", "Abrir el área responsable"],
+  ["Use Attendance for practice follow-up, Schedule for class changes or Inventory for stock movements. Keep other work in its owning tool.", "Use Asistencia para dar seguimiento a entrenamientos, Horario para cambiar clases e Inventario para movimientos de existencias. Mantenga las demás tareas en sus herramientas correspondientes."],
+  ["Management owns coordination and escalation, not overrides of attendance, schedule, billing, reports or athlete progression.", "Gestión coordina y eleva asuntos. No anula decisiones de asistencia, horarios, facturación, informes ni progreso de los deportistas."],
+  ["Review stock", "Revisar existencias"],
+  ["Filter existing shirts by age group, color and size. Review totals, low stock and recent movements.", "Filtre las camisetas por grupo de edad, color y talla. Revise los totales, las existencias bajas y los movimientos recientes."],
+  ["Record a verified movement", "Registrar un movimiento verificado"],
+  ["Use the existing receipt, issue, return, damage or count-correction workflow. Link an existing athlete ID only when appropriate. The opening count can be imported only once per location.", "Use el proceso existente de recepción, entrega, devolución, daño o corrección de recuento. Vincule un identificador de deportista existente solo cuando corresponda. El recuento inicial solo se puede importar una vez por sede."],
+  ["Only authorized location inventory is managed here. Issuing a shirt never changes XP, stripes, rank, enrollment or billing.", "Aquí solo se gestiona el inventario de las sedes autorizadas. Entregar una camiseta nunca cambia los XP, las franjas, el rango, la inscripción ni la facturación."],
+  ["Review attendance trends", "Revisar tendencias de asistencia"],
+  ["Review finalized-session totals, participation, pending reviews, daily attendance patterns, disciplines and recent finalized sessions for assigned locations.", "Revise los totales de sesiones finalizadas, la participación, las revisiones pendientes, los patrones diarios de asistencia, las disciplinas y las sesiones finalizadas recientes de las sedes asignadas."],
+  ["Follow up at the source", "Dar seguimiento en el origen"],
+  ["Use trends to identify operational follow-up, then return to Coach attendance or the owning Management tool for a correction.", "Use las tendencias para detectar asuntos pendientes y vuelva a Asistencia del entrenador o a la herramienta de Gestión correspondiente para corregirlos."],
+  ["Reports summarize recorded source data; do not use them as a second place to change underlying records.", "Los informes resumen los datos registrados en origen. No los use como un segundo lugar para modificar los registros originales."],
+  ["Select an athlete and discipline", "Seleccionar deportista y disciplina"],
+  ["Open a returned Coach experience assessment or find an existing athlete for a legitimate administrative XP correction. Confirm the exact athlete, discipline and appropriate form.", "Abra una evaluación de experiencia devuelta por el entrenador o busque a un deportista existente para una corrección administrativa legítima de XP. Confirme el deportista, la disciplina y el formulario exactos."],
+  ["Review experience and corrections", "Revisar experiencia y correcciones"],
+  ["Coach evaluates prior experience; Management approves or rejects recognition and records final placement. 1 Year: 200 XP now · 2 Years: 200 now + 200 held · 3+ Years: 300 now + 300 held. Use administrative corrections only for verified Delayed Onboarding, Downtime Recovery, Paper Reconciliation or Correction.", "El entrenador evalúa la experiencia previa. Gestión aprueba o rechaza el reconocimiento y registra la ubicación final. 1 año: 200 XP ahora · 2 años: 200 ahora + 200 en reserva · 3 años o más: 300 ahora + 300 en reserva. Use correcciones administrativas solo para casos verificados de incorporación tardía, recuperación por interrupción, conciliación de documentos en papel o corrección."],
+  ["Management finalizes experience recognition and administrative corrections. Keep them separate from normal earned XP, testing, promotion, Strength, Honor and competition awards.", "Gestión finaliza el reconocimiento de experiencia y las correcciones administrativas. Manténgalos separados de los XP obtenidos normalmente, pruebas, ascensos y premios de Fuerza, Honor y competición."],
+  ["Prepare approved pricing", "Preparar los precios aprobados"],
+  ["Configure the family membership using the approved pricing catalog and adjustments. Review calculated amounts and the applicable payment arrangement.", "Configure la membresía familiar con el catálogo de precios y los ajustes aprobados. Revise los importes calculados y el acuerdo de pago aplicable."],
+  ["Continue to the offer", "Continuar con la oferta"],
+  ["Carry the finalized pricing into the relevant proposal or enrollment workflow. The family reviews the issued terms before payment through the existing Review & Confirm flow.", "Lleve el precio final al proceso de propuesta o inscripción correspondiente. La familia revisa las condiciones emitidas antes del pago mediante el proceso existente de Revisión y confirmación."],
+  ["Management owns approved pricing and adjustments. Neither family nor Coach changes rates here. This tool does not collect payment, complete Intake, activate an athlete or change progression or XP.", "Gestión administra los precios y ajustes aprobados. Ni la familia ni el entrenador cambian tarifas aquí. Esta herramienta no cobra pagos, completa el ingreso, activa deportistas ni cambia el progreso o los XP."],
+  ["Find official resources", "Buscar recursos oficiales"],
+  ["Open or copy the appropriate governing-body link for an athlete or family’s membership, renewal, registration or credential needs.", "Abra o copie el enlace del organismo rector correspondiente para las necesidades de membresía, renovación, inscripción o acreditación del deportista o su familia."],
+  ["Continue in the official system", "Continuar en el sistema oficial"],
+  ["Complete the required action in the external system and return to the relevant Sandman workflow for follow-through.", "Complete la acción requerida en el sistema externo y vuelva al proceso correspondiente de Sandman para el seguimiento."],
+  ["External bodies own their membership, credential and registration records. These links do not change Sandman billing, enrollment, roster status, rank, XP or progression.", "Los organismos externos gestionan sus registros de membresía, acreditación e inscripción. Estos enlaces no cambian la facturación, inscripción, pertenencia al grupo, rango, XP ni progreso en Sandman."],
+  ["Find the existing case", "Buscar el caso existente"],
+  ["Search the family, athlete or proposal ID within your authorized academy. Select the exact record and review verified payment and agreement evidence.", "Busque por familia, deportista o identificador de propuesta dentro de su academia autorizada. Seleccione el registro exacto y revise las pruebas verificadas de pago y acuerdo."],
+  ["Resolve in the correct workflow", "Resolver en el proceso correcto"],
+  ["Paid-in-Full recovery is read-only; continue to Enrollment without recording payment again. Only an unsigned eligible draft can use the existing historical cash/check allocation preview and audited save.", "La recuperación de pagos completos es de solo lectura. Continúe a Inscripción sin volver a registrar el pago. Solo un borrador elegible sin firma permite usar la vista previa de asignación histórica de efectivo o cheque y el guardado auditado."],
+  ["Collected totals remain fixed; signed or paid proposals cannot be edited. Review the evidence and exact adjustment before saving. No new charge, receipt, or athlete activation here; agreement changes require family Review & Confirm.", "Los totales cobrados permanecen fijos. Las propuestas firmadas o pagadas no se pueden editar. Revise las pruebas y el ajuste exacto antes de guardar. Aquí no se generan nuevos cargos, recibos ni activaciones. Los cambios del acuerdo requieren revisión y confirmación de la familia."],
+  ["Confirm the existing athlete", "Confirmar el deportista existente"],
+  ["Enter the actual Athlete UID and verified Parent / Guardian email. Use the established staff-authorized linking workflow for an existing athlete after enrollment or activation.", "Introduzca el UID real del deportista y el correo verificado del padre, madre o tutor. Use el proceso de vinculación autorizado para el personal tras la inscripción o activación de un deportista existente."],
+  ["Review the result", "Revisar el resultado"],
+  ["Check the returned status. Use Open Athlete or Copy Athlete Link only for the correct athlete and authorized purpose, then return to Member Access as needed.", "Compruebe el estado devuelto. Use Abrir deportista o Copiar enlace del deportista solo para el deportista correcto y un fin autorizado. Después vuelva a Acceso de miembros si corresponde."],
+  ["Protect access", "Proteger el acceso"],
+  ["Confirm the relationship and scope before submitting; the existing staff authorization and guardian access safeguards remain in force. Linking or copying a link does not change the athlete’s identity, journey, progression, XP or enrollment.", "Confirme la relación y el alcance antes de enviar. Siguen vigentes la autorización del personal y las protecciones del acceso del tutor. Vincular o copiar un enlace no cambia la identidad, el recorrido, el progreso, los XP ni la inscripción del deportista."],
+
   ["Settings", "Configuración"], ["Appearance", "Apariencia"], ["Language", "Idioma"],
   ["Day", "Día"], ["Night", "Noche"], ["Sign Out", "Cerrar sesión"],
   ["Management Home", "Inicio de gestión"], ["Academy Management", "Gestión de la academia"],
@@ -188,8 +491,9 @@ const spanish = new Map([
 function mountPreferences(shell) {
   const drawer = shell.querySelector(".management-sidebar");
   const exit = drawer?.querySelector("#sidebarSignOutBtn");
-  if (!exit) return;
-  let settings = drawer.querySelector(".management-preferences");
+  const anchor = exit || shell.querySelector(".management-guide-slot");
+  if (!anchor) return;
+  let settings = shell.querySelector(".management-preferences");
   if (!settings) {
     settings = document.createElement("details");
     settings.className = "management-preferences";
@@ -200,18 +504,21 @@ function mountPreferences(shell) {
       <label><span>Language</span><select name="language">
         <option lang="en" value="en">English</option><option lang="es" value="es">Español</option>
       </select></label>`;
-    exit.before(settings);
+    anchor.before(settings);
     const theme = settings.querySelector('[name="appearance"]');
     const language = settings.querySelector('[name="language"]');
     try {
       const saved = languageKeys.map(key => localStorage.getItem(key))
         .find(value => ["en", "es", "sp"].includes(value));
       language.value = saved === "es" || saved === "sp" ? "es" : "en";
-      theme.value = localStorage.getItem(themeKey) === "night" ? "night" : "day";
+      theme.value = ["dark", "night"].includes(localStorage.getItem("sandman-theme") || localStorage.getItem(themeKey)) ? "night" : "day";
     } catch { /* Keep usable defaults when storage is blocked. */ }
     settings.addEventListener("change", event => {
       try {
-        if (event.target === theme) localStorage.setItem(themeKey, theme.value);
+        if (event.target === theme) {
+          localStorage.setItem(themeKey, theme.value);
+          localStorage.setItem("sandman-theme", theme.value === "day" ? "light" : "dark");
+        }
         if (event.target === language) {
           for (const key of languageKeys) localStorage.setItem(key, language.value);
         }
@@ -228,12 +535,28 @@ function renderPreferences(shell, settings) {
   const es = lang === "es";
   document.documentElement.dataset.managementTheme = settings.querySelector('[name="appearance"]').value;
   const drawer = shell.querySelector(".management-sidebar");
-  drawer.lang = lang;
-  drawer.setAttribute("aria-label", es ? "Navegación de gestión" : "Management navigation");
+  settings.lang = lang;
+  document.documentElement.dataset.managementLanguage = lang;
+  const footer = shell.querySelector("[data-portal-stamp] span");
+  if (footer && /^Sandman System™ · (Management Experience|Experiencia de gestión)$/.test(footer.textContent)) {
+    footer.textContent = "Sandman System™ · " + (es ? "Experiencia de gestión" : "Management Experience");
+  }
+  if (drawer) drawer.lang = lang;
+  drawer?.setAttribute("aria-label", es ? "Navegación de gestión" : "Management navigation");
   shell.querySelector("#menuToggleBtn")?.setAttribute("aria-label",
     es ? "Abrir navegación de gestión" : "Open management navigation");
   // Only owned static labels. Never translate identity, scope values or records.
   const labels = shell.querySelectorAll(`
+    .portal-arrival h2,.workspace-heading > div:first-child :is(h2,p),.management-quick-tabs button,
+    .management-quick-heading :is(h2,p),.management-quick-link-main :is(h3,p),.management-quick-metric span,
+    .inbox-header :is(h1,.eyebrow,button),.inbox-layout :is(button:not(.message-item),label,dt,summary,.section-label,.management-action-label,.management-action-help),
+    .inbox-layout .panel-heading :is(h2,.muted),.inbox-option .muted,#loadingState,#emptyState,#errorState,#detailEmpty,
+    #detailStatus,#passPaymentPanel a,#passAttendanceStatus,#passPaymentStatus,#formStatus,
+    .inbox-layout select option[value=""],.management-page-content > footer span,
+    .cc-heading > :is(small,h1,p),.cc-safeguarding :is(p,a),#coachConversationStatus,[data-cc-label],
+    .standalone-management > :is(small,h1,p),.standalone-management :is(#more,#close,#status),
+    .standalone-management .card > :is(h1,h2,p),.standalone-management a[href="/management/members/"],
+    #parentLinkForm :is(label,button),.standalone-management .card button,
     .sidebar-brand strong, .sidebar-nav .sidebar-link span, .sidebar-section-label,
     .management-preferences summary, .management-preferences label span,
     .management-preferences [name="appearance"] option, .management-home-scope summary,
@@ -241,22 +564,63 @@ function renderPreferences(shell, settings) {
     .management-header__identity h1, .management-page-guide summary span,
     .management-page-guide__section strong, .management-page-guide__section p`);
   for (const label of labels) {
-    if (label.children.length) continue;
-    const source = originalLabels.get(label) || label.textContent.trim();
-    if (!spanish.has(source)) continue;
-    originalLabels.set(label, source);
-    label.lang = lang;
-    label.textContent = es ? spanish.get(source) : source;
+    for (const node of label.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
+      const source = originalLabels.get(node) || node.data.trim().replace(/\s+/g, " ");
+      if (!spanish.has(source)) continue;
+      originalLabels.set(node, source);
+      label.lang = lang;
+      const next = es ? spanish.get(source) : source;
+      if (node.data.trim() !== next) node.data = next;
+    }
+  }
+  for (const [selector, en, translated] of [
+    ["#messageSearch", "Name, email, topic...", "Nombre, correo, tema…"],
+    ['.inbox-layout textarea[placeholder]', "Add internal notes for the coach...", "Añada notas internas para el entrenador…"]
+  ]) {
+    const field = shell.querySelector(selector);
+    if (field && [en, translated].includes(field.placeholder)) field.placeholder = es ? translated : en;
+  }
+  shell.querySelector(".inbox-views")?.setAttribute("aria-label", es ? "Vista de la bandeja de entrada" : "Inbox view");
+  shell.querySelector(".portal-dismiss")?.setAttribute("aria-label", es ? "Cerrar menú" : "Close navigation");
+}
+
+const watched = new WeakSet();
+function watchDisplay(shell) {
+  if (watched.has(shell)) return;
+  watched.add(shell);
+  const observer = new MutationObserver(() => {
+    const settings = shell.querySelector(".management-preferences");
+    if (settings) renderPreferences(shell, settings);
+  });
+  for (const target of shell.querySelectorAll("#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
+    observer.observe(target, {childList:true, subtree:true});
   }
 }
 
 function ensureManagementShellFrame() {
+  // Standalone tools keep their own layout and access handlers. Never mount an
+  // authenticated navigation shell on the shared safety review route.
+  if (["/management/hub/messages.html", "/communications/safety-review.html",
+       "/intake-management/parent-link-tool.html"].includes(location.pathname)) {
+    const main = document.querySelector("main");
+    if (!main) return;
+    main.classList.add("standalone-management");
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/management/shared/standalone-display.css";
+    document.head.append(style);
+    mountPreferences(main);
+    watchDisplay(main);
+    return main;
+  }
   ensureStyles();
   const activeArea = document.body.dataset.managementArea || areaForPath();
   const shell = document.querySelector(".management-shell");
   const frame = shell ? normalizeShell(shell, activeArea) : buildLegacyShell(activeArea);
   mountHeaderGuide(frame);
   mountPreferences(frame);
+  watchDisplay(frame);
   return frame;
 }
 

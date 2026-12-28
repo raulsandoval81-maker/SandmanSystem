@@ -1,0 +1,74 @@
+/* Only the three standalone presentation adapters load this sheet. */
+@media screen {
+  body:has(.standalone-management) {
+    color-scheme: light;
+    --management-bg: #f4f1e8;
+    --management-text: #172033;
+    --management-surface: #fffdf8;
+    --management-surface-soft: #f7f2e5;
+    --management-border: #c7b88b;
+    --management-gold: #795807;
+    --text: var(--management-text);
+    --panel-soft: var(--management-surface-soft);
+    display: block;
+    margin: 0;
+    background: var(--management-bg);
+    color: var(--management-text);
+    min-height: 100dvh;
+  }
+  :root[data-management-theme="night"] body:has(.standalone-management) {
+    color-scheme: dark;
+    --management-bg: #0c1017;
+    --management-text: #f4f1e8;
+    --management-surface: #151b24;
+    --management-surface-soft: #1c2838;
+    --management-border: #617084;
+    --management-gold: #fed77c;
+  }
+  body .standalone-management:is(.quick,.page) {
+    margin: 0 auto;
+    box-sizing: border-box;
+    width: min(100%,740px);
+    padding: 20px 16px 44px;
+    overflow-wrap: anywhere;
+    align-content: start;
+  }
+  .standalone-management .management-preferences {
+    margin-block: 12px;
+    border-block: 1px solid var(--management-border);
+  }
+  .standalone-management .management-preferences summary {
+    padding: 10px 0;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .standalone-management .management-preferences label {
+    display: grid;
+    grid-template-columns: 1fr minmax(120px,1fr);
+    gap: 10px;
+    align-items: center;
+    margin-block: 8px;
+  }
+  body .standalone-management :is(h1,h2,h3,p,label,small,strong,summary) {color:inherit}
+  body .standalone-management :is(.card,section,.bubble,.history,select,input,textarea,.message-history) {
+    background:var(--management-surface);
+    color:var(--management-text);
+    border-color:var(--management-border);
+    min-width:0;
+  }
+  body .standalone-management :is(.history,.bubble.mine,select,input,textarea) {
+    background:var(--management-surface-soft);
+    padding:10px;
+    border:1px solid var(--management-border);
+    border-radius:10px;
+    box-sizing:border-box;
+    max-width:100%;
+  }
+  body .standalone-management select {min-height:44px;font:inherit}
+  body .standalone-management a {color:var(--management-gold);text-decoration:underline}
+  body .standalone-management :focus-visible {outline:3px solid var(--management-gold);outline-offset:3px}
+}
+@media print {
+  .standalone-management .management-preferences {display:none}
+}
