@@ -131,6 +131,11 @@ def check_operations(page):
         ("schedule","#scheduleViewLabel","Daily Schedule","Horario diario"),
         ("attendance","#attendanceStatus","Attendance could not be loaded.","No se pudo cargar la asistencia."),
         ("reports","#reportsStatus","Loading reports…","Cargando informes…"),
+        ("reports","#reportsStatus","1 finalized session included.","Se incluyó 1 sesión finalizada."),
+        ("reports","#reportsStatus","0 finalized sessions included.","Se incluyeron 0 sesiones finalizadas."),
+        ("attendance","#attendanceStatus","2 location-scoped attendance sessions loaded.","Se cargaron 2 sesiones de asistencia de la sede."),
+        ("members","#searchStatus","3 athletes found. Select one.","Se encontraron 3 deportistas. Seleccione uno."),
+        ("inventory","#inventoryStatus","Movement recorded. Remaining: 19","Movimiento registrado. Existencias restantes: 19"),
     ]:
         page.goto(ORIGIN+"management/"+area+"/index.html")
         chooser = page.locator('.management-preferences [name=language]')

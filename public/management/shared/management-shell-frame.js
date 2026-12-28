@@ -156,6 +156,34 @@ function mountHeaderGuide(shell) {
 const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 const themeKey = "sandman-management-theme";
 const spanish = new Map([
+  ["Start time must use 24-hour HH:MM format.", "Use el formato HH:MM de 24 horas para la hora de inicio."],
+  ["End time must use 24-hour HH:MM format.", "Use el formato HH:MM de 24 horas para la hora de finalización."],
+  ["End time must be later than start time.", "La hora de finalización debe ser posterior a la de inicio."],
+  ["Category must be combat or fitness.", "La categoría debe ser combat o fitness."],
+  ["Provider must be sandman or yesc.", "El proveedor debe ser sandman o yesc."],
+  ["Keep the schedule notice within 300 characters.", "El aviso de horario debe tener un máximo de 300 caracteres."],
+  ["Choose today or a future date.", "Elija la fecha de hoy o una fecha posterior."],
+  ["Schedule notice updated in draft. Save or publish explicitly.", "Aviso actualizado en el borrador. Guárdelo o publíquelo para aplicar el cambio."],
+  ["Edit", "Editar"],
+  ["Remove", "Quitar"],
+  ["Room", "Sala"],
+  ["Opened", "Apertura"],
+  ["Present", "Presentes"],
+  ["Checked in", "Registrados"],
+  ["Checked In", "Registrados"],
+  ["Finalized Present", "Asistencia confirmada"],
+  ["Removed / Corrected", "Eliminados o corregidos"],
+  ["finalized", "finalizada"],
+  ["pending review", "pendiente de revisión"],
+  ["No check-ins recorded.", "No hay entradas registradas."],
+  ["Not finalized yet.", "La asistencia aún no se ha confirmado."],
+  ["No removals recorded.", "No hay bajas registradas."],
+  ["No open practices at your location.", "No hay prácticas abiertas en su sede."],
+  ["No attendance sessions are awaiting Coach review.", "No hay sesiones de asistencia pendientes de revisión por el entrenador."],
+  ["No recent finalized attendance sessions.", "No hay sesiones de asistencia finalizadas recientemente."],
+  ["No finalized attendance to report.", "No hay asistencia finalizada para el informe."],
+  ["No discipline participation to report.", "No hay participación por disciplina para el informe."],
+  ["No recent finalized sessions.", "No hay sesiones finalizadas recientemente."],
   ["Athlete ID or name", "ID o nombre del deportista"],
   ["Find Athlete", "Buscar deportista"],
   ["Searching existing athletes…", "Buscando deportistas registrados…"],
@@ -629,6 +657,24 @@ function mountPreferences(shell) {
 
 // Only fixed template controls and application feedback. Never scan result rows or editable values.
 const operationFeedback = "#searchStatus,#inventoryStatus,#movementGuidance,#scheduleMessage,#scheduleViewLabel,#scheduleLocationStatus,#reportsStatus,#attendanceStatus";
+const sessionLists = "#openSessions,#pendingSessions,#finalizedSessions";
+const reportLists = "#dailyBreakdown,#disciplineBreakdown,#recentFinalized";
+function operationalText(id, source) {
+  let match;
+  if (id === "reportsStatus" && (match = /^(\d+) finalized sessions? included\.$/.exec(source))) {
+    return match[1] === "1" ? "Se incluyó 1 sesión finalizada." : `Se incluyeron ${match[1]} sesiones finalizadas.`;
+  }
+  if (id === "attendanceStatus" && (match = /^(\d+) location-scoped attendance sessions? loaded\.$/.exec(source))) {
+    return match[1] === "1" ? "Se cargó 1 sesión de asistencia de la sede." : `Se cargaron ${match[1]} sesiones de asistencia de la sede.`;
+  }
+  if (id === "searchStatus" && (match = /^(\d+) athletes found\. Select one\.$/.exec(source))) {
+    return `Se encontraron ${match[1]} deportistas. Seleccione uno.`;
+  }
+  if (id === "inventoryStatus" && (match = /^Movement recorded\. Remaining: (\d+)$/.exec(source))) {
+    return `Movimiento registrado. Existencias restantes: ${match[1]}`;
+  }
+  return spanish.get(source);
+}
 const originalLabels = new WeakMap();
 function renderPreferences(shell, settings) {
   const lang = settings.querySelector('[name="language"]').value;
@@ -647,7 +693,8 @@ function renderPreferences(shell, settings) {
     es ? "Abrir navegación de gestión" : "Open management navigation");
   // Only owned static labels. Never translate identity, scope values or records.
   const labels = shell.querySelectorAll(`
-    ${operationFeedback}, #memberSearchForm :is(label,button),
+    ${operationFeedback}, #scheduleRows .schedule-action-btn, :is(${sessionLists}) :is(.session-fact > span,.status-pill,.detail-panel h3,.detail-panel > p.muted,.empty-state),
+    :is(${reportLists}) > .empty-state, #memberSearchForm :is(label,button),
     #movementForm :is(label,small,button), :is(#movementAction,#movementGroup,#filterGroup) option[value],
     #filterColor option[value=""], label:has(> :is(#filterGroup,#filterColor)),
     .management-page-content:has(#movementForm) :is(h1,h2,thead th,.eyebrow,article > span:first-child),
@@ -675,11 +722,14 @@ function renderPreferences(shell, settings) {
   for (const label of labels) {
     for (const node of label.childNodes) {
       if (node.nodeType !== Node.TEXT_NODE) continue;
-      const source = originalLabels.get(node) || node.data.trim().replace(/\s+/g, " ");
-      if (!spanish.has(source)) continue;
-      originalLabels.set(node, source);
+      const current = node.data.trim();
+      const last = originalLabels.get(node);
+      const source = last && current === last.display ? last.source : current;
+      const translation = operationalText(label.id, source.replace(/\s+/g, " "));
+      if (!translation) continue;
       label.lang = lang;
-      const next = es ? spanish.get(source) : source;
+      const next = es ? translation : source;
+      originalLabels.set(node, {source, display:next});
       if (node.data.trim() !== next) node.data = next;
     }
   }
@@ -705,8 +755,8 @@ function watchDisplay(shell) {
     const settings = shell.querySelector(".management-preferences");
     if (settings) renderPreferences(shell, settings);
   });
-  for (const target of shell.querySelectorAll(operationFeedback + ",#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
-    observer.observe(target, {childList:true, subtree:true});
+  for (const target of shell.querySelectorAll([operationFeedback, sessionLists, reportLists, "#scheduleRows"].join(",") + ",#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
+    observer.observe(target, {childList:true, characterData:true, subtree:true});
   }
 }
 
