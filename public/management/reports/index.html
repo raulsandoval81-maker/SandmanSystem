@@ -8,45 +8,29 @@
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="./reports.css?v=reports-compact-20261227">
   <link rel="stylesheet" href="/management/hub/management.css">
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 <body data-management-area="reports">
   <main class="reports-wrap">
-    <header class="reports-header">
+    <header class="management-guide-group reports-header">
       <p class="eyebrow">Operations · Reports</p>
       <h1>Attendance Reports</h1>
       <p>Review attendance trends and finalized practice history for authorized locations.</p>
       <p id="reportsScope" class="identity">Verifying Management access…</p>
-    </header>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Review attendance trends</strong><p>Review finalized-session totals, participation, pending reviews, daily attendance patterns, disciplines and recent finalized sessions for assigned locations.</p></div>
+    <div class="management-page-guide__section"><strong>Follow up at the source</strong><p>Use trends to identify operational follow-up, then return to Coach attendance or the owning Management tool for a correction.</p></div>
+    <div class="management-page-guide__section"><strong>Read-only context</strong><p>Reports summarize recorded source data; do not use them as a second place to change underlying records.</p></div>
+    </div>
+  </details>
+</div>
+</header>
 
-    <details class="management-page-guide">
-      <summary>
-        <span>How this page works</span>
-        <span class="management-page-guide__hint" aria-hidden="true">Instructions</span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Review location-scoped attendance and participation history from finalized practice records.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Monitor finalized-session totals, participation, pending review counts, daily attendance patterns, discipline participation, and recent finalized sessions.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>Use the report to understand operations and identify follow-up, then return to the owning workspace when a correction or action is required.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>The system summarizes finalized source records. Management uses Reports for visibility and decisions, but corrections must be made in the workspace that owns the underlying record.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Reports are read-oriented operational summaries. Corrections belong in the source workflow, such as Coach attendance review or the appropriate Management tool.</p>
-        </div>
-      </div>
-    </details>
+    
 
     <p id="reportsStatus" class="status-line" role="status" aria-live="polite">Loading reports…</p>
     <section class="metric-grid" aria-label="Attendance report totals">
