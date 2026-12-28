@@ -4,13 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Members | Sandman Management</title>
+  <title>Member Access | Sandman Management</title>
   <link rel="stylesheet" href="/assets/css/management-ui.css">
-  <link rel="stylesheet" href="./members.css">
+  <link rel="stylesheet" href="./members.css?v=member-access-20261227">
   <link rel="stylesheet" href="/management/hub/management.css">
 </head>
 <body>
   <main class="members-wrap">
+
+
+    <header class="members-header">
+      <p class="eyebrow">Academy Management · Members</p>
+      <h1>Member Access</h1>
+      <p>Find an existing athlete and manage Parent and Athlete login access.</p>
+      <p id="managerIdentity" class="identity">Verifying Management access…</p>
+    </header>
 
     <details class="management-page-guide">
       <summary>
@@ -50,18 +58,11 @@
       </div>
     </details>
 
-    <header class="members-header">
-      <p class="eyebrow">Management · Members</p>
-      <h1>Find an Existing Athlete</h1>
-      <p>Manage Parent and Athlete access for existing members without recreating enrollment or changing the athlete record.</p>
-      <p id="managerIdentity" class="identity">Verifying Management access…</p>
-    </header>
-
     <form id="memberSearchForm" class="search-panel" role="search">
       <label for="memberSearch">Athlete ID or name</label>
       <div class="search-row">
         <input id="memberSearch" type="search" minlength="2" maxlength="100" autocomplete="off" placeholder="F4_0001 or athlete name" required>
-        <button id="searchButton" class="button button-primary" type="submit">Search Members</button>
+        <button id="searchButton" class="button button-primary" type="submit">Find Athlete</button>
       </div>
       <p id="searchStatus" class="status-line" role="status" aria-live="polite"></p>
     </form>

@@ -126,3 +126,19 @@
   .history-case-tab{flex:1 1 auto}
   .history-resume-btn{width:100%;margin-left:0}
 }
+
+/* Keep history searchable and read-only; compact facts and existing case actions. */
+.history-page{padding-top:22px}
+.history-page .history-header{margin-bottom:12px}
+.history-page .history-header h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+.history-page .history-toolbar{gap:10px;padding:13px;margin:10px 0}
+.history-page .history-list{gap:10px}
+.history-page .history-card{padding:14px}
+.history-page .history-facts{margin:12px 0;gap:8px 12px}
+.history-page .history-facts dd{font-size:.88rem;line-height:1.35}
+.history-page .history-case-nav{padding-top:10px;margin-top:10px}
+.history-page .history-stage{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.history-page .history-earlier-proposals{padding:8px 10px;border:1px solid var(--management-border);border-radius:10px;background:var(--management-surface-soft)}
+.history-page .history-earlier-proposals summary{cursor:pointer;font-size:.82rem;font-weight:750}
+.history-page .history-earlier-proposal{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.history-page{padding-top:14px}.history-page .history-card{padding:12px}.history-page .history-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
