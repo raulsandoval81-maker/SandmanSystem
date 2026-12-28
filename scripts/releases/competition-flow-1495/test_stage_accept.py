@@ -55,6 +55,24 @@ class Tests(unittest.TestCase):
         with patch.object(s,"get",side_effect=get),patch.object(s,"http") as h:
             with self.assertRaises(RuntimeError):s.clean_failed_run("synthetic")
             h.assert_not_called()
+    def test_outsider_denial_from_verified_scope(self):
+        def staff(**fields):
+            return {"fields":{k:s.val(v) for k,v in {"synthetic":True,"role":"coach","status":"active",**fields}.items()}}
+        self.assertEqual(s.outsider_expected_denial(200,staff(locationId="lompoc")),(403,"PERMISSION_DENIED"))
+        self.assertEqual(s.outsider_expected_denial(200,staff(locationIds=["lompoc"],locationId="lompoc")),(403,"PERMISSION_DENIED"))
+        for case in (staff(locationId="outsider"),staff(),staff(locationIds=["lompoc","elk-grove"])):
+            self.assertEqual(s.outsider_expected_denial(200,case),(400,"FAILED_PRECONDITION"))
+        for case in (staff(locationId=s.HOST),staff(locations=[s.HOST,"lompoc"]),
+                     staff(synthetic=False),staff(role="admin"),staff(status="inactive"),staff(locationId=12)):
+            with self.assertRaises(RuntimeError):s.outsider_expected_denial(200,case)
+        with self.assertRaises(RuntimeError):s.outsider_expected_denial(404,{})
+    def test_rejection_must_be_exact_not_success_or_arbitrary_error(self):
+        for expected in ((403,"PERMISSION_DENIED"),(400,"FAILED_PRECONDITION")):
+            self.assertTrue(s.denial_matches((expected[0],{"error":{"status":expected[1]}}),expected))
+            for response in ((200,{"result":{"ok":True}}),(401,{"error":{"status":"UNAUTHENTICATED"}}),
+                             (400,{"error":{"status":"INVALID_ARGUMENT"}}),(500,{"error":{"status":"INTERNAL"}}),
+                             (expected[0],{"error":{"status":"OTHER"}}),(expected[0],{"error":{"status":expected[1]},"result":{}})):
+                self.assertFalse(s.denial_matches(response,expected))
     def test_private_wrong_owner(self):
         f=self.fixture
         d={"synthetic":True,"eventId":f["eventId"],"academyId":f["host"],"boundEvent":{"eventId":f["eventId"],"name":f["eventName"],"locationIds":[s.HOST]},"revision":1,

@@ -20,6 +20,8 @@ INSTALL_DIGEST="81d8b8c99a64925b7ecdad800bc09a61300c355161f09e1838efbe0c665fdc4a
 WORKFLOW=REPO+"/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main"
 ACTION="competition-flow-1495-stage-accept"
 FAILED_RUN="52406962809";FAILED_DATE="2026-12-28"
+OUTSIDER_COACH="staging-outsider-coach"
+SAFE_ACADEMIES={"santa-ynez-valley","lompoc","elk-grove"}
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise RuntimeError("Unexpected redirect")
 def need(ok,msg):
@@ -128,6 +130,37 @@ def cleanup(token,records,fixture,allow_attendance=True):
         private_row(row,fixture);deletes.append({"delete":DB+"/documents/"+path,"currentDocument":{"updateTime":row["updateTime"]}})
     if deletes:need(http(token,DOCS+":commit",{"writes":deletes})[0]==200,"Exact cleanup failed")
     need(all(get(token,p)[0]==404 for p in (*records,path)),"Cleanup readback failed")
+def outsider_expected_denial(status,row):
+    # Mirror only the exact reviewed staging academy precondition. This does
+    # not change authorization. Prove the fixture is a synthetic, active
+    # Coach with no host assignment before accepting either denial.
+    fields=row.get("fields",{})
+    need(status==200 and fields.get("synthetic")==val(True),"Outsider fixture not verified synthetic")
+    need(fields.get("role")==val("coach") and fields.get("status")==val("active"),"Outsider fixture not active Coach")
+    locations=set()
+    for key in ("locationIds","locations","locationId"):
+        if key not in fields:continue
+        value=unval(fields[key])
+        for item in (value if isinstance(value,list) else [value]):
+            need(item is None or isinstance(item,str),"Unexpected outsider location field")
+            if item and item.strip():locations.add(item.strip())
+    need(HOST not in locations,"Outsider fixture is authorized for host")
+    # academyOptions throws failed-precondition for a non-admin unless
+    # exactly one stored location exists and is in SAFE_ACADEMIES.
+    if len(locations)!=1 or not locations<=SAFE_ACADEMIES:
+        return (400,"FAILED_PRECONDITION")
+    return (403,"PERMISSION_DENIED")
+def denial_matches(response,expected):
+    http_status,body=response
+    return (http_status==expected[0] and isinstance(body,dict)
+            and set(body)=={"error"} and isinstance(body["error"],dict)
+            and body["error"].get("status")==expected[1])
+def log_denial(label,response):
+    status,body=response
+    value=body.get("error",{}).get("status") if isinstance(body,dict) and isinstance(body.get("error"),dict) else None
+    # Deliberately exclude message, request, record, claims, and response data.
+    safe=value if value in ("UNAUTHENTICATED","PERMISSION_DENIED","FAILED_PRECONDITION","INVALID_ARGUMENT","NOT_FOUND","INTERNAL") else "OTHER_OR_SUCCESS"
+    print(f"Staging {label} access check: HTTP {status}, {safe}",flush=True)
 def clean_failed_run(token):
     # The failed attempt stopped on initial readback, before browser launch.
     # Do not accept an attendance document or any modified/mismatched fixture.
@@ -156,6 +189,8 @@ def main(installed,output):
        (val(HOST) in fields.get("locationIds",{}).get("arrayValue",{}).get("values",[]) or fields.get("locationId")==val(HOST)),"Synthetic Coach scope differs")
     auth=pre.transport.sessions(publisher)
     (assigned,), (coach_token,athlete_token,outsider_token)=auth
+    outsider_status,outsider_row=get(publisher,"staff/"+OUTSIDER_COACH)
+    outsider_denial=outsider_expected_denial(outsider_status,outsider_row)
     fixture,records=fixtures(run,coach)
     path="competitionEventAttendance/"+fixture["eventId"]
     need(all(get(publisher,k)[0]==404 for k in (*records,path)),"Existing fixture path; no changes")
@@ -175,8 +210,15 @@ def main(installed,output):
         seen={a["athleteId"]:a for a in data["roster"] if a.get("athleteId") in fixture["ids"].values()}
         required={fixture["ids"][k] for k in ("local","visitor","absent","noncompeted")}
         need(set(seen)==required and seen[fixture["ids"]["visitor"]].get("visitor") is True,"Crossover roster did not match")
-        for who in (athlete_token,outsider_token):
-            need(pre.transport.call(endpoint,req,who,headers)[0] in (401,403),"Unauthorized attendance lookup accepted")
+        # Capture both observed codes, never output response data. 401 is not
+        # role-denial evidence for an authenticated fixture. 400 is accepted
+        # only for the pre-proven invalid academy scope and exact app status.
+        athlete_response=pre.transport.call(endpoint,req,athlete_token,headers)
+        outsider_response=pre.transport.call(endpoint,req,outsider_token,headers)
+        log_denial("athlete",athlete_response)
+        log_denial("outsider Coach",outsider_response)
+        need(denial_matches(athlete_response,(403,"PERMISSION_DENIED")),"Athlete denial not proven")
+        need(denial_matches(outsider_response,outsider_denial),"Outsider Coach denial not proven")
         need(get(coach_token,path)[0]==403 and get(athlete_token,path)[0]==403,"Direct private client read allowed")
         env={**os.environ,"COMPETITION_FIXTURE":json.dumps(fixture)}
         subprocess.run(["node",str(ROOT/"stage_browser.mjs")],env=env,check=True,timeout=220)
