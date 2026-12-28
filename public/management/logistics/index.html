@@ -8,45 +8,29 @@
   <link rel="stylesheet" href="/assets/css/management-ui.css">
   <link rel="stylesheet" href="./logistics.css?v=operations-compact-20261227">
   <link rel="stylesheet" href="/management/hub/management.css">
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 <body data-management-area="logistics">
   <main class="logistics-wrap">
-    <header class="logistics-header">
+    <header class="management-guide-group logistics-header">
       <p class="eyebrow">Operations · Logistics</p>
       <h1>Daily Operations</h1>
       <p>See what needs coordination today, then open the workspace that owns it.</p>
       <p id="logisticsScope" class="identity">Verifying Management access…</p>
-    </header>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Coordinate daily operations</strong><p>Review active practices, attendance exceptions, the location schedule and shirt stockroom.</p></div>
+    <div class="management-page-guide__section"><strong>Open the owning workspace</strong><p>Use Attendance for practice follow-up, Schedule for class changes or Inventory for stock movements. Keep other work in its owning tool.</p></div>
+    <div class="management-page-guide__section"><strong>Respect authority</strong><p>Management owns coordination and escalation, not overrides of attendance, schedule, billing, reports or athlete progression.</p></div>
+    </div>
+  </details>
+</div>
+</header>
 
-    <details class="management-page-guide">
-      <summary>
-        <span>How this page works</span>
-        <span class="management-page-guide__hint" aria-hidden="true">Instructions</span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Provide a location-scoped daily operations view so Management can see what needs coordination now.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Review active practices, attendance exceptions, and the current schedule status, then open the owning workspace when follow-up is required.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>Attendance issues continue in Attendance, schedule changes continue in Schedule, and other operational work remains in the workspace that owns that action.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>Management owns operational coordination and escalation. Each underlying action remains controlled by its source workspace, such as Schedule or Attendance; Logistics does not override those authorities.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Logistics is a coordination surface. It should not duplicate controls that belong to Schedule, Attendance, Reports, Billing, or athlete progression.</p>
-        </div>
-      </div>
-    </details>
+    
 
     <p id="logisticsStatus" class="status-line" role="status" aria-live="polite">Loading operations…</p>
     <section class="operations-grid" aria-label="Current operational status">
