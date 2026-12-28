@@ -77,7 +77,7 @@ function t(value){
 }
 function chooserLabels(chosen) {
   const spanish = chosen === "es";
-  document.querySelector("[data-athlete-language]")?.setAttribute("aria-label", spanish ? "Idioma del deportista" : "Athlete display language");
+  document.querySelector("select[data-athlete-language]")?.setAttribute("aria-label", spanish ? "Idioma del deportista" : "Athlete display language");
   document.querySelector(".athlete-drawer-close")?.setAttribute("aria-label", spanish ? "Cerrar menú" : "Close menu");
 }
 function applyLanguage(value){
@@ -87,7 +87,7 @@ function applyLanguage(value){
   if(drawer) drawer.lang=chosen;
   for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
   chooserLabels(chosen);
-  const chooser=document.querySelector("[data-athlete-language]");
+  const chooser=document.querySelector("select[data-athlete-language]");
   if(chooser) chooser.value=chosen;
   const labels=[
     [".athlete-menu-button span:last-child","Menu"],
@@ -169,7 +169,7 @@ menu.addEventListener("click",openDrawer);closeButton.addEventListener("click",c
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&drawer.classList.contains("is-open"))closeDrawer();if(event.key==="Tab"&&drawer.classList.contains("is-open")){const focusable=[...drawer.querySelectorAll('a:not([hidden]),button:not([disabled]),summary,select')].filter(element=>element.getClientRects().length>0);const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
 drawer.querySelector("[data-athlete-theme]").addEventListener("click",()=>applyTheme(document.documentElement.dataset.athleteTheme==="night"?"day":"night"));
 drawer.querySelector("[data-athlete-motion]").addEventListener("click",()=>applyMotion(document.documentElement.dataset.athleteMotion==="reduced"?"standard":"reduced"));
-drawer.querySelector("[data-athlete-language]").addEventListener("change",event=>applyLanguage(event.target.value));
+drawer.querySelector("select[data-athlete-language]").addEventListener("change",event=>applyLanguage(event.target.value));
 drawer.querySelector("[data-athlete-signout]").addEventListener("click",async()=>{try{await signOut(auth)}finally{ID_KEYS.forEach((key)=>localStorage.removeItem(key));sessionStorage.removeItem("currentAthleteId");location.replace("/athletes/auth/")}});
 async function hydrateNavigation(){
   try {
