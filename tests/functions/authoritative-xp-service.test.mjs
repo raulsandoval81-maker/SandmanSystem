@@ -288,3 +288,34 @@ test("reaching a rank cap makes the athlete eligible but does not promote tiers"
   assert.equal(out.tier, "T0");
   assert.equal(out.stripeCount, 4);
 });
+
+test("verified weekend clinic tiers, shared training limits and receipt identity", async () => {
+  const { weekendClinicXp } = await import("../../functions/lib/services/authoritativeXpService.js");
+  for (const date of ["2026-09-05", "2026-09-06"]) {
+    assert.throws(() => weekendClinicXp(date, 59), /60_VERIFIED/);
+    for (const [minutes, expected] of [[60,10],[89,10],[90,15],[119,15],[120,20],[180,20]]) {
+      const amount = weekendClinicXp(date, minutes);
+      assert.equal(amount, expected);
+      const meta = { practiceCategory: "weekend-clinic", source: "coach-verified-practice",
+        sessionDateKey: date, durationMinutes: minutes, discipline: "wrestling",
+        verifiedCoachUid: "fixture-coach", practiceKey: "morning" };
+      const clinic = req("WEEKEND_CLINIC", amount, { ...meta, practiceEvidenceKey: "fixture" });
+      const ordinary = req("ATTENDANCE", 5, { ...meta, practiceCategory: "ordinary" });
+      assert.equal(requestAwardIdentity(clinic), requestAwardIdentity(ordinary));
+      for (const base of ["F8", "F4", "ADULT"]) {
+        for (const tier of ["T0", "T1", "T2", "T3", "T4"]) {
+          const athlete = { ...f4(), uid: base + "_1000", trackBase: base, tier, progressionTier: tier };
+          assert.equal(plan(athlete, clinic).delta, expected);
+        }
+      }
+      if (amount === 15) {
+        assert.equal(plan(f4(), clinic, {}, 0, { practiceState: { count: 1, xp: 5 } }).practiceStateAfter.xp, 20);
+        assert.equal(plan(f4(), ordinary, {}, 0, { practiceState: { count: 1, xp: 15 } }).practiceStateAfter.xp, 20);
+        assert.throws(() => plan(f4(), clinic, {}, 0, { practiceState: { count: 1, xp: 10 } }), /DAILY_GRIND/);
+        assert.throws(() => plan(f4(), ordinary, {}, 0, { practiceState: { count: 2, xp: 10 } }), /DAILY_GRIND/);
+        assert.throws(() => plan(f4(), clinic, { attendance: 215 }), /MONTHLY_ATTENDANCE/);
+      }
+    }
+  }
+  assert.throws(() => weekendClinicXp("2026-09-07", 120), /REQUIRES_WEEKEND/);
+});

@@ -6,6 +6,7 @@ import admin from "firebase-admin";
 import { COACH_STAFF_ROLES, requireActiveStaff, requireCoachAthleteAccessById } from "../services/staffAuthorization";
 
 import { honorSessionIdentity } from "../services/honorSessionIdentity";
+import { listWeekendClinicRoster } from "../services/weekendClinicAccess";
 import { CLOSE_RECORDED_HONOR, recordedHonorReviewPlan, recordedHonorReviewRequest } from "../services/honorReviewReconciliationPolicy";
 
 const corsMw = cors({ origin: true });
@@ -70,7 +71,14 @@ export const xpHttp = onRequest((req, res) => {
       const coachUid = decoded.uid;
       const payload = req.body?.data ?? req.body ?? {};
       const actor = await requireActiveStaff(coachUid, COACH_STAFF_ROLES, "Active Coach access required.");
-      await requireCoachAthleteAccessById(actor, payload.uid);
+      if (payload.action === "listWeekendClinicRoster") {
+        return res.status(200).json(await listWeekendClinicRoster(actor, payload));
+      }
+      // Only the clinic kind uses the transaction-scoped host/assignment authorization.
+      if (String(payload.kind ?? "").trim().toUpperCase() !== "WEEKEND_CLINIC"
+        || payload.action === "closeRecordedHonorReview" || payload.kind === CLOSE_RECORDED_HONOR) {
+        await requireCoachAthleteAccessById(actor, payload.uid);
+      }
 
       // This operation never enters XP dispatch. Its non-award kind also fails
       // closed on older servers because there is no valid award amount or plan.

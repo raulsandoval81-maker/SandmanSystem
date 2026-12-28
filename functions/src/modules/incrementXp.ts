@@ -298,7 +298,8 @@ export const incrementXp = onCall(async (req) => {
   // Emulator-only DEV awards retain their existing test harness behavior.
   if (!(isDevKind(kind) && isEmulator())) {
     const actor = await requireActiveStaff(coachUid, COACH_STAFF_ROLES, "Active Coach access required.");
-    await requireCoachAthleteAccessById(actor, uid);
+    // Clinic authorization is rechecked inside the authoritative award transaction.
+    if (kind.toUpperCase() !== "WEEKEND_CLINIC") await requireCoachAthleteAccessById(actor, uid);
   }
 
   if (!kind.startsWith("DEV/")) {

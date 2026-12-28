@@ -1,6 +1,7 @@
 import { getApp } from "firebase-admin/app";
 import { pendingSessionAutoAward } from "./sessionAutoAwardPolicy";
 import { honorSessionIdentity } from "./honorSessionIdentity";
+import { requireClinicAwardAccess } from "./weekendClinicAccess";
 import { athleteScheduleDisciplineIds } from "../schedules/crossTrainingPolicy";
 import { staffHasLocation, normalizeStaffRole, normalizeStaffList } from "./staffAuthorization";
 import { SPARTAN_SOURCE, requireSpartanCoach, requireSpartanYouthEligibility, spartanAward, spartanRefs, spartanSessionNumber } from "./spartanSessions";
@@ -257,7 +258,7 @@ export function conflictingArenaBonusKind(kind: string): string | null {
   return null;
 }
 
-export function isPracticeDayAllowed(dayKey: string): boolean {
+function practiceWeekday(dayKey: string): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayKey ?? "").trim());
   if (!match) throw new HttpsError("invalid-argument", "INVALID_PRACTICE_DAY_KEY");
   const [, year, month, day] = match;
@@ -267,7 +268,20 @@ export function isPracticeDayAllowed(dayKey: string): boolean {
     || date.getUTCDate() !== Number(day)) {
     throw new HttpsError("invalid-argument", "INVALID_PRACTICE_DAY_KEY");
   }
-  return date.getUTCDay() !== 0;
+  return date.getUTCDay();
+}
+
+export function isPracticeDayAllowed(dayKey: string): boolean {
+  return practiceWeekday(dayKey) !== 0;
+}
+
+export function weekendClinicXp(dayKey: string, minutes: unknown): number {
+  const day = practiceWeekday(dayKey);
+  if (day !== 0 && day !== 6) throw new HttpsError("failed-precondition", "CLINIC_REQUIRES_WEEKEND");
+  if (typeof minutes !== "number" || !Number.isSafeInteger(minutes) || minutes < 60) {
+    throw new HttpsError("invalid-argument", "CLINIC_REQUIRES_60_VERIFIED_MINUTES");
+  }
+  return minutes >= 120 ? 20 : minutes >= 90 ? 15 : 10;
 }
 
 export function coachVerifiedPracticeKey(value: unknown): string {
@@ -419,6 +433,14 @@ export function normalizeXpRequest(input: any): NormalizedXpRequest {
   const meta = input?.meta && typeof input.meta === "object" ? { ...input.meta } : {};
   let kind = originalKind === "DAILY_GRIND" ? "ATTENDANCE" : originalKind;
 
+  if (kind === "WEEKEND_CLINIC") {
+    kind = "ATTENDANCE";
+    meta.source = COACH_VERIFIED_PRACTICE_SOURCE;
+    meta.practiceCategory = "weekend-clinic";
+  } else {
+    delete meta.practiceCategory;
+  }
+
   if (kind === "TOURNAMENT") {
     throw new HttpsError(
       "invalid-argument",
@@ -462,7 +484,8 @@ function validateAndResolveAmount(base: AthleteBase, request: NormalizedXpReques
   const { kind, amount } = request;
   if (kind.startsWith("CHAMPIONSHIP/")) return amount;
   if (kind === "ATTENDANCE") {
-    const approved = base === "F8" ? [...F8_SOURCE_XP_VALUES.combatPractice] : [5, 10, 15, 20];
+    const clinic = request.meta.source === COACH_VERIFIED_PRACTICE_SOURCE && request.meta.practiceCategory === "weekend-clinic";
+    const approved = base === "F8" && !clinic ? [...F8_SOURCE_XP_VALUES.combatPractice] : [5, 10, 15, 20];
     if (!approved.includes(amount)) throw new HttpsError("invalid-argument", `${base} practice amount is not approved`);
     return amount;
   }
@@ -532,7 +555,9 @@ export function buildAwardPlan(args: {
   let monthlyAfter: number | null = null;
 
   if (request.kind === "ATTENDANCE") {
-    if ((base === "F4" || base === "ADULT") && tier === "T0" && requestedDelta > 10) {
+    const clinic = request.meta.source === COACH_VERIFIED_PRACTICE_SOURCE
+      && request.meta.practiceCategory === "weekend-clinic";
+    if (!clinic && (base === "F4" || base === "ADULT") && tier === "T0" && requestedDelta > 10) {
       throw new HttpsError("failed-precondition", "APPRENTICE_PRACTICE_XP_CEILING");
     }
     monthlyField = "attendance";
@@ -542,7 +567,7 @@ export function buildAwardPlan(args: {
     const dailyXp = Number(args.practiceState?.xp ?? 0);
     const durationMinutes = Number(request.meta.durationMinutes ?? 60);
     const dailyLimit = base === "F8" ? 20 : durationMinutes >= 120 ? 20 : durationMinutes >= 90 ? 15 : 10;
-    if (count >= 2 || dailyXp + requestedDelta > dailyLimit) {
+    if (count >= 2 || dailyXp + requestedDelta > 20 || (!clinic && requestedDelta > dailyLimit)) {
       throw new HttpsError("failed-precondition",
         base === "F8" ? "F8_DAILY_PRACTICE_LIMIT_REACHED" : "DAILY_GRIND_XP_LIMIT");
     }
@@ -826,7 +851,13 @@ async function awardWithEvidence(
         trustedPracticeDayKey = requiredString(
           request.meta.sessionDateKey, "meta.sessionDateKey"
         );
-        if (!isPracticeDayAllowed(trustedPracticeDayKey)) {
+        if (request.meta.practiceCategory === "weekend-clinic") {
+          if (trustedPracticeDayKey !== pacificDayKey(now)) {
+            throw new HttpsError("failed-precondition", "CLINIC_REQUIRES_CURRENT_PACIFIC_DATE");
+          }
+          request.amount = weekendClinicXp(trustedPracticeDayKey, request.meta.durationMinutes);
+          Object.assign(request.meta, await requireClinicAwardAccess(tx, db, coachUid, request.uid, athlete, request.meta, now.toDate()));
+        } else if (!isPracticeDayAllowed(trustedPracticeDayKey)) {
           throw new HttpsError(
             "failed-precondition", "COACH_VERIFIED_PRACTICE_BLOCKED_SUNDAY"
           );
@@ -856,7 +887,7 @@ async function awardWithEvidence(
         delete request.meta.roomId;
         request.meta.discipline = trustedDiscipline;
         request.meta.sessionDateKey = trustedPracticeDayKey;
-        request.meta.durationMinutes = 60;
+        if (request.meta.practiceCategory !== "weekend-clinic") request.meta.durationMinutes = 60;
         request.meta.practiceEvidenceKey = attendancePracticeEvidenceKey(
           trustedPracticeDayKey, trustedDiscipline, request.meta.practiceKey
         );
@@ -1278,6 +1309,7 @@ async function awardWithEvidence(
     let championshipStateRef: FirebaseFirestore.DocumentReference | null = null;
     let practiceStateRef: FirebaseFirestore.DocumentReference | null = null;
     let practiceState: any = {};
+    let disciplineState: FirebaseFirestore.DocumentData = {};
     let arenaEventStateRef: FirebaseFirestore.DocumentReference | null = null;
     let arenaEventState: any = {};
     if (request.kind.startsWith("CHAMPIONSHIP/")) {
@@ -1297,14 +1329,23 @@ async function awardWithEvidence(
       practiceStateRef = db.collection("f8PracticeDayState").doc(
         stateKey([request.uid, trustedPracticeDayKey, trustedDiscipline])
       );
-      practiceState = (await tx.get(practiceStateRef)).data() || {};
+      disciplineState = (await tx.get(practiceStateRef)).data() || {};
+      // Every award also locks the athlete document. Sum all discipline counters
+      // in that transaction so existing days and concurrent submissions share a cap.
+      const dayStates = await tx.get(db.collection("f8PracticeDayState")
+        .where("uid", "==", request.uid).where("dayKey", "==", trustedPracticeDayKey));
+      const totals = dayStates.docs.reduce((sum, doc) => ({
+        count: sum.count + Number(doc.get("count") || 0),
+        xp: sum.xp + Number(doc.get("xp") || 0),
+      }), { count: 0, xp: 0 });
+      practiceState = { ...disciplineState, count: totals.count, xp: totals.xp };
       const evidenceKeys = Array.isArray(practiceState.evidenceKeys)
         ? practiceState.evidenceKeys.map(String).filter(Boolean) : [];
       const evidenceKey = requiredString(request.meta.practiceEvidenceKey, "attendance practice evidence");
       if (evidenceKeys.includes(evidenceKey)) {
         throw new HttpsError("already-exists", "ATTENDANCE_PRACTICE_ALREADY_AWARDED");
       }
-      if (Number(practiceState.count || 0) > 0 && evidenceKeys.length === 0
+      if (Number(disciplineState.count || 0) > 0 && evidenceKeys.length === 0
         && ["coach-directed", "after-the-fact"].includes(String(request.meta.canonicalEntryMode || ""))) {
         throw new HttpsError("failed-precondition", "AMBIGUOUS_LEGACY_COACH_VERIFIED_PRACTICE_OVERLAP");
       }
@@ -1457,9 +1498,11 @@ async function awardWithEvidence(
       }, { merge: true });
     }
     if (practiceStateRef && plan.practiceStateAfter) {
+      const { xp, evidenceKeys } = plan.practiceStateAfter;
       tx.set(practiceStateRef, { uid: request.uid, dayKey: trustedPracticeDayKey,
         discipline: trustedDiscipline,
-        ...plan.practiceStateAfter, updatedAt: now }, { merge: true });
+        count: Number(disciplineState.count || 0) + 1, evidenceKeys,
+        xp: Number(disciplineState.xp || 0) + xp - practiceState.xp, updatedAt: now }, { merge: true });
     }
     if (arenaEventStateRef && plan.arenaEventStateAfter) {
       tx.set(arenaEventStateRef, { uid: request.uid, tournamentId: request.meta.tournamentId,
