@@ -168,9 +168,10 @@
   </style>
   <link rel="stylesheet" href="/assets/css/admin-ui.css"/>
   <script src="/assets/js/admin-nav.js" defer></script>
+<link rel="stylesheet" href="/admin/workspace-polish.css">
 </head>
 
-<body class="admin-app">
+<body class="admin-app admin-polished admin-polished--ledger">
 <div id="adminShell" class="admin-shell" hidden>
 <header class="admin-header"><div class="admin-header__inner"><div><p class="admin-eyebrow">System Audit</p><h1>XP Master Log</h1><p class="admin-identity">Read-only system ledger</p></div><button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="adminSidebar"><span aria-hidden="true">☰</span><span>Menu</span></button></div></header>
 <div class="admin-workspace"><aside id="adminSidebar" class="admin-sidebar"><nav data-admin-nav aria-label="Admin navigation"></nav></aside><button class="admin-sidebar-backdrop" type="button" aria-label="Close Admin navigation" tabindex="-1"></button><div class="admin-wrap">
@@ -190,19 +191,19 @@
     <div class="filters">
 
       <input
-        id="q"
+        id="q" aria-label="Search XP records"
         class="input"
         placeholder="Search name / uid / eventId / kind…"
       />
 
-      <select id="lane" class="select">
+      <select id="lane" class="select" aria-label="XP lane">
         <option value="">All lanes</option>
         <option value="combat">Combat</option>
         <option value="strength">Strength</option>
         <option value="honor">Honor</option>
       </select>
 
-      <select id="kind" class="select">
+      <select id="kind" class="select" aria-label="XP event type">
 
         <option value="">All types</option>
 
@@ -249,13 +250,13 @@
       </select>
 
       <input
-        id="from"
+        id="from" aria-label="From date"
         class="input"
         type="date"
       />
 
       <input
-        id="to"
+        id="to" aria-label="To date"
         class="input"
         type="date"
       />
@@ -295,7 +296,7 @@
 
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="XP Master Log ledger">
 
       <table id="xpTable">
 
