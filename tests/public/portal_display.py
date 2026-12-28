@@ -11,16 +11,42 @@ ORIGIN = "https://fixture.test"
 
 def route(request):
     url = urlparse(request.request.url)
+    if url.path.endswith("/notice-attention.js"):
+        return request.fulfill(body="export const drawerRefresh=()=>()=>{},refreshOnReturn=()=>{},watchAttention=()=>{};",content_type="text/javascript")
+    if url.path == "/locations/locations.json":
+        return request.fulfill(json={"locations":[{"id":"lompoc","name":"Synthetic Academy","serviceAreas":["Testville"],"enrollment":"open","url":"/test-only/"}]})
     path = (ROOT / url.path.lstrip("/")).resolve()
     if url.hostname != "fixture.test" or ROOT not in path.parents or not path.is_file():
         return request.abort()
     if path.suffix != ".html" or url.path == "/coaches/settings/index.html":
         return request.fulfill(path=path)
+    if url.path == "/index.html":
+        # Exclude newsletter and expansion submission modules. Use the original finder script.
+        return request.fulfill(body=re.sub(r'<script type="module".*?</script>', '', path.read_text(), flags=re.S),content_type="text/html")
     # Use the actual layout but omit backend initializers.
     body = re.sub(r"<script\b.*?</script>", "", path.read_text(), flags=re.I | re.S)
+    if url.path == "/coaches/today/index.html":
+        body += '<script src="/coaches/_ui/coach-shell.js"></script>'
     if url.path.startswith("/admin/"):
         body = body.replace("</head>", '<script defer src="/assets/js/admin-nav.js"></script></head>')
     request.fulfill(body=body, content_type="text/html")
+
+def assert_contrast(page, selector):
+    """Check solid backgrounds on the named controls, including inherited colors."""
+    colors = page.locator(selector).first.evaluate("""el => {
+        const fg = getComputedStyle(el).color;
+        for (let node=el; node; node=node.parentElement) {
+          const bg = getComputedStyle(node).backgroundColor;
+          if (bg.startsWith('rgb(')) return [fg,bg];
+        }
+        return [fg,'rgb(255, 255, 255)'];
+    }""")
+    def luminance(rgb):
+        channels = [int(value)/255 for value in re.findall(r"\d+",rgb)]
+        return sum(weight*(v/12.92 if v<=0.04045 else ((v+0.055)/1.055)**2.4)
+                   for v,weight in zip(channels,[0.2126,0.7152,0.0722],strict=True))
+    low, high = sorted(map(luminance, colors))
+    assert (high+0.05)/(low+0.05)>=4.5, (selector,colors)
 
 def run(p, width):
     p.set_default_timeout(3500)
@@ -31,40 +57,78 @@ def run(p, width):
     p.locator('[data-setting-language="es"]').click()
     p.locator('[data-setting-theme="dark"]').click()
     assert p.locator('.coach-shell__nav-link').first.text_content() == "Inicio del entrenador"
+    assert_contrast(p, '[data-setting-theme="dark"]')
     p.reload()
     assert p.evaluate('document.documentElement.dataset.theme') == "dark"
     assert p.evaluate('document.documentElement.lang') == "es"
+    p.goto(ORIGIN+"/coaches/today/index.html")
+    p.wait_for_selector('[data-portal-header="Coach"]')
+    p.wait_for_function("document.querySelector('.daily-hero h1').textContent.trim()==='Operaciones diarias'")
+    p.evaluate("document.querySelector('.mini-list').innerHTML='<div class=mini-list__empty>None pending</div>'")
+    p.wait_for_function("document.querySelector('.mini-list__empty').textContent==='Nada pendiente'")
+    p.goto(ORIGIN+"/admin/reception/index.html")
+    p.locator("#adminShell").evaluate("e=>e.hidden=false")
+    p.wait_for_selector(".admin-display",state="attached")
+    assert p.locator("#statusFilter").input_value()=="ACTIVE"
+    assert p.locator("#statusFilter option:checked").text_content().strip()=="Mensajes activos"
+    p.evaluate("""() => {
+        document.querySelector('#messageSearch').value='Messages';
+        document.querySelector('#routingFormStatus').textContent='Choose an organization and location.';
+        document.querySelector('#detailMessage').textContent='High';
+    }""")
+    p.wait_for_function("document.querySelector('#routingFormStatus').textContent==='Seleccione una organización y una sede.'")
+    assert p.input_value("#messageSearch")=="Messages"
+    assert p.locator("#detailMessage").text_content()=="High"
     p.goto(ORIGIN+"/admin/hub/dashboard.html")
     p.locator("#adminShell").evaluate("e=>e.hidden=false")
     p.wait_for_selector(".admin-display",state="attached")
+    assert_contrast(p, ".admin-display select")
     assert p.input_value(".admin-display select[name=appearance]") == "dark"
     assert p.locator(".admin-nav-group a").first.text_content()=="Inicio de administración"
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     p.select_option(".admin-display select[name=language]", "en", force=True)
     p.select_option(".admin-display select[name=appearance]", "light", force=True)
     assert p.locator(".admin-nav-group a").first.text_content()=="Admin Home"
+    assert_contrast(p, ".admin-display select")
     p.emulate_media(media="print")
     assert not p.locator(".admin-display").is_visible()
     p.emulate_media(media="screen")
-    for page in ["mini-hub", "full-hub"]:
+    for page,age in [("mini-hub",10),("full-hub",15),("full-hub",30)]:
         p.goto(ORIGIN+"/athletes/hub/"+page+".html")
         js = (ROOT/"assets/js/athlete-nav.js").read_text()
-        p.add_script_tag(type="module",content="const refreshAttention=()=>{},resolveSignedInSelfAthlete=async()=>({});"+re.sub("^import .*","",js,flags=re.M))
+        profile = """const age=%d, refreshAttention=()=>{}, persistVerifiedAthleteId=()=>{},
+          resolveSignedInSelfAthlete=async()=>({athleteId:"fixture",athlete:{age}}),
+          athleteExperience=()=>age<14?"mini":"full", isAdult=()=>age>=18,
+          combatIqAgeAccess=()=>({age,allowed:true}), athleteProfilePage=()=>"/athletes/profile/",
+          canonicalAthleteHref=path=>path, athleteSkillTreePage=()=>null, youthSkillTreeLink=()=>null;
+        """ % age
+        p.add_script_tag(type="module",content=profile+re.sub("^import .*","",js,flags=re.M))
         p.wait_for_selector('[data-portal-header="Athlete"]',state="attached")
         p.select_option("select[data-athlete-language]", "es",force=True)
         assert p.locator("#journeyProgress strong").text_content()=="Mi progreso"
+        assert p.locator('[data-athlete-label="Home"]').text_content()=="Inicio"
+        assert p.locator('[data-athlete-label="Message Coach"]').count()==int(age>=14)
+        assert p.locator('[data-athlete-label="Home"]').get_attribute('href')=="/athletes/hub/"
         p.locator("button[data-athlete-theme]").evaluate("e=>e.click()")
         assert p.evaluate('localStorage["sandman-theme"]')=="dark"
         p.locator("button[data-athlete-theme]").evaluate("e=>e.click()")
         p.select_option("select[data-athlete-language]", "en",force=True)
         assert p.locator("#journeyProgress strong").text_content()=="My Progress"
     p.goto(ORIGIN+"/index.html")
-    p.evaluate('document.body.innerHTML=\'<button data-theme-toggle></button><p data-lang-block="es">Prueba</p><p data-lang-block="en">Test</p>\'')
-    for name in ["theme", "language"]:
-        p.add_script_tag(path=ROOT/("assets/js/"+name+".js"))
-    p.evaluate('document.dispatchEvent(new Event("sandman:components-ready"));SandmanLanguage.applyLanguage("es")')
-    assert p.locator("[data-theme-toggle]").get_attribute("aria-label")=="Cambiar al modo noche"
-    assert p.locator('[data-lang-block="en"]').evaluate("e=>e.classList.contains('hidden-lang')")
+    p.fill("#academyCity","Testville")
+    p.locator(".finder__button").click()
+    p.wait_for_selector("#academyResultLink")
+    assert p.locator("#academyResultStatus").text_content()=="Enrollment Open"
+    p.locator("[data-language-toggle]").first.click()
+    assert p.locator("#academyResultStatus").text_content()=="Inscripciones abiertas"
+    assert p.locator("#academyResultLink").get_attribute("href")=="/test-only/"
+    assert p.input_value("#academyCity")=="Testville"
+    assert p.locator("[data-theme-toggle]").first.get_attribute("aria-label")=="Cambiar al modo noche"
+    assert p.locator('[data-lang-block="en"]').first.evaluate("e=>e.classList.contains('hidden-lang')")
+    p.locator("[data-theme-toggle]").first.click()
+    p.reload()
+    assert p.evaluate("document.documentElement.dataset.theme")=="dark"
+    assert p.locator(".finder__button").text_content()=="Buscar academia"
     print("PASS Coach, Admin, mini/full hubs, Public", width)
 
 with sync_playwright() as w:

@@ -72,6 +72,127 @@ export function mountFrame({role, header, row = header, toggle, drawer, host, fo
 
 // Keep bilingual labels on the original controls so navigation, badges and focus survive.
 const copy = {
+  "System-level message review and routing": "Revisión y derivación de mensajes del sistema",
+  "System Administration": "Administración del sistema",
+  "Refresh Messages": "Actualizar mensajes",
+  "New": "Nuevos",
+  "Needs Routing": "Por derivar",
+  "Assigned": "Asignados",
+  "Waiting": "En espera",
+  "Closed": "Cerrados",
+  "Status": "Estado",
+  "Active Messages": "Mensajes activos",
+  "New / Admin Review": "Nuevos / Revisión administrativa",
+  "Needs Management": "Requiere gestión",
+  "Waiting for Response": "En espera de respuesta",
+  "Responded": "Respondidos",
+  "All Messages": "Todos los mensajes",
+  "Search": "Buscar",
+  "More filters": "Más filtros",
+  "Topic": "Tema",
+  "All Topics": "Todos los temas",
+  "General Question": "Pregunta general",
+  "Promotions": "Promociones",
+  "Clinics Near Me": "Clínicas deportivas cercanas",
+  "Traveling Clinic Request": "Solicitud de clínica deportiva itinerante",
+  "Partnership": "Colaboración",
+  "Other": "Otro",
+  "Organization": "Organización",
+  "All Organizations": "Todas las organizaciones",
+  "Unassigned": "Sin asignar",
+  "Other Organization": "Otra organización",
+  "Location": "Sede",
+  "All Locations": "Todas las sedes",
+  "System Team": "Equipo del sistema",
+  "Incoming": "Entrantes",
+  "Message Queue": "Cola de mensajes",
+  "Loading messages…": "Cargando mensajes…",
+  "No messages match the current filters.": "No hay mensajes que coincidan con los filtros actuales.",
+  "Reception could not load the message queue.": "Recepción no pudo cargar la cola de mensajes.",
+  "Message Review": "Revisión del mensaje",
+  "Select a Message": "Seleccione un mensaje",
+  "Choose a message from the queue to review its details and routing information.": "Elija un mensaje de la cola para revisar sus detalles y su derivación.",
+  "Submitted date": "Fecha de envío",
+  "Message": "Mensaje",
+  "Contact & routing details": "Datos de contacto y derivación",
+  "Email": "Correo electrónico",
+  "Phone": "Teléfono",
+  "Preferred Organization": "Organización preferida",
+  "Preferred Location": "Sede preferida",
+  "Source": "Origen",
+  "Admin Routing": "Derivación administrativa",
+  "Assign the Request": "Asignar la solicitud",
+  "Organization / Academy": "Organización / Academia",
+  "Choose organization": "Seleccione una organización",
+  "Choose location": "Seleccione una sede",
+  "Location Manager": "Responsable de la sede",
+  "Choose manager": "Seleccione un responsable",
+  "Priority": "Prioridad",
+  "High": "Alta",
+  "Urgent": "Urgente",
+  "Management Notes": "Notas de gestión",
+  "Route to Manager": "Derivar al responsable",
+  "Select a message before routing.": "Seleccione un mensaje antes de derivarlo.",
+  "Choose an organization and location.": "Seleccione una organización y una sede.",
+  "Saving routing…": "Guardando la derivación…",
+  "Message routed to the selected manager.": "Mensaje derivado al responsable seleccionado.",
+  "Message sent to the organization and location management queue.": "Mensaje enviado a la cola de gestión de la organización y la sede.",
+  "Routing could not be saved. Check admin access and Firestore rules.": "No se pudo guardar la derivación. Compruebe el acceso administrativo y las reglas de Firestore.",
+  "Read-only system view": "Vista del sistema de solo lectura",
+  "Operational health by location": "Estado operativo por sede",
+  "Review location health without entering Management or Coach workflows. This workspace does not perform operational writes.": "Revise el estado de cada sede sin entrar en los procesos de Gestión o del entrenador. Esta área no modifica datos operativos.",
+  "Loading oversight summary…": "Cargando resumen de supervisión…",
+  "Loading read-only oversight summary…": "Cargando resumen de supervisión de solo lectura…",
+  "Admin oversight could not be loaded.": "No se pudo cargar la supervisión administrativa.",
+  "Refresh": "Actualizar",
+  "Review what needs Coach attention now, then complete the work inside the operation that owns it.": "Revise lo que requiere su atención y complete el trabajo en el área responsable.",
+  "Live Coach Queue": "Cola del entrenador en tiempo real",
+  "Verifying Coach access…": "Verificando el acceso del entrenador…",
+  "Review": "Revisar",
+  "Prioritize": "Priorizar",
+  "Open Owning Workflow": "Abrir el proceso correspondiente",
+  "Close the Work": "Finalizar la tarea",
+  "Management": "Gestión",
+  "Management Notice": "Aviso de gestión",
+  "No assessment requests pending.": "No hay solicitudes de evaluación pendientes.",
+  "Admissions handoffs, operational requests, and follow-up from Academy Management appear here.": "Aquí aparecen las derivaciones de admisión, las solicitudes operativas y el seguimiento de Gestión de la academia.",
+  "Open Management Notice": "Abrir aviso de gestión",
+  "Strength": "Fuerza",
+  "Strength Review": "Revisión de fuerza",
+  "pending Iron Room logs": "registros pendientes de Iron Room",
+  "Open Strength": "Abrir Fuerza",
+  "Honor Review": "Revisión de Honor",
+  "Review pending Honor submissions using Coach judgment.": "Revise las entregas pendientes de Honor según su criterio como entrenador.",
+  "Open Honor": "Abrir Honor",
+  "Conditioning": "Acondicionamiento",
+  "pending requests": "solicitudes pendientes",
+  "Open Conditioning": "Abrir Acondicionamiento",
+  "Progression": "Progreso",
+  "Recognition": "Reconocimientos",
+  "Open Certificate Queue": "Abrir cola de certificados",
+  "Testing": "Pruebas",
+  "Testing Readiness": "Preparación para las pruebas",
+  "Testing Operations": "Gestión de pruebas",
+  "Owning Operations": "Áreas responsables",
+  "Move the Work": "Continuar las tareas",
+  "Daily Operations identifies work. These operations own completion.": "Operaciones diarias identifica las tareas. Estas áreas se encargan de completarlas.",
+  "Plan, run, finalize attendance, award verified Daily Grind XP, and close practice.": "Planifique y dirija el entrenamiento, finalice la asistencia, otorgue los XP verificados de Daily Grind y cierre la sesión.",
+  "Athlete Tracking": "Seguimiento de deportistas",
+  "Review deep athlete intelligence and move into athlete-specific Coach workflows.": "Consulte la información detallada de cada deportista y acceda a sus procesos de entrenamiento.",
+  "Handle communication, logistics, culture, and team-wide development focus.": "Gestione la comunicación, la logística, la cultura y el desarrollo del equipo.",
+  "Events": "Eventos",
+  "Prepare, run, record, and close competition work.": "Prepare, dirija, registre y finalice las actividades de competición.",
+  "Coach → Management": "Entrenador → Gestión",
+  "Request Missing XP": "Solicitar XP pendientes",
+  "Submit historical missed practice credit for Management review. No Coach XP awarded.": "Envíe créditos de entrenamientos anteriores sin registrar para su revisión por Gestión. No se otorgan XP del entrenador.",
+  "Standalone Coach Entry": "Acceso independiente del entrenador",
+  "Coach XP Tool": "Herramienta de XP del entrenador",
+  "Open the original Daily Grind roster tool without starting or closing a Session Builder practice. Existing safeguards apply.": "Abra la lista original de Daily Grind sin iniciar ni cerrar una práctica de Session Builder. Se mantienen las protecciones existentes.",
+  "Coach Communications": "Comunicaciones del entrenador",
+  "Open family threads, broadcasts, announcements, and schedule references.": "Abra las conversaciones familiares, comunicaciones generales, anuncios y horarios.",
+  "None pending": "Nada pendiente",
+  "Count unavailable": "Recuento no disponible",
+
   "Settings":"Configuración","Language":"Idioma","Appearance":"Apariencia","Day":"Día","Night":"Noche",
   "Menu":"Menú","Sign Out":"Cerrar sesión","Sign out":"Cerrar sesión","Parent":"Padres",
   "Coach Menu":"Menú del entrenador","Coach Home":"Inicio del entrenador","Coach Operations":"Operaciones del entrenador",
@@ -151,17 +272,36 @@ function bindDisplay(role, drawer, toggle, caption) {
     };
   }
   const selectors = {
-    Admin: ".admin-nav-group :is(h2,a),.admin-display :is(summary,span,option),.admin-nav__signout,.admin-hero :is(h1,h2,p),.admin-quick-link-main :is(p,h3),.admin-section__heading :is(h2,p),[id^=admin-tab-],.admin-menu-toggle",
-    Coach: ".coach-shell__drawer-role,.coach-shell__nav-label,.coach-shell__nav-link,.coach-shell__context-nav a,.coach-shell__page-name,.family-priority-card :is(strong,p,span)",
+    Admin: ".admin-header :is(h1,.admin-eyebrow),.admin-menu-toggle span,.oversight-toolbar button,.reception-shell :is(.reception-header__description,.reception-eyebrow:not(#detailTopic),.reception-summary-card__label,label,dt,summary),.reception-header h1,.reception-panel-heading h2,.reception-detail-empty :is(h2,h3,p),#routeMessageButton,#refreshMessagesButton,#receptionLoadingState,#receptionEmptyState,#receptionErrorState,:is(#topicFilter,#statusFilter,#locationFilter,#organizationFilter,#routingPriority) option[value],.reception-routing-form option[value=''],.admin-nav-group :is(h2,a),.admin-display :is(summary,span,option),.admin-nav__signout,.admin-hero :is(h1,h2,p),.admin-quick-link-main :is(p,h3),.admin-section__heading :is(h2,p),[id^=admin-tab-],.admin-menu-toggle",
+    Coach: ".daily-hero :is(p,h1,span),.daily-flow span,.priority-label,.priority-heading h2,.priority-card > p,.daily-panel header :is(h2,p),.operation-card :is(h3,p,span),.daily-page .action-link,.coach-shell__drawer-role,.coach-shell__nav-label,.coach-shell__nav-link,.coach-shell__context-nav a,.coach-shell__page-name,.family-priority-card :is(strong,p,span)",
     Athlete: ".athlete-journey-card :is(span,strong,p),.youth-home-culture :is(strong,p,h2,h3),.system-header .tab",
     Parent: ".parent-member-header a"
   };
   // Capture only template text nodes. Never walk a message, identity, roster, form value or legal document.
+  const dynamic = role === "Admin" ? "#routingFormStatus,#oversightStatus" :
+    role === "Coach" ? "[data-operation-status],.mini-list__empty" : "";
+  const translated = new WeakMap();
+  function refreshStatus(element) {
+    if (element.children.length) return;
+    const current = element.textContent.trim();
+    const saved = translated.get(element);
+    const en = saved && copy[saved] === current ? saved : current;
+    if (!Object.hasOwn(copy,en)) return;
+    translated.set(element,en);
+    const next = language === "es" ? copy[en] : en;
+    if (current !== next) element.textContent = next;
+  }
+  if (dynamic) {
+    const observer = new MutationObserver(() => document.querySelectorAll(dynamic).forEach(refreshStatus));
+    for (const target of document.querySelectorAll(dynamic + (role === "Coach" ? ",.daily-page .mini-list" : ""))) {
+      observer.observe(target,{childList:true,subtree:true});
+    }
+  }
   const labels = [];
   if (selectors[role]) for (const element of document.querySelectorAll(selectors[role])) {
     for (const node of element.childNodes) {
       if (node.nodeType !== Node.TEXT_NODE) continue;
-      const source = node.data.trim();
+      const source = node.data.trim().replace(/\s+/g," ");
       if (Object.hasOwn(copy, source)) labels.push({node, source, original:node.data});
     }
   }
@@ -170,12 +310,24 @@ function bindDisplay(role, drawer, toggle, caption) {
   const close = drawer.querySelector(".portal-dismiss,.parent-drawer-close,.athlete-drawer-close");
   const originalClose = close?.getAttribute("aria-label");
   function render(lang) {
+    language = lang;
     const es = lang === "es";
+    if (dynamic) document.querySelectorAll(dynamic).forEach(refreshStatus);
+    if (role === "Admin") {
+      for (const [id,en,spanish] of [
+        ["messageSearch","Name, email, topic, or message","Nombre, correo, tema o mensaje"],
+        ["managementNotes","Add internal routing notes","Añada notas internas de derivación"]
+      ]) {
+        const field = document.querySelector(".reception-shell #"+id);
+        if (field) field.placeholder = es ? spanish : en;
+      }
+    }
     if (role === "Admin") root.lang = lang;
     drawer.lang = lang;
+    drawer.querySelector("nav")?.setAttribute("lang", lang);
     for (const {node,source,original} of labels) {
-      if (node.data.trim() !== source && node.data.trim() !== copy[source]) continue;
-      node.data = es ? original.replace(source, copy[source]) : original;
+      if (node.data !== original && node.data.trim() !== copy[source]) continue;
+      node.data = es ? original.replace(original.trim(), () => copy[source]) : original;
     }
     if (originalCaption.startsWith("Sandman System™ · ")) {
       caption.textContent = es ? "Sandman System™ · Experiencia de " + names[role] : originalCaption;

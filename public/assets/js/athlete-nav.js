@@ -93,6 +93,7 @@ function applyLanguage(value){
   document.documentElement.dataset.athleteLanguage=chosen;
   const drawer=document.querySelector("#athleteDrawer");
   if(drawer) drawer.lang=chosen;
+  document.querySelectorAll(".athlete-journey-grid,.youth-home-culture").forEach(node => node.lang = chosen);
   for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
   chooserLabels(chosen);
   document.dispatchEvent(new CustomEvent("athlete:display-language", {detail: chosen}));
