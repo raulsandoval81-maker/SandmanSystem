@@ -1,0 +1,38 @@
+name: Coach Daily presentation tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/today/**'
+      - 'tests/public/coach-daily-presentation*'
+      - '.github/workflows/coach-daily-presentation-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live queue IDs, routes and role gate contract
+        run: node --test tests/public/coach-daily-presentation.test.mjs
+      - name: Prepare isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/daily-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/daily-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise synthetic UI at five widths and two themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/daily-browser
+          SCREENSHOT_DIR: ${{ runner.temp }}/daily-screens
+        run: node tests/public/coach-daily-presentation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-daily-presentation-previews
+          path: ${{ runner.temp }}/daily-screens
+          if-no-files-found: ignore

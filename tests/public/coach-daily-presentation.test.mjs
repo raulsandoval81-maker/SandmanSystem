@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+const root=process.env.DAILY_FIXTURE_DIR||"public/coaches/today";
+const html=fs.readFileSync(path.join(root,"index.html"),"utf8"),css=fs.readFileSync(path.join(root,"today.css"),"utf8");
+const ids=["dailyStatus","dashboard-publish-status","count-management-notices","management-assessment-summary","count-strength","list-strength","count-iron","count-honor","list-honor","count-conditioning","list-conditioning","count-conditioning-requests","count-recognition","count-testing"];
+const links=["/coaches/management-notice/","/coaches/lanes/strength/","/coaches/lanes/honor/","/coaches/lanes/conditioning/","/coaches/ceremonies/certificates/queue.html","/coaches/testing/","/coaches/practice/","/coaches/roster/","/coaches/team/","/coaches/competition/","/coaches/xp-recovery/","/coaches/daily-xp/","/communications/coach/hub.html"];
+test("all actual live count and status targets occur once",()=>{for(const id of ids)assert.equal((html.match(new RegExp('id="'+id+'"',"g"))||[]).length,1,id)});
+test("all existing operational destinations remain reachable",()=>{for(const link of links)assert.ok(html.includes('href="'+link+'"'),link)});
+test("preserve role gate and exact existing script entry points",()=>{assert.match(html,/<div data-daily-protected hidden>/);assert.match(html,/<script src="\/coaches\/_ui\/coach-shell.js\?v=3">/);assert.match(html,/<script type="module" src="\/coaches\/today\/today.js\?v=20261011-7">/);assert.match(css,/\.daily-page \[hidden\]/);});
+test("priority and lanes match Coach-approved order",()=>{const ordered=["Management Notice","Recognition","Combat Review","Strength Review","Honor Review","Team Readiness","Testing Readiness","Quick Tools"];let last=-1;for(const name of ordered){const at=html.indexOf(">"+name+"<");assert.ok(at>last,name);last=at;}});
+test("Combat and Team do not invent live counts or endpoints",()=>{assert.match(html,/Combat Review[\s\S]*?Planned[\s\S]*?Not active yet/);assert.doesNotMatch(html,/href="[^"]*\/lanes\/combat|id="count-(?:combat|team)"/);});
+test("conditioning is nested and retains real counts and access",()=>{assert.match(html,/<details class="related-review">[\s\S]*id="count-conditioning"[\s\S]*id="count-conditioning-requests"[\s\S]*id="list-conditioning"[\s\S]*href="\/coaches\/lanes\/conditioning\/"[\s\S]*?<\/details>/);assert.doesNotMatch(html,/<h[23]>Conditioning<\/h[23]>/);});
+test("technical status is collapsed without removing its receipt target",()=>{assert.match(html,/<details class="dashboard-diagnostics">[\s\S]*?id="dashboard-publish-status"/);assert.doesNotMatch(html,/daily-flow|Move the Work|Open Owning Workflow/);});
+test("responsive styles and accessible focus are scoped",()=>{assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(css,/@media\(max-width:680px\)/);assert.match(css,/html\[data-theme="light"\] .daily-page/);assert.match(css,/focus-visible/);});

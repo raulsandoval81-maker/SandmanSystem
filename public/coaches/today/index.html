@@ -6,180 +6,98 @@
   <title>Daily Operations | Sandman Coach</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=3">
-  <link rel="stylesheet" href="/coaches/today/today.css?v=20261007-2">
+  <link rel="stylesheet" href="/coaches/today/today.css?v=daily-polish-1">
   <link rel="icon" href="data:,">
 </head>
 
 <body class="coach-shell-page" data-coach-page="Daily Operations" data-coach-area="today">
 <main class="daily-page" data-coach-shell-content>
-
   <header class="daily-hero">
-    <div>
-      <p class="eyebrow">Current Work</p>
-      <h1>Daily Operations</h1>
-      <p>
-        Review what needs Coach attention now, then complete the work
-        inside the operation that owns it.
-      </p>
-    </div>
-    <span class="daily-status-pill">Live Coach Queue</span>
+    <h1>Daily Operations</h1>
+    <p>Review work that needs Coach attention, prioritize it, and complete it in the owning operation.</p>
   </header>
-
-  <section id="dailyStatus" class="daily-notice" role="status" aria-live="polite">
-    Verifying Coach access…
-  </section>
+  <section id="dailyStatus" class="daily-notice" role="status" aria-live="polite">Verifying Coach access…</section>
 
   <div data-daily-protected hidden>
-    <p id="dashboard-publish-status" role="status" aria-live="polite" style="margin:10px 0;padding:10px 14px;border:1px solid #707070;border-radius:8px;color:#fff;background:#30343a;font-weight:700;">Home count: awaiting Daily queue</p>
-
-    <section class="daily-flow" aria-label="Daily workflow">
-      <span>Review</span><b>→</b>
-      <span>Prioritize</span><b>→</b>
-      <span>Open Owning Workflow</span><b>→</b>
-      <span>Close the Work</span>
-    </section>
-
-    <section class="daily-priority-grid">
-
-      <article class="priority-card priority-card--management">
-        <span class="priority-label">Management</span>
-        <div class="priority-heading">
-          <h2>Management Notice</h2>
-          <strong id="count-management-notices">0</strong>
-        </div>
-        <p>
-          <span id="management-assessment-summary">No assessment requests pending.</span>
-          Admissions handoffs, operational requests, and follow-up from Academy Management appear here.
-        </p>
-        <a class="action-link" href="/coaches/management-notice/">Open Management Notice</a>
-      </article>
-
-      <article class="priority-card">
-        <span class="priority-label">Strength</span>
-        <div class="priority-heading">
-          <h2>Strength Review</h2>
-          <strong id="count-strength">0</strong>
-        </div>
-        <div id="list-strength" class="mini-list"></div>
-        <p><span id="count-iron">0</span> pending Iron Room logs</p>
-        <a class="action-link" href="/coaches/lanes/strength/">Open Strength</a>
-      </article>
-
-      <article class="priority-card">
-        <span class="priority-label">Honor</span>
-        <div class="priority-heading">
-          <h2>Honor Review</h2>
-          <strong id="count-honor">0</strong>
-        </div>
-        <div id="list-honor" class="mini-list"></div>
-        <p>Review pending Honor submissions using Coach judgment.</p>
-        <a class="action-link" href="/coaches/lanes/honor/">Open Honor</a>
-      </article>
-
-      <article class="priority-card">
-        <span class="priority-label">Conditioning</span>
-        <div class="priority-heading">
-          <h2>Conditioning</h2>
-          <strong id="count-conditioning">0</strong>
-        </div>
-        <div id="list-conditioning" class="mini-list"></div>
-        <p><span id="count-conditioning-requests">0</span> pending requests</p>
-        <a class="action-link" href="/coaches/lanes/conditioning/">Open Conditioning</a>
-      </article>
-      <article class="priority-card priority-card--recognition">
-        <span class="priority-label">Progression</span>
-        <div class="priority-heading">
-          <h2>Recognition</h2>
-          <strong id="count-recognition">0</strong>
-        </div>
-        <p>
-          Tracks athletes approaching stripe recognition and certificates ready for action.
-          Open the Certificate Queue only when you need the recognition workflow.
-        </p>
-        <a class="action-link" href="/coaches/ceremonies/certificates/queue.html">
-          Open Certificate Queue
-        </a>
-      </article>
-
-
-    </section>
-
-    <section class="daily-panel">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Testing</p>
-          <div class="priority-heading">
-            <h2>Testing Readiness</h2>
-            <strong id="count-testing">0</strong>
-          </div>
-          <p>
-            Tracks athletes in Temple, ready to test, scheduled, or actively testing.
-            Open Testing Operations for athlete detail and the next testing action.
-          </p>
-        </div>
-        <a class="secondary-link" href="/coaches/testing/">Testing Operations</a>
+    <section class="daily-section" aria-labelledby="daily-priorities">
+      <h2 id="daily-priorities" class="section-heading">Priorities</h2>
+      <div class="daily-priority-grid">
+        <article class="priority-card priority-card--management">
+          <div class="priority-heading"><h3>Management Notice</h3><strong id="count-management-notices">—</strong></div>
+          <p id="management-assessment-summary">Checking assessment requests…</p>
+          <p>Admissions handoffs, operational requests and follow-up.</p>
+          <a class="action-link" href="/coaches/management-notice/">Open Management Notice ›</a>
+        </article>
+        <article class="priority-card priority-card--recognition">
+          <div class="priority-heading"><h3>Recognition</h3><strong id="count-recognition">—</strong></div>
+          <p>Review upcoming stripe recognition and certificates ready for action.</p>
+          <a class="action-link" href="/coaches/ceremonies/certificates/queue.html">Open Certificate Queue ›</a>
+        </article>
       </div>
     </section>
 
-    <section class="daily-panel">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">Owning Operations</p>
-          <h2>Move the Work</h2>
-          <p>Daily Operations identifies work. These operations own completion.</p>
-        </div>
+    <section class="daily-section" aria-labelledby="daily-training">
+      <h2 id="daily-training" class="section-heading">Training Review</h2>
+      <div class="training-grid">
+        <article class="priority-card planned-card">
+          <div class="priority-heading"><h3>Combat Review</h3></div>
+          <span class="daily-status-pill">Planned</span>
+          <p>Shadow Trainer review and XP verification will be connected after the workflow is established.</p>
+          <p class="daily-note">Not active yet.</p>
+        </article>
+        <article class="priority-card">
+          <div class="priority-heading"><h3>Strength Review</h3><strong id="count-strength">—</strong></div>
+          <div id="list-strength" class="mini-list"></div>
+          <p><span id="count-iron">—</span> pending Iron Room logs</p>
+          <a class="action-link" href="/coaches/lanes/strength/">Open Strength ›</a>
+          <details class="related-review">
+            <summary>Related conditioning submissions <span id="count-conditioning">—</span></summary>
+            <p><span id="count-conditioning-requests">—</span> pending requests</p>
+            <div id="list-conditioning" class="mini-list"></div>
+            <a class="secondary-link" href="/coaches/lanes/conditioning/">Review existing submissions ›</a>
+          </details>
+        </article>
+        <article class="priority-card">
+          <div class="priority-heading"><h3>Honor Review</h3><strong id="count-honor">—</strong></div>
+          <div id="list-honor" class="mini-list"></div>
+          <p>Review pending Honor submissions using Coach judgment.</p>
+          <a class="action-link" href="/coaches/lanes/honor/">Open Honor ›</a>
+        </article>
       </div>
+    </section>
 
+    <section class="daily-section" aria-labelledby="daily-readiness">
+      <h2 id="daily-readiness" class="section-heading">Readiness</h2>
+      <div class="daily-priority-grid">
+        <article class="priority-card">
+          <div class="priority-heading"><h3>Team Readiness</h3></div>
+          <p>Review team communication, logistics and team development.</p>
+          <a class="action-link" href="/coaches/team/">Team Operations ›</a>
+        </article>
+        <article class="priority-card">
+          <div class="priority-heading"><h3>Testing Readiness</h3><strong id="count-testing">—</strong></div>
+          <p>Track athletes in Temple, ready to test, scheduled or actively testing.</p>
+          <a class="action-link" href="/coaches/testing/">Testing Operations ›</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="daily-section" aria-labelledby="daily-tools">
+      <h2 id="daily-tools" class="section-heading">Quick Tools</h2>
+      <p class="section-description">Go to the workspace that owns the next action.</p>
       <div class="operation-grid">
-        <a class="operation-card operation-card--primary" href="/coaches/practice/">
-          <span>Training Day</span>
-          <strong>Practice Operations</strong>
-          <p>Plan, run, finalize attendance, award verified Daily Grind XP, and close practice.</p>
-        </a>
-
-        <a class="operation-card" href="/coaches/roster/">
-          <span>Development</span>
-          <strong>Athlete Tracking</strong>
-          <p>Review deep athlete intelligence and move into athlete-specific Coach workflows.</p>
-        </a>
-
-        <a class="operation-card" href="/coaches/team/">
-          <span>People</span>
-          <strong>Team Operations</strong>
-          <p>Handle communication, logistics, culture, and team-wide development focus.</p>
-        </a>
-
-        <a class="operation-card" href="/coaches/competition/">
-          <span>Events</span>
-          <strong>Competition Operations</strong>
-          <p>Prepare, run, record, and close competition work.</p>
-        </a>
-
-        <a class="operation-card" href="/coaches/xp-recovery/">
-          <span>Coach → Management</span>
-          <h3>Request Missing XP</h3>
-          <p>Submit historical missed practice credit for Management review. No Coach XP awarded.</p>
-        </a>
-        <a class="operation-card" href="/coaches/daily-xp/">
-          <span>Standalone Coach Entry</span>
-          <strong>Coach XP Tool</strong>
-          <p>Open the original Daily Grind roster tool without starting or closing a Session Builder practice. Existing safeguards apply.</p>
-        </a>
-
-        <a class="operation-card" href="/communications/coach/hub.html">
-          <span>Communication</span>
-          <strong>Coach Communications</strong>
-          <p>Open family threads, broadcasts, announcements, and schedule references.</p>
-        </a>
+        <a class="operation-card operation-card--primary" href="/coaches/practice/"><strong>Practice Operations</strong><span>Plan and close practice</span></a>
+        <a class="operation-card" href="/coaches/roster/"><strong>Athlete Tracking</strong><span>Find your athlete roster</span></a>
+        <a class="operation-card" href="/coaches/competition/"><strong>Competition Operations</strong><span>Plan, run and record events</span></a>
+        <a class="operation-card" href="/coaches/xp-recovery/"><strong>Request Missing XP</strong><span>Submit for Management review</span></a>
+        <a class="operation-card" href="/coaches/daily-xp/"><strong>Coach XP Tool</strong><span>Existing standalone roster tool</span></a>
+        <a class="operation-card" href="/communications/coach/hub.html"><strong>Coach Communications</strong><span>Messages and announcements</span></a>
       </div>
     </section>
-
-    <p class="governance-note">
-      Daily Operations is the Coach triage surface. It does not replace the workflows
-      that own practice, skills, progression, testing, team communication, competition,
-      or Management decisions.
-    </p>
-
+    <details class="dashboard-diagnostics">
+      <summary>Dashboard status</summary>
+      <p id="dashboard-publish-status" role="status" aria-live="polite">Home count: awaiting Daily queue</p>
+    </details>
   </div>
 </main>
 
