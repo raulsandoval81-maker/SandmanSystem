@@ -20,13 +20,14 @@
   />
   <link rel="stylesheet" href="/management/hub/management.css" />
   <link rel="stylesheet" href="/management/shared/management-engine-workspace.css" />
+  <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
 </head>
 
 <body>
 
   <main class="pricing-wrap" data-management-engine="pricing">
 
-    <header class="pricing-header management-engine-banner">
+    <header class="management-guide-group pricing-header management-engine-banner">
       <div>
       <p class="management-engine-kicker">
         Engine 01 · Configure
@@ -46,7 +47,18 @@
         <strong>Pricing &amp; Enrollment Setup</strong>
         <small>Includes Prospect Builder</small>
       </div>
-    </header>
+    
+<div class="management-guide-slot">
+  <details class="management-page-guide">
+    <summary><span>Guide</span></summary>
+    <div class="management-page-guide__body">
+    <div class="management-page-guide__section"><strong>Prepare approved pricing</strong><p>Configure the family membership using the approved pricing catalog and adjustments. Review calculated amounts and the applicable payment arrangement.</p></div>
+    <div class="management-page-guide__section"><strong>Continue to the offer</strong><p>Carry the finalized pricing into the relevant proposal or enrollment workflow. The family reviews the issued terms before payment through the existing Review &amp; Confirm flow.</p></div>
+    <div class="management-page-guide__section"><strong>Respect authority</strong><p>Management owns approved pricing and adjustments. Neither family nor Coach changes rates here. This tool does not collect payment, complete Intake, activate an athlete or change progression or XP.</p></div>
+    </div>
+  </details>
+</div>
+</header>
 
 
     <section class="pricing-panel" id="seasonalModeSelector">
@@ -136,35 +148,7 @@
       <p id="winterSeasonalEstimate" role="status" aria-live="polite">To create a quote, open an eligible seasonal request in Promotions and select Build Proposal. The verified Prospect Builder and server-side Winter V2 policy determine the price.</p>
       <p>Do not use standard membership pricing, a promotional trial discount, or automatic recurring billing for seasonal enrollment. An interest request does not authorize enrollment or payment.</p>
     </section>
-    <details class="management-page-guide">
-      <summary>
-        <span>How this page works</span>
-        <span class="management-page-guide__hint" aria-hidden="true">Instructions</span>
-      </summary>
-
-      <div class="management-page-guide__body">
-        <div class="management-page-guide__section">
-          <strong>Purpose</strong>
-          <p>Build or verify Management-controlled membership pricing before finalized pricing is used downstream.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What you do here</strong>
-          <p>Configure the family membership, apply approved pricing adjustments, review the calculated amounts, and prepare the pricing information needed for enrollment or proposal work.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>What happens next</strong>
-          <p>Finalized pricing is carried into the appropriate proposal or enrollment workflow, where the family reviews the issued offer before payment.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Authority</strong>
-          <p>Management owns use of the approved pricing catalog and authorized adjustments. Pricing policy is canonical; neither the family nor Coach independently changes rates here. Customer acceptance occurs later through the proposal and Review & Confirm flow.</p>
-        </div>
-        <div class="management-page-guide__section">
-          <strong>Important</strong>
-          <p>Use approved pricing policy and adjustments only. This tool does not itself collect payment, complete Intake, activate an athlete, or change progression and XP.</p>
-        </div>
-      </div>
-    </details>
+    
 
     <section
       class="pricing-panel"
