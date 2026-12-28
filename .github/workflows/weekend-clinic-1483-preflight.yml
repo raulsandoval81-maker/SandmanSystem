@@ -5,6 +5,8 @@ on:
       - '.github/workflows/weekend-clinic-1483-preflight.yml'
       - 'scripts/staging/weekend-clinic-1483-preflight.py'
       - 'tests/production/test_weekend_clinic_1483_preflight.py'
+      - 'scripts/releases/weekend-clinic-1483/**'
+      - 'tests/production/test_weekend_clinic_1483_release.py'
   workflow_dispatch:
     inputs:
       confirm_project:
@@ -52,6 +54,12 @@ jobs:
           npm run build --prefix baseline/functions
           npm run build --prefix candidate/functions
           python3 scripts/staging/weekend-clinic-1483-preflight.py offline baseline candidate
+          if [ -f scripts/releases/weekend-clinic-1483/prepare.py ]; then
+            python3 -m unittest discover -s tests/production -p test_weekend_clinic_1483_release.py
+            git -C candidate fetch --depth=1 origin 2004d7abecd6de229a8b9f00300659130d41acaa 91987c097e527c7c56e9010136fc2230b32ce410 3463f561872a4a1f28a3828a2a018dd087eb6ae9
+            python3 scripts/releases/weekend-clinic-1483/prepare.py candidate staging "$RUNNER_TEMP/clinic-stage-offline"
+            python3 scripts/releases/weekend-clinic-1483/prepare.py candidate production "$RUNNER_TEMP/clinic-prod-offline"
+          fi
   production:
     if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '06aff60cfcc379189d54750e3d7de91edba5ad9a'
     needs: verify
