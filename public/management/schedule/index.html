@@ -17,7 +17,7 @@
 
   <link
     rel="stylesheet"
-    href="/management/schedule/schedule.css"
+    href="/management/schedule/schedule.css?v=compact-20261227"
   />
   <link
     rel="stylesheet"
@@ -245,9 +245,7 @@
             </h2>
 
             <p class="workspace-copy">
-              Manage the weekly academy schedule by location.
-              Combat and Fitness remain clearly identified,
-              including the provider responsible for each class.
+              Review the academy calendar by location, then manage classes or publish changes when needed.
             </p>
           </div>
         </section>
@@ -430,7 +428,9 @@
             </p>
           </div>
 
-          <div class="schedule-publish-actions">
+          <details class="schedule-publish-tools">
+            <summary>Draft &amp; publish tools</summary>
+            <div class="schedule-publish-actions">
             <button id="scheduleNoticeBtn" type="button" class="button">Schedule Notice</button>
             <button
               id="saveDraftBtn"
@@ -455,7 +455,8 @@
             >
               Publish
             </button>
-          </div>
+            </div>
+          </details>
 
         </section>
 
