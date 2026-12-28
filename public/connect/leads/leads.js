@@ -22,6 +22,7 @@ const pageStatus = document.getElementById("pageStatus");
 const searchInput = document.getElementById("searchInput");
 const statusFilter = document.getElementById("statusFilter");
 const programFilter = document.getElementById("programFilter");
+const leadFilterButtons = document.querySelectorAll("[data-lead-filter]");
 const refreshBtn = document.getElementById("refreshBtn");
 
 const countAll = document.getElementById("countAll");
@@ -74,7 +75,7 @@ function timestampMillis(value) {
 
 function triageForLead(lead, now = Date.now()) {
   const createdAt = timestampMillis(lead.createdAt);
-  if (!createdAt) return { key: "issue", label: "Issue", age: "Age unavailable" };
+  if (!createdAt) return { key: "issue", label: "Needs Attention", age: "Age unavailable" };
 
   const ageHours = Math.max(0, (now - createdAt) / 3_600_000);
   if (ageHours < 24) {
@@ -83,7 +84,7 @@ function triageForLead(lead, now = Date.now()) {
   if (ageHours < 72) {
     return { key: "waiting", label: "Waiting", age: `${Math.floor(ageHours)}h old` };
   }
-  return { key: "issue", label: "Issue", age: `${Math.floor(ageHours / 24)}d old` };
+  return { key: "issue", label: "Needs Attention", age: `${Math.floor(ageHours / 24)}d old` };
 }
 
 function isActiveLead(lead) {
@@ -108,27 +109,30 @@ function isActiveLead(lead) {
   );
 }
 
+// Normalize only the known display aliases; never rewrite a stored program ID.
+function canonicalProgram(program = "") {
+  const aliases = {
+    "z2h-wrestling": "zero2hero-wrestling",
+    "z2h-kickboxing": "zero2hero-kickboxing",
+    "zero2hero-muay-thai": "zero2hero-kickboxing",
+    "z2h-muay-thai": "zero2hero-kickboxing",
+    "p2l-wrestling": "path2legend-wrestling",
+    "p2l-boxing": "path2legend-boxing"
+  };
+  const key = String(program || "").trim();
+  return Object.hasOwn(aliases, key) ? aliases[key] : key;
+}
 function labelForProgram(program = "") {
   const labels = {
-    "zero2hero-wrestling": "Road2Champion Wrestling",
-    "z2h-wrestling": "Road2Champion Wrestling",
-
-    "zero2hero-kickboxing": "Road2Champion Muay Thai",
-    "z2h-kickboxing": "Road2Champion Muay Thai",
-    "zero2hero-muay-thai": "Road2Champion Muay Thai",
-    "z2h-muay-thai": "Road2Champion Muay Thai",
-
-    "path2legend-wrestling": "Path2Legend Wrestling",
-    "p2l-wrestling": "Path2Legend Wrestling",
-
-    "path2legend-boxing": "Path2Legend Boxing",
-    "p2l-boxing": "Path2Legend Boxing",
-
-    fitness: "Everyday Fitness",
-    "learning-more": "Just Learning More"
+    "zero2hero-wrestling": "Wrestling · Road2Champion",
+    "zero2hero-kickboxing": "Muay Thai · Road2Champion",
+    "path2legend-wrestling": "Wrestling · Path2Legend",
+    "path2legend-boxing": "Boxing · Path2Legend",
+    fitness: "Fitness",
+    "learning-more": "Learning More"
   };
-
-  return labels[program] || program || "—";
+  const key = canonicalProgram(program);
+  return Object.hasOwn(labels, key) ? labels[key] : key || "—";
 }
 
 function labelForMeetingWindow(value = "") {
@@ -248,7 +252,7 @@ function filteredLeads() {
 
     if (
       wantedProgram !== "all" &&
-      lead.programInterest !== wantedProgram
+      canonicalProgram(lead.programInterest) !== wantedProgram
     ) {
       return false;
     }
@@ -261,7 +265,8 @@ function filteredLeads() {
       lead.email,
       lead.phone,
       lead.city,
-      lead.programInterest
+      lead.programInterest,
+      labelForProgram(lead.programInterest)
     ]
       .join(" ")
       .toLowerCase();
@@ -354,6 +359,12 @@ function renderReportedExperience(lead) {
 function render() {
   if (!leadList) return;
 
+  const currentStatus = statusFilter?.value || "all";
+  for (const button of leadFilterButtons) {
+    const active = button.dataset.leadFilter === currentStatus;
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("is-active", active);
+  }
   const list = filteredLeads();
 
   if (!list.length) {
@@ -411,6 +422,29 @@ function render() {
               </div>
             </div>
 
+          </div>
+
+          <div class="lead-actions">
+  <a
+    class="save-btn lead-primary-action"
+    href="/connect/appointments/?leadId=${esc(lead.id)}"
+  >
+    Schedule Appointment
+  </a>
+  ${lead.contactedAt ? `
+    <span class="contacted-note">Contacted ${esc(formatDate(lead.contactedAt))}</span>
+  ` : `
+    <button class="save-btn lead-secondary-action" type="button" data-mark-contacted="${esc(lead.id)}">
+      Mark Contacted
+    </button>
+  `}
+          </div>
+          <div class="lead-options">
+            <details class="lead-option">
+              <summary>Contact &amp; Lead Details</summary>
+              <div class="lead-grid lead-detail-grid">
+                <div><span class="field-label">Email</span><div class="field-value">${esc(lead.email || "—")}</div></div>
+                <div><span class="field-label">Phone</span><div class="field-value">${esc(lead.phone || "—")}</div></div>
             <div>
               <span class="field-label">Meeting Window</span>
               <div class="field-value">
@@ -466,25 +500,12 @@ function render() {
               </div>
             </div>
 
-          </div>
-
-<div class="lead-actions">
-  ${lead.contactedAt ? `
-    <span class="contacted-note">Contacted ${esc(formatDate(lead.contactedAt))}</span>
-  ` : `
-    <button class="save-btn" type="button" data-mark-contacted="${esc(lead.id)}">
-      Mark Contacted
-    </button>
-  `}
-
-  <a
-    class="save-btn"
-    href="/connect/appointments/?leadId=${esc(lead.id)}"
-  >
-    Schedule Appointment
-  </a>
-
-  <button
+              </div>
+            </details>
+            <details class="lead-option">
+              <summary>More Actions</summary>
+              <div class="lead-extra-actions">
+<button
     class="save-btn"
     type="button"
     data-walk-in-enrollment="${esc(lead.id)}"
@@ -499,7 +520,10 @@ function render() {
   >
     Close Lead
   </button>
-</div>
+
+              </div>
+            </details>
+          </div>
 
         </article>
       `;
@@ -911,6 +935,12 @@ window.location.href =
   }
 }
 
+for (const button of leadFilterButtons) {
+  button.addEventListener("click", () => {
+    if (statusFilter) statusFilter.value = button.dataset.leadFilter;
+    render();
+  });
+}
 searchInput?.addEventListener("input", render);
 statusFilter?.addEventListener("change", render);
 programFilter?.addEventListener("change", render);
