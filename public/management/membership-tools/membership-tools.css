@@ -248,3 +248,18 @@ body {
   }
 }
 
+
+/* A short resource directory with the same official destinations and copy controls. */
+.tools-wrap{padding-top:24px}
+.tools-wrap .tools-header{margin-bottom:14px}
+.tools-wrap .tools-header h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2}
+.tools-wrap .tools-intro{margin-top:8px;font-size:.94rem}
+.tools-wrap .tools-grid{gap:12px}
+.tools-wrap .tool-card{min-height:0;padding:16px}
+.tools-wrap .tool-type{margin-bottom:9px;align-self:flex-start}
+.tools-wrap .tool-card h2{font-size:1.2rem}
+.tools-wrap .tool-card p{margin:8px 0 11px;line-height:1.45}
+.tools-wrap .tool-actions{padding-top:6px;gap:8px}
+.tools-wrap .tools-note{padding:14px;margin-top:12px}
+@media(max-width:720px){.tools-wrap{padding-top:16px}.tools-wrap .tool-card{padding:12px}}
+@media(min-width:400px) and (max-width:560px){.tools-wrap .tool-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
