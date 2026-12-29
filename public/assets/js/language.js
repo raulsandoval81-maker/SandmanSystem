@@ -138,6 +138,15 @@
         );
       });
 
+    const email = document.getElementById("homeNewsletterEmail");
+    const emailLabel = document.querySelector('label[for="homeNewsletterEmail"]');
+    const emailLabels = ["Email Address", "Dirección de correo electrónico"];
+    const emailText = emailLabels[selectedLanguage === "es" ? 1 : 0];
+    if (email && emailLabels.includes(email.placeholder)) email.placeholder = emailText;
+    if (emailLabel && !emailLabel.children.length && emailLabels.includes(emailLabel.textContent.trim())) {
+      emailLabel.textContent = emailText;
+    }
+
     saveLanguage(selectedLanguage);
     document.querySelectorAll("[data-lang-block]").forEach(block => {
       block.lang = normalizeLanguage(block.dataset.langBlock);

@@ -433,3 +433,23 @@ main.card,
 .auth-activation-shortcut{
   width:100% !important;
 }
+
+@media screen {
+  html[data-parent-auth-theme="night"] {
+    color-scheme: dark;
+    --auth-bg: #101620;
+    --auth-card: #1b2431;
+    --auth-text: #f4f6f9;
+    --auth-muted: #c4cddd;
+    --auth-gold-dark: #ebca70;
+  }
+  [data-parent-auth-theme="night"] .card :is(.sub,.fine,label,small,.first-time-access__label,.status) {
+    color: #dce3ee !important;
+  }
+  [data-parent-auth-theme="night"] .card :is(.remember-row,.first-time-access,input:not([type="checkbox"]),.btn-secondary,.tab-btn:not(.is-active)) {
+    background: #273346 !important;
+    color: #f4f6f9 !important;
+  }
+  [data-parent-auth-theme="night"] .card .status.error { color: #ffb7b7 !important; }
+  [data-parent-auth-theme="night"] .card .status.ok { color: #a9e9c1 !important; }
+}

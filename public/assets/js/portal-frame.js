@@ -72,6 +72,158 @@ export function mountFrame({role, header, row = header, toggle, drawer, host, fo
 
 // Keep bilingual labels on the original controls so navigation, badges and focus survive.
 const copy = {
+  "Know Your Sport.": "Conoce tu deporte.",
+  "Learn the rules at your own pace, then see what you know in Classic.": "Aprende las reglas a tu ritmo y pon a prueba tus conocimientos en el modo clásico.",
+  "Rules pack": "Conjunto de reglas",
+  "Difficulty": "Dificultad",
+  "Beginner": "Principiante",
+  "Intermediate": "Intermedio",
+  "Advanced": "Avanzado",
+  "Learn": "Aprender",
+  "Classic": "Clásico",
+  "Qualifying Round": "Ronda clasificatoria",
+  "Rules Challenge": "Desafío de reglas",
+  "Untimed practice with explanations.": "Práctica sin límite de tiempo con explicaciones.",
+  "Five-question round.": "Ronda de cinco preguntas.",
+  "Twenty-question difficulty test.": "Prueba de nivel de veinte preguntas.",
+  "Rank unlock · rules scenarios.": "Se desbloquea por rango · situaciones de aplicación de reglas.",
+  "Score 85% or higher to qualify.": "Obtén al menos un 85 % para clasificarte.",
+  "Start round": "Iniciar ronda",
+  "Back to modes": "Volver a los modos",
+  "Time remaining": "Tiempo restante",
+  "Next question": "Siguiente pregunta",
+  "Mode": "Modo",
+  "Session IQ XP": "XP de IQ de la sesión",
+  "Owner access verified. Persistent registers loaded.": "Acceso del propietario verificado. Registros cargados.",
+  "Project save failed.": "No se pudo guardar el proyecto.",
+  "Edit project": "Editar proyecto",
+  "Command Center access denied.": "Acceso denegado al centro de mando.",
+  "Combat Discipline": "Disciplina de combate",
+  "City · State": "Ciudad · Estado",
+  "Color · Rank": "Color · Rango",
+  "Name": "Nombre",
+  "Lifetime XP": "XP acumulada",
+  "Collected Belts": "Cinturones obtenidos",
+  "Current unit": "Unidad actual",
+  "Skills Development": "Desarrollo de habilidades",
+  "Competition / Stats": "Competición / Estadísticas",
+  "Performance record": "Historial de rendimiento",
+  "Recent Achievements": "Logros recientes",
+  "Recent Activity": "Actividad reciente",
+  "No verified competition results to display here yet.": "Todavía no hay resultados de competición verificados para mostrar.",
+  "Find staff": "Buscar personal",
+  "Event Work": "Gestión de eventos",
+  "Prepare": "Preparar",
+  "Run": "Ejecutar",
+  "Verify": "Verificar",
+  "Record": "Registrar",
+  "How are we starting today?": "¿Cómo empezamos hoy?",
+  "Start": "Inicio",
+  "Pick the lane that matches what is actually happening in the room.": "Elija la opción que corresponda a lo que está ocurriendo en la sala.",
+  "Plan Workout": "Planificar entrenamiento",
+  "Build the session before attendance and execution.": "Prepare la sesión antes de registrar la asistencia y comenzar.",
+  "Planned Start": "Inicio planificado",
+  "Quick Start Practice": "Inicio rápido de práctica",
+  "Open Big Clock immediately in Manual mode.": "Abra Big Clock directamente en modo manual.",
+  "Direct to Big Clock": "Ir a Big Clock",
+  "Record Past Practice": "Registrar una práctica anterior",
+  "Record a past session through attendance and the Practice Log, without live execution.": "Registre una sesión anterior mediante la asistencia y el registro de prácticas, sin iniciarla en directo.",
+  "Past Practice Record": "Registro de práctica anterior",
+  "Verify Weekend Clinic": "Verificar clínica de fin de semana",
+  "Select athletes and verify completed Saturday or Sunday clinic minutes.": "Seleccione a los deportistas y verifique los minutos de clínica completados el sábado o el domingo.",
+  "Weekend Clinic": "Clínica de fin de semana",
+  "Review work that needs Coach attention, prioritize it, and complete it in the owning operation.": "Revise las tareas que requieren la atención del entrenador, establezca prioridades y complételas en la sección correspondiente.",
+  "Priorities": "Prioridades",
+  "Training Review": "Revisión del entrenamiento",
+  "Readiness": "Preparación",
+  "Not active yet.": "Aún no está activo.",
+  "Open Strength ›": "Abrir fuerza ›",
+  "Open Honor ›": "Abrir Honor ›",
+  "Team Operations ›": "Operaciones del equipo ›",
+  "Testing Operations ›": "Operaciones de evaluación ›",
+  "Open Certificate Queue ›": "Abrir certificados pendientes ›",
+  "Open Management Notice ›": "Abrir aviso de gestión ›",
+  "Plan and close practice": "Planificar y cerrar la práctica",
+  "Find your athlete roster": "Consultar la lista de deportistas",
+  "Plan, run and record events": "Planificar, realizar y registrar eventos",
+  "Submit for Management review": "Enviar para revisión de gestión",
+  "Existing standalone roster tool": "Herramienta independiente de listas",
+  "Messages and announcements": "Mensajes y anuncios",
+  "Admissions handoffs, operational requests and follow-up.": "Derivaciones de admisión, solicitudes operativas y seguimiento.",
+  "Review upcoming stripe recognition and certificates ready for action.": "Revise las próximas entregas de franjas y los certificados pendientes.",
+  "Shadow Trainer review and XP verification will be connected after the workflow is established.": "La revisión de Shadow Trainer y la verificación de XP se conectarán cuando se establezca el procedimiento.",
+  "Related conditioning submissions": "Envíos de acondicionamiento relacionados",
+  "Review existing submissions ›": "Revisar envíos existentes ›",
+  "Review team communication, logistics and team development.": "Revise la comunicación, la logística y el desarrollo del equipo.",
+  "Track athletes in Temple, ready to test, scheduled or actively testing.": "Consulte los deportistas en Temple, listos para evaluación, con evaluación programada o en evaluación.",
+  "Plan → prepare → run → verify → award → record → follow through.": "Planificar → preparar → ejecutar → verificar → otorgar → registrar → dar seguimiento.",
+  "Plan": "Planificar",
+  "Prepare / Run": "Preparar / ejecutar",
+  "Coordinate": "Coordinar",
+  "Verify / Record": "Verificar / registrar",
+  "Event Log": "Registro de eventos",
+  "Award": "Otorgar",
+  "Follow Through": "Dar seguimiento",
+  "Create and maintain the canonical event record, registration context, timing, location, and publication state.": "Cree y mantenga el registro oficial del evento, los datos de inscripción, el horario, la sede y el estado de publicación.",
+  "Run the competition preparation flow while keeping the scheduled event context attached.": "Prepare la competición manteniendo la vinculación con el evento programado.",
+  "Coordinate travel, team timing, roster needs, and communication around the canonical event.": "Coordine viajes, horarios del equipo, necesidades de la plantilla y comunicaciones del evento oficial.",
+  "Capture the event roster, match notes, call times, weigh-ins, and post-event follow-up against the event record.": "Añada al registro del evento la lista de participantes, notas de los combates, convocatorias, pesajes y seguimiento posterior.",
+  "Award canonical competition XP only after results are known. Arena XP remains the XP authority.": "Otorgue XP de competición solo cuando se conozcan los resultados. Arena XP sigue siendo la autoridad para otorgar XP.",
+  "Carry verified competition evidence into athlete development, skills, stats, observations, and next-practice priorities.": "Use la información verificada de la competición para el desarrollo del deportista, sus habilidades, estadísticas, observaciones y prioridades de la próxima práctica.",
+  "Executive Overview": "Resumen ejecutivo",
+  "Projects & Roadmaps": "Proyectos y planes de trabajo",
+  "Executive project register": "Registro ejecutivo de proyectos",
+  "All divisions": "Todas las divisiones",
+  "All lifecycle states": "Todas las etapas",
+  "All priorities": "Todas las prioridades",
+  "New project": "Nuevo proyecto",
+  "Create project": "Crear proyecto",
+  "Project title": "Título del proyecto",
+  "Existing product registry ID": "ID existente del registro de productos",
+  "Division": "División",
+  "Workspace module": "Módulo de trabajo",
+  "Work type": "Tipo de trabajo",
+  "Lifecycle": "Etapa",
+  "Exception state": "Estado de excepción",
+  "Project owner": "Responsable del proyecto",
+  "Environment": "Entorno",
+  "Summary": "Resumen",
+  "Repository": "Repositorio",
+  "Branch": "Rama",
+  "Pull request URL": "URL de la solicitud de cambios",
+  "Next action": "Próxima acción",
+  "Milestone": "Hito",
+  "Task": "Tarea",
+  "Task status": "Estado de la tarea",
+  "Task owner": "Responsable de la tarea",
+  "Evidence type": "Tipo de evidencia",
+  "Evidence result": "Resultado de la evidencia",
+  "Evidence label": "Etiqueta de la evidencia",
+  "Evidence URL": "URL de la evidencia",
+  "Decision": "Decisión",
+  "Decision owner": "Responsable de la decisión",
+  "Save project": "Guardar proyecto",
+  "Backlog": "Pendiente",
+  "Approved": "Aprobado",
+  "In Development": "En desarrollo",
+  "In Review": "En revisión",
+  "Merged": "Integrado",
+  "Staging Verified": "Verificado en pruebas",
+  "Production Released": "Publicado en producción",
+  "Final Acceptance": "Aceptación final",
+  "Archived": "Archivado",
+  "Critical": "Crítica",
+  "Medium": "Media",
+  "Low": "Baja",
+  "Blocked": "Bloqueado",
+  "Paused": "En pausa",
+  "Failed": "Fallido",
+  "Not applicable": "No corresponde",
+  "Staging": "Pruebas",
+  "Production (tracking only)": "Producción (solo seguimiento)",
+  "Return to Admin": "Volver a Administración",
+  "Verifying founder access…": "Verificando el acceso del fundador…",
+  "View reconciliation inventory": "Ver inventario de conciliación",
   "System-level message review and routing": "Revisión y derivación de mensajes del sistema",
   "System Administration": "Administración del sistema",
   "Refresh Messages": "Actualizar mensajes",
@@ -272,23 +424,32 @@ function bindDisplay(role, drawer, toggle, caption) {
     };
   }
   const selectors = {
-    Admin: ".admin-header :is(h1,.admin-eyebrow),.admin-menu-toggle span,.oversight-toolbar button,.reception-shell :is(.reception-header__description,.reception-eyebrow:not(#detailTopic),.reception-summary-card__label,label,dt,summary),.reception-header h1,.reception-panel-heading h2,.reception-detail-empty :is(h2,h3,p),#routeMessageButton,#refreshMessagesButton,#receptionLoadingState,#receptionEmptyState,#receptionErrorState,:is(#topicFilter,#statusFilter,#locationFilter,#organizationFilter,#routingPriority) option[value],.reception-routing-form option[value=''],.admin-nav-group :is(h2,a),.admin-display :is(summary,span,option),.admin-nav__signout,.admin-hero :is(h1,h2,p),.admin-quick-link-main :is(p,h3),.admin-section__heading :is(h2,p),[id^=admin-tab-],.admin-menu-toggle",
-    Coach: ".daily-hero :is(p,h1,span),.daily-flow span,.priority-label,.priority-heading h2,.priority-card > p,.daily-panel header :is(h2,p),.operation-card :is(h3,p,span),.daily-page .action-link,.coach-shell__drawer-role,.coach-shell__nav-label,.coach-shell__nav-link,.coach-shell__context-nav a,.coach-shell__page-name,.family-priority-card :is(strong,p,span)",
-    Athlete: ".athlete-journey-card :is(span,strong,p),.youth-home-culture :is(strong,p,h2,h3),.system-header .tab",
+    Admin: ".admin-staff-search label,.cc-field > span,.cc-toolbar :is(button,option),.cc-field select option,#projectEditor h2,#projectForm button,.admin-disclosure summary,#accessDenied a,.admin-header :is(h1,.admin-eyebrow),.admin-menu-toggle span,.oversight-toolbar button,.reception-shell :is(.reception-header__description,.reception-eyebrow:not(#detailTopic),.reception-summary-card__label,label,dt,summary),.reception-header h1,.reception-panel-heading h2,.reception-detail-empty :is(h2,h3,p),#routeMessageButton,#refreshMessagesButton,#receptionLoadingState,#receptionEmptyState,#receptionErrorState,:is(#topicFilter,#statusFilter,#locationFilter,#organizationFilter,#routingPriority) option[value],.reception-routing-form option[value=''],.admin-nav-group :is(h2,a),.admin-display :is(summary,span,option),.admin-nav__signout,.admin-hero :is(h1,h2,p),.admin-quick-link-main :is(p,h3),.admin-section__heading :is(h2,p),[id^=admin-tab-],.admin-menu-toggle",
+    Coach: ".operations-hero :is(h1,p),.operations-flow span,.choice-heading :is(p,h2,span),.practice-choice :is(h3,p,.choice-tag),.operations-card :is(h2,p,span),.daily-page :is(.section-heading,.priority-heading h3,.daily-status-pill,.secondary-link,.operation-card strong,.related-review summary,.related-review p),.daily-hero :is(p,h1,span),.daily-flow span,.priority-label,.priority-heading h2,.priority-card > p,.daily-panel header :is(h2,p),.operation-card :is(h3,p,span),.daily-page .action-link,.coach-shell__drawer-role,.coach-shell__nav-label,.coach-shell__nav-link,.coach-shell__context-nav a,.coach-shell__page-name,.family-priority-card :is(strong,p,span)",
+    Athlete: ".combat-iq-hero > p,#modePicker :is(label,#iqDifficulty option,.combat-iq-mode-grid strong,.combat-iq-mode-grid span),#qualifyingIntro :is(h2,p,button),.combat-iq-status div > span,#nextQuestion,.stat > .label,.development-progress__unit,#collectedBelts summary > span:first-child,.profile-accordion > summary > strong,#statsLane :is(summary > .muted,.competition-note),.athlete-journey-card :is(span,strong,p),.youth-home-culture :is(strong,p,h2,h3),.system-header .tab",
     Parent: ".parent-member-header a"
   };
   // Capture only template text nodes. Never walk a message, identity, roster, form value or legal document.
-  const dynamic = role === "Admin" ? "#routingFormStatus,#oversightStatus" :
+  const dynamic = role === "Admin" ? "#routingFormStatus,#oversightStatus,#adminStaffCount,#resultCount,#commandStatus,#projectEditor #formStatus,#editorTitle" :
     role === "Coach" ? "[data-operation-status],.mini-list__empty" : "";
   const translated = new WeakMap();
   function refreshStatus(element) {
     if (element.children.length) return;
     const current = element.textContent.trim();
     const saved = translated.get(element);
-    const en = saved && copy[saved] === current ? saved : current;
-    if (!Object.hasOwn(copy,en)) return;
-    translated.set(element,en);
-    const next = language === "es" ? copy[en] : en;
+    const en = saved && saved.es === current ? saved.en : current;
+    let es = Object.hasOwn(copy,en) ? copy[en] : "";
+    if (element.id === "adminStaffCount") {
+      const counts = /^(\d+) of (\d+) staff$/.exec(en);
+      if (counts) es = `${counts[1]} de ${counts[2]} integrantes del personal`;
+    }
+    if (element.id === "resultCount") {
+      const count = /^(\d+) projects?$/.exec(en);
+      if (count) es = count[1] + (count[1] === "1" ? " proyecto" : " proyectos");
+    }
+    if (!es) return;
+    translated.set(element,{en,es});
+    const next = language === "es" ? es : en;
     if (current !== next) element.textContent = next;
   }
   if (dynamic) {
@@ -314,6 +475,13 @@ function bindDisplay(role, drawer, toggle, caption) {
     const es = lang === "es";
     if (dynamic) document.querySelectorAll(dynamic).forEach(refreshStatus);
     if (role === "Admin") {
+      const staffSearch = document.getElementById("adminStaffSearch");
+      if (staffSearch) staffSearch.placeholder = es ? "Buscar por nombre, correo o UID" : "Search name, email or UID";
+      const projectSearch = document.querySelector(".cc-toolbar #search");
+      if (projectSearch) {
+        projectSearch.placeholder = es ? "Buscar proyectos, responsables o próximas acciones" : "Search projects, owners or next actions";
+        projectSearch.setAttribute("aria-label", es ? "Buscar proyectos" : "Search projects");
+      }
       for (const [id,en,spanish] of [
         ["messageSearch","Name, email, topic, or message","Nombre, correo, tema o mensaje"],
         ["managementNotes","Add internal routing notes","Añada notas internas de derivación"]

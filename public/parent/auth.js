@@ -1,3 +1,4 @@
+import { savedDisplayLanguage } from "/assets/js/parent-preferences.js";
 import {
   auth,
   functions,
@@ -82,9 +83,70 @@ function invitationErrorMessage(error) {
   return "Unable to activate Parent access with this invitation.";
 }
 
+const authCopy = new Map([
+  ["A valid private invitation is required.", "Se requiere una invitación privada válida."],
+  ["This invitation has expired. Ask Sandman Management for a new one.", "Esta invitación ha caducado. Solicite una nueva a Sandman Management."],
+  ["This invitation has already been used.", "Esta invitación ya se ha utilizado."],
+  ["This invitation belongs to a different Parent email.", "Esta invitación corresponde a otro correo de acceso familiar."],
+  ["This athlete relationship is already connected to another Parent account.", "El vínculo con este deportista ya está asociado a otra cuenta familiar."],
+  ["Unable to activate Parent access with this invitation.", "No se pudo activar el acceso familiar con esta invitación."],
+  ["Enter both email and password.", "Introduzca su correo y contraseña."],
+  ["Signing in...", "Iniciando sesión…"],
+  ["Signed in.", "Sesión iniciada."],
+  ["Login failed.", "No se pudo iniciar sesión."],
+  ["Wrong email or password.", "El correo o la contraseña son incorrectos."],
+  ["Too many attempts. Try again later.", "Demasiados intentos. Inténtelo más tarde."],
+  ["Network issue. Try again.", "Error de conexión. Inténtelo de nuevo."],
+  ["Enter your email first.", "Introduzca primero su correo."],
+  ["Password reset email sent.", "Se ha enviado el correo para restablecer la contraseña."],
+  ["Unable to send reset email.", "No se pudo enviar el correo para restablecer la contraseña."],
+  ["Complete all fields.", "Complete todos los campos."],
+  ["Passwords do not match.", "Las contraseñas no coinciden."],
+  ["Password must be at least 6 characters.", "La contraseña debe tener al menos 6 caracteres."],
+  ["Creating account...", "Creando cuenta…"],
+  ["Account created and athlete access linked.", "Cuenta creada y acceso al deportista vinculado."],
+  ["Account created, but no athlete access was linked. Ask Sandman Management for a private invitation.", "Se creó la cuenta. Para vincular el acceso al deportista, solicite una invitación privada a Sandman Management."],
+  ["Account creation failed.", "No se pudo crear la cuenta."],
+  ["That email already has an account. Use Login instead.", "Ese correo ya tiene una cuenta. Inicie sesión."],
+  ["Invalid email.", "Correo no válido."],
+  ["Password is too weak.", "La contraseña es demasiado débil."],
+  ["Parents' Portal", "Portal de familias"],
+  ["Parent Access", "Acceso familiar"],
+  ["Log in if you already have an account, or create one using the parent email connected to your athlete.", "Si ya tiene una cuenta, inicie sesión. Para crear una, utilice el correo familiar vinculado al deportista."],
+  ["Login", "Iniciar sesión"],
+  ["Create Account", "Crear cuenta"],
+  ["Keep me signed in on this device", "Mantener la sesión iniciada en este dispositivo"],
+  ["Leave unchecked on shared devices or when you regularly use more than one Sandman account.", "Deje la casilla sin marcar en dispositivos compartidos o si suele utilizar más de una cuenta de Sandman."],
+  ["Forgot Password?", "¿Olvidó su contraseña?"],
+  ["First time here?", "¿Es su primera visita?"],
+  ["Activate Parent Access", "Activar acceso familiar"],
+  ["Email", "Correo electrónico"],
+  ["Password", "Contraseña"],
+  ["Confirm Password", "Confirmar contraseña"],
+  ["Sign In", "Iniciar sesión"],
+  ["Parent Name", "Nombre del padre, madre o tutor"],
+  ["Back", "Volver"],
+  ["First-time athlete-linked access requires a private invitation from Sandman Management. Existing Parent accounts can sign in normally.", "Para vincular por primera vez el acceso a un deportista se necesita una invitación privada de Sandman Management. Las cuentas familiares existentes pueden iniciar sesión como de costumbre."]
+]);
+let authLanguage = "en";
+try {
+  authLanguage = savedDisplayLanguage();
+  const theme = localStorage.getItem("sandman-theme") || localStorage.getItem("parent-theme");
+  if (["dark", "night"].includes(theme)) document.documentElement.dataset.parentAuthTheme = "night";
+} catch { /* Storage can be disabled on shared devices. */ }
+if (authLanguage === "es") {
+  document.documentElement.lang = "es";
+  for (const element of document.querySelectorAll(".card :is(.kicker,h1,.sub,button,label,strong,.remember-row small,.first-time-access__label,.first-time-access__link,.fine)")) {
+    if (element.children.length) continue;
+    const spanish = authCopy.get(element.textContent.trim().replace(/\s+/g, " "));
+    if (spanish) element.textContent = spanish;
+  }
+  document.querySelector(".tabs")?.setAttribute("aria-label", "Opciones de acceso familiar");
+}
+
 function setStatus(el, message = "", kind = "") {
   if (!el) return;
-  el.textContent = message;
+  el.textContent = authLanguage === "es" ? authCopy.get(message) || message : message;
   el.className = `status${kind ? " " + kind : ""}`;
 }
 
