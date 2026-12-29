@@ -49,6 +49,7 @@ on:
           - cross-city-practice-stage-accept
           - emergency-safety-1506-stage
           - emergency-safety-1506-recover
+          - facility-safety-1510-stage
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2708,4 +2709,68 @@ jobs:
         with:
           name: emergency-safety-1506-recovery-receipt
           path: ${{ runner.temp }}/emergency-safety-recovery.jsonl
+          if-no-files-found: warn
+
+  facility-safety-1510-stage:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'facility-safety-1510-stage' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == '1710ca1df95eccbe6178de3bdc5d46116980cf5b'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_APP: ${{ inputs.bootstrap_approval }}
+      FACILITY_PHASE: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Verify release boundaries and build minimal reviewed package before credentials
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/releases/facility-safety-1510 -p 'test_*.py'
+          node --test scripts/releases/facility-safety-1510/browser_policy.test.mjs
+          python3 scripts/releases/facility-safety-1510/release.py package "$RUNNER_TEMP/facility-stage-package"
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/facility-safety-emulator.jar"
+          npm install --prefix "$RUNNER_TEMP/facility-stage-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/facility-stage-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Verify exact live staging rules before any write; create only Facility Safety and test synthetic handoff
+        env:
+          FACILITY_EMULATOR_JAR: ${{ runner.temp }}/facility-safety-emulator.jar
+          FACILITY_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/facility-stage-browser/node_modules/playwright/index.mjs
+        run: python3 scripts/releases/facility-safety-1510/release.py install "$RUNNER_TEMP/facility-stage-package" "$RUNNER_TEMP/facility-stage-receipt.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facility-safety-1510-staging-receipt
+          path: ${{ runner.temp }}/facility-stage-receipt.jsonl
           if-no-files-found: warn
