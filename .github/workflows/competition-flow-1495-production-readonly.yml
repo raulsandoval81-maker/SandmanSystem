@@ -1,0 +1,94 @@
+name: Competition 1495 protected production read-only preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/competition-flow-1495-production-readonly.yml'
+      - 'scripts/releases/competition-flow-1495/production_readonly.py'
+      - 'scripts/releases/competition-flow-1495/test_production*.py'
+      - 'scripts/releases/competition-flow-1495/test_production*.mjs'
+      - 'scripts/releases/competition-flow-1495/download_acceptance_82.sh'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      audit_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: competition-flow-1495-production-readonly
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify staging acceptance and read-only package guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/releases/competition-flow-1495/download_acceptance_82.sh "$RUNNER_TEMP/competition-acceptance.zip"
+          python3 scripts/releases/competition-flow-1495/test_production_readonly.py "$RUNNER_TEMP/competition-acceptance.zip" scripts/production/competition-attendance
+          python3 -m py_compile scripts/releases/competition-flow-1495/production_readonly.py scripts/releases/competition-flow-1495/test_production_rules.py
+          node --check scripts/releases/competition-flow-1495/test_production_retry_emulator.mjs
+  audit:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '52e6126a77614abc540fd6edf46e520498b09732' && inputs.confirm_head == github.sha && inputs.audit_approval == 'READ_ONLY_COMPETITION_1495'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify exact signed-in staging receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/releases/competition-flow-1495/download_acceptance_82.sh "$RUNNER_TEMP/competition-acceptance.zip"
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read exact production source, rules and Hosting rollback; prepare local-only overlay
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          COMPETITION_PHASE: ${{ inputs.audit_approval }}
+        run: python3 scripts/releases/competition-flow-1495/production_readonly.py audit "$RUNNER_TEMP/competition-acceptance.zip" "$RUNNER_TEMP/competition-production-readonly"
+      - name: Verify copied active Rules locally, never using a cloud database
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/competition-production-readonly"
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/competition-rules.jar"
+          env -u GOOGLE_APPLICATION_CREDENTIALS -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE java -jar "$RUNNER_TEMP/competition-rules.jar" --host=127.0.0.1 --port=8878 --project_id=demo-competition-rules --rules="$root/active.firestore.rules" >"$RUNNER_TEMP/rules-emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -s --max-time 1 http://127.0.0.1:8878/ >/dev/null; then break; fi; sleep .5; done
+          env -u GOOGLE_APPLICATION_CREDENTIALS -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE FIRESTORE_EMULATOR_HOST=127.0.0.1:8878 GCLOUD_PROJECT=demo-competition-rules python3 scripts/releases/competition-flow-1495/test_production_rules.py "$root/active.firestore.rules" "$root/rules-proof.json"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: competition-flow-1495-production-readonly
+          path: ${{ runner.temp }}/competition-production-readonly
+          retention-days: 7

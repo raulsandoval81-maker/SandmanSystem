@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {randomUUID} from "node:crypto";
+import {createRequire} from "node:module";
+import {resolve} from "node:path";
+const projectId="demo-weekend-clinic";
+if(!/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||"")||process.env.GCLOUD_PROJECT!==projectId)throw Error("Local synthetic emulator required");
+const root=resolve(process.argv[2]);
+const require=createRequire(root+"/package.json");
+const db=require("firebase-admin/firestore").getFirestore(require("firebase-admin/app").initializeApp({projectId}));
+const {awardXpAuthoritatively}=require(root+"/lib/services/authoritativeXpService");
+const P=require(root+"/lib/competitions/competitionParticipationPolicy");
+test("old canonical event request without eventId can retry; concurrent awards stay idempotent",async()=>{
+ const suffix=randomUUID().replaceAll("-",""),uid="F4_TEST_"+suffix.toUpperCase(),coach="coach-"+suffix,id="event-"+suffix,host="santa-ynez-valley";
+ const event={eventId:id,eventType:"competition",visibility:"internal",status:"active",name:"Synthetic retry event",startDate:"2026-12-01",endDate:null,seasonYear:2026,locationName:"Synthetic venue",locationIds:[host],programScopes:["wrestling"],disciplineId:"wrestling",teamIds:[],competitionFormat:"regular",timeZone:"America/Los_Angeles"};
+ const athlete={uid,trackBase:"F4",tier:"T0",xp:40,rosterStatus:"current",locationId:host,disciplineIds:["wrestling"]};
+ const ref=db.doc(P.COL+"/"+id);
+ await db.doc("staff/"+coach).set({role:"coach",status:"active",locationIds:[host]});
+ await db.doc("athletes/"+uid).set(athlete);
+ await db.doc("events/"+id).set(event);
+ await ref.set({eventId:id,academyId:host,boundEvent:P.bind(event),revision:2,rows:[{athleteId:uid,planned:true,attendance:"present",result:{...P.defaultResult(),state:"competed"}}]});
+ const req=()=>({uid,kind:"ARENA/WEEKEND_BATTLE",amount:15,meta:{tournamentId:id,discipline:"wrestling",source:"weekend-arena"}});
+ const same=req();
+ // Simulate the same canonical request object entering the transaction callback again.
+ await db.runTransaction(async tx=>{await P.verifyAward(tx,db,same,coach,athlete,event);assert.equal(same.meta.eventId,id);assert.equal(same.meta.competitionLinked,true);});
+ await db.runTransaction(async tx=>{await P.verifyAward(tx,db,same,coach,athlete,event);assert.equal(same.meta.eventId,id);});
+ const bad=req();bad.meta.competitionLinked=true;bad.meta.eventId="other-event";
+ await assert.rejects(awardXpAuthoritatively(coach,bad),/identities (must agree|disagree)/);
+ const pair=await Promise.all([awardXpAuthoritatively(coach,req()),awardXpAuthoritatively(coach,req())]);
+ assert.deepEqual(pair.map(x=>x.delta).sort((a,b)=>a-b),[0,15]);
+ assert.equal((await db.doc("athletes/"+uid).get()).data().xp,55);
+ await db.terminate();
+});
