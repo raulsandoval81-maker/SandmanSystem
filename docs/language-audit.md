@@ -1,4 +1,21 @@
-# Sandman language audit at 3463f56
+# Sandman language and appearance coverage
+
+## Current review checkpoint at 67236a5
+
+The three drafts are based on GitHub main through #1503. The baseline comparison covered 40 selected Hosting paths on each production origin. The 26 release candidates comprise 13 assets per interface PR. Both origins matched main for every existing candidate baseline, and both returned 404 for the new standalone stylesheet. The CSV records each complete candidate commit, Git blob and SHA-256. The original platform inventory below is historical.
+
+The nine Emergency, Daily and Practice presentation assets from #1490–1493 matched main on both origins. None is in the release diff. Three additional baseline differences are excluded from both UI releases:
+
+| Path | Observed Git blob on both origins | Review decision |
+|---|---|---|
+| /coaches/roster/roster.js | 4b995fa473410001f8fe7d2ec9455be3f61fa635 | Preserve live roster safeguards. |
+| /coaches/competition/index.html | 48cc0183a7b3c2540c049c6c3ee1cc1ce4140451 | Translate the reviewed six-step header through shared display code. The browser fixture used current main. |
+| /connect/admissions-requests/admissions-requests.js | 899affa009a799080c0e9b99fa458a1592d10fec | Exclude this script. Its seasonal pricing and historical offer display differ from main. The delete confirmation remains English. |
+
+**Focused browser checks passed.** Management display fixtures used 360 and 1366 CSS pixels for shared messages, Inbox, CC and standalone guides, with a separate operational status round-trip fixture. Role display fixtures passed at 375 and 1366 pixels on current main. These exercised the four Practice options and clinic link, Competition card, Command Center language switching and project input preservation, Parent recovery validation and Night refresh, three synthetic athlete profiles, public form validation and city finder, and selected contrast and print checks. All fixtures ran offline with synthetic data.
+
+**Still partial.** Management has verified status examples across nine operational pages. Generated rows, confirmations, detail panels and errors have not been verified across all 27 areas. Athlete lesson and result content, Parent family switching and message detail, Coach tool internals, Admin authenticated staff reports and populated Command Center views, and Public location notices and form submissions remain partial or unverified. End-to-end authentication, complete screen-reader and print coverage, and all protected legal translations still require review.
+
 
 [Hosting inventory](language-coverage.csv) includes all 1,787 HTML sources, even fragments, labs and 19 meta redirects. Paths are source paths. Presence does not establish production reachability. Counts come from HTML tags before scripts run. Script references and snippets are leads for manual review. No marker does not exclude a runtime import. Dynamic review flags inline DOM writes and dialogs only. Legal matches are a minimum review queue. No legal copy approved here.
 
