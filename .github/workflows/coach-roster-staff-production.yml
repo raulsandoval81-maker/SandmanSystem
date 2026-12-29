@@ -1,0 +1,69 @@
+name: Coach roster and Staff protected three-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/roster/**'
+      - 'public/admin/services/staff.service.js'
+      - 'tests/coach/roster-membership.test.mjs'
+      - 'tests/coach/staff-connection.test.mjs'
+      - 'scripts/production/coach_roster_staff_release.py'
+      - '.github/workflows/coach-roster-staff-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test tests/coach/roster-membership.test.mjs tests/coach/staff-connection.test.mjs
+          python3 scripts/production/coach_roster_staff_release.py selftest
+          python3 scripts/production/coach_roster_staff_release.py verify .
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COACH_ROSTER_STAFF_THREE_FILES'
+    needs: verify
+    concurrency:
+      group: sandman-production-hosting
+      cancel-in-progress: false
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/coach_roster_staff_release.py protected .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-roster-staff-production-receipt
+          path: coach-roster-staff-production.jsonl
+          if-no-files-found: warn

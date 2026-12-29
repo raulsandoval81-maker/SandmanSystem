@@ -1,9 +1,6 @@
+import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js";
 import {
   db,
-  collection,
-  getDocs,
-  query,
-  limit,
   doc,
   updateDoc,
   serverTimestamp
@@ -25,29 +22,58 @@ import {
 
 const $ = (id) => document.getElementById(id);
 
+// Roster membership is not the union of navigation selections and historical
+// progression keys. Prefer the explicit enrollment list; preserve older single-
+// discipline records and positively established secondary placements.
+const RETIRED_DISCIPLINE_STATES = new Set([
+  "archived", "cancelled", "canceled", "disabled", "dropped", "frozen",
+  "inactive", "paused", "removed", "revoked", "suspended", "withdrawn",
+  "pending", "expired", "former"
+]);
+function inactiveDiscipline(record) {
+  if (!record || typeof record !== "object" || Array.isArray(record)) return true;
+  return record.active === false || record.enabled === false ||
+    record.archived === true || record.deleted === true ||
+    record.archivedAt != null || record.deletedAt != null || record.revokedAt != null ||
+    [record.status, record.memberStatus, record.enrollmentStatus, record.rosterStatus, record.state]
+      .some(v => RETIRED_DISCIPLINE_STATES.has(String(v ?? "").trim().toLowerCase()));
+}
+function confirmedLegacyPlacement(record, id) {
+  if (inactiveDiscipline(record)) return false;
+  const active = record.active === true || [record.status, record.memberStatus, record.enrollmentStatus, record.rosterStatus]
+    .some(v => ["active", "current", "enrolled"].includes(String(v ?? "").trim().toLowerCase()));
+  const placed = normalizeDisciplineId(record.discipline) === id &&
+    !!String(record.locationId || "").trim() && record.createdAt != null;
+  return active || placed;
+}
 function athleteDisciplineIds(data = {}) {
-  const raw = [
-    ...(Array.isArray(data.disciplineIds)
-      ? data.disciplineIds
-      : []),
+  const records = new Map();
+  if (data.disciplines && typeof data.disciplines === "object" && !Array.isArray(data.disciplines)) {
+    for (const [key, record] of Object.entries(data.disciplines)) {
+      const id = normalizeDisciplineId(key);
+      if (!records.has(id)) records.set(id, []);
+      records.get(id).push(record);
+    }
+  }
+  const explicit = Array.isArray(data.disciplineIds) ? data.disciplineIds
+    : Array.isArray(data.disciplines) ? data.disciplines : null;
+  const primary = normalizeDisciplineId(data.primaryDiscipline || data.discipline || data.art || data.sport || data.trackDiscipline || data.activeDiscipline);
+  const candidates = explicit === null
+    ? [primary, ...[...records].filter(([id, entries]) => entries.length === 1 && confirmedLegacyPlacement(entries[0], id)).map(([id]) => id)]
+    : explicit;
+  return [...new Set(candidates.map(normalizeDisciplineId).filter(id =>
+    DISCIPLINE_LABELS[id] &&
+    !(records.get(id) || []).some(record => inactiveDiscipline(record) ||
+      (record.discipline && normalizeDisciplineId(record.discipline) !== id))
+  ))];
+}
 
-    ...Object.keys(data.disciplines || {}),
-
-    data.activeDiscipline,
-    data.primaryDiscipline,
-    data.discipline,
-    data.art,
-    data.sport,
-    data.trackDiscipline
-  ];
-
-  return Array.from(
-    new Set(
-      raw
-        .map(normalizeDisciplineId)
-        .filter(Boolean)
-    )
-  );
+function rosterSelectedDiscipline(data, filter) {
+  const enrolled = athleteDisciplineIds(data);
+  if (filter !== "all") return enrolled.includes(filter) ? filter : "";
+  const selected = normalizeDisciplineId(data.activeDiscipline);
+  const primary = normalizeDisciplineId(data.primaryDiscipline || data.discipline || data.art || data.sport);
+  return [selected, primary].find(id => enrolled.includes(id)) || enrolled[0] || "";
 }
 
 function journeyPolicyId(filter = "all") {
@@ -416,12 +442,7 @@ async function loadRoster() {
     archiveBtn.textContent = isArchiveView() ? "Current" : "Archived";
   }
 
-  const snap = await getDocs(
-    query(
-      collection(db, "athletes"),
-      limit(500)
-    )
-  );
+  const snap = await getScopedCoachAthletes({ max: 500 });
 
   const journeyList = snap.docs
     .map((d) => ({
@@ -493,23 +514,7 @@ async function loadRoster() {
                 ${
                   !isArchiveView()
                     ? (() => {
-                        const skillDiscipline = String(
-                          disciplineFilter !== "all"
-                            ? disciplineFilter
-                            : data.activeDiscipline ||
-                              data.primaryDiscipline ||
-                              data.discipline ||
-                              data.art ||
-                              "wrestling"
-                        )
-                          .trim()
-                          .toLowerCase();
-
-                        const canonicalSkillDiscipline =
-                          skillDiscipline.includes("muay") ||
-                          skillDiscipline.includes("kickbox")
-                            ? "muay-thai"
-                            : skillDiscipline;
+                        const canonicalSkillDiscipline = rosterSelectedDiscipline(data, disciplineFilter);
 
                         return ["wrestling", "boxing", "muay-thai"].includes(
                           canonicalSkillDiscipline
@@ -592,17 +597,7 @@ async function loadRoster() {
   for (const { id, data } of currentList) {
     // Identity stays on the root athlete document.
     // Combat progression comes from the selected discipline.
-    const selectedDiscipline = String(
-      disciplineFilter !== "all"
-        ? disciplineFilter
-        : data.activeDiscipline ||
-          data.primaryDiscipline ||
-          data.discipline ||
-          data.art ||
-          "wrestling"
-    )
-      .trim()
-      .toLowerCase();
+    const selectedDiscipline = rosterSelectedDiscipline(data, disciplineFilter);
 
     const combat =
       data.disciplines?.[selectedDiscipline] ||
