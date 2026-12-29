@@ -14,7 +14,7 @@
 
 <header>
   <h1>Recognition Center</h1>
-  <p>Coach Recognition Dashboard</p>
+  <p>Review the current recognition queues and open the appropriate workflow.</p>
 </header>
 
 <main>
@@ -23,27 +23,27 @@
 
 <div class="card">
 <h2>⭐ Stripe Awards</h2>
-<p id="stripeCount">0</p>
+<p id="stripeCount">—</p>
 </div>
 
 <div class="card">
 <h2>📜 Certificates</h2>
-<p id="certificateCount">0</p>
+<p id="certificateCount">—</p>
 </div>
 
 <div class="card">
 <h2>🥋 Testing</h2>
-<p id="testingCount">0</p>
+<p id="testingCount">—</p>
 </div>
 
 <div class="card">
 <h2>⬆ Promotions</h2>
-<p id="promotionCount">0</p>
+<p id="promotionCount">—</p>
 </div>
 
 <div class="card">
 <h2>🏆 Ceremony</h2>
-<p id="ceremonyCount">0</p>
+<p id="ceremonyCount">—</p>
 </div>
 
 </section>
@@ -52,9 +52,8 @@
 
 <h2>Recognition Queue</h2>
 
-<div id="queue">
-
-Loading...
+<p id="queueStatus" role="status">Loading recognition queues…</p>
+<div id="queue" aria-busy="true">
 
 </div>
 
