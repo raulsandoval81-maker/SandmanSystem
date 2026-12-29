@@ -821,3 +821,80 @@ a {
   .management-wrap .tile-pulse { flex-wrap: wrap; }
   .management-wrap .tile-metric { min-width: 0; }
 }
+
+/* Management-only compact phone header. Other page action bars, guides, role
+   adapters and desktop navigation retain their existing styles. The shared
+   management-ui mobile .header-actions width:100% must not size this row. */
+@media screen and (max-width: 820px), screen and (max-width: 1000px) and (max-height: 500px) {
+  body .management-main > .management-header {
+    position: relative;
+    top: auto;
+    min-height: 60px;
+    max-width: 100%;
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  body .management-main > .management-header > .management-header__identity {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  body .management-main > .management-header > .management-header__identity .eyebrow {
+    display: none;
+  }
+
+  body .management-main > .management-header > .management-header__identity h1 {
+    margin: 0;
+    font-size: .95rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body .management-main > .management-header > .management-header__identity .identity {
+    margin: 3px 0 0;
+    font-size: .72rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body .management-main > .management-header > .header-actions {
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-inline-start: auto;
+  }
+
+  body .management-main > .management-header > .menu-toggle {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+  }
+
+  body .management-main > .management-header .management-guide-slot--header > details > summary {
+    padding: 6px 8px;
+    min-height: 44px;
+    gap: 5px;
+    font-size: .85rem;
+  }
+
+  body .management-main > .management-header .management-guide-slot--header > details[open] > .management-page-guide__body {
+    max-height: min(50vh, 360px);
+    max-height: min(50dvh, 360px);
+    overflow-y: auto;
+  }
+}
