@@ -1,0 +1,39 @@
+name: Emergency Safety 1506 staging release checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/releases/emergency-safety-1506/**'
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
+      - '.github/workflows/emergency-safety-1506-checks.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline release boundaries and exact reviewed package
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/releases/emergency-safety-1506 -p 'test_*.py'
+          node --test scripts/releases/emergency-safety-1506/browser_policy.test.mjs
+          python3 - <<'PY'
+          import importlib.util, os, pathlib, subprocess
+          p=pathlib.Path('scripts/releases/emergency-safety-1506/release.py').resolve()
+          spec=importlib.util.spec_from_file_location('safety_release',p)
+          r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
+          old=subprocess.check_output(['git','show',r.APP+':.github/workflows/staging-xp-http-bootstrap.yml']).decode()
+          new=pathlib.Path('.github/workflows/staging-xp-http-bootstrap.yml').read_text()
+          prefix=old.replace('          - cross-city-practice-stage-accept\n','          - cross-city-practice-stage-accept\n          - emergency-safety-1506-stage\n')
+          assert new.startswith(prefix) and new[len(prefix):].strip().startswith('emergency-safety-1506-stage:')
+          raw=r.package(pathlib.Path(os.environ['RUNNER_TEMP'])/'safety-offline')
+          print('Verified exact single-callable package:',r.sha(raw))
+          PY
