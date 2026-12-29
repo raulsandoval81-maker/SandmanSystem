@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Logistics | Sandman Management</title>
   <link rel="stylesheet" href="/assets/css/management-ui.css">
+  <link rel="stylesheet" href="/assets/css/facility-safety.css?v=1">
   <link rel="stylesheet" href="./logistics.css?v=operations-compact-20261227">
   <link rel="stylesheet" href="/management/hub/management.css">
   <link rel="stylesheet" href="/management/shared/page-guide.css?v=20261227">
@@ -54,8 +55,32 @@
         <a class="button button-secondary" href="/management/inventory/">Open Inventory</a>
       </article>
     </section>
+    <section class="notice-panel facility-editor" data-facility-mode="management" aria-labelledby="facilityTitle">
+      <p class="eyebrow">Operations · Facility Safety</p><h2 id="facilityTitle">Facility emergency information</h2>
+      <p>Maintain the verified information that Coaches see for the actual training location. Leave unknown items blank. Never enter athlete or family medical or contact records here.</p>
+      <label for="facilityLocation">Training location</label>
+      <select id="facilityLocation" disabled><option value="">Select location</option></select>
+      <button type="button" id="facilityReload" class="facility-reload" disabled>Refresh details</button>
+    <p id="facilityStatus" role="status" aria-live="polite">Checking authorized locations…</p>
+      <p id="facilityReview"></p>
+      <form id="facilityForm">
+        <fieldset id="facilityFields" disabled>
+          <div class="facility-fields">
+            <label>Facility address<textarea id="facility-address" maxlength="500" rows="3"></textarea></label>
+            <label>First aid kit location<textarea id="facility-firstAid" maxlength="500" rows="3"></textarea></label>
+            <label>AED location or confirmed absence<textarea id="facility-aed" maxlength="500" rows="3"></textarea></label>
+            <label>Emergency exits / assembly location<textarea id="facility-exits" maxlength="500" rows="3"></textarea></label>
+            <label>Nearest hospital (name, address, phone)<textarea id="facility-hospital" maxlength="500" rows="3"></textarea></label>
+            <label>Staff emergency contacts<textarea id="facility-contacts" maxlength="500" rows="3"></textarea></label>
+          </div>
+          <label class="facility-confirm"><input type="checkbox" id="facilityConfirmed" required> I reviewed the details entered for this location. Blank fields remain unverified.</label>
+          <button class="button" type="submit" id="facilitySave" disabled>Save reviewed details</button>
+        </fieldset>
+      </form>
+    </section>
   </main>
   <script type="module" src="/management/shared/management-shell.js"></script>
   <script type="module" src="./logistics.js"></script>
+  <script type="module" src="/assets/js/facility-safety.js?v=1"></script>
 </body>
 </html>

@@ -13,6 +13,13 @@ const stubLookup=`document.getElementById('lookupBtn').addEventListener('click',
  document.getElementById('status').textContent='Synthetic example loaded.';
 });`;
 const noticeStub="export const drawerRefresh=()=>()=>Promise.resolve();export const watchAttention=()=>{};export const refreshOnReturn=()=>{};export const refreshCommunications=()=>{};";
+const authStub="export const onAuthStateChanged=(auth,listener)=>{listener(auth.currentUser);return ()=>{};};";
+const firebaseStub=`export const auth={currentUser:{uid:"synthetic-coach"}},functions={};
+export const httpsCallable=()=>async req=>{
+ if(req.action==="locations")return {data:{locations:[{id:"lompoc",name:"Lompoc"}],canEdit:false}};
+ if(req.action==="get"&&req.locationId==="lompoc")return {data:{locationId:"lompoc",revision:1,reviewedAt:1700000000000,details:{address:"Synthetic location only"},canEdit:false}};
+ throw Error("Fixture denies writes and unknown requests");
+};`;
 const browser=await chromium.launch({headless:true});
 let count=0;
 try{
@@ -22,11 +29,13 @@ try{
    const unexpected=[];
    await context.route("**/*",async route=>{
     const u=new URL(route.request().url());
+    if(u.href==="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js")return route.fulfill({body:authStub,contentType:"text/javascript",headers:{"Access-Control-Allow-Origin":"*"}});
     if(u.origin!==origin){unexpected.push(u.origin);return route.abort();}
     const p=u.pathname;
+    if(p==="/assets/js/firebase-init.js")return route.fulfill({body:firebaseStub,contentType:"text/javascript"});
     if(p==="/assets/js/notice-attention.js")return route.fulfill({body:noticeStub,contentType:"text/javascript"});
     if(p==="/coaches/safety/safety.js")return route.fulfill({body:stubLookup,contentType:"text/javascript"});
-    const allow=[...pages.map(x=>"/coaches/safety/"+x),"/coaches/safety/safety.css","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css"];
+    const allow=[...pages.map(x=>"/coaches/safety/"+x),"/coaches/safety/safety.css","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css","/assets/js/facility-safety.js","/assets/css/facility-safety.css"];
     if(!allow.includes(p))return route.fulfill({status:404,body:"local fixture only"});
     return route.fulfill({body:await fs.readFile(path.join(publicRoot,p.slice(1))),contentType:p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":"text/html"});
    });
@@ -45,6 +54,12 @@ try{
      await page.locator("#lookupBtn").click();
      assert.ok(await page.locator("#profileBox").isVisible());
      assert.equal(await page.locator("#status").innerText(),"Synthetic example loaded.");
+    }
+    if(f==="facility.html"){
+     await page.locator("#facilityLocation").selectOption("lompoc");
+     await page.locator("#facility-address").filter({hasText:"Synthetic location only"}).waitFor();
+     assert.equal(await page.locator("#facility-aed").innerText(),"Not verified");
+     assert.equal(await page.locator("#facilityForm").count(),0);
     }
     if(f==="protocols.html"){
      assert.equal(await page.locator("main details").count(),8);

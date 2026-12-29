@@ -1,0 +1,59 @@
+name: Facility Safety synthetic checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'functions/src/modules/facilitySafety.ts'
+      - 'functions/lib/modules/facilitySafety.js'
+      - 'functions/tests/facilitySafety.emulator.cjs'
+      - 'public/assets/js/facility-safety.js'
+      - 'public/assets/css/facility-safety.css'
+      - 'public/coaches/safety/facility.html'
+      - 'public/management/logistics/index.html'
+      - 'tests/browser/facility-safety*'
+      - '.github/workflows/facility-safety-checks.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --prefix functions --ignore-scripts
+      - name: Build and verify exact new module
+        run: |
+          cp functions/lib/modules/facilitySafety.js "$RUNNER_TEMP/facilitySafety.js"
+          npm run build --prefix functions
+          cmp functions/lib/modules/facilitySafety.js "$RUNNER_TEMP/facilitySafety.js"
+          node --test tests/browser/facility-safety.test.mjs
+      - name: Isolated synthetic authorization, save and rules checks
+        env:
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8797
+          GCLOUD_PROJECT: demo-sandman-facility
+        run: |
+          set -euo pipefail
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/facility-emulator.jar"
+          java -Xmx512m -jar "$RUNNER_TEMP/facility-emulator.jar" --host 127.0.0.1 --port 8797 --project_id demo-sandman-facility --single_project_mode true --rules "$PWD/firestore.rules" > "$RUNNER_TEMP/facility-emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -sf http://127.0.0.1:8797/ >/dev/null; then break; fi; sleep 1; done
+          kill -0 "$pid"
+          node --test functions/tests/facilitySafety.emulator.cjs
+      - name: Prepare isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/facility-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/facility-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual Management form with synthetic browser fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/facility-browser
+        run: node tests/browser/facility-safety-browser.mjs

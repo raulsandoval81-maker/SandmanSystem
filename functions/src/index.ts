@@ -418,3 +418,6 @@ export { scheduleChangeNotices } from "./modules/parent/scheduleChangeNotices";
 
 // Read-only, roster-authorized Emergency Lookup.
 export { getCoachSafetyProfile } from "./modules/getCoachSafetyProfile";
+
+// Management-maintained facility safety, scoped to existing training locations.
+export { facilitySafety } from "./modules/facilitySafety";

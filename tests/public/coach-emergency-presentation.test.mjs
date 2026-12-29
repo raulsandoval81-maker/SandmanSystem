@@ -29,12 +29,12 @@ test("medical is explicitly a reference with existing scoped lookup link",()=>{
  for(const title of ["Asthma","Allergies","Medication","Diabetes","Seizure History","Other Alerts"]) assert.ok(s.includes("<h2>"+title+"</h2>"));
 });
 test("facility does not misrepresent missing emergency data",()=>{
- const s=read("facility.html");assert.match(s,/Facility details not configured/);assert.equal((s.match(/Not recorded on this page/g)||[]).length,6);
+ const s=read("facility.html");assert.match(s,/Checking authorized locations/);assert.equal((s.match(/Not verified<\/p>/g)||[]).length,6);assert.match(s,/id="facilityLocation" disabled/);assert.match(s,/type="module" src="\/assets\/js\/facility-safety.js\?v=1"/);
  for(const label of ["Facility Address","First Aid Kit","AED Location","Emergency Exits","Nearest Hospital","Coach Emergency Contacts"])assert.ok(s.includes("<h2>"+label+"</h2>"));
  assert.match(s,/href="\/coaches\/safety\/lookup.html"/);
 });
-test("no new scripts, forms or submission paths",()=>{
- for(const file of pages){const s=read(file);assert.doesNotMatch(s,/<form|https?:\/\/|<script(?! src="\/coaches\/_ui\/coach-shell.js| type="module" src="\/coaches\/safety\/safety.js)/i);}
+test("no forms or submission paths; only the approved facility read module added",()=>{
+ for(const file of pages){const s=read(file);const checked=file==="facility.html"?s.replace('<script type="module" src="/assets/js/facility-safety.js?v=1"></script>',""):s;assert.doesNotMatch(checked,/<form|https?:\/\/|<script(?! src="\/coaches\/_ui\/coach-shell.js| type="module" src="\/coaches\/safety\/safety.js)/i);}
 });
 test("responsive styles, day/night theme and focus safety are scoped",()=>{
  const s=read("safety.css");assert.match(s,/html\[data-theme="light"\] .safety-page/);assert.match(s,/@media\(max-width:680px\)/);assert.match(s,/focus-visible/);assert.match(s,/minmax\(0,1fr\)/);assert.match(s,/\.safety-page \.hidden/);

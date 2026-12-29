@@ -289,3 +289,7 @@ Object.defineProperty(exports, "confirmManagementPassAttendance", { enumerable: 
 // Read-only, roster-authorized Emergency Lookup.
 var getCoachSafetyProfile_1 = require("./modules/getCoachSafetyProfile");
 Object.defineProperty(exports, "getCoachSafetyProfile", { enumerable: true, get: function () { return getCoachSafetyProfile_1.getCoachSafetyProfile; } });
+
+// Management-maintained facility safety, scoped to existing training locations.
+var facilitySafety_1 = require("./modules/facilitySafety");
+Object.defineProperty(exports, "facilitySafety", { enumerable: true, get: function () { return facilitySafety_1.facilitySafety; } });
