@@ -1,0 +1,84 @@
+name: Recognition 1520 protected production read-only preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/recognition-1520-production-readonly.yml'
+      - 'scripts/releases/recognition-1516/production_preflight.py'
+      - 'scripts/releases/recognition-1516/test_production_preflight.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      audit_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: recognition-1520-production-readonly
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed-in staging receipt and pinned assets without cloud credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799" --jq '.workflow_run | [.id,.head_sha] | @tsv' > "$RUNNER_TEMP/recognition-artifact.tsv"
+          test "$(cat "$RUNNER_TEMP/recognition-artifact.tsv")" = "$(printf '52618358586\t630fa71b102e6d30e198469966dfa928c59e2507')"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799/zip" > "$RUNNER_TEMP/recognition-stage88.zip"
+          echo "fd0b75dcc14f732430673b53204d8677013dea8644e926abebf835732135976d  $RUNNER_TEMP/recognition-stage88.zip" | sha256sum -c
+          RECOGNITION_STAGING_RECEIPT="$RUNNER_TEMP/recognition-stage88.zip" python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'test_production_preflight.py'
+          python3 scripts/releases/recognition-1516/production_preflight.py verify "$RUNNER_TEMP/recognition-stage88.zip"
+  audit:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '630fa71b102e6d30e198469966dfa928c59e2507' && inputs.confirm_head == github.sha && inputs.audit_approval == 'READ_ONLY_RECOGNITION_1520'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve same staging proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799/zip" > "$RUNNER_TEMP/recognition-stage88.zip"
+          python3 scripts/releases/recognition-1516/production_preflight.py verify "$RUNNER_TEMP/recognition-stage88.zip"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read only source and rollback metadata; report exact differences and permissions
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          RECOGNITION_PHASE: ${{ inputs.audit_approval }}
+        run: python3 scripts/releases/recognition-1516/production_preflight.py audit "$RUNNER_TEMP/recognition-stage88.zip" "$RUNNER_TEMP/recognition-production-audit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recognition-1520-production-readonly
+          path: ${{ runner.temp }}/recognition-production-audit
+          if-no-files-found: warn
+          retention-days: 7
