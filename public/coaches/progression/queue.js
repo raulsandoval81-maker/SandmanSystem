@@ -1,7 +1,5 @@
+import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js";
 import {
-  db,
-  collection,
-  getDocs,
   ensureSignedIn
 } from "/assets/js/firebase-init.js";
 
@@ -94,7 +92,7 @@ function sortByName(list) {
 async function load() {
   await ensureSignedIn();
 
-  const snap = await getDocs(collection(db, "athletes"));
+  const snap = await getScopedCoachAthletes();
 
   const cooldown = [];
   const promote = [];
@@ -135,9 +133,9 @@ async function load() {
   render(cooldownList, cooldown, "None in cooldown");
   render(promotionList, promote, "None ready to promote");
   render(freezeList, freeze, "No athletes need additional preparation");
-
-  recentList.innerHTML = '<div class="empty">Coming Soon</div>';
 }
+
+recentList.innerHTML = '<div class="card"><p>Review earned promotions in Testing Activity History, alongside other testing events.</p><a class="btn" href="/coaches/testing-history/">Open Testing Activity History</a></div>';
 
 load().catch((err) => {
   console.error(err);
