@@ -128,12 +128,32 @@ def verify_project(a):
     need(p.get("projectId")==PROJECT and str(p.get("projectNumber"))==NUMBER and p.get("lifecycleState")=="ACTIVE","Wrong production project")
     s=a.request(HOST+f"projects/{PROJECT}/sites/{SITE}")
     need(s.get("name") in {f"projects/{PROJECT}/sites/{SITE}",f"projects/{NUMBER}/sites/{SITE}"},"Wrong production Hosting site")
+# Eventarc matches all filters, regardless of order:
+# https://docs.cloud.google.com/eventarc/docs/reference/rest/v1/projects.locations.triggers
+# Limit semantic comparison to the exact unrelated Gen2 trigger identified by run #4.
+ORDER_ONLY_TARGETS={f"projects/{project}/locations/us-central1/functions/syncActivatedAdultContact" for project in (PROJECT,NUMBER)}
+def configuration_digest(row,generation):
+    if generation!="v2" or row.get("name") not in ORDER_ONLY_TARGETS:
+        return digest(row)
+    trigger=row.get("eventTrigger")
+    filters=trigger.get("eventFilters") if isinstance(trigger,dict) else None
+    # Unknown/malformed filters, duplicates, absent members and changed values
+    # remain strict. The complete objects are retained; only list order changes.
+    if not isinstance(filters,list) or not all(isinstance(f,dict)
+        and {"attribute","value"}<=set(f)<={"attribute","value","operator"}
+        and all(isinstance(v,str) for v in f.values())
+        and f["attribute"] for f in filters):
+        return digest(row)
+    attrs=[f["attribute"] for f in filters]
+    if len(attrs)!=len(set(attrs)):return digest(row)
+    canonical={**row,"eventTrigger":{**trigger,"eventFilters":sorted(filters,key=lambda f:f["attribute"])}}
+    return digest(canonical)
 def field_fingerprints(row):
     """Hash field values, not keys inside private maps. No raw config is persisted."""
-    out={}
+    out={"_rawConfigurationSha256":digest(row)}
     for key,value in row.items():
         out[key]=digest(value)
-        if key in ("buildConfig","serviceConfig") and isinstance(value,dict):
+        if key in ("buildConfig","serviceConfig","eventTrigger") and isinstance(value,dict):
             for sub,contents in value.items():
                 out[key+"."+sub]=digest(contents)
     return out
@@ -146,7 +166,7 @@ def inventory(a,fingerprints=None):
             name=row.get("name","")
             need(re.fullmatch(r"projects/(?:sandmandashboard|889326401061)/locations/[a-z0-9-]+/functions/[A-Za-z0-9_-]+",name) and name not in inv,"Unexpected Function inventory row")
             need(not name.endswith("/getCoachSafetyProfile"),"Safety callable already exists")
-            inv[name]={"configurationSha256":digest(row),"revision":row.get("serviceConfig",{}).get("revision"),"updateTime":row.get("updateTime"),"state":row.get("state",row.get("status"))}
+            inv[name]={"configurationSha256":configuration_digest(row,"v1" if api==CF1 else "v2"),"revision":row.get("serviceConfig",{}).get("revision"),"updateTime":row.get("updateTime"),"state":row.get("state",row.get("status"))}
             if fingerprints is not None:
                 fingerprints.setdefault("v1" if api==CF1 else "v2",{})[name]=field_fingerprints(row)
         result["v1" if api==CF1 else "v2"]=inv
@@ -163,7 +183,7 @@ def drift_report(before,after,host_before,host_after,rule_before,rule_after,fiel
             old_fields=fields_before.get(generation,{}).get(name,{})
             new_fields=fields_after.get(generation,{}).get(name,{})
             changed[name]={"summaryFields":sorted(k for k in old[name].keys()|new[name].keys() if old[name].get(k)!=new[name].get(k)),
-                           "configurationFields":sorted(k for k in old_fields.keys()|new_fields.keys() if old_fields.get(k)!=new_fields.get(k))}
+                           "configurationFields":sorted(k for k in old_fields.keys()|new_fields.keys() if not k.startswith("_") and old_fields.get(k)!=new_fields.get(k))}
         added=sorted(new.keys()-old.keys());removed=sorted(old.keys()-new.keys())
         if added or removed or changed:changes[generation]={"added":added,"removed":removed,"changed":changed}
     host_fields=sorted(k for k in host_before.keys()|host_after.keys() if host_before.get(k)!=host_after.get(k))
@@ -178,6 +198,19 @@ def fail_drift(out,report):
 def verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after):
     if after!=before or host_after!=host or rule_after!=rule:
         fail_drift(out,drift_report(before,after,host,host_after,rule,rule_after,fields_before,fields_after))
+    # A raw hash may differ only for the exact Gen2 trigger if *every*
+    # configuration field except the eventFilters ordering fingerprints matches.
+    proof=[]
+    for generation in ("v1","v2"):
+        for name,old in fields_before.get(generation,{}).items():
+            new=fields_after.get(generation,{}).get(name,{})
+            if old.get("_rawConfigurationSha256")==new.get("_rawConfigurationSha256"):continue
+            changed={k for k in old.keys()|new.keys() if old.get(k)!=new.get(k)}
+            if generation!="v2" or name not in ORDER_ONLY_TARGETS or changed!={"_rawConfigurationSha256","eventTrigger","eventTrigger.eventFilters"}:
+                fail_drift(out,{"unexplainedRawDifference":{"function":name,"fields":sorted(k for k in changed if not k.startswith("_"))}})
+            proof.append({"function":name,"difference":"exact-eventFilters-permutation-only","beforeRawSha256":old["_rawConfigurationSha256"],
+                          "afterRawSha256":new["_rawConfigurationSha256"],"canonicalConfigurationSha256":before[generation][name]["configurationSha256"]})
+    return proof
 def public(origin,path):
     need(origin in ORIGINS and path in BASELINES,"Unexpected public verification")
     with build_opener(NoRedirect()).open(Request(origin+path+"?preflight=safety1506",headers={"Cache-Control":"no-cache"}),timeout=30) as res:return res.read()
@@ -236,7 +269,7 @@ def audit(candidate,stage,out):
     after=inventory(a,fields_after)
     host_after=hosting(a)[0]
     rule_after=rules(a)[0]
-    verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after)
+    order_proof=verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after)
     out.mkdir(parents=True,exist_ok=False)
     for fn,obj in (("function-inventory.json",before),("hosting-rollback.json",{"metadata":host,"config":config,"files":files})):
         (out/fn).write_text(json.dumps(obj,sort_keys=True,indent=2)+"\n")
@@ -245,10 +278,12 @@ def audit(candidate,stage,out):
     ok=not any(permit["missing"].values())
     receipt={"status":"PASS_PRODUCTION_READ_ONLY" if ok else "BLOCKED_PERMISSION","project":PROJECT,"application":APP,
              "candidate":manifest,"stagingReceiptSha256":STAGE_SHA,"stagingSourceRevision":accepted["sourceRevision"],
-             "functionAbsent":True,"functionInventorySha256":digest(before),"functionCounts":{k:len(v) for k,v in before.items()},
+              "functionAbsent":True,"functionInventorySha256":digest(before),"functionCounts":{k:len(v) for k,v in before.items()},
+             "functionConfigurationComparison":"strict-v2-syncActivatedAdultContact-unique-eventFilters-order-only-v1",
+             "eventFilterOrderingReconciliations":order_proof,
              "hosting":host,"rules":rule,"permissions":permit,"cloudWrites":False,"deploymentAuthorized":False,"localRulesProofRequired":True}
     (out/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
-    print(json.dumps({"status":receipt["status"],"permissionsMissing":permit["missing"],"runtime":permit["runtime"],"builder":permit["builder"],"functionAbsent":True,"cloudWrites":False},sort_keys=True))
+    print(json.dumps({"status":receipt["status"],"permissionsMissing":permit["missing"],"runtime":permit["runtime"],"builder":permit["builder"],"functionAbsent":True,"cloudWrites":False,"eventFilterOrderingReconciliations":order_proof},sort_keys=True))
     need(ok,"Production release permission check blocked; do not change IAM")
 if __name__=="__main__":
     if len(sys.argv)==4 and sys.argv[1]=="package":package(Path(sys.argv[2]),Path(sys.argv[3]))

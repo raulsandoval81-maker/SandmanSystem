@@ -76,4 +76,39 @@ class Checks(unittest.TestCase):
         row=after["v2"][p.PARENT+"/functions/example"]
         self.assertEqual(set(row),{"configurationSha256","revision","updateTime","state"})
         self.assertNotIn("secret",json.dumps(fields));self.assertNotIn("private",json.dumps(fields))
+    def test_only_exact_approved_trigger_permutation_is_equivalent(self):
+        import copy
+        target=p.PARENT+"/functions/syncActivatedAdultContact"
+        a={"name":target,"state":"ACTIVE","eventTrigger":{"eventType":"firestore","eventFilters":[{"attribute":"database","value":"default"},{"attribute":"document","value":"intakes/{id}","operator":"match-path-pattern"}],"retryPolicy":"DO_NOT_RETRY"},"serviceConfig":{"revision":"r"}}
+        b=copy.deepcopy(a);b["eventTrigger"]["eventFilters"].reverse()
+        self.assertNotEqual(p.digest(a),p.digest(b))
+        self.assertEqual(p.configuration_digest(a,"v2"),p.configuration_digest(b,"v2"))
+        self.assertNotEqual(p.configuration_digest(a,"v1"),p.configuration_digest(b,"v1"))
+        c=copy.deepcopy(b);c["name"]=p.PARENT+"/functions/unrelated"
+        d=copy.deepcopy(c);d["eventTrigger"]["eventFilters"].reverse()
+        self.assertNotEqual(p.configuration_digest(c,"v2"),p.configuration_digest(d,"v2"))
+        for key,value in (("value","other"),("operator","other"),("attribute","other"),("unknown","other")):
+            changed=copy.deepcopy(b);changed["eventTrigger"]["eventFilters"][0][key]=value
+            self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(changed,"v2"))
+        changed=copy.deepcopy(a);changed["eventTrigger"]["retryPolicy"]="RETRY"
+        self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(changed,"v2"))
+        dup=copy.deepcopy(a);dup["eventTrigger"]["eventFilters"]=[{"attribute":"database","value":"default"},{"attribute":"database","value":"other"}]
+        rev=copy.deepcopy(dup);rev["eventTrigger"]["eventFilters"].reverse()
+        self.assertNotEqual(p.configuration_digest(dup,"v2"),p.configuration_digest(rev,"v2"))
+        extra=copy.deepcopy(a);extra["eventTrigger"]["eventFilters"].append({"attribute":"region","value":"global"})
+        self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(extra,"v2"))
+        class Fake:
+            def __init__(self,row):self.row=row
+            def list(self,url,key):return [self.row] if url.startswith(p.CF2) else []
+        old_fields={};new_fields={};before=p.inventory(Fake(a),old_fields);after=p.inventory(Fake(b),new_fields)
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"order-proof"
+            proof=p.verify_baseline(out,before,after,{"version":"same"},{"version":"same"},{"pointer":"same"},{"pointer":"same"},old_fields,new_fields)
+            self.assertEqual(len(proof),1);self.assertEqual(proof[0]["function"],target)
+            self.assertEqual(proof[0]["difference"],"exact-eventFilters-permutation-only")
+            self.assertNotEqual(proof[0]["beforeRawSha256"],proof[0]["afterRawSha256"])
+            self.assertFalse(out.exists())
+            after_fields={};changed_inv=p.inventory(Fake(changed),after_fields)
+            with self.assertRaises(RuntimeError):p.verify_baseline(out,before,changed_inv,{}, {}, {}, {},old_fields,after_fields)
+            self.assertEqual(json.loads((out/"drift.json").read_text())["status"],"BLOCKED_PRODUCTION_BASELINE_DRIFT")
 if __name__=="__main__":unittest.main()
