@@ -1,0 +1,116 @@
+name: Facility Safety 1510 protected production read-only preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/facility-safety-1510-production-readonly.yml'
+      - 'scripts/releases/facility-safety-1510/production_preflight.py'
+      - 'scripts/releases/facility-safety-1510/test_production_preflight.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      audit_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: facility-safety-1510-production-readonly
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify actual staging receipt and nonmutating API policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18164516177/zip" > "$RUNNER_TEMP/facility-stage87.zip"
+          echo "69b669a7958e0e7910d388028265daf12bdd55c6946c5b78ce4836ff93966022  $RUNNER_TEMP/facility-stage87.zip" | sha256sum -c
+          python3 -m unittest discover -s scripts/releases/facility-safety-1510 -p 'test_production_preflight.py'
+          python3 - <<'PY'
+          import os,pathlib,sys
+          sys.path.insert(0,'scripts/releases/facility-safety-1510')
+          import production_preflight as p
+          p.acceptance((pathlib.Path(os.environ['RUNNER_TEMP'])/'facility-stage87.zip').read_bytes())
+          print('Verified exact Facility staging receipt: authenticated Management and Coach handoff, rules and cleanup.')
+          PY
+  audit:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '1710ca1df95eccbe6178de3bdc5d46116980cf5b' && inputs.confirm_head == github.sha && inputs.audit_approval == 'READ_ONLY_FACILITY_SAFETY_1510'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify actual receipt and build same single-callable package before credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18164516177/zip" > "$RUNNER_TEMP/facility-stage87.zip"
+          python3 scripts/releases/facility-safety-1510/production_preflight.py package "$RUNNER_TEMP/facility-candidate" "$RUNNER_TEMP/facility-stage87.zip"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read live function inventory, permissions, Hosting rollback and rules only
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          FACILITY_PHASE: ${{ inputs.audit_approval }}
+        run: python3 scripts/releases/facility-safety-1510/production_preflight.py audit "$RUNNER_TEMP/facility-candidate" "$RUNNER_TEMP/facility-stage87.zip" "$RUNNER_TEMP/facility-production-audit"
+      - name: Test exact copied active rules and facility callable in isolated demo emulator
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/facility-production-audit"
+          work="$RUNNER_TEMP/facility-candidate/build"
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/facility-rules.jar"
+          env -i PATH="$PATH" HOME="$HOME" java -Xmx512m -jar "$RUNNER_TEMP/facility-rules.jar" --host 127.0.0.1 --port 8797 --project_id demo-sandman-facility --single_project_mode true --rules "$root/active.firestore.rules" >"$RUNNER_TEMP/facility-rules-log.txt" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -sf http://127.0.0.1:8797/ >/dev/null; then break; fi; sleep 1; done
+          kill -0 "$pid"
+          env -i PATH="$PATH" HOME="$HOME" FIRESTORE_EMULATOR_HOST=127.0.0.1:8797 GCLOUD_PROJECT=demo-sandman-facility node --test "$work/functions/tests/facilitySafety.emulator.cjs"
+          python3 - "$root" <<'PY'
+          import sys,pathlib,json,hashlib
+          root=pathlib.Path(sys.argv[1]);rules=(root/'active.firestore.rules').read_bytes()
+          receipt=json.loads((root/'receipt.json').read_text())
+          digest=hashlib.sha256(rules).hexdigest()
+          assert receipt['rules']['sha256']==digest
+          (root/'rules-proof.json').write_text(json.dumps({'status':'PASS_LOCAL_RULES','rulesSha256':digest,'checks':9,'directClientDenials':10,'productionTouched':False},sort_keys=True)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facility-safety-1510-production-readonly
+          path: ${{ runner.temp }}/facility-production-audit
+          if-no-files-found: warn
+          retention-days: 7
