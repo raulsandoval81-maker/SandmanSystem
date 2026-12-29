@@ -59,3 +59,10 @@ html[data-theme="light"] .daily-page {--daily-gold:#805b0a;}
  .daily-section {margin-bottom:17px}
  .daily-hero {margin-bottom:15px}
 }
+
+/* Only the two intentional shortcuts remain; keep the existing section/card design. */
+.operation-grid.daily-quick-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+.daily-quick-tools .operation-card {min-height:88px;padding:16px}
+#dashboard-count-warning[hidden] {display:none!important}
+#strength-review-ping,#management-review-ping {font-size:.82rem}
+@media(max-width:680px){.operation-grid.daily-quick-tools {grid-template-columns:minmax(0,1fr)}}
