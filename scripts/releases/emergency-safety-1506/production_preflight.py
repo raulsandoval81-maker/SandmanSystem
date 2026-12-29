@@ -130,8 +130,10 @@ def verify_project(a):
     need(s.get("name") in {f"projects/{PROJECT}/sites/{SITE}",f"projects/{NUMBER}/sites/{SITE}"},"Wrong production Hosting site")
 # Eventarc matches all filters, regardless of order:
 # https://docs.cloud.google.com/eventarc/docs/reference/rest/v1/projects.locations.triggers
-# Limit semantic comparison to the exact unrelated Gen2 trigger identified by run #4.
-ORDER_ONLY_TARGETS={f"projects/{project}/locations/us-central1/functions/syncActivatedAdultContact" for project in (PROJECT,NUMBER)}
+# Limit semantic comparison to the three exact unrelated Gen2 triggers identified by blocked audit receipts.
+ORDER_ONLY_FUNCTIONS={"syncActivatedAdultContact","consumeSubmittedIntakeToken","recordEnrollmentIntakeInvite"}
+ORDER_ONLY_TARGETS={f"projects/{project}/locations/us-central1/functions/{function}"
+                    for project in (PROJECT,NUMBER) for function in ORDER_ONLY_FUNCTIONS}
 def configuration_digest(row,generation):
     if generation!="v2" or row.get("name") not in ORDER_ONLY_TARGETS:
         return digest(row)
@@ -198,7 +200,7 @@ def fail_drift(out,report):
 def verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after):
     if after!=before or host_after!=host or rule_after!=rule:
         fail_drift(out,drift_report(before,after,host,host_after,rule,rule_after,fields_before,fields_after))
-    # A raw hash may differ only for the exact Gen2 trigger if *every*
+    # A raw hash may differ only for an explicitly named Gen2 trigger if *every*
     # configuration field except the eventFilters ordering fingerprints matches.
     proof=[]
     for generation in ("v1","v2"):
@@ -279,7 +281,7 @@ def audit(candidate,stage,out):
     receipt={"status":"PASS_PRODUCTION_READ_ONLY" if ok else "BLOCKED_PERMISSION","project":PROJECT,"application":APP,
              "candidate":manifest,"stagingReceiptSha256":STAGE_SHA,"stagingSourceRevision":accepted["sourceRevision"],
               "functionAbsent":True,"functionInventorySha256":digest(before),"functionCounts":{k:len(v) for k,v in before.items()},
-             "functionConfigurationComparison":"strict-v2-syncActivatedAdultContact-unique-eventFilters-order-only-v1",
+             "functionConfigurationComparison":"strict-v2-three-named-enrollment-triggers-unique-eventFilters-order-only-v2",
              "eventFilterOrderingReconciliations":order_proof,
              "hosting":host,"rules":rule,"permissions":permit,"cloudWrites":False,"deploymentAuthorized":False,"localRulesProofRequired":True}
     (out/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
