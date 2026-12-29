@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/releases/emergency-safety-1506/**'
+      - 'public/coaches/safety/safety.js'
+      - 'tests/browser/coach-safety-profile.test.mjs'
       - '.github/workflows/staging-xp-http-bootstrap.yml'
       - '.github/workflows/emergency-safety-1506-checks.yml'
 permissions:
@@ -24,16 +26,21 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest discover -s scripts/releases/emergency-safety-1506 -p 'test_*.py'
-          node --test scripts/releases/emergency-safety-1506/browser_policy.test.mjs
+          node --test tests/browser/coach-safety-profile.test.mjs scripts/releases/emergency-safety-1506/browser_policy.test.mjs
           python3 - <<'PY'
           import importlib.util, os, pathlib, subprocess
           p=pathlib.Path('scripts/releases/emergency-safety-1506/release.py').resolve()
           spec=importlib.util.spec_from_file_location('safety_release',p)
           r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
-          old=subprocess.check_output(['git','show',r.APP+':.github/workflows/staging-xp-http-bootstrap.yml']).decode()
+          old=subprocess.check_output(['git','show','3aaac83cfa643b6ec50849738626158a23498c11:.github/workflows/staging-xp-http-bootstrap.yml']).decode()
           new=pathlib.Path('.github/workflows/staging-xp-http-bootstrap.yml').read_text()
-          prefix=old.replace('          - cross-city-practice-stage-accept\n','          - cross-city-practice-stage-accept\n          - emergency-safety-1506-stage\n')
-          assert new.startswith(prefix) and new[len(prefix):].strip().startswith('emergency-safety-1506-stage:')
+          prefix=old.replace('          - emergency-safety-1506-stage\n','          - emergency-safety-1506-stage\n          - emergency-safety-1506-recover\n')
+          assert new.startswith(prefix) and new[len(prefix):].strip().startswith('emergency-safety-1506-recover:')
+          spec2=importlib.util.spec_from_file_location('recover',p.with_name('recover.py'))
+          import sys
+          sys.path.insert(0,str(p.parent))
+          q=importlib.util.module_from_spec(spec2);spec2.loader.exec_module(q)
+          q.prepare(pathlib.Path(os.environ['RUNNER_TEMP'])/'safety-recovery-offline',pathlib.Path('public/coaches/safety/safety.js'))
           raw=r.package(pathlib.Path(os.environ['RUNNER_TEMP'])/'safety-offline')
           print('Verified exact single-callable package:',r.sha(raw))
           PY

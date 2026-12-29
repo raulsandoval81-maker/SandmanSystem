@@ -3,16 +3,6 @@ import {
   ensureSignedIn, functions, httpsCallable, auth
 } from "/assets/js/firebase-init.js";
 
-await ensureSignedIn();
-
-const readSafetyProfile = httpsCallable(functions, "getCoachSafetyProfile");
-let lookupGeneration = 0;
-auth.onAuthStateChanged(() => {
-  lookupGeneration++;
-  const panel = document.getElementById("profileBox") || document.getElementById("safetyProfile");
-  if (panel) { panel.classList.add("hidden"); panel.replaceChildren(); }
-});
-
 const athleteIdInput =
   document.getElementById("athleteSearch") ||
   document.getElementById("athleteIdInput");
@@ -26,6 +16,16 @@ const statusEl =
 const safetyProfile =
   document.getElementById("profileBox") ||
   document.getElementById("safetyProfile");
+
+const readSafetyProfile = httpsCallable(functions, "getCoachSafetyProfile");
+let lookupGeneration = 0;
+const identity = user => user?.uid && !user.isAnonymous ? user.uid : null;
+let observedIdentity = null;
+
+function clearProfile() {
+  safetyProfile?.classList.add("hidden");
+  safetyProfile?.replaceChildren();
+}
 
 function setStatus(msg, isError = false) {
   statusEl.textContent = msg;
@@ -103,12 +103,34 @@ function renderProfile(a, safety) {
   `;
 }
 
+// Top-level module imports and auth restoration can finish after page load.
+// Keep clicks unavailable until the listener is installed and mark readiness
+// explicitly for the UI and signed-in acceptance test.
+if (lookupBtn) {
+  lookupBtn.disabled = true;
+  lookupBtn.dataset.safetyReady = "false";
+}
+setStatus("Preparing safety lookup...");
+try {
+  await ensureSignedIn();
+} catch {
+  setStatus("Coach sign-in required.", true);
+}
+observedIdentity = identity(auth.currentUser);
+auth.onAuthStateChanged(user => {
+  const next = identity(user);
+  if (next === observedIdentity) return; // Initial same-login notification is not a sign-out.
+  observedIdentity = next;
+  lookupGeneration++;
+  clearProfile();
+  setStatus(next ? "Ready." : "Coach sign-in required.", !next);
+});
+
 lookupBtn?.addEventListener("click", async () => {
   const generation = ++lookupGeneration;
   const uid = auth.currentUser?.uid;
   const term = athleteIdInput?.value?.trim() || "";
-  safetyProfile?.classList.add("hidden");
-  safetyProfile?.replaceChildren();
+  clearProfile();
   if (!uid || auth.currentUser?.isAnonymous) {
     setStatus("Coach sign-in required.", true);
     return;
@@ -143,3 +165,9 @@ lookupBtn?.addEventListener("click", async () => {
     setStatus(err?.code === "ambiguous-athlete" ? "Multiple athletes match. Enter the exact Sandman ID." : "Safety information unavailable. Confirm with the family or Management.", true);
   }
 });
+
+if (lookupBtn) {
+  lookupBtn.disabled = false;
+  lookupBtn.dataset.safetyReady = "true";
+}
+setStatus(observedIdentity ? "Ready." : "Coach sign-in required.", !observedIdentity);

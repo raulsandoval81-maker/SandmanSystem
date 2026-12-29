@@ -48,6 +48,7 @@ on:
           - competition-flow-1495-stage-accept
           - cross-city-practice-stage-accept
           - emergency-safety-1506-stage
+          - emergency-safety-1506-recover
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2644,4 +2645,67 @@ jobs:
         with:
           name: emergency-safety-1506-stage-receipt
           path: ${{ runner.temp }}/emergency-safety-stage.jsonl
+          if-no-files-found: warn
+
+  emergency-safety-1506-recover:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'emergency-safety-1506-recover' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == '9212b570bcb3159b7ffc6a5422a99033c5fdac35'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_APP: ${{ inputs.bootstrap_approval }}
+      SAFETY_PHASE: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify failed-run proof and exact recovery script before credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18146432687/zip" > "$RUNNER_TEMP/safety-failed84.zip"
+          echo "aedc2dc461c4e672df517199acef523fd8e525c1efaad3110e814acdf63ba0e0  $RUNNER_TEMP/safety-failed84.zip" | sha256sum -c
+          python3 -m unittest discover -s scripts/releases/emergency-safety-1506 -p 'test_*.py'
+          node --test tests/browser/coach-safety-profile.test.mjs scripts/releases/emergency-safety-1506/browser_policy.test.mjs
+          python3 scripts/releases/emergency-safety-1506/recover.py prepare "$RUNNER_TEMP/safety-recovery" public/coaches/safety/safety.js
+          npm install --prefix "$RUNNER_TEMP/emergency-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/emergency-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1200s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Reuse verified callable, test synthetic lookup and publish only one staging script
+        env:
+          SAFETY_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/emergency-browser/node_modules/playwright/index.mjs
+        run: python3 scripts/releases/emergency-safety-1506/recover.py recover "$RUNNER_TEMP/safety-recovery" "$RUNNER_TEMP/safety-failed84.zip" "$RUNNER_TEMP/emergency-safety-recovery.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emergency-safety-1506-recovery-receipt
+          path: ${{ runner.temp }}/emergency-safety-recovery.jsonl
           if-no-files-found: warn
