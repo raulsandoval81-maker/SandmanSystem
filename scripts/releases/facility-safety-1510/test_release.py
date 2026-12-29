@@ -26,6 +26,14 @@ class ReleaseTests(unittest.TestCase):
         base=subprocess.check_output(["git","show",r.BASE+":.github/workflows/staging-xp-http-bootstrap.yml"],cwd=r.ROOT).decode()
         new=(Path(__file__).resolve().parents[3]/".github/workflows/staging-xp-http-bootstrap.yml").read_text()
         prefix=base.replace("          - emergency-safety-1506-recover\n","          - emergency-safety-1506-recover\n          - facility-safety-1510-stage\n",1)
+        # The later independently protected Recognition job adds exactly
+        # one dispatch option. Strip only that option from this historical
+        # prefix comparison; the Recognition test also verifies the entire
+        # previous workflow byte-for-byte, including this Facility job.
+        option = "          - recognition-1516-stage\n"
+        if option in new:
+            self.assertEqual(new.count(option), 1)
+            new = new.replace(option, "", 1)
         self.assertTrue(new.startswith(prefix))
         self.assertTrue(new[len(prefix):].strip().startswith("facility-safety-1510-stage:"))
         self.assertEqual(new.count("\n  facility-safety-1510-stage:"),1)

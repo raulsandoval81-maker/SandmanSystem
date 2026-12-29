@@ -1,0 +1,32 @@
+name: Recognition 1516 read-only staging release checks
+on:
+  pull_request:
+    paths:
+      - 'functions/src/modules/testRecognitionQueue.ts'
+      - 'tests/functions/coach-recognition-certificate-queue.test.mjs'
+      - 'tests/functions/coach-certificate-owner-queue.test.mjs'
+      - 'public/coaches/ceremonies/certificates/queue.js'
+      - 'scripts/releases/recognition-1516/**'
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
+      - '.github/workflows/recognition-1516-stage-checks.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile and verify recognition, manifest and isolated package
+        run: |
+          set -euo pipefail
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          (cd functions && ./node_modules/.bin/tsc --target ES2020 --module commonjs --strict --esModuleInterop --rootDir src --outDir lib src/modules/testRecognitionQueue.ts)
+          node --test tests/functions/coach-recognition-certificate-queue.test.mjs tests/functions/coach-recognition-history.test.mjs tests/functions/coach-certificate-owner-queue.test.mjs scripts/releases/recognition-1516/browser-policy.test.mjs
+          python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'test_*.py'
+          python3 scripts/releases/recognition-1516/release.py package "$RUNNER_TEMP/recognition-package"

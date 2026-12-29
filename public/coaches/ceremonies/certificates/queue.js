@@ -1,22 +1,20 @@
-import {
-  db,
-  collection,
-  getDocs
-} from "/assets/js/firebase-init.js";
+import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js";
+import { runtimeEnvironment } from "/assets/js/runtime-environment.js";
+
 
 import {
   requireCoach
 } from "/assets/js/coach-guard.js";
 
+// Keep the current production checks, but never send staging credentials
+// to production. The readiness list uses the same-origin Recognition route.
+const engineOrigin = runtimeEnvironment === "staging"
+  ? "https://us-central1-sandman-combat-staging.cloudfunctions.net"
+  : "https://us-central1-sandmandashboard.cloudfunctions.net";
 const ENGINE_ENDPOINTS = {
-  recognition:
-    "https://us-central1-sandmandashboard.cloudfunctions.net/testRecognitionQueue",
-
-  progression:
-    "https://us-central1-sandmandashboard.cloudfunctions.net/testProgressionEngine",
-
-  certificatePayload:
-    "https://us-central1-sandmandashboard.cloudfunctions.net/testCertificatePayloadEngine"
+  recognition: "/testRecognitionQueue",
+  progression: engineOrigin + "/testProgressionEngine",
+  certificatePayload: engineOrigin + "/testCertificatePayloadEngine"
 };
 
 const $ = (id) =>
@@ -144,7 +142,8 @@ async function authFetchJson(url, user) {
       headers: {
         Authorization:
           `Bearer ${token}`
-      }
+      },
+      cache: "no-store"
     });
 
   if (!response.ok) {
@@ -222,7 +221,7 @@ function renderQueue(items) {
             ${esc(item.athleteUid)} · Stripe ${esc(item.stripe)}
           </p>
           <p class="recognition-detail">
-            Stripe earned. Open the generator to review the certificate details and continue the recognition workflow.
+            Open the generator to review this server-verified certificate readiness and continue the recognition workflow.
           </p>
         </div>
         <div class="recognition-card__action">
@@ -235,6 +234,25 @@ function renderQueue(items) {
         </div>
       </article>
     `).join("");
+}
+
+// Do not substitute stripe progress for certificate readiness or present
+// a failed/stale response as a verified empty queue.
+function verifiedCertificates(data) {
+  const rows = data?.queue?.certificates;
+  const count = data?.system?.certificates;
+  if (data?.ok !== true || !Array.isArray(rows) ||
+      !Number.isSafeInteger(count) || count < 0 || count !== rows.length) return null;
+  const seen = new Set();
+  for (const row of rows) {
+    if (!row || typeof row.athleteUid !== "string" || !clean(row.athleteUid) ||
+        seen.has(clean(row.athleteUid)) ||
+        !Number.isSafeInteger(row.decision?.tier) || row.decision.tier < 0 ||
+        !Number.isSafeInteger(row.decision?.stripe) || row.decision.stripe < 1 ||
+        row.decision.stripe > 4) return null;
+    seen.add(clean(row.athleteUid));
+  }
+  return rows;
 }
 
 async function loadQueue() {
@@ -252,9 +270,7 @@ async function loadQueue() {
     }
 
     const athleteSnapshot =
-      await getDocs(
-        collection(db, "athletes")
-      );
+      await getScopedCoachAthletes();
 
     let recognitionData = null;
 
@@ -275,12 +291,8 @@ async function loadQueue() {
       );
     }
 
-    const readyItems =
-      Array.isArray(
-        recognitionData?.queue?.stripeAwards
-      )
-        ? recognitionData.queue.stripeAwards
-        : [];
+    const verifiedReady = verifiedCertificates(recognitionData);
+    const readyItems = verifiedReady ?? [];
 
     const readyIds =
       new Set(
@@ -301,14 +313,7 @@ async function loadQueue() {
             item?.athleteName ||
             item?.athleteUid
           ) || "Athlete",
-        stripe:
-          Math.max(
-            1,
-            Number(
-              item?.decision?.stripe ||
-              1
-            ) || 1
-          ),
+        stripe: item.decision.stripe,
         remaining: 0
       }));
 
@@ -396,16 +401,21 @@ async function loadQueue() {
 
     if (countReady) {
       countReady.textContent =
-        String(ready.length);
+        verifiedReady === null ? "—" : String(ready.length);
     }
 
     if (countRecognitionTotal) {
       countRecognitionTotal.textContent =
-        String(ready.length + approaching.length);
+        verifiedReady === null ? "—" : String(ready.length + approaching.length);
     }
 
     renderApproaching(approaching);
-    renderQueue(ready);
+    if (verifiedReady === null && recognitionQueue) {
+      recognitionQueue.innerHTML =
+        '<div class="empty-state"><h3>Certificate-ready check unavailable</h3><p>Refresh to verify pending certificates. No count or readiness is assumed.</p></div>';
+    } else {
+      renderQueue(ready);
+    }
 
     if (queueStatus) {
       const total =
@@ -413,7 +423,7 @@ async function loadQueue() {
         approaching.length;
 
       queueStatus.textContent =
-        recognitionData
+        verifiedReady !== null
           ? (
               total
                 ? `${approaching.length} approaching · ${ready.length} certificate${ready.length === 1 ? "" : "s"} ready.`
@@ -427,6 +437,9 @@ async function loadQueue() {
       error
     );
 
+    if (countReady) countReady.textContent = "—";
+    if (countRecognitionTotal) countRecognitionTotal.textContent = "—";
+    if (countApproaching) countApproaching.textContent = "—";
     if (queueStatus) {
       queueStatus.textContent =
         error?.message ||
@@ -589,4 +602,7 @@ if (athleteUid) {
   );
 }
 
+if (countReady) countReady.textContent = "—";
+if (countRecognitionTotal) countRecognitionTotal.textContent = "—";
+if (countApproaching) countApproaching.textContent = "—";
 void loadQueue();
