@@ -24,6 +24,7 @@
     "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
   },
   "hosting": {
+    "public/coaches/ceremonies/certificates/queue.js": "bfdbd805ff447d312d2a5830359f68e16503a2b6a3a0156c88ef02c3259765bd",
     "public/coaches/progression/queue.js": "bc2c985bb0b3b76e7f66ac48016acd9fc4b12078e92cc6b457612df5cdb98194",
     "public/coaches/recognition/index.html": "33307ff476197487c13b08305bca87594639ae013b19c5c501796aeff53ac04b",
     "public/coaches/recognition/recognition.js": "8b50c9866facd896f319b9dd286a231ad081557a32f8be06c0da080fdf5371e9"

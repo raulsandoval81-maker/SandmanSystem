@@ -2800,7 +2800,7 @@ jobs:
           set -euo pipefail
           npm ci --prefix functions --ignore-scripts --no-audit --no-fund
           (cd functions && ./node_modules/.bin/tsc --target ES2020 --module commonjs --strict --esModuleInterop --rootDir src --outDir lib src/modules/testRecognitionQueue.ts)
-          node --test tests/functions/coach-recognition-certificate-queue.test.mjs tests/functions/coach-recognition-history.test.mjs scripts/releases/recognition-1516/browser-policy.test.mjs
+          node --test tests/functions/coach-recognition-certificate-queue.test.mjs tests/functions/coach-recognition-history.test.mjs tests/functions/coach-certificate-owner-queue.test.mjs scripts/releases/recognition-1516/browser-policy.test.mjs
           python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'test_*.py'
           python3 scripts/releases/recognition-1516/release.py package "$RUNNER_TEMP/recognition-package"
           npm install --prefix "$RUNNER_TEMP/recognition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
@@ -2821,7 +2821,7 @@ jobs:
           access_token_lifetime: 1800s
           create_credentials_file: false
           export_environment_variables: false
-      - name: Install exactly one missing staging HTTP function and three files; signed-in read-only checks
+      - name: Install exactly one missing staging HTTP function and four files; signed-in read-only checks
         env:
           RECOGNITION_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}

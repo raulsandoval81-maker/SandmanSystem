@@ -73,6 +73,14 @@ async function main(){
     assert.equal(await page.locator('#queue a[href="/coaches/ceremonies/certificates/queue.html"]').count(),1);
     await page.setViewportSize({width:360,height:780});
     assert.ok(await page.locator("#queueStatus").isVisible());
+    const ownerResponse=page.waitForResponse(r=>r.url()===origin+"/testRecognitionQueue"&&r.request().method()==="GET",{timeout:40000});
+    await page.goto(origin+"/coaches/ceremonies/certificates/queue.html");
+    const ownerRes=await ownerResponse;assert.equal(ownerRes.status(),200);
+    const ownerBody=await ownerRes.json();
+    assert.equal(ownerBody.system.certificates,ownerBody.queue.certificates.length);
+    await page.locator("#countReady").filter({hasText:new RegExp("^"+ownerBody.system.certificates+"$")}).waitFor({timeout:40000});
+    await page.locator("#queueStatus").filter({hasText:/certificate(s)? ready|Recognition queue is clear/}).waitFor({timeout:40000});
+    assert.equal(await page.locator("#recognitionQueue a").count(),ownerBody.queue.certificates.length);
     await page.goto(origin+"/coaches/progression/queue.html");
     await page.locator('#recentList a[href="/coaches/testing-history/"]').waitFor({timeout:40000});
     assert.equal(await page.locator('#recentList a[href="/coaches/testing-history/"]').count(),1);

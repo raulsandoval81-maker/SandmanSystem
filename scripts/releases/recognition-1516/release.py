@@ -26,6 +26,8 @@ RUNTIME=f"sandman-billing-runtime@{P}.iam.gserviceaccount.com"
 BUILDER=f"sandman-practice-build@{P}.iam.gserviceaccount.com"
 DEPLOYER=f"sandman-practice-deployer@{P}.iam.gserviceaccount.com"
 BASELINES={
+ "/coaches/ceremonies/certificates/queue.js":"994ae6ddeb0cc8b5a6ea4fc129e95eb309ef870a52e0fa4fc4fca4557d045de6",
+ "/coaches/ceremonies/certificates/queue.html":"e38c8679f9fe87903bad65d7d9ed34094522830083f39d3a65f535b89e86d6ac",
  "/coaches/progression/queue.js":"4d34676c8adbb641374412bbe3ebe423e86c15fe27054ef9c524da51730fb157",
  "/coaches/recognition/index.html":"5229e81ce363c2a5e48b45fb9283f9f496c5fe0f7c969401cfe6b6999227ae0d",
  "/coaches/recognition/recognition.js":"7089b63393182259e304ae52d5df9cc5ff1acc72d9f8a0f91ea1a65d5a19b43c",
