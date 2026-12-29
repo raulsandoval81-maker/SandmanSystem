@@ -4,7 +4,8 @@ import { getAuth } from "firebase-admin/auth";
 
 import { buildCoachViews } from "../engines/recognition-engine/coachViews";
 
-import { normalizeAthlete } from "../engines/athlete-engine/athleteNormalizer";
+import { normalizeAthlete, type EngineAthlete } from "../engines/athlete-engine/athleteNormalizer";
+import { buildCertificatePayload } from "../engines/certificate-engine/certificatePayloadEngine";
 import type { AthleteStage } from "../engines/recognition-engine/resolveAthleteStage";
 import { resolveAthleteStage } from "../engines/recognition-engine/resolveAthleteStage";
 import type { RecognitionQueue } from "../engines/recognition-engine/recognitionQueue";
@@ -24,6 +25,80 @@ type RecognitionItem = {
     stripe: number;
   };
 };
+
+export function buildStageRecognitionQueue(athletes: EngineAthlete[]): RecognitionQueue {
+  // 🟢 NEW SYSTEM (manual stage-driven queue)
+  const queue: RecognitionQueue = {
+    stripeAwards: [],
+    certificates: [],
+    testing: [],
+    promotions: [],
+    ceremonies: []
+  };
+
+  for (const athlete of athletes) {
+    const stage = resolveAthleteStage(athlete);
+
+    const item: RecognitionItem = {
+      athleteUid: athlete.uid,
+      athleteName: athlete.name || athlete.fullName,
+      stage,
+      decision: {
+        tier: athlete.tier,
+        stripe: athlete.stripeCount ?? athlete.stripe ?? 0
+      }
+    };
+
+    // Certificate readiness is independent of the stage lane. Use the
+    // same server decision as the existing generator/Mark Issued action.
+    const payload = buildCertificatePayload(athlete);
+    if (
+      payload.printReady === true &&
+      payload.ceremonyEligible === true &&
+      "tier" in payload &&
+      "stripe" in payload &&
+      Number.isSafeInteger(payload.tier) &&
+      Number.isSafeInteger(payload.stripe) &&
+      payload.stripe >= 1 &&
+      payload.stripe <= 4
+    ) {
+      queue.certificates.push({
+        ...item,
+        decision: { tier: payload.tier, stripe: payload.stripe },
+      });
+    }
+
+    switch (stage) {
+      case "STRIPE_PROGRESS":
+        queue.stripeAwards.push(item);
+        break;
+
+      case "TEST_ELIGIBLE":
+      case "TEST_SCHEDULED":
+      case "TESTING":
+      case "TEMPLE":
+        queue.testing.push(item);
+        break;
+
+      case "PROMOTION":
+        queue.promotions.push(item);
+        break;
+
+      case "CEREMONY":
+        queue.ceremonies.push(item);
+        break;
+
+      case "COOLDOWN":
+      case "DONE":
+        break;
+
+      default:
+        console.warn("Unknown stage:", stage, athlete.uid);
+    }
+  }
+
+  return queue;
+}
 
 export const testRecognitionQueue = onRequest(async (req, res) => {
   try {
@@ -82,56 +157,7 @@ export const testRecognitionQueue = onRequest(async (req, res) => {
     // 🟡 OLD SYSTEM (baseline)
     const legacyQueue = buildRecognitionQueueFromAthletes(athletes);
 
-    // 🟢 NEW SYSTEM (manual stage-driven queue)
-    const queue: RecognitionQueue = {
-      stripeAwards: [],
-      certificates: [], // ✅ FIXED (required by type)
-      testing: [],
-      promotions: [],
-      ceremonies: []
-    };
-
-    for (const athlete of athletes) {
-      const stage = resolveAthleteStage(athlete);
-
-      const item: RecognitionItem = {
-        athleteUid: athlete.uid,
-        athleteName: athlete.name || athlete.fullName,
-        stage,
-        decision: {
-          tier: athlete.tier,
-          stripe: athlete.stripeCount ?? athlete.stripe ?? 0
-        }
-      };
-
-      switch (stage) {
-        case "STRIPE_PROGRESS":
-          queue.stripeAwards.push(item);
-          break;
-
-        case "TEST_ELIGIBLE":
-        case "TEST_SCHEDULED":
-        case "TESTING":
-        case "TEMPLE":
-          queue.testing.push(item);
-          break;
-
-        case "PROMOTION":
-          queue.promotions.push(item);
-          break;
-
-        case "CEREMONY":
-          queue.ceremonies.push(item);
-          break;
-
-        case "COOLDOWN":
-        case "DONE":
-          break;
-
-        default:
-          console.warn("Unknown stage:", stage, athlete.uid);
-      }
-    }
+    const queue = buildStageRecognitionQueue(athletes);
 
     // 🟣 COACH VIEWS (SAFE — AFTER QUEUE EXISTS)
     const coachViews = buildCoachViews(queue);
