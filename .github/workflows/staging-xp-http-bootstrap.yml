@@ -47,6 +47,7 @@ on:
           - competition-flow-1495-stage-install
           - competition-flow-1495-stage-accept
           - cross-city-practice-stage-accept
+          - emergency-safety-1506-stage
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2584,4 +2585,63 @@ jobs:
         with:
           name: cross-city-practice-staging-acceptance
           path: ${{ runner.temp }}/cross-city-practice-acceptance.json
+          if-no-files-found: warn
+
+
+  emergency-safety-1506-stage:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'emergency-safety-1506-stage' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == '9212b570bcb3159b7ffc6a5422a99033c5fdac35'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_APP: ${{ inputs.bootstrap_approval }}
+      SAFETY_PHASE: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exactly one callable and test release guards before credentials
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/releases/emergency-safety-1506 -p 'test_*.py'
+          node --test scripts/releases/emergency-safety-1506/browser_policy.test.mjs
+          python3 scripts/releases/emergency-safety-1506/release.py package "$RUNNER_TEMP/emergency-safety-package"
+          npm install --prefix "$RUNNER_TEMP/emergency-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/emergency-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - id: publisher
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 1800s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Create the one staging callable and overlay one asset; verify and clean synthetic fixtures
+        env:
+          SAFETY_PUBLISHER_TOKEN: ${{ steps.publisher.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+          P0_PLAYWRIGHT: ${{ runner.temp }}/emergency-browser/node_modules/playwright/index.mjs
+        run: python3 scripts/releases/emergency-safety-1506/release.py install "$RUNNER_TEMP/emergency-safety-package" "$RUNNER_TEMP/emergency-safety-stage.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emergency-safety-1506-stage-receipt
+          path: ${{ runner.temp }}/emergency-safety-stage.jsonl
           if-no-files-found: warn
