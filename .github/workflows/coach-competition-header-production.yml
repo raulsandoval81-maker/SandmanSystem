@@ -1,0 +1,86 @@
+name: Coach Competition header protected one-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/competition/index.html'
+      - 'tests/public/competition-header-polish*'
+      - 'scripts/production/coach_competition_header_release.py'
+      - '.github/workflows/coach-competition-header-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test tests/public/competition-header-polish.test.mjs
+          python3 scripts/production/coach_competition_header_release.py selftest
+          python3 scripts/production/coach_competition_header_release.py verify .
+      - name: Prepare isolated browser and exact current public styles
+        run: |
+          npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
+          curl -fsSL 'https://sandmancombat.com/coaches/_ui/coach-shell.css?v=4' -o "$RUNNER_TEMP/shell.css"
+          curl -fsSL 'https://sandmancombat.com/coaches/_ui/operations-hub.css?v=1' -o "$RUNNER_TEMP/ops.css"
+      - name: Verify integrated title and flow across mobile and desktop themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
+          SHELL_CSS: ${{ runner.temp }}/shell.css
+          OPS_CSS: ${{ runner.temp }}/ops.css
+          SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
+        run: node tests/public/competition-header-polish-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: competition-header-previews
+          path: ${{ runner.temp }}/competition-screens
+          if-no-files-found: ignore
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COACH_COMPETITION_HEADER_ONE_FILE'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: python3 scripts/production/coach_competition_header_release.py protected .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-competition-header-production-receipt
+          path: coach-competition-header-production.jsonl
+          if-no-files-found: warn
