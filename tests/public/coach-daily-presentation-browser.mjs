@@ -27,7 +27,7 @@ try{
      const p=u.pathname;
      if(p==="/assets/js/notice-attention.js")return route.fulfill({body:noticeStub,contentType:"text/javascript"});
      if(p==="/coaches/today/today.js")return route.fulfill({body:stub(allowed),contentType:"text/javascript"});
-     const files=["/coaches/today/index.html","/coaches/today/today.css","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css"];
+     const files=["/coaches/today/index.html","/coaches/today/today.css","/coaches/today/daily-clarity.js","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css"];
      if(!files.includes(p))return route.fulfill({status:404,body:"fixture only"});
      return route.fulfill({body:await fs.readFile(path.join(root,p.slice(1))),contentType:p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":"text/html"});
     });
@@ -39,19 +39,16 @@ try{
     assert.equal(await page.locator("[data-daily-protected]").isVisible(),allowed);
     assert.equal(await page.locator("#dailyStatus").isVisible(),!allowed);
     if(allowed){
-     assert.equal(await page.locator("#count-strength").innerText(),"2");
-     assert.equal(await page.locator(".related-review").getAttribute("open"),null);
-     await page.locator(".related-review summary").click();
-     assert.ok(await page.locator("#list-conditioning").isVisible());
-     assert.equal(await page.locator("#count-conditioning").innerText(),"4");
-     assert.equal(await page.locator(".dashboard-diagnostics").getAttribute("open"),null);
-     await page.locator(".dashboard-diagnostics summary").click();
-     assert.ok(await page.locator("#dashboard-publish-status").isVisible());
-     await page.locator(".dashboard-diagnostics summary").click();
-     await page.locator(".related-review summary").click();
+     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="14 known");
+     assert.equal(await page.locator("#count-strength").isVisible(),false);
+     assert.equal(await page.locator("#list-conditioning").isVisible(),false);
+     assert.equal(await page.locator("#dashboard-publish-status").isVisible(),false);
+     assert.equal(await page.locator("#dashboard-count-warning").isVisible(),false);
+     await page.evaluate(()=>{for(const id of ["count-strength","count-iron","count-conditioning","count-conditioning-requests"])document.getElementById(id).textContent="0";document.getElementById("dashboard-publish-status").textContent="Home count: publish failed";document.getElementById("management-assessment-summary").textContent="Management request count unavailable."});
+     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="0 known"&&document.getElementById("management-review-ping").textContent==="Unavailable"&&!document.getElementById("dashboard-count-warning").hidden);
      const dims=await page.locator("main.daily-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
      assert.ok(dims.scroll<=dims.w+1,`${width} ${theme}: ${JSON.stringify(dims)}`);
-     assert.equal(await page.locator(".operation-card").count(),6);
+     assert.equal(await page.locator(".operation-card").count(),2);
      if(process.env.SCREENSHOT_DIR&&((width===360&&theme==="dark")||(width===1366&&theme==="light"))){
       await fs.mkdir(process.env.SCREENSHOT_DIR,{recursive:true});
       await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`daily-${width}-${theme}.png`),fullPage:true});
