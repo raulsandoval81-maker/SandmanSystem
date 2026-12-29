@@ -73,6 +73,7 @@ function mockXpHttp({ deny = false, current = data.submission, archive = data.ar
       requireActiveStaff: async id=>{events.push("active");assert.equal(id,"verified-coach");return id;},
       requireCoachAthleteAccessById: async (_actor,id)=>{events.push("scope");assert.equal(id,uid);if(deny)throw scopeError;},
     },
+    "../services/weekendClinicAccess": { listWeekendClinicRoster: async () => { throw new Error("Unexpected clinic roster call in Honor test"); } },
     "../services/honorSessionIdentity": require("../lib/services/honorSessionIdentity"),
     "../services/honorReviewReconciliationPolicy": require("../lib/services/honorReviewReconciliationPolicy"),
   };

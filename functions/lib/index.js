@@ -285,3 +285,7 @@ var createManagementPassCheckout_1 = require("./modules/management/createManagem
 Object.defineProperty(exports, "createManagementPassCheckout", { enumerable: true, get: function () { return createManagementPassCheckout_1.createManagementPassCheckout; } });
 var confirmManagementPassAttendance_1 = require("./modules/management/confirmManagementPassAttendance");
 Object.defineProperty(exports, "confirmManagementPassAttendance", { enumerable: true, get: function () { return confirmManagementPassAttendance_1.confirmManagementPassAttendance; } });
+
+// Read-only, roster-authorized Emergency Lookup.
+var getCoachSafetyProfile_1 = require("./modules/getCoachSafetyProfile");
+Object.defineProperty(exports, "getCoachSafetyProfile", { enumerable: true, get: function () { return getCoachSafetyProfile_1.getCoachSafetyProfile; } });
