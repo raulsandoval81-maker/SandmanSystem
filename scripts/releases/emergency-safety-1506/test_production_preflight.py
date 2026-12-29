@@ -111,4 +111,66 @@ class Checks(unittest.TestCase):
             after_fields={};changed_inv=p.inventory(Fake(changed),after_fields)
             with self.assertRaises(RuntimeError):p.verify_baseline(out,before,changed_inv,{}, {}, {}, {},old_fields,after_fields)
             self.assertEqual(json.loads((out/"drift.json").read_text())["status"],"BLOCKED_PRODUCTION_BASELINE_DRIFT")
+    def test_all_three_exact_enrollment_triggers_and_no_others(self):
+        import copy
+        expected={"syncActivatedAdultContact","consumeSubmittedIntakeToken","recordEnrollmentIntakeInvite"}
+        self.assertEqual(p.ORDER_ONLY_TARGETS,{f"projects/{project}/locations/us-central1/functions/{name}" for project in (p.PROJECT,p.NUMBER) for name in expected})
+        def row(name):
+            return {"name":name,"state":"ACTIVE","eventTrigger":{"eventType":"firestore","eventFilters":[{"attribute":"database","value":"(default)"},{"attribute":"document","value":"intake/{id}","operator":"match-path-pattern"}],"retryPolicy":"DO_NOT_RETRY"},"serviceConfig":{"revision":"r"}}
+        def reversed_filters(a):
+            b=copy.deepcopy(a);b["eventTrigger"]["eventFilters"].reverse();return b
+        # Both project identifier spellings remain exact, and Gen1 remains strict.
+        for target in p.ORDER_ONLY_TARGETS:
+            a=row(target);b=reversed_filters(a)
+            with self.subTest(target=target):
+                self.assertNotEqual(p.digest(a),p.digest(b))
+                self.assertEqual(p.configuration_digest(a,"v2"),p.configuration_digest(b,"v2"))
+                self.assertNotEqual(p.configuration_digest(a,"v1"),p.configuration_digest(b,"v1"))
+                for key,value in (("value","different"),("operator","different"),("attribute","different"),("unknown","different")):
+                    c=copy.deepcopy(b);c["eventTrigger"]["eventFilters"][0][key]=value
+                    self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(c,"v2"))
+                for change in ("append","remove","retry","revision","duplicate","malformed"):
+                    c=copy.deepcopy(b)
+                    f=c["eventTrigger"]["eventFilters"]
+                    if change=="append":f.append({"attribute":"region","value":"global"})
+                    elif change=="remove":f.pop()
+                    elif change=="retry":c["eventTrigger"]["retryPolicy"]="RETRY"
+                    elif change=="revision":c["serviceConfig"]["revision"]="changed"
+                    elif change=="duplicate":f.append({"attribute":f[0]["attribute"],"value":"other"})
+                    elif change=="malformed":f[0]["value"]=False
+                    self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(c,"v2"))
+                    if change in ("duplicate","malformed"):
+                        self.assertNotEqual(p.configuration_digest(c,"v2"),p.configuration_digest(reversed_filters(c),"v2"))
+        for target in (p.PARENT+"/functions/unrelated",p.PARENT+"/functions/consumeSubmittedIntakeTokenOther",f"projects/{p.PROJECT}/locations/us-east1/functions/consumeSubmittedIntakeToken","projects/sandman-combat-staging/locations/us-central1/functions/recordEnrollmentIntakeInvite",p.TARGET):
+            a=row(target);self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(reversed_filters(a),"v2"))
+        class Fake:
+            def __init__(self,rows):self.rows=rows
+            def list(self,url,key):return self.rows if url.startswith(p.CF2) else []
+        original=[row(p.PARENT+"/functions/"+name) for name in sorted(expected)]
+        reordered=[reversed_filters(a) for a in original]
+        before_fields={};after_fields={}
+        before=p.inventory(Fake(original),before_fields);after=p.inventory(Fake(reordered),after_fields)
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/"order"
+            proof=p.verify_baseline(out,before,after,{"version":"same"},{"version":"same"},{"pointer":"same"},{"pointer":"same"},before_fields,after_fields)
+            self.assertEqual({item["function"] for item in proof},{r["name"] for r in original})
+            self.assertEqual(len(proof),3)
+            for item in proof:
+                self.assertNotEqual(item["beforeRawSha256"],item["afterRawSha256"])
+                self.assertEqual(item["canonicalConfigurationSha256"],before["v2"][item["function"]]["configurationSha256"])
+            self.assertFalse(out.exists())
+            # A real change must block even when the other named functions only reordered.
+            for i in range(len(reordered)):
+                for kind in ("value","operator","retry","revision"):
+                    changed=copy.deepcopy(reordered)
+                    if kind in ("value","operator"):changed[i]["eventTrigger"]["eventFilters"][0][kind]="different"
+                    elif kind=="retry":changed[i]["eventTrigger"]["retryPolicy"]="RETRY"
+                    else:changed[i]["serviceConfig"]["revision"]="different"
+                    changed_fields={};inv=p.inventory(Fake(changed),changed_fields)
+                    failed=Path(tmp)/f"failed-{i}-{kind}"
+                    with self.assertRaisesRegex(RuntimeError,"Production baseline changed"):
+                        p.verify_baseline(failed,before,inv,{},{},{},{},before_fields,changed_fields)
+                    self.assertEqual({f.name for f in failed.iterdir()},{"drift.json"})
+                    diag=json.loads((failed/"drift.json").read_text())
+                    self.assertFalse(diag["deploymentAuthorized"]);self.assertFalse(diag["cloudWrites"])
 if __name__=="__main__":unittest.main()
