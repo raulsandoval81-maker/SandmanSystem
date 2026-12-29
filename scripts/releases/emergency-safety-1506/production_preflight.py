@@ -128,31 +128,42 @@ def verify_project(a):
     need(p.get("projectId")==PROJECT and str(p.get("projectNumber"))==NUMBER and p.get("lifecycleState")=="ACTIVE","Wrong production project")
     s=a.request(HOST+f"projects/{PROJECT}/sites/{SITE}")
     need(s.get("name") in {f"projects/{PROJECT}/sites/{SITE}",f"projects/{NUMBER}/sites/{SITE}"},"Wrong production Hosting site")
-# Eventarc matches all filters, regardless of order:
+# Eventarc explicitly defines eventFilters as an unordered conjunction:
 # https://docs.cloud.google.com/eventarc/docs/reference/rest/v1/projects.locations.triggers
-# Limit semantic comparison to the three exact unrelated Gen2 triggers identified by blocked audit receipts.
-ORDER_ONLY_FUNCTIONS={"syncActivatedAdultContact","consumeSubmittedIntakeToken","recordEnrollmentIntakeInvite"}
-ORDER_ONLY_TARGETS={f"projects/{project}/locations/us-central1/functions/{function}"
-                    for project in (PROJECT,NUMBER) for function in ORDER_ONLY_FUNCTIONS}
-def configuration_digest(row,generation):
-    if generation!="v2" or row.get("name") not in ORDER_ONLY_TARGETS:
-        return digest(row)
+# Cloud Functions v2 defines the complete filter object and supported operator:
+# https://docs.cloud.google.com/functions/docs/reference/rest/v2/projects.locations.functions
+# Compare ONLY permutations of complete documented filters; retain every other
+# field of every function. No name-by-name exceptions and no production writes.
+def unrelated_production_function(name):
+    return isinstance(name,str) and bool(re.fullmatch(
+        rf"projects/(?:{re.escape(PROJECT)}|{re.escape(NUMBER)})/locations/[a-z0-9-]+/functions/[A-Za-z0-9_-]+",name
+    )) and name.rsplit("/",1)[-1] not in {"getCoachSafetyProfile","facilitySafety"}
+def canonical_event_filters(row,generation):
+    if generation!="v2" or row.get("environment","GEN_2")!="GEN_2" or not unrelated_production_function(row.get("name")):
+        return None
     trigger=row.get("eventTrigger")
     filters=trigger.get("eventFilters") if isinstance(trigger,dict) else None
-    # Unknown/malformed filters, duplicates, absent members and changed values
-    # remain strict. The complete objects are retained; only list order changes.
-    if not isinstance(filters,list) or not all(isinstance(f,dict)
+    # Unknown/malformed objects, duplicates, missing fields and unsupported
+    # operators remain strict. Explicit empty operator and absent operator are
+    # distinct representations; we never normalize values or remove fields.
+    if not isinstance(filters,list) or len(filters)<2 or not all(isinstance(f,dict)
         and {"attribute","value"}<=set(f)<={"attribute","value","operator"}
         and all(isinstance(v,str) for v in f.values())
-        and f["attribute"] for f in filters):
-        return digest(row)
+        and f["attribute"] and f.get("operator","") in {"","match-path-pattern"} for f in filters):
+        return None
     attrs=[f["attribute"] for f in filters]
-    if len(attrs)!=len(set(attrs)):return digest(row)
-    canonical={**row,"eventTrigger":{**trigger,"eventFilters":sorted(filters,key=lambda f:f["attribute"])}}
+    if len(attrs)!=len(set(attrs)):return None
+    return sorted(filters,key=lambda f:f["attribute"])
+def configuration_digest(row,generation):
+    filters=canonical_event_filters(row,generation)
+    if filters is None:return digest(row)
+    canonical={**row,"eventTrigger":{**row["eventTrigger"],"eventFilters":filters}}
     return digest(canonical)
-def field_fingerprints(row):
-    """Hash field values, not keys inside private maps. No raw config is persisted."""
+def field_fingerprints(row,generation):
+    """Hash field values (never raw configuration or private map keys)."""
     out={"_rawConfigurationSha256":digest(row)}
+    filters=canonical_event_filters(row,generation)
+    if filters is not None:out["_unorderedEventFiltersSha256"]=digest(filters)
     for key,value in row.items():
         out[key]=digest(value)
         if key in ("buildConfig","serviceConfig","eventTrigger") and isinstance(value,dict):
@@ -170,7 +181,7 @@ def inventory(a,fingerprints=None):
             need(not name.endswith("/getCoachSafetyProfile"),"Safety callable already exists")
             inv[name]={"configurationSha256":configuration_digest(row,"v1" if api==CF1 else "v2"),"revision":row.get("serviceConfig",{}).get("revision"),"updateTime":row.get("updateTime"),"state":row.get("state",row.get("status"))}
             if fingerprints is not None:
-                fingerprints.setdefault("v1" if api==CF1 else "v2",{})[name]=field_fingerprints(row)
+                fingerprints.setdefault("v1" if api==CF1 else "v2",{})[name]=field_fingerprints(row,"v1" if api==CF1 else "v2")
         result["v1" if api==CF1 else "v2"]=inv
     need(result["v2"],"Production inventory is empty")
     return result
@@ -200,18 +211,22 @@ def fail_drift(out,report):
 def verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after):
     if after!=before or host_after!=host or rule_after!=rule:
         fail_drift(out,drift_report(before,after,host,host_after,rule,rule_after,fields_before,fields_after))
-    # A raw hash may differ only for an explicitly named Gen2 trigger if *every*
-    # configuration field except the eventFilters ordering fingerprints matches.
+    # A raw hash may differ only when the full canonical configuration AND
+    # the canonical complete filter list match, and no other fingerprint differs.
     proof=[]
     for generation in ("v1","v2"):
         for name,old in fields_before.get(generation,{}).items():
             new=fields_after.get(generation,{}).get(name,{})
             if old.get("_rawConfigurationSha256")==new.get("_rawConfigurationSha256"):continue
             changed={k for k in old.keys()|new.keys() if old.get(k)!=new.get(k)}
-            if generation!="v2" or name not in ORDER_ONLY_TARGETS or changed!={"_rawConfigurationSha256","eventTrigger","eventTrigger.eventFilters"}:
+            filter_proof=old.get("_unorderedEventFiltersSha256")
+            if (generation!="v2" or not unrelated_production_function(name)
+                or not filter_proof or filter_proof!=new.get("_unorderedEventFiltersSha256")
+                or changed!={"_rawConfigurationSha256","eventTrigger","eventTrigger.eventFilters"}):
                 fail_drift(out,{"unexplainedRawDifference":{"function":name,"fields":sorted(k for k in changed if not k.startswith("_"))}})
             proof.append({"function":name,"difference":"exact-eventFilters-permutation-only","beforeRawSha256":old["_rawConfigurationSha256"],
-                          "afterRawSha256":new["_rawConfigurationSha256"],"canonicalConfigurationSha256":before[generation][name]["configurationSha256"]})
+                          "afterRawSha256":new["_rawConfigurationSha256"],"canonicalEventFiltersSha256":filter_proof,
+                          "canonicalConfigurationSha256":before[generation][name]["configurationSha256"]})
     return proof
 def public(origin,path):
     need(origin in ORIGINS and path in BASELINES,"Unexpected public verification")
@@ -281,7 +296,7 @@ def audit(candidate,stage,out):
     receipt={"status":"PASS_PRODUCTION_READ_ONLY" if ok else "BLOCKED_PERMISSION","project":PROJECT,"application":APP,
              "candidate":manifest,"stagingReceiptSha256":STAGE_SHA,"stagingSourceRevision":accepted["sourceRevision"],
               "functionAbsent":True,"functionInventorySha256":digest(before),"functionCounts":{k:len(v) for k,v in before.items()},
-             "functionConfigurationComparison":"strict-v2-three-named-enrollment-triggers-unique-eventFilters-order-only-v2",
+             "functionConfigurationComparison":"strict-v2-production-eventarc-unique-eventFilters-permutation-only-v3",
              "eventFilterOrderingReconciliations":order_proof,
              "hosting":host,"rules":rule,"permissions":permit,"cloudWrites":False,"deploymentAuthorized":False,"localRulesProofRequired":True}
     (out/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")

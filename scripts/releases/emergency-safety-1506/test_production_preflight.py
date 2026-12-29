@@ -76,7 +76,7 @@ class Checks(unittest.TestCase):
         row=after["v2"][p.PARENT+"/functions/example"]
         self.assertEqual(set(row),{"configurationSha256","revision","updateTime","state"})
         self.assertNotIn("secret",json.dumps(fields));self.assertNotIn("private",json.dumps(fields))
-    def test_only_exact_approved_trigger_permutation_is_equivalent(self):
+    def test_only_exact_filter_permutation_is_equivalent(self):
         import copy
         target=p.PARENT+"/functions/syncActivatedAdultContact"
         a={"name":target,"state":"ACTIVE","eventTrigger":{"eventType":"firestore","eventFilters":[{"attribute":"database","value":"default"},{"attribute":"document","value":"intakes/{id}","operator":"match-path-pattern"}],"retryPolicy":"DO_NOT_RETRY"},"serviceConfig":{"revision":"r"}}
@@ -84,7 +84,7 @@ class Checks(unittest.TestCase):
         self.assertNotEqual(p.digest(a),p.digest(b))
         self.assertEqual(p.configuration_digest(a,"v2"),p.configuration_digest(b,"v2"))
         self.assertNotEqual(p.configuration_digest(a,"v1"),p.configuration_digest(b,"v1"))
-        c=copy.deepcopy(b);c["name"]=p.PARENT+"/functions/unrelated"
+        c=copy.deepcopy(b);c["name"]="projects/sandman-combat-staging/locations/us-central1/functions/unrelated"
         d=copy.deepcopy(c);d["eventTrigger"]["eventFilters"].reverse()
         self.assertNotEqual(p.configuration_digest(c,"v2"),p.configuration_digest(d,"v2"))
         for key,value in (("value","other"),("operator","other"),("attribute","other"),("unknown","other")):
@@ -111,16 +111,18 @@ class Checks(unittest.TestCase):
             after_fields={};changed_inv=p.inventory(Fake(changed),after_fields)
             with self.assertRaises(RuntimeError):p.verify_baseline(out,before,changed_inv,{}, {}, {}, {},old_fields,after_fields)
             self.assertEqual(json.loads((out/"drift.json").read_text())["status"],"BLOCKED_PRODUCTION_BASELINE_DRIFT")
-    def test_all_three_exact_enrollment_triggers_and_no_others(self):
+    def test_all_valid_production_gen2_permutations_without_name_exceptions(self):
         import copy
-        expected={"syncActivatedAdultContact","consumeSubmittedIntakeToken","recordEnrollmentIntakeInvite"}
-        self.assertEqual(p.ORDER_ONLY_TARGETS,{f"projects/{project}/locations/us-central1/functions/{name}" for project in (p.PROJECT,p.NUMBER) for name in expected})
+        expected={"syncActivatedAdultContact","consumeSubmittedIntakeToken","recordEnrollmentIntakeInvite",
+                  "recordEnrollmentAthleteActivated","scheduleChangeNotices","sendGatekeeperEmailV2",
+                  "syncActivatedEnrollmentPlacement","futureUnrelatedTrigger"}
+        targets={f"projects/{project}/locations/{region}/functions/{name}" for project in (p.PROJECT,p.NUMBER) for region in ("us-central1","us-east1") for name in expected}
         def row(name):
             return {"name":name,"state":"ACTIVE","eventTrigger":{"eventType":"firestore","eventFilters":[{"attribute":"database","value":"(default)"},{"attribute":"document","value":"intake/{id}","operator":"match-path-pattern"}],"retryPolicy":"DO_NOT_RETRY"},"serviceConfig":{"revision":"r"}}
         def reversed_filters(a):
             b=copy.deepcopy(a);b["eventTrigger"]["eventFilters"].reverse();return b
         # Both project identifier spellings remain exact, and Gen1 remains strict.
-        for target in p.ORDER_ONLY_TARGETS:
+        for target in targets:
             a=row(target);b=reversed_filters(a)
             with self.subTest(target=target):
                 self.assertNotEqual(p.digest(a),p.digest(b))
@@ -129,7 +131,7 @@ class Checks(unittest.TestCase):
                 for key,value in (("value","different"),("operator","different"),("attribute","different"),("unknown","different")):
                     c=copy.deepcopy(b);c["eventTrigger"]["eventFilters"][0][key]=value
                     self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(c,"v2"))
-                for change in ("append","remove","retry","revision","duplicate","malformed"):
+                for change in ("append","remove","retry","revision","duplicate","malformed","operator","gen1"):
                     c=copy.deepcopy(b)
                     f=c["eventTrigger"]["eventFilters"]
                     if change=="append":f.append({"attribute":"region","value":"global"})
@@ -138,10 +140,14 @@ class Checks(unittest.TestCase):
                     elif change=="revision":c["serviceConfig"]["revision"]="changed"
                     elif change=="duplicate":f.append({"attribute":f[0]["attribute"],"value":"other"})
                     elif change=="malformed":f[0]["value"]=False
+                    elif change=="operator":f[0]["operator"]="unsupported-op"
+                    elif change=="gen1":c["environment"]="GEN_1"
                     self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(c,"v2"))
-                    if change in ("duplicate","malformed"):
+                    if change in ("duplicate","malformed","operator","gen1"):
                         self.assertNotEqual(p.configuration_digest(c,"v2"),p.configuration_digest(reversed_filters(c),"v2"))
-        for target in (p.PARENT+"/functions/unrelated",p.PARENT+"/functions/consumeSubmittedIntakeTokenOther",f"projects/{p.PROJECT}/locations/us-east1/functions/consumeSubmittedIntakeToken","projects/sandman-combat-staging/locations/us-central1/functions/recordEnrollmentIntakeInvite",p.TARGET):
+        for target in ("projects/sandman-combat-staging/locations/us-central1/functions/recordEnrollmentIntakeInvite",
+                       "projects/other/locations/us-central1/functions/unrelated",
+                       p.PARENT+"/functions/getCoachSafetyProfile",p.PARENT+"/functions/facilitySafety"):
             a=row(target);self.assertNotEqual(p.configuration_digest(a,"v2"),p.configuration_digest(reversed_filters(a),"v2"))
         class Fake:
             def __init__(self,rows):self.rows=rows
@@ -154,12 +160,18 @@ class Checks(unittest.TestCase):
             out=Path(tmp)/"order"
             proof=p.verify_baseline(out,before,after,{"version":"same"},{"version":"same"},{"pointer":"same"},{"pointer":"same"},before_fields,after_fields)
             self.assertEqual({item["function"] for item in proof},{r["name"] for r in original})
-            self.assertEqual(len(proof),3)
+            self.assertEqual(len(proof),len(expected))
             for item in proof:
                 self.assertNotEqual(item["beforeRawSha256"],item["afterRawSha256"])
                 self.assertEqual(item["canonicalConfigurationSha256"],before["v2"][item["function"]]["configurationSha256"])
+                self.assertEqual(item["canonicalEventFiltersSha256"],before_fields["v2"][item["function"]]["_unorderedEventFiltersSha256"])
+                self.assertEqual(item["canonicalEventFiltersSha256"],after_fields["v2"][item["function"]]["_unorderedEventFiltersSha256"])
             self.assertFalse(out.exists())
-            # A real change must block even when the other named functions only reordered.
+            unproven=copy.deepcopy(after_fields)
+            del unproven["v2"][original[0]["name"]]["_unorderedEventFiltersSha256"]
+            with self.assertRaisesRegex(RuntimeError,"Production baseline changed"):
+                p.verify_baseline(Path(tmp)/"unproven",before,after,{},{},{},{},before_fields,unproven)
+            # A real change must block even when the other functions only reordered.
             for i in range(len(reordered)):
                 for kind in ("value","operator","retry","revision"):
                     changed=copy.deepcopy(reordered)
