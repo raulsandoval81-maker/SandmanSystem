@@ -1,0 +1,14 @@
+.facility-editor,.facility-selector{box-sizing:border-box;min-width:0;margin:0 0 18px}
+.facility-editor label,.facility-selector label{display:block;font-weight:700;margin:10px 0 6px}
+.facility-editor select,.facility-selector select,.facility-editor textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:10px;border:1px solid var(--management-border,var(--safe-line));border-radius:8px;background:var(--management-surface,var(--coach-shell-page-bg,#101820));color:var(--management-text,var(--safe-text));font:inherit}
+.facility-editor fieldset{border:0;padding:0;margin:0;min-width:0}
+.facility-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.facility-editor textarea{resize:vertical;display:block;margin-top:4px}
+.facility-editor .facility-confirm{display:flex;align-items:flex-start;gap:10px}
+.facility-editor input[type=checkbox]{width:20px;height:20px;flex:none}
+.facility-editor button:disabled,.facility-editor fieldset:disabled{opacity:.65}
+.facility-value{white-space:pre-line;overflow-wrap:anywhere}
+.facility-selector select{margin-bottom:8px}
+@media(max-width:680px){.facility-fields{grid-template-columns:minmax(0,1fr)}}
+.facility-editor .facility-reload,.facility-selector .facility-reload{font:inherit;min-height:44px;margin-top:6px;padding:8px 14px;border:1px solid var(--management-border,var(--safe-line));border-radius:8px;color:var(--management-text,var(--safe-text));background:var(--management-surface,var(--safe-panel));cursor:pointer}
+.facility-reload:disabled{opacity:.55;cursor:default}

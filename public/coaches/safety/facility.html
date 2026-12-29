@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
   <link rel="stylesheet" href="/coaches/safety/safety.css?v=emergency-polish-1">
+  <link rel="stylesheet" href="/assets/css/facility-safety.css?v=1">
   <link rel="icon" href="data:,">
 </head>
 
@@ -23,17 +24,20 @@
     <strong>Immediate danger?</strong>
     <p>Call 911 for serious injury, immediate danger, fire, or life-threatening emergency.</p>
   </aside>
-  <aside class="notice-panel" aria-label="Facility information availability">
-    <h2>Facility details not configured</h2>
-    <p>Site-specific information is not available on this page. Verify the address, exits, equipment and emergency contacts with Management before practice.</p>
-  </aside>
+  <section class="panel facility-selector" data-facility-mode="coach" aria-label="Training location">
+    <label for="facilityLocation">Actual training location</label>
+    <select id="facilityLocation" disabled><option value="">Select location</option></select>
+    <button type="button" id="facilityReload" class="facility-reload" disabled>Refresh details</button>
+    <p id="facilityStatus" role="status" aria-live="polite">Checking authorized locations…</p>
+    <p id="facilityReview"></p>
+  </section>
   <section class="grid safety-grid" aria-label="Facility safety information">
-    <article class="card facility-field"><h2>Facility Address</h2><p class="unconfigured">Not recorded on this page</p></article>
-    <article class="card facility-field"><h2>First Aid Kit</h2><p class="unconfigured">Not recorded on this page</p></article>
-    <article class="card facility-field"><h2>AED Location</h2><p class="unconfigured">Not recorded on this page</p></article>
-    <article class="card facility-field"><h2>Emergency Exits</h2><p class="unconfigured">Not recorded on this page</p></article>
-    <article class="card facility-field"><h2>Nearest Hospital</h2><p class="unconfigured">Not recorded on this page</p></article>
-    <article class="card facility-field"><h2>Coach Emergency Contacts</h2><p class="unconfigured">Not recorded on this page</p></article>
+    <article class="card facility-field"><h2>Facility Address</h2><p class="facility-value" id="facility-address">Not verified</p></article>
+    <article class="card facility-field"><h2>First Aid Kit</h2><p class="facility-value" id="facility-firstAid">Not verified</p></article>
+    <article class="card facility-field"><h2>AED Location</h2><p class="facility-value" id="facility-aed">Not verified</p></article>
+    <article class="card facility-field"><h2>Emergency Exits</h2><p class="facility-value" id="facility-exits">Not verified</p></article>
+    <article class="card facility-field"><h2>Nearest Hospital</h2><p class="facility-value" id="facility-hospital">Not verified</p></article>
+    <article class="card facility-field"><h2>Coach Emergency Contacts</h2><p class="facility-value" id="facility-contacts">Not verified</p></article>
   </section>
   <section class="panel contact-panel"><h2>Parent Contact Rule</h2><p>Use Safety Lookup for parent and emergency contact information. Do not rely on memory during an incident.</p>
     <a class="safety-secondary" href="/coaches/safety/lookup.html">Open Athlete Safety Profile ›</a>
@@ -41,5 +45,6 @@
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>
 
+<script type="module" src="/assets/js/facility-safety.js?v=1"></script>
 </body>
 </html>
