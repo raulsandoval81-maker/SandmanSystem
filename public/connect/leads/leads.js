@@ -714,7 +714,9 @@ async function closeLead(leadId) {
   if (!lead) return;
 
   const confirmed = window.confirm(
-    "Close this lead? It will remain available in Pipeline History."
+    document.documentElement.dataset.managementLanguage === "es"
+      ? "¿Cerrar este contacto? Seguirá disponible en el historial de admisiones."
+      : "Close this lead? It will remain available in Pipeline History."
   );
   if (!confirmed) return;
 
@@ -754,7 +756,9 @@ async function walkInEnrollment(leadId) {
 
   const confirmed =
     window.confirm(
-      [
+      document.documentElement.dataset.managementLanguage === "es"
+        ? `¿Iniciar la inscripción presencial?\n\n${athleteName} ya está en la sala.\n\nSe marcará la evaluación presencial como completada, se omitirá la programación de la cita y se pasará al deportista al proceso de propuesta e inscripción.\n\n¿Continuar?`
+        : [
         "Start Walk-In Enrollment?",
         "",
         `${athleteName} is already in the room.`,

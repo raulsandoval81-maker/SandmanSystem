@@ -610,7 +610,9 @@ async function finalizePin(
 
   const confirmed =
     window.confirm(
-      `Are you sure you want to ${verb} this prior-experience recognition?`
+      document.documentElement.dataset.managementLanguage === "es"
+        ? `¿Confirma que desea ${decision === "approve" ? "aprobar" : "rechazar"} este reconocimiento de experiencia previa?`
+        : `Are you sure you want to ${verb} this prior-experience recognition?`
     );
 
   if (!confirmed) {
@@ -719,7 +721,9 @@ async function recordFinalPlacement(
 
   const confirmed =
     window.confirm(
-      "Record Management final placement for this returned Coach assessment?"
+      document.documentElement.dataset.managementLanguage === "es"
+        ? "¿Registrar la asignación final de gestión para esta evaluación devuelta por el entrenador?"
+        : "Record Management final placement for this returned Coach assessment?"
     );
 
   if (!confirmed) {

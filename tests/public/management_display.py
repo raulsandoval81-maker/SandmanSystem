@@ -126,6 +126,12 @@ def check_operations(page):
     page.set_default_timeout(2500)
     page.route("**/*",route)
     for area,selector,source,target in [
+        ("pipeline-history","#historyStatus","2 of 4 cases shown.","Expedientes mostrados: 2 de 4."),
+        ("enrollment-flow","#flowVisibleCount","1 record","1 registro"),
+        ("logistics","#logisticsStatus","Current location operations loaded.","Se cargaron las operaciones de la sede actual."),
+        ("pipeline-history","#historyStatus","Unable to load pipeline history.","No se pudo cargar el historial de admisiones."),
+        ("enrollment-flow","#flowStatus","Loading enrollment flow…","Cargando el proceso de inscripción…"),
+        ("xp-adjustments","#inactivityResolutionStatus","Select an athlete first.","Seleccione primero a un deportista."),
         ("members","#searchStatus","Searching existing athletes…","Buscando deportistas registrados…"),
         ("inventory","#movementGuidance","Subtracts unusable shirts and requires a reason.","Descuenta camisetas inutilizables y requiere un motivo."),
         ("schedule","#scheduleViewLabel","Daily Schedule","Horario diario"),
@@ -151,7 +157,7 @@ def check_operations(page):
         assert page.locator(selector).text_content().strip()==source
         if area=="inventory":
             assert page.input_value("#movementNote")=="FEAR · Guide"
-    print("PASS five Management forms and status round trips")
+    print("PASS Management operational forms and status round trips")
 
 with sync_playwright() as w:
     browser=w.chromium.launch(executable_path=shutil.which("chromium"))

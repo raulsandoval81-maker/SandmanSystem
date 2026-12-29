@@ -863,7 +863,9 @@ async function saveRequest(id) {
 async function deleteRequest(id) {
   const confirmed =
     window.confirm(
-      "Delete this admissions request permanently?\n\n" +
+      document.documentElement.dataset.managementLanguage === "es"
+        ? "¿Eliminar esta solicitud de admisión permanentemente?\n\nEsta acción no se puede deshacer."
+        : "Delete this admissions request permanently?\n\n" +
       "This cannot be undone."
     );
 

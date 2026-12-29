@@ -156,6 +156,63 @@ function mountHeaderGuide(shell) {
 const languageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
 const themeKey = "sandman-management-theme";
 const spanish = new Map([
+  ["Operations could not be loaded.", "No se pudieron cargar las operaciones."],
+  ["Checking staff session...", "Verificando la sesión del personal…"],
+  ["Loading admissions requests...", "Cargando solicitudes de admisión…"],
+  ["Staff access required. Redirecting to login...", "Se requiere acceso de personal. Redirigiendo al inicio de sesión…"],
+  ["Unable to load admissions requests.", "No se pudieron cargar las solicitudes de admisión."],
+  ["Saving admissions request...", "Guardando la solicitud de admisión…"],
+  ["Admissions request updated.", "Solicitud de admisión actualizada."],
+  ["Unable to update this request.", "No se pudo actualizar esta solicitud."],
+  ["Deleting admissions request...", "Eliminando la solicitud de admisión…"],
+  ["Only an administrator can delete admissions requests.", "Solo un administrador puede eliminar solicitudes de admisión."],
+  ["Unable to delete this request.", "No se pudo eliminar esta solicitud."],
+  ["Loading appointments...", "Cargando citas…"],
+  ["No active enrollment cases in this view.", "No hay expedientes de inscripción activos en esta vista."],
+  ["Select an enrollment case to see the full story.", "Seleccione un expediente de inscripción para ver su historial."],
+  ["No proposal history recorded.", "No hay historial registrado para esta propuesta."],
+  ["History could not be loaded for this case.", "No se pudo cargar el historial de este expediente."],
+  ["Loading history…", "Cargando historial…"],
+  ["Next:", "Siguiente:"],
+  ["Next action:", "Próxima acción:"],
+  ["Enrollment case", "Expediente de inscripción"],
+  ["Open Billing", "Abrir facturación"],
+  ["Open Enrollment", "Abrir inscripción"],
+  ["Open Proposals", "Abrir propuestas"],
+  ["Historical payments received", "Pagos anteriores recibidos"],
+  ["Recent history", "Historial reciente"],
+  ["Balance to resolve:", "Saldo por resolver:"],
+  ["Payment recorded.", "Pago registrado."],
+  ["Payment is not complete.", "El pago está incompleto."],
+  ["Digital enrollment handoff exists.", "Ya existe una derivación digital para la inscripción."],
+  ["Intake has not been submitted.", "No se ha enviado el formulario de ingreso."],
+  ["Loading operations…", "Cargando operaciones…"],
+  ["Current location operations loaded.", "Se cargaron las operaciones de la sede actual."],
+  ["Verifying Management access…", "Verificando el acceso de gestión…"],
+  ["Loading pipeline cases…", "Cargando los expedientes de admisión…"],
+  ["No locations are assigned to this Management profile.", "Este perfil de gestión no tiene sedes asignadas."],
+  ["Unable to load pipeline history.", "No se pudo cargar el historial de admisiones."],
+  ["Loading enrollment flow…", "Cargando el proceso de inscripción…"],
+  ["Checking for returned Coach assessment…", "Buscando una evaluación devuelta por el entrenador…"],
+  ["Select an athlete first.", "Seleccione primero a un deportista."],
+  ["Complete every administrative resolution field.", "Complete todos los campos de la resolución administrativa."],
+  ["Recording administrative inactivity resolution…", "Registrando la resolución administrativa sobre la inactividad…"],
+  ["Loading…", "Cargando…"],
+  ["Gray", "Gris"],
+  ["White", "Blanco"],
+  ["Yellow", "Amarillo"],
+  ["Orange", "Naranja"],
+  ["Green", "Verde"],
+  ["Blue", "Azul"],
+  ["Purple", "Morado"],
+  ["Brown", "Marrón"],
+  ["Black", "Negro"],
+  ["Gray · Apprentice", "Gris · Apprentice"],
+  ["In stock", "Disponible"],
+  ["Low stock", "Existencias bajas"],
+  ["No stock matches these filters.", "No hay existencias que coincidan con estos filtros."],
+  ["No stock imported yet.", "Aún no se han importado existencias."],
+  ["No inventory movements recorded.", "No hay movimientos de inventario registrados."],
   ["Start time must use 24-hour HH:MM format.", "Use el formato HH:MM de 24 horas para la hora de inicio."],
   ["End time must use 24-hour HH:MM format.", "Use el formato HH:MM de 24 horas para la hora de finalización."],
   ["End time must be later than start time.", "La hora de finalización debe ser posterior a la de inicio."],
@@ -656,11 +713,26 @@ function mountPreferences(shell) {
 }
 
 // Only fixed template controls and application feedback. Never scan result rows or editable values.
-const operationFeedback = "#searchStatus,#inventoryStatus,#movementGuidance,#scheduleMessage,#scheduleViewLabel,#scheduleLocationStatus,#reportsStatus,#attendanceStatus";
+const operationFeedback = "#appointmentCount,#flowVisibleCount,#pageStatus,#logisticsStatus,#competitionStatus,#historyStatus,#flowStatus,#experienceValidationStatus,#inactivityResolutionStatus,#paperReportStatus,#coachRecoveryStatus,#searchStatus,#inventoryStatus,#movementGuidance,#scheduleMessage,#scheduleViewLabel,#scheduleLocationStatus,#reportsStatus,#attendanceStatus";
 const sessionLists = "#openSessions,#pendingSessions,#finalizedSessions";
 const reportLists = "#dailyBreakdown,#disciplineBreakdown,#recentFinalized";
 function operationalText(id, source) {
   let match;
+  if (id === "historyStatus" && (match = /^(\d+) of (\d+) cases shown\.$/.exec(source))) {
+    return `Expedientes mostrados: ${match[1]} de ${match[2]}.`;
+  }
+  if (id === "appointmentCount" && (match = /^(\d+) upcoming appointments?$/.exec(source))) {
+    return match[1] === "1" ? "1 próxima cita" : `${match[1]} próximas citas`;
+  }
+  if (id === "flowVisibleCount" && (match = /^(\d+) records?$/.exec(source))) {
+    return match[1] + (match[1] === "1" ? " registro" : " registros");
+  }
+  if (id === "flowStatus" && (match = /^(\d+) active enrollment cases loaded\.$/.exec(source))) {
+    return `Expedientes de inscripción activos cargados: ${match[1]}.`;
+  }
+  if (id === "pageStatus" && (match = /^(\d+) admissions requests loaded\.$/.exec(source))) {
+    return `Solicitudes de admisión cargadas: ${match[1]}.`;
+  }
   if (id === "reportsStatus" && (match = /^(\d+) finalized sessions? included\.$/.exec(source))) {
     return match[1] === "1" ? "Se incluyó 1 sesión finalizada." : `Se incluyeron ${match[1]} sesiones finalizadas.`;
   }
@@ -693,7 +765,7 @@ function renderPreferences(shell, settings) {
     es ? "Abrir navegación de gestión" : "Open management navigation");
   // Only owned static labels. Never translate identity, scope values or records.
   const labels = shell.querySelectorAll(`
-    ${operationFeedback}, #scheduleRows .schedule-action-btn, :is(${sessionLists}) :is(.session-fact > span,.status-pill,.detail-panel h3,.detail-panel > p.muted,.empty-state),
+    ${operationFeedback}, :is(#flowList,#flowDetail) :is(.flow-empty,.flow-next,.flow-actions a,.flow-metric span,.eyebrow,.flow-step-label,.flow-step small,.flow-history-disclosure summary,.flow-alert strong), #stockRows :is(td:first-child,td:nth-child(2),td:last-child),#movementRows td[colspan],:is(#filterColor,#movementColor) option,#scheduleRows .schedule-action-btn, :is(${sessionLists}) :is(.session-fact > span,.status-pill,.detail-panel h3,.detail-panel > p.muted,.empty-state),
     :is(${reportLists}) > .empty-state, #memberSearchForm :is(label,button),
     #movementForm :is(label,small,button), :is(#movementAction,#movementGroup,#filterGroup) option[value],
     #filterColor option[value=""], label:has(> :is(#filterGroup,#filterColor)),
@@ -755,7 +827,7 @@ function watchDisplay(shell) {
     const settings = shell.querySelector(".management-preferences");
     if (settings) renderPreferences(shell, settings);
   });
-  for (const target of shell.querySelectorAll([operationFeedback, sessionLists, reportLists, "#scheduleRows"].join(",") + ",#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
+  for (const target of shell.querySelectorAll([operationFeedback, sessionLists, reportLists, "#flowList,#flowDetail,#stockRows,#movementRows,#filterColor,#movementColor,#scheduleRows"].join(",") + ",#detailStatus,#collectPassPaymentButton,#formStatus,#errorState,#passAttendanceStatus,#passPaymentStatus,#coachConversationStatus,#coachConversationList,#status,.inbox-layout select")) {
     observer.observe(target, {childList:true, characterData:true, subtree:true});
   }
 }
