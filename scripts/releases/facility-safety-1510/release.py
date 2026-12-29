@@ -134,12 +134,24 @@ def verify_owned(row,run,manager):
         fields.get("reviewedBy")=={"stringValue":manager} and fields.get("reviewedAt",{}).get("timestampValue") and
         detail=={k:{"stringValue":v} for k,v in fixture_details(run).items()},"Facility record is not the exact synthetic write; refuse deletion")
     return row["updateTime"]
-def scoped_fixture(transport,publisher):
-    cfg=json.loads(os.environ.get("P0_STAGING_FIXTURES","{}")).get("roles",{})
-    password=os.environ.get("P0_STAGING_PASSWORD","")
+def fixture_roles(manifest,password):
+    # The protected P0 registry owns fixture identities. Do not copy a test-only
+    # Management UID into the installer. The actual staff record, role, location
+    # and synthetic Firebase Auth claim are still independently checked below.
+    need(isinstance(password,str) and len(password)>=12,"Protected synthetic fixture password unavailable")
+    cfg=manifest.get("roles",{})
+    need(isinstance(cfg,dict),"Missing protected staging fixture roles")
     roles={"management":cfg.get("management",{}),"coach":cfg.get("coach",{}),"outsider":{"uid":"staging-outsider-coach","email":"coach.outsider@example.invalid"},"athlete":cfg.get("athlete",{})}
-    need(len(password)>=12 and roles["management"].get("uid")=="staging-manager" and roles["coach"].get("uid")=="staging-coach-wrestling","Missing fixed synthetic staff")
-    need(len({r.get("uid") for r in roles.values()})==4,"Duplicate fixtures")
+    for role,entry in roles.items():
+        need(isinstance(entry,dict) and isinstance(entry.get("uid"),str) and isinstance(entry.get("email"),str)
+            and re.fullmatch(r"staging-[A-Za-z0-9_-]{1,120}",entry["uid"])
+            and re.fullmatch(r"[-+.\w]+@example\.(?:com|org|net|invalid)",entry["email"]), "Missing or invalid protected synthetic "+role+" fixture")
+    need(roles["coach"]["uid"]=="staging-coach-wrestling","Unexpected established Coach fixture")
+    need(len({r["uid"] for r in roles.values()})==4 and len({r["email"].lower() for r in roles.values()})==4,"Duplicate fixture identities")
+    return roles
+def scoped_fixture(transport,publisher):
+    password=os.environ.get("P0_STAGING_PASSWORD","")
+    roles=fixture_roles(json.loads(os.environ.get("P0_STAGING_FIXTURES","{}")),password)
     code,raw=public("/assets/js/runtime-environment.js")
     runtime=raw.decode();match=re.search(r'runtimeFirebaseConfig\s*=\s*Object\.freeze\((\{[\s\S]*?\})\)',runtime)
     need(code==200 and match and re.search(r'runtimeEnvironment\s*=\s*"staging"',runtime),"Staging Firebase config missing")

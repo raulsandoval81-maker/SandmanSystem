@@ -26,11 +26,21 @@ export function allowed(req,mode,run){
  const detail=fixture(run);
  return mode==="management"&&exactKeys(d,["action","locationId","revision","confirmed","details"])&&d.action==="save"&&d.locationId===locationId&&d.revision===0&&d.confirmed===true&&exactKeys(d.details,Object.keys(detail))&&Object.keys(detail).every(k=>detail[k]===d.details[k]);
 }
+export function browserFixtures(manifest,password){
+ assert.ok(typeof password==="string"&&password.length>=12,"Protected synthetic fixture password unavailable");
+ const cfg=manifest?.roles;
+ for(const role of ["management","coach","athlete"]){
+  assert.match(cfg?.[role]?.uid||"",/^staging-[A-Za-z0-9_-]{1,120}$/,"Invalid protected "+role+" UID");
+  assert.match(cfg[role].email||"",/^[-+.\w]+@example\.(com|org|net|invalid)$/,"Invalid protected "+role+" email");
+ }
+ assert.equal(cfg.coach.uid,"staging-coach-wrestling");
+ assert.equal(new Set([cfg.management.uid,cfg.coach.uid,cfg.athlete.uid,"staging-outsider-coach"]).size,4);
+ assert.equal(new Set([cfg.management.email.toLowerCase(),cfg.coach.email.toLowerCase(),cfg.athlete.email.toLowerCase(),"coach.outsider@example.invalid"]).size,4);
+ return cfg;
+}
 async function main(){
- const run=process.env.FACILITY_TEST_RUN,details=fixture(run);
- const cfg=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}").roles,password=process.env.P0_STAGING_PASSWORD;
- assert.equal(cfg.management.uid,"staging-manager");assert.equal(cfg.coach.uid,"staging-coach-wrestling");
- assert.ok(password?.length>=12);
+ const run=process.env.FACILITY_TEST_RUN,details=fixture(run),password=process.env.P0_STAGING_PASSWORD;
+ const cfg=browserFixtures(JSON.parse(process.env.P0_STAGING_FIXTURES||"{}"),password);
  const {chromium}=await import(pathToFileURL(process.env.P0_PLAYWRIGHT).href);
  const browser=await chromium.launch({headless:true});
  try{
