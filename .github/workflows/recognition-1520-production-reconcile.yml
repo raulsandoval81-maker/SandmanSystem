@@ -1,0 +1,95 @@
+name: Recognition 1522 interrupted production read-only reconciliation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/recognition-1520-production-reconcile.yml'
+      - 'scripts/releases/recognition-1516/production_reconcile.py'
+      - 'scripts/releases/recognition-1516/production_reconcile_test.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      confirm_failure:
+        type: string
+        required: true
+      reconcile_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: recognition-1520-production-reconcile
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify pinned audit, staging and interrupted release artifacts without credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fetch() {
+            local id="$1" run="$2" head="$3" file="$4" digest="$5"
+            test "$(gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/$id" --jq '.workflow_run | [.id,.head_sha] | @tsv')" = "$(printf '%s\t%s' "$run" "$head")"
+            gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$file"
+            echo "$digest  $RUNNER_TEMP/$file" | sha256sum -c
+          }
+          fetch 18189750895 52626147578 3ba0e9748107ef3f4ab4be5f5eb23bad101e74ce audit.zip cb9dba51998efa48860fa4d60eb86562b3bd9ffa5d8a288f9bf406927fda9a46
+          fetch 18186016799 52618358586 630fa71b102e6d30e198469966dfa928c59e2507 stage.zip fd0b75dcc14f732430673b53204d8677013dea8644e926abebf835732135976d
+          fetch 18190780988 52628988920 d2d92011645474fd1e3c0964f9eacd27f4a411a2 failure.zip e4e5da62ab6f6e4a1433eba7e1fe6cc7f48fa2475ce6bc47ad7d7a32749d753c
+          RECOGNITION_FAILURE_RECEIPT="$RUNNER_TEMP/failure.zip" python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'production_reconcile_test.py'
+          python3 scripts/releases/recognition-1516/production_reconcile.py verify "$RUNNER_TEMP/audit.zip" "$RUNNER_TEMP/stage.zip" "$RUNNER_TEMP/failure.zip"
+  reconcile:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '630fa71b102e6d30e198469966dfa928c59e2507' && inputs.confirm_head == github.sha && inputs.confirm_failure == 'e4e5da62ab6f6e4a1433eba7e1fe6cc7f48fa2475ce6bc47ad7d7a32749d753c' && inputs.reconcile_approval == 'READ_ONLY_RECONCILE_RECOGNITION_1522'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve same evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18189750895/zip" > "$RUNNER_TEMP/audit.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799/zip" > "$RUNNER_TEMP/stage.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18190780988/zip" > "$RUNNER_TEMP/failure.zip"
+          python3 scripts/releases/recognition-1516/production_reconcile.py verify "$RUNNER_TEMP/audit.zip" "$RUNNER_TEMP/stage.zip" "$RUNNER_TEMP/failure.zip"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Compare exact source archives, serving revisions, permissions and unchanged Hosting, without writes
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          CONFIRM_FAILURE: ${{ inputs.confirm_failure }}
+          RECONCILE_APPROVAL: ${{ inputs.reconcile_approval }}
+        run: python3 scripts/releases/recognition-1516/production_reconcile.py audit "$RUNNER_TEMP/audit.zip" "$RUNNER_TEMP/stage.zip" "$RUNNER_TEMP/failure.zip" "$RUNNER_TEMP/recognition-reconcile"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recognition-1522-reconciliation
+          path: ${{ runner.temp }}/recognition-reconcile
+          if-no-files-found: warn
+          retention-days: 7
