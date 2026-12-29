@@ -1,0 +1,107 @@
+name: Emergency Safety 1506 protected production read-only preflight
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/emergency-safety-1506-production-readonly.yml'
+      - 'scripts/releases/emergency-safety-1506/production_preflight.py'
+      - 'scripts/releases/emergency-safety-1506/test_production_preflight.py'
+      - 'scripts/releases/emergency-safety-1506/production_safety_rules.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      audit_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: emergency-safety-1506-production-readonly
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify actual staging receipt and nonmutating API policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18152788569/zip" > "$RUNNER_TEMP/safety-stage85.zip"
+          echo "9cfe3377c60d7ba93fae96c8731e08b3f7509dc391516563cc2aa71c057bfa82  $RUNNER_TEMP/safety-stage85.zip" | sha256sum -c
+          python3 -m unittest discover -s scripts/releases/emergency-safety-1506 -p 'test_production_preflight.py'
+          python3 - <<'PY'
+          import os,pathlib,sys
+          sys.path.insert(0,'scripts/releases/emergency-safety-1506')
+          import production_preflight as p
+          p.acceptance((pathlib.Path(os.environ['RUNNER_TEMP'])/'safety-stage85.zip').read_bytes())
+          print('Verified completed staging recovery with desktop, mobile, access and cleanup.')
+          PY
+  audit:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '66d5b2c3e4fd0876e14d17818b2224f9769754d0' && inputs.confirm_head == github.sha && inputs.audit_approval == 'READ_ONLY_EMERGENCY_SAFETY_1506'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify receipt and build immutable single-callable package before credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18152788569/zip" > "$RUNNER_TEMP/safety-stage85.zip"
+          python3 scripts/releases/emergency-safety-1506/production_preflight.py package "$RUNNER_TEMP/safety-candidate" "$RUNNER_TEMP/safety-stage85.zip"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read live function inventory, permissions, Hosting rollback and rules only
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          SAFETY_PHASE: ${{ inputs.audit_approval }}
+        run: python3 scripts/releases/emergency-safety-1506/production_preflight.py audit "$RUNNER_TEMP/safety-candidate" "$RUNNER_TEMP/safety-stage85.zip" "$RUNNER_TEMP/safety-production-audit"
+      - name: Test copied active access rules in isolated local emulator only
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/safety-production-audit"
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$RUNNER_TEMP/safety-rules.jar"
+          env -u GOOGLE_APPLICATION_CREDENTIALS -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE java -jar "$RUNNER_TEMP/safety-rules.jar" --host=127.0.0.1 --port=8878 --project_id=demo-emergency-safety-rules --rules="$root/active.firestore.rules" >"$RUNNER_TEMP/safety-rules-emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -s --max-time 1 http://127.0.0.1:8878/ >/dev/null; then break; fi; sleep .5; done
+          env -u GOOGLE_APPLICATION_CREDENTIALS -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE FIRESTORE_EMULATOR_HOST=127.0.0.1:8878 GCLOUD_PROJECT=demo-emergency-safety-rules python3 scripts/releases/emergency-safety-1506/production_safety_rules.py "$root/active.firestore.rules" "$root/rules-proof.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emergency-safety-1506-production-readonly
+          path: ${{ runner.temp }}/safety-production-audit
+          if-no-files-found: warn
+          retention-days: 7
