@@ -30,6 +30,15 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(new[len(prefix):].strip().startswith("facility-safety-1510-stage:"))
         self.assertEqual(new.count("\n  facility-safety-1510-stage:"),1)
         self.assertNotIn("sandmandashboard",new[len(prefix):])
+    def test_management_identity_comes_from_protected_fixture_manifest(self):
+        cfg={"roles":{"management":{"uid":"staging-management-existing","email":"management@example.invalid"},
+                      "coach":{"uid":"staging-coach-wrestling","email":"coach@example.invalid"},
+                      "athlete":{"uid":"staging-athlete","email":"athlete@example.invalid"}}}
+        self.assertEqual(r.fixture_roles(cfg,"fixture-password-only")["management"]["uid"],"staging-management-existing")
+        for entry in [{"uid":"real-manager","email":"management@example.invalid"},{"uid":"staging-management-existing","email":"person@real.com"},{"uid":"staging-coach-wrestling","email":"management@example.invalid"},{"uid":"staging-management-existing","email":"coach@example.invalid"},{}]:
+            with self.subTest(entry=entry),self.assertRaises(RuntimeError):
+                r.fixture_roles({"roles":{**cfg["roles"],"management":entry}},"fixture-password-only")
+        with self.assertRaisesRegex(RuntimeError,"password unavailable"):r.fixture_roles(cfg,"")
     def test_exact_synthetic_cleanup_ownership(self):
         self.assertEqual(r.verify_owned(owned(),RUN,MANAGER),"2026-12-29T00:00:00Z")
         for name,value in (("revision",{"integerValue":"2"}),("reviewedBy",{"stringValue":"someone"}),("locationId",{"stringValue":r.LP}),("details",{"mapValue":{"fields":{"address":{"stringValue":"real"}}}})):
