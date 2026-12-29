@@ -1,0 +1,101 @@
+name: Recognition 1520 protected production source-only release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/recognition-1520-production.yml'
+      - 'scripts/releases/recognition-1516/production_release.py'
+      - 'scripts/releases/recognition-1516/production_release_test.py'
+      - 'scripts/releases/recognition-1516/production-live-package.test.mjs'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_application:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      confirm_audit:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: recognition-1520-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact stage and audit artifacts; test with no cloud credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799/zip" > "$RUNNER_TEMP/recognition-stage.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18189750895/zip" > "$RUNNER_TEMP/recognition-audit.zip"
+          export RECOGNITION_STAGE="$RUNNER_TEMP/recognition-stage.zip" RECOGNITION_AUDIT="$RUNNER_TEMP/recognition-audit.zip"
+          python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'production_release_test.py'
+          python3 scripts/releases/recognition-1516/production_release.py verify "$RECOGNITION_AUDIT" "$RECOGNITION_STAGE"
+          node --check scripts/releases/recognition-1516/production-live-package.test.mjs
+          python3 scripts/releases/recognition-1516/release.py package "$RUNNER_TEMP/recognition-package"
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_application == '630fa71b102e6d30e198469966dfa928c59e2507' && inputs.confirm_head == github.sha && inputs.confirm_audit == 'cb9dba51998efa48860fa4d60eb86562b3bd9ffa5d8a288f9bf406927fda9a46' && inputs.release_approval == 'APPROVE_RECOGNITION_1520_SOURCE_ONLY'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download same reviewed evidence and compile exact candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18186016799/zip" > "$RUNNER_TEMP/recognition-stage.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18189750895/zip" > "$RUNNER_TEMP/recognition-audit.zip"
+          python3 scripts/releases/recognition-1516/production_release.py verify "$RUNNER_TEMP/recognition-audit.zip" "$RUNNER_TEMP/recognition-stage.zip"
+          python3 scripts/releases/recognition-1516/release.py package "$RUNNER_TEMP/recognition-package"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Recheck source and rollback, prove live package locally, update only Recognition source and four Hosting files
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_APP: ${{ inputs.confirm_application }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          CONFIRM_AUDIT: ${{ inputs.confirm_audit }}
+          RECOGNITION_PHASE: ${{ inputs.release_approval }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/recognition-live-compatibility"
+          python3 scripts/releases/recognition-1516/production_release.py release "$RUNNER_TEMP/recognition-audit.zip" "$RUNNER_TEMP/recognition-stage.zip" "$RUNNER_TEMP/recognition-package" "$RUNNER_TEMP/recognition-live-compatibility" "$RUNNER_TEMP/recognition-release.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recognition-1520-production-receipt
+          path: ${{ runner.temp }}/recognition-release.jsonl
+          if-no-files-found: warn
+          retention-days: 7
