@@ -415,3 +415,6 @@ export { bulletin } from "./modules/parent/bulletin";
 export { safetyReports } from "./safeguarding/safetyReports";
 
 export { scheduleChangeNotices } from "./modules/parent/scheduleChangeNotices";
+
+// Read-only, roster-authorized Emergency Lookup.
+export { getCoachSafetyProfile } from "./modules/getCoachSafetyProfile";

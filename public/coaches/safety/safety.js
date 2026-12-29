@@ -1,14 +1,17 @@
+import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js";
 import {
-  db,
-  ensureSignedIn,
-  collection,
-  query,
-  where,
-  getDocs,
-  limit
+  ensureSignedIn, functions, httpsCallable, auth
 } from "/assets/js/firebase-init.js";
 
 await ensureSignedIn();
+
+const readSafetyProfile = httpsCallable(functions, "getCoachSafetyProfile");
+let lookupGeneration = 0;
+auth.onAuthStateChanged(() => {
+  lookupGeneration++;
+  const panel = document.getElementById("profileBox") || document.getElementById("safetyProfile");
+  if (panel) { panel.classList.add("hidden"); panel.replaceChildren(); }
+});
 
 const athleteIdInput =
   document.getElementById("athleteSearch") ||
@@ -49,6 +52,10 @@ async function findAthlete(term) {
   const clean = String(term || "").trim();
   const upper = clean.toUpperCase();
 
+  const roster = await getScopedCoachAthletes();
+  const direct = roster.docs.find(item => item.id === clean || item.id === upper);
+  if (direct) return { ...direct.data(), id: direct.id };
+
   const checks = [
     ["uid", upper],
     ["uidCode", upper],
@@ -57,36 +64,21 @@ async function findAthlete(term) {
     ["publicName", clean],
     ["name", clean]
   ];
-
-  for (const [field, value] of checks) {
-    if (!value) continue;
-
-    const snap = await getDocs(
-      query(
-        collection(db, "athletes"),
-        where(field, "==", value),
-        limit(1)
-      )
-    );
-
-    if (!snap.empty) {
-      const docSnap = snap.docs[0];
-      return {
-        id: docSnap.id,
-        ...docSnap.data()
-      };
-    }
-  }
+  const matches = roster.docs.filter(item => checks.some(([field, value]) => item.data()[field] === value));
+  if (matches.length > 1) throw Object.assign(new Error("Multiple athletes match"), { code: "ambiguous-athlete" });
+  if (matches.length === 1) return { ...matches[0].data(), id: matches[0].id };
 
   return null;
 }
 
-function renderProfile(a) {
+function renderProfile(a, safety) {
   safetyProfile.classList.remove("hidden");
 
   const parent = a.parent || {};
-  const emergency = a.emergency || {};
-  const medical = a.medical || a.medicalNotes || "";
+  const emergency = safety.emergency || {};
+  const medical = /^none$/i.test(safety.medical || "") ? "None reported" : safety.medical || "";
+  const source = value => value === "enrollment" ? "Approved enrollment (confirm current)"
+    : value === "athlete" ? "Athlete record (confirm current)" : "Not recorded";
 
   safetyProfile.innerHTML = `
     <h3>Safety Profile</h3>
@@ -96,19 +88,31 @@ function renderProfile(a) {
     ${row("DOB / Age", a.dob || a.age || "")}
 
     ${row("Parent / Guardian", parent.name || a.parentName || "")}
-    ${row("Parent Phone", parent.phoneDigits || parent.phone || a.parentPhone || "")}
+    ${row("Parent Phone", parent.phoneDigits || parent.phone || a.parentPhoneDigits || a.parentPhone || "")}
     ${row("Parent Email", parent.email || a.parentEmail || "")}
 
-    ${row("Emergency Contact", emergency.name || a.emergencyName || "")}
-    ${row("Emergency Phone", emergency.phoneDigits || emergency.phone || a.emergencyPhone || "")}
+    ${row("Emergency Contact", emergency.name || "Not recorded")}
+    ${row("Emergency Phone", emergency.phone || "Not recorded")}
 
-    ${row("Medical Notes", medical)}
+    ${row("Emergency Contact Source", source(safety.emergencySource))}
+    ${row("Medical Notes", medical || "Not recorded")}
+    ${row("Medical Notes Source", source(safety.medicalSource))}
+    ${safety.enrollmentStatus === "ambiguous" ? row("Enrollment", "Multiple matching records. Ask Management to verify.") : ""}
+    <p class="profile-note">Confirm that safety information is current with the athlete or family.</p>
     ${row("Team / Location", a.team?.name || a.teamName || a.locationId || "")}
   `;
 }
 
 lookupBtn?.addEventListener("click", async () => {
+  const generation = ++lookupGeneration;
+  const uid = auth.currentUser?.uid;
   const term = athleteIdInput?.value?.trim() || "";
+  safetyProfile?.classList.add("hidden");
+  safetyProfile?.replaceChildren();
+  if (!uid || auth.currentUser?.isAnonymous) {
+    setStatus("Coach sign-in required.", true);
+    return;
+  }
 
   if (!term) {
     setStatus("Enter athlete UID, tag, or name.", true);
@@ -121,15 +125,21 @@ lookupBtn?.addEventListener("click", async () => {
 
     const athlete = await findAthlete(term);
 
+    if (generation !== lookupGeneration || auth.currentUser?.uid !== uid) return;
     if (!athlete) {
       setStatus("No athlete found.", true);
       return;
     }
 
-    renderProfile(athlete);
+    const result = await readSafetyProfile({ athleteId: athlete.id });
+    if (generation !== lookupGeneration || auth.currentUser?.uid !== uid) return;
+    if (result.data?.athleteId !== athlete.id) throw new Error("Safety profile mismatch.");
+    renderProfile(athlete, result.data);
     setStatus("Safety profile loaded.");
   } catch (err) {
-    console.error("[safety] lookup failed:", err);
-    setStatus("Lookup failed. Check console.", true);
+    if (generation !== lookupGeneration || auth.currentUser?.uid !== uid) return;
+    safetyProfile?.classList.add("hidden");
+    safetyProfile?.replaceChildren();
+    setStatus(err?.code === "ambiguous-athlete" ? "Multiple athletes match. Enter the exact Sandman ID." : "Safety information unavailable. Confirm with the family or Management.", true);
   }
 });
