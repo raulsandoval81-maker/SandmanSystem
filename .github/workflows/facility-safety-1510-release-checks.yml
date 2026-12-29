@@ -1,0 +1,37 @@
+name: Facility Safety 1510 release checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/releases/facility-safety-1510/**'
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
+      - '.github/workflows/facility-safety-1510-release-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify immutable application, release boundaries and exact compiled package (no credentials)
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/releases/facility-safety-1510 -p 'test_*.py'
+          node --test scripts/releases/facility-safety-1510/browser_policy.test.mjs
+          python3 - <<'PY'
+          import importlib.util,pathlib,os
+          p=pathlib.Path('scripts/releases/facility-safety-1510/release.py').resolve()
+          spec=importlib.util.spec_from_file_location('release',p)
+          r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'facility-offline'
+          raw=r.package(work);(work/'source.zip').write_bytes(raw)
+          assert r.verify_package(work)==raw
+          print('Exact package:',r.sha(raw))
+          PY

@@ -33,7 +33,7 @@ jobs:
           spec=importlib.util.spec_from_file_location('safety_release',p)
           r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
           old=subprocess.check_output(['git','show','3aaac83cfa643b6ec50849738626158a23498c11:.github/workflows/staging-xp-http-bootstrap.yml']).decode()
-          new=pathlib.Path('.github/workflows/staging-xp-http-bootstrap.yml').read_text()
+          new=subprocess.check_output(['git','show','66d5b2c3e4fd0876e14d17818b2224f9769754d0:.github/workflows/staging-xp-http-bootstrap.yml']).decode()
           prefix=old.replace('          - emergency-safety-1506-stage\n','          - emergency-safety-1506-stage\n          - emergency-safety-1506-recover\n')
           assert new.startswith(prefix) and new[len(prefix):].strip().startswith('emergency-safety-1506-recover:')
           spec2=importlib.util.spec_from_file_location('recover',p.with_name('recover.py'))

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Logistics | Sandman Management</title>
+  <link rel="stylesheet" href="/assets/css/management-ui.css">
+  <link rel="stylesheet" href="./logistics.css">
+  <link rel="stylesheet" href="/management/hub/management.css">
+</head>
+<body data-management-area="logistics">
+  <main class="logistics-wrap">
+    <header class="logistics-header">
+      <p class="eyebrow">Operations · Logistics</p>
+      <h1>Daily Operations</h1>
+      <p>Location-scoped visibility for today’s practice activity and operational follow-up.</p>
+      <p id="logisticsScope" class="identity">Verifying Management access…</p>
+    </header>
+
+    <details class="management-page-guide">
+      <summary>
+        <span>How this page works</span>
+        <span class="management-page-guide__hint" aria-hidden="true">Instructions</span>
+      </summary>
+
+      <div class="management-page-guide__body">
+        <div class="management-page-guide__section">
+          <strong>Purpose</strong>
+          <p>Provide a location-scoped daily operations view so Management can see what needs coordination now.</p>
+        </div>
+        <div class="management-page-guide__section">
+          <strong>What you do here</strong>
+          <p>Review active practices, attendance exceptions, and the current schedule status, then open the owning workspace when follow-up is required.</p>
+        </div>
+        <div class="management-page-guide__section">
+          <strong>What happens next</strong>
+          <p>Attendance issues continue in Attendance, schedule changes continue in Schedule, and other operational work remains in the workspace that owns that action.</p>
+        </div>
+        <div class="management-page-guide__section">
+          <strong>Authority</strong>
+          <p>Management owns operational coordination and escalation. Each underlying action remains controlled by its source workspace, such as Schedule or Attendance; Logistics does not override those authorities.</p>
+        </div>
+        <div class="management-page-guide__section">
+          <strong>Important</strong>
+          <p>Logistics is a coordination surface. It should not duplicate controls that belong to Schedule, Attendance, Reports, Billing, or athlete progression.</p>
+        </div>
+      </div>
+    </details>
+
+    <p id="logisticsStatus" class="status-line" role="status" aria-live="polite">Loading operations…</p>
+    <section class="operations-grid" aria-label="Current operational status">
+      <article class="operation-card"><p class="eyebrow">Practices</p><strong id="activePracticeCount">0</strong><h2>Active Sessions</h2><p>Practices currently open at your authorized location.</p><a class="button button-secondary" href="/management/attendance/">Open Attendance</a></article>
+      <article class="operation-card"><p class="eyebrow">Exceptions</p><strong id="pendingReviewCount">0</strong><h2>Pending Review</h2><p>Sessions waiting for Coach attendance verification.</p><a class="button button-secondary" href="/management/attendance/">Review Status</a></article>
+      <article class="operation-card"><p class="eyebrow">Schedule</p><strong>Today</strong><h2>Location Schedule</h2><p>Use the official schedule workspace for classes, rooms, and published times.</p><a class="button button-secondary" href="/management/schedule/">Open Schedule</a></article>
+    </section>
+    <section class="notice-panel"><p class="eyebrow">Inventory</p><h2>Shirt Stockroom</h2><p>Manage physical shirt counts, receipts, athlete issuance and stock corrections in the dedicated inventory ledger.</p><a class="button button-secondary" href="/management/inventory/">Open Inventory</a></section>
+    <section class="notice-panel"><p class="eyebrow">Operational Notes</p><h2>Coordination Workspace</h2><p>Additional room readiness, staffing, equipment, and facility notices can be added here in a later operational phase. This V1 does not duplicate Schedule, Attendance, or Reports controls.</p></section>
+  </main>
+  <script type="module" src="/management/shared/management-shell.js"></script>
+  <script type="module" src="./logistics.js"></script>
+</body>
+</html>
