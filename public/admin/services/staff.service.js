@@ -1,8 +1,4 @@
-import { db, functions, httpsCallable } from "/assets/js/firebase-init.js";
-import {
-  collection,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { db, functions, httpsCallable, collection, getDocs } from "/assets/js/firebase-init.js";
 import { normalizeStaffContext } from "/assets/js/staff-context.js";
 
 const ALLOWED_ROLES = new Set([
