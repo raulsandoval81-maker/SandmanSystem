@@ -1,4 +1,5 @@
-import json,unittest
+import json,unittest,tempfile
+from pathlib import Path
 import production_preflight as p
 class Checks(unittest.TestCase):
     def test_context(self):
@@ -30,4 +31,49 @@ class Checks(unittest.TestCase):
         class Bad:
             def list(self,url,key):return [{"name":p.TARGET}]
         with self.assertRaises(RuntimeError):p.inventory(Bad())
+    def test_component_drift_reports_every_changed_function_and_field(self):
+        class Fake:
+            def __init__(self,new=False):self.new=new
+            def list(self,url,key):
+                if url.startswith(p.CF1):
+                    return [{"name":p.PARENT+"/functions/"+("added" if self.new else "removed"),"status":"ACTIVE"}]
+                return [{"name":p.PARENT+"/functions/one","state":"ACTIVE","serviceConfig":{"revision":"same","environmentVariables":{"TOKEN":"secret after" if self.new else "secret before"}}},
+                        {"name":p.PARENT+"/functions/two","state":"ACTIVE","serviceConfig":{"revision":"next" if self.new else "old"}},
+                        {"name":p.PARENT+"/functions/unchanged","state":"ACTIVE"}]
+        old_fields={};new_fields={}
+        before=p.inventory(Fake(),old_fields);after=p.inventory(Fake(True),new_fields)
+        report=p.drift_report(before,after,{"version":"A","inventorySha256":"old"},{"version":"B","inventorySha256":"new"},{"pointer":"a"},{"pointer":"b"},old_fields,new_fields)
+        self.assertEqual(report["functions"]["v1"]["added"],[p.PARENT+"/functions/added"])
+        self.assertEqual(report["functions"]["v1"]["removed"],[p.PARENT+"/functions/removed"])
+        changed=report["functions"]["v2"]["changed"]
+        self.assertEqual(set(changed),{p.PARENT+"/functions/one",p.PARENT+"/functions/two"})
+        self.assertIn("serviceConfig.environmentVariables",changed[p.PARENT+"/functions/one"]["configurationFields"])
+        self.assertIn("revision",changed[p.PARENT+"/functions/two"]["summaryFields"])
+        self.assertEqual(report["hostingFields"],["inventorySha256","version"])
+        self.assertEqual(report["rulesFields"],["pointer"])
+        self.assertNotIn("TOKEN",json.dumps(report));self.assertNotIn("secret",json.dumps(report))
+    def test_strict_gate_never_produces_receipt_for_drift(self):
+        current={"v1":{},"v2":{"function":{"configurationSha256":"first","state":"ACTIVE"}}}
+        next_inv={"v1":{},"v2":{"function":{"configurationSha256":"second","state":"ACTIVE"}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            for i,after,host_after,rule_after in [(1,next_inv,{"version":"same"},{"pointer":"same"}),(2,current,{"version":"different"},{"pointer":"same"}),(3,current,{"version":"same"},{"pointer":"different"})]:
+                out=Path(tmp)/str(i)
+                with self.assertRaisesRegex(RuntimeError,"Production baseline changed"):
+                    p.verify_baseline(out,current,after,{"version":"same"},host_after,{"pointer":"same"},rule_after,{}, {})
+                self.assertEqual({x.name for x in out.iterdir()},{"drift.json"})
+                diag=json.loads((out/"drift.json").read_text())
+                self.assertEqual(diag["status"],"BLOCKED_PRODUCTION_BASELINE_DRIFT")
+                self.assertFalse(diag["deploymentAuthorized"]);self.assertFalse(diag["cloudWrites"])
+            ok=Path(tmp)/"ok"
+            p.verify_baseline(ok,current,current,{"version":"same"},{"version":"same"},{"pointer":"same"},{"pointer":"same"},{},{})
+            self.assertFalse(ok.exists())
+    def test_no_fingerprint_data_on_success_receipt_schema(self):
+        class Fake:
+            def list(self,url,key):return [{"name":p.PARENT+"/functions/example","state":"ACTIVE","serviceConfig": {"revision":"r","environmentVariables":{"private":"secret"}}}] if url.startswith(p.CF2) else []
+        fields={}
+        before=p.inventory(Fake());after=p.inventory(Fake(),fields)
+        self.assertEqual(before,after)
+        row=after["v2"][p.PARENT+"/functions/example"]
+        self.assertEqual(set(row),{"configurationSha256","revision","updateTime","state"})
+        self.assertNotIn("secret",json.dumps(fields));self.assertNotIn("private",json.dumps(fields))
 if __name__=="__main__":unittest.main()

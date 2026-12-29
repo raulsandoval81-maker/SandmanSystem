@@ -128,7 +128,16 @@ def verify_project(a):
     need(p.get("projectId")==PROJECT and str(p.get("projectNumber"))==NUMBER and p.get("lifecycleState")=="ACTIVE","Wrong production project")
     s=a.request(HOST+f"projects/{PROJECT}/sites/{SITE}")
     need(s.get("name") in {f"projects/{PROJECT}/sites/{SITE}",f"projects/{NUMBER}/sites/{SITE}"},"Wrong production Hosting site")
-def inventory(a):
+def field_fingerprints(row):
+    """Hash field values, not keys inside private maps. No raw config is persisted."""
+    out={}
+    for key,value in row.items():
+        out[key]=digest(value)
+        if key in ("buildConfig","serviceConfig") and isinstance(value,dict):
+            for sub,contents in value.items():
+                out[key+"."+sub]=digest(contents)
+    return out
+def inventory(a,fingerprints=None):
     result={}
     for api in (CF1,CF2):
         rows=a.list(api+f"projects/{PROJECT}/locations/-/functions","functions")
@@ -138,9 +147,37 @@ def inventory(a):
             need(re.fullmatch(r"projects/(?:sandmandashboard|889326401061)/locations/[a-z0-9-]+/functions/[A-Za-z0-9_-]+",name) and name not in inv,"Unexpected Function inventory row")
             need(not name.endswith("/getCoachSafetyProfile"),"Safety callable already exists")
             inv[name]={"configurationSha256":digest(row),"revision":row.get("serviceConfig",{}).get("revision"),"updateTime":row.get("updateTime"),"state":row.get("state",row.get("status"))}
+            if fingerprints is not None:
+                fingerprints.setdefault("v1" if api==CF1 else "v2",{})[name]=field_fingerprints(row)
         result["v1" if api==CF1 else "v2"]=inv
     need(result["v2"],"Production inventory is empty")
     return result
+def drift_report(before,after,host_before,host_after,rule_before,rule_after,fields_before,fields_after):
+    """Describe strict mismatches without storing function configuration, secrets or record data."""
+    changes={}
+    for generation in ("v1","v2"):
+        old=before[generation];new=after[generation]
+        changed={}
+        for name in sorted(old.keys() & new.keys()):
+            if old[name]==new[name]:continue
+            old_fields=fields_before.get(generation,{}).get(name,{})
+            new_fields=fields_after.get(generation,{}).get(name,{})
+            changed[name]={"summaryFields":sorted(k for k in old[name].keys()|new[name].keys() if old[name].get(k)!=new[name].get(k)),
+                           "configurationFields":sorted(k for k in old_fields.keys()|new_fields.keys() if old_fields.get(k)!=new_fields.get(k))}
+        added=sorted(new.keys()-old.keys());removed=sorted(old.keys()-new.keys())
+        if added or removed or changed:changes[generation]={"added":added,"removed":removed,"changed":changed}
+    host_fields=sorted(k for k in host_before.keys()|host_after.keys() if host_before.get(k)!=host_after.get(k))
+    rule_fields=sorted(k for k in rule_before.keys()|rule_after.keys() if rule_before.get(k)!=rule_after.get(k))
+    return {"functions":changes,"hostingFields":host_fields,"rulesFields":rule_fields}
+def fail_drift(out,report):
+    # A blocked attempt never produces a passing receipt or candidate package artifact.
+    out.mkdir(parents=True,exist_ok=False)
+    (out/"drift.json").write_text(json.dumps({"status":"BLOCKED_PRODUCTION_BASELINE_DRIFT","project":PROJECT,"application":APP,"cloudWrites":False,"deploymentAuthorized":False,"differences":report},sort_keys=True,indent=2)+"\n")
+    print(json.dumps({"status":"BLOCKED_PRODUCTION_BASELINE_DRIFT","differences":report},sort_keys=True),flush=True)
+    raise RuntimeError("Production baseline changed during inspection")
+def verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after):
+    if after!=before or host_after!=host or rule_after!=rule:
+        fail_drift(out,drift_report(before,after,host,host_after,rule,rule_after,fields_before,fields_after))
 def public(origin,path):
     need(origin in ORIGINS and path in BASELINES,"Unexpected public verification")
     with build_opener(NoRedirect()).open(Request(origin+path+"?preflight=safety1506",headers={"Cache-Control":"no-cache"}),timeout=30) as res:return res.read()
@@ -185,7 +222,7 @@ def audit(candidate,stage,out):
     from google.auth.transport.requests import Request as GoogleRequest
     credentials,_=google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
     credentials.refresh(GoogleRequest());a=Reader(credentials.token)
-    verify_project(a);before=inventory(a)
+    verify_project(a);fields_before={};before=inventory(a,fields_before)
     for uri in (CF1+TARGET,CF2+TARGET,RUN+SERVICE):a.absent(uri)
     witness=a.request(CF2+WITNESS)
     need(witness.get("name")==WITNESS and witness.get("state")=="ACTIVE" and witness.get("environment")=="GEN_2","Production read-callable identity witness unavailable")
@@ -193,7 +230,13 @@ def audit(candidate,stage,out):
     host,config,files=hosting(a);rule,raw=rules(a)
     for origin in ORIGINS:
         for path,h in BASELINES.items():need(sha(public(origin,path))==h,"Production public baseline changed: "+path)
-    need(inventory(a)==before and hosting(a)[0]==host and rules(a)[0]==rule,"Production baseline changed during inspection")
+    # Same strict comparisons as before; collect every component independently
+    # instead of short-circuiting on the first mismatch. No retry or relaxation.
+    fields_after={}
+    after=inventory(a,fields_after)
+    host_after=hosting(a)[0]
+    rule_after=rules(a)[0]
+    verify_baseline(out,before,after,host,host_after,rule,rule_after,fields_before,fields_after)
     out.mkdir(parents=True,exist_ok=False)
     for fn,obj in (("function-inventory.json",before),("hosting-rollback.json",{"metadata":host,"config":config,"files":files})):
         (out/fn).write_text(json.dumps(obj,sort_keys=True,indent=2)+"\n")
