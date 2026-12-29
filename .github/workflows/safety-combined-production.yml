@@ -1,0 +1,169 @@
+name: Combined Safety 1506 and 1510 protected two-phase release
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/safety-combined-production.yml'
+      - 'scripts/releases/safety-combined-production/**'
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        required: true
+        options: [private-create, publish-hosting]
+      confirm_project:
+        type: choice
+        required: true
+        options: [sandmandashboard]
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+      private_artifact_id:
+        type: string
+        description: Successful private-create artifact ID (publish only)
+        required: false
+      private_artifact_sha256:
+        type: string
+        description: Exact private-create artifact digest (publish only)
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: safety-combined-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Retrieve exact read-only audits and signed-in staging receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/safety-evidence"
+          mkdir "$root"
+          gh api /repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18170823690/zip > "$root/emergency-audit.zip"
+          gh api /repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18173160150/zip > "$root/facility-audit.zip"
+          gh api /repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18152788569/zip > "$root/emergency-stage.zip"
+          gh api /repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18164516177/zip > "$root/facility-stage.zip"
+          SAFETY_EVIDENCE_DIR="$root" python3 -m unittest discover -s scripts/releases/safety-combined-production -p test_release.py
+          python3 scripts/releases/safety-combined-production/release.py qualify "$root" "$RUNNER_TEMP/safety-rules-work"
+      - name: Prove copied production rules against exact signed-in candidate, isolated only
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/safety-evidence"
+          work="$RUNNER_TEMP/safety-rules-work"
+          jar="$RUNNER_TEMP/safety-emulator.jar"
+          curl -fsSL https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.19.8.jar -o "$jar"
+          echo "9d43599ed6151199e8d604dc87fac51218e49e5f3a48519b1ae560bbe5e3382d  $jar" | sha256sum -c
+          env -i PATH="$PATH" HOME="$HOME" java -Xmx512m -jar "$jar" --host 127.0.0.1 --port 8878 --project_id demo-emergency-safety-rules --rules "$work/active.firestore.rules" >"$RUNNER_TEMP/emergency-rules.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -s --max-time 1 http://127.0.0.1:8878/ >/dev/null; then break; fi; sleep .5; done
+          kill -0 "$pid"
+          env -i PATH="$PATH" HOME="$HOME" FIRESTORE_EMULATOR_HOST=127.0.0.1:8878 GCLOUD_PROJECT=demo-emergency-safety-rules python3 scripts/releases/emergency-safety-1506/production_safety_rules.py "$work/active.firestore.rules" "$root/emergency-rules-proof.json"
+          kill "$pid"; wait "$pid" 2>/dev/null || true; trap - EXIT
+          (cd "$work/facility" && env -i PATH="$PATH" HOME="$HOME" npm ci --ignore-scripts --no-audit --no-fund)
+          env -i PATH="$PATH" HOME="$HOME" java -Xmx512m -jar "$jar" --host 127.0.0.1 --port 8797 --project_id demo-sandman-facility --single_project_mode true --rules "$work/active.firestore.rules" >"$RUNNER_TEMP/facility-rules.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do if curl -sf --max-time 1 http://127.0.0.1:8797/ >/dev/null; then break; fi; sleep .5; done
+          kill -0 "$pid"
+          env -i PATH="$PATH" HOME="$HOME" FIRESTORE_EMULATOR_HOST=127.0.0.1:8797 GCLOUD_PROJECT=demo-sandman-facility node --test "$work/facility/tests/facilitySafety.emulator.cjs"
+          python3 - "$work/active.firestore.rules" "$root/facility-rules-proof.json" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          digest=hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()
+          assert digest=="196ecc01f6f7b684812a783d4551c668c6dc40a9b35766ff0c48254d1049a7c7"
+          Path(sys.argv[2]).write_text(json.dumps({"status":"PASS_LOCAL_RULES","rulesSha256":digest,"checks":9,"directClientDenials":10,"productionTouched":False},sort_keys=True)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safety-combined-verified-evidence
+          path: ${{ runner.temp }}/safety-evidence/
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' &&
+      inputs.confirm_head == github.sha &&
+      ((inputs.phase == 'private-create' && inputs.release_approval == 'APPROVE_BOTH_PRIVATE_SAFETY_FUNCTIONS' &&
+        inputs.private_artifact_id == '' && inputs.private_artifact_sha256 == '') ||
+       (inputs.phase == 'publish-hosting' && inputs.release_approval == 'APPROVE_BOTH_SAFETY_HOSTING_AFTER_OWNER_ACCESS' &&
+        inputs.private_artifact_id != '' && inputs.private_artifact_sha256 != ''))
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: safety-combined-verified-evidence
+          path: ${{ runner.temp }}/safety-evidence
+      - name: Verify successful private-create run for a separately approved Hosting phase
+        if: inputs.phase == 'publish-hosting'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_ARTIFACT: ${{ inputs.private_artifact_id }}
+          PRIVATE_SHA: ${{ inputs.private_artifact_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$PRIVATE_ARTIFACT" =~ ^[0-9]+$ && "$PRIVATE_SHA" =~ ^[a-f0-9]{64}$ ]]
+          root="$RUNNER_TEMP/safety-evidence"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/$PRIVATE_ARTIFACT" > "$RUNNER_TEMP/private-meta.json"
+          run=$(jq -er '.workflow_run.id' "$RUNNER_TEMP/private-meta.json")
+          jq -e --arg sha "sha256:$PRIVATE_SHA" --arg head "$GITHUB_SHA" '.name=="safety-combined-private-create" and .expired==false and .digest==$sha and .workflow_run.head_sha==$head and .workflow_run.head_branch=="main" and .workflow_run.repository_id==1258739245' "$RUNNER_TEMP/private-meta.json" >/dev/null
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/runs/$run" | jq -e --arg head "$GITHUB_SHA" '.conclusion=="success" and .event=="workflow_dispatch" and .run_attempt==1 and .head_sha==$head and .head_branch=="main" and .actor.login=="raulsandoval81-maker" and .path==".github/workflows/safety-combined-production.yml"' >/dev/null
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/$PRIVATE_ARTIFACT/zip" > "$RUNNER_TEMP/private-evidence.zip"
+          echo "$PRIVATE_SHA  $RUNNER_TEMP/private-evidence.zip" | sha256sum -c
+          python3 - "$RUNNER_TEMP/private-evidence.zip" "$root/private-receipt.json" <<'PY'
+          import sys,zipfile
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert set(z.namelist())=={"private-receipt.json","events.jsonl"} and len(z.namelist())==2
+              assert z.getinfo("private-receipt.json").file_size<100000
+              Path(sys.argv[2]).write_bytes(z.read("private-receipt.json"))
+          PY
+          echo "PRIVATE_RUN=$run" >> "$GITHUB_ENV"
+      - run: python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Run only the independently approved release phase
+        env:
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+          CONFIRM_HEAD: ${{ inputs.confirm_head }}
+          SAFETY_RELEASE_PHASE: ${{ inputs.phase }}
+          SAFETY_RELEASE_APPROVAL: ${{ inputs.release_approval }}
+        run: python3 scripts/releases/safety-combined-production/release.py "$SAFETY_RELEASE_PHASE" "$RUNNER_TEMP/safety-evidence" "$RUNNER_TEMP/safety-release-result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safety-combined-${{ inputs.phase }}
+          path: ${{ runner.temp }}/safety-release-result
+          if-no-files-found: warn
+          retention-days: 7
