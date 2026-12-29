@@ -73,7 +73,7 @@ def run(p, width):
     p.wait_for_function("document.querySelector('.mini-list__empty').textContent==='Nada pendiente'")
     for path,selector,expected in [
         ("practice",".practice-choice:last-child h3","Verificar clínica de fin de semana"),
-        ("competition",".operations-card:first-child > span","Planificar"),
+        ("competition",".operations-card:first-child > span","01 · Planificar"),
     ]:
         p.goto(ORIGIN+"/coaches/"+path+"/index.html")
         p.wait_for_function("([s,t])=>document.querySelector(s)?.textContent.trim()===t",arg=[selector,expected])
