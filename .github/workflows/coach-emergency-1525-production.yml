@@ -1,0 +1,113 @@
+name: Coach Emergency 1525 protected three-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-emergency-1525-production.yml'
+      - 'scripts/production/coach_emergency_1525_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_EMERGENCY_1525_ONLY or separately approved APPROVE_COACH_EMERGENCY_1525_THREE_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1525_ONLY' || inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1525_THREE_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: b6cd2d436115d7f2112c2addbbf036d6d2978b74
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/safety-inline.js
+            /public/coaches/safety/safety.css
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact three assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_emergency_1525_release.py selftest
+          python3 -B scripts/production/coach_emergency_1525_release.py verify reviewed
+          python3 -B scripts/production/coach_emergency_1525_release.py public-check
+      - name: Preserve safety and access contracts
+        run: node --test tests/public/coach-emergency-presentation.test.mjs tests/browser/coach-safety-profile.test.mjs tests/browser/facility-safety.test.mjs scripts/releases/emergency-safety-1506/browser_policy.test.mjs scripts/releases/facility-safety-1510/browser_policy.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1525_ONLY' || inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1525_THREE_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/safety/index.html
+            /public/coaches/safety/safety-inline.js
+            /public/coaches/safety/safety.css
+      - uses: actions/checkout@v5
+        with:
+          ref: b6cd2d436115d7f2112c2addbbf036d6d2978b74
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/safety-inline.js
+            /public/coaches/safety/safety.css
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_emergency_1525_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1525_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_emergency_1525_release.py inspect reviewed
+      - name: Publish two replacements and one addition only
+        if: inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1525_THREE_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_emergency_1525_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-emergency-1525-journal-${{ github.run_id }}
+          path: coach-emergency-1525-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
