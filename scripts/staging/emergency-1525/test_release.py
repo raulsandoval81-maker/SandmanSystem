@@ -17,6 +17,39 @@ class Guards(unittest.TestCase):
         for value in ['sites/sandman-main/versions/abc','sites/sandman-combat-staging/versions/../abc']:
             with self.assertRaises(RuntimeError): r.key(value)
         with self.assertRaises(RuntimeError): r.guard({},'publish')
+    def test_trusted_workflow_route(self):
+        trusted = dict(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REPOSITORY=r.REPO,
+                       GITHUB_REF='refs/heads/main', GITHUB_ACTOR=r.REPO.split('/')[0],
+                       GITHUB_RUN_ATTEMPT='1', CONFIRM_PROJECT=r.PROJECT,
+                       GITHUB_WORKFLOW_REF=r.REPO+'/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main',
+                       RELEASE_ID='emergency-1525', ACTION='emergency-1525-inspect',
+                       APPROVAL='INSPECT_EMERGENCY_1525', REVIEWED='')
+        r.guard(trusted,'inspect')
+        for fields in (
+            {'GITHUB_WORKFLOW_REF':r.REPO+'/.github/workflows/emergency-1525-staging.yml@refs/heads/main'},
+            {'CONFIRM_PROJECT':'sandmandashboard'},
+            {'GITHUB_REF':'refs/heads/untrusted'},
+            {'APPROVAL':'PUBLISH_EMERGENCY_1525_STAGING_ONLY'},
+            {'GITHUB_RUN_ATTEMPT':'2'},
+        ):
+            with self.assertRaises(RuntimeError):
+                r.guard(trusted|fields,'inspect')
+        publish = trusted|dict(ACTION='emergency-1525-publish',
+                              APPROVAL='PUBLISH_EMERGENCY_1525_STAGING_ONLY', REVIEWED='a'*64)
+        r.guard(publish,'publish')
+        with self.assertRaises(RuntimeError):
+            r.guard(publish|{'REVIEWED':''},'publish')
+    def test_only_exact_emergency_workflow_append(self):
+        root = r.Path(__file__).resolve().parents[3]
+        pinned = 'dee6b569411d39cf9260abbf08e89d4c20677c95'
+        trusted_path = '.github/workflows/staging-xp-http-bootstrap.yml'
+        standalone_path = '.github/workflows/emergency-1525-staging.yml'
+        prior = r.subprocess.check_output(['git','show',pinned+':'+trusted_path],cwd=root).decode()
+        original = r.subprocess.check_output(['git','show',pinned+':'+standalone_path],cwd=root).decode()
+        job = original[original.index("  emergency-1525:\n"):].replace("inputs.approval","inputs.bootstrap_approval").replace("inputs.reviewed","inputs.emergency_1525_reviewed")
+        expected = prior.replace("          - recognition-1516-stage\n","          - recognition-1516-stage\n          - emergency-1525-inspect\n          - emergency-1525-publish\n",1)
+        expected = expected.replace("\npermissions:\n","\n      emergency_1525_reviewed:\n        description: Emergency 1525 inspected staging baseline digest (publication only)\n        required: false\n        type: string\n\npermissions:\n",1)+"\n"+job
+        self.assertEqual((root/trusted_path).read_bytes(),expected.encode())
     def test_denials(self):
         with patch.object(scope,'request',return_value=(200,{})),patch.dict(scope.os.environ,{'P0_STAGING_PASSWORD':'x'*15,'P0_STAGING_FIXTURES':'{"roles":{}}'}):
             with self.assertRaisesRegex(RuntimeError,'signed-out denial'): scope.check()

@@ -65,7 +65,7 @@ def guard(env,mode):
     require(mode in ('inspect','publish'),'Invalid mode')
     checks=dict(GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_REPOSITORY=REPO,GITHUB_REF='refs/heads/main',
                 GITHUB_ACTOR=REPO.split('/')[0],GITHUB_RUN_ATTEMPT='1',CONFIRM_PROJECT=PROJECT,
-                GITHUB_WORKFLOW_REF=REPO+'/.github/workflows/emergency-1525-staging.yml@refs/heads/main',
+                GITHUB_WORKFLOW_REF=REPO+'/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main',
                 RELEASE_ID='emergency-1525',ACTION='emergency-1525-'+mode,
                 APPROVAL='INSPECT_EMERGENCY_1525' if mode=='inspect' else 'PUBLISH_EMERGENCY_1525_STAGING_ONLY')
     require(all(env.get(k)==v for k,v in checks.items()),'Staging approval mismatch')

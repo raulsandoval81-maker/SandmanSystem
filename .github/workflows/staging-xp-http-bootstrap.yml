@@ -51,6 +51,8 @@ on:
           - emergency-safety-1506-recover
           - facility-safety-1510-stage
           - recognition-1516-stage
+          - emergency-1525-inspect
+          - emergency-1525-publish
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -58,6 +60,11 @@ on:
 
       bootstrap_approval:
         description: Honor retry, full staging preflight, install, or acceptance confirmation
+        required: false
+        type: string
+
+      emergency_1525_reviewed:
+        description: Emergency 1525 inspected staging baseline digest (publication only)
         required: false
         type: string
 
@@ -2834,3 +2841,62 @@ jobs:
           name: recognition-1516-staging-receipt
           path: ${{ runner.temp }}/recognition-stage-receipt.jsonl
           if-no-files-found: warn
+
+  emergency-1525:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_project == 'sandman-combat-staging' &&
+      ((inputs.action == 'emergency-1525-inspect' && inputs.bootstrap_approval == 'INSPECT_EMERGENCY_1525') ||
+       (inputs.action == 'emergency-1525-publish' && inputs.bootstrap_approval == 'PUBLISH_EMERGENCY_1525_STAGING_ONLY'))
+    environment: staging
+    concurrency: sandman-staging-hosting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      RELEASE_ID: emergency-1525
+      ACTION: ${{ inputs.action }}
+      APPROVAL: ${{ inputs.bootstrap_approval }}
+      REVIEWED: ${{ inputs.emergency_1525_reviewed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the three-file overlay against exact staging children
+        env:
+          PREVIEW: ${{ runner.temp }}/emergency-preview
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/emergency-browser
+        run: |
+          set -euo pipefail
+          python3 -B scripts/staging/emergency-1525/release.py preview
+          npm install --prefix "$PLAYWRIGHT_DIR" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$PLAYWRIGHT_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -B -m unittest discover -s scripts/staging/emergency-1525
+          node scripts/staging/emergency-1525/preview.mjs
+      - name: Confirm existing synthetic identities and read-only location scope
+        env:
+          PREVIEW: ${{ runner.temp }}/emergency-preview
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: python3 -B scripts/staging/emergency-1525/scope.py
+      - id: emergency-auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Check complete staging baseline and enforce selected operation
+        env:
+          STAGE_TOKEN: ${{ steps.emergency-auth.outputs.access_token }}
+        run: python3 -B scripts/staging/emergency-1525/release.py "${ACTION#emergency-1525-}"

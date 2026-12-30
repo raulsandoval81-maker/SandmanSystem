@@ -28,6 +28,14 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(data.count(option),1)
         self.assertEqual(data.count(job),1)
         old,appended=data.split(job,1)
+        # Remove only the exact, separately reviewed Emergency inputs.
+        # Emergency's exact-delta test protects all original job bytes.
+        for exact in (
+            b"          - emergency-1525-inspect\n          - emergency-1525-publish\n",
+            b"      emergency_1525_reviewed:\n        description: Emergency 1525 inspected staging baseline digest (publication only)\n        required: false\n        type: string\n\n",
+        ):
+            self.assertEqual(old.count(exact), 1)
+            old = old.replace(exact, b"", 1)
         self.assertEqual(r.sha(old.replace(option,b"",1)), "7d106d1240ea89b68b83e380186e0a74818d13e096ee3f86c56fe7fbcfc1be8e")
         self.assertIn(b"environment: staging",appended)
         self.assertIn(b"inputs.bootstrap_approval == 'STAGE_RECOGNITION_1516_READ_ONLY'",appended)
