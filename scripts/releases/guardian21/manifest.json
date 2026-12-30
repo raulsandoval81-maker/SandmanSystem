@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+    "package.json": "0c09f17ea6e7fc8359b4a53829430afb6f614824810a2aa596b64d2802109e4e",
+    "src/billing/prepaidReconciliationPolicy.ts": "17cd8c23df23ca4b286308a08ed5e9ca50af15943b001108136186d8d7026b36",
+    "src/enrollment/combinedEnrollmentReceipt.ts": "a675906aaacd6871386034e74a70c09f56fe071c2ec7cef6745b7d17d8837239",
+    "src/enrollment/operationalPaidProposal.ts": "68b692131c10ea978a1bb918e49e731ed48b2aa9d09079f257d035b2cfcc6616",
+    "src/enrollment/recoverGuardianInvitation21.ts": "3762738e6462db2083c4327b716f49783fabcee0e846a55d81e8948b0643b71b",
+    "src/enrollment/requireVerifiedCashCheckIntakePayment.ts": "fc83582e9064d7bf9be5038f107a48002a313692b548aaf10ad880af97000428",
+    "src/services/staffAuthorization.ts": "980586845669c98237da23f2ddfc76a7a18bd6f8e3d862560474ff912b849553",
+    "tests/recoverGuardianInvitation21.test.cjs": "13928aa2724cc9b0569c006aec541a2d3c3b3de5e5c93380d4c90b41f21a556a"
+  },
+  "members": {
+    "index.js": "1379c50dc12d759b20d1f19f23826dbeee7daf8f83ba40b9aae30394e3540150",
+    "lib/billing/prepaidReconciliationPolicy.js": "f4c993c69c4a111dd75ea099b68cc7c791a47a072ef548fe56fed7f93896edef",
+    "lib/enrollment/combinedEnrollmentReceipt.js": "2b118d29373de4a74e5b4fa3f8c02de8ac83aec8677ada6c7b8d561ab05ca23c",
+    "lib/enrollment/operationalPaidProposal.js": "ced0dfaea371a3ab12d8ab3eb37b632dd3bcfdd8454f08ca463ca10c6e936839",
+    "lib/enrollment/recoverGuardianInvitation21.js": "000f7e64575cfed9af1da5232eb76c7aad6b8e9451128009e80b4b85d02f3760",
+    "lib/enrollment/requireVerifiedCashCheckIntakePayment.js": "dc0d3c423b9e4595980a4e2e8a81a6ca0acba4e7cca2d6a92a078d56648deb0c",
+    "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412",
+    "package-lock.json": "3b4c104ceb8a80c6034d306b70cb7092de9bad06e5141b864887afc3b102eb20",
+    "package.json": "4431692c445dcf2bdff168e89f1c9f5d7aa0b859667eedf797449ff09adca536"
+  },
+  "sha256": "1dafafdbb139a25c6f6ed583d2448d58ca1d37522cc82374aa0611c32055dc3a",
+  "source": "188410cda6f4d4e06ddd0ea71623d5b72abf81a9"
+}
