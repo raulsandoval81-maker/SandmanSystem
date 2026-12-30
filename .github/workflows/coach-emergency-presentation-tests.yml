@@ -41,7 +41,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Verify staging overlay and exercise pinned staging children offline
-        if: github.head_ref == 'staging/emergency-1525' || github.head_ref == 'fix/emergency-1525-trusted-staging-route' || github.head_ref == 'fix/emergency-1525-denial-wait' || github.head_ref == 'fix/emergency-1525-async-browser-stability'
+        if: github.head_ref == 'fix/emergency-staging-94' || github.head_ref == 'staging/emergency-1525' || github.head_ref == 'fix/emergency-1525-trusted-staging-route' || github.head_ref == 'fix/emergency-1525-denial-wait' || github.head_ref == 'fix/emergency-1525-async-browser-stability'
         env:
           PREVIEW: ${{ runner.temp }}/emergency-preview
           PLAYWRIGHT_DIR: ${{ runner.temp }}/emergency-browser
