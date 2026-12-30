@@ -17,6 +17,28 @@ class Guards(unittest.TestCase):
         for value in ['sites/sandman-main/versions/abc','sites/sandman-combat-staging/versions/../abc']:
             with self.assertRaises(RuntimeError): r.key(value)
         with self.assertRaises(RuntimeError): r.guard({},'publish')
+    def test_trusted_workflow_route(self):
+        trusted = dict(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REPOSITORY=r.REPO,
+                       GITHUB_REF='refs/heads/main', GITHUB_ACTOR=r.REPO.split('/')[0],
+                       GITHUB_RUN_ATTEMPT='1', CONFIRM_PROJECT=r.PROJECT,
+                       GITHUB_WORKFLOW_REF=r.REPO+'/.github/workflows/staging-xp-http-bootstrap.yml@refs/heads/main',
+                       RELEASE_ID='emergency-1525', ACTION='emergency-1525-inspect',
+                       APPROVAL='INSPECT_EMERGENCY_1525', REVIEWED='')
+        r.guard(trusted,'inspect')
+        for fields in (
+            {'GITHUB_WORKFLOW_REF':r.REPO+'/.github/workflows/emergency-1525-staging.yml@refs/heads/main'},
+            {'CONFIRM_PROJECT':'sandmandashboard'},
+            {'GITHUB_REF':'refs/heads/untrusted'},
+            {'APPROVAL':'PUBLISH_EMERGENCY_1525_STAGING_ONLY'},
+            {'GITHUB_RUN_ATTEMPT':'2'},
+        ):
+            with self.assertRaises(RuntimeError):
+                r.guard(trusted|fields,'inspect')
+        publish = trusted|dict(ACTION='emergency-1525-publish',
+                              APPROVAL='PUBLISH_EMERGENCY_1525_STAGING_ONLY', REVIEWED='a'*64)
+        r.guard(publish,'publish')
+        with self.assertRaises(RuntimeError):
+            r.guard(publish|{'REVIEWED':''},'publish')
     def test_denials(self):
         with patch.object(scope,'request',return_value=(200,{})),patch.dict(scope.os.environ,{'P0_STAGING_PASSWORD':'x'*15,'P0_STAGING_FIXTURES':'{"roles":{}}'}):
             with self.assertRaisesRegex(RuntimeError,'signed-out denial'): scope.check()
