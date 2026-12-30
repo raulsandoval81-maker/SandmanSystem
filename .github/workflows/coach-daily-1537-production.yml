@@ -1,0 +1,136 @@
+name: Coach Daily 1537 protected four-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-daily-1537-production.yml'
+      - 'scripts/production/coach_daily_1537_release.py'
+      - 'scripts/production/coach_daily_1537_acceptance.mjs'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_DAILY_1537_ONLY or separately approved APPROVE_COACH_DAILY_1537_FOUR_FILES
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_DAILY_1537_ONLY' || inputs.release_approval == 'APPROVE_COACH_DAILY_1537_FOUR_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/assets/js/coach-lane-submissions.js
+            /public/assets/js/scoped-coach-athletes.js
+            /public/coaches/today/daily-clarity.js
+            /public/coaches/today/today.js
+      - uses: actions/checkout@v5
+        with:
+          ref: 7aa4e25cec751ebb882cb68b4989affd2dae7224
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/js/coach-lane-submissions.js
+            /public/assets/js/scoped-coach-athletes.js
+            /public/coaches/today/daily-clarity.js
+            /public/coaches/today/today.js
+      - name: Verify exact four assets and release guards offline
+        run: |
+          node scripts/production/coach_daily_1537_acceptance.mjs
+          python3 scripts/production/coach_daily_1537_release.py selftest
+          python3 scripts/production/coach_daily_1537_release.py verify reviewed
+
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 7aa4e25cec751ebb882cb68b4989affd2dae7224
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Daily presentation and controls
+        run: node --test tests/public/coach-daily-*.test.mjs tests/functions/coach-lane-submission-snapshot.test.mjs
+      - name: Install isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/daily-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/daily-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify Daily responsive layouts with synthetic fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/daily-browser
+        run: node tests/public/coach-daily-presentation-browser.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_DAILY_1537_ONLY' || inputs.release_approval == 'APPROVE_COACH_DAILY_1537_FOUR_FILES')
+    needs: [verify, regression]
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/assets/js/coach-lane-submissions.js
+            /public/assets/js/scoped-coach-athletes.js
+            /public/coaches/today/daily-clarity.js
+            /public/coaches/today/today.js
+      - uses: actions/checkout@v5
+        with:
+          ref: 7aa4e25cec751ebb882cb68b4989affd2dae7224
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/assets/js/coach-lane-submissions.js
+            /public/assets/js/scoped-coach-athletes.js
+            /public/coaches/today/daily-clarity.js
+            /public/coaches/today/today.js
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/coach_daily_1537_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Read-only full Hosting baseline (no staging or publishing)
+        if: inputs.release_approval == 'INSPECT_COACH_DAILY_1537_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_daily_1537_release.py inspect reviewed
+      - name: Recheck live baseline and publish four files only
+        if: inputs.release_approval == 'APPROVE_COACH_DAILY_1537_FOUR_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_daily_1537_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-daily-1537-journal-${{ github.run_id }}
+          path: coach-daily-1537-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
