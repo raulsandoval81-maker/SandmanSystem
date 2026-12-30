@@ -51,9 +51,10 @@ try {
   const open=async k=>{
    await toggle(k);
    const frame=card(k).frameLocator("iframe");
-   await frame.locator("main.safety-page").waitFor();
+   await frame.locator("main.safety-page").waitFor({state:"visible",timeout:10000});
    assert.equal(await page.locator("iframe").count(),1);
    assert.equal(await page.locator("details[open]").count(),1);
+   await frame.locator(`html[data-theme="${theme}"]`).waitFor({state:"attached",timeout:10000});
    assert.equal(await frame.locator("html").getAttribute("data-theme"),theme);
    assert.ok(await card(k).evaluate(el=>el.querySelector("iframe").getBoundingClientRect().top>=el.querySelector("summary").getBoundingClientRect().bottom));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -67,16 +68,24 @@ try {
     await frame.locator("#lookupBtn").click();
     const box=frame.locator("#profileBox");
     if(role==="coach"){
+     await box.filter({hasText:/PRIVATE_FIXTURE/}).waitFor({state:"visible",timeout:10000});
      assert.match(await box.innerText(),/PRIVATE_FIXTURE/);
      await frame.locator("#athleteSearch").fill("OTHER_LOCATION");
      await frame.locator("#lookupBtn").click();
+     await frame.locator("#status").filter({hasText:/No athlete found/}).waitFor({state:"visible",timeout:10000});
      assert.match(await frame.locator("#status").innerText(),/No athlete found/);
-    }else assert.match(await frame.locator("#status").innerText(),/unavailable|sign-in required/i);
+    }else {
+     const status=frame.locator("#status");
+     await status.filter({hasText:/unavailable|sign-in required/i}).waitFor({state:"visible",timeout:10000});
+     assert.match(await status.innerText(),/unavailable|sign-in required/i);
+     assert.doesNotMatch(await frame.locator("body").innerText(),/PRIVATE_FIXTURE/);
+    }
     assert.equal(await box.textContent(),"");
    }
    if(k==="facility"){
     if(role==="coach"){
      await frame.locator("#facilityLocation").selectOption("north");
+     await frame.locator("#facility-address").filter({hasText:/^PRIVATE_FIXTURE$/}).waitFor({state:"visible",timeout:10000});
      assert.equal(await frame.locator("#facility-address").innerText(),"PRIVATE_FIXTURE");
      assert.equal(await frame.locator('#facilityLocation option[value="south"]').count(),0);
     }else {
