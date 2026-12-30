@@ -1,0 +1,43 @@
+{
+  "source": "b6cd2d436115d7f2112c2addbbf036d6d2978b74",
+  "candidate": {
+    "/coaches/safety/index.html": "14ab732967a63f019c508eee98d15fc5a65c16cbe4848c8408296497171e3508",
+    "/coaches/safety/safety-inline.js": "ac91c52165a437b12ebe3f27f1d3454ccba40092bb4a8fdbb9c07f9c23c5bab8",
+    "/coaches/safety/safety.css": "02a33a1da350cf3aa5a5c45dd7fc9df156c67c7f73ad5d8b34d0a6e223aa838a"
+  },
+  "staging": {
+    "/coaches/safety/index.html": "a27aff2d8620081ee377eecd94602710c5d93195a2bc02e8bbad71821c717153",
+    "/coaches/safety/safety-inline.js": 404,
+    "/coaches/safety/safety.css": "f58ff92c73fd9dbb8572651fc82effe2b30df6156ab97539d0fea63c4e5c32b9",
+    "/coaches/safety/lookup.html": "c51b721e5c2b01840cd0135ce2d11df1eb82726517644ffa2e7f0160c90c1809",
+    "/coaches/safety/medical.html": "4688978be797b5a035cb46ff177db95fc90aefd25320a65e49636c8e5f2962fc",
+    "/coaches/safety/protocols.html": "ec01f661597b7c1bc9c8728af6456a6132e2a8e6fd5579fcf56ca963c25678ff",
+    "/coaches/safety/facility.html": "3997842c4a4640f33004e82b67a61058d55b3f03088ecef748e3314739f89373",
+    "/coaches/safety/safety.js": "2c1abb25a367e8d1e8f5c3fe80ee8e118669e4f22eb762893225c3797c14cdfc",
+    "/assets/js/facility-safety.js": "f58f49680e7586bff63551a7e5f80cb80cf5d59c3318c11b5ca18590de3ee4b6",
+    "/assets/js/scoped-coach-athletes.js": "c47537edfb9acd3c84c2e81aa0bbc120318b4c6886b9d3b11324f7ef3df2ff16",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "/assets/js/runtime-environment.js": "8d167a01b3c0451427d4f3baf3734fad731579fec7e2931abe194f374456d8bb",
+    "/assets/js/coach-guard.js": "38a87b8c39cfcdc21785db706f25dcd30ff862fbaa123f4e82c9144c13f59898",
+    "/coaches/_ui/coach-shell.js": "d03b1b1c1cf621298b08b71b67bd0a2a593913f49658c555d9ed09c5ccabbfb6",
+    "/staging-environment.json": "8263ce4d6eb73eba6111c29482e41a3f9633cee751975b8de9075e4bf0228d10",
+    "/coaches/_ui/coach-shell.css": "80630975a2055ba7bbef60c682358bf91f188407b15182d24da83f8047c6262c",
+    "/assets/css/facility-safety.css": "b871c2447153c2bd1f29d0125b814812638204b961b443c1998064147ae165cf"
+  },
+  "productionComparison": {
+    "/coaches/safety/index.html": "ad2a3701e6279520d796a3fc4406f0ea1d66a0a121b80a4a4533ffdc29e29d45",
+    "/coaches/safety/safety-inline.js": 404,
+    "/coaches/safety/safety.css": "e95c509d6d3b1ea8742c2495573659c035678f00a9d9ecb2cf7f25a29de87f41",
+    "/coaches/safety/lookup.html": "a4b0ea76409df92a59b2ac54cf256cda97fb471dc28065b442e2ec9e0b61781f",
+    "/coaches/safety/medical.html": "450618f51fc20275ea384abbd66aaf4bfae1edc00622163d4f4454811b1bcf0f",
+    "/coaches/safety/protocols.html": "728363fdc4b7cae8719a2ad8475752470d7ffde7822aa4f395af348a29323074",
+    "/coaches/safety/facility.html": "1485e9fc7588ec553c62af0590b7006c7ce698cc0fa86e8eaff2c90e2f10650f",
+    "/coaches/safety/safety.js": "2c1abb25a367e8d1e8f5c3fe80ee8e118669e4f22eb762893225c3797c14cdfc",
+    "/assets/js/facility-safety.js": "f58f49680e7586bff63551a7e5f80cb80cf5d59c3318c11b5ca18590de3ee4b6",
+    "/assets/js/scoped-coach-athletes.js": "728f0788dd9ac59ba6a7a2368982be571b95f3c06541d8cb8656fd45689b69fe",
+    "/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "/assets/js/runtime-environment.js": "a169dcf553b4c6517a23f2d342a8be5ab8fb2098aaa14d782f42ade13a2895b3",
+    "/assets/js/coach-guard.js": "38a87b8c39cfcdc21785db706f25dcd30ff862fbaa123f4e82c9144c13f59898",
+    "/coaches/_ui/coach-shell.js": "f997b267aceeaeb1e184b5747f582a675aab1158f238dc1f9ef827068db9057c"
+  }
+}
