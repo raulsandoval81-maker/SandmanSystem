@@ -2,6 +2,8 @@ import {spawnSync} from "node:child_process";
 import {join} from "node:path";
 
 const required = [
+  "receiptLockedProspectMatches", "receiptLiveProspectMatches",
+  "receiptLockedContactMatches", "receiptLiveContactMatches",
   "verifiedCheck", "signedTermsMatch", "liveContactMatches", "lockedContactMatches",
   "receiptRecipientMatches", "singleInvitation", "guardianMatches", "athleteMatches",
   "locationMatches", "guardianRoute", "unused", "unexpired", "noReceipt", "noSubmission",
@@ -9,6 +11,7 @@ const required = [
   "competingInvitation", "submissionFound", "eligible"
 ];
 const nullable = [
+  "guardianPromptDefaultMatches", "signedEmailsAbsent", "signedEmailConflict", "signedEmailInvalid",
   "guardianAudience", "prefillMatches", "emailMissing", "emailConflicts",
   "used", "expired", "sent", "sending"
 ];
