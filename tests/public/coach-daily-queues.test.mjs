@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import vm from "node:vm";
+import {resolveLaneSubmissionIdentity} from "../../public/assets/js/athlete-lane-context.js";
 
 const script = path => readFileSync("public/"+path,"utf8")
   .replace(/^import [^;]+;\n/gm,"").replace(/^export /gm,"");
@@ -12,6 +13,7 @@ async function fixture({denied, roster = ["a","b"], cached, recognition = {ok:tr
   const listeners = new Map(), elements = {}, writes = [], queries = [], requests = [];
   let publish;
   const context = vm.createContext({
+    resolveLaneSubmissionIdentity,
     console:{warn(){},error(){}}, db:{}, functions:{}, window:{location:{pathname:"",search:""}},
     document:{
       getElementById:id=>elements[id]??={replaceChildren(){},classList:{add(){}},append(){}},
@@ -117,4 +119,18 @@ test("Recognition roster rejects cached empties only in confirmed mode",async()=
   });
   await assert.rejects(api({confirmedOnly:true}),/unavailable/);
   assert.equal((await api()).size,0);
+});
+
+test("Daily includes pending work in later review segments and ignores invalid and blank entries",async()=>{
+  const f=await fixture({roster:["a"]});
+  f.emit("a",{
+    "HON2-001":pending("honor"),honor_segment3_session1:pending("honor"),
+    "STR-CAP-001":pending("strength"),"STR-PERF-002":pending("strength"),
+    strength_segment2_session3:pending("strength"),
+    "HON-000":pending("honor"),"STR-008":{...pending("strength"),body:" "}
+  });
+  await f.flush();
+  assert.equal(f.elements["count-strength"].textContent,"3");
+  assert.equal(f.elements["count-honor"].textContent,"2");
+  assert.deepEqual(f.writes,[["coach-dashboard-summary-north",5]]);
 });

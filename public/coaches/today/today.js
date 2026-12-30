@@ -1,3 +1,4 @@
+import { resolveLaneSubmissionIdentity } from "/assets/js/athlete-lane-context.js";
 import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js?confirmed=1";
 import { observeCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js?confirmed=1";
 import {
@@ -138,24 +139,17 @@ function hasBody(entry) {
   return !!String(entry?.body || "").trim();
 }
 
+// Mirror the owning review screens, including later segments and indexed keys.
 function isStrengthEntry(key, entry) {
-  const k = String(key || "").trim();
-  const matches =
-    /^strength_segment1_session\d+$/i.test(k) ||
-    /^STR-\d+$/i.test(k);
-
-  return matches &&
-    String(entry?.lane || "").trim().toLowerCase() === "strength";
+  if (entry?.lane !== "strength") return false;
+  const identity = resolveLaneSubmissionIdentity({ lane: "strength", entry, key });
+  return Boolean(identity.segmentId && identity.sessionN);
 }
 
 function isHonorEntry(key, entry) {
-  const k = String(key || "").trim();
-  const matches =
-    /^honor_segment1_session\d+$/i.test(k) ||
-    /^HON-\d+$/i.test(k);
-
-  return matches &&
-    String(entry?.lane || "").trim().toLowerCase() === "honor";
+  if (String(entry?.lane || "").toLowerCase() !== "honor") return false;
+  const identity = resolveLaneSubmissionIdentity({ lane: "honor", key });
+  return Boolean(identity.segmentId && identity.sessionN);
 }
 
 function isConditioningEntry(key, entry) {

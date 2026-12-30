@@ -40,6 +40,7 @@ try{
     assert.equal(await page.locator("#dailyStatus").isVisible(),!allowed);
     if(allowed){
      await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="2 Strength · 14 known");
+     assert.ok(await page.locator("main.daily-page").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
      assert.equal(await page.locator("#count-strength").isVisible(),false);
      assert.equal(await page.locator("#list-conditioning").isVisible(),false);
      assert.equal(await page.locator("#dashboard-publish-status").isVisible(),false);
