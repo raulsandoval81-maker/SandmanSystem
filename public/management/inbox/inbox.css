@@ -1061,14 +1061,14 @@ body.management-inbox-page .inbox-layout .message-item__chevron {
   border-color: var(--management-border-strong);
 }
 body.management-inbox-page .inbox-layout :is(#suggestedResponseText,#suggestedResponseSelect,#coachSelect,#messageSearch,#managementNotes,#passPaymentUrl) {
-  background: #fff !important;
+  background: var(--inbox-field-bg, #fff) !important;
   color: var(--management-text) !important;
   -webkit-text-fill-color: var(--management-text) !important;
   border-color: var(--management-border-strong) !important;
 }
 body.management-inbox-page .inbox-layout #messageSearch::placeholder {
-  color: #667085 !important;
-  -webkit-text-fill-color: #667085 !important;
+  color: var(--inbox-placeholder, #667085) !important;
+  -webkit-text-fill-color: var(--inbox-placeholder, #667085) !important;
 }
 body.management-inbox-page :is(.inbox-layout,.inbox-header) .button-secondary {
   background: var(--management-surface-soft) !important;
@@ -1125,4 +1125,51 @@ body.management-inbox-page .inbox-layout :is(#markRespondedButton,#closeMessageB
   color: var(--management-text) !important;
   -webkit-text-fill-color: var(--management-text) !important;
   border-color: var(--management-border-strong) !important;
+}
+
+/* The shared frame supplies the outer gutter. Keep queue and heading aligned. */
+@media screen {
+  body.management-inbox-page .management-page-content {
+    padding-block-start: 0;
+    display: block;
+  }
+  body.management-inbox-page .management-page-content > :is(.inbox-header,.inbox-layout) {
+    width: min(100%,1600px) !important;
+    max-width: none !important;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  body.management-inbox-page .management-page-content > .inbox-layout {
+    align-items: start;
+    align-content: start;
+    padding-block-start: .5rem !important;
+  }
+  :root[data-management-theme="night"] body.management-inbox-page {
+    color-scheme: dark;
+    --gold: #fed77c;
+    --management-success: #a8d9ad;
+    --management-danger: #ffaca4;
+    --management-danger-soft: #431d24;
+    --inbox-field-bg: var(--management-surface-soft);
+    --inbox-placeholder: #bdc8d8;
+    background: var(--management-bg) !important;
+  }
+  :root[data-management-theme="night"] .management-inbox-page :is(.section-label,.eyebrow,.message-item__topic,.inbox-view.is-active,.message-item__chevron) {
+    color: #fed77c !important;
+    -webkit-text-fill-color: #fed77c !important;
+  }
+  :root[data-management-theme="night"] .management-inbox-page :is(.inbox-header,.state-card,.detail-empty,.message-item,.inbox-action-status) {
+    background: var(--management-surface) !important;
+    color: var(--management-text) !important;
+  }
+}
+@media screen and (max-width: 700px) {
+  body.management-inbox-page .management-page-content {padding-inline:12px}
+  body.management-inbox-page .inbox-header {padding-block:12px 4px;gap:8px}
+  body.management-inbox-page .inbox-header :is(h1,p) {margin-block:0;overflow-wrap:anywhere}
+  body.management-inbox-page .inbox-toolbar:empty {display:none}
+  body.management-inbox-page .inbox-layout .queue-panel {padding:12px}
+  body.management-inbox-page .inbox-views {display:flex;gap:4px;flex-wrap:wrap}
+  body.management-inbox-page .inbox-views .inbox-view {flex:1 1 auto;min-width:0;min-height:44px;padding:6px;white-space:normal}
+  body.management-inbox-page .inbox-layout .filters {margin-block:10px}
 }

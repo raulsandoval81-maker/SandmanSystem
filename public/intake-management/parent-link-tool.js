@@ -195,3 +195,8 @@ copyMyAthleteBtn?.addEventListener(
     }
   }
 );
+
+// Optional display controls are independent of the original data workflow.
+if (location.pathname === "/intake-management/parent-link-tool.html") {
+  import("/management/shared/management-shell-frame.js").catch(() => console.warn("Display settings unavailable"));
+}

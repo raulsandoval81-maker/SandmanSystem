@@ -5,6 +5,8 @@ const call=httpsCallable(functions,"managementShirtInventory");
 const COLORS=["gray","white","yellow","orange","green","blue","purple","brown","black"];
 const SIZE={youth:["XS","S","M","L","XL"],adult:["XS","S","M","L","XL","2XL","3XL"]};
 let locationId="santa-ynez-valley", allStock=[], allMovements=[], pending=false, openingImported=false;
+const inventorySpanish = () => document.documentElement.dataset.managementLanguage === "es";
+const selectedLabel = id => $(id).selectedOptions[0]?.textContent || $(id).value;
 const pretty=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function status(msg,error=false){$("inventoryStatus").textContent=msg;$("inventoryStatus").classList.toggle("error",error);}
 function option(value,label){const el=document.createElement("option");el.value=value;el.textContent=label||value;return el;}
@@ -86,7 +88,7 @@ async function start(){
   $("filterColor").addEventListener("change",render);
   $("importOpening").addEventListener("click",async()=>{
     if(pending||openingImported)return;
-    if(!window.confirm("Import the November 23 physical count (147 shirts) into "+locationId+"? This cannot be repeated or undone automatically."))return;
+    if(!window.confirm(inventorySpanish() ? `¿Importar el recuento físico del 23 de noviembre (147 camisetas) en ${locationId}? Esta operación no se puede repetir ni deshacer automáticamente.` : "Import the November 23 physical count (147 shirts) into "+locationId+"? This cannot be repeated or undone automatically."))return;
     pending=true;$("importOpening").disabled=true;status("Importing opening stock…");
     try{
       const r=(await call({action:"import-opening",locationId})).data;
@@ -102,7 +104,7 @@ async function start(){
     const quantity=Number($("movementQuantity").value);
     if(!Number.isSafeInteger(quantity)||quantity===0||Math.abs(quantity)>500){status("Invalid quantity.",true);return;}
     const athleteId=$("movementAthlete").value.trim(), note=$("movementNote").value.trim();
-    if(!window.confirm("Record "+action+" "+quantity+" "+group+" "+color+" "+size+" shirt(s) at "+locationId+"?"))return;
+    if(!window.confirm(inventorySpanish() ? `¿Registrar el movimiento en ${locationId}? ${selectedLabel("movementAction")} · ${quantity} · ${selectedLabel("movementGroup")} · ${selectedLabel("movementColor")} · ${size}` : "Record "+action+" "+quantity+" "+group+" "+color+" "+size+" shirt(s) at "+locationId+"?"))return;
     // Preserve this identifier on uncertain errors; never silently retry a stock mutation.
     const operationId=crypto.randomUUID();
     pending=true;$("movementSubmit").disabled=true;status("Recording movement…");

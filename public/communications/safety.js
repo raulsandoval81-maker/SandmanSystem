@@ -188,3 +188,8 @@ if (user && !user.isAnonymous) {
   if (report) setupReport(call);
   else setupReview(call);
 }
+
+// Optional display controls are independent of the original data workflow.
+if (location.pathname === "/communications/safety-review.html") {
+  import("/management/shared/management-shell-frame.js").catch(() => console.warn("Display settings unavailable"));
+}

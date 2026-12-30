@@ -47,23 +47,27 @@ function render() {
   if (current.weekly.length && !rows.length) rowsEl.innerHTML = `<tr><td colspan="7">No ${activeFilter === "all" ? "scheduled" : esc(activeFilter)} classes in this view.</td></tr>`;
 }
 
+function promptText(en, es) {
+  return document.documentElement.dataset.managementLanguage === "es" ? es : en;
+}
+
 function promptRow(existing = {}) {
-  const title = prompt("Class name", existing.title || existing.name || "");
+  const title = prompt(promptText("Class name", "Nombre de la clase"), existing.title || existing.name || "");
   if (title === null) return null;
-  const day = prompt("Day or days", existing.day || "");
+  const day = prompt(promptText("Day or days", "Día o días (en inglés)"), existing.day || "");
   if (day === null) return null;
-  const label = prompt("Display time", existing.label || existing.time || "");
+  const label = prompt(promptText("Display time", "Horario que se mostrará"), existing.label || existing.time || "");
   if (label === null) return null;
-  const startTime = clean(prompt("Start time (24-hour HH:MM)", existing.start || ""));
+  const startTime = clean(prompt(promptText("Start time (24-hour HH:MM)", "Hora de inicio (HH:MM, 24 horas)"), existing.start || ""));
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) throw new Error("Start time must use 24-hour HH:MM format.");
-  const endTime = clean(prompt("End time (24-hour HH:MM)", existing.end || ""));
+  const endTime = clean(prompt(promptText("End time (24-hour HH:MM)", "Hora de finalización (HH:MM, 24 horas)"), existing.end || ""));
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime)) throw new Error("End time must use 24-hour HH:MM format.");
   if (endTime <= startTime) throw new Error("End time must be later than start time.");
-  const category = clean(prompt("Category: combat or fitness", existing.category || existing.type || "combat")).toLowerCase();
+  const category = clean(prompt(promptText("Category: combat or fitness", "Categoría: escriba combat o fitness"), existing.category || existing.type || "combat")).toLowerCase();
   if (!["combat", "fitness"].includes(category)) throw new Error("Category must be combat or fitness.");
-  const provider = clean(prompt("Provider: sandman or yesc", existing.provider || "sandman")).toLowerCase();
+  const provider = clean(prompt(promptText("Provider: sandman or yesc", "Proveedor: escriba sandman o yesc"), existing.provider || "sandman")).toLowerCase();
   if (!["sandman", "yesc"].includes(provider)) throw new Error("Provider must be sandman or yesc.");
-  return { ...existing, title: clean(title), day: clean(day), label: clean(label), start: startTime, end: endTime, category, provider, instructor: clean(prompt("Instructor", existing.instructor || "")), details: clean(prompt("Ages / details", existing.details || "")), audience: existing.audience || "all", discipline: existing.discipline || "" };
+  return { ...existing, title: clean(title), day: clean(day), label: clean(label), start: startTime, end: endTime, category, provider, instructor: clean(prompt(promptText("Instructor", "Instructor"), existing.instructor || "")), details: clean(prompt(promptText("Ages / details", "Edades / detalles"), existing.details || "")), audience: existing.audience || "all", discipline: existing.discipline || "" };
 }
 
 rowsEl?.addEventListener("click", (event) => {
@@ -75,7 +79,7 @@ rowsEl?.addEventListener("click", (event) => {
       const row = promptRow(current.weekly[index]);
       if (row) current.weekly[index] = row;
     }
-    if (remove && confirm("Remove this class from the draft?")) current.weekly.splice(Number(remove.dataset.remove), 1);
+    if (remove && confirm(promptText("Remove this class from the draft?", "¿Quitar esta clase del borrador?"))) current.weekly.splice(Number(remove.dataset.remove), 1);
     render();
   } catch (error) {
     message.textContent = error.message;
@@ -109,7 +113,7 @@ async function saveDraft() {
 }
 
 async function publish() {
-  if (!confirm(`Publish the current ${current.locationName} schedule to Parent, Athlete, Coach, and public views?`)) return;
+  if (!confirm(promptText(`Publish the current ${current.locationName} schedule to Parent, Athlete, Coach, and public views?`, `¿Publicar el horario actual de ${current.locationName} en las vistas de familias, deportistas, entrenadores y público?`))) return;
 
   const id = current.locationId;
 
@@ -194,12 +198,12 @@ start().catch((error) => {
 
 document.getElementById("scheduleNoticeBtn")?.addEventListener("click",()=>{
   try{
-    const body=prompt("Schedule notice (practice cancellation, holiday closure or changed time/location). Leave blank to clear the active notice.",current.banner?.text||"");
+    const body=prompt(promptText("Schedule notice (practice cancellation, holiday closure or changed time/location). Leave blank to clear the active notice.", "Aviso de horario (cancelación de práctica, cierre por festivo o cambio de hora o lugar). Deje el campo vacío para quitar el aviso activo."),current.banner?.text||"");
     if(body===null)return;
-    if(!body.trim()){if(!confirm("Clear the active schedule notice from the draft?"))return;current.banner={active:false,text:""};}
+    if(!body.trim()){if(!confirm(promptText("Clear the active schedule notice from the draft?", "¿Quitar del borrador el aviso de horario activo?")))return;current.banner={active:false,text:""};}
     else{
       if(body.trim().length>300)throw new Error("Keep the schedule notice within 300 characters.");
-      const through=prompt("Show through which academy-local date? YYYY-MM-DD", "");
+      const through=prompt(promptText("Show through which academy-local date? YYYY-MM-DD", "¿Hasta qué fecha local de la academia debe mostrarse? AAAA-MM-DD"), "");
       if(through===null)return;
       const expiry=academyNoticeExpiry(through,current.timezone);
       if(Date.parse(expiry)<=Date.now())throw new Error("Choose today or a future date.");
