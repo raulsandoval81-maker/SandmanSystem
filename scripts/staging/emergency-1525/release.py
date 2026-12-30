@@ -9,7 +9,12 @@ PROJECT = 'sandman-combat-staging'
 SITE = 'sites/' + PROJECT
 ORIGIN = 'https://' + PROJECT + '.web.app'
 API = 'https://firebasehosting.googleapis.com/v1beta1/' + SITE
-UPLOAD = 'https://upload-firebasehosting.googleapis.com/upload/' + SITE
+# Inspected and rechecked immediately before preparation in run 52846448561.
+ROLLBACK = (SITE+'/releases/1798580277058000', '/versions/8e855b970dd11ce8')
+PREPARED = '/versions/6162eed6c9191e9b'
+BASE_COUNT = 3171
+BASE_INVENTORY = '674342fc40c59f616da2d9639613d101f5a87c00e76b49e1be80e99de33a4adf'
+BASE_CONFIG = '96e4e57f7e04293f078fcc0d826cece69912d0b67352a7fc630eead4d494f645'
 REPO = 'raulsandoval81-maker/SandmanSystem'
 SOURCE = 'b6cd2d436115d7f2112c2addbbf036d6d2978b74'
 PINS = json.loads(Path(__file__).with_name('pins.json').read_text())
@@ -73,15 +78,16 @@ def guard(env,mode):
         require(re.fullmatch('[0-9a-f]{64}',env.get('REVIEWED','')),'Missing inspected baseline')
 
 def call(path,method='GET',body=None):
-    binary=isinstance(body,bytes)
-    require(path.startswith('/versions') or path.startswith('/releases'),'Unexpected API path')
-    req=Request((UPLOAD if binary else API)+path,method=method,
-                data=body if binary or body is None else json.dumps(body).encode(),
+    # Recovery never creates, edits, uploads to or finalizes a version.
+    promotion='/releases?'+urlencode({'versionName':SITE+PREPARED})
+    require((method=='GET' and body is None and path.startswith(('/versions/','/releases?')))
+            or (method=='POST' and path==promotion and body=={}),'Unexpected API request')
+    req=Request(API+path,method=method,data=json.dumps(body).encode() if body is not None else None,
                 headers={'Authorization':'Bearer '+os.environ['STAGE_TOKEN'],
-                         'Content-Type':'application/octet-stream' if binary else 'application/json'})
+                         'Content-Type':'application/json'})
     with opener.open(req,timeout=60) as res:
         raw=res.read()
-        return {} if binary else json.loads(raw or b'{}')
+        return json.loads(raw or b'{}')
 
 def key(name):
     require(re.fullmatch(SITE+r'/versions/[a-zA-Z0-9_-]+',name),'Unexpected staging version')
@@ -95,22 +101,36 @@ def active():
 def inventory(version):
     cursor=''
     rows={}
+    seen=set()
     for _ in range(100):
         page=call(version+'/files?'+urlencode(dict(pageSize=1000,pageToken=cursor)))
-        for item in page.get('files',[]):
+        require(isinstance(page.get('files'),list),'Missing inventory page')
+        for item in page['files']:
             p,h=item['path'],item['hash']
             require(p.startswith('/') and p not in rows and re.fullmatch('[a-f0-9]{64}',h),'Bad inventory')
             rows[p]=h
-        cursor=page.get('nextPageToken')
+        cursor=page.get('nextPageToken','')
+        require(isinstance(cursor,str) and cursor not in seen,'Invalid inventory cursor')
+        seen.add(cursor)
         if not cursor:
             return rows
     raise RuntimeError('Incomplete inventory')
 
-def snapshot(version):
+def snapshot(version, expected=None):
     meta=call(version)
     require(key(meta['name'])==version and meta['status']=='FINALIZED' and isinstance(meta['config'],dict),'Invalid rollback')
     rows=inventory(version)
-    require(len(rows)==int(meta['fileCount'])>500,'Incomplete staging manifest')
+    # fileCount may lag FINALIZED. It is only a redundant check, never proof
+    # of completeness. Both branches require an independently pinned inventory.
+    if 'fileCount' in meta:
+        count=meta['fileCount']
+        require(type(count) in (str,int) and str(count)==str(len(rows)),'Hosting fileCount mismatch')
+    if version==ROLLBACK[1]:
+        require(len(rows)==BASE_COUNT and digest(rows)==BASE_INVENTORY
+                and digest(meta['config'])==BASE_CONFIG,'Rollback inventory/config drift')
+    else:
+        require(version==PREPARED and len(rows)==BASE_COUNT+1
+                and (meta['config'],rows)==expected,'Prepared version mismatch')
     return meta['config'],rows
 
 def overlay(rows,files):
@@ -132,36 +152,27 @@ def run(mode):
         return
     guard(os.environ,mode)
     prior=active()
+    require(prior==ROLLBACK,'Run 94 rollback is no longer active')
     config,rows=snapshot(prior[1])
-    proposed,payload=overlay(rows,files)
+    proposed,_=overlay(rows,files)
+    version=PREPARED
+    snapshot(version,(config,proposed))
     public(files)
     evidence=dict(head=os.environ['GITHUB_SHA'],release=prior[0],version=SITE+prior[1],count=len(rows),
-                  config=digest(config),inventory=digest(rows),source=SOURCE)
+                  config=digest(config),inventory=digest(rows),source=SOURCE,
+                  prepared=SITE+version,preparedCount=len(proposed),preparedInventory=digest(proposed))
     require(active()==prior,'Staging moved')
     print(json.dumps(dict(evidence,reviewed=digest(evidence))),flush=True)
     if mode=='inspect':
         return
     require(os.environ['REVIEWED']==digest(evidence),'Reviewed baseline drift')
-    version=key(call('/versions','POST',{'config':config})['name'])
-    require(version!=prior[1],'Unexpected staging version')
-    print('Prepared',version,'rollback',prior[1],flush=True)
-    items=sorted(proposed.items())
-    for i in range(0,len(items),900):
-        chunk=dict(items[i:i+900])
-        result=call(version+':populateFiles','POST',{'files':chunk})
-        wanted=set(result.get('uploadRequiredHashes',[]))
-        require(wanted<=payload.keys() & set(chunk.values()),'Unrelated upload requested')
-        if wanted:
-            require(result['uploadUrl'].rstrip('/')==UPLOAD+version+'/files','Wrong upload endpoint')
-            for h in wanted:
-                call(version+'/files/'+h,'POST',payload[h])
-    call(version+'?updateMask=status','PATCH',{'status':'FINALIZED'})
-    require(snapshot(version)==(config,proposed),'Prepared version mismatch')
     public(files)
+    snapshot(version,(config,proposed))
     require(snapshot(prior[1])==(config,rows) and active()==prior,'Staging moved before promotion')
     print('Promotion attempt',version,flush=True)
     receipt=call('/releases?'+urlencode({'versionName':SITE+version}),'POST',{})
-    require(active()==(receipt['name'],version) and snapshot(version)==(config,proposed),'Publication mismatch')
+    require(active()==(receipt['name'],version),'Publication mismatch')
+    snapshot(version,(config,proposed))
     public(files,after=True)
     require(active()==(receipt['name'],version),'Staging moved after promotion')
     print('PASS',receipt['name'],digest(proposed))
