@@ -1,0 +1,115 @@
+name: Management header 1527 protected CSS-only Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/management-header-1527-production.yml'
+      - 'scripts/production/management_header_1527.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_MANAGEMENT_HEADER_1527_CSS'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/management/hub/management.css
+      - uses: actions/checkout@v5
+        with:
+          ref: 374bee9daf6952c9e4d817d5d30c2b91413f26f7
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/management/hub/management.css
+      - name: Verify exact stylesheet and release guards offline
+        run: |
+          python3 scripts/production/management_header_1527.py selftest
+          python3 scripts/production/management_header_1527.py verify reviewed
+
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 374bee9daf6952c9e4d817d5d30c2b91413f26f7
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify one-file append-only mobile scope and existing Guide behavior
+        run: node --test tests/public/management-mobile-header.test.mjs tests/public/management-header-guide.test.mjs
+      - name: Install isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/management-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/management-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual shared-shell markup with synthetic layout only
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/management-browser
+        run: node tests/public/management-mobile-header-browser.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_MANAGEMENT_HEADER_1527_CSS'
+    needs: [verify, regression]
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/management/hub/management.css
+      - uses: actions/checkout@v5
+        with:
+          ref: 374bee9daf6952c9e4d817d5d30c2b91413f26f7
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/management/hub/management.css
+      - name: Verify exact source prior to Google authentication
+        run: python3 scripts/production/management_header_1527.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Check live baseline and publish Management CSS only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/management_header_1527.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: management-header-1527-journal-${{ github.run_id }}
+          path: management-header-1527-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
