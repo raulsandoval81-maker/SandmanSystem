@@ -1,0 +1,85 @@
+name: Protected P-000021 read-only identity checks
+on:
+  pull_request:
+    paths:
+      - .github/workflows/inspect-guardian-21.yml
+      - functions/tools/inspect21.*
+  workflow_dispatch:
+    inputs:
+      confirm_head:
+        description: Reviewed main commit SHA
+        type: string
+        required: true
+      confirm_scope:
+        description: Type READ_ONLY_SANDMANDASHBOARD_P000021
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sandman-emmett-prepaid-contract-inspection
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile and verify with synthetic data
+        working-directory: functions
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/tsc --strict --skipLibCheck --target ES2020 --module commonjs --esModuleInterop --rootDir . --outDir tools/build tools/inspect21.ts
+          node tools/inspect21.test.cjs
+  inspect:
+    if: >-
+      github.repository == 'raulsandoval81-maker/SandmanSystem' &&
+      github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      inputs.confirm_head == github.sha && inputs.confirm_scope == 'READ_ONLY_SANDMANDASHBOARD_P000021'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile and verify with synthetic data
+        working-directory: functions
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node_modules/.bin/tsc --strict --skipLibCheck --target ES2020 --module commonjs --esModuleInterop --rootDir . --outDir tools/build tools/inspect21.ts
+          node tools/inspect21.test.cjs
+      - name: Verify protected dispatch
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_WORKFLOW_REF" = "raulsandoval81-maker/SandmanSystem/.github/workflows/inspect-guardian-21.yml@refs/heads/main"
+          test "$(gh api repos/$GITHUB_REPOSITORY/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+      - uses: google-github-actions/auth@v2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read one case and emit predicate flags only
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: functions
+        env:
+          VERIFIED_GUARDIAN: ${{ secrets.P000021_VERIFIED_GUARDIAN_EMAIL }}
+        run: |
+          set -euo pipefail
+          test -n "$VERIFIED_GUARDIAN" || { echo "Missing independent confirmation"; exit 1; }
+          flags=$(node tools/build/tools/inspect21.js 2>/dev/null) || { echo "Read-only inspection failed"; exit 1; }
+          jq -ce 'select(type == "object" and has("eligible") and all(.[]; type == "boolean" or type == "null"))' <<<"$flags" 2>/dev/null
