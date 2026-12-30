@@ -20,8 +20,9 @@
     const values = rawIds.map(count);
     if (values.every(value => value !== null)) {
       const total = values.reduce((sum,value) => sum + value,0);
-      show("strength-review-ping", total + " known", total + " known pending Strength, conditioning and Iron Room signals; Spartan session status inside review");
-    } else show("strength-review-ping", missing(), "Strength review count " + (elapsed ? "unavailable" : "loading"));
+      show("strength-review-ping", values[0] + " Strength · " + total + " known", values[0] + " pending Strength, " + total + " known pending Strength, conditioning and Iron Room signals; Spartan session status inside review");
+    } else if (node("count-strength")?.textContent === "Unavailable") show("strength-review-ping", "Unavailable");
+    else show("strength-review-ping", missing(), "Strength review count " + (elapsed ? "unavailable" : "loading"));
     const management = count("count-management-notices");
     const summary = node("management-assessment-summary")?.textContent || "";
     const managementUnavailable = /unavailable/i.test(summary);

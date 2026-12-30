@@ -4,7 +4,9 @@ on:
     branches: [main]
     paths:
       - 'public/coaches/today/**'
-      - 'tests/public/coach-daily-presentation*'
+      - 'tests/public/coach-daily-*'
+      - 'public/assets/js/coach-lane-submissions.js'
+      - 'public/assets/js/scoped-coach-athletes.js'
       - '.github/workflows/coach-daily-presentation-tests.yml'
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify live queue IDs, routes and role gate contract
-        run: node --test tests/public/coach-daily-presentation.test.mjs
+        run: node --test tests/public/coach-daily-*.test.mjs tests/functions/coach-lane-submission-snapshot.test.mjs
       - name: Prepare isolated browser
         run: |
           npm install --prefix "$RUNNER_TEMP/daily-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
