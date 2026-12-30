@@ -1,3 +1,13 @@
+const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
+export function savedDisplayLanguage() {
+  for (const key of displayLanguageKeys) {
+    const value = localStorage.getItem(key);
+    if (value === "sp" || value === "es") return "es";
+    if (value === "en") return "en";
+  }
+  return "en";
+}
+
 export const SUPPORTED_PARENT_LANGUAGES = [
   { code: "en", label: "English", aliases: ["en"] },
   { code: "es", label: "Español", aliases: ["es", "sp"] }
@@ -10,7 +20,7 @@ export function normalizeParentLanguage(value) {
 
 export function setParentLanguage(value) {
   const language = normalizeParentLanguage(value);
-  localStorage.setItem("lang", language);
+  for (const key of displayLanguageKeys) localStorage.setItem(key, language);
   document.documentElement.lang = language;
   document.body.classList.toggle("lang-es", language === "es");
   document.querySelectorAll(".en").forEach((element) => { element.style.display = language === "es" ? "none" : ""; });
@@ -22,6 +32,7 @@ export function setParentLanguage(value) {
 
 export function setParentTheme(value) {
   const theme = value === "day" ? "day" : "night";
+  localStorage.setItem("sandman-theme", theme === "day" ? "light" : "dark");
   localStorage.setItem("parent-theme", theme);
   localStorage.setItem("theme", theme);
   document.body.classList.toggle("day", theme === "day");

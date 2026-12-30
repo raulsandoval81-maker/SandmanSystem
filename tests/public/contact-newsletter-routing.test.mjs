@@ -228,7 +228,17 @@ async function mockFinder(registry,search){
   nodes.academyExpansionForm.reset=noOp;
   nodes.academyFinder.addEventListener=(name,fn)=>submit=fn;
   nodes.academyCity.value=search;
-  runInNewContext(inline,{document:{getElementById:id=>nodes[id]},fetch:async()=>({ok:true,json:async()=>registry}),console});
+  const doc = {documentElement:{lang:"en"}, getElementById:id=>nodes[id], querySelector:()=>null};
+  const listeners = {};
+  doc.addEventListener = (name,fn) => { listeners[name]=fn; };
+  nodes.academyCity.setAttribute = noOp;
+  nodes.academyFinder.querySelector = () => nodes.findButton;
+  nodes.findButton = {};
+  runInNewContext(inline,{document:doc,fetch:async()=>({ok:true,json:async()=>registry}),console});
+  nodes.language = lang => {
+    doc.documentElement.lang = lang;
+    listeners["sandman:language-changed"]();
+  };
   await submit({preventDefault:noOp});
   return {nodes,submit};
 }
@@ -244,6 +254,12 @@ test("City Finder renders registry offerings and areas in one full dynamic card"
   const {nodes:boxing}=await mockFinder(onlyBoxing,"Santa Ynez Valley");
   assert.equal(boxing.academyResultOfferings.textContent,"Boxing");
   const {nodes:lompoc}=await mockFinder(registry,"Lompoc");
+  assert.equal(lompoc.academyResultStatus.textContent,"Coming Soon");
+  lompoc.language("es");
+  assert.equal(lompoc.academyResultStatus.textContent,"Próximamente");
+  assert.equal(lompoc.findButton.textContent,"Buscar academia");
+  assert.equal(lompoc.academyCity.value,"Lompoc");
+  lompoc.language("en");
   assert.equal(lompoc.academyResultStatus.textContent,"Coming Soon");
   assert.equal(lompoc.academyResultOfferings.textContent,"Programs vary by location.");
   const {nodes:unknown,submit}=await mockFinder(registry,"Santa Maria");

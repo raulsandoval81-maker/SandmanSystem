@@ -1175,6 +1175,27 @@ html[data-theme="light"] .gateway-title{
       ]);
 
       let locations = [];
+      let displayedLocation;
+      const translated = (en, es) => document.documentElement.lang === "es" ? es : en;
+
+      function refreshFinderCopy() {
+        input.placeholder = translated("Example: Solvang, California", "Ejemplo: Solvang, California");
+        input.setAttribute("aria-label", translated("Enter city", "Escribe tu ciudad"));
+        form.querySelector(".finder__button").textContent = translated("Find Academy", "Buscar academia");
+        const details = document.querySelector("#academyExpansionForm textarea");
+        if (details) details.placeholder = translated("Local demand, available facilities, community interest",
+          "Demanda local, instalaciones disponibles e interés de la comunidad");
+        const email = document.getElementById("homeNewsletterEmail");
+        if (email) {
+          email.placeholder = translated("Email Address", "Correo electrónico");
+          email.setAttribute("aria-label", email.placeholder);
+        }
+        document.querySelector(".home-connect")?.setAttribute("aria-label",
+          translated("Stay Connected with Sandman", "Mantente en contacto con Sandman"));
+        if (displayedLocation && !resultCard.hidden) renderLocation(displayedLocation, false);
+      }
+      document.addEventListener("sandman:language-changed", refreshFinderCopy);
+      refreshFinderCopy();
 
       const normalize = value =>
         String(value || "")
@@ -1234,33 +1255,34 @@ html[data-theme="light"] .gateway-title{
 
       function statusLabel(location = {}) {
         if (location.status === "concept") {
-          return "Available at Launch";
+          return translated("Available at Launch", "Disponible en el lanzamiento");
         }
 
         if (location.enrollment === "open") {
-          return "Enrollment Open";
+          return translated("Enrollment Open", "Inscripciones abiertas");
         }
 
         if (location.status === "coming-soon") {
-          return "Coming Soon";
+          return translated("Coming Soon", "Próximamente");
         }
 
-        return "Academy";
+        return translated("Academy", "Academia");
       }
 
       function summaryText(location = {}) {
         if (location.status === "concept") {
-          return "This Sandman Academy location is built and preparing for launch.";
+          return translated("This Sandman Academy location is built and preparing for launch.", "Esta sede de Sandman Academy ya está construida y se prepara para abrir.");
         }
 
         if (location.enrollment === "open") {
-          return "Training currently available in your area.";
+          return translated("Training currently available in your area.", "Ya hay entrenamientos disponibles en tu zona.");
         }
 
-        return "Explore Sandman Academy programs and training for this area.";
+        return translated("Explore Sandman Academy programs and training for this area.", "Explora los programas y entrenamientos de Sandman Academy en esta zona.");
       }
 
-      function renderLocation(location = {}) {
+      function renderLocation(location = {}, scroll = true) {
+        displayedLocation = location;
         resultStatus.textContent = statusLabel(location);
         resultName.textContent = `${location.name || "Sandman Academy"}, CA`;
         resultSummary.textContent = summaryText(location);
@@ -1282,7 +1304,7 @@ html[data-theme="light"] .gateway-title{
                   array.indexOf(value) === index
                 )
                 .join(" · ")
-            : "Programs vary by location.";
+            : translated("Programs vary by location.", "Los programas varían según la sede.");
 
         const areas = Array.isArray(location.serviceAreas)
           ? location.serviceAreas
@@ -1290,20 +1312,20 @@ html[data-theme="light"] .gateway-title{
 
         resultArea.textContent =
           areas.length
-            ? `Serving ${areas.slice(0, 8).join(" · ")}${areas.length > 8 ? " · surrounding communities" : ""}`
+            ? `${translated("Serving", "Zona de servicio:")} ${areas.slice(0, 8).join(" · ")}${areas.length > 8 ? translated(" · surrounding communities", " · comunidades cercanas") : ""}`
             : "";
         resultArea.hidden = !areas.length;
 
         resultLink.href = location.url || "/locations/";
         resultLink.textContent =
           location.status === "concept"
-            ? "Preview Academy →"
+            ? translated("Preview Academy →", "Ver vista previa de la academia →")
             : location.enrollment === "open"
-              ? "Enter Academy →"
-              : "Visit Academy →";
+              ? translated("Enter Academy →", "Entrar a la academia →")
+              : translated("Visit Academy →", "Visitar la academia →");
 
         resultCard.hidden = false;
-        resultCard.scrollIntoView({
+        if (scroll) resultCard.scrollIntoView({
           behavior: "smooth",
           block: "center"
         });
@@ -1404,7 +1426,16 @@ html[data-theme="light"] .gateway-title{
     const interestLabels = new Map([["combat","Combat"],["academy","Academy"],["fitness","Fitness"]]);
     const language = () => document.documentElement.lang === "es" ? "es" : "en";
     const clean = value => String(value || "").trim();
-    const announce = (en,es) => { expansionStatus.textContent = language() === "es" ? es : en; };
+    let activeAnnouncement;
+    const announce = (en, es) => {
+      activeAnnouncement = { en, es };
+      expansionStatus.textContent = activeAnnouncement[language()];
+    };
+    document.addEventListener("sandman:language-changed", () => {
+      if (activeAnnouncement && expansionStatus?.textContent) {
+        expansionStatus.textContent = activeAnnouncement[language()];
+      }
+    });
 
     function showExpansionForm() {
       if (!expansionForm || !clean(cityInput?.value)) return;

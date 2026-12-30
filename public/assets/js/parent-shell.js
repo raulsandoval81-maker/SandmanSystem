@@ -11,10 +11,7 @@ function setLang(lang) {
   const isSpanish =
     normalized === "es";
 
-  localStorage.setItem(
-    "lang",
-    normalized
-  );
+  for (const key of ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"]) localStorage.setItem(key, normalized);
 
   document.body.classList.toggle(
     "lang-es",
@@ -69,12 +66,20 @@ function setLang(lang) {
     isSpanish ? "es" : "en";
 }
 
+function initialParentTheme() {
+  const shared = localStorage.getItem("sandman-theme");
+  if (shared === "light" || shared === "day") return "day";
+  if (shared === "dark" || shared === "night") return "night";
+  return localStorage.getItem("parent-theme") || localStorage.getItem("theme") || "day";
+}
+
 function setTheme(theme) {
   const normalized =
     theme === "day"
       ? "day"
       : "night";
 
+  localStorage.setItem("sandman-theme", normalized === "day" ? "light" : "dark");
   const isDay =
     normalized === "day";
 
@@ -339,7 +344,8 @@ function initParentShell() {
   toggle?.addEventListener(
     "click",
     () => {
-      const isDay =
+      localStorage.setItem("sandman-theme", normalized === "day" ? "light" : "dark");
+  const isDay =
         document.body.classList.contains(
           "day"
         );
@@ -351,16 +357,12 @@ function initParentShell() {
   );
 
   setLang(
-    localStorage.getItem("lang") ||
-    "en"
+    ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"]
+      .map(key => localStorage.getItem(key))
+      .find(value => ["en", "es", "sp"].includes(value)) || "en"
   );
 
-  setTheme(
-    localStorage.getItem(
-      "parent-theme"
-    ) ||
-    "day"
-  );
+  setTheme(initialParentTheme());
 
   wireParentTabsGlobal();
   moveParentMethodBelowDashboard();
@@ -376,8 +378,8 @@ document.addEventListener(
 async function initMemberExperience() {
   const preferences = await import("/assets/js/parent-preferences.js");
   const navigation = await import("/assets/js/parent-nav.js");
-  preferences.setParentLanguage(localStorage.getItem("lang") || "en");
-  preferences.setParentTheme(localStorage.getItem("parent-theme") || localStorage.getItem("theme") || "day");
+  preferences.setParentLanguage(preferences.savedDisplayLanguage());
+  preferences.setParentTheme(initialParentTheme());
   navigation.initParentNavigation();
 }
 

@@ -9,7 +9,15 @@ import { signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-aut
 
 const THEME_KEY = "sandman-athlete-theme";
 const MOTION_KEY = "sandman-athlete-motion";
-const LANGUAGE_KEY = "sandman-athlete-language";
+const displayLanguageKeys = ["sandman-language", "sandman-public-lang", "sandman-athlete-language", "lang", "coachHubLanguage"];
+function savedDisplayLanguage() {
+  for (const key of displayLanguageKeys) {
+    const value = localStorage.getItem(key);
+    if (value === "sp" || value === "es") return "es";
+    if (value === "en") return "en";
+  }
+  return "en";
+}
 const ID_KEYS = ["sandman_lastAthleteUid", "currentAthleteId"];
 const params = new URLSearchParams(location.search);
 
@@ -52,6 +60,9 @@ function active(path){
 }
 
 const spanish = {
+  "Athlete menu unavailable in this view":"El menú del deportista no está disponible en esta vista",
+  "Journey unavailable":"Recorrido no disponible",
+  "Athlete access unavailable":"Acceso del deportista no disponible",
   "Message Coach":"Mensaje al entrenador","Menu":"Menú","Home":"Inicio","My Progress":"Mi progreso","Arsenal":"Arsenal",
   "Skill Tree":"Árbol de habilidades","Schedule":"Horario","Communications":"Comunicaciones","Announcements":"Anuncios","Bulletin":"Boletín",
   "Leaderboard":"Clasificación","Athlete Menu":"Menú del atleta","Your journey":"Tu camino",
@@ -67,13 +78,28 @@ function t(value){
   if(value.startsWith("Skill Tree · ")) return (language()==="es"?spanish["Skill Tree"]:"Skill Tree")+value.slice("Skill Tree".length);
   return language()==="es"?(spanish[value]||value):value;
 }
+function chooserLabels(chosen) {
+  const spanish = chosen === "es";
+  document.querySelector("select[data-athlete-language]")?.setAttribute("aria-label", spanish ? "Idioma del deportista" : "Athlete display language");
+  document.querySelector(".athlete-drawer-close")?.setAttribute("aria-label", spanish ? "Cerrar menú" : "Close menu");
+}
+function showNavigationStatus(message) {
+  const links = document.querySelector("#athleteDrawer [data-athlete-links]");
+  links.dataset.navigationStatus = message;
+  links.textContent = t(message);
+}
 function applyLanguage(value){
   const chosen=value==="es"?"es":"en";
   document.documentElement.dataset.athleteLanguage=chosen;
   const drawer=document.querySelector("#athleteDrawer");
   if(drawer) drawer.lang=chosen;
-  localStorage.setItem(LANGUAGE_KEY,chosen);
-  const chooser=document.querySelector("[data-athlete-language]");
+  document.querySelectorAll(".athlete-journey-grid,.youth-home-culture").forEach(node => node.lang = chosen);
+  for (const key of displayLanguageKeys) localStorage.setItem(key, chosen);
+  chooserLabels(chosen);
+  document.dispatchEvent(new CustomEvent("athlete:display-language", {detail: chosen}));
+  const status = drawer?.querySelector("[data-navigation-status]")?.dataset.navigationStatus;
+  if (status) showNavigationStatus(status);
+  const chooser=document.querySelector("select[data-athlete-language]");
   if(chooser) chooser.value=chosen;
   const labels=[
     [".athlete-menu-button span:last-child","Menu"],
@@ -139,9 +165,10 @@ const backdrop=document.createElement("button");backdrop.type="button";backdrop.
 document.body.prepend(backdrop);document.body.prepend(drawer);document.body.prepend(header);
 
 const footer=document.createElement("footer");footer.className="athlete-shell-footer";footer.textContent="Sandman System · Athlete Experience";document.body.append(footer);
-applyTheme(localStorage.getItem(THEME_KEY) || "day");
+const shared = localStorage.getItem("sandman-theme");
+applyTheme(shared ? (["dark", "night"].includes(shared) ? "night" : "day") : localStorage.getItem(THEME_KEY) || "day");
 applyMotion(localStorage.getItem(MOTION_KEY) || (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "reduced" : "standard"));
-applyLanguage(localStorage.getItem(LANGUAGE_KEY) || "en");
+applyLanguage(savedDisplayLanguage());
 const menu=header.querySelector(".athlete-menu-button");
   import("/assets/js/portal-frame.js").then(({mountFrame}) => mountFrame({
     role:"Athlete", header, row:header.firstElementChild, toggle:menu, drawer, footer
@@ -153,9 +180,13 @@ function closeDrawer(){drawer.classList.remove("is-open");backdrop.classList.rem
 menu.addEventListener("click",openDrawer);closeButton.addEventListener("click",closeDrawer);backdrop.addEventListener("click",closeDrawer);
 // Drawer links are inserted only after authenticated ownership resolution.
 document.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&drawer.classList.contains("is-open"))closeDrawer();if(event.key==="Tab"&&drawer.classList.contains("is-open")){const focusable=[...drawer.querySelectorAll('a:not([hidden]),button:not([disabled]),summary,select')].filter(element=>element.getClientRects().length>0);const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
-drawer.querySelector("[data-athlete-theme]").addEventListener("click",()=>applyTheme(document.documentElement.dataset.athleteTheme==="night"?"day":"night"));
+drawer.querySelector("button[data-athlete-theme]").addEventListener("click", () => {
+  const night = document.documentElement.dataset.athleteTheme !== "night";
+  applyTheme(night ? "night" : "day");
+  localStorage.setItem("sandman-theme", night ? "dark" : "light");
+});
 drawer.querySelector("[data-athlete-motion]").addEventListener("click",()=>applyMotion(document.documentElement.dataset.athleteMotion==="reduced"?"standard":"reduced"));
-drawer.querySelector("[data-athlete-language]").addEventListener("change",event=>applyLanguage(event.target.value));
+drawer.querySelector("select[data-athlete-language]").addEventListener("change",event=>applyLanguage(event.target.value));
 drawer.querySelector("[data-athlete-signout]").addEventListener("click",async()=>{try{await signOut(auth)}finally{ID_KEYS.forEach((key)=>localStorage.removeItem(key));sessionStorage.removeItem("currentAthleteId");location.replace("/athletes/auth/")}});
 async function hydrateNavigation(){
   try {
@@ -168,7 +199,7 @@ async function hydrateNavigation(){
       // These shared Profile pages are also used by scoped Coach viewers.
       // No Athlete drawer links without Athlete ownership, but leave the
       // existing Coach-controlled page to enforce its own Firestore scope.
-      drawer.querySelector("[data-athlete-links]").textContent="Athlete menu unavailable in this view";
+      showNavigationStatus("Athlete menu unavailable in this view");
       return;
     }
     id=resolved.athleteId;
@@ -176,7 +207,7 @@ async function hydrateNavigation(){
     const experience=athleteExperience(resolved.athlete,id);
     if(!experience){
       clearUnverifiedAthleteId();
-      drawer.querySelector("[data-athlete-links]").textContent="Journey unavailable";
+      showNavigationStatus("Journey unavailable");
       return;
     }
     const iqAccess = combatIqAgeAccess(resolved.athlete);
@@ -245,7 +276,7 @@ async function hydrateNavigation(){
     // Preserve Coach view context on a shared page; never grant Athlete nav.
     menu.disabled=true;
     console.error("[Athlete navigation] verified lookup failed:", error?.code || "runtime-error");
-    drawer.querySelector("[data-athlete-links]").textContent="Athlete access unavailable";
+    showNavigationStatus("Athlete access unavailable");
   }
 }
 hydrateNavigation();

@@ -2,6 +2,9 @@
   const LANGUAGE_KEYS = [
     "sandman-language",
     "sandman-public-lang",
+    "sandman-athlete-language",
+    "lang",
+    "coachHubLanguage",
   ];
 
   function normalizeLanguage(value) {
@@ -12,6 +15,7 @@
     for (const key of LANGUAGE_KEYS) {
       const value = localStorage.getItem(key);
 
+      if (value === "sp") return "es";
       if (value === "en" || value === "es") {
         return value;
       }
@@ -134,7 +138,19 @@
         );
       });
 
+    const email = document.getElementById("homeNewsletterEmail");
+    const emailLabel = document.querySelector('label[for="homeNewsletterEmail"]');
+    const emailLabels = ["Email Address", "Dirección de correo electrónico"];
+    const emailText = emailLabels[selectedLanguage === "es" ? 1 : 0];
+    if (email && emailLabels.includes(email.placeholder)) email.placeholder = emailText;
+    if (emailLabel && !emailLabel.children.length && emailLabels.includes(emailLabel.textContent.trim())) {
+      emailLabel.textContent = emailText;
+    }
+
     saveLanguage(selectedLanguage);
+    document.querySelectorAll("[data-lang-block]").forEach(block => {
+      block.lang = normalizeLanguage(block.dataset.langBlock);
+    });
 
     document.dispatchEvent(
       new CustomEvent(

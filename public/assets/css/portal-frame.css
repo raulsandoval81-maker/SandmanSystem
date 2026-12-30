@@ -126,3 +126,27 @@ section.portal-commitment {
 @container (min-width: 36rem) {
   .commitment-pillars {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+@media screen {
+  [data-portal-drawer] :is(a,summary,button) { overflow-wrap:anywhere; white-space:normal; }
+  .admin-display {padding:10px 12px; color:inherit}
+  .admin-display summary {cursor:pointer; min-height:44px; line-height:44px; font-weight:750}
+  .admin-display label {display:grid; gap:5px; margin-bottom:10px}
+  .admin-display select {font:inherit; min-height:44px; width:100%; background:var(--admin-surface);color:var(--admin-text)}
+  .admin-display :focus-visible {outline:3px solid #a77b13; outline-offset:2px}
+  :root[data-admin-theme="dark"] {
+    color-scheme:dark;
+    --admin-bg:#10151d; --admin-surface:#1b2532; --admin-soft:#243142;
+    --admin-text:#faf7ef; --admin-muted:#cad4de; --admin-border:#48596b;
+    --admin-border-strong:#8091a3; --admin-gold:#fed77c; --admin-success:#90deb1; --admin-danger:#ffaca4;
+  }
+  :root[data-admin-theme="dark"] .admin-app :is(.admin-hero,.admin-card,.admin-sidebar,.admin-quick-link,.admin-section,input,select,textarea) {
+    background:var(--admin-surface); color:var(--admin-text); border-color:var(--admin-border);
+  }
+  :root[data-admin-theme="dark"] .admin-app :is(.admin-section-label,.admin-quick-label,.admin-card__label) {color:var(--admin-gold)}
+  :root[data-admin-theme="dark"] .admin-app .admin-quick-link-main p:not(.admin-quick-label) {color:var(--admin-muted)}
+  .admin-shell:not([hidden]):has(> [data-portal-stamp]),.coach-shell__workspace:has(> [data-portal-stamp]) {
+    display:flex;flex-direction:column;min-height:100dvh;
+  }
+  :is(.admin-shell,.coach-shell__workspace) > [data-portal-stamp] {margin-block-start:auto}
+}

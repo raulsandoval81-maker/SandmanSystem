@@ -2,6 +2,7 @@
   const THEME_KEYS = [
     "sandman-theme",
     "sandman-public-theme",
+    "parent-theme", "sandman-athlete-theme", "sandman-management-theme", "coachHubTheme",
   ];
 
   function normalizeTheme(value) {
@@ -51,6 +52,18 @@
         : "night"
     );
   }
+
+  function localizeThemeToggle() {
+    const es = document.documentElement.lang === "es";
+    const dark = document.documentElement.dataset.theme === "dark";
+    for (const button of document.querySelectorAll("[data-theme-toggle], .theme-toggle")) {
+      const action = es ? (dark ? "Cambiar al modo día" : "Cambiar al modo noche")
+        : (dark ? "Switch to light theme" : "Switch to dark theme");
+      button.setAttribute("aria-label", action);
+      button.title = action;
+    }
+  }
+  document.addEventListener("sandman:language-changed", localizeThemeToggle);
 
   function applyTheme(theme) {
     const selectedTheme =
@@ -135,6 +148,7 @@
       });
 
     saveTheme(selectedTheme);
+    localizeThemeToggle();
 
     document.dispatchEvent(
       new CustomEvent(
