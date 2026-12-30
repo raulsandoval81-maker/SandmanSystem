@@ -1,3 +1,4 @@
+import {evidence} from "./inspect21.output";
 // Read-only projection of #1530 e57ebe5. No callable, staff impersonation or repair mode.
 import {isDeepStrictEqual} from "node:util";
 import {initializeApp} from "firebase-admin/app";
@@ -147,7 +148,8 @@ if (require.main === module) {
   (async () => {
     if (process.env.FIRESTORE_EMULATOR_HOST) throw new Diagnostic("initialize", "InputError", "INVALID");
     const db = getFirestore(initializeApp({projectId: "sandmandashboard"}));
-    await inspect(db, process.env.VERIFIED_GUARDIAN || "");
+    const flags = await inspect(db, process.env.VERIFIED_GUARDIAN || "");
+    console.log(await at("predicates", async () => evidence(flags)));
   })().catch(error => {
     const {phase, errorClass, code} = failure("initialize", error);
     console.log(JSON.stringify({phase, errorClass, code}));
