@@ -41,7 +41,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Verify staging overlay and exercise pinned staging children offline
-        if: github.head_ref == 'staging/emergency-1525' || github.head_ref == 'fix/emergency-1525-trusted-staging-route' || github.head_ref == 'fix/emergency-1525-denial-wait'
+        if: github.head_ref == 'staging/emergency-1525' || github.head_ref == 'fix/emergency-1525-trusted-staging-route' || github.head_ref == 'fix/emergency-1525-denial-wait' || github.head_ref == 'fix/emergency-1525-async-browser-stability'
         env:
           PREVIEW: ${{ runner.temp }}/emergency-preview
           PLAYWRIGHT_DIR: ${{ runner.temp }}/emergency-browser
@@ -49,4 +49,11 @@ jobs:
           set -euo pipefail
           python3 -B scripts/staging/emergency-1525/release.py preview
           python3 -B -m unittest discover -s scripts/staging/emergency-1525
-          node scripts/staging/emergency-1525/preview.mjs
+          if [ "$GITHUB_HEAD_REF" = "fix/emergency-1525-async-browser-stability" ]; then
+            for pass in 1 2 3; do
+              echo "Emergency staging synthetic pass $pass/3"
+              node scripts/staging/emergency-1525/preview.mjs
+            done
+          else
+            node scripts/staging/emergency-1525/preview.mjs
+          fi
