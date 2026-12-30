@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/coach-daily-1537-production.yml'
       - 'scripts/production/coach_daily_1537_release.py'
+      - 'scripts/production/coach_daily_1537_acceptance.mjs'
   workflow_dispatch:
     inputs:
       confirm_project:
@@ -51,6 +52,7 @@ jobs:
             /public/coaches/today/today.js
       - name: Verify exact four assets and release guards offline
         run: |
+          node scripts/production/coach_daily_1537_acceptance.mjs
           python3 scripts/production/coach_daily_1537_release.py selftest
           python3 scripts/production/coach_daily_1537_release.py verify reviewed
 
