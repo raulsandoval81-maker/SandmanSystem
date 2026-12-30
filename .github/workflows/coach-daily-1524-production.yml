@@ -53,9 +53,31 @@ jobs:
           python3 scripts/production/coach_daily_1524_release.py selftest
           python3 scripts/production/coach_daily_1524_release.py verify reviewed
 
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 34a717521eb63d78afb1b653f441ee4ce67dd5e8
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Daily presentation and controls
+        run: node --test tests/public/coach-daily-presentation.test.mjs
+      - name: Install isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/daily-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/daily-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify Daily responsive layouts with synthetic fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/daily-browser
+        run: node tests/public/coach-daily-presentation-browser.mjs
+
   hosting-only:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_COACH_DAILY_1524_FOUR_FILES'
-    needs: verify
+    needs: [verify, regression]
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 20

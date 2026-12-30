@@ -12,13 +12,23 @@ REPO = "raulsandoval81-maker/SandmanSystem"
 WORKFLOW = ".github/workflows/coach-daily-1524-production.yml"
 APPROVAL = "APPROVE_COACH_DAILY_1524_FOUR_FILES"
 TARGET = "34a717521eb63d78afb1b653f441ee4ce67dd5e8"
-PRIOR_VERSION = "sites/sandman-main/versions/717848d6f9436bff"
-CONFIG = "f217b2948f595e1c3be57de5ffa4886eea70a2661a1230e04a62d35fb7ca3839"
+PRIOR_VERSION = "sites/sandman-main/versions/cfbc62e7005265c9"
+CONFIG = "917ec17d9aff8b8792e963d2665720cc489770e0d505c55896ab0d2817faa41a"
 ORIGINS = ("https://sandmancombat.com", "https://sandman-main.web.app")
 PATHS = {'/coaches/today/index.html': ('fd918a339555ce100262afcf5a1e05572af1663b', '25df902ae7c8631beb55e635116cb1e592f72fba'), '/coaches/today/today.css': ('f03672ea6c6bae49aa2314e9c4ad1de7dbd5d707', '8899f550fde48006e1b4fc27609933a80d2a9e29'), '/coaches/today/daily-clarity.js': (None, '9e8b7f682ebab30b981b5532fdc55f12077ef008'), '/coaches/lanes/strength/index.html': ('c18419c3086ab8a86d55097da1c51d7d2c15cb19', '7a0a4978c4460363a2a2c089d5ea5840e0487a08')}
 DEPENDENCIES = {'/coaches/today/today.js': '2abf2a9eb3d8bea5e2c33d4f2794fac52d13e34b', '/coaches/lanes/strength/review.js': '4074cc582931daefe6be0c20f18d82e3b58bf3e3', '/coaches/lanes/conditioning/index.html': '64c17c631262a66faea673796895998b2b82b69f'}
-PRIOR_RELEASE = "1798577593203000"
-INVENTORY_SHA = "bcdb0e9ed113dbf717daed6fc1b91169f3efd7c0629104f64c2dafdb5b480122"
+PRIOR_RELEASE = "1798651955436000"
+# Run 52801514787 pinned the post-enrollment inventory and published only HEADER.
+ENROLLMENT_VERSION = "sites/sandman-main/versions/651c83520193fe98"
+ENROLLMENT_SHA = "0030ead99869e49622a10f31cbd6a71dd45b23cdd7b12212f3d9d13b832d50c5"
+HEADER = "/management/hub/management.css"
+HEADER_SHA = "bc3260bf0a286c0191b4a7c84bae607c5366361d99d4c807c548b79190096d02"
+DEPENDENCIES.update({
+    HEADER: "0bcc8797ab621caae24697b627642b1cb1b9f301",
+    "/intake-management/index.html": "f9e2f30366d9189489643209aadfeccc293321fa",
+    "/intake-management/management.intake.js": "dfdcc446d7a42d02e7af31f2b6972f34b4b6c6ac",
+    "/intake-management/enrollment-handoff-audience.js": "6ba2efdff7f26a038a0001829a4ca7061de0c91c",
+})
 PRIOR_FILE_COUNT = 3227
 SOURCE_PINS = {p:pair[1] for p,pair in PATHS.items()}
 PRESERVE_LIVE = {}
@@ -118,6 +128,15 @@ def overlay(inventory, assets):
             "Expected exactly four changes and zero deletions")
     return updated,uploads
 
+def check_header_inventory(enrollment, current, css):
+    require(len(enrollment)==PRIOR_FILE_COUNT and HEADER in enrollment
+            and read.digest(enrollment)==ENROLLMENT_SHA, "Post-enrollment inventory drift")
+    require(hashlib.sha256(css).hexdigest()==HEADER_SHA, "Management header bytes drift")
+    # Reproduce management_header_1527.overlay on the same Ubuntu runner.
+    compressed = gzip.compress(css, compresslevel=9, mtime=0)
+    expected = {**enrollment, HEADER: hashlib.sha256(compressed).hexdigest()}
+    require(current==expected and current!=enrollment, "Rollback file inventory mismatch")
+
 def baseline(token):
     current_main()
     read.project_identity(token)
@@ -129,9 +148,11 @@ def baseline(token):
     version = read.request(token,read.HOST+PRIOR_VERSION)
     config = version.get("config")
     require(version.get("name")==PRIOR_VERSION and version.get("status")=="FINALIZED"
-            and isinstance(config,dict) and hashlib.sha256(json.dumps(config,sort_keys=True).encode()).hexdigest()==CONFIG,"Rollback/config drift")
+            and isinstance(config,dict) and read.digest(config)==CONFIG,"Rollback/config drift")
     inventory = host.inventory(token,PRIOR_VERSION)
-    require(len(inventory)==int(version["fileCount"])==PRIOR_FILE_COUNT and read.digest(inventory)==INVENTORY_SHA,"Rollback file inventory mismatch")
+    require(len(inventory)==int(version["fileCount"])==PRIOR_FILE_COUNT,"Rollback file count mismatch")
+    check_header_inventory(host.inventory(token,ENROLLMENT_VERSION), inventory,
+                           live_bytes(ORIGINS[0], HEADER))
     verify_public_baseline()
     verify_dependencies()
     require(host.latest(token)==prior,"Hosting changed during baseline verification")
@@ -189,7 +210,7 @@ def release(token,assets):
             and host.latest(token)==(receipt,version),"Post-release inventory/config drift")
     verify_dependencies()
     log("PASS_LIVE_COACH_DAILY_1524",release=receipt,version=version,rollback=PRIOR_VERSION,
-        paths=sorted(PATHS),writes=4,deletions=0,functionsChanged=0,recordWrites=0)
+        inventory=read.digest(updated),config=read.digest(config),paths=sorted(PATHS),writes=4,deletions=0,functionsChanged=0,recordWrites=0)
 
 def selftest():
     import unittest
@@ -203,6 +224,18 @@ def selftest():
             guard(env)
             for k in env:
                 with self.subTest(k=k),self.assertRaises(RuntimeError): guard({**env,k:"wrong"})
+        def test_header_inventory(self):
+            css = b"fixture"
+            before = {f"/{i}":"0"*64 for i in range(PRIOR_FILE_COUNT-1)}
+            before[HEADER] = "1"*64
+            after = {**before, HEADER:hashlib.sha256(gzip.compress(css,9,mtime=0)).hexdigest()}
+            with patch.object(mod,"ENROLLMENT_SHA",read.digest(before)), patch.object(mod,"HEADER_SHA",hashlib.sha256(css).hexdigest()):
+                check_header_inventory(before,after,css)
+                for old,new,raw in [(before,before,css),(before,after,b"wrong"),
+                                    (before,{**after,"/0":"a"*64},css),
+                                    (before,{**after,"/added":"a"*64},css),
+                                    ({**before,"/0":"a"*64},after,css)]:
+                    with self.assertRaises(RuntimeError): check_header_inventory(old,new,raw)
         def test_overlay(self):
             assets={p:p.encode() for p in PATHS}
             pins={p:(old,git_blob(assets[p])) for p,(old,_) in PATHS.items()}
