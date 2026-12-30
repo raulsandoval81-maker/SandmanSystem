@@ -127,7 +127,7 @@ function setIntakeConfirmation(type) {
 function paintInviteHandoff(
   tokenId,
   intakeAudience,
-  { recovered = false, handoff = null } = {}
+  { recovered = false, handoff = null, receiptFirst = false } = {}
 ) {
   const audience = intakeAudience === "adult_athlete"
     ? "adult_athlete"
@@ -141,7 +141,7 @@ function paintInviteHandoff(
   if ($("invite-link")) $("invite-link").value = url;
 
   if ($("btn-send-intake-email")) {
-    $("btn-send-intake-email").disabled = false;
+    $("btn-send-intake-email").disabled = receiptFirst;
     $("btn-send-intake-email").textContent =
       handoff?.deliveryStatus === "SENT" && handoff?.deliveryMethod === "email"
         ? "Resend Intake Email"
@@ -170,6 +170,10 @@ function paintInviteHandoff(
       ? new Date(Number(handoff.deliveredAt)).toLocaleString()
       : "";
     setIntakeConfirmation("success");
+    if (receiptFirst && !sent) {
+      $("invite-status").textContent = "Secure Intake token verified. Use Send Receipt & Intake Email on the enrollment card.";
+      return;
+    }
     $("invite-status").textContent = sent
       ? `✓ Secure Intake token confirmed. Invitation recorded as sent by ${method}${destination}${sentAt ? ` on ${sentAt}` : ""}. No new token created.`
       : `✓ Secure ${label.toLowerCase()} Intake token ${recovered ? "already exists" : "created"} and is ready. Email NOT sent yet. Select Send Intake Email to deliver it.`;
@@ -983,12 +987,16 @@ function wireReceiptFirstAction(list) {
         report("Receipt status unavailable. No emails requested. Refresh Receipt Status before retrying.");
         return;
       }
-      if (statusBefore.status === "SENDING" || statusBefore.status === "UNKNOWN") {
+      if (!["NOT_SENT", "FAILED", "SENT"].includes(statusBefore.status)) {
         report("Receipt delivery is uncertain. Verify it with the provider before sending Intake.");
         return;
       }
       if (statusBefore.status === "SENT" && statusBefore.recipient !== recipientEmail) {
         report("Receipt was previously sent to another recipient. Resolve with Management before continuing.");
+        return;
+      }
+      if (statusBefore.status === "SENT" && statusBefore.combined) {
+        report("Receipt and Intake email already accepted. Refresh the enrollment queue to review delivery.");
         return;
       }
       if (statusBefore.intakeComplete) {
@@ -1491,7 +1499,8 @@ async function generateIntakeInvite(
       }
       paintInviteHandoff(existing.tokenId, normalizedAudience, {
         recovered: true,
-        handoff: existing
+        handoff: existing,
+        receiptFirst: enrollment.paymentMethod === "cash_prepaid"
       });
       return true;
     }
@@ -1700,7 +1709,7 @@ async function generateIntakeInvite(
       throw new Error("Intake token could not be verified in Firestore. Do not send email.");
     }
     handoffCache.set(handoffKey(proposalId, normalizedAudience), cached);
-    paintInviteHandoff(newTokenId, normalizedAudience);
+    paintInviteHandoff(newTokenId, normalizedAudience, {receiptFirst: enrollment.paymentMethod === "cash_prepaid"});
     return true;
   } catch (err) {
     console.error(err);

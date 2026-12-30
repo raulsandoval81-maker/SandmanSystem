@@ -482,7 +482,8 @@ async function normalizeCard(card) {
   if (proposal.paymentMethod === "cash_prepaid") return;
   const audience = await inferAudienceWithLead(proposal);
   const actions = card.querySelector(".pending-card-actions");
-  if (!actions || actions.querySelector("[data-ready-2c]")) return;
+  // The queue may replace the original card during the asynchronous lookup.
+  if (!card.isConnected || !actions || actions.querySelector("[data-ready-2c]")) return;
 
   // If the proposal does not contain enough authoritative data to infer
   // Parent/Guardian vs Adult Athlete, keep the Enrollment page's explicit

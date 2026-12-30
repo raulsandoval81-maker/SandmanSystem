@@ -184,3 +184,53 @@ test("2C sends only the payment receipt after Intake is complete", async () => {
   assert.deepEqual(events.filter(Array.isArray).map(([event]) => event),
     ["prompt", "sendProposalPrepaidCashReceipt"]);
 });
+
+test("Enrollment loads the receipt-aware renderer and audience guard together", async () => {
+  const html = readFileSync("public/intake-management/index.html", "utf8");
+  const guard = readFileSync("public/intake-management/enrollment-handoff-audience.js", "utf8");
+  for (const module of ["management.intake.js", "enrollment-handoff-audience.js"]) {
+    assert.ok(html.includes('/intake-management/' + module + '?v=receipt-handoff-1"'));
+  }
+  const normalize = guard.slice(guard.indexOf("async function normalizeCard("));
+  const card = {dataset: {readyProposal:"P-SYNTHETIC"}, querySelector: selector => selector === "[data-ready-2c]"};
+  await vm.runInNewContext(normalize.slice(0,normalize.indexOf("\n}")+2)+";normalizeCard(card)", {card,clean:String});
+  assert.equal(card.dataset.audienceNormalized, undefined);
+  const stale = {dataset: {readyProposal:"P-SYNTHETIC"},isConnected:false,querySelector:()=>null};
+  const run = vm.runInNewContext(normalize.slice(0,normalize.indexOf("\n}")+2)+";normalizeCard", {
+    clean:String, db:{}, doc:()=>({}), getDoc:async()=>({exists:()=>true,data:()=>({paymentMethod:"cash_prepaid"})}),
+    inferAudienceWithLead:()=>assert.fail("Cash/Check controls must stay with the receipt renderer"),
+  });
+  await run(stale);
+});
+
+test("unknown response, prior combined acceptance and different recipient block the send", async () => {
+  for (const state of [{}, {status:"SENT",combined:true,recipient:"approved@example.com"},
+    {status:"SENT",recipient:"different@example.test"}]) {
+    const {button,events} = wireSyntheticSend({receiptStatus:async()=>state});
+    await button.click();
+    assert.deepEqual(events, [["prompt",""],"status"]);
+  }
+});
+
+test("recovered Cash/Check token stays on the receipt path while Stripe retains standalone send", async () => {
+  const paint = enrollment.slice(enrollment.indexOf("function paintInviteHandoff("), enrollment.indexOf("function resetIntakeHandoffPanel("));
+  const generate = enrollment.slice(enrollment.indexOf("async function generateIntakeInvite("), enrollment.indexOf('$("btn-mark-intake-sent")?.addEventListener'));
+  const token = {proposalId:"P-SYNTHETIC",intakeAudience:"parent_guardian",exp:Date.now()+60000};
+  const controls = {};
+  const fixture = {
+    $: id => controls[id] ??= {}, inviteUrlForToken:id=>"/synthetic/"+id, setIntakeConfirmation:()=>{},
+    resolveExistingEnrollmentHandoff:async()=>({state:"active",tokenId:"existing"}),
+    db:{}, doc:(_db,path,id)=>({path,id}),
+    getDoc:async ref=>{
+      assert.deepEqual(ref,{path:"intakeTokens",id:"existing"});
+      return {exists:()=>true,data:()=>token};
+    }
+  };
+  for (const paymentMethod of ["cash_prepaid","stripe"]) {
+    const result = await vm.runInNewContext(paint+generate+';generateIntakeInvite("parent_guardian",proposal)',
+      {...fixture,proposal:{proposalId:token.proposalId,paymentMethod}});
+    assert.equal(result,true);
+    assert.equal(controls["invite-link"].value,"/synthetic/existing");
+    assert.equal(controls["btn-send-intake-email"].disabled,paymentMethod==="cash_prepaid");
+  }
+});
