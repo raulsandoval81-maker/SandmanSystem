@@ -94,3 +94,65 @@ if (process.env.TEST_INSPECT21_EMULATOR === "1") test("Firestore SDK read-only s
   assert.equal(result.noReceipt,false);
   assert.equal(result.eligible,false);
 });
+
+const {checkedReport,evidence}=require("./build/tools/inspect21.output");
+const line=value=>JSON.stringify(value)+"\n";
+const blocked={status:1,line:'{"phase":"runner","errorClass":"Error","code":"UNKNOWN"}'};
+const diagnostic={phase:"proposal",errorClass:"GrpcError",code:"7"};
+
+test("round trip eligible, ineligible and unknown invitation flags",async()=>{
+  for (const change of [()=>{},s=>s.t.used=true,s=>s.multiple=true]) {
+    const s=fixture();
+    change(s);
+    const flags=await s.run();
+    assert.equal(Object.keys(flags).length,29);
+    if(s.multiple) assert.equal(flags.emailMissing,null);
+    const report=checkedReport(0,evidence(flags)+"\n");
+    assert.equal(report.status,0);
+    assert.deepEqual(JSON.parse(report.line),flags);
+  }
+});
+
+test("reject missing or unexpected fields, nonflags and mixed output",async()=>{
+  const flags=await fixture().run();
+  for(const bad of [{...flags,extra:true},{...flags,address:"private"},{...flags,eligible:null},
+    {...flags,used:1},{...flags,expired:"private"},{...flags,guardianAudience:{}},
+    {...flags,sent:[]},{...flags,eligible:undefined}]) {
+    assert.throws(()=>evidence(bad));
+    assert.deepEqual(checkedReport(0,line(bad)),blocked);
+  }
+  for(const raw of ["","private",line(flags)+line(flags),"private\n"+line(flags),
+      line(flags).replace("{",'{"eligible":"private",'),line(diagnostic)]) {
+    assert.deepEqual(checkedReport(0,raw),blocked);
+  }
+  assert.deepEqual(checkedReport(1,line(flags)),blocked);
+});
+
+test("failure keeps only the exact sanitized diagnostic schema and fails closed",()=>{
+  assert.deepEqual(checkedReport(1,line(diagnostic)),{status:1,line:JSON.stringify(diagnostic)});
+  for(const key of ["phase","errorClass","code","message"]) {
+    assert.deepEqual(checkedReport(1,line({...diagnostic,[key]:"private"})),blocked);
+  }
+  assert.deepEqual(checkedReport(null,line(diagnostic)),blocked);
+});
+
+test("workflow wrapper isolates synthetic child stdout and stderr",async t=>{
+  const fs=require("node:fs");
+  const path=require("node:path");
+  const {spawnSync}=require("node:child_process");
+  const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"inspect21-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const wrapper=path.join(dir,"inspect21.output.js");
+  fs.copyFileSync(require.resolve("./build/tools/inspect21.output"),wrapper);
+  fs.writeFileSync(path.join(dir,"inspect21.js"),
+    'console.error("private");console.log(process.env.FIXTURE);process.exitCode=Number(process.env.STATUS);');
+  const flags=await fixture().run();
+  for (const [status,value,expected] of [[0,flags,flags],[1,diagnostic,diagnostic],
+    [0,{...flags,unexpected:true},JSON.parse(blocked.line)],[1,{...diagnostic,message:"private"},JSON.parse(blocked.line)]]) {
+    const child=spawnSync(process.execPath,[wrapper],{encoding:"utf8",
+      env:{STATUS:String(status),FIXTURE:JSON.stringify(value)}});
+    assert.equal(child.status,expected===flags?0:1);
+    assert.equal(child.stderr,"");
+    assert.equal(child.stdout,line(expected));
+  }
+});
