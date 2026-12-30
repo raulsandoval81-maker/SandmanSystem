@@ -105,7 +105,7 @@ test("round trip eligible, ineligible and unknown invitation flags",async()=>{
     const s=fixture();
     change(s);
     const flags=await s.run();
-    assert.equal(Object.keys(flags).length,29);
+    assert.equal(Object.keys(flags).length,37);
     if(s.multiple) assert.equal(flags.emailMissing,null);
     const report=checkedReport(0,evidence(flags)+"\n");
     assert.equal(report.status,0);
@@ -154,5 +154,78 @@ test("workflow wrapper isolates synthetic child stdout and stderr",async t=>{
     assert.equal(child.status,expected===flags?0:1);
     assert.equal(child.stderr,"");
     assert.equal(child.stdout,line(expected));
+  }
+});
+
+function signedFixture(email) {
+  const s=fixture();
+  s.p.lockedSnapshot.prospect.parentEmail=email;
+  s.p.clientAcceptance.signedSnapshot=structuredClone(s.p.lockedSnapshot);
+  return s;
+}
+
+test("absent signed email with live receipt fallback remains ineligible",async()=>{
+  const r=await signedFixture(undefined).run();
+  assert.equal(r.signedEmailsAbsent,true);
+  assert.equal(r.signedEmailConflict,false);
+  assert.equal(r.signedEmailInvalid,false);
+  assert.equal(r.receiptLiveProspectMatches,true);
+  assert.equal(r.guardianPromptDefaultMatches,null);
+  assert.equal(r.eligible,false);
+  assert.equal(checkedReport(0,evidence(r)+"\n").status,0);
+});
+
+test("secondary signed conflict cannot hide behind a matching receipt",async()=>{
+  const s=fixture();
+  s.p.lockedSnapshot.parent={email:"other@example.test"};
+  s.p.clientAcceptance.signedSnapshot=structuredClone(s.p.lockedSnapshot);
+  const r=await s.run();
+  assert.equal(r.signedEmailsAbsent,false);
+  assert.equal(r.signedEmailConflict,true);
+  assert.equal(r.receiptLockedProspectMatches,true);
+  assert.equal(r.receiptRecipientMatches,true);
+  assert.equal(r.eligible,false);
+});
+
+test("invalid signed values are never classified as absent",async()=>{
+  for(const v of [" ", "bad", "placeholder@example.invalid", 42]){
+    const r=await signedFixture(v).run();
+    assert.equal(r.signedEmailsAbsent,false);
+    assert.equal(r.signedEmailInvalid,true);
+    assert.equal(r.eligible,false);
+  }
+});
+
+test("unverified snapshot returns null for signed evidence",async()=>{
+  const s=fixture();
+  delete s.p.lockedSnapshot.prospect.parentEmail;
+  const r=await s.run();
+  for(const key of ["signedEmailsAbsent","signedEmailConflict","signedEmailInvalid"]) assert.equal(r[key],null);
+});
+
+test("guardian prompt and canonical receipt have separate precedence",async()=>{
+  const s=fixture();
+  s.p.lockedSnapshot.prospect.email="other@example.test";
+  s.p.clientAcceptance.signedSnapshot=structuredClone(s.p.lockedSnapshot);
+  const r=await s.run();
+  assert.equal(r.guardianPromptDefaultMatches,true);
+  assert.equal(r.receiptRecipientMatches,false);
+  assert.equal(r.signedEmailConflict,true);
+  assert.equal(r.eligible,false);
+});
+
+test("locked and live contact fallback identify only the winning selector",async()=>{
+  for(const locked of [true,false]){
+    const s=signedFixture(undefined);
+    const address=s.p.prospect.parentEmail;
+    delete s.p.prospect.parentEmail;
+    s.p.contact={email:address};
+    if(locked) s.p.lockedSnapshot.parent={parentEmail:address};
+    s.p.clientAcceptance.signedSnapshot=structuredClone(s.p.lockedSnapshot);
+    const r=await s.run();
+    assert.equal(r.receiptLockedContactMatches,locked);
+    assert.equal(r.receiptLiveContactMatches,!locked);
+    assert.equal(r.eligible,locked);
+    assert.deepEqual(checkedReport(0,line({...r,signedEmailConflict:address})),blocked);
   }
 });

@@ -28,13 +28,37 @@ function agrees(values: unknown[], expected: string) {
 
 // Mirror the private recipient selector in combinedEnrollmentReceipt.
 const email = (value: unknown) => String(value || "").trim().toLowerCase();
-function proposalReceiptRecipient(proposal: Data): string {
+const usable = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && !value.endsWith(".invalid");
+
+function recipientEvidence(proposal: Data, recipient: string, signedTermsMatch: boolean) {
   const locked = proposal.lockedSnapshot || {};
-  const prospects = [locked.prospect, proposal.prospect];
-  const contacts = [locked.contact || locked.parent, proposal.contact || proposal.parent];
-  return [...prospects.flatMap(prospect => [prospect?.email, prospect?.parentEmail, prospect?.primaryContactEmail]),
-    ...contacts.flatMap(contact => [contact?.email, contact?.parentEmail])]
-    .map(email).find(value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && !value.endsWith(".invalid")) || "";
+  const prospect = (p: Data) => [p.prospect?.email, p.prospect?.parentEmail, p.prospect?.primaryContactEmail];
+  const contact = (p: Data) => {
+    const c = p.contact || p.parent;
+    return [c?.email, c?.parentEmail];
+  };
+  // Preserve receipt selection order. Only the winning group can report a match.
+  const groups = [prospect(locked), prospect(proposal), contact(locked), contact(proposal)];
+  const candidates = groups.map(group => group.map(email).find(usable));
+  const winner = candidates.findIndex(value => value !== undefined);
+  const matches = winner >= 0 && candidates[winner] === recipient;
+
+  // The Management prompt defaults to guardian-first order. It can be overridden.
+  const q = locked.prospect || proposal.prospect || {};
+  const initial = email(q.parentEmail || q.primaryContactEmail || q.email);
+  // Only attribute locked fields to the signer when both snapshots match.
+  const supplied = contacts(locked).emails.filter(v => v != null && v !== "");
+  return {
+    receiptRecipientMatches: matches,
+    receiptLockedProspectMatches: matches && winner === 0,
+    receiptLiveProspectMatches: matches && winner === 1,
+    receiptLockedContactMatches: matches && winner === 2,
+    receiptLiveContactMatches: matches && winner === 3,
+    guardianPromptDefaultMatches: initial && !initial.endsWith(".invalid") ? initial === recipient : null,
+    signedEmailsAbsent: signedTermsMatch ? supplied.length === 0 : null,
+    signedEmailConflict: signedTermsMatch ? supplied.some(v => usable(clean(v)) && clean(v) !== recipient) : null,
+    signedEmailInvalid: signedTermsMatch ? supplied.some(v => !usable(clean(v))) : null
+  };
 }
 
 // Never propagate SDK messages, metadata, request paths or arbitrary error names.
@@ -97,12 +121,15 @@ export async function inspect(db: Firestore, verified: string) {
         if ((err as Data).code !== "failed-precondition") throw err;
       }
       const now = Date.now();
+      const signedTermsMatch = !!p.clientAcceptance?.signedAt && isDeepStrictEqual(locked, p.clientAcceptance.signedSnapshot);
+      // Diagnostic fields must never participate in the recovery eligibility gate.
+      const {receiptRecipientMatches, ...diagnostics} = recipientEvidence(p, recipient, signedTermsMatch);
       const flags = {
         verifiedCheck: verified,
-        signedTermsMatch: !!p.clientAcceptance?.signedAt && isDeepStrictEqual(locked, p.clientAcceptance.signedSnapshot),
+        signedTermsMatch,
         liveContactMatches: agrees(live.emails, recipient),
         lockedContactMatches: agrees(signed.emails, recipient),
-        receiptRecipientMatches: proposalReceiptRecipient(p) === recipient,
+        receiptRecipientMatches,
         singleInvitation: !!invitation,
         guardianMatches: agrees(live.names, guardian) && agrees(signed.names, guardian),
         athleteMatches: locked.athletes?.length === 1 && !!name && name === clean(t.prefill?.athleteName),
@@ -127,7 +154,7 @@ export async function inspect(db: Firestore, verified: string) {
       const ownershipMatches = t.proposalId === id && !!p.locationId && flags.locationMatches;
       const known = !!invitation;
       return {
-        ...flags, signedAmountMatches, ownershipMatches,
+        ...flags, ...diagnostics, signedAmountMatches, ownershipMatches,
         competingInvitation: tokens.size > 1,
         guardianAudience: known ? t.intakeAudience === "parent_guardian" : null,
         prefillMatches: known ? prefillMatches : null,
