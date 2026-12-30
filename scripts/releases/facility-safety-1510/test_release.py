@@ -34,6 +34,13 @@ class ReleaseTests(unittest.TestCase):
         if option in new:
             self.assertEqual(new.count(option), 1)
             new = new.replace(option, "", 1)
+        # Emergency 1525 adds only these inputs; its own exact-delta
+        # test independently compares the complete previous workflow.
+        emergency_options = "          - emergency-1525-inspect\n          - emergency-1525-publish\n"
+        emergency_digest = "      emergency_1525_reviewed:\n        description: Emergency 1525 inspected staging baseline digest (publication only)\n        required: false\n        type: string\n\n"
+        for exact in (emergency_options, emergency_digest):
+            self.assertEqual(new.count(exact), 1)
+            new = new.replace(exact, "", 1)
         self.assertTrue(new.startswith(prefix))
         self.assertTrue(new[len(prefix):].strip().startswith("facility-safety-1510-stage:"))
         self.assertEqual(new.count("\n  facility-safety-1510-stage:"),1)
