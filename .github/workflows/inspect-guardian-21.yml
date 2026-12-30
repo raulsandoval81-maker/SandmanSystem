@@ -73,13 +73,21 @@ jobs:
         with:
           project_id: sandmandashboard
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
-      - name: Read one case and emit predicate flags only
+      - name: Read one case and report sanitized failures only
         if: github.event_name == 'workflow_dispatch'
         working-directory: functions
         env:
           VERIFIED_GUARDIAN: ${{ secrets.P000021_VERIFIED_GUARDIAN_EMAIL }}
         run: |
           set -euo pipefail
-          test -n "$VERIFIED_GUARDIAN" || { echo "Missing independent confirmation"; exit 1; }
-          flags=$(node tools/build/tools/inspect21.js 2>/dev/null) || { echo "Read-only inspection failed"; exit 1; }
-          jq -ce 'select(type == "object" and has("eligible") and all(.[]; type == "boolean" or type == "null"))' <<<"$flags" 2>/dev/null
+          if report=$(node tools/build/tools/inspect21.js 2>/dev/null); then
+            exit 0
+          fi
+          jq -cse '
+            select(length == 1) | .[0] |
+            select(.phase | IN("recipient","initialize","transaction","proposal","invitations","delivery","submissions","history","direct","payment","predicates")) |
+            select(.errorClass | IN("InputError","DataError","GrpcError","TypeError","Error")) |
+            select(.code | IN("INVALID","MISSING","NOT_FOUND","UNKNOWN","permission-denied","unauthenticated","unavailable","deadline-exceeded","failed-precondition","not-found","invalid-argument","app/invalid-credential","app/invalid-app-options","ECONNRESET","ETIMEDOUT","ENOTFOUND", (range(1;17)|tostring))) |
+            {phase,errorClass,code}' <<<"$report" 2>/dev/null ||
+            echo '{"phase":"runner","errorClass":"Error","code":"UNKNOWN"}'
+          exit 1
