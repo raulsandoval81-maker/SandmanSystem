@@ -26,7 +26,7 @@ export function cashReceiptDetails(proposal: Data) {
   return {amount, membership, allocated, outstanding, method, dates, currency: "usd"};
 }
 
-function proposalReceiptRecipient(proposal: Data): string {
+export function proposalReceiptRecipient(proposal: Data): string {
   const locked = proposal.lockedSnapshot || {};
   const prospects = [locked.prospect, proposal.prospect];
   const contacts = [locked.contact || locked.parent, proposal.contact || proposal.parent];
