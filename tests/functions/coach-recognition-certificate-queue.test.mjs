@@ -45,3 +45,17 @@ test("existing stage routes not changed", () => {
   assert.deepEqual(q.testing.map(x=>x.athleteUid),["F4_TESTING"]);
   assert.deepEqual(q.stripeAwards.map(x=>x.athleteUid),["F4_STRIPE"]);
 });
+
+test("earned fourth stripe remains ready in testing until issued for the same tier",()=>{
+  const earned={stripeCount:4,xp:1000,testing:{state:"ELIGIBLE"}};
+  const ready=athlete("F4_SYN_FOUR",earned);
+  assert.deepEqual(buildStageRecognitionQueue([ready]).certificates.map(row=>row.decision),[{tier:0,stripe:4}]);
+  for(const evidence of [
+    {certificates:[{type:"STRIPE",tier:0,stripe:4}]},
+    {recognitionHistory:[{type:"STRIPE_AWARD",tier:0,stripe:4}]}
+  ]){
+    const issued=athlete("F4_SYN_ISSUED",{...earned,...evidence});
+    assert.equal(buildStageRecognitionQueue([issued]).certificates.length,0);
+    assert.equal(buildCertificatePayload(issued).printReady,false);
+  }
+});

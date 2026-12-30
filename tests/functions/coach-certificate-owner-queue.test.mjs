@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import vm from "node:vm";
+import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 const code=readFileSync(new URL("../../public/coaches/ceremonies/certificates/queue.js",import.meta.url),"utf8");
 const program=code.replace(/^import[\s\S]*?from "[^"]+";\n/gm,"").replace("void loadQueue();","loadQueue();");
@@ -13,7 +14,7 @@ async function run(data,opts={}){
  const ctx={document,console:{warn(){},error(){}},runtimeEnvironment:opts.env??"staging",
    requireCoach:async()=>{if(opts.denied)throw Error("Denied");return {user:{getIdToken:async()=>"synthetic-token"}}},
    getScopedCoachAthletes:async()=>{reads++;return {docs:[{id:"F4_SYN_WATCH",data:()=>({rosterStatus:"current",publicName:"Watch",stripeCount:0,xp:220,xpCap:1000})}]};},
-   fetch:async(url,options)=>{calls.push({url,options});if(opts.offline)throw Error("offline");return {ok:true,json:async()=>data}}};
+   fetch:async(url,options)=>{calls.push({url,options});if(opts.offline)throw Error("offline");if(opts.status)return {ok:false,status:opts.status,json:async()=>data};return {ok:true,json:async()=>data}}};
  await vm.runInNewContext(program,ctx);
  return {els,calls,reads,ctx};
 }
@@ -41,4 +42,29 @@ test("manual engine origin stays local to staging and preserves production addre
  assert.equal(stage.progression,"https://us-central1-sandman-combat-staging.cloudfunctions.net/testProgressionEngine");
  const prod=vm.runInNewContext(program.replace("loadQueue();","ENGINE_ENDPOINTS;"),{...r.ctx,runtimeEnvironment:"production"});
  assert.equal(prod.certificatePayload,"https://us-central1-sandmandashboard.cloudfunctions.net/testCertificatePayloadEngine");
+});
+
+test("HTML starts unconfirmed and requires the exact reviewed same-origin queue module",()=>{
+ const html=readFileSync(new URL("../../public/coaches/ceremonies/certificates/queue.html",import.meta.url),"utf8");
+ for(const id of ["countRecognitionTotal","countReady","countApproaching"]){
+  assert.ok(html.includes(`id="${id}">—</strong>`));
+ }
+ const hash=createHash("sha256").update(code).digest();
+ assert.ok(html.includes(`src="./queue.js?v=${hash.toString("hex").slice(0,12)}"`));
+ assert.ok(html.includes(`integrity="sha256-${hash.toString("base64")}"`));
+});
+test("production readiness uses authenticated same-origin GET and rejects HTTP errors even with a valid-looking empty result",async()=>{
+ for(const status of [401,403,500,503]){
+  const r=await run(fixture([]),{env:"production",status});
+  assert.equal(r.calls.length,1);
+  const {url,options}=r.calls[0];
+  assert.equal(url,"/testRecognitionQueue");
+  assert.equal(options.method??"GET","GET");
+  assert.equal(options.headers.Authorization,"Bearer synthetic-token");
+  assert.equal(r.els.countReady.textContent,"—");
+  assert.equal(r.els.countRecognitionTotal.textContent,"—");
+  assert.equal(r.els.countApproaching.textContent,"1");
+  assert.match(r.els.queueStatus.textContent,/certificate-ready check unavailable/i);
+  assert.doesNotMatch(r.els.recognitionQueue.innerHTML,/generator.html|No certificates ready/);
+ }
 });
