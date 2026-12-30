@@ -79,7 +79,14 @@ try {
      await frame.locator("#facilityLocation").selectOption("north");
      assert.equal(await frame.locator("#facility-address").innerText(),"PRIVATE_FIXTURE");
      assert.equal(await frame.locator('#facilityLocation option[value="south"]').count(),0);
-    }else assert.match(await frame.locator("#facilityStatus").innerText(),/unavailable|sign in/i);
+    }else {
+     const status=frame.locator("#facilityStatus");
+     // The embedded page can be visible while its asynchronous access check is pending.
+     // Wait for the exact denial state, not merely for the iframe or loading label.
+     await status.filter({hasText:/unavailable|sign in/i}).waitFor({state:"visible",timeout:10000});
+     assert.match(await status.innerText(),/unavailable|sign in/i);
+     assert.doesNotMatch(await frame.locator("body").innerText(),/PRIVATE_FIXTURE/);
+    }
    }
    assert.equal(await frame.locator("body").evaluate(async()=>!JSON.stringify([localStorage,sessionStorage]).includes("PRIVATE_FIXTURE") && !(await caches.keys()).length && !(await indexedDB.databases()).length),true);
    await toggle(k);
