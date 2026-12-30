@@ -1,0 +1,31 @@
+name: Management mobile header presentation checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/management/hub/management.css'
+      - 'tests/public/management-mobile-header*'
+      - '.github/workflows/management-mobile-header-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify one-file append-only mobile scope and existing Guide behavior
+        run: node --test tests/public/management-mobile-header.test.mjs tests/public/management-header-guide.test.mjs
+      - name: Install isolated browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/management-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/management-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual shared-shell markup with synthetic layout only
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/management-browser
+        run: node tests/public/management-mobile-header-browser.mjs
