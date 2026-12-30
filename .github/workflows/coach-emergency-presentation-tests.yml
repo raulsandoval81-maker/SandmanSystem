@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'public/coaches/safety/**'
+      - 'scripts/staging/emergency-1525/**'
       - 'tests/public/coach-emergency-presentation*'
       - '.github/workflows/coach-emergency-presentation-tests.yml'
 permissions:
@@ -15,12 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
+        with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Verify routes, unchanged protocols and lookup contract
-        run: node --test tests/public/coach-emergency-presentation.test.mjs
+        run: node --test tests/public/coach-emergency-presentation.test.mjs tests/browser/coach-safety-profile.test.mjs tests/browser/facility-safety.test.mjs scripts/releases/emergency-safety-1506/browser_policy.test.mjs scripts/releases/facility-safety-1510/browser_policy.test.mjs
       - name: Prepare isolated browser
         run: |
           npm install --prefix "$RUNNER_TEMP/emergency-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
@@ -36,3 +39,14 @@ jobs:
           name: coach-emergency-presentation-previews
           path: ${{ runner.temp }}/emergency-screens
           if-no-files-found: ignore
+
+      - name: Verify staging overlay and exercise pinned staging children offline
+        if: github.head_ref == 'staging/emergency-1525'
+        env:
+          PREVIEW: ${{ runner.temp }}/emergency-preview
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/emergency-browser
+        run: |
+          set -euo pipefail
+          python3 -B scripts/staging/emergency-1525/release.py preview
+          python3 -B -m unittest discover -s scripts/staging/emergency-1525
+          node scripts/staging/emergency-1525/preview.mjs
