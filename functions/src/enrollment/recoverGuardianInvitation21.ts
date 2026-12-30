@@ -68,11 +68,20 @@ export async function inspectOrRepair(db: Firestore, uid: string, input: Data) {
       if ((err as Data).code !== "failed-precondition") throw err;
     }
     const now = Date.now();
+    // Run 52688570159: only the signed email fields were absent. Never
+    // classify whitespace, malformed values or a secondary conflict as absent.
+    const signedTermsMatch = !!p.clientAcceptance?.signedAt &&
+      isDeepStrictEqual(locked, p.clientAcceptance.signedSnapshot);
+    const signedEmailsAbsent = signedTermsMatch && signed.emails.every(v => v == null || v === "");
+    const lockedContactMatches = agrees(signed.emails, recipient);
+    const liveProspectMatches = proposalReceiptRecipient({prospect: p.prospect}) === recipient;
     const flags = {
       verifiedCheck: verified,
-      signedTermsMatch: !!p.clientAcceptance?.signedAt && isDeepStrictEqual(locked, p.clientAcceptance.signedSnapshot),
+      signedTermsMatch,
+      signedAmountMatches: locked.pricing?.prepaidTerms?.amountCents === 96000,
+      ownershipMatches: t.proposalId === id,
       liveContactMatches: agrees(live.emails, recipient),
-      lockedContactMatches: agrees(signed.emails, recipient),
+      signedContactSafe: lockedContactMatches || (signedEmailsAbsent && liveProspectMatches),
       receiptRecipientMatches: proposalReceiptRecipient(p) === recipient,
       singleInvitation: !!invitation,
       guardianMatches: agrees(live.names, guardian) && agrees(signed.names, guardian),
@@ -96,7 +105,7 @@ export async function inspectOrRepair(db: Firestore, uid: string, input: Data) {
     const missing = t.prefill?.email == null || t.prefill.email === "";
     const eligible = missing && Object.values(flags).every(Boolean);
     const revision = [proposal, invitation].map(s => s?.updateTime?.seconds + "." + s?.updateTime?.nanoseconds).join("/");
-    if (input.mode === "inspect") return {flags, prefillMatches, missing, eligible, revision};
+    if (input.mode === "inspect") return {flags, lockedContactMatches, signedEmailsAbsent, liveProspectMatches, prefillMatches, missing, eligible, revision};
     if (!eligible || input.reviewedRevision !== revision || !invitation ||
         receiptReservation({}, t, recipient, invitation.id, now) !== "SEND") {
       throw new HttpsError("failed-precondition", "Stop and review the invitation again.");
