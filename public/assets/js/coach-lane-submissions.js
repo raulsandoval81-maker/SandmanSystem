@@ -1,7 +1,7 @@
 import { collection, db, doc, getDoc, getDocs, onSnapshot, query, where } from "./firebase-init.js";
 import { requireCoach } from "./coach-guard.js";
 
-async function laneSubmissionSources() {
+async function laneSubmissionSources(confirmedOnly = false) {
   const { uid, staff } = await requireCoach();
   const submissions = collection(db, "laneSubmissions");
   if (staff.role === "admin") return { submissions };
@@ -13,6 +13,9 @@ async function laneSubmissionSources() {
     ...staff.scope.locationIds.map(locationId => query(athletes, where("locationId", "==", locationId))),
   ];
   const roster = await Promise.all(rosterQueries.map(source => getDocs(source)));
+  if (confirmedOnly && roster.some(s => s.metadata.fromCache || s.metadata.hasPendingWrites)) {
+    throw new Error("Coach roster unavailable");
+  }
   const athleteIds = new Set(roster.flatMap(snapshot => snapshot.docs.map(athlete => athlete.id)));
   return { refs: [...athleteIds].map(athleteId => doc(submissions, athleteId)) };
 }
@@ -38,7 +41,7 @@ export async function loadCoachLaneSubmissions() {
   return laneSnapshot(snapshots);
 }
 
-export function observeCoachLaneSubmissions(onValue, onError) {
+export function observeCoachLaneSubmissions(onValue, onError, { confirmedOnly = false } = {}) {
   const unsubscribe = [];
   let stopped = false;
   const stop = () => {
@@ -48,13 +51,25 @@ export function observeCoachLaneSubmissions(onValue, onError) {
   const fail = error => {
     if (stopped) return;
     stop();
-    onValue(laneSnapshot([]));
+    if (!confirmedOnly) onValue(laneSnapshot([]));
     onError(error);
   };
-  laneSubmissionSources().then(({ submissions, refs }) => {
+  // Daily publishes a shared count. Never treat local cache or pending writes
+  // as confirmed absence. Metadata-only transitions must also reach Daily.
+  const listen = (ref, next) => confirmedOnly
+    ? onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
+        if (stopped) return;
+        if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) {
+          next(null);
+        } else {
+          next(snapshot);
+        }
+      }, fail)
+    : onSnapshot(ref, next, fail);
+  laneSubmissionSources(confirmedOnly).then(({ submissions, refs }) => {
     if (stopped) return;
     if (submissions) {
-      unsubscribe.push(onSnapshot(submissions, onValue, fail));
+      unsubscribe.push(listen(submissions, onValue));
       return;
     }
     if (!refs.length) {
@@ -63,13 +78,18 @@ export function observeCoachLaneSubmissions(onValue, onError) {
     }
     const snapshots = new Map();
     for (const ref of refs) {
-      unsubscribe.push(onSnapshot(ref, snapshot => {
+      unsubscribe.push(listen(ref, snapshot => {
         if (stopped) return;
+        if (!snapshot) {
+          snapshots.delete(ref.id);
+          onValue(null);
+          return;
+        }
         snapshots.set(ref.id, snapshot);
         if (snapshots.size === refs.length) {
           onValue(laneSnapshot(refs.map(source => snapshots.get(source.id))));
         }
-      }, fail));
+      }));
     }
   }).catch(fail);
   return stop;

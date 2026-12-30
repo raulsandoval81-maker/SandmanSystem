@@ -1,9 +1,8 @@
-import { observeCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js";
+import { resolveLaneSubmissionIdentity } from "/assets/js/athlete-lane-context.js";
+import { getScopedCoachAthletes } from "/assets/js/scoped-coach-athletes.js?confirmed=1";
+import { observeCoachLaneSubmissions } from "/assets/js/coach-lane-submissions.js?confirmed=1";
 import {
   db,
-  collection,
-  onSnapshot,
-  getDocs,
   functions,
   httpsCallable,
   doc,
@@ -39,7 +38,7 @@ const listTestingEl = $("list-testing");
 const listRecognitionEl = $("list-recognition");
 
 const RECOGNITION_QUEUE_ENDPOINT =
-  "https://us-central1-sandmandashboard.cloudfunctions.net/testRecognitionQueue";
+  "/testRecognitionQueue";
 
 const listAssessmentPins =
   httpsCallable(
@@ -54,14 +53,14 @@ const OPEN_ASSESSMENT_STATUSES =
   ]);
 
 const dashboardCounts = {
-  management: 0,
-  strength: 0,
-  honor: 0,
-  conditioning: 0,
-  conditioningRequests: 0,
-  iron: 0,
-  recognition: 0,
-  testing: 0
+  management: null,
+  strength: null,
+  honor: null,
+  conditioning: null,
+  conditioningRequests: null,
+  iron: null,
+  recognition: null,
+  testing: null
 };
 
 let dashboardLocationId = "";
@@ -86,11 +85,15 @@ function dailyOpenSignalTotal() {
 }
 
 function queueDailyDashboardSummary() {
+  clearTimeout(dashboardWriteTimer);
+  if (!Object.values(dashboardCounts).every(Number.isSafeInteger)) {
+    showDashboardPublishStatus("Home count: awaiting confirmed queues");
+    return;
+  }
   if (!dashboardLocationId) {
     showDashboardPublishStatus("Home count: no location scope available");
     return;
   }
-  clearTimeout(dashboardWriteTimer);
   showDashboardPublishStatus("Home count: publishing…");
   dashboardWriteTimer = setTimeout(async () => {
     try {
@@ -136,24 +139,17 @@ function hasBody(entry) {
   return !!String(entry?.body || "").trim();
 }
 
+// Mirror the owning review screens, including later segments and indexed keys.
 function isStrengthEntry(key, entry) {
-  const k = String(key || "").trim();
-  const matches =
-    /^strength_segment1_session\d+$/i.test(k) ||
-    /^STR-\d+$/i.test(k);
-
-  return matches &&
-    String(entry?.lane || "").trim().toLowerCase() === "strength";
+  if (entry?.lane !== "strength") return false;
+  const identity = resolveLaneSubmissionIdentity({ lane: "strength", entry, key });
+  return Boolean(identity.segmentId && identity.sessionN);
 }
 
 function isHonorEntry(key, entry) {
-  const k = String(key || "").trim();
-  const matches =
-    /^honor_segment1_session\d+$/i.test(k) ||
-    /^HON-\d+$/i.test(k);
-
-  return matches &&
-    String(entry?.lane || "").trim().toLowerCase() === "honor";
+  if (String(entry?.lane || "").toLowerCase() !== "honor") return false;
+  const identity = resolveLaneSubmissionIdentity({ lane: "honor", key });
+  return Boolean(identity.segmentId && identity.sessionN);
 }
 
 function isConditioningEntry(key, entry) {
@@ -167,9 +163,23 @@ function isConditioningEntry(key, entry) {
     String(entry?.lane || "").trim().toLowerCase() === "conditioning";
 }
 
+function invalidateLanes(label) {
+  for (const key of ["strength", "honor", "conditioning", "conditioningRequests", "iron"]) {
+    dashboardCounts[key] = null;
+  }
+  for (const el of [countStrengthEl, countHonorEl, countConditioningEl, countConditioningRequestsEl, countIronEl]) {
+    if (el) el.textContent = label;
+  }
+  for (const el of [listStrengthEl, listHonorEl, listConditioningEl]) {
+    if (el) el.replaceChildren();
+  }
+  queueDailyDashboardSummary();
+}
+
 function subscribeLaneCounts() {
   observeCoachLaneSubmissions(
     (snap) => {
+      if (!snap) return invalidateLanes("Unavailable");
       let strength = 0;
       let honor = 0;
       let conditioning = 0;
@@ -250,8 +260,10 @@ function subscribeLaneCounts() {
       renderMiniList(listConditioningEl, conditioningIds);
     },
     (error) => {
+      invalidateLanes("Unavailable");
       console.error("[daily-operations] lane queue failed", error);
-    }
+    },
+    { confirmedOnly: true }
   );
 }
 
@@ -265,7 +277,8 @@ async function refreshManagementNoticeCount() {
         ? response.data.pins
         : Array.isArray(response?.data)
           ? response.data
-          : [];
+          : null;
+    if (!pins) throw new Error("Assessment response unavailable");
 
     const openAssessments =
       pins.filter((pin) =>
@@ -298,10 +311,9 @@ async function refreshManagementNoticeCount() {
       error
     );
 
-    setCount(
-      countManagementNoticesEl,
-      0
-    );
+    dashboardCounts.management = null;
+    queueDailyDashboardSummary();
+    if (countManagementNoticesEl) countManagementNoticesEl.textContent = "Unavailable";
 
     if (managementAssessmentSummaryEl) {
       managementAssessmentSummaryEl.textContent =
@@ -394,50 +406,19 @@ function renderRecognitionItems() {
 }
 
 async function refreshRecognitionQueue(user) {
-  if (!user) return { queue: { testing: [] } };
-
-  const athleteSnapshot =
-    await getDocs(
-      collection(db, "athletes")
-    );
-
-  let serverData = null;
-  let readyItems = [];
-
-  try {
-    const token =
-      await user.getIdToken();
-
-    const response =
-      await fetch(
-        RECOGNITION_QUEUE_ENDPOINT,
-        {
-          headers: {
-            Authorization:
-              `Bearer ${token}`
-          }
-        }
-      );
-
-    if (response.ok) {
-      const data =
-        await response.json();
-
-      if (data?.ok) {
-        serverData = data;
-        readyItems =
-          Array.isArray(
-            data?.queue?.stripeAwards
-          )
-            ? data.queue.stripeAwards
-            : [];
-      }
-    }
-  } catch (error) {
-    console.warn(
-      "[daily-operations] recognition server unavailable; using athlete fallback",
-      error
-    );
+  if (!user) throw new Error("Missing Coach session");
+  const athleteSnapshot = await getScopedCoachAthletes({ confirmedOnly: true });
+  const token = await user.getIdToken();
+  const response = await fetch(RECOGNITION_QUEUE_ENDPOINT, {
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: "error",
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error("Recognition queue unavailable");
+  const serverData = await response.json();
+  const readyItems = serverData?.queue?.stripeAwards;
+  if (serverData?.ok !== true || !Array.isArray(readyItems)) {
+    throw new Error("Incomplete Recognition response");
   }
 
   const readyIds =
@@ -673,14 +654,16 @@ async function initialize() {
 
     subscribeLaneCounts();
     await refreshManagementNoticeCount();
-    const recognitionData =
-      await refreshRecognitionQueue(
-        coachContext?.user
-      );
-
-    renderTestingReadiness(
-      recognitionData
-    );
+    try {
+      renderTestingReadiness(await refreshRecognitionQueue(coachContext.user));
+    } catch (error) {
+      dashboardCounts.recognition = dashboardCounts.testing = null;
+      for (const el of [countRecognitionEl, countTestingEl]) {
+        if (el) el.textContent = "Unavailable";
+      }
+      queueDailyDashboardSummary();
+      console.warn("[daily-operations] Recognition unavailable", error);
+    }
   } catch (error) {
     console.error("[daily-operations] Coach access denied", error);
 

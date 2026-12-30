@@ -43,6 +43,9 @@ export async function getScopedCoachAthletes(options = {}) {
   const snapshots = await Promise.all(queries.map((ref) =>
     getDocs(options.max && !options.filter && !options.compare ? query(ref, limit(options.max)) : ref)
   ));
+  if (options.confirmedOnly && snapshots.some(s => s.metadata.fromCache || s.metadata.hasPendingWrites)) {
+    throw new Error("Coach roster unavailable");
+  }
   return rosterSnapshot(snapshots, options);
 }
 

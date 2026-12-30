@@ -39,13 +39,14 @@ try{
     assert.equal(await page.locator("[data-daily-protected]").isVisible(),allowed);
     assert.equal(await page.locator("#dailyStatus").isVisible(),!allowed);
     if(allowed){
-     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="14 known");
+     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="2 Strength · 14 known");
+     assert.ok(await page.locator("main.daily-page").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
      assert.equal(await page.locator("#count-strength").isVisible(),false);
      assert.equal(await page.locator("#list-conditioning").isVisible(),false);
      assert.equal(await page.locator("#dashboard-publish-status").isVisible(),false);
      assert.equal(await page.locator("#dashboard-count-warning").isVisible(),false);
      await page.evaluate(()=>{for(const id of ["count-strength","count-iron","count-conditioning","count-conditioning-requests"])document.getElementById(id).textContent="0";document.getElementById("dashboard-publish-status").textContent="Home count: publish failed";document.getElementById("management-assessment-summary").textContent="Management request count unavailable."});
-     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="0 known"&&document.getElementById("management-review-ping").textContent==="Unavailable"&&!document.getElementById("dashboard-count-warning").hidden);
+     await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="0 Strength · 0 known"&&document.getElementById("management-review-ping").textContent==="Unavailable"&&!document.getElementById("dashboard-count-warning").hidden);
      const dims=await page.locator("main.daily-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
      assert.ok(dims.scroll<=dims.w+1,`${width} ${theme}: ${JSON.stringify(dims)}`);
      assert.equal(await page.locator(".operation-card").count(),2);
