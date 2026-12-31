@@ -32,9 +32,6 @@
   const declaredContext = String(body.dataset.coachContext || "").trim();
   const routeContext = practiceLinks.find(([, href]) => currentPath === href || currentPath.startsWith(href))?.[2] || "";
   const activePracticeContext = declaredContext || routeContext;
-  const competitionLinks = [["Competition Plan", "/coaches/competition-schedule/", "plan"], ["Weekend Clipboard", "/coaches/execution/arena-flow/", "clipboard"], ["Event Log", "/coaches/tools/coaches-event-log.html", "event-log"], ["Arena XP", "/coaches/arena-xp/", "arena-xp"]];
-  const competitionRouteContext = competitionLinks.find(([, href]) => currentPath === href || currentPath.startsWith(href))?.[2] || "";
-  const activeCompetitionContext = declaredContext || competitionRouteContext;
   const teamLinks = [
     ["Communication", "/coaches/team/communication.html", "communication"],
     ["Logistics", "/coaches/team/logistics.html", "logistics"],
@@ -57,7 +54,6 @@
     <div class="coach-shell__workspace">
       <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">${home ? "Sandman Coach" : "Sandman Combat System™"}</a><div class="coach-shell__page-name">${home ? "Combat · Strength · Honor" : pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
-      ${activeArea === "competition" ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Competition tools">${competitionLinks.map(([label, href, context]) => { const active = context === activeCompetitionContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       ${activeArea === "team" ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Team tools">${teamLinks.map(([label, href, context]) => { const active = context === activeTeamContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       <div class="coach-shell__main"></div>
     </div>`;
