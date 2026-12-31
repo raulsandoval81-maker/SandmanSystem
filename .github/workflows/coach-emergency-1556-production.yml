@@ -1,0 +1,122 @@
+name: Coach Emergency 1556 protected six-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-emergency-1556-production.yml'
+      - 'scripts/production/coach_emergency_1556_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_EMERGENCY_1556_ONLY or separately approved APPROVE_COACH_EMERGENCY_1556_SIX_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-emergency-1556-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1556_ONLY' || inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1556_SIX_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 3cfa98802e906495f2081d59d55cf68bec9185b2
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact six assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_emergency_1556_release.py selftest
+          python3 -B scripts/production/coach_emergency_1556_release.py verify reviewed
+          python3 -B scripts/production/coach_emergency_1556_release.py public-check
+      - name: Verify Emergency routes and safety contracts
+        run: node --test tests/public/coach-emergency-presentation.test.mjs tests/browser/coach-safety-profile.test.mjs tests/browser/facility-safety.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1556_ONLY' || inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1556_SIX_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+      - uses: actions/checkout@v5
+        with:
+          ref: 3cfa98802e906495f2081d59d55cf68bec9185b2
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/safety/index.html
+            /public/coaches/safety/lookup.html
+            /public/coaches/safety/medical.html
+            /public/coaches/safety/protocols.html
+            /public/coaches/safety/facility.html
+            /public/coaches/safety/safety.css
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_emergency_1556_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_EMERGENCY_1556_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_emergency_1556_release.py inspect reviewed
+      - name: Publish six Emergency presentation replacements only
+        if: inputs.release_approval == 'APPROVE_COACH_EMERGENCY_1556_SIX_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_emergency_1556_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-emergency-1556-journal-${{ github.run_id }}
+          path: coach-emergency-1556-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
