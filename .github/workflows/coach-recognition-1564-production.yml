@@ -1,0 +1,110 @@
+name: Coach Recognition 1564 protected two-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-recognition-1564-production.yml'
+      - 'scripts/production/coach_recognition_1564_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_RECOGNITION_1564_ONLY or separately approved APPROVE_COACH_RECOGNITION_1564_TWO_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-recognition-1564-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_RECOGNITION_1564_ONLY' || inputs.release_approval == 'APPROVE_COACH_RECOGNITION_1564_TWO_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ab4e5bcee34062733e5dc860fddc588ff15a0b9a
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/recognition/index.html
+            /public/coaches/recognition/recognition.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact two assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_recognition_1564_release.py selftest
+          python3 -B scripts/production/coach_recognition_1564_release.py verify reviewed
+          python3 -B scripts/production/coach_recognition_1564_release.py public-check
+      - name: Verify Athlete and Recognition contracts
+        run: node --test tests/functions/coach-recognition-history.test.mjs tests/public/coach-athlete-operations-polish.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_RECOGNITION_1564_ONLY' || inputs.release_approval == 'APPROVE_COACH_RECOGNITION_1564_TWO_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/recognition/index.html
+            /public/coaches/recognition/recognition.js
+      - uses: actions/checkout@v5
+        with:
+          ref: ab4e5bcee34062733e5dc860fddc588ff15a0b9a
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/recognition/index.html
+            /public/coaches/recognition/recognition.js
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_recognition_1564_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_RECOGNITION_1564_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_recognition_1564_release.py inspect reviewed
+      - name: Publish two Recognition presentation replacements only
+        if: inputs.release_approval == 'APPROVE_COACH_RECOGNITION_1564_TWO_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_recognition_1564_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-recognition-1564-journal-${{ github.run_id }}
+          path: coach-recognition-1564-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
