@@ -110,9 +110,13 @@ def verify_backend(token):
     # A signed-in Coach query verified the readiness queue and Patricia's existing eligibility.
     # Recheck the same immutable source generation and 100% active revision before publication.
     function=read.request(token,read.CF+f"projects/{PROJECT}/locations/us-central1/functions/testRecognitionQueue")
-    req=Request(f"https://run.googleapis.com/apis/serving.knative.dev/v1/projects/{PROJECT}/locations/us-central1/services/testrecognitionqueue", headers={"Authorization":"Bearer "+token})
-    with build_opener(read.NoRedirect()).open(req,timeout=25) as response:
-        service=json.load(response)
+    # Use the regional CLI lookup verified by Coach, under the existing protected
+    # workflow identity. This avoids the malformed Cloud Run v1 REST route.
+    service=json.loads(subprocess.check_output(
+        ["gcloud","run","services","describe","testrecognitionqueue",
+         "--project="+PROJECT,"--region=us-central1",
+         "--format=json(status.traffic,status.latestReadyRevisionName)","--quiet"],
+        text=True,timeout=45))
     backend_matches(function,service)
 
 def verify_dependencies():
@@ -269,6 +273,22 @@ def selftest():
             with self.assertRaises(RuntimeError): backend_matches({**f,"state":"FAILED"},r)
             with self.assertRaises(RuntimeError): backend_matches({**f,"buildConfig":{}},r)
             with self.assertRaises(RuntimeError): backend_matches(f,{"status":{**r["status"],"traffic":[{"revisionName":REVISION,"percent":99}]}})
+        def test_backend_lookup_uses_regional_read_only_cli(self):
+            f={"state":"ACTIVE","serviceConfig":{"revision":REVISION},"buildConfig":{"sourceProvenance":{"resolvedStorageSource":SOURCE}}}
+            r={"status":{"latestReadyRevisionName":REVISION,"traffic":[{"revisionName":REVISION,"percent":100}]}}
+            args=["gcloud","run","services","describe","testrecognitionqueue","--project="+PROJECT,
+                  "--region=us-central1","--format=json(status.traffic,status.latestReadyRevisionName)","--quiet"]
+            with patch.object(read,"request",return_value=f) as function_read,patch.object(subprocess,"check_output",return_value=json.dumps(r)) as cli:
+                verify_backend("fixture")
+                function_read.assert_called_once_with("fixture",read.CF+f"projects/{PROJECT}/locations/us-central1/functions/testRecognitionQueue")
+                cli.assert_called_once_with(args,text=True,timeout=45)
+                cli.return_value=json.dumps({"status":{"latestReadyRevisionName":REVISION,"traffic":[{"revisionName":REVISION,"percent":99}]}})
+                with self.assertRaises(RuntimeError): verify_backend("fixture")
+                cli.side_effect=subprocess.CalledProcessError(1,args)
+                with self.assertRaises(subprocess.CalledProcessError): verify_backend("fixture")
+                cli.side_effect=None
+                cli.return_value="not JSON"
+                with self.assertRaises(json.JSONDecodeError): verify_backend("fixture")
         def test_missing_metadata_count(self):
             rows={"/a":"0"*64}
             fixture={"name":PRIOR_VERSION,"status":"FINALIZED","config":{}}
