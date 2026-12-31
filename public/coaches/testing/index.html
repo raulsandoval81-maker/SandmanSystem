@@ -3,115 +3,101 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Testing | Sandman</title>
+  <title>Testing Operations | Sandman Coach</title>
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1" />
   <link rel="stylesheet" href="/coaches/testing/testing-workflow.css?v=20261007-7" />
+  <style>
+    .testing-overview{padding:0 0 44px;--testing-accent:var(--coach-shell-bright-gold);}
+    html[data-theme="light"] .testing-overview{--testing-accent:#795c0a;}
+    .testing-overview .overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+    .testing-overview .overview-heading h1{margin:0 0 5px;font-size:clamp(1.45rem,3vw,2.1rem);color:var(--testing-accent);}
+    .testing-overview .overview-heading p{margin:0;color:var(--muted);line-height:1.4;}
+    .testing-overview .overview-heading .workflow-back{flex:none;min-height:44px;align-items:center;justify-content:center;margin:0;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font-size:.83rem;}
+    .testing-overview .workflow-section{margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);}
+    .testing-overview .stage-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px;font-size:1.1rem;color:var(--testing-accent);}
+    .testing-overview .stage-count{white-space:nowrap;display:inline-flex;gap:3px;align-items:center;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:.82rem;font-weight:800;}
+    .testing-overview .section-note{margin:0 0 10px;font-size:.88rem;line-height:1.4;color:var(--muted);}
+    .testing-overview .testing-ops-card{padding:12px;overflow-wrap:anywhere;background:var(--bg);}
+    .testing-overview .testing-ops-stage{color:var(--testing-accent);}
+    .testing-overview .testing-ops-empty{padding:9px 10px;font-size:.85rem;}
+    .testing-overview .testing-ops-actions a,.testing-overview .testing-ops-actions button{min-height:44px;}
+    .testing-overview .workflow-card{min-height:0;padding:13px;box-shadow:none;}
+    .testing-overview .workflow-card h3{font-size:1rem;}
+    .testing-overview .workflow-card p{font-size:.85rem;}
+    .testing-overview .workflow-grid{gap:10px;}
+    .testing-overview [hidden]{display:none!important;}
+    @media(max-width:650px){.testing-overview .workflow-section{padding:11px;}.testing-overview .workflow-grid{grid-template-columns:1fr;}}
+  </style>
 </head>
-
-<body class="coach-shell-page" data-coach-page="Testing" data-coach-area="xp" data-coach-shell-hub>
-<main class="testing-workflow" data-coach-shell-content>
-  <header class="workflow-hero testing-hero">
-    <div>
-      <p class="workflow-eyebrow">XP &amp; Progression</p>
-      <h1>Testing Operations</h1>
-      <p>Move athletes from Temple readiness through scheduled testing, live evaluation, cooldown, promotion, and follow-through.</p>
-    </div>
-
-    <div class="testing-total">
-      <span>Queue</span>
-      <strong id="countTestingTotal">0</strong>
-    </div>
+<body class="coach-shell-page" data-coach-page="Testing" data-coach-area="athletes" data-coach-shell-hub>
+<main class="testing-workflow testing-overview" data-coach-shell-content>
+  <header class="overview-heading">
+    <div><h1>Testing Operations</h1><p>Review, schedule, evaluate and follow through.</p></div>
+    <a class="workflow-back" href="/coaches/athletes/">← Back</a>
   </header>
 
   <section id="testingStatus" class="testing-ops-status" role="status" aria-live="polite">Loading testing pipeline…</section>
-
-  <section class="testing-flow" aria-label="Testing workflow">
-    <span><i>1</i>Readiness Review</span><b>→</b>
-    <span><i>2</i>Schedule Test</span><b>→</b>
-    <span><i>3</i>Run Test Session</span><b>→</b>
-    <span><i>4</i>Follow Through</span>
-  </section>
-
-  <section class="testing-summary-grid">
-    <article class="testing-summary-card">
-      <span>Coach Watch</span>
-      <strong id="countTestingWatch">0</strong>
-      <p>Roster athletes intentionally being monitored for a future test.</p>
-    </article>
-
-    <article class="testing-summary-card">
-      <span><i>1</i> Readiness</span>
-      <strong id="countTestingReadiness">0</strong>
-      <p>Temple and test-eligible athletes.</p>
-    </article>
-
-    <article class="testing-summary-card">
-      <span><i>2</i> Scheduled</span>
-      <strong id="countTestingScheduled">0</strong>
-      <p>Approved tests waiting to be prepared or started.</p>
-    </article>
-
-    <article class="testing-summary-card">
-      <span><i>3</i> Active</span>
-      <strong id="countTestingActive">0</strong>
-      <p>Testing sessions currently in progress.</p>
-    </article>
-  </section>
+  <span id="countTestingTotal" hidden>—</span>
 
   <section class="workflow-section">
-    <h2>Coach Watchlist</h2>
-    <p class="section-note">
-      Pull up to 10 athletes from the active roster for Coach monitoring without changing their real testing state.
-    </p>
-
+    <h2 class="stage-heading">Coach Watchlist <span class="stage-count"><strong id="countTestingWatch">—</strong> / 10</span></h2>
+    <p class="section-note">Optional monitoring before formal testing.</p>
     <div class="testing-watch-controls">
-      <select id="testingRosterSelect">
-        <option value="">Choose roster athlete</option>
-      </select>
-      <button id="addTestingWatchBtn" class="btn" type="button">Add to Watchlist</button>
+      <select id="testingRosterSelect" aria-label="Choose roster athlete"><option value="">Choose roster athlete</option></select>
+      <button id="addTestingWatchBtn" class="btn" type="button" disabled>Add to Watchlist</button>
     </div>
-
-    <div id="testingWatchStatus" class="section-note"></div>
+    <div id="testingWatchStatus" class="section-note" role="status"></div>
     <div id="testingWatchList" class="testing-ops-list"></div>
   </section>
   <section class="workflow-section">
-    <h2>1. Readiness</h2>
-    <p class="section-note">Temple and test-eligible athletes. Review the athlete before scheduling a test.</p>
+    <h2 class="stage-heading">1. Review Readiness <span class="stage-count" id="countTestingReadiness">—</span></h2>
+    <p class="section-note">Review Temple and test-eligible athletes before scheduling.</p>
     <div id="readinessQueue" class="testing-ops-list"></div>
   </section>
   <section class="workflow-section">
-    <h2>2. Scheduled Testing</h2>
-    <p class="section-note">Tests approved by Coach and waiting to be prepared or started.</p>
+    <h2 class="stage-heading">2. Scheduled Tests <span class="stage-count" id="countTestingScheduled">—</span></h2>
+    <p class="section-note">Prepare scheduled tests, assign the panel or start.</p>
     <div id="scheduledQueue" class="testing-ops-list"></div>
   </section>
   <section class="workflow-section">
-    <h2>3. Active Testing</h2>
-    <p class="section-note">Athletes currently in an active testing session.</p>
+    <h2 class="stage-heading">3. Active Tests <span class="stage-count" id="countTestingActive">—</span></h2>
+    <p class="section-note">Evaluate athletes and record test results.</p>
     <div id="activeQueue" class="testing-ops-list"></div>
   </section>
   <section class="workflow-section">
-    <h2>4. Follow Through</h2>
-    <p class="section-note">After the test, this is where preparation holds, cooldown, promotion readiness, and ceremony work continue.</p>
+    <h2 class="stage-heading">4. Promotion Queue</h2>
     <div class="workflow-grid">
-      <a class="workflow-card" href="/coaches/progression/queue.html"><span class="workflow-tag">After Test</span><h3>Testing Follow-Through</h3><p>More preparation, cooldown, promotion readiness, and recent promotion work.</p></a>
+      <a class="workflow-card" href="/coaches/progression/queue.html"><h3>Open Promotion Queue</h3><p>Review cooldown, additional preparation and promotion readiness.</p></a>
     </div>
   </section>
-
   <section class="workflow-section">
-    <h2>Testing Tools &amp; Records</h2>
-    <p class="section-note">The operational tools stay inside Testing; use the athlete queue above to know where to enter.</p>
+    <h2 class="stage-heading">Testing Tools &amp; Records</h2>
     <div class="workflow-grid">
-      <a class="workflow-card" href="/coaches/testing/testing-command-center.html"><span class="workflow-tag">Test Session</span><h3>Testing Command Center</h3><p>Prepare a scheduled athlete, assign the panel, and launch scoring.</p></a>
-      <a class="workflow-card" href="/coaches/testing/results-history.html"><span class="workflow-tag">Scoring</span><h3>Test Sessions</h3><p>Review detailed panel sessions and submitted scores.</p></a>
-      <a class="workflow-card" href="/coaches/testing-history/"><span class="workflow-tag">Lifecycle</span><h3>Testing Activity History</h3><p>Review scheduled, started, passed, failed, cooldown, and promotion events.</p></a>
-      <a class="workflow-card" href="/coaches/testing/coach-sheet.html"><span class="workflow-tag">Evaluation</span><h3>Coach Sheet</h3><p>Open the established evaluation language and test cues.</p></a>
+      <a class="workflow-card" href="/coaches/testing/testing-command-center.html"><h3>Testing Command Center</h3><p>Assign a panel and launch scoring.</p></a>
+      <a class="workflow-card" href="/coaches/testing/results-history.html"><h3>Panel Test Sessions</h3><p>Review detailed panel scores and results.</p></a>
+      <a class="workflow-card" href="/coaches/testing-history/"><h3>Testing Activity History</h3><p>Review scheduling, outcomes, cooldown and promotion history.</p></a>
+      <a class="workflow-card" href="/coaches/testing/coach-sheet.html"><h3>Coach Sheet</h3><p>Evaluation guide and test cues.</p></a>
     </div>
   </section>
 </main>
 
+<script>
+  // Display only: suppress exact duplicate success summaries; never suppress errors.
+  // Keep the deployed scoped Testing module and all of its queue/action logic unchanged.
+  (function () {
+    function suppressSummary(id, success) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const sync = () => { el.hidden = success.test(el.textContent.trim()); };
+      new MutationObserver(sync).observe(el, {childList:true, subtree:true, characterData:true});
+      sync();
+    }
+    suppressSummary("testingStatus", /^(?:\d+ athletes? currently need testing attention\.|Testing pipeline is clear\.)$/);
+    suppressSummary("testingWatchStatus", /^(?:\s*|\d+ of 10 watchlist spots used\.)$/);
+  })();
+</script>
 <script type="module" src="/coaches/testing/testing-operations.js?v=20261007-4"></script>
 <script src="/coaches/_ui/coach-shell.js?v=3"></script>
-
 </body>
 </html>
