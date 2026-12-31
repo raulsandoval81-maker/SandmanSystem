@@ -7,7 +7,7 @@ const pages=["index.html","lookup.html","protocols.html","medical.html","facilit
 const read=(f)=>fs.readFileSync(path.join(base,f),"utf8");
 const original=[["Medical Emergency", ["Stop all activity.", "Assign coach to athlete.", "Call 911 if required.", "Retrieve emergency contact.", "Contact parent/guardian.", "Document incident."]], ["Head / Neck Injury", ["Do not move athlete.", "Stabilize area.", "Assess responsiveness.", "Call EMS if needed.", "Notify parent immediately."]], ["Bleeding", ["Stop activity.", "Apply pressure.", "Use protective gloves.", "Clean affected area.", "Follow return-to-play rules."]], ["Asthma Attack", ["Remove athlete from activity.", "Assist with inhaler if available.", "Monitor breathing.", "Call EMS if symptoms escalate.", "Contact parent."]], ["Allergic Reaction", ["Identify symptoms.", "Use emergency medication if prescribed.", "Call 911 for severe reaction.", "Contact parent immediately.", "Document event."]], ["Missing Athlete", ["Stop activity.", "Secure facility.", "Account for all athletes.", "Search designated areas.", "Contact parent.", "Call authorities if needed."]], ["Fire / Evacuation", ["Stop activity.", "Evacuate immediately.", "Use designated exits.", "Account for all athletes.", "Call emergency services."]], ["Facility Lockdown", ["Secure all entrances.", "Move athletes to safe area.", "Remain quiet.", "Follow law enforcement instructions.", "Contact parents when safe."]]];
 test("all five pages retain shared Coach shell and emergency area",()=>{
- for(const file of pages){const s=read(file); assert.match(s,/data-coach-area="emergency"/);assert.match(s,/data-coach-shell-content/);assert.match(s,/coach-shell.js\?v=1/);assert.match(s,file==="index.html"?/safety.css\?v=emergency-inline-2/:/safety.css\?v=emergency-polish-1/);}
+ for(const file of pages){const s=read(file); assert.match(s,/data-coach-area="emergency"/);assert.match(s,/data-coach-shell-content/);assert.match(s,/coach-shell.js\?v=1/);assert.match(s,/safety.css\?v=emergency-compact-1/);}
 });
 test("landing links each existing safety tool; all tools link back",()=>{
  const home=read("index.html");
@@ -52,4 +52,17 @@ test("four direct same-tab tool links; no embedded panels or duplicate fallbacks
  assert.doesNotMatch(home,/<iframe|<details|<summary|target="_blank"|safety-inline|data-safety-frame-slot|Open full page/);
  assert.match(home,/Choose a tool to open its dedicated page/);
  assert.match(home,/Call 911 for serious injury/);
+});
+
+test("compact back link is inside every heading after its title, preserving return destinations",()=>{
+ for(const f of pages){
+  const html=read(f);
+  const heading=html.match(/<header class="safety-heading">([\s\S]*?)<\/header>/)?.[1];
+  assert.ok(heading,f);
+  const target=f==="index.html"?"/coaches/hub/":"/coaches/safety/";
+  const label=f==="index.html"?"Back to Coach Home":"Back to Emergency Operations";
+  assert.ok(heading.includes('<a class="safety-back" href="'+target+'" aria-label="'+label+'">‹ Back</a>'),f);
+  assert.ok(heading.indexOf('class="safety-back"')>heading.indexOf("</h1>"),f);
+  assert.equal((html.match(/class="safety-back"/g)||[]).length,1,f);
+ }
 });
