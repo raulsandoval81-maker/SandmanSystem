@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'public/coaches/competition/index.html'
+      - 'public/coaches/competition-schedule/competition-schedule.js'
+      - 'public/coaches/_ui/coach-shell.js'
+      - 'scripts/production/competition-attendance/test_entry_presentation.cjs'
+      - 'tests/public/competition-entry-presentation-browser.mjs'
       - 'tests/public/competition-header-polish*'
       - 'scripts/production/coach_competition_header_release.py'
       - '.github/workflows/coach-competition-header-production.yml'
@@ -25,6 +29,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    # This verifies the original pinned one-file publication, never the new four-card draft.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -55,6 +61,45 @@ jobs:
         if: always()
         with:
           name: competition-header-previews
+          path: ${{ runner.temp }}/competition-screens
+          if-no-files-found: ignore
+  verify-entry-presentation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify four-card entry and routing contracts
+        run: |
+          node --check public/coaches/_ui/coach-shell.js
+          node --check public/coaches/competition-schedule/competition-schedule.js
+          node --test scripts/production/competition-attendance/test_entry_presentation.cjs
+          python3 scripts/production/coach_competition_header_release.py selftest
+      - name: Prepare isolated browser and compare both live style baselines
+        run: |
+          npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
+          for asset in coach-shell operations-hub; do
+            curl -fsSL "https://sandmancombat.com/coaches/_ui/$asset.css" -o "$RUNNER_TEMP/$asset.css"
+            curl -fsSL "https://sandman-main.web.app/coaches/_ui/$asset.css" -o "$RUNNER_TEMP/$asset.firebase.css"
+            cmp "$RUNNER_TEMP/$asset.css" "$RUNNER_TEMP/$asset.firebase.css"
+          done
+      - name: Verify four-card mobile and desktop experience in both themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
+          SHELL_CSS: ${{ runner.temp }}/coach-shell.css
+          OPS_CSS: ${{ runner.temp }}/operations-hub.css
+          SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
+        run: node tests/public/competition-entry-presentation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: competition-entry-previews
           path: ${{ runner.temp }}/competition-screens
           if-no-files-found: ignore
   hosting-only:
