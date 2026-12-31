@@ -28,7 +28,7 @@ test("Progression preserves the four owning tools and discards conflicting legac
   assert.doesNotMatch(progression,/console-ui\.css|steps-shell\.css/);
   assert.match(progression,/coach-shell\.css\?v=4/);
   assert.match(progression,/data-coach-area="athletes"/);
-  assert.equal(sha(progression),"bc130fed080d6392f576bf9a632c3b4f3f3e870078b108c92a403df99ab2ed9c");
+  assert.equal(sha(progression),"03b59f89a5082b304cbff410535996816ceb83798af3479c4f8e8ecd1e3a68dc");
 });
 test("previously reviewed Recognition sources preserved byte-for-byte",()=>{
   assert.equal(sha(read("public/coaches/recognition/index.html")),"33307ff476197487c13b08305bca87594639ae013b19c5c501796aeff53ac04b");
@@ -57,4 +57,23 @@ test("tracking shortcuts precede details and theme uses shared Coach tokens",()=
   assert.match(css,/html\[data-theme="light"\]/);
   assert.match(css,/--text:var\(--coach-shell-text\)/);
   assert.doesNotMatch(css,/:root\s*\{/);
+});
+
+test("Progression prioritizes promotion and keeps all owning actions",()=>{
+  const queue=read("public/coaches/progression/queue.html");
+  assert.match(progression,/progression-card--primary\{grid-column:1\/-1/);
+  assert.match(progression,/Recognition tools/);
+  assert.match(progression,/href="\/coaches\/athletes\/"/);
+  assert.match(queue,/data-coach-area="athletes"/);
+  assert.ok(queue.indexOf('id="promotionList"')<queue.indexOf('id="cooldownList"'));
+  for(const id of ["promotionList","cooldownList","freezeList","recentList"]){
+    assert.equal(queue.split('id="'+id+'"').length,2);
+  }
+  assert.match(queue,/id="recentList" hidden/);
+  assert.match(queue,/href="\/coaches\/testing-history\/"/);
+  assert.match(queue,/href="\/coaches\/testing\/"/);
+  assert.match(queue,/href="\/coaches\/progression\/"/);
+  assert.match(queue,/src="\.\/queue\.js"/);
+  assert.doesNotMatch(queue,/console-ui\.css|steps-shell\.css|testing-workflow\.css/);
+  assert.match(queue,/--promotion-accent/);
 });
