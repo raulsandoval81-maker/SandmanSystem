@@ -29,8 +29,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    # This verifies the original pinned one-file publication, never the new four-card draft.
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -40,17 +38,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
           node --test tests/public/competition-header-polish.test.mjs
           python3 scripts/production/coach_competition_header_release.py selftest
           python3 scripts/production/coach_competition_header_release.py verify .
       - name: Prepare isolated browser and exact current public styles
+        if: github.event_name == 'workflow_dispatch'
         run: |
           npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
           curl -fsSL 'https://sandmancombat.com/coaches/_ui/coach-shell.css?v=4' -o "$RUNNER_TEMP/shell.css"
           curl -fsSL 'https://sandmancombat.com/coaches/_ui/operations-hub.css?v=1' -o "$RUNNER_TEMP/ops.css"
       - name: Verify integrated title and flow across mobile and desktop themes
+        if: github.event_name == 'workflow_dispatch'
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
           SHELL_CSS: ${{ runner.temp }}/shell.css
@@ -58,29 +59,20 @@ jobs:
           SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
         run: node tests/public/competition-header-polish-browser.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: competition-header-previews
           path: ${{ runner.temp }}/competition-screens
           if-no-files-found: ignore
-  verify-entry-presentation:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - name: Verify four-card entry and routing contracts
+        if: github.event_name == 'pull_request'
         run: |
           node --check public/coaches/_ui/coach-shell.js
           node --check public/coaches/competition-schedule/competition-schedule.js
           node --test scripts/production/competition-attendance/test_entry_presentation.cjs
           python3 scripts/production/coach_competition_header_release.py selftest
       - name: Prepare isolated browser and compare both live style baselines
+        if: github.event_name == 'pull_request'
         run: |
           npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
@@ -90,6 +82,7 @@ jobs:
             cmp "$RUNNER_TEMP/$asset.css" "$RUNNER_TEMP/$asset.firebase.css"
           done
       - name: Verify four-card mobile and desktop experience in both themes
+        if: github.event_name == 'pull_request'
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
           SHELL_CSS: ${{ runner.temp }}/coach-shell.css
@@ -97,7 +90,7 @@ jobs:
           SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
         run: node tests/public/competition-entry-presentation-browser.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'pull_request'
         with:
           name: competition-entry-previews
           path: ${{ runner.temp }}/competition-screens
