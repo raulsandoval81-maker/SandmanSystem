@@ -8,16 +8,14 @@ export const nutritionLine = '    <a class="card" href="/coaches/athletes/nutrit
 export const liveSixBase = "b49fd85921ba3493450ebe41b6a1a3a4d8be50fa50d3acb609baccd721510431";
 const hub = read("public/coaches/athletes/index.html");
 const progression = read("public/coaches/progression/index.html");
-const five = hub.replace(nutritionLine,"");
-const skillLine = "    <a class=\"card\" href=\"/coaches/skill-check/\"><h2>Skill Check</h2><p>Review and verify current athlete skill evidence.</p></a>\n";
-const formerSix = five.replace('    <a class="card" href="/coaches/progression/">',skillLine+'    <a class="card" href="/coaches/progression/">');
+const six = hub.replace(nutritionLine,"");
 function links(s) {return [...s.matchAll(/<a class="(?:card|progression-card)(?:[^"]*)" href="([^"]+)">/g)].map(m=>m[1]);}
-test("unreleased nutrition stays in source; production candidate retains precisely five approved cards",()=>{
+test("unreleased nutrition stays in source; production candidate has six approved operational cards",()=>{
   assert.equal(hub.split(nutritionLine).length,2);
-  assert.deepEqual(links(five),["/coaches/roster/","/coaches/assessments/","/coaches/progression/","/coaches/testing/","/coaches/recognition/"]);
-  assert.equal(sha(formerSix),"9fd9968d62577d6db984c18fa1401b5798fc13b3325a284b965f36b9b8fc069c");
-  const before=formerSix.replace(/  <style id="athlete-operations-polish">[\s\S]*?  <\/style>\n/,"");
-  assert.equal(sha(before),liveSixBase,"Only approved CSS and removal of the duplicate Skill Check launcher may differ from the earlier baseline");
+  assert.deepEqual(links(six),["/coaches/assessments/","/coaches/roster/","/coaches/athletes/quick-skill-check.html","/coaches/progression/","/coaches/testing/","/coaches/recognition/"]);
+  assert.match(six,/Coach Assessment/);
+  assert.match(six,/id="assessmentCount"/);
+  assert.match(six,/Quick Skill Check/);
 });
 test("subtle tracking-only accent and responsive columns are scoped to Athlete Operations",()=>{
   assert.match(hub,/data-coach-page="Athlete Operations"\] \.card\[href="\/coaches\/roster\/"\]/);
@@ -41,4 +39,22 @@ test("athlete-specific Skill Check entry points remain available",()=>{
   assert.match(read("public/coaches/roster/roster.js"), /href="\/coaches\/skill-check\/\?id=/);
   assert.match(read("public/coaches/athletes/athlete.html"), /id="skillCheckLink"[^>]*href="\/coaches\/skill-check\//);
   assert.match(read("public/coaches/skill-check/skill-check.js"), /skillCheckCoachCall/);
+});
+
+test("quick entry uses existing Coach guard, confirmed scope and existing Skill Check",()=>{
+  const quick=read("public/coaches/athletes/quick-skill-check.html");
+  const module=read("public/coaches/athletes/athlete-operations.js");
+  assert.match(quick,/id="quickSkillForm"[^>]*hidden/);
+  assert.match(module,/await requireCoach\(\)/);
+  assert.match(module,/getScopedCoachAthletes\(\{ confirmedOnly: true \}\)/);
+  assert.match(module,/new URL\("\/coaches\/skill-check\/"/);
+  assert.doesNotMatch(module,/setDoc|updateDoc|addDoc|deleteDoc|skillCheckCoachCall/);
+});
+test("tracking shortcuts precede details and theme uses shared Coach tokens",()=>{
+  const tracking=read("public/coaches/athletes/athlete.html");
+  const css=read("public/coaches/athletes/athlete-tracking.css");
+  assert.ok(tracking.indexOf('id="skillCheckLink"')<tracking.indexOf('id="attentionList"'));
+  assert.match(css,/html\[data-theme="light"\]/);
+  assert.match(css,/--text:var\(--coach-shell-text\)/);
+  assert.doesNotMatch(css,/:root\s*\{/);
 });

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quick Skill Check | Sandman Coach</title>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2" />
+  <link rel="stylesheet" href="/coaches/athletes/athlete-tracking.css?v=20261231-1" />
+  <link rel="icon" href="data:," />
+</head>
+<body class="coach-shell-page" data-coach-page="Quick Skill Check" data-coach-area="athletes">
+<main class="athlete-track-page" data-coach-shell-content>
+  <header class="athlete-track-header">
+    <div><h1>Quick Skill Check</h1><p class="muted">Choose an athlete and discipline.</p></div>
+    <a class="pill" href="/coaches/athletes/">← Back</a>
+  </header>
+  <p id="quickSkillStatus" class="athlete-track-notice" role="status" aria-live="polite">Verifying Coach access…</p>
+  <form id="quickSkillForm" class="card quick-fields" hidden>
+    <label>Athlete
+      <select id="quickAthlete" required><option value="">Select an athlete</option></select>
+    </label>
+    <label>Discipline
+      <select id="quickDiscipline" disabled required><option value="">Select a discipline</option></select>
+    </label>
+    <button type="submit" id="quickOpen" disabled>Open Skill Check</button>
+  </form>
+</main>
+<script src="/coaches/_ui/coach-shell.js?v=2"></script>
+<script type="module" src="/coaches/athletes/athlete-operations.js?v=1"></script>
+</body>
+</html>
