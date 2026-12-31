@@ -41,6 +41,8 @@
       outline:2px solid var(--coach-shell-gold);
       outline-offset:3px;
     }
+    .assessment-count{display:inline-block;margin-top:10px;color:var(--coach-shell-muted);font-size:.8rem;font-weight:750}
+    .assessment-count[data-pending="true"]{color:var(--coach-shell-text);background:rgba(212,175,55,.14);border:1px solid var(--coach-shell-gold);border-radius:999px;padding:4px 10px}
     @media(max-width:1050px){
       .coach-shell-page[data-coach-page="Athlete Operations"] .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     }
@@ -54,29 +56,22 @@
 <main class="wrap" data-coach-shell-content>
   <header class="hero">
     <h1>Athlete Operations</h1>
-    <p>Manage athlete onboarding, development, progression, testing, recognition, and history loops.</p>
+    <p>Assess, develop, test and recognize athletes.</p>
 
   </header>
 
   <section class="grid">
-    
-
-    
-
-    
-
-    
-    <a class="card" href="/coaches/roster/"><h2>Athlete Tracking</h2><p>Open the roster, select an athlete, and review deep development, competition, stats, and Cornerman intelligence.</p></a>
+    <a class="card" href="/coaches/assessments/"><h2>Coach Assessment</h2><p>Review new-athlete placement requests from Management.</p><span id="assessmentCount" class="assessment-count" role="status" aria-live="polite">Checking requests…</span></a>
+    <a class="card" href="/coaches/roster/"><h2>Athlete Tracking</h2><p>Find an athlete and review development, skills, competition and history.</p></a>
+    <a class="card" href="/coaches/athletes/quick-skill-check.html"><h2>Quick Skill Check</h2><p>Select an athlete and discipline to verify skills and add coaching notes.</p></a>
+    <a class="card" href="/coaches/progression/"><h2>Progression</h2><p>Review readiness and advancement decisions.</p></a>
+    <a class="card" href="/coaches/testing/"><h2>Testing</h2><p>Schedule, conduct and review athlete tests.</p></a>
+    <a class="card" href="/coaches/recognition/"><h2>Recognition &amp; History</h2><p>Review earned recognition and recorded milestones.</p></a>
     <a class="card" href="/coaches/athletes/nutrition-plan/"><h2>Teen Nutrition Plan Requests</h2><p>Propose a goal for teen and parent review.</p></a>
-    <a class="card" href="/coaches/assessments/"><h2>Assessment</h2><p>Verify placement, prior experience, and onboarding findings.</p></a>
-    <a class="card" href="/coaches/progression/"><h2>Progression</h2><p>Review development state and promotion readiness.</p></a>
-    <a class="card" href="/coaches/testing/"><h2>Testing</h2><p>Open testing workflow, results, and promotion validation.</p></a>
-    <a class="card" href="/coaches/recognition/"><h2>Recognition &amp; History</h2><p>Review athlete recognition and recorded progress.</p></a>
-    
-    
   </section>
 </main>
 
 <script src="/coaches/_ui/coach-shell.js?v=2"></script>
+<script type="module" src="/coaches/athletes/athlete-operations.js?v=1"></script>
 </body>
 </html>
