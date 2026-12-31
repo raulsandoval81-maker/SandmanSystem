@@ -3,103 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <title>Testing Follow-Through</title>
-
-  <link rel="stylesheet" href="/coaches/_ui/console-ui.css">
-  <link rel="stylesheet" href="/coaches/_ui/steps-shell.css">
-  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
-  <link rel="stylesheet" href="/coaches/testing/testing-workflow.css">
-
+  <title>Promotion Queue | Sandman Coach</title>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
   <style>
-    .section{
-      margin:28px 0;
-    }
-
-    .cards{
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-      gap:16px;
-    }
-
-    .card{
-      background:#111827;
-      border:1px solid #2d3748;
-      border-radius:12px;
-      padding:16px;
-    }
-
-    .card h3{
-      margin:0 0 10px;
-    }
-
-    .empty{
-      opacity:.6;
-      font-style:italic;
-    }
-
-    .btn{
-      margin-top:12px;
-    }
+    .promotion-page{width:min(1160px,100%);margin:0 auto;padding:0 0 44px;color:var(--coach-shell-text);--promotion-accent:var(--coach-shell-bright-gold);}
+    html[data-theme="light"] .promotion-page{--promotion-accent:#795c0a;}
+    .promotion-page .queue-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px;}
+    .promotion-page .queue-heading > div{min-width:0;}
+    .promotion-page h1{font-size:clamp(1.45rem,3vw,2.1rem);margin:0 0 6px;color:var(--promotion-accent);}
+    .promotion-page .queue-heading p,.promotion-page .history-note{color:var(--coach-shell-muted);margin:0;line-height:1.45;}
+    .promotion-page .queue-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
+    .promotion-page .btn,.promotion-page .workflow-back,.promotion-page .queue-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--coach-shell-line);border-radius:10px;color:var(--coach-shell-text);background:var(--coach-shell-panel);font-weight:750;font-size:.84rem;text-decoration:none;}
+    .promotion-page .workflow-back{flex:none;border-radius:999px;}
+    .promotion-page .btn:hover,.promotion-page a:focus-visible{border-color:var(--coach-shell-gold);}
+    .promotion-page .section{margin:0 0 14px;padding:14px;border:1px solid var(--coach-shell-line);border-radius:14px;background:var(--coach-shell-panel);}
+    .promotion-page .section--ready{border-inline-start:4px solid var(--coach-shell-gold);}
+    .promotion-page .section h2{font-size:1.08rem;margin:0 0 10px;color:var(--promotion-accent);}
+    .promotion-page .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+    .promotion-page .card{min-width:0;background:var(--coach-shell-page-bg);border:1px solid var(--coach-shell-line);border-radius:12px;padding:14px;overflow-wrap:anywhere;}
+    .promotion-page .card h3{font-size:1rem;margin:0 0 8px;}
+    .promotion-page .card p{font-size:.88rem;line-height:1.55;margin:0 0 10px;color:var(--coach-shell-muted);}
+    .promotion-page .card strong{color:var(--coach-shell-text);}
+    .promotion-page .empty{grid-column:1/-1;color:var(--coach-shell-muted);font-size:.88rem;padding:3px 0;}
+    .promotion-page .history-note{font-size:.88rem;margin-bottom:10px;}
+    /* Keep the existing renderer target available without exposing its unfinished placeholder.
+       The actual history workflow below is authoritative. */
+    .promotion-page #recentList[hidden]{display:none;}
+    @media(max-width:650px){.promotion-page .cards{grid-template-columns:1fr;}.promotion-page .section{padding:12px;}}
   </style>
 </head>
-
-<body class="coach-shell-page" data-coach-page="Testing Follow-Through" data-coach-area="xp">
-
-<main class="wrap testing-workflow" data-coach-shell-content>
-
-<a class="workflow-back" href="/coaches/testing/">← Testing overview</a>
-
-<h1>Testing Follow-Through</h1>
-
-<p class="creed">
-After testing, manage additional preparation, cooldown, promotion readiness, and ceremony follow-through.
-</p>
-
-<section class="section">
-
-<h2>🕒 In Cooldown</h2>
-
-<div id="cooldownList" class="cards">
-<div class="empty">Loading...</div>
-</div>
-
-</section>
-
-<section class="section">
-
-<h2>⬆ Ready to Promote</h2>
-
-<div id="promotionList" class="cards">
-<div class="empty">Loading...</div>
-</div>
-
-</section>
-
-<section class="section">
-
-<h2>More Preparation Needed</h2>
-
-<div id="freezeList" class="cards">
-<div class="empty">Loading...</div>
-</div>
-
-</section>
-
-<section class="section">
-
-<h2>🎓 Recently Promoted</h2>
-
-<div id="recentList" class="cards">
-<div class="empty">Loading...</div>
-</div>
-
-</section>
-
+<body class="coach-shell-page" data-coach-page="Promotion Queue" data-coach-area="athletes">
+<main class="promotion-page" data-coach-shell-content>
+  <header class="queue-heading">
+    <div>
+      <h1>Promotion Queue</h1>
+      <p>Post-test follow-through.</p>
+    </div>
+    <a class="workflow-back" href="/coaches/progression/">← Back</a>
+  </header>
+  <nav class="queue-links" aria-label="Related workflows">
+    <a href="/coaches/testing/">Testing overview</a>
+  </nav>
+  <section class="section section--ready">
+    <h2>Ready to Promote</h2>
+    <div id="promotionList" class="cards"><div class="empty">Loading...</div></div>
+  </section>
+  <section class="section">
+    <h2>In Cooldown</h2>
+    <div id="cooldownList" class="cards"><div class="empty">Loading...</div></div>
+  </section>
+  <section class="section">
+    <h2>More Preparation Needed</h2>
+    <div id="freezeList" class="cards"><div class="empty">Loading...</div></div>
+  </section>
+  <section class="section">
+    <h2>Promotion History</h2>
+    <p class="history-note">Review earned promotions in Testing Activity History.</p>
+    <a class="btn" href="/coaches/testing-history/">Open Testing Activity History</a>
+    <div id="recentList" hidden></div>
+  </section>
 </main>
-
 <script type="module" src="./queue.js"></script>
-<script src="/coaches/_ui/coach-shell.js?v=1"></script>
-
+<script src="/coaches/_ui/coach-shell.js?v=4"></script>
 </body>
 </html>
