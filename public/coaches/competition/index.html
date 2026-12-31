@@ -7,39 +7,268 @@
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
   <link rel="stylesheet" href="/coaches/_ui/operations-hub.css?v=1">
   <style>
-    .operations-hero > .operations-flow{
-      margin:16px 0 0;
-      padding:12px 0 0;
-      border:0;
-      border-top:1px solid var(--operations-line);
-      border-radius:0;
-      background:transparent;
-      gap:6px 10px;
-      flex-direction:row;
-      align-items:center;
+    :root{
+      color-scheme:dark;
+
+      --competition-panel:var(--coach-shell-panel);
+      --competition-card:var(--coach-shell-panel);
+      --competition-line:var(--coach-shell-line);
+      --competition-text:var(--coach-shell-text);
+      --competition-muted:var(--coach-shell-muted);
+
+      --competition-gold:var(--coach-shell-gold);
+      --competition-red:var(--coach-shell-combat);
+      --competition-teal:var(--coach-shell-strength);
     }
-    .operations-hero > .operations-flow b{transform:none}
-    .operations-hero + .operations-grid{margin-top:18px}
+
+    *{
+      box-sizing:border-box;
+    }
+
+    [hidden]{
+      display:none !important;
+    }
+
+    button,
+    a{
+      font:inherit;
+    }
+
+    .competition-page{
+      width:min(1160px,100%);
+      margin:0 auto;
+      padding:0 0 64px;
+      color:var(--competition-text);
+    }
+
+    .competition-start{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:14px;
+      margin:0 0 18px;
+      padding:18px;
+      border:1px solid var(--competition-line);
+      border-radius:16px;
+      background:var(--competition-panel);
+    }
+
+    .competition-start__field{
+      display:grid;
+      gap:7px;
+      color:var(--competition-muted);
+      font-size:.78rem;
+      font-weight:900;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .competition-start__value{
+      display:flex;
+      min-height:44px;
+      align-items:center;
+      padding:10px 12px;
+      border:1px solid var(--competition-line);
+      border-radius:10px;
+      background:var(--competition-card);
+      color:var(--competition-text);
+      font-size:.95rem;
+      font-weight:850;
+      text-transform:none;
+      letter-spacing:0;
+    }
+
+    .competition-choice-panel{
+      padding:22px;
+      border:1px solid var(--competition-line);
+      border-radius:18px;
+      background:var(--competition-panel);
+    }
+
+    .competition-choice-heading{
+      margin-bottom:18px;
+    }
+
+    .competition-choice-heading p{
+      margin:0 0 4px;
+      color:var(--competition-red);
+      font-size:.74rem;
+      font-weight:900;
+      letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+
+    .competition-choice-heading h2{
+      margin:0;
+      color:var(--competition-text);
+      font-size:1.35rem;
+    }
+
+    .competition-choice-heading span{
+      display:block;
+      margin-top:6px;
+      color:var(--competition-muted);
+      font-size:.9rem;
+      line-height:1.45;
+    }
+
+    .competition-choice-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .competition-choice{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      width:100%;
+      min-width:0;
+      min-height:180px;
+      text-decoration:none;
+      padding:19px;
+      border:1px solid var(--competition-line);
+      border-radius:16px;
+      background:var(--competition-card);
+      color:var(--competition-text);
+      text-align:left;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    .competition-choice:hover,
+    .competition-choice:focus-visible{
+      transform:translateY(-2px);
+      border-color:var(--competition-gold);
+      outline:none;
+      box-shadow:0 10px 24px var(--coach-shell-shadow);
+    }
+
+    .competition-choice.is-selected{
+      border-color:var(--competition-gold);
+      box-shadow:0 0 0 1px rgba(255,221,72,.18);
+    }
+
+    .competition-choice-number{
+      display:flex;
+      width:34px;
+      height:34px;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:12px;
+      border-radius:999px;
+      background:var(--competition-red);
+      color:#fff;
+      font-size:.86rem;
+      font-weight:900;
+    }
+
+    .competition-choice h3{
+      margin:0 0 7px;
+      color:var(--competition-gold);
+      font-size:1.05rem;
+    }
+
+    .competition-choice p{
+      margin:0;
+      color:var(--competition-muted);
+      font-size:.86rem;
+      line-height:1.5;
+    }
+
+    .competition-choice-tag{
+      display:inline-block;
+      margin-top:auto;
+      padding-top:14px;
+      color:var(--competition-teal);
+      font-size:.74rem;
+      font-weight:900;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .competition-heading h1{ margin:0 0 18px; color:var(--competition-gold); font-size:clamp(1.6rem,3vw,2.2rem); }
+
+
+    @media(max-width:650px){
+      .competition-choice-grid{ grid-template-columns:1fr; gap:10px; }
+      .competition-choice{ min-height:0; padding:16px; }
+    }
+    @media(max-width:560px){
+      .competition-page{ width:min(100% - 22px,1120px); }
+    }
   </style>
 </head>
-<body class="coach-shell-page" data-coach-page="Competition Operations" data-coach-area="competition">
-<main class="operations-hub" data-coach-shell-content>
-  <header class="operations-hero">
-    <p class="operations-eyebrow">Event Work</p>
+<body class="coach-shell-page" data-coach-page="Competition Operations" data-coach-area="competition" data-coach-shell-hub>
+<main class="competition-page" data-coach-shell-content>
+  <p id="competitionAccess" role="status">Verifying Coach access…</p>
+  <header class="competition-heading" data-competition-protected hidden>
     <h1>Competition Operations</h1>
-    <p>Plan the event, confirm attendance, run the day, record results and follow through.</p>
-    <section class="operations-flow" aria-label="Competition workflow"><span>1. Schedule</span><b>→</b><span>2. Attendance</span><b>→</b><span>3. Clipboard</span><b>→</b><span>4. Event Log</span><b>→</b><span>5. Arena XP</span><b>→</b><span>6. Tracking</span></section>
   </header>
-  <section class="operations-grid">
-    <a class="operations-card operations-card--primary" href="/coaches/competition-schedule/"><span>01 · Plan</span><h2>Competition Schedule</h2><p>Choose an event and use Plan / Attendance to choose intended participants.</p></a>
-    <a class="operations-card operations-card--primary" href="/coaches/competition-schedule/"><span>02 · Confirm</span><h2>Competition Attendance</h2><p>Open the event's Plan / Attendance action to confirm who actually showed up.</p></a>
-    <a class="operations-card" href="/coaches/execution/arena-flow/"><span>03 · Run</span><h2>Weekend Clipboard</h2><p>Prepare and run the event-day plan. Open from the schedule for event context.</p></a>
-    <a class="operations-card" href="/coaches/tools/coaches-event-log.html"><span>04 · Record</span><h2>Event Log</h2><p>Record match results and observations in the existing event log.</p></a>
-    <a class="operations-card" href="/coaches/arena-xp/"><span>05 · Award</span><h2>Arena XP</h2><p>Review participation and results before awarding competition XP.</p></a>
-    <a class="operations-card" href="/coaches/athletes/"><span>06 · Follow through</span><h2>Athlete Tracking</h2><p>Review athlete development and next-practice priorities.</p></a>
+  <section class="competition-start" aria-label="Competition identity" data-competition-protected hidden>
+    <div class="competition-start__field">
+      <span>Today</span><strong id="competitionDate" class="competition-start__value"></strong>
+    </div>
+    <div class="competition-start__field">
+      <span>Coach</span><strong id="competitionCoach" class="competition-start__value"></strong>
+    </div>
   </section>
-  <p><a href="/coaches/team/logistics.html">Team Logistics</a> · Coordinate travel and team needs.</p>
+  <section class="competition-choice-panel" aria-labelledby="competitionChoiceHeading" data-competition-protected hidden>
+    <div class="competition-choice-heading">
+      <p>Start</p>
+      <h2 id="competitionChoiceHeading">How are we starting today?</h2>
+      <span>Choose the competition tool that matches where you are in the weekend.</span>
+    </div>
+    <div class="competition-choice-grid">
+      <a class="competition-choice" href="/coaches/competition-schedule/">
+        <span class="competition-choice-number">1</span>
+        <h3>Plan Competition</h3>
+        <p>Choose an upcoming event, plan athletes, and follow the existing competition workflow.</p>
+        <span class="competition-choice-tag">Planned Start</span>
+      </a>
+      <a class="competition-choice" href="/coaches/execution/arena-flow/">
+        <span class="competition-choice-number">2</span>
+        <h3>Quick Start Clipboard</h3>
+        <p>Go directly to the timed competition warm-up and preparation tool.</p>
+        <span class="competition-choice-tag">Direct to Clipboard</span>
+      </a>
+      <a class="competition-choice" href="/coaches/competition-schedule/?view=history">
+        <span class="competition-choice-number">3</span>
+        <h3>Record Past Competition</h3>
+        <p>Select a past event, review attendance and record verified results without running the warm-up.</p>
+        <span class="competition-choice-tag">Past Competition Record</span>
+      </a>
+      <a class="competition-choice" href="/coaches/arena-xp/">
+        <span class="competition-choice-number">4</span>
+        <h3>Manual Arena XP</h3>
+        <p>Open Weekend, Duel, Championship or Declared Championship award tools.</p>
+        <span class="competition-choice-tag">Direct to Arena XP</span>
+      </a>
+    </div>
+  </section>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=4"></script>
+<script type="module">
+  import { coachLoginUrl, requireCoach } from "/assets/js/coach-guard.js";
+  const notice = document.getElementById("competitionAccess");
+  try {
+    const coach = await requireCoach();
+    const staff = coach?.staff || {};
+    const user = coach?.user || {};
+    const name = [staff.preferredName, staff.displayName, staff.fullName, staff.name,
+      [staff.firstName, staff.lastName].filter(Boolean).join(" "), user.displayName, coach.email]
+      .map(value => String(value || "").trim()).find(Boolean) || "Signed-in Coach";
+    document.getElementById("competitionCoach").textContent = name;
+    document.getElementById("competitionDate").textContent = new Date().toLocaleDateString();
+    document.querySelectorAll("[data-competition-protected]").forEach(element => { element.hidden = false; });
+    notice.remove();
+  } catch {
+    notice.textContent = "Coach access is required to open Competition Operations. ";
+    const link = document.createElement("a");
+    link.href = coachLoginUrl();
+    link.textContent = "Sign in as Coach";
+    notice.append(link);
+  }
+</script>
 </body>
 </html>

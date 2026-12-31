@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'public/coaches/competition/index.html'
+      - 'public/coaches/competition-schedule/competition-schedule.js'
+      - 'public/coaches/_ui/coach-shell.js'
+      - 'scripts/production/competition-attendance/test_entry_presentation.cjs'
+      - 'tests/public/competition-entry-presentation-browser.mjs'
       - 'tests/public/competition-header-polish*'
       - 'scripts/production/coach_competition_header_release.py'
       - '.github/workflows/coach-competition-header-production.yml'
@@ -34,17 +38,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
           node --test tests/public/competition-header-polish.test.mjs
           python3 scripts/production/coach_competition_header_release.py selftest
           python3 scripts/production/coach_competition_header_release.py verify .
       - name: Prepare isolated browser and exact current public styles
+        if: github.event_name == 'workflow_dispatch'
         run: |
           npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
           curl -fsSL 'https://sandmancombat.com/coaches/_ui/coach-shell.css?v=4' -o "$RUNNER_TEMP/shell.css"
           curl -fsSL 'https://sandmancombat.com/coaches/_ui/operations-hub.css?v=1' -o "$RUNNER_TEMP/ops.css"
       - name: Verify integrated title and flow across mobile and desktop themes
+        if: github.event_name == 'workflow_dispatch'
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
           SHELL_CSS: ${{ runner.temp }}/shell.css
@@ -52,9 +59,40 @@ jobs:
           SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
         run: node tests/public/competition-header-polish-browser.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
           name: competition-header-previews
+          path: ${{ runner.temp }}/competition-screens
+          if-no-files-found: ignore
+      - name: Verify four-card entry and routing contracts
+        if: github.event_name == 'pull_request'
+        run: |
+          node --check public/coaches/_ui/coach-shell.js
+          node --check public/coaches/competition-schedule/competition-schedule.js
+          node --test scripts/production/competition-attendance/test_entry_presentation.cjs
+          python3 scripts/production/coach_competition_header_release.py selftest
+      - name: Prepare isolated browser and compare both live style baselines
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/competition-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/competition-browser/node_modules/.bin/playwright" install --with-deps chromium
+          for asset in coach-shell operations-hub; do
+            curl -fsSL "https://sandmancombat.com/coaches/_ui/$asset.css" -o "$RUNNER_TEMP/$asset.css"
+            curl -fsSL "https://sandman-main.web.app/coaches/_ui/$asset.css" -o "$RUNNER_TEMP/$asset.firebase.css"
+            cmp "$RUNNER_TEMP/$asset.css" "$RUNNER_TEMP/$asset.firebase.css"
+          done
+      - name: Verify four-card mobile and desktop experience in both themes
+        if: github.event_name == 'pull_request'
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/competition-browser
+          SHELL_CSS: ${{ runner.temp }}/coach-shell.css
+          OPS_CSS: ${{ runner.temp }}/operations-hub.css
+          SCREENSHOT_DIR: ${{ runner.temp }}/competition-screens
+        run: node tests/public/competition-entry-presentation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: competition-entry-previews
           path: ${{ runner.temp }}/competition-screens
           if-no-files-found: ignore
   hosting-only:
