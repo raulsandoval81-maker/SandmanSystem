@@ -3,51 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Progression Hub | Sandman Coach</title>
+  <title>Progression | Sandman Coach</title>
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
   <style>
     .progression-page{
       width:min(1160px,100%);margin:0 auto;color:var(--coach-shell-text);
-      padding:0 0 44px;
+      padding:0 0 44px;--progress-accent:var(--coach-shell-bright-gold);
     }
+    html[data-theme="light"] .progression-page{--progress-accent:#795c0a;}
+    .progression-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;}
+    .progression-heading > div{min-width:0;}
+    .progression-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:none;padding:8px 13px;border:1px solid var(--coach-shell-line);border-radius:999px;color:var(--coach-shell-text);background:var(--coach-shell-panel);font-weight:750;font-size:.83rem;text-decoration:none;}
     .progression-heading h1{
-      margin:0 0 10px;color:var(--coach-shell-gold);
+      margin:0 0 6px;color:var(--progress-accent);
       font-size:clamp(1.6rem,3vw,2.2rem);
     }
-    .progression-heading p{margin:0 0 20px;color:var(--coach-shell-muted);line-height:1.5;}
-    .progression-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+    .progression-heading p{margin:0;color:var(--coach-shell-muted);line-height:1.5;}
+    .progression-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
     .progression-card{
-      display:flex;flex-direction:column;gap:9px;box-sizing:border-box;min-width:0;min-height:140px;padding:19px;
+      display:flex;flex-direction:column;gap:7px;box-sizing:border-box;min-width:0;min-height:108px;padding:16px;
       background:var(--coach-shell-panel);border:1px solid var(--coach-shell-line);
       border-radius:14px;text-decoration:none;color:var(--coach-shell-text);
       box-shadow:0 10px 24px var(--coach-shell-shadow);
     }
     .progression-card:hover{border-color:var(--coach-shell-gold);}
     .progression-card:focus-visible{outline:2px solid var(--coach-shell-gold);outline-offset:3px;}
-    .progression-card h2{margin:0;color:var(--coach-shell-gold);font-size:1.1rem;}
+    .progression-card h2{margin:0;color:var(--progress-accent);font-size:1.1rem;}
     .progression-card p{margin:0;color:var(--coach-shell-muted);line-height:1.45;font-size:.9rem;}
-    .progression-card--primary{border-inline-start:4px solid var(--coach-shell-gold);}
+    .progression-card--primary{grid-column:1/-1;min-height:0;border-inline-start:4px solid var(--coach-shell-gold);background:linear-gradient(135deg,rgba(212,175,55,.10),transparent 75%),var(--coach-shell-panel);}
+    .progression-card--primary h2{font-size:1.25rem;}
+    .progression-secondary-label{grid-column:1/-1;margin:5px 0 0;color:var(--coach-shell-muted);font-size:.82rem;font-weight:750;}
+    @media(min-width:651px) and (max-width:900px){.progression-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
     @media(max-width:650px){.progression-grid{grid-template-columns:1fr;}.progression-card{min-height:0;padding:16px;}}
   </style>
 </head>
-<body class="coach-shell-page" data-coach-page="Progression Hub" data-coach-area="athletes" data-coach-shell-hub>
+<body class="coach-shell-page" data-coach-page="Progression" data-coach-area="athletes" data-coach-shell-hub>
 <main class="progression-page" data-coach-shell-content>
   <header class="progression-heading">
-    <h1>Progression Hub</h1>
-    <p>Review promotion readiness and prepare certificates and ceremony recognition.</p>
+    <div><h1>Progression</h1><p>Review advancement after testing.</p></div>
+    <a class="progression-back" href="/coaches/athletes/">← Back</a>
   </header>
   <section class="progression-grid" aria-label="Progression tools">
     <a class="progression-card progression-card--primary" href="/coaches/progression/queue.html">
-      <h2>Promotion Queue</h2><p>Review athletes in cooldown, ready to promote, frozen, and recently promoted.</p>
+      <h2>Promotion Queue</h2><p>Review athletes ready to promote, in cooldown, or needing preparation.</p>
     </a>
+    <h2 class="progression-secondary-label">Recognition tools</h2>
     <a class="progression-card" href="/coaches/ceremonies/certificates/queue.html">
-      <h2>Certificate Queue</h2><p>Review verified certificate readiness and open the existing certificate workflow.</p>
+      <h2>Certificate Queue</h2><p>Review athletes eligible for certificates.</p>
     </a>
     <a class="progression-card" href="/coaches/ceremonies/certificates/generator.html">
-      <h2>Certificate Generator</h2><p>Generate and preview certificates before printing.</p>
+      <h2>Certificate Generator</h2><p>Prepare and preview certificates for printing.</p>
     </a>
     <a class="progression-card" href="/coaches/ceremonies/index.html">
-      <h2>Ceremony</h2><p>Prepare print packs, awards, and quarterly promotion ceremonies.</p>
+      <h2>Ceremony</h2><p>Plan ceremonies, award presentation, and print packs.</p>
     </a>
   </section>
 </main>
