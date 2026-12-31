@@ -30,9 +30,9 @@ test("Progression preserves the four owning tools and discards conflicting legac
   assert.match(progression,/data-coach-area="athletes"/);
   assert.equal(sha(progression),"03b59f89a5082b304cbff410535996816ceb83798af3479c4f8e8ecd1e3a68dc");
 });
-test("previously reviewed Recognition sources preserved byte-for-byte",()=>{
-  assert.equal(sha(read("public/coaches/recognition/index.html")),"33307ff476197487c13b08305bca87594639ae013b19c5c501796aeff53ac04b");
-  assert.equal(sha(read("public/coaches/recognition/recognition.js")),"8b50c9866facd896f319b9dd286a231ad081557a32f8be06c0da080fdf5371e9");
+test("approved Recognition presentation sources pinned exactly",()=>{
+  assert.equal(sha(read("public/coaches/recognition/index.html")),"74a4b06f28f53289bc2e5c386a45e0c011755b3c6df1a1877022434154216f36");
+  assert.equal(sha(read("public/coaches/recognition/recognition.js")),"86ed0565ee129d6885509b278cac944a00b15758d20334a1c90995a512c09c59");
 });
 
 test("athlete-specific Skill Check entry points remain available",()=>{
@@ -95,4 +95,20 @@ test("Testing overview has one real stage flow and preserves all existing render
   assert.match(page,/countTestingScheduled">—/);
   assert.match(page,/countTestingActive">—/);
   assert.match(page,/id="addTestingWatchBtn"[^>]*disabled/);
+});
+
+test("Recognition prioritizes four real tools, preserves related queues and labels local-only history",()=>{
+  const html=read("public/coaches/recognition/index.html");
+  const main=[...html.matchAll(/<a class="recognition-card[^"]*" href="([^"]+)">/g)].map(m=>m[1]);
+  assert.deepEqual(main,["/coaches/ceremonies/certificates/queue.html","/coaches/ceremonies/certificates/generator.html","/coaches/ceremonies/","/coaches/ceremonies/history.html"]);
+  assert.match(html,/Local-only notes; shared history is not available/);
+  assert.match(html,/<details class="recognition-details">/);
+  for(const id of ["stripeCount","certificateCount","testingCount","promotionCount","ceremonyCount","queue","queueStatus"]){
+    assert.equal(html.split('id="'+id+'"').length,2);
+  }
+  assert.match(html,/href="\/coaches\/progression\/">Stripe Progress/);
+  assert.match(html,/href="\/coaches\/testing\/">Testing/);
+  assert.match(html,/href="\/coaches\/progression\/queue.html">Promotions/);
+  assert.match(html,/href="\/coaches\/athletes\/">← Back/);
+  assert.doesNotMatch(html,/recognition\.css/);
 });

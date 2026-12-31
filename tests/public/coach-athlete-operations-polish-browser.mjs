@@ -138,7 +138,20 @@ try {
    assert.deepEqual(counts,["1","1","1","0","0"]);
    assert.equal(await page.locator("#queue section").count(),5);
    assert.equal(await page.locator("#queue section a").count(),5);
-   console.log("PASS Recognition verified mock counts",width,theme);
+   assert.equal(await page.locator(".recognition-grid > a").count(),4);
+   assert.equal(await page.locator(".recognition-related > a").count(),3);
+   assert.equal(await page.locator("#queue section").first().isVisible(),false);
+   assert.equal(await page.locator(".recognition-grid").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length),width<=650?1:2);
+   assert.equal(await page.locator("main").evaluate(e=>e.scrollWidth>e.clientWidth+1),false);
+   assert.equal(await page.locator(".recognition-page").evaluate(e=>getComputedStyle(e).getPropertyValue("--recognition-accent").trim()),theme==="light"?"#795c0a":"#f0cf67");
+   assert.equal(await page.getByRole("link",{name:/Certificate Queue/}).first().getAttribute("href"),"/coaches/ceremonies/certificates/queue.html");
+   assert.equal(await page.getByRole("link",{name:/Ceremony History/}).getAttribute("href"),"/coaches/ceremonies/history.html");
+   if(process.env.SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,"recognition-"+width+"-"+theme+".png"),fullPage:true});
+   await page.locator(".recognition-details summary").click();
+   assert.equal(await page.locator("#queue section a").first().isVisible(),true);
+   assert.equal(await page.locator("#queue h3").first().innerText(),"Stripe Progress");
+   assert.equal(await page.locator("#queue section a").nth(3).innerText(),"Open Promotion Queue");
+   console.log("PASS Recognition verified mock counts, responsive cards and expandable details",width,theme);
    await page.close();
  }
  // Denied, failed, and confirmed zero states are distinct.
@@ -171,5 +184,34 @@ try {
  assert.equal(await failPage.locator("#countTestingReadiness").innerText(),"—");
  assert.equal(await failPage.locator("#addTestingWatchBtn").isDisabled(),true);
  await failPage.close();
+ for(const mode of ["denied","failure","mismatch","zero"]){
+   const page=await b.newPage({viewport:{width:390,height:844}});
+   if(mode==="denied") await page.addInitScript(()=>window.__denyCoach=true);
+   let calls=0;
+   await page.route("**/*",async route=>{
+     const u=new URL(route.request().url()), asset=u.origin===origin&&assets.get(u.pathname);
+     if(!asset)return route.abort();
+     if(u.pathname==="/testRecognitionQueue"){
+       calls++;
+       assert.equal(route.request().method(),"GET");
+       assert.equal(route.request().headers().authorization,"Bearer synthetic-token");
+       if(mode==="failure") return route.fulfill({status:503,body:"unavailable"});
+       const data=JSON.parse(JSON.stringify(response));
+       if(mode==="mismatch") data.system.certificates=9;
+       if(mode==="zero"){data.system.certificates=0;data.queue.certificates=[];}
+       return route.fulfill({status:200,body:JSON.stringify(data),contentType:"application/json"});
+     }
+     return route.fulfill({status:200,body:asset[0],contentType:asset[1]});
+   });
+   await page.goto(origin+"/coaches/recognition/");
+   await page.locator("#queue[aria-busy=false]").waitFor({state:"attached"});
+   assert.equal(await page.locator("#certificateCount").innerText(),mode==="zero"?"0":"—");
+   assert.equal(calls,mode==="denied"?0:1);
+   assert.equal(await page.locator("#queueStatus").isVisible(),true);
+   if(mode==="denied"||mode==="failure") assert.match(await page.locator("#queueStatus").innerText(),/could not be loaded/);
+   if(mode==="mismatch") assert.match(await page.locator("#queueStatus").innerText(),/could not be verified/);
+   await page.close();
+   console.log("PASS Recognition",mode);
+ }
  console.log("PASS Athlete entry, Tracking, Progression, Testing presentation, Recognition, and denied/empty states");
 }finally{await b.close();}

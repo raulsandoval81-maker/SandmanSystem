@@ -1,68 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recognition Center</title>
-  <link rel="stylesheet" href="/coaches/recognition/recognition.css">
-  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recognition &amp; History | Sandman Coach</title>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
+  <style>
+    .recognition-page{width:min(1160px,100%);margin:0 auto;padding:0 0 44px;color:var(--coach-shell-text);--recognition-accent:var(--coach-shell-bright-gold)}
+    html[data-theme="light"] .recognition-page{--recognition-accent:#795c0a}
+    .recognition-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .recognition-heading > div{min-width:0}
+    .recognition-heading h1{margin:0 0 6px;color:var(--recognition-accent);font-size:clamp(1.6rem,3vw,2.2rem)}
+    .recognition-heading p{margin:0;color:var(--coach-shell-muted);line-height:1.5}
+    .recognition-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:none;padding:8px 13px;border:1px solid var(--coach-shell-line);border-radius:999px;color:var(--coach-shell-text);background:var(--coach-shell-panel);font-weight:750;font-size:.83rem;text-decoration:none}
+    .recognition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .recognition-card{display:flex;flex-direction:column;gap:7px;min-width:0;padding:16px;background:var(--coach-shell-panel);border:1px solid var(--coach-shell-line);border-radius:14px;text-decoration:none;color:var(--coach-shell-text);box-shadow:0 10px 24px var(--coach-shell-shadow)}
+    .recognition-card:hover,.recognition-related a:hover{border-color:var(--coach-shell-gold)}
+    .recognition-card:focus-visible,.recognition-related a:focus-visible,.recognition-page summary:focus-visible{outline:2px solid var(--coach-shell-gold);outline-offset:3px}
+    .recognition-card h2{margin:0;font-size:1.15rem;color:var(--recognition-accent)}
+    .recognition-card p{margin:0;font-size:.9rem;line-height:1.45;color:var(--coach-shell-muted)}
+    .recognition-card--primary{border-inline-start:4px solid var(--coach-shell-gold);background:linear-gradient(135deg,rgba(212,175,55,.10),transparent 75%),var(--coach-shell-panel)}
+    .recognition-card .recognition-count{color:var(--coach-shell-text);font-size:.85rem;font-weight:750}
+    .recognition-count span{font-size:1.25rem;color:var(--recognition-accent);margin-inline-end:4px}
+    .recognition-related-heading{font-size:.87rem;color:var(--coach-shell-muted);margin:20px 0 8px}
+    .recognition-related{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .recognition-related a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 12px;border:1px solid var(--coach-shell-line);border-radius:12px;color:var(--coach-shell-text);background:var(--coach-shell-panel);text-decoration:none;font-size:.86rem;font-weight:700}
+    .recognition-related span{color:var(--recognition-accent);font-size:1.05rem}
+    #queueStatus{margin:12px 0;color:var(--coach-shell-muted);font-size:.85rem;line-height:1.45}
+    .recognition-details{margin-top:10px;border:1px solid var(--coach-shell-line);border-radius:12px;background:var(--coach-shell-panel)}
+    .recognition-details summary{padding:14px;min-height:44px;cursor:pointer;font-size:.92rem;font-weight:750;color:var(--coach-shell-text)}
+    #queue{padding:0 14px 14px}
+    #queue section{border-top:1px solid var(--coach-shell-line);padding:12px 0;color:var(--coach-shell-text);overflow-wrap:anywhere}
+    #queue h3{color:var(--recognition-accent);margin:0 0 6px;font-size:1rem}
+    #queue a{display:inline-block;color:var(--recognition-accent);padding:8px 0}
+    #queue p{margin:4px 0;color:var(--coach-shell-muted)}
+    .recognition-page .queue-item{padding:8px 0;border-bottom:1px solid var(--coach-shell-line)}
+    .recognition-page .legacy-note{color:var(--coach-shell-muted);font-size:.85rem}
+    @media(max-width:650px){.recognition-grid,.recognition-related{grid-template-columns:1fr}.recognition-card{padding:15px}.recognition-heading h1{font-size:clamp(1.45rem,6vw,1.8rem)}}
+  </style>
 </head>
-
-<body class="coach-shell-page" data-coach-page="Recognition Center" data-coach-area="xp">
-
-<div data-coach-shell-content>
-
-<header>
-  <h1>Recognition Center</h1>
-  <p>Review the current recognition queues and open the appropriate workflow.</p>
-</header>
-
-<main>
-
-<section class="summary">
-
-<div class="card">
-<h2>⭐ Stripe Awards</h2>
-<p id="stripeCount">—</p>
-</div>
-
-<div class="card">
-<h2>📜 Certificates</h2>
-<p id="certificateCount">—</p>
-</div>
-
-<div class="card">
-<h2>🥋 Testing</h2>
-<p id="testingCount">—</p>
-</div>
-
-<div class="card">
-<h2>⬆ Promotions</h2>
-<p id="promotionCount">—</p>
-</div>
-
-<div class="card">
-<h2>🏆 Ceremony</h2>
-<p id="ceremonyCount">—</p>
-</div>
-
-</section>
-
-<section>
-
-<h2>Recognition Queue</h2>
-
-<p id="queueStatus" role="status">Loading recognition queues…</p>
-<div id="queue" aria-busy="true">
-
-</div>
-
-</section>
-
+<body class="coach-shell-page" data-coach-page="Recognition &amp; History" data-coach-area="athletes" data-coach-shell-hub>
+<main class="recognition-page" data-coach-shell-content>
+  <header class="recognition-heading">
+    <div><h1>Recognition &amp; History</h1><p>Celebrate earned milestones and prepare awards.</p></div>
+    <a class="recognition-back" href="/coaches/athletes/">← Back</a>
+  </header>
+  <section class="recognition-grid" aria-label="Recognition tools">
+    <a class="recognition-card recognition-card--primary" href="/coaches/ceremonies/certificates/queue.html">
+      <h2>Certificate Queue</h2><p>Review recognition watch and certificates ready to issue.</p>
+      <p class="recognition-count"><span id="certificateCount">—</span> ready certificates</p>
+    </a>
+    <a class="recognition-card" href="/coaches/ceremonies/certificates/generator.html">
+      <h2>Certificate Generator</h2><p>Prepare, preview and print certificates.</p>
+    </a>
+    <a class="recognition-card" href="/coaches/ceremonies/">
+      <h2>Awards &amp; Ceremonies</h2><p>Record earned awards and plan their presentation.</p>
+      <p class="recognition-count"><span id="ceremonyCount">—</span> awaiting ceremony</p>
+    </a>
+    <a class="recognition-card" href="/coaches/ceremonies/history.html">
+      <h2>Ceremony History</h2><p>Local-only notes; shared history is not available.</p>
+    </a>
+  </section>
+  <h2 class="recognition-related-heading">Related workflows</h2>
+  <nav class="recognition-related" aria-label="Related workflows">
+    <a href="/coaches/progression/">Stripe Progress <span id="stripeCount">—</span></a>
+    <a href="/coaches/testing/">Testing <span id="testingCount">—</span></a>
+    <a href="/coaches/progression/queue.html">Promotions <span id="promotionCount">—</span></a>
+  </nav>
+  <p id="queueStatus" role="status">Loading recognition queues…</p>
+  <details class="recognition-details">
+    <summary>Recognition queue details</summary>
+    <div id="queue" aria-busy="true"></div>
+  </details>
 </main>
-</div>
-<script src="/coaches/recognition/recognition.js"></script>
-<script src="/coaches/_ui/coach-shell.js?v=1"></script>
-
+<script src="/coaches/recognition/recognition.js?v=recognition-presentation-1"></script>
+<script src="/coaches/_ui/coach-shell.js?v=4"></script>
 </body>
 </html>
