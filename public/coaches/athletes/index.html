@@ -25,6 +25,29 @@
     .card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
   </style>
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2" />
+  <style id="athlete-operations-polish">
+    .coach-shell-page[data-coach-page="Athlete Operations"] .grid{
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    .coach-shell-page[data-coach-page="Athlete Operations"] .grid .card{
+      min-width:0;
+    }
+    .coach-shell-page[data-coach-page="Athlete Operations"] .card[href="/coaches/roster/"]{
+      border-color:var(--coach-shell-gold);
+      border-inline-start:4px solid var(--coach-shell-gold);
+      background:linear-gradient(135deg,rgba(212,175,55,.10),transparent 75%),var(--coach-shell-panel);
+    }
+    .coach-shell-page[data-coach-page="Athlete Operations"] .card:focus-visible{
+      outline:2px solid var(--coach-shell-gold);
+      outline-offset:3px;
+    }
+    @media(max-width:1050px){
+      .coach-shell-page[data-coach-page="Athlete Operations"] .grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    }
+    @media(max-width:620px){
+      .coach-shell-page[data-coach-page="Athlete Operations"] .grid{grid-template-columns:1fr;}
+    }
+  </style>
 </head>
 
 <body class="coach-shell-page" data-coach-page="Athlete Operations" data-coach-area="athletes" data-coach-shell-hub>
