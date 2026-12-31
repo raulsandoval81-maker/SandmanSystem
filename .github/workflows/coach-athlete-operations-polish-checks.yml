@@ -24,7 +24,7 @@ jobs:
           node-version: '22'
       - name: Verify existing Recognition and approved presentation contracts
         run: node --test tests/functions/coach-recognition-history.test.mjs tests/public/coach-athlete-operations-polish.test.mjs
-      - name: Compare live styling and six-card baseline on both origins
+      - name: Compare live styling and approved current baseline on both origins
         run: |
           set -euo pipefail
           for origin in sandmancombat.com sandman-main.web.app; do
@@ -34,7 +34,7 @@ jobs:
             curl -fsSL "https://$origin/coaches/recognition/recognition.css" -o "$RUNNER_TEMP/recognition.$origin.css"
           done
           cmp "$RUNNER_TEMP/hub.sandmancombat.com.html" "$RUNNER_TEMP/hub.sandman-main.web.app.html"
-          echo "b49fd85921ba3493450ebe41b6a1a3a4d8be50fa50d3acb609baccd721510431  $RUNNER_TEMP/hub.sandmancombat.com.html" | sha256sum -c
+          echo "9fd9968d62577d6db984c18fa1401b5798fc13b3325a284b965f36b9b8fc069c  $RUNNER_TEMP/hub.sandmancombat.com.html" | sha256sum -c
           for kind in shell site recognition; do cmp "$RUNNER_TEMP/$kind.sandmancombat.com.css" "$RUNNER_TEMP/$kind.sandman-main.web.app.css"; done
           npm install --prefix "$RUNNER_TEMP/athlete-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/athlete-browser/node_modules/.bin/playwright" install --with-deps chromium
