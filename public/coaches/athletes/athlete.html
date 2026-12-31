@@ -7,7 +7,7 @@
   <title>Athlete Tracking | Sandman Coach</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2" />
-  <link rel="stylesheet" href="/coaches/athletes/athlete-tracking.css?v=20261003-1" />
+  <link rel="stylesheet" href="/coaches/athletes/athlete-tracking.css?v=20261231-1" />
   <link rel="icon" href="data:,">
 </head>
 
@@ -20,12 +20,8 @@
 
   <header class="athlete-track-header">
     <div>
-      <p class="eyebrow">Coach Athlete Intelligence</p>
       <h1>Athlete Tracking</h1>
-      <p class="muted">
-        Read-only command view for athlete development, competition, activity,
-        and connected performance intelligence.
-      </p>
+      <p class="muted">Development and performance overview</p>
     </div>
 
     <a class="pill" href="/coaches/roster/">← Team Roster</a>
@@ -51,6 +47,41 @@
       <div class="identity-status">
         <span id="athleteStatus" class="status-chip">—</span>
         <span id="athleteId" class="muted">—</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <h2>Coach Actions</h2>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <a id="skillCheckLink" class="action-card" href="/coaches/skill-check/">
+          <strong>Skill Check</strong>
+          <span>Verify technical development</span>
+        </a>
+
+        <a id="progressionLink" class="action-card" href="/coaches/progression/">
+          <strong>Progression</strong>
+          <span>Review development and readiness</span>
+        </a>
+
+        <a id="testingLink" class="action-card" href="/coaches/testing/">
+          <strong>Testing</strong>
+          <span>Open testing workflow</span>
+        </a>
+
+        <a id="recognitionLink" class="action-card" href="/coaches/recognition/">
+          <strong>Recognition & History</strong>
+          <span>Review recorded athlete progress</span>
+        </a>
+
+        <a id="athleteViewLink" class="action-card" href="/athletes/profile/">
+          <strong>Athlete View</strong>
+          <span>See the athlete-facing profile</span>
+        </a>
       </div>
     </section>
 
@@ -190,44 +221,7 @@
       </p>
     </section>
 
-    <section class="card">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Coach Actions</span>
-          <h2>Open Owning Workflow</h2>
-          <p class="muted">
-            Athlete Tracking summarizes. Use the owning Coach workflow to make changes.
-          </p>
-        </div>
-      </div>
 
-      <div class="action-grid">
-        <a id="skillCheckLink" class="action-card" href="/coaches/skill-check/">
-          <strong>Skill Check</strong>
-          <span>Verify technical development</span>
-        </a>
-
-        <a id="progressionLink" class="action-card" href="/coaches/progression/">
-          <strong>Progression</strong>
-          <span>Review development and readiness</span>
-        </a>
-
-        <a id="testingLink" class="action-card" href="/coaches/testing/">
-          <strong>Testing</strong>
-          <span>Open testing workflow</span>
-        </a>
-
-        <a id="recognitionLink" class="action-card" href="/coaches/recognition/">
-          <strong>Recognition & History</strong>
-          <span>Review recorded athlete progress</span>
-        </a>
-
-        <a id="athleteViewLink" class="action-card" href="/athletes/profile/">
-          <strong>Athlete View</strong>
-          <span>See the athlete-facing profile</span>
-        </a>
-      </div>
-    </section>
 
     <p class="governance-note">
       Athlete Tracking is a read-only Coach intelligence surface. Skill verification,
