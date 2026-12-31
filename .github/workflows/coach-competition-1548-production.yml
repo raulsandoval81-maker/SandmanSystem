@@ -1,0 +1,113 @@
+name: Coach Competition 1548 protected three-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-competition-1548-production.yml'
+      - 'scripts/production/coach_competition_1548_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_COMPETITION_1548_ONLY or separately approved APPROVE_COACH_COMPETITION_1548_THREE_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: sandman-production-hosting
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_COMPETITION_1548_ONLY' || inputs.release_approval == 'APPROVE_COACH_COMPETITION_1548_THREE_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 4d6f00c7db1b88dd9ec4d7589f32b180ccb32f92
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/competition/index.html
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/competition-schedule/competition-schedule.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact three assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_competition_1548_release.py selftest
+          python3 -B scripts/production/coach_competition_1548_release.py verify reviewed
+          python3 -B scripts/production/coach_competition_1548_release.py public-check
+      - name: Verify existing Competition entry and access contracts
+        run: node --test scripts/production/competition-attendance/test_entry_presentation.cjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_COMPETITION_1548_ONLY' || inputs.release_approval == 'APPROVE_COACH_COMPETITION_1548_THREE_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/competition/index.html
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/competition-schedule/competition-schedule.js
+      - uses: actions/checkout@v5
+        with:
+          ref: 4d6f00c7db1b88dd9ec4d7589f32b180ccb32f92
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/competition/index.html
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/competition-schedule/competition-schedule.js
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_competition_1548_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_COMPETITION_1548_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_competition_1548_release.py inspect reviewed
+      - name: Publish three Competition replacements only
+        if: inputs.release_approval == 'APPROVE_COACH_COMPETITION_1548_THREE_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_competition_1548_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-competition-1548-journal-${{ github.run_id }}
+          path: coach-competition-1548-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
