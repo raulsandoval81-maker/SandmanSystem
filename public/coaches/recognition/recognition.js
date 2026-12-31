@@ -1,10 +1,10 @@
 const ENDPOINT = "/testRecognitionQueue";
 
 const QUEUES = [
-  { key: "stripeAwards", id: "stripeCount", label: "Stripe Awards", href: "/coaches/progression/", action: "Open Progression" },
+  { key: "stripeAwards", id: "stripeCount", label: "Stripe Progress", href: "/coaches/progression/", action: "Open Progression" },
   { key: "certificates", id: "certificateCount", label: "Certificates", href: "/coaches/ceremonies/certificates/queue.html", action: "Open Certificate Queue" },
   { key: "testing", id: "testingCount", label: "Testing", href: "/coaches/testing/", action: "Open Testing" },
-  { key: "promotions", id: "promotionCount", label: "Promotions", href: "/coaches/progression/queue.html", action: "Open Testing Follow-Through" },
+  { key: "promotions", id: "promotionCount", label: "Promotions", href: "/coaches/progression/queue.html", action: "Open Promotion Queue" },
   { key: "ceremonies", id: "ceremonyCount", label: "Ceremonies", href: "/coaches/ceremonies/", action: "Open Ceremonies" }
 ];
 
@@ -94,7 +94,7 @@ function renderQueue(data) {
   }
   status.textContent = unavailable
     ? "Some recognition queues could not be verified. Open their existing workflows."
-    : "Recognition queues loaded. Use the owning workflows for any action.";
+    : "Recognition queues loaded.";
 }
 
 async function loadQueue() {
