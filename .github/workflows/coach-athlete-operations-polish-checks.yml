@@ -1,0 +1,54 @@
+name: Coach Athlete Operations presentation checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/athletes/index.html'
+      - 'public/coaches/progression/index.html'
+      - 'public/coaches/recognition/index.html'
+      - 'public/coaches/recognition/recognition.js'
+      - 'tests/public/coach-athlete-operations-polish*'
+      - '.github/workflows/coach-athlete-operations-polish-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing Recognition and approved presentation contracts
+        run: node --test tests/functions/coach-recognition-history.test.mjs tests/public/coach-athlete-operations-polish.test.mjs
+      - name: Compare live styling and six-card baseline on both origins
+        run: |
+          set -euo pipefail
+          for origin in sandmancombat.com sandman-main.web.app; do
+            curl -fsSL "https://$origin/coaches/athletes/" -o "$RUNNER_TEMP/hub.$origin.html"
+            curl -fsSL "https://$origin/coaches/_ui/coach-shell.css" -o "$RUNNER_TEMP/shell.$origin.css"
+            curl -fsSL "https://$origin/assets/css/site.css" -o "$RUNNER_TEMP/site.$origin.css"
+            curl -fsSL "https://$origin/coaches/recognition/recognition.css" -o "$RUNNER_TEMP/recognition.$origin.css"
+          done
+          cmp "$RUNNER_TEMP/hub.sandmancombat.com.html" "$RUNNER_TEMP/hub.sandman-main.web.app.html"
+          echo "b49fd85921ba3493450ebe41b6a1a3a4d8be50fa50d3acb609baccd721510431  $RUNNER_TEMP/hub.sandmancombat.com.html" | sha256sum -c
+          for kind in shell site recognition; do cmp "$RUNNER_TEMP/$kind.sandmancombat.com.css" "$RUNNER_TEMP/$kind.sandman-main.web.app.css"; done
+          npm install --prefix "$RUNNER_TEMP/athlete-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/athlete-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify pages using isolated browser fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/athlete-browser
+          SHELL_CSS: ${{ runner.temp }}/shell.sandmancombat.com.css
+          SITE_CSS: ${{ runner.temp }}/site.sandmancombat.com.css
+          RECOGNITION_CSS: ${{ runner.temp }}/recognition.sandmancombat.com.css
+          SCREENSHOT_DIR: ${{ runner.temp }}/athlete-ops-previews
+        run: node tests/public/coach-athlete-operations-polish-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: athlete-operations-previews
+          path: ${{ runner.temp }}/athlete-ops-previews
+          if-no-files-found: ignore
