@@ -48,6 +48,15 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme);
     const dims=await page.locator("main.safety-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
     assert.ok(dims.scroll<=dims.w+1,`${w} ${theme} ${f}: ${JSON.stringify(dims)}`);
+    const headingGeometry=await page.locator("main.safety-page .safety-heading").evaluate(el=>{
+     const h=el.querySelector("h1").getBoundingClientRect(), b=el.querySelector(".safety-back").getBoundingClientRect(), p=el.querySelector("p").getBoundingClientRect();
+     return {titleRight:h.right,backLeft:b.left,backHeight:b.height,backWidth:b.width,titleTop:h.top,titleBottom:h.bottom,backTop:b.top,backBottom:b.bottom,paragraphTop:p.top};
+    });
+    assert.ok(headingGeometry.backLeft>=headingGeometry.titleRight-1,JSON.stringify(headingGeometry));
+    assert.ok(headingGeometry.backHeight>=44&&headingGeometry.backWidth>=44,JSON.stringify(headingGeometry));
+    assert.ok(headingGeometry.backTop<headingGeometry.titleBottom&&headingGeometry.backBottom>headingGeometry.titleTop,JSON.stringify(headingGeometry));
+    assert.ok(headingGeometry.paragraphTop>=Math.max(headingGeometry.titleBottom,headingGeometry.backBottom)-1,JSON.stringify(headingGeometry));
+    assert.equal(await page.locator(".safety-heading > .safety-back").getAttribute("href"),f==="index.html"?"/coaches/hub/":"/coaches/safety/");
     if(f==="index.html"){
      assert.equal(await page.locator("main a.safety-link").count(),4);
      assert.equal(await page.locator("iframe").count(),0);
@@ -60,7 +69,7 @@ try{
       assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme);
       const size=await page.locator("main.safety-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
       assert.ok(size.scroll<=size.w+1,`${w} ${theme} ${dest}: ${JSON.stringify(size)}`);
-      await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"← Emergency Operations"}).click()]);
+      await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"Back to Emergency Operations"}).click()]);
       await page.locator("main a.safety-link").first().waitFor();
       assert.equal(await page.locator("iframe").count(),0);
      }
@@ -68,7 +77,7 @@ try{
      await Promise.all([page.waitForURL(origin+"/coaches/safety/protocols.html"),page.locator('a.safety-link[data-tool="protocols"]').click()]);
      await Promise.all([page.waitForURL(origin+"/coaches/safety/lookup.html"),page.getByRole("link",{name:"Athlete Safety Profile ›"}).click()]);
      await Promise.all([page.waitForURL(origin+"/coaches/safety/protocols.html"),page.getByRole("link",{name:"Emergency Protocols ›"}).click()]);
-     await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"← Emergency Operations"}).click()]);
+     await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"Back to Emergency Operations"}).click()]);
     }
     if(f==="lookup.html"){
      await page.locator("#athleteSearch").fill("SYNTHETIC");
