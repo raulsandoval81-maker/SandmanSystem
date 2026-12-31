@@ -34,19 +34,22 @@ test("facility does not misrepresent missing emergency data",()=>{
  assert.match(s,/href="\/coaches\/safety\/lookup.html"/);
 });
 test("no forms or submission paths; only the approved facility read module added",()=>{
- for(const file of pages){const s=read(file);const checked=file==="facility.html"?s.replace('<script type="module" src="/assets/js/facility-safety.js?v=1"></script>',""):file==="index.html"?s.replace('<script src="/coaches/safety/safety-inline.js?v=1" defer></script>',""):s;assert.doesNotMatch(checked,/<form|https?:\/\/|<script(?! src="\/coaches\/_ui\/coach-shell.js| type="module" src="\/coaches\/safety\/safety.js)/i);}
+ for(const file of pages){const s=read(file);const checked=file==="facility.html"?s.replace('<script type="module" src="/assets/js/facility-safety.js?v=1"></script>',""):s;assert.doesNotMatch(checked,/<form|https?:\/\/|<script(?! src="\/coaches\/_ui\/coach-shell.js| type="module" src="\/coaches\/safety\/safety.js)/i);}
 });
 test("responsive styles, day/night theme and focus safety are scoped",()=>{
  const s=read("safety.css");assert.match(s,/html\[data-theme="light"\] .safety-page/);assert.match(s,/@media\(max-width:680px\)/);assert.match(s,/focus-visible/);assert.match(s,/minmax\(0,1fr\)/);assert.match(s,/\.safety-page \.hidden/);
 });
 
-test("exact four lazy accordions, no preloaded child or external destination",()=>{
- const home=read("index.html"),script=read("safety-inline.js");
- assert.deepEqual([...home.matchAll(/<details class="safety-tool" name="emergency-tool" data-tool="([^"]+)"/g)].map(m=>m[1]),["lookup","protocols","medical","facility"]);
- assert.doesNotMatch(home,/<iframe|<details[^>]+ open/);
- assert.equal((home.match(/Open full page/g)||[]).length,4);
- assert.match(script,/url.origin !== location.origin/);
- assert.match(script,/url.pathname !== path/);
- assert.match(script,/record.frame.remove\(\)/);
- assert.doesNotMatch(script,/fetch\(|httpsCallable|localStorage|sessionStorage|firebase|setDoc/);
+test("four direct same-tab tool links; no embedded panels or duplicate fallbacks",()=>{
+ const home=read("index.html");
+ const links=[...home.matchAll(/<a class="card safety-link" href="([^"]+)" data-tool="([^"]+)">/g)].map(m=>[m[2],m[1]]);
+ assert.deepEqual(links,[
+  ["lookup","/coaches/safety/lookup.html"],
+  ["protocols","/coaches/safety/protocols.html"],
+  ["medical","/coaches/safety/medical.html"],
+  ["facility","/coaches/safety/facility.html"]
+ ]);
+ assert.doesNotMatch(home,/<iframe|<details|<summary|target="_blank"|safety-inline|data-safety-frame-slot|Open full page/);
+ assert.match(home,/Choose a tool to open its dedicated page/);
+ assert.match(home,/Call 911 for serious injury/);
 });
