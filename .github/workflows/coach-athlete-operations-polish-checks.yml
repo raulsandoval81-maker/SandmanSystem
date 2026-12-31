@@ -5,6 +5,7 @@ on:
     paths:
       - 'public/coaches/athletes/index.html'
       - 'public/coaches/progression/index.html'
+      - 'public/coaches/progression/queue.html'
       - 'public/coaches/recognition/index.html'
       - 'public/coaches/recognition/recognition.js'
       - 'tests/public/coach-athlete-operations-polish*'
@@ -34,7 +35,7 @@ jobs:
             curl -fsSL "https://$origin/coaches/recognition/recognition.css" -o "$RUNNER_TEMP/recognition.$origin.css"
           done
           cmp "$RUNNER_TEMP/hub.sandmancombat.com.html" "$RUNNER_TEMP/hub.sandman-main.web.app.html"
-          echo "9fd9968d62577d6db984c18fa1401b5798fc13b3325a284b965f36b9b8fc069c  $RUNNER_TEMP/hub.sandmancombat.com.html" | sha256sum -c
+          echo "e7881d863a7efe62295cc284ee2521650f2a8d6994c3e8ebf412e11299b64f6a  $RUNNER_TEMP/hub.sandmancombat.com.html" | sha256sum -c
           for kind in shell site recognition; do cmp "$RUNNER_TEMP/$kind.sandmancombat.com.css" "$RUNNER_TEMP/$kind.sandman-main.web.app.css"; done
           npm install --prefix "$RUNNER_TEMP/athlete-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/athlete-browser/node_modules/.bin/playwright" install --with-deps chromium
