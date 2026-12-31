@@ -26,6 +26,9 @@ const assets=new Map([
  ["/assets/js/discipline-policy.js",[read("public/assets/js/discipline-policy.js"),"text/javascript"]],
  ["/assets/js/firebase-init.js",['export const auth={currentUser:{uid:"synthetic-coach"},onAuthStateChanged(fn){window.__authChange=fn;fn(this.currentUser)}};export const functions={};export async function ensureSignedIn(){if(window.__denyCoach)throw Error("denied");return auth.currentUser};export const httpsCallable=()=>async()=>{window.__assessmentCalls=(window.__assessmentCalls||0)+1;if(window.__failAssessment)throw Error("denied");return {data:{pins:window.__emptyAssessment?[]:[{status:"ASSESSMENT_NEEDED"},{status:"IN_ASSESSMENT"},{status:"DONE"}]}}};',"text/javascript"]],
  ["/assets/js/scoped-coach-athletes.js",['export async function getScopedCoachAthletes(opts){window.__rosterCalls=(window.__rosterCalls||0)+1;if(window.__failRoster)throw Error("denied");if(!opts){const entries=[["F4_1000",{publicName:"Ready Fixture",testing:{state:"COOLDOWN",cooldownUntil:{seconds:1}}}],["F4_1001",{publicName:"Cooldown Fixture",testing:{state:"COOLDOWN",cooldownUntil:{seconds:4102444800}}}],["F4_1002",{publicName:"Preparation Fixture",testing:{state:"FREEZE"}}]];return {forEach(fn){for(const [id,data] of entries)fn({id,data:()=>data})}};}if(!opts.confirmedOnly)throw Error("denied");const rows=[["F4_0011",{name:"Synthetic A",disciplineIds:["wrestling","boxing"],disciplines:{boxing:{active:false}}}],["F4_0022",{name:"Synthetic B",disciplineIds:["boxing","muay-thai"]}],["F4_0033",{name:"Archived",rosterStatus:"archived",disciplineIds:["wrestling"]}],["F4_0044",{name:"Unsupported",disciplineIds:["mma"]}]];return {docs:rows.map(([id,data])=>({id,data:()=>data}))}}',"text/javascript"]],
+ ["/coaches/testing/",[read("public/coaches/testing/index.html"),"text/html"]],
+ ["/coaches/testing/testing-workflow.css",[read("public/coaches/testing/testing-workflow.css"),"text/css"]],
+ ["/coaches/testing/testing-operations.js",['const $=id=>document.getElementById(id);if(window.__failTesting){$("testingStatus").textContent="Testing pipeline unavailable.";}else{for(const [id,n] of [["countTestingTotal","2"],["countTestingWatch","1"],["countTestingReadiness","0"],["countTestingScheduled","1"],["countTestingActive","0"]])$(id).textContent=n;$("testingStatus").textContent="2 athletes currently need testing attention.";$("testingWatchStatus").textContent="1 of 10 watchlist spots used.";$("addTestingWatchBtn").disabled=false;$("scheduledQueue").textContent="Synthetic scheduled athlete";}',"text/javascript"]],
  ["/coaches/progression/",[progression,"text/html"]],
  ["/coaches/progression/queue.html",[read("public/coaches/progression/queue.html"),"text/html"]],
  ["/coaches/progression/queue.js",[read("public/coaches/progression/queue.js"),"text/javascript"]],
@@ -80,6 +83,17 @@ try {
      }
      console.log("PASS",url,width,height,theme);
    }
+   await page.goto(origin+"/coaches/testing/");
+   await page.getByText("Synthetic scheduled athlete",{exact:true}).waitFor();
+   await page.locator("#testingStatus").waitFor({state:"hidden"});
+   assert.equal(await page.locator("#testingWatchStatus").isVisible(),false);
+   for(const [id,n] of [["countTestingWatch","1"],["countTestingReadiness","0"],["countTestingScheduled","1"],["countTestingActive","0"]])assert.equal(await page.locator("#"+id).innerText(),n);
+   assert.equal(await page.locator("#addTestingWatchBtn").isEnabled(),true);
+   assert.equal(await page.getByRole("link",{name:/Open Promotion Queue/}).getAttribute("href"),"/coaches/progression/queue.html");
+   assert.equal(await page.locator("main").evaluate(e=>e.scrollWidth>e.clientWidth+1),false);
+   await page.evaluate(()=>document.getElementById("testingWatchStatus").textContent="Choose an athlete from the roster first.");
+   await page.getByText("Choose an athlete from the roster first.",{exact:true}).waitFor();
+   console.log("PASS Testing presentation",width,theme);
    await page.goto(origin+"/coaches/progression/queue.html");
    await page.getByText("Ready Fixture",{exact:true}).waitFor();
    assert.equal(await page.locator("#promotionList .card h3").innerText(),"Ready Fixture");
@@ -146,5 +160,16 @@ try {
    }
    await page.close();
  }
- console.log("PASS Athlete entry, Tracking, Progression, Recognition, and denied/empty states");
+ const failPage=await b.newPage({viewport:{width:390,height:844}});
+ await failPage.addInitScript(()=>window.__failTesting=true);
+ await failPage.route("**/*",async route=>{
+   const u=new URL(route.request().url()), asset=u.origin===origin&&assets.get(u.pathname);
+   return asset?route.fulfill({status:200,body:asset[0],contentType:asset[1]}):route.abort();
+ });
+ await failPage.goto(origin+"/coaches/testing/");
+ await failPage.getByText("Testing pipeline unavailable.",{exact:true}).waitFor();
+ assert.equal(await failPage.locator("#countTestingReadiness").innerText(),"—");
+ assert.equal(await failPage.locator("#addTestingWatchBtn").isDisabled(),true);
+ await failPage.close();
+ console.log("PASS Athlete entry, Tracking, Progression, Testing presentation, Recognition, and denied/empty states");
 }finally{await b.close();}

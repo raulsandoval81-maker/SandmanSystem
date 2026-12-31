@@ -77,3 +77,22 @@ test("Progression prioritizes promotion and keeps all owning actions",()=>{
   assert.doesNotMatch(queue,/console-ui\.css|steps-shell\.css|testing-workflow\.css/);
   assert.match(queue,/--promotion-accent/);
 });
+
+test("Testing overview has one real stage flow and preserves all existing renderer targets",()=>{
+  const page=read("public/coaches/testing/index.html");
+  const headings=["Coach Watchlist","1. Review Readiness","2. Scheduled Tests","3. Active Tests","4. Promotion Queue","Testing Tools &amp; Records"];
+  const positions=headings.map(h=>page.indexOf(h));
+  assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])));
+  assert.doesNotMatch(page,/class="testing-flow"|class="testing-summary-grid"/);
+  for(const id of ["testingStatus","countTestingTotal","countTestingWatch","countTestingReadiness","countTestingScheduled","countTestingActive","testingRosterSelect","addTestingWatchBtn","testingWatchStatus","testingWatchList","readinessQueue","scheduledQueue","activeQueue"]){
+    assert.equal(page.split('id="'+id+'"').length,2);
+  }
+  for(const href of ["/coaches/progression/queue.html","/coaches/testing/testing-command-center.html","/coaches/testing/results-history.html","/coaches/testing-history/","/coaches/testing/coach-sheet.html"]){
+    assert.ok(page.includes('href="'+href+'"'));
+  }
+  assert.match(page,/src="\/coaches\/testing\/testing-operations\.js\?v=20261007-4"/);
+  assert.match(page,/countTestingReadiness">—/);
+  assert.match(page,/countTestingScheduled">—/);
+  assert.match(page,/countTestingActive">—/);
+  assert.match(page,/id="addTestingWatchBtn"[^>]*disabled/);
+});

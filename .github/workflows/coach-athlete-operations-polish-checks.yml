@@ -6,6 +6,7 @@ on:
       - 'public/coaches/athletes/index.html'
       - 'public/coaches/progression/index.html'
       - 'public/coaches/progression/queue.html'
+      - 'public/coaches/testing/index.html'
       - 'public/coaches/recognition/index.html'
       - 'public/coaches/recognition/recognition.js'
       - 'tests/public/coach-athlete-operations-polish*'
