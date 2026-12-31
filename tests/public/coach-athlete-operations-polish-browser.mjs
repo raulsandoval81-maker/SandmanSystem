@@ -10,14 +10,15 @@ const sha=s=>createHash("sha256").update(s).digest("hex");
 const nutrition='    <a class="card" href="/coaches/athletes/nutrition-plan/"><h2>Teen Nutrition Plan Requests</h2><p>Propose a goal for teen and parent review.</p></a>\n';
 const hub=read("public/coaches/athletes/index.html");
 assert.equal(hub.split(nutrition).length,2);
-const six=hub.replace(nutrition,"");
-assert.equal(sha(six),"9fd9968d62577d6db984c18fa1401b5798fc13b3325a284b965f36b9b8fc069c");
+const five=hub.replace(nutrition,"");
+const formerSix=five.replace('    <a class="card" href="/coaches/progression/">', "    <a class=\"card\" href=\"/coaches/skill-check/\"><h2>Skill Check</h2><p>Review and verify current athlete skill evidence.</p></a>\n"+'    <a class="card" href="/coaches/progression/">');
+assert.equal(sha(formerSix),"9fd9968d62577d6db984c18fa1401b5798fc13b3325a284b965f36b9b8fc069c");
 const progression=read("public/coaches/progression/index.html");
 const keys=["stripeAwards","certificates","testing","promotions","ceremonies"];
 const response={ok:true,system:{stripeAwards:1,certificates:1,testing:1,promotions:0,ceremonies:0},
  queue:Object.fromEntries(keys.map((key,i)=>[key,i<3?[{athleteUid:"fixture-"+i,athleteName:"Synthetic Athlete",stage:"STRIPE_PROGRESS",decision:{tier:1,stripe:4}}]:[]]))};
 const assets=new Map([
- ["/coaches/athletes/",[six,"text/html"]],
+ ["/coaches/athletes/",[five,"text/html"]],
  ["/coaches/progression/",[progression,"text/html"]],
  ["/coaches/recognition/",[read("public/coaches/recognition/index.html"),"text/html"]],
  ["/coaches/recognition/recognition.js",[read("public/coaches/recognition/recognition.js"),"text/javascript"]],
@@ -45,7 +46,7 @@ try {
      await route.fulfill({status:200,body:asset[0],contentType:asset[1]});
    });
    for(const [url,selector,expected,ncol] of [
-     ["/coaches/athletes/","main .grid",6,width<=620?1:width<=1050?2:3],
+     ["/coaches/athletes/","main .grid",5,width<=620?1:width<=1050?2:3],
      ["/coaches/progression/","main .progression-grid",4,width<=650?1:2]
    ]){
      await page.goto(origin+url);
