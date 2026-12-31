@@ -17,50 +17,21 @@
   <header class="safety-heading">
     <div class="kicker">Coach Safety</div>
     <h1>Emergency Operations</h1>
-    <p>Open a tool directly below its card. For immediate danger, call 911.</p>
+    <p>Choose a tool to open its dedicated page. For immediate danger, call 911.</p>
   </header>
   <aside class="emergency-banner" aria-label="Emergency assistance">
     <strong>Immediate danger?</strong>
     <p>Call 911 for serious injury, immediate danger, fire, or life-threatening emergency.</p>
   </aside>
   <section class="safety-accordion" aria-label="Emergency tools">
-    <details class="safety-tool" name="emergency-tool" data-tool="lookup">
-      <summary class="card safety-link"><div><h2>Athlete Safety Profile</h2><p>Find an athlete, parent contact, emergency contact and recorded medical information.</p></div><span aria-hidden="true">⌄</span></summary>
-      <div class="safety-inline-panel">
-        <div data-safety-frame-slot></div>
-        <a class="safety-secondary" href="/coaches/safety/lookup.html">Open full page ›</a>
-        <p class="safety-inline-status" data-safety-inline-status role="status" hidden>Inline view is unavailable. Open the full page above.</p>
-      </div>
-    </details>
-    <details class="safety-tool" name="emergency-tool" data-tool="protocols">
-      <summary class="card safety-link"><div><h2>Emergency Protocols</h2><p>Open the existing emergency response reference.</p></div><span aria-hidden="true">⌄</span></summary>
-      <div class="safety-inline-panel">
-        <div data-safety-frame-slot></div>
-        <a class="safety-secondary" href="/coaches/safety/protocols.html">Open full page ›</a>
-        <p class="safety-inline-status" data-safety-inline-status role="status" hidden>Inline view is unavailable. Open the full page above.</p>
-      </div>
-    </details>
-    <details class="safety-tool" name="emergency-tool" data-tool="medical">
-      <summary class="card safety-link"><div><h2>Medical Alerts</h2><p>Review medical information topics and open the athlete safety lookup.</p></div><span aria-hidden="true">⌄</span></summary>
-      <div class="safety-inline-panel">
-        <div data-safety-frame-slot></div>
-        <a class="safety-secondary" href="/coaches/safety/medical.html">Open full page ›</a>
-        <p class="safety-inline-status" data-safety-inline-status role="status" hidden>Inline view is unavailable. Open the full page above.</p>
-      </div>
-    </details>
-    <details class="safety-tool" name="emergency-tool" data-tool="facility">
-      <summary class="card safety-link"><div><h2>Facility Safety</h2><p>Review facility safety requirements and identify information not yet recorded.</p></div><span aria-hidden="true">⌄</span></summary>
-      <div class="safety-inline-panel">
-        <div data-safety-frame-slot></div>
-        <a class="safety-secondary" href="/coaches/safety/facility.html">Open full page ›</a>
-        <p class="safety-inline-status" data-safety-inline-status role="status" hidden>Inline view is unavailable. Open the full page above.</p>
-      </div>
-    </details>
+    <a class="card safety-link" href="/coaches/safety/lookup.html" data-tool="lookup"><div><h2>Athlete Safety Profile</h2><p>Find an athlete, parent contact, emergency contact and recorded medical information.</p></div><span aria-hidden="true">›</span></a>
+    <a class="card safety-link" href="/coaches/safety/protocols.html" data-tool="protocols"><div><h2>Emergency Protocols</h2><p>Open the existing emergency response reference.</p></div><span aria-hidden="true">›</span></a>
+    <a class="card safety-link" href="/coaches/safety/medical.html" data-tool="medical"><div><h2>Medical Alerts</h2><p>Review medical information topics and open the athlete safety lookup.</p></div><span aria-hidden="true">›</span></a>
+    <a class="card safety-link" href="/coaches/safety/facility.html" data-tool="facility"><div><h2>Facility Safety</h2><p>Review facility safety requirements and identify information not yet recorded.</p></div><span aria-hidden="true">›</span></a>
   </section>
   <p class="safety-footnote">Stop · Secure · Assess · Call · Contact · Document</p>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=1"></script>
-<script src="/coaches/safety/safety-inline.js?v=1" defer></script>
 
 </body>
 </html>

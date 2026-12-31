@@ -25,17 +25,17 @@ let count=0;
 try{
  for(const w of [320,360,768,1366,1920]){
   for(const theme of ["light","dark"]){
-   const context=await browser.newContext({viewport:{width:w,height:900},serviceWorkers:"block"});
+   const context=await browser.newContext({viewport:{width:w,height:w<=360?640:900},serviceWorkers:"block"});
    const unexpected=[];
    await context.route("**/*",async route=>{
     const u=new URL(route.request().url());
     if(u.href==="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js")return route.fulfill({body:authStub,contentType:"text/javascript",headers:{"Access-Control-Allow-Origin":"*"}});
     if(u.origin!==origin){unexpected.push(u.origin);return route.abort();}
-    const p=u.pathname;
+    const p=u.pathname==="/coaches/safety/"?"/coaches/safety/index.html":u.pathname;
     if(p==="/assets/js/firebase-init.js")return route.fulfill({body:firebaseStub,contentType:"text/javascript"});
     if(p==="/assets/js/notice-attention.js")return route.fulfill({body:noticeStub,contentType:"text/javascript"});
     if(p==="/coaches/safety/safety.js")return route.fulfill({body:stubLookup,contentType:"text/javascript"});
-    const allow=[...pages.map(x=>"/coaches/safety/"+x),"/coaches/safety/safety.css","/coaches/safety/safety-inline.js","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css","/assets/js/facility-safety.js","/assets/css/facility-safety.css"];
+    const allow=[...pages.map(x=>"/coaches/safety/"+x),"/coaches/safety/safety.css","/coaches/_ui/coach-shell.js","/coaches/_ui/coach-shell.css","/assets/js/facility-safety.js","/assets/css/facility-safety.css"];
     if(!allow.includes(p))return route.fulfill({status:404,body:"local fixture only"});
     return route.fulfill({body:await fs.readFile(path.join(publicRoot,p.slice(1))),contentType:p.endsWith(".css")?"text/css":p.endsWith(".js")?"text/javascript":"text/html"});
    });
@@ -49,31 +49,26 @@ try{
     const dims=await page.locator("main.safety-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
     assert.ok(dims.scroll<=dims.w+1,`${w} ${theme} ${f}: ${JSON.stringify(dims)}`);
     if(f==="index.html"){
-     assert.equal(await page.locator("main .safety-link").count(),4);
+     assert.equal(await page.locator("main a.safety-link").count(),4);
      assert.equal(await page.locator("iframe").count(),0);
-     await page.locator('[data-tool="lookup"] summary').click();
-     const lookup=page.frameLocator('[data-tool="lookup"] iframe');
-     await lookup.locator("#athleteSearch").fill("SYNTHETIC");
-     await lookup.locator("#lookupBtn").click();
-     assert.equal(await lookup.locator("#status").innerText(),"Synthetic example loaded.");
-     assert.equal(await page.locator("iframe").count(),1);
-     await lookup.getByRole("link",{name:"Emergency Protocols ›"}).click();
-     const protocols=page.frameLocator('[data-tool="protocols"] iframe');
-     await protocols.locator("main details").first().waitFor();
-     assert.equal(await protocols.locator("main details").count(),8);
-     assert.equal(await page.locator('[data-tool="lookup"] iframe').count(),0);
-     await page.locator('[data-tool="protocols"] summary').click();
-     await page.waitForFunction(()=>document.querySelectorAll(".safety-inline-frame").length===0);
-     await page.locator('[data-tool="medical"] summary').click();
-     await page.frameLocator('[data-tool="medical"] iframe').getByText("This page is not a live list",{exact:false}).waitFor();
-     await page.locator('[data-tool="facility"] summary').click();
-     const facility=page.frameLocator('[data-tool="facility"] iframe');
-     await facility.locator("#facilityLocation").selectOption("lompoc");
-     await facility.locator("#facility-address").filter({hasText:"Synthetic location only"}).waitFor();
-     assert.equal(await page.locator("iframe").count(),1);
-     assert.equal(await facility.locator("#facility-aed").innerText(),"Not verified");
-     await page.locator('[data-tool="facility"] summary').click();
-     await page.waitForFunction(()=>document.querySelectorAll(".safety-inline-frame").length===0);
+     const tools=[["lookup","lookup.html","Athlete Safety Profile"],["protocols","protocols.html","Safety First"],["medical","medical.html","Medical Review"],["facility","facility.html","Facility Emergency Info"]];
+     for(const [key,dest,title] of tools){
+      await Promise.all([page.waitForURL(origin+"/coaches/safety/"+dest),page.locator('a.safety-link[data-tool="'+key+'"]').click()]);
+      await page.locator("main.safety-page h1").filter({hasText:title}).waitFor();
+      await page.locator(".coach-shell").waitFor();
+      assert.equal(await page.locator("iframe").count(),0);
+      assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),theme);
+      const size=await page.locator("main.safety-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
+      assert.ok(size.scroll<=size.w+1,`${w} ${theme} ${dest}: ${JSON.stringify(size)}`);
+      await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"← Emergency Operations"}).click()]);
+      await page.locator("main a.safety-link").first().waitFor();
+      assert.equal(await page.locator("iframe").count(),0);
+     }
+     // Verify the existing protocol/profile cross-links are ordinary page navigation.
+     await Promise.all([page.waitForURL(origin+"/coaches/safety/protocols.html"),page.locator('a.safety-link[data-tool="protocols"]').click()]);
+     await Promise.all([page.waitForURL(origin+"/coaches/safety/lookup.html"),page.getByRole("link",{name:"Athlete Safety Profile ›"}).click()]);
+     await Promise.all([page.waitForURL(origin+"/coaches/safety/protocols.html"),page.getByRole("link",{name:"Emergency Protocols ›"}).click()]);
+     await Promise.all([page.waitForURL(origin+"/coaches/safety/"),page.getByRole("link",{name:"← Emergency Operations"}).click()]);
     }
     if(f==="lookup.html"){
      await page.locator("#athleteSearch").fill("SYNTHETIC");
