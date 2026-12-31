@@ -24,9 +24,11 @@ const assets=new Map([
  ["/coaches/athletes/athlete-tracking.js",['document.querySelector("[data-athlete-track-protected]").hidden=false; document.querySelector("#athleteTrackStatus").hidden=true;document.querySelector("#athleteName").textContent="Synthetic Athlete";',"text/javascript"]],
  ["/coaches/skill-check/",["<h1>Existing Skill Check destination</h1>","text/html"]],
  ["/assets/js/discipline-policy.js",[read("public/assets/js/discipline-policy.js"),"text/javascript"]],
- ["/assets/js/firebase-init.js",['export const auth={currentUser:{uid:"synthetic-coach"},onAuthStateChanged(fn){window.__authChange=fn;fn(this.currentUser)}};export const functions={};export const httpsCallable=()=>async()=>{window.__assessmentCalls=(window.__assessmentCalls||0)+1;if(window.__failAssessment)throw Error("denied");return {data:{pins:window.__emptyAssessment?[]:[{status:"ASSESSMENT_NEEDED"},{status:"IN_ASSESSMENT"},{status:"DONE"}]}}};',"text/javascript"]],
- ["/assets/js/scoped-coach-athletes.js",['export async function getScopedCoachAthletes(opts){window.__rosterCalls=(window.__rosterCalls||0)+1;if(!opts.confirmedOnly||window.__failRoster)throw Error("denied");const rows=[["F4_0011",{name:"Synthetic A",disciplineIds:["wrestling","boxing"],disciplines:{boxing:{active:false}}}],["F4_0022",{name:"Synthetic B",disciplineIds:["boxing","muay-thai"]}],["F4_0033",{name:"Archived",rosterStatus:"archived",disciplineIds:["wrestling"]}],["F4_0044",{name:"Unsupported",disciplineIds:["mma"]}]];return {docs:rows.map(([id,data])=>({id,data:()=>data}))}}',"text/javascript"]],
+ ["/assets/js/firebase-init.js",['export const auth={currentUser:{uid:"synthetic-coach"},onAuthStateChanged(fn){window.__authChange=fn;fn(this.currentUser)}};export const functions={};export async function ensureSignedIn(){if(window.__denyCoach)throw Error("denied");return auth.currentUser};export const httpsCallable=()=>async()=>{window.__assessmentCalls=(window.__assessmentCalls||0)+1;if(window.__failAssessment)throw Error("denied");return {data:{pins:window.__emptyAssessment?[]:[{status:"ASSESSMENT_NEEDED"},{status:"IN_ASSESSMENT"},{status:"DONE"}]}}};',"text/javascript"]],
+ ["/assets/js/scoped-coach-athletes.js",['export async function getScopedCoachAthletes(opts){window.__rosterCalls=(window.__rosterCalls||0)+1;if(window.__failRoster)throw Error("denied");if(!opts){const entries=[["F4_1000",{name:"Ready Fixture",testing:{state:"COOLDOWN",cooldownUntil:{seconds:1}}}],["F4_1001",{name:"Cooldown Fixture",testing:{state:"COOLDOWN",cooldownUntil:{seconds:4102444800}}}],["F4_1002",{name:"Preparation Fixture",testing:{state:"FREEZE"}}]];return {forEach(fn){for(const [id,data] of entries)fn({id,data:()=>data})}};}if(!opts.confirmedOnly)throw Error("denied");const rows=[["F4_0011",{name:"Synthetic A",disciplineIds:["wrestling","boxing"],disciplines:{boxing:{active:false}}}],["F4_0022",{name:"Synthetic B",disciplineIds:["boxing","muay-thai"]}],["F4_0033",{name:"Archived",rosterStatus:"archived",disciplineIds:["wrestling"]}],["F4_0044",{name:"Unsupported",disciplineIds:["mma"]}]];return {docs:rows.map(([id,data])=>({id,data:()=>data}))}}',"text/javascript"]],
  ["/coaches/progression/",[progression,"text/html"]],
+ ["/coaches/progression/queue.html",[read("public/coaches/progression/queue.html"),"text/html"]],
+ ["/coaches/progression/queue.js",[read("public/coaches/progression/queue.js"),"text/javascript"]],
  ["/coaches/recognition/",[read("public/coaches/recognition/index.html"),"text/html"]],
  ["/coaches/recognition/recognition.js",[read("public/coaches/recognition/recognition.js"),"text/javascript"]],
  ["/coaches/recognition/recognition.css",[read(process.env.RECOGNITION_CSS),"text/css"]],
@@ -54,12 +56,16 @@ try {
    });
    for(const [url,selector,expected,ncol] of [
      ["/coaches/athletes/","main .grid",6,width<=620?1:width<=1050?2:3],
-     ["/coaches/progression/","main .progression-grid",4,width<=650?1:2]
+     ["/coaches/progression/","main .progression-grid",4,width<=650?1:width<=900?2:3]
    ]){
      await page.goto(origin+url);
      if(url==="/coaches/athletes/") {
        await page.getByText("2 requests pending",{exact:true}).waitFor();
        assert.equal(await page.locator("#assessmentCount").getAttribute("data-pending"),"true");
+     }
+     if(url==="/coaches/progression/"){
+       assert.equal(await page.locator(".progression-card--primary").evaluate(e=>getComputedStyle(e).gridColumn),"1 / -1");
+       assert.equal(await page.locator(".progression-secondary-label").innerText(),"Recognition tools");
      }
      const cards=page.locator(selector+" > a");
      assert.equal(await cards.count(),expected);
@@ -74,6 +80,17 @@ try {
      }
      console.log("PASS",url,width,height,theme);
    }
+   await page.goto(origin+"/coaches/progression/queue.html");
+   await page.getByText("Ready Fixture",{exact:true}).waitFor();
+   assert.equal(await page.locator("#promotionList .card h3").innerText(),"Ready Fixture");
+   assert.equal(await page.locator("#cooldownList .card h3").innerText(),"Cooldown Fixture");
+   assert.equal(await page.locator("#freezeList .card h3").innerText(),"Preparation Fixture");
+   assert.equal(await page.locator("#recentList").isVisible(),false);
+   assert.equal(await page.getByRole("link",{name:"Open Testing Activity History"}).isVisible(),true);
+   assert.equal(await page.locator("#promotionList a").getAttribute("href"),"/coaches/testing/coach-athlete-panel.html?id=F4_1000");
+   assert.equal(await page.locator("main").evaluate(e=>e.scrollWidth>e.clientWidth+1),false);
+   assert.equal(await page.locator(".promotion-page").evaluate(e=>getComputedStyle(e).getPropertyValue("--promotion-accent").trim()),theme==="light"?"#795c0a":"#f0cf67");
+   console.log("PASS Promotion Queue",width,theme);
    await page.goto(origin+"/coaches/athletes/quick-skill-check.html");
    await page.locator("#quickSkillForm").waitFor({state:"visible"});
    assert.equal(await page.locator("#quickAthlete option").count(),3);
