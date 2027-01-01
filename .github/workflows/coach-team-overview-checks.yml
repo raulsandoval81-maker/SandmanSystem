@@ -1,0 +1,56 @@
+name: Coach Team Operations overview checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/team/index.html'
+      - 'tests/public/coach-team-overview-browser.mjs'
+      - '.github/workflows/coach-team-overview-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live overview and existing dependencies on both origins
+        run: |
+          set -euo pipefail
+          for origin in sandmancombat.com sandman-main.web.app; do
+            curl -fsSL "https://$origin/coaches/team/" -o "$RUNNER_TEMP/team.$origin.html"
+            curl -fsSL "https://$origin/coaches/team/logistics.html" -o "$RUNNER_TEMP/logistics.$origin.html"
+            curl -fsSL "https://$origin/coaches/_ui/coach-shell.css" -o "$RUNNER_TEMP/shell.$origin.css"
+            curl -fsSL "https://$origin/coaches/_ui/coach-shell.js" -o "$RUNNER_TEMP/shell.$origin.js"
+            curl -fsSL "https://$origin/coaches/team/team.css" -o "$RUNNER_TEMP/team.$origin.css"
+          done
+          for file in team.html logistics.html shell.css shell.js team.css; do
+            kind="${file%.*}"; ext="${file##*.}"
+            cmp "$RUNNER_TEMP/$kind.sandmancombat.com.$ext" "$RUNNER_TEMP/$kind.sandman-main.web.app.$ext"
+          done
+          echo "9f482509f6baa12d1e87e10c9dd9d1084d1c1978453d6902f263a1bcc1fea7f9  $RUNNER_TEMP/team.sandmancombat.com.html" | sha256sum -c
+          echo "f35be6de0cf7b19bdaafed0617e5be02bcdcab327f65b9795b1c76cfc81bfe44  $RUNNER_TEMP/shell.sandmancombat.com.css" | sha256sum -c
+          echo "0e1eceb4283877bb80fbe7a8fcf6b1a7e37cb540ed89272c0b102e633ab5f633  $RUNNER_TEMP/shell.sandmancombat.com.js" | sha256sum -c
+          echo "03ffd9a3e312928640abec22a65ac29fe138f0594a957f0c7766dd6f01912bce  $RUNNER_TEMP/team.sandmancombat.com.css" | sha256sum -c
+          npm install --prefix "$RUNNER_TEMP/team-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/team-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify six responsive layout scenarios and existing navigation
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/team-browser
+          SHELL_CSS: ${{ runner.temp }}/shell.sandmancombat.com.css
+          SHELL_JS: ${{ runner.temp }}/shell.sandmancombat.com.js
+          TEAM_CSS: ${{ runner.temp }}/team.sandmancombat.com.css
+          LOGISTICS_HTML: ${{ runner.temp }}/logistics.sandmancombat.com.html
+          SCREENSHOT_DIR: ${{ runner.temp }}/team-previews
+        run: node tests/public/coach-team-overview-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-team-overview-previews
+          path: ${{ runner.temp }}/team-previews
+          if-no-files-found: ignore
