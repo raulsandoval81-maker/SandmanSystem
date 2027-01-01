@@ -27,8 +27,8 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
         return {data:{version:"youth-curriculum-preview-v1",cards}};
       };`});
     const f=path.join(root,p);
-    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')||['/assets/js/youth-instruction.js','/assets/data/youth-instruction-v3.json'].includes(p)))
-     return route.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)});
+    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')||['/coaches/cards/card-actions.js','/coaches/cards/youth/working-card.js','/assets/js/youth-instruction.js','/assets/data/youth-instruction-v3.json'].includes(p)))
+     return route.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.json')?'application/json':'text/html; charset=utf-8',body:fs.readFileSync(f)});
     if(p.endsWith('.js'))return route.fulfill({contentType:'application/javascript',body:'// no external service access'});
     return route.fulfill({status:404,body:'isolated fixture'});
    });
@@ -101,6 +101,64 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     }
     checks++;
    }
+   // Exercise the original working card, including the post-DOMContentLoaded handlers.
+   const lesson=await ctx.newPage();
+   await lesson.addInitScript(t=>localStorage.setItem('coachHubTheme',t),theme);
+   const mental='/coaches/cards/youth/z2h-kickboxing/t6/skill-09-mental-pressure.html';
+   const id='youth-z2h-kickboxing-t6-skill-09-mental-pressure';
+   const clipboard=()=>lesson.evaluate(()=>JSON.parse(localStorage.getItem('sandman_clipboard_v1')||'[]'));
+   await lesson.goto(base+'/coaches/cards/youth/z2h-kickboxing/');
+   await lesson.evaluate(()=>{
+    localStorage.setItem('sandman_clipboard_filter_v1',JSON.stringify({discipline:'kickboxing',tier:'t6'}));
+    localStorage.removeItem('sandman_clipboard_v1');
+   });
+   const champion=lesson.locator('[data-placement="T4"]');
+   await champion.locator('summary').click();
+   await champion.locator('.placement-card').nth(22).click();
+   await lesson.waitForURL(base+mental);
+   await lesson.locator('header[data-rank="Champion"]').waitFor();
+   assert.match(await lesson.locator('header').innerText(),/Youth Muay Thai[\s\S]*Mental Pressure[\s\S]*Champion · Tier 4 · Lesson 23/);
+   assert.doesNotMatch(await lesson.locator('body').innerText(),/Extension 2|T[5-8]|Skill 9/);
+   assert.equal(await lesson.locator('dialog').count(),0);
+   assert.equal(await lesson.locator('.back-to-clipboard').getAttribute('href'),'/coaches/execution/clipboard-2.0/');
+   assert.ok(await lesson.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    [...document.querySelectorAll('[data-assign],.back-to-clipboard')].every(el=>el.getBoundingClientRect().height>=44)));
+   const lanes=['technique','drill','live'];
+   for(const lane of lanes)await lesson.locator('[data-assign="'+lane+'"]').click();
+   await lesson.locator('[data-assign="live"]').click();
+   const saved=await clipboard();
+   assert.deepEqual(saved.map(c=>c.lane),lanes);
+   for(const c of saved){
+    assert.equal(c.id,id);
+    assert.equal(c.href,mental);
+    assert.equal(c.tier,'t6');
+    assert.equal(c.discipline,'kickboxing');
+    assert.equal(c.title,'Road2Champion Muay Thai T6 — Mental Pressure');
+    assert.equal(c.cue,'Control the mind.');
+   }
+   // Preserve duplicate protection for legacy entries saved under their path.
+   await lesson.evaluate(path=>localStorage.setItem('sandman_clipboard_v1',JSON.stringify([{id:path,lane:'live'}])),mental);
+   await lesson.locator('[data-assign="live"]').click();
+   assert.deepEqual(await clipboard(),[{id:mental,lane:'live'}]);
+   await lesson.evaluate(records=>{
+    localStorage.setItem('sandman_clipboard_v1',JSON.stringify(records));
+    localStorage.setItem('sandman_clipboard_filter_v1',JSON.stringify({discipline:'wrestling'}));
+   },saved);
+   await lesson.reload();
+   assert.equal(await lesson.locator('[data-assign]:disabled').count(),3);
+   assert.deepEqual(await clipboard(),saved);
+   await lesson.locator('.back-to-clipboard').click();
+   await lesson.waitForURL(base+'/coaches/execution/clipboard-2.0/');
+   for(const [file,rank] of [
+    ['wrestling/t1/skill-03-double-leg-finish','Shadow · Tier 0 · Lesson 8'],
+    ['boxing/t0/skill-01-stance','Shadow · Tier 0 · Lesson 1'],
+    ['wrestling/t7/skill-07-upper-body-mastery','Champion Extended Development · Optional · Lesson 1']
+   ]){
+    await lesson.goto(base+'/coaches/cards/youth/z2h-'+file+'.html');
+    await lesson.getByText(rank,{exact:true}).waitFor();
+    assert.doesNotMatch(await lesson.locator('body').innerText(),/Extension [123]|T[5-8]/);
+   }
+   await lesson.close();
    await page.goto(base+'/admin/curriculum/');
    await page.getByRole('button',{name:'Open disciplines'}).first().waitFor();
    assert.equal(await page.getByRole('button',{name:'Open disciplines'}).count(),3);
@@ -120,7 +178,10 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    assert.deepEqual(await page.locator('dialog h3').allTextContents(),['Structure (A/B/C)','Coaching Cues','Common Mistakes','Drill Ideas','Progression']);
    assert.ok(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth));
    await page.locator('dialog button').click();
-   await page.getByRole('button',{name:'All journeys'}).click();
+   for(const label of ['Wrestling','Road to Champion','All journeys']){
+    assert.equal(await page.locator('#catalogTrail button').count(),1);
+    await page.getByRole('button',{name:'Back to '+label,exact:true}).click();
+   }
    await page.locator('.catalog-card').filter({hasText:'Quest to Mastery'}).getByRole('button').click();
    assert.equal(await page.getByRole('button',{name:'Open ranks'}).count(),1);
    assert.match(await page.locator('.catalog-unavailable').innerText(),/No-Gi Submission Grappling/);

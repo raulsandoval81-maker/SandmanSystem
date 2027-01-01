@@ -1,4 +1,18 @@
 (function () {
+  const youthLesson = /^\/coaches\/cards\/youth\/z2h-(wrestling|boxing|kickboxing)\/t[0-7]\/skill-[a-z0-9-]+(?:\.html)?$/.test(location.pathname)
+    && document.querySelector(".coach-card [data-add-card][data-id^='youth-']");
+  if (youthLesson) {
+    if (!document.querySelector('meta[name="viewport"]')) {
+      const viewport = document.createElement("meta");
+      viewport.name = "viewport";
+      viewport.content = "width=device-width, initial-scale=1";
+      document.head.append(viewport);
+    }
+    import("./youth/working-card.js")
+      .then(module => module.presentLesson(youthLesson))
+      .catch(() => console.warn("Youth lesson placement unavailable"));
+  }
+
   const KEY = "sandman_clipboard_v1";
   const SESSION_FILTER_KEY = "sandman_clipboard_filter_v1";
 
@@ -225,7 +239,13 @@ function cardAllowedForSession(card) {
       ? "Back to All-In-One"
       : "Back to Clipboard 2.0";
 
-  addBtn.replaceWith(link);
+  if (youthLesson === addBtn) {
+    // Keep the original data attributes available to getCardFromButton on click.
+    addBtn.hidden = true;
+    addBtn.after(link);
+  } else {
+    addBtn.replaceWith(link);
+  }
 }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -331,7 +351,8 @@ const cleanLane =
   String(card.lane || "").toLowerCase().trim();
 
 const existsInLane = current.some(c =>
-  String(c.id || "") === String(card.id || "") &&
+  (String(c.id || "") === String(card.id || "") ||
+    (youthLesson && c.id === card.href)) &&
   String(c.lane || "").toLowerCase().trim() === cleanLane
 );
 

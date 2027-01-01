@@ -25,11 +25,6 @@ function renderPlacement(name, entries, placement, catalog) {
     link.className = "placement-card";
     if (entry.originalCardPath !== "public" + entry.href) throw Error("Card URL mismatch");
     link.href = entry.href;
-    link.addEventListener("click", event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      catalog.open(entry.cardId);
-    });
     link.innerHTML = `<strong></strong><span></span>`;
     link.querySelector("strong").textContent = entry.number + " · " + entry.skillTitle;
     link.querySelector("span").textContent = "Open Coach Card";
@@ -42,6 +37,15 @@ function renderPlacement(name, entries, placement, catalog) {
 
 async function render() {
   if (!root) return;
+  // Return to the list actually used. Direct visits keep the Youth fallback.
+  const back = document.querySelector(".curriculum-back");
+  if (back && document.referrer) {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin && /^\/coaches\/cards\/master\/(index\.html)?$/.test(from.pathname)) {
+      back.href = "/coaches/cards/master/";
+      back.textContent = "← Master Cards";
+    }
+  }
   const response = await fetch(root.dataset.manifest);
   if (!response.ok) throw new Error(`Placement manifest unavailable (${response.status})`);
   const manifest = await response.json();
