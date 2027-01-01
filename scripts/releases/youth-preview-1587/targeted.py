@@ -5,9 +5,10 @@ from urllib.parse import urlencode
 from urllib.request import Request
 from urllib.error import HTTPError
 import release as r
+import recovery_fixtures as fixtures
 
 ACTION='youth-preview-1587-stage'
-APPROVAL='STAGE_YOUTH_1587_97_TARGETED'
+APPROVAL='STAGE_YOUTH_1587_99_TWO_FIXTURES'
 NAME=r.NAME
 P=r.PROJECT
 TARGET=r.REGION+'/functions/'+NAME
@@ -37,6 +38,16 @@ BASELINE={
 }
 RULESET='projects/sandman-combat-staging/rulesets/5972a9cc-aeb9-44fd-960c-9f19f2939ce8'
 FUNCTION_DIGEST='36ea231a712f2bf7e3fbc3a9cfb49e9bdb290da2d05c78ed3077842aaf1776be'
+INVENTORY99=json.loads(Path(__file__).with_name('inventory99.json').read_text())
+def verify_inventory(rows):
+    pins=INVENTORY99
+    need(pins['receiptDigest']=='2b6b11364b2d74507b2e6a3819a35c51053aa646290e36252156dec364425330' and pins['fluctuatingFunction']=='recordEnrollmentIntakeInvite' and pins['count']==84 and set(pins['acceptedAggregateDigests'])=={FUNCTION_DIGEST,'c5c5b7e2067475eb85ffa54df6ff51d8b2b03d55d4a506966c400e4e24789191'},'Wrong #99 receipt')
+    need(len(rows)==84 and r.digest(rows) in pins['acceptedAggregateDigests'],'Functions inventory not one of two reviewed #99 snapshots')
+    need(set(rows)=={r.REGION+'/functions/'+n for n in pins['perFunctionDigests']},'Function names differ')
+    for name,digest in pins['perFunctionDigests'].items():
+        if name==pins['fluctuatingFunction']:continue
+        need(r.digest(rows[r.REGION+'/functions/'+name])==digest,'Unrelated function inventory changed: '+name)
+
 ARCHIVE_DIGEST='9c0036a0f7f9081502379aa6bb1d214a53e52c89baaa4ffaad773bc3ab985410'
 need=r.need
 
@@ -145,6 +156,7 @@ def accepts(work,tokens,own,other,expected):
     deny('coach',{'view':'coach','discipline':'boxing','location':'santa-ynez-valley'})
     deny('coach',{'view':'coach','discipline':'wrestling','location':'not-assigned'})
     ok('athlete',youth,expected['athlete'])
+    ok('other_owner',youth|{'athleteId':other},expected['athlete'])
     ok('athlete',youth|{'cardId':expected['detail']['cards'][0]['id']},expected['detail'])
     for discipline in ('boxing','wrestling','muay-thai'):
         ok('admin',{'view':'admin','discipline':discipline},count=121)
@@ -167,14 +179,15 @@ def install(work,receipt):
     cfg=runtime_config()
     snapshot,rows=r.hosting_snapshot(p);need(snapshot==BASELINE,'#97 Hosting baseline changed')
     need(r.json_get(r.RULES,p)['rulesetName']==RULESET,'Rules changed')
-    original=current_functions(f);need(len(original)==84 and r.digest(original)==FUNCTION_DIGEST,'#97 Functions baseline changed')
+    original=current_functions(f);verify_inventory(original)
     function_absent(f,p)
     remaining={k:v for k,v in r.PINS['deps'].items() if k not in EXTRA}
     public_assets(remaining)
     plan,blobs=overlay(rows,work)
     try:
-        tokens,own,other,profile=verified_fixtures(p,cfg)
-        expected=expected_policy(work,profile)
+        tokens,fixture_docs=fixtures.plan(r,post_json,p,cfg)
+        own,other=fixtures.IDS
+        expected=expected_policy(work,fixture_docs[own])
     except Exception:
         log('BLOCKED_EXISTING_SYNTHETIC_FIXTURE_PROOF',recordsWritten=0,productionTouched=False)
         raise
@@ -185,12 +198,15 @@ def install(work,receipt):
     need(any('cloudfunctions.functions.sourceCodeGet' in api.permission_probe(t,ready.PROJECT_IAM,{'cloudfunctions.functions.sourceCodeGet'}) for t in (f,p)),'Source readback unavailable')
     def unchanged():
         need(r.hosting_snapshot(p)[0]==BASELINE and r.json_get(r.RULES,p)['rulesetName']==RULESET,'Hosting or Rules drift')
-    unchanged();need(current_functions(f)==original,'Functions drift');function_absent(f,p)
-    log('PASS_PREWRITE_FIXTURES_AND_BASELINE',rollback=BASELINE['version'],files=14,functions=1)
+    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
+    ready.require_permissions(p,ready.PROJECT_IAM,{'datastore.entities.create','datastore.entities.get'})
+    log('PASS_PREWRITE_SYNTHETIC_ACCOUNTS_AND_BASELINE',rollback=BASELINE['version'],files=14,functions=1,fixtureRecords=2,recordsWritten=0)
+    fixtures.create(r,p,fixture_docs,guard,log)
+    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
     raw=(work/'source.zip').read_bytes()
     upload=api.request(f,r.CF+r.REGION+'/functions:generateUploadUrl','POST',{'environment':'GEN_2'})
     slot=helper.source_slot(upload);api.upload_gen2_source(upload,raw)
-    unchanged();need(current_functions(f)==original,'Functions drift');function_absent(f,p)
+    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
     body={'name':TARGET,'environment':'GEN_2','buildConfig':{'runtime':'nodejs22','entryPoint':NAME,'source':{'storageSource':slot},'serviceAccount':f'projects/{P}/serviceAccounts/{BUILDER}'},'serviceConfig':{'serviceAccountEmail':RUNTIME,'availableMemory':'256Mi','availableCpu':'1','timeoutSeconds':60,'maxInstanceCount':10,'maxInstanceRequestConcurrency':80,'ingressSettings':'ALLOW_ALL'},'labels':{'sandman-youth-preview':'1587'}}
     op=api.request(f,r.CF+r.REGION+'/functions?functionId='+NAME,'POST',body)
     log('creating-isolated-callable',operation=op['name'])
@@ -199,7 +215,7 @@ def install(work,receipt):
     need(row['name']==TARGET and row['state']=='ACTIVE' and row['environment']=='GEN_2' and not row.get('eventTrigger') and b['entryPoint']==NAME and b['runtime']=='nodejs22' and b['serviceAccount']==f'projects/{P}/serviceAccounts/{BUILDER}' and s['serviceAccountEmail']==RUNTIME,'Unexpected callable configuration')
     need(s['service'] in {r.REGION+'/services/'+NAME.lower(),'projects/'+r.PROJECT_NUMBER+'/locations/us-central1/services/'+NAME.lower()},'Unexpected Cloud Run service')
     def function_scope():
-        now=current_functions(f);need(set(now)==set(original)|{TARGET} and all(now[k]==v for k,v in original.items()),'Unrelated Function changed')
+        now=current_functions(f);need(set(now)==set(original)|{TARGET},'Unrelated Function names changed');verify_inventory({k:v for k,v in now.items() if k!=TARGET})
     function_scope()
     archive=helper.capture_archive_at((f,p),r.CF+TARGET,b['sourceProvenance']['resolvedStorageSource'])
     need(helper.archive_files(archive)==helper.archive_files(raw),'Deployed archive differs')
@@ -211,6 +227,7 @@ def install(work,receipt):
         subprocess.run(['gcloud','run','services','update',NAME.lower(),'--project='+P,'--region=us-central1','--no-invoker-iam-check','--quiet'],env={**os.environ,'CLOUDSDK_AUTH_ACCESS_TOKEN':p},stdout=subprocess.DEVNULL,check=True)
     live=api.request(p,r.RUN)
     need(live.get('invokerIamDisabled') is True and live.get('latestReadyRevision')==service.get('latestReadyRevision'),'Unexpected transport config')
+    fixtures.verify_existing(r,p,fixture_docs)
     accepts(work,tokens,own,other,expected);log('PASS_AUTHENTICATED_CALLABLE')
     unchanged();function_scope()
     config=r.json_get(r.HOSTING+BASELINE['version'].removeprefix('sites/'+P),p)['config']
@@ -232,10 +249,11 @@ def install(work,receipt):
         unchanged();function_scope()
         helper.publish_hosting(p,BASELINE['release'],version)
         public_assets(HOSTING|remaining)
+        fixtures.verify_existing(r,p,fixture_docs)
         accepts(work,tokens,own,other,expected)
         now,actual=r.hosting_snapshot(p);need(now['version']==version and actual==plan and now['configDigest']==BASELINE['configDigest'],'Final Hosting differs')
         function_scope();need(r.json_get(r.RULES,p)['rulesetName']==RULESET,'Rules drift')
-        log('PASS_TARGETED_STAGING_ONLY',version=version,recordsWritten=0,productionTouched=False,browserVerified=False)
+        log('PASS_TARGETED_STAGING_ONLY',version=version,recordsWritten=2,productionTouched=False,browserVerified=False)
     except BaseException:
         now,_=r.hosting_snapshot(p)
         if now['version']==version:
@@ -243,10 +261,20 @@ def install(work,receipt):
             rolled,_=r.hosting_snapshot(p)
             need(rolled['version']==BASELINE['version'] and rolled['inventoryDigest']==BASELINE['inventoryDigest'],'Rollback verification failed')
             log('hosting-rollback-verified',retainedNewCallable=NAME)
-        log('STOP_NO_RETRY',productionTouched=False)
+        log('STOP_NO_RETRY',retainedSyntheticFixtures=2,productionTouched=False)
         raise
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='package':package(Path(sys.argv[2]).resolve())
-    elif len(sys.argv)==4 and sys.argv[1]=='install':install(Path(sys.argv[2]).resolve(),Path(sys.argv[3]).resolve())
+    elif len(sys.argv)==4 and sys.argv[1]=='install':
+        guard(os.environ)
+        work=Path(sys.argv[2]).resolve();receipt=Path(sys.argv[3]).resolve()
+        need(not receipt.exists(),'Fresh receipt required')
+        receipt.write_text(json.dumps({'event':'START_RECOVERY','project':P,'recordsWritten':0,'productionTouched':False})+'\n')
+        try:install(work,receipt)
+        except BaseException:
+            events=[json.loads(line)['event'] for line in receipt.read_text().splitlines()]
+            state='two_verified' if 'PASS_TWO_SYNTHETIC_FIXTURES_CREATED' in events else 'commit_unverified' if 'SYNTHETIC_FIXTURE_COMMIT_REQUESTED' in events else 'none'
+            with receipt.open('a') as out:out.write(json.dumps({'event':'STOP_NO_RETRY','project':P,'syntheticRecordStatus':state,'productionTouched':False})+'\n')
+            raise
     else:raise SystemExit('Unexpected targeted staging command')

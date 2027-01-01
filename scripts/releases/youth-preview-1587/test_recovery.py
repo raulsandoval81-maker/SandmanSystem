@@ -1,0 +1,45 @@
+import json,os,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import recovery_fixtures as x
+import targeted as t
+import release as r
+class RecoveryTests(unittest.TestCase):
+    def roles(self):
+        return {k:{'uid':'staging-'+k,'email':k+'@example.invalid'} for k in x.ROLES}
+    def test_create_only_two_exact_paths(self):
+        docs=x.profiles(self.roles());body=x.body(docs)
+        self.assertEqual(len(body['writes']),2)
+        for id,w in zip(x.IDS,body['writes']):
+            self.assertEqual(w['update']['name'],x.PREFIX+'athletes/'+id)
+            self.assertEqual(w['currentDocument'],{'exists':False})
+        self.assertNotEqual(docs[x.IDS[0]]['authUid'],docs[x.IDS[1]]['authUid'])
+        with self.assertRaises(RuntimeError):x.body(docs|{'another':{}})
+        with self.assertRaises(RuntimeError):x.body(docs|{x.IDS[0]:docs[x.IDS[0]]|{'xp':100}})
+    def test_collision_or_wrong_guard_never_writes(self):
+        with patch.object(r,'get',return_value=(200,b'{}')),patch.object(r.OPENER,'open') as call:
+            with self.assertRaisesRegex(RuntimeError,'not absent'):x.create(r,'token',x.profiles(self.roles()),lambda e:None,lambda *a,**kw:None)
+            call.assert_not_called()
+        with patch.object(r.OPENER,'open') as call:
+            with self.assertRaises(RuntimeError):x.create(r,'token',x.profiles(self.roles()),t.guard,lambda *a,**kw:None)
+            call.assert_not_called()
+    def test_pin_exact_two_snapshots_and_all_unrelated_functions(self):
+        pins=t.INVENTORY99
+        names=pins['perFunctionDigests'];rows={r.REGION+'/functions/'+n:{'name':n} for n in names}
+        def dg(obj):
+            if obj is rows:return pins['acceptedAggregateDigests'][1]
+            return names[obj['name']]
+        with patch.object(r,'digest',side_effect=dg):t.verify_inventory(rows)
+        def wrong(obj):
+            if obj is rows:return pins['acceptedAggregateDigests'][1]
+            return 'unexpected' if obj['name']!=pins['fluctuatingFunction'] else names[obj['name']]
+        with patch.object(r,'digest',side_effect=wrong),self.assertRaises(RuntimeError):t.verify_inventory(rows)
+        with patch.object(r,'digest',return_value='third-unreviewed-value'),self.assertRaises(RuntimeError):t.verify_inventory(rows)
+    def test_synthetic_manifest_explicit_distinct_existing_roles(self):
+        roles=self.roles();roles['athlete']['uid']=x.LEGACY[0]
+        manifest={'roles':roles,'ownAthlete':x.LEGACY[0],'otherAthlete':x.LEGACY[1]}
+        env={'P0_STAGING_FIXTURES':json.dumps(manifest),'P0_STAGING_PASSWORD':'synthetic-test-password'}
+        self.assertEqual(x.manifest(env)[0],roles)
+        manifest['otherAthlete']='real-athlete'
+        with self.assertRaises(RuntimeError):x.manifest(env|{'P0_STAGING_FIXTURES':json.dumps(manifest)})
+if __name__=='__main__':unittest.main()

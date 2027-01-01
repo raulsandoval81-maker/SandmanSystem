@@ -75,3 +75,36 @@ whether both athlete document IDs meet the explicit F8 contract, and a
 fixed proof failure category. It emits no fixture IDs, credentials, tokens,
 personal data, or raw function environment variables. A legacy P0 manifest
 will not be silently accepted or used to create records.
+
+### Focused recovery following diagnostic #99
+
+The installation action's approval token is now
+`STAGE_YOUTH_1587_99_TWO_FIXTURES`; the prior token is rejected.
+The protected run still targets the exact 14 Hosting assets and isolated
+callable from #1587, with the same Hosting and Rules pins. The only permitted
+Functions inventory variants are the two complete observed #99 digests.
+Every unrelated function's per-entry digest is pinned; the fluctuating
+enrollment function may vary only when the whole 84-function digest equals
+one of those two observations. No broad normalization or refresh is allowed.
+
+The diagnostic established the legacy P0 athlete identifiers are incompatible
+with the Youth callable's F8 contract. Before any cloud resource write,
+verify the existing synthetic owner, parent, Coach, and Admin accounts and
+their staging-only token claims, legacy synthetic records, Coach location,
+all original release/permission checks, and both new IDs absent. Use the
+parent account as the independent synthetic owner of the second test record;
+it is not granted a new guardian relationship. The two exact paths
+`athletes/F8_STAGING_YOUTH1587_OWNER` and
+`athletes/F8_STAGING_YOUTH1587_UNRELATED` are atomically created with
+exists:false preconditions. Both have artificial T0 Wrestling fixture
+fields and no XP, billing, attendance, or promotion history. Existing
+accounts and documents are not modified. Read-back must match exactly.
+
+Only after that proof may the old installer create the absent callable
+and publish the same overlay. Test both independent signed-in owners and
+denial for the unrelated record and locked card. Keep the two synthetic
+fixtures for later browser verification, even if a subsequent step stops;
+receipt states whether their create was confirmed, unverified, or absent.
+No automatic retry, global IAM or Rules changes, production access, or
+real athlete changes. No staging run or fixture creation authorized by
+merging this tooling; separately approved dispatch and reviewer gate required.

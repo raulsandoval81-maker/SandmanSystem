@@ -2963,7 +2963,7 @@ jobs:
           if-no-files-found: warn
 
   youth-preview-1587-stage:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'youth-preview-1587-stage' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGE_YOUTH_1587_97_TARGETED'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'youth-preview-1587-stage' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGE_YOUTH_1587_99_TWO_FIXTURES'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 35
@@ -3008,7 +3008,7 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
       - uses: google-github-actions/setup-gcloud@v3
-      - name: Verify existing fixtures and install only the approved staging overlay
+      - name: Verify existing synthetic accounts, create exactly two F8 fixtures, and install approved staging overlay
         env:
           STAGE_FUNCTION_TOKEN: ${{ steps.function-reader.outputs.access_token }}
           STAGE_PUBLISHER_TOKEN: ${{ steps.hosting-reader.outputs.access_token }}
