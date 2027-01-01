@@ -58,3 +58,20 @@ No dispatch, environment/secret edits, or cloud writes are part of this draft.
   failure occurs after creation; never silently delete or retry it.
 * Browser UI acceptance remains a distinct follow-up; automated callable
   acceptance is not a claim that live phone and desktop behavior passed.
+
+### Read-only diagnosis of #98
+
+The existing protected inspection action now records a redacted diagnostic
+receipt for the two independent baseline/fixture blockers. It retains the
+original fail-closed inspection status; it never changes the targeted
+installer, re-pins a baseline, writes records, or dispatches any other job.
+The #97 receipt contains only an aggregate Functions digest, not per-function
+digests. Consequently the diagnostic reports the current count, aggregate,
+per-function digests and sanitized update metadata, recent update candidates,
+and differences across two reads; it cannot assert a precise #97 per-function
+delta without historical evidence. The synthetic manifest check reports only
+role-shape categories, distinctness, password availability (boolean),
+whether both athlete document IDs meet the explicit F8 contract, and a
+fixed proof failure category. It emits no fixture IDs, credentials, tokens,
+personal data, or raw function environment variables. A legacy P0 manifest
+will not be silently accepted or used to create records.

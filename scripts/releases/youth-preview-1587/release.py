@@ -187,11 +187,21 @@ def inspect(work,receipt):
     issues=compare_hosting(rows,lambda path:get(ORIGIN+path.removesuffix('index.html')+'?preview1587='+str(time.time_ns())))
     for url,tok in [(CF+REGION+'/functions/'+NAME,deployer),('https://cloudfunctions.googleapis.com/v1/'+REGION+'/functions/'+NAME,deployer),(RUN,publisher)]:
         if get(url,tok)[0]!=404:issues.append('Target Function or Cloud Run is present or access is unverified')
-    try:fixture_proof(publisher)
-    except Exception:issues.append('Protected synthetic Youth/Coach/Admin fixture proof unavailable')
+    # #98 halted at the aggregate inventory check. Report both diagnostics
+    # independently so one blocker cannot hide the other.
+    import diagnose
+    import sys
+    module=sys.modules[__name__]
+    try:inventory_diagnostic=diagnose.functions(module,entries,deployer)
+    except Exception:inventory_diagnostic={'stableAcrossReads':False,'error':'inventory_readback_unverified'}
+    fixture_diagnostic=diagnose.fixture_diagnosis(module,work,publisher)
+    if fixture_diagnostic.get('proof')!='passed_existing_record_proof' or fixture_diagnostic.get('authProof')!='passed_staging_auth_and_access_fixture':
+        issues.append('Protected synthetic Youth/Coach/Admin fixture proof unavailable')
+    if not inventory_diagnostic['stableAcrossReads']:issues.append('Functions inventory readback unstable or unavailable')
+    if inventory_diagnostic.get('matchesPrior') is False:issues.append('Functions inventory differs from #97 aggregate')
     latest,_=hosting_snapshot(publisher)
     need(latest==snapshot and json_get(RULES,publisher)['rulesetName']==rules,'Staging changed during inspection')
-    evidence={'application':APP,'project':PROJECT,'hosting':snapshot,'ruleset':rules,'functionCount':len(entries),'functionInventoryDigest':digest(entries),'archiveDigest':sha((work/'source.zip').read_bytes()),'candidatePaths':sorted(pathof(p) for p in PINS['hosting']),'dependencyCount':len(PINS['deps']),'status':'BLOCKED_STAGING_BASELINE_OR_FIXTURES' if issues else 'PASS_STAGING_PREVIEW_PREFLIGHT_READ_ONLY','issues':issues,'recordsWritten':0,'productionTouched':False}
+    evidence={'application':APP,'project':PROJECT,'hosting':snapshot,'ruleset':rules,'functionCount':len(entries),'functionInventoryDigest':digest(entries),'archiveDigest':sha((work/'source.zip').read_bytes()),'candidatePaths':sorted(pathof(p) for p in PINS['hosting']),'dependencyCount':len(PINS['deps']),'status':'BLOCKED_STAGING_BASELINE_OR_FIXTURES' if issues else 'PASS_STAGING_PREVIEW_PREFLIGHT_READ_ONLY','issues':issues,'recordsWritten':0,'productionTouched':False,'diagnosticComplete':'error' not in inventory_diagnostic,'functionDiagnostic':inventory_diagnostic,'fixtureDiagnostic':fixture_diagnostic}
     receipt.write_text(json.dumps({'evidence':evidence,'reviewedDigest':digest(evidence)},indent=2)+'\n')
     print(evidence['status'],flush=True)
     for issue in issues:print(issue,flush=True)
