@@ -20,8 +20,11 @@ class RecoveryTests(unittest.TestCase):
         with patch.object(r,'get',return_value=(200,b'{}')),patch.object(r.OPENER,'open') as call:
             with self.assertRaisesRegex(RuntimeError,'not absent'):x.create(r,'token',x.profiles(self.roles()),lambda e:None,lambda *a,**kw:None)
             call.assert_not_called()
-        with patch.object(r.OPENER,'open') as call:
-            with self.assertRaises(RuntimeError):x.create(r,'token',x.profiles(self.roles()),t.guard,lambda *a,**kw:None)
+        # Deliberately deny the guard even inside the real authorized staging job.
+        # Assert exactly the authorization rejection, not an unrelated network error.
+        with patch.dict(os.environ,{},clear=True),patch.object(r.OPENER,'open') as call:
+            with self.assertRaisesRegex(RuntimeError,'Targeted staging approval missing'):
+                x.create(r,'token',x.profiles(self.roles()),t.guard,lambda *a,**kw:None)
             call.assert_not_called()
     def test_pin_exact_two_snapshots_and_all_unrelated_functions(self):
         pins=t.INVENTORY99
