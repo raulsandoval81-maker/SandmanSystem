@@ -6,6 +6,7 @@ from urllib.request import Request
 from urllib.error import HTTPError
 import release as r
 import recovery_fixtures as fixtures
+import stable_inventory as stable
 
 ACTION='youth-preview-1587-stage'
 APPROVAL='STAGE_YOUTH_1587_99_TWO_FIXTURES'
@@ -42,8 +43,9 @@ INVENTORY99=json.loads(Path(__file__).with_name('inventory99.json').read_text())
 def verify_inventory(rows):
     pins=INVENTORY99
     need(pins['receiptDigest']=='2b6b11364b2d74507b2e6a3819a35c51053aa646290e36252156dec364425330' and pins['fluctuatingFunction']=='recordEnrollmentIntakeInvite' and pins['count']==84 and set(pins['acceptedAggregateDigests'])=={FUNCTION_DIGEST,'c5c5b7e2067475eb85ffa54df6ff51d8b2b03d55d4a506966c400e4e24789191'},'Wrong #99 receipt')
-    need(len(rows)==84 and r.digest(rows) in pins['acceptedAggregateDigests'],'Functions inventory not one of two reviewed #99 snapshots')
+    need(len(rows)==84,'Functions inventory count differs from #99')
     need(set(rows)=={r.REGION+'/functions/'+n for n in pins['perFunctionDigests']},'Function names differ')
+    stable.identity(rows[stable.FUNCTION])
     for name,digest in pins['perFunctionDigests'].items():
         if name==pins['fluctuatingFunction']:continue
         need(r.digest(rows[r.REGION+'/functions/'+name])==digest,'Unrelated function inventory changed: '+name)
@@ -180,6 +182,11 @@ def install(work,receipt):
     snapshot,rows=r.hosting_snapshot(p);need(snapshot==BASELINE,'#97 Hosting baseline changed')
     need(r.json_get(r.RULES,p)['rulesetName']==RULESET,'Rules changed')
     original=current_functions(f);verify_inventory(original)
+    unrelated=stable.Proof(r,f,p)
+    proof=unrelated.verify(original[stable.FUNCTION])
+    log('PASS_83_PINNED_AND_ENROLLMENT_IDENTITY',**proof)
+    def check_original(rows):
+        verify_inventory(rows);unrelated.verify(rows[stable.FUNCTION])
     function_absent(f,p)
     remaining={k:v for k,v in r.PINS['deps'].items() if k not in EXTRA}
     public_assets(remaining)
@@ -198,15 +205,15 @@ def install(work,receipt):
     need(any('cloudfunctions.functions.sourceCodeGet' in api.permission_probe(t,ready.PROJECT_IAM,{'cloudfunctions.functions.sourceCodeGet'}) for t in (f,p)),'Source readback unavailable')
     def unchanged():
         need(r.hosting_snapshot(p)[0]==BASELINE and r.json_get(r.RULES,p)['rulesetName']==RULESET,'Hosting or Rules drift')
-    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
+    unchanged();check_original(current_functions(f));function_absent(f,p)
     ready.require_permissions(p,ready.PROJECT_IAM,{'datastore.entities.create','datastore.entities.get'})
     log('PASS_PREWRITE_SYNTHETIC_ACCOUNTS_AND_BASELINE',rollback=BASELINE['version'],files=14,functions=1,fixtureRecords=2,recordsWritten=0)
     fixtures.create(r,p,fixture_docs,guard,log)
-    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
+    unchanged();check_original(current_functions(f));function_absent(f,p)
     raw=(work/'source.zip').read_bytes()
     upload=api.request(f,r.CF+r.REGION+'/functions:generateUploadUrl','POST',{'environment':'GEN_2'})
     slot=helper.source_slot(upload);api.upload_gen2_source(upload,raw)
-    unchanged();verify_inventory(current_functions(f));function_absent(f,p)
+    unchanged();check_original(current_functions(f));function_absent(f,p)
     body={'name':TARGET,'environment':'GEN_2','buildConfig':{'runtime':'nodejs22','entryPoint':NAME,'source':{'storageSource':slot},'serviceAccount':f'projects/{P}/serviceAccounts/{BUILDER}'},'serviceConfig':{'serviceAccountEmail':RUNTIME,'availableMemory':'256Mi','availableCpu':'1','timeoutSeconds':60,'maxInstanceCount':10,'maxInstanceRequestConcurrency':80,'ingressSettings':'ALLOW_ALL'},'labels':{'sandman-youth-preview':'1587'}}
     op=api.request(f,r.CF+r.REGION+'/functions?functionId='+NAME,'POST',body)
     log('creating-isolated-callable',operation=op['name'])
@@ -215,7 +222,7 @@ def install(work,receipt):
     need(row['name']==TARGET and row['state']=='ACTIVE' and row['environment']=='GEN_2' and not row.get('eventTrigger') and b['entryPoint']==NAME and b['runtime']=='nodejs22' and b['serviceAccount']==f'projects/{P}/serviceAccounts/{BUILDER}' and s['serviceAccountEmail']==RUNTIME,'Unexpected callable configuration')
     need(s['service'] in {r.REGION+'/services/'+NAME.lower(),'projects/'+r.PROJECT_NUMBER+'/locations/us-central1/services/'+NAME.lower()},'Unexpected Cloud Run service')
     def function_scope():
-        now=current_functions(f);need(set(now)==set(original)|{TARGET},'Unrelated Function names changed');verify_inventory({k:v for k,v in now.items() if k!=TARGET})
+        now=current_functions(f);need(set(now)==set(original)|{TARGET},'Unrelated Function names changed');check_original({k:v for k,v in now.items() if k!=TARGET})
     function_scope()
     archive=helper.capture_archive_at((f,p),r.CF+TARGET,b['sourceProvenance']['resolvedStorageSource'])
     need(helper.archive_files(archive)==helper.archive_files(raw),'Deployed archive differs')

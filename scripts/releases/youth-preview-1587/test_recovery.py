@@ -26,18 +26,16 @@ class RecoveryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'Targeted staging approval missing'):
                 x.create(r,'token',x.profiles(self.roles()),t.guard,lambda *a,**kw:None)
             call.assert_not_called()
-    def test_pin_exact_two_snapshots_and_all_unrelated_functions(self):
+    def test_pin_83_exact_entries_while_enrollment_is_separately_checked(self):
         pins=t.INVENTORY99
         names=pins['perFunctionDigests'];rows={r.REGION+'/functions/'+n:{'name':n} for n in names}
-        def dg(obj):
-            if obj is rows:return pins['acceptedAggregateDigests'][1]
-            return names[obj['name']]
-        with patch.object(r,'digest',side_effect=dg):t.verify_inventory(rows)
-        def wrong(obj):
-            if obj is rows:return pins['acceptedAggregateDigests'][1]
-            return 'unexpected' if obj['name']!=pins['fluctuatingFunction'] else names[obj['name']]
-        with patch.object(r,'digest',side_effect=wrong),self.assertRaises(RuntimeError):t.verify_inventory(rows)
-        with patch.object(r,'digest',return_value='third-unreviewed-value'),self.assertRaises(RuntimeError):t.verify_inventory(rows)
+        def dg(obj):return names[obj['name']]
+        with patch.object(r,'digest',side_effect=dg),patch.object(t.stable,'identity') as proof:
+            t.verify_inventory(rows)
+            proof.assert_called_once_with(rows[t.stable.FUNCTION])
+        def wrong(obj):return 'unexpected' if obj['name']!=pins['fluctuatingFunction'] else names[obj['name']]
+        with patch.object(r,'digest',side_effect=wrong),patch.object(t.stable,'identity'),self.assertRaises(RuntimeError):t.verify_inventory(rows)
+        with patch.object(r,'digest',side_effect=dg),patch.object(t.stable,'identity',side_effect=RuntimeError('deployment drift')),self.assertRaisesRegex(RuntimeError,'deployment drift'):t.verify_inventory(rows)
     def test_synthetic_manifest_explicit_distinct_existing_roles(self):
         roles=self.roles();roles['athlete']['uid']=x.LEGACY[0]
         manifest={'roles':roles,'ownAthlete':x.LEGACY[0],'otherAthlete':x.LEGACY[1]}

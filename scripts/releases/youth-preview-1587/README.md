@@ -108,3 +108,27 @@ receipt states whether their create was confirmed, unverified, or absent.
 No automatic retry, global IAM or Rules changes, production access, or
 real athlete changes. No staging run or fixture creation authorized by
 merging this tooling; separately approved dispatch and reviewer gate required.
+
+### Stable Function baseline following #101
+
+Run #101 established that enumerating whole raw inventory hashes is not
+reliable. The new baseline still requires all 84 expected Function names
+and the exact #99 per-Function hashes for the 83 unaffected entries.
+The one fluctuating enrollment Function must retain its known #99 ACTIVE
+Gen2 revision, runtime and deployment update time. Instead of accepting
+arbitrary different raw list hashes or ignoring that Function, independently
+read its exact Function and Cloud Run service plus both resource-level IAM
+policies; require the pinned revision on the live service and the same
+immutable staging source object generation in list and direct reads.
+Compare full direct Function configuration, stable Cloud Run configuration
+and resource IAM digests before any write and at each existing release
+checkpoint. Only normalize specifically keyed unordered secret configuration
+collections and IAM member/binding ordering; exclude Cloud Run health
+messages from the configuration fingerprint while requiring its healthy,
+non-reconciling pinned revision. No change to source, configuration, IAM,
+other Function fingerprints or name inventory is accepted. Missing read
+permissions fail closed. No raw credentials/configuration are emitted.
+
+This changes only how the unrelated Function baseline is verified.
+The same two-fixture create-only guard, application/Hosting ZIP, Rules pin,
+reviewer gate, and release/rollback steps remain unchanged.
