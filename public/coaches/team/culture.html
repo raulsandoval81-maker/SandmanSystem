@@ -17,25 +17,20 @@
     .fear-heading p,.fear-help{margin:0;color:var(--coach-shell-muted);font-size:.9rem;line-height:1.5}
     .fear-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:none;padding:8px 12px;border:1px solid var(--coach-shell-line);border-radius:999px;color:var(--coach-shell-text);background:var(--coach-shell-panel);font-weight:750;font-size:.83rem;text-decoration:none}
     .fear-tracks{display:grid;gap:10px}
-    .fear-track,.fear-reference{border:1px solid var(--coach-shell-line);border-radius:14px;background:var(--coach-shell-panel);min-width:0}
-    .fear-track summary,.fear-reference summary{cursor:pointer;min-height:48px;padding:14px;font-weight:800;color:var(--coach-shell-text);line-height:1.4}
-    .fear-track summary span{color:var(--fear-accent);font-weight:750}
-    .fear-track summary small{display:inline-block;margin-inline-start:.45rem;font-weight:500;color:var(--coach-shell-muted)}
+    .fear-track{border:1px solid var(--coach-shell-line);border-radius:14px;background:var(--coach-shell-panel);min-width:0}
+    .fear-track h2{margin:0;padding:14px;font-size:1.1rem;font-weight:800;color:var(--coach-shell-text);line-height:1.4}
+    .fear-track h2 span{color:var(--fear-accent);font-weight:750}
+    .fear-track h2 small{display:inline-block;margin-inline-start:.45rem;font-weight:500;color:var(--coach-shell-muted)}
     .fear-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 12px 12px}
     .fear-packet{display:flex;flex-direction:column;gap:8px;min-height:108px;min-width:0;padding:13px 12px;border:1px solid var(--coach-shell-line);border-radius:10px;background:var(--coach-shell-panel);color:var(--coach-shell-text);text-decoration:none;overflow-wrap:anywhere}
     .fear-packet strong{color:var(--fear-accent);font-size:1.08rem}
     .fear-packet small{font-size:.8rem;color:var(--coach-shell-muted);line-height:1.4}
     .fear-packet span{margin-top:auto;font-size:.8rem;font-weight:700}
     .fear-packet:hover,.fear-back:hover{border-color:var(--coach-shell-gold)}
-    .fear-page a:focus-visible,.fear-page summary:focus-visible{outline:2px solid var(--coach-shell-gold);outline-offset:2px}
+    .fear-page a:focus-visible{outline:2px solid var(--coach-shell-gold);outline-offset:2px}
     .fear-help{margin:12px 2px 18px}
-    .fear-reference{margin-top:18px}
-    .fear-reference-body{padding:0 12px 12px}
-    .fear-reference .culture-hero,.fear-reference .doctrine-banner,.fear-reference .culture-footer{background:var(--coach-shell-panel);color:var(--coach-shell-text);border-color:var(--coach-shell-line)}
-    .fear-reference .culture-hero h2,.fear-reference .doctrine-banner h2,.fear-reference .culture-footer h2{color:var(--fear-accent)}
-    .fear-reference .culture-hero p,.fear-reference .culture-footer p,.fear-reference .doctrine-banner p{color:var(--coach-shell-muted)}
     @media(max-width:1100px){.fear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:425px){.fear-grid{grid-template-columns:1fr}.fear-packet{min-height:88px}.fear-track summary small{margin-inline-start:0;display:block}.fear-reference-body .grid{grid-template-columns:1fr}}
+    @media(max-width:425px){.fear-grid{grid-template-columns:1fr}.fear-packet{min-height:88px}.fear-track h2 small{margin-inline-start:0;display:block}}
   </style>
 </head>
 
@@ -47,148 +42,26 @@
     <a class="fear-back" href="/coaches/team/">← Back</a>
   </header>
   <section class="fear-tracks" aria-label="Printable F.E.A.R. lessons">
-    <details class="fear-track" name="fear-age" id="fear-youth">
-      <summary><span>Youth</span> <small>Road to Champion · 12 lessons</small></summary>
+    <section class="fear-track" id="fear-youth" aria-labelledby="fear-youth-title">
+      <h2 id="fear-youth-title"><span>Road to Champion</span> <small>Youth · 12 lessons</small></h2>
       <div class="fear-grid">
         <a class="fear-packet" href="/coaches/team/lessons/youth/focus.pdf" target="_blank" rel="noopener"><strong>Focus</strong><small>Attention · Distractions · Staying present</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/youth/effort.pdf" target="_blank" rel="noopener"><strong>Effort</strong><small>Finishing work · Overcoming difficulty · Consistency</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/youth/attitude.pdf" target="_blank" rel="noopener"><strong>Attitude</strong><small>Emotional reset · Receiving correction · Setbacks</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/youth/respect.pdf" target="_blank" rel="noopener"><strong>Respect</strong><small>Accountability · Teammates · Boundaries</small><span>Print 3 lessons · PDF ↗</span></a>
       </div>
-    </details>
-    <details class="fear-track" name="fear-age" id="fear-teen">
-      <summary><span>Teen</span> <small>Path to Legend · 12 lessons</small></summary>
+    </section>
+    <section class="fear-track" id="fear-teen" aria-labelledby="fear-teen-title">
+      <h2 id="fear-teen-title"><span>Path to Legend</span> <small>Teen · 12 lessons</small></h2>
       <div class="fear-grid">
         <a class="fear-packet" href="/coaches/team/lessons/teen/focus.pdf" target="_blank" rel="noopener"><strong>Focus</strong><small>Attention · Distractions · Staying present</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/teen/effort.pdf" target="_blank" rel="noopener"><strong>Effort</strong><small>Finishing work · Overcoming difficulty · Consistency</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/teen/attitude.pdf" target="_blank" rel="noopener"><strong>Attitude</strong><small>Emotional reset · Receiving correction · Setbacks</small><span>Print 3 lessons · PDF ↗</span></a>
         <a class="fear-packet" href="/coaches/team/lessons/teen/respect.pdf" target="_blank" rel="noopener"><strong>Respect</strong><small>Accountability · Teammates · Boundaries</small><span>Print 3 lessons · PDF ↗</span></a>
       </div>
-    </details>
+    </section>
   </section>
   <p class="fear-help">Choose the age track and standard, then print all three lessons or the page you need. Use a brief, supervised paper-and-pencil reflection, review it together, then return to training when ready.</p>
-  <details class="fear-reference">
-    <summary>The Sandman Way · Culture reference</summary>
-    <div class="fear-reference-body">
-<header class="culture-hero">
-    <div class="kicker">Sandman Team Culture</div>
-    <h2>The Sandman Way</h2>
-    <p>
-      Culture is the standard we live before, during, and after training.
-      It is how athletes learn to carry themselves in the room, in sport,
-      and in life.
-    </p>
-  </header>
-
-  <section class="doctrine-banner">
-    <h2>Life is F.E.A.R.</h2>
-    <p>Focus · Effort · Attitude · Respect</p>
-  </section>
-
-  <section class="card">
-    <h2>Rules of Life</h2>
-
-    <div class="grid four">
-      <div class="culture-block">
-        <span>F</span>
-        <h3>Focus</h3>
-        <p>Pay attention. Be present. Lock in.</p>
-      </div>
-
-      <div class="culture-block">
-        <span>E</span>
-        <h3>Effort</h3>
-        <p>Finish the work. No shortcuts.</p>
-      </div>
-
-      <div class="culture-block">
-        <span>A</span>
-        <h3>Attitude</h3>
-        <p>Choose how you show up.</p>
-      </div>
-
-      <div class="culture-block">
-        <span>R</span>
-        <h3>Respect</h3>
-        <p>Respect yourself, the room, the sport, and your people.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Creed · Code · Goal · Mission</h2>
-
-    <div class="grid four">
-      <div class="culture-block">
-        <h3>Creed</h3>
-        <p>To myself.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Code</h3>
-        <p>To the sport.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Goal</h3>
-        <p>To the now.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Mission</h3>
-        <p>To the future.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Identity System</h2>
-
-    <div class="grid three">
-      <div class="culture-block">
-        <h3>Badge</h3>
-        <p>History earned. Proof of work completed.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Shirt</h3>
-        <p>Current identity. The standard being represented now.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Belt</h3>
-        <p>Milestone reached. Earned, never handed out.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Development Lanes</h2>
-
-    <div class="grid three">
-      <div class="culture-block">
-        <h3>Combat</h3>
-        <p>Skill, competition, execution, and courage under pressure.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Strength</h3>
-        <p>Discipline, conditioning, resilience, and body development.</p>
-      </div>
-
-      <div class="culture-block">
-        <h3>Honor</h3>
-        <p>Character, leadership, service, and doing things the right way.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer class="culture-footer">
-    <h2>Everyone Starts at Zero.</h2>
-    <p>Every Step Is Earned. Heroes Build Heroes.</p>
-  </footer>
-    </div>
-  </details>
 </main>
 <script src="/coaches/_ui/coach-shell.js?v=4"></script>
 </body>
