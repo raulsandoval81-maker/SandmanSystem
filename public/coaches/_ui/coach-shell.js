@@ -12,9 +12,9 @@
     ["competition", ["/coaches/competition/", "/coaches/competition-schedule/", "/coaches/execution/arena-flow/", "/coaches/live/", "/coaches/arena-xp/", "/coaches/tools/coaches-event-log.html"]],
     ["practice", ["/coaches/practice/", "/coaches/execution/", "/coaches/attendance/", "/coaches/daily-xp/", "/coaches/cards/", "/coaches/curriculum/", "/coaches/conditioning/"]],
     ["athletes", ["/coaches/athletes/", "/coaches/xp/", "/coaches/lanes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
-    ["team", ["/coaches/team/", "/communications/coach/", "/coaches/support/", "/coaches/system/xp-corrections/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/"]],
+    ["team", ["/coaches/team/", "/communications/coach/", "/coaches/support/"]],
     ["emergency", ["/coaches/safety/"]],
-    ["system", ["/coaches/system/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/notes/", "/coaches/tools/"]],
+    ["system", ["/coaches/system/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/notes/", "/coaches/tools/"]],
     ["settings", ["/coaches/settings/"]],
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
@@ -24,7 +24,7 @@
   const navGroups = [
     { links: [["Coach Home", "/coaches/hub/", "home"]] },
     { label: "Coach Operations", links: [["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["Emergency Operations", "/coaches/safety/", "emergency"]]},
-
+    { label: "Coach Resources", links: [["System Operations", "/coaches/system/", "system"]]},
   ];
   // Practice is one guided lifecycle. Internal stages are intentionally not
   // exposed as free-standing navigation destinations.
