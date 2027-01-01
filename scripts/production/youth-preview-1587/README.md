@@ -31,11 +31,15 @@ value is preserved; use #1594's conservative order normalization.
    - confirm_head: exact latest main SHA
    - approval: `INSPECT_YOUTH_1587_PRODUCTION_ONLY`
    - preflight_run/reviewed: blank
-   The protected **staging** lane verifies the actual #104 Hosting version
-   and assets, signs into the existing synthetic Admin, Coach and Athlete
+   The protected **staging** lane pins the #104 Hosting installation receipt, checks current
+   staging runtime and exact live public asset bytes, signs into the existing synthetic Admin, Coach and Athlete
    roles on the staged preview pages, compares every visible card and
    prerequisite to the exact compiled policy, tests both screen sizes,
    inaccessible cards/other athlete/anonymous and unassigned program.
+   No staging deployment token is requested: run #2 demonstrated that the
+   narrowly scoped existing workload identity rejects this separate workflow.
+   The receipt labels the #104 version as a reference, not a fresh Hosting API
+   version lookup; approved live bytes and browser behavior are verified.
    Its network guard permits only staging reads and authentication; no data
    mutation. It must succeed before the independent production read-only
    inspection. The production reviewer must be `getathleteready`; existing

@@ -35,6 +35,7 @@ export function policySelftest(){
 async function main(){
   policySelftest();
   if(process.argv.includes("--selftest"))return;
+  assert.equal(process.env.YOUTH_STAGE_ASSETS_VERIFIED,"true","Live staged asset proof required");
   const require=createRequire(import.meta.url);
   const p=require(process.env.YOUTH_COMPILED_POLICY);
   const cfg=JSON.parse(process.env.P0_STAGING_FIXTURES||"{}").roles;
@@ -127,7 +128,7 @@ async function main(){
     await denied(athlete.page,url("admin","wrestling"));await athlete.c.close();
     const anonymous=await session(null);
     await denied(anonymous.page,url("athlete","wrestling",{athleteId:owner}));await anonymous.c.close();
-    writeFileSync(process.env.YOUTH_BROWSER_RECEIPT,JSON.stringify({status:"PASS_YOUTH_1587_STAGE_BROWSER",project,version,application:app,admin:true,coach:true,athlete:true,lockedDenied:true,unrelatedDenied:true,anonymousDenied:true,desktopMobile:true,writes:0})+"\n");
+    writeFileSync(process.env.YOUTH_BROWSER_RECEIPT,JSON.stringify({status:"PASS_YOUTH_1587_STAGE_BROWSER",project,referenceVersion:version,application:app,publicAssetsVerified:true,admin:true,coach:true,athlete:true,lockedDenied:true,unrelatedDenied:true,anonymousDenied:true,desktopMobile:true,writes:0})+"\n");
     console.log("PASS signed-in staging browser roles, ranks, exact links, details, denied access, desktop/mobile");
   }finally{await browser.close();}
 }

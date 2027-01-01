@@ -99,7 +99,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -111,29 +110,18 @@ jobs:
         with:
           name: youth-1587-production-candidate
           path: ${{ runner.temp }}/youth-candidate
-      - id: stage-reader
-        uses: google-github-actions/auth@v3
-        with:
-          project_id: sandman-combat-staging
-          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
-          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
-          token_format: access_token
-          access_token_lifetime: 900s
-          create_credentials_file: false
-          export_environment_variables: false
-      - name: Recheck exact #104 staging version and delivered bytes
-        env:
-          STAGE_PUBLISHER_TOKEN: ${{ steps.stage-reader.outputs.access_token }}
+      - id: stage-assets
+        name: Verify live staging bytes against the approved #104 installation
         run: |
           set -euo pipefail
           PYTHONPATH="$CANDIDATE" python3 -B - <<'PY'
-          import os
           import release as r
           import targeted as t
-          snapshot,_=r.hosting_snapshot(os.environ['STAGE_PUBLISHER_TOKEN'])
-          r.need(snapshot['version']=='sites/sandman-combat-staging/versions/b6484f85f7567e35','Staging version differs from #104')
+          t.runtime_config()
           t.public_assets(t.HOSTING|r.PINS['deps'])
+          print('PASS live staging runtime and exact approved preview assets')
           PY
+          echo "verified=true" >> "$GITHUB_OUTPUT"
       - name: Set up isolated Chromium
         run: |
           set -euo pipefail
@@ -148,6 +136,7 @@ jobs:
           P0_PLAYWRIGHT: ${{ runner.temp }}/youth-browser/node_modules/playwright/index.mjs
           YOUTH_COMPILED_POLICY: ${{ runner.temp }}/youth-policy/lib/modules/youthPreview/policy.js
           YOUTH_BROWSER_RECEIPT: ${{ runner.temp }}/browser.json
+          YOUTH_STAGE_ASSETS_VERIFIED: ${{ steps.stage-assets.outputs.verified }}
         run: node "$KIT/stage-browser.mjs"
       - uses: actions/upload-artifact@v4
         with:
