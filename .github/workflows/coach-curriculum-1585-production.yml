@@ -1,0 +1,143 @@
+name: Coach Curriculum 1585 protected 13-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-curriculum-1585-production.yml'
+      - 'scripts/production/coach_curriculum_1585_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_CURRICULUM_1585_ONLY or separately approved APPROVE_COACH_CURRICULUM_1585_THIRTEEN_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-curriculum-1585-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1585_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1585_THIRTEEN_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 5f69ceba255a8605a438793988d3eca7e61ff3da
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/admin/curriculum/curriculum.css
+            /public/admin/curriculum/curriculum.js
+            /public/admin/curriculum/index.html
+            /public/admin/hub/dashboard.html
+            /public/assets/js/admin-nav.js
+            /public/assets/js/curriculum-catalog.js
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/curriculum-location.css
+            /public/coaches/cards/curriculum-location.js
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/youth/index.html
+      - name: Verify exact 13 assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_curriculum_1585_release.py selftest
+          python3 -B scripts/production/coach_curriculum_1585_release.py verify reviewed
+          python3 -B scripts/production/coach_curriculum_1585_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Curriculum and preserved placement contracts
+        run: node --test tests/public/coach-curriculum-navigation.test.cjs tests/functions/road2champion-coach-placement-index.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1585_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1585_THIRTEEN_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/admin/curriculum/curriculum.css
+            /public/admin/curriculum/curriculum.js
+            /public/admin/curriculum/index.html
+            /public/admin/hub/dashboard.html
+            /public/assets/js/admin-nav.js
+            /public/assets/js/curriculum-catalog.js
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/curriculum-location.css
+            /public/coaches/cards/curriculum-location.js
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/youth/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: 5f69ceba255a8605a438793988d3eca7e61ff3da
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/admin/curriculum/curriculum.css
+            /public/admin/curriculum/curriculum.js
+            /public/admin/curriculum/index.html
+            /public/admin/hub/dashboard.html
+            /public/assets/js/admin-nav.js
+            /public/assets/js/curriculum-catalog.js
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/curriculum-location.css
+            /public/coaches/cards/curriculum-location.js
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/youth/index.html
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_curriculum_1585_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1585_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1585_release.py inspect reviewed
+      - name: Publish 7 exact Curriculum replacements and 6 new assets only
+        if: inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1585_THIRTEEN_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1585_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-curriculum-1585-journal-${{ github.run_id }}
+          path: coach-curriculum-1585-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
