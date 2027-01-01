@@ -58,6 +58,11 @@ async function showRanks(j,d){
   }
   if(n!==generation)return;
   status.textContent=j.label+" · "+d.label;
+  if(d.manifest){
+   const preview=el("a","Preview curriculum","catalog-back");
+   preview.href="/curriculum/youth-preview/?view=admin&discipline="+encodeURIComponent(d.discipline);
+   root.append(preview);
+  }
   for(const rank of groups){
    const tile=el("article",undefined,"catalog-card catalog-rank");
    tile.append(el("h2",rank.name+(rank.entries?" · "+rank.entries.length+" cards":"")),button(rank.reference?"Open reference":"Open cards",()=>showCards(j,d,rank)));

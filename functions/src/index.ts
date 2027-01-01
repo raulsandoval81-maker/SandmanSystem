@@ -423,3 +423,4 @@ export { getCoachSafetyProfile } from "./modules/getCoachSafetyProfile";
 export { facilitySafety } from "./modules/facilitySafety";
 
 export { recoverGuardianInvitation21 } from "./enrollment/recoverGuardianInvitation21";
+export { readYouthCurriculumPreview } from "./modules/youthPreview/readPreview";
