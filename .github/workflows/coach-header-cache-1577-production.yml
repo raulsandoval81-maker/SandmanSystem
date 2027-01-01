@@ -1,0 +1,107 @@
+name: Coach Header Cache 1577 protected one-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-header-cache-1577-production.yml'
+      - 'scripts/production/coach_header_cache_1577_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_HEADER_CACHE_1577_ONLY or separately approved APPROVE_COACH_HEADER_CACHE_1577_ONE_FILE
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-header-cache-1577-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_HEADER_CACHE_1577_ONLY' || inputs.release_approval == 'APPROVE_COACH_HEADER_CACHE_1577_ONE_FILE')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: d4d7beaf7ab54b17a533b44ee3cbc31dedb0f2d3
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/sw.js
+      - name: Verify exact one asset and release safeguards
+        run: |
+          python3 -B scripts/production/coach_header_cache_1577_release.py selftest
+          python3 -B scripts/production/coach_header_cache_1577_release.py verify reviewed
+          python3 -B scripts/production/coach_header_cache_1577_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact Coach header cache behavior
+        run: node --test tests/public/coach-header-cache.test.cjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_HEADER_CACHE_1577_ONLY' || inputs.release_approval == 'APPROVE_COACH_HEADER_CACHE_1577_ONE_FILE')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/sw.js
+      - uses: actions/checkout@v5
+        with:
+          ref: d4d7beaf7ab54b17a533b44ee3cbc31dedb0f2d3
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/sw.js
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_header_cache_1577_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_HEADER_CACHE_1577_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_header_cache_1577_release.py inspect reviewed
+      - name: Publish service worker only
+        if: inputs.release_approval == 'APPROVE_COACH_HEADER_CACHE_1577_ONE_FILE'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_header_cache_1577_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-header-cache-1577-journal-${{ github.run_id }}
+          path: coach-header-cache-1577-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
