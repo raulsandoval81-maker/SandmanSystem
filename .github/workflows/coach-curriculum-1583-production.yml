@@ -1,0 +1,176 @@
+name: Coach Curriculum 1583 protected 24-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-curriculum-1583-production.yml'
+      - 'scripts/production/coach_curriculum_1583_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_CURRICULUM_1583_ONLY or separately approved APPROVE_COACH_CURRICULUM_1583_TWENTY_FOUR_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-curriculum-1583-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1583_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1583_TWENTY_FOUR_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ae241842ad4e6cc697495814beb94e5bcd3b9b57
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/cards/coach-discipline-workspace.css
+            /public/coaches/cards/mat-talk/index.html
+            /public/coaches/cards/teen/p2l-boxing/index.html
+            /public/coaches/cards/teen/p2l-boxing/t0/index.html
+            /public/coaches/cards/teen/p2l-boxing/t1/index.html
+            /public/coaches/cards/teen/p2l-boxing/t2/index.html
+            /public/coaches/cards/teen/p2l-boxing/t3/index.html
+            /public/coaches/cards/teen/p2l-boxing/t4/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t0/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t1/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t2/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t3/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t4/index.html
+            /public/coaches/cards/teen/p2l-wrestling/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t0/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t1/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t2/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t3/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t4/index.html
+            /public/coaches/cards/youth/road2champion-placement-index.js
+            /public/coaches/cards/youth/z2h-boxing/index.html
+            /public/coaches/cards/youth/z2h-kickboxing/index.html
+            /public/coaches/cards/youth/z2h-wrestling/index.html
+      - name: Verify exact 24 assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_curriculum_1583_release.py selftest
+          python3 -B scripts/production/coach_curriculum_1583_release.py verify reviewed
+          python3 -B scripts/production/coach_curriculum_1583_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Curriculum and preserved placement contracts
+        run: node --test tests/public/coach-curriculum-navigation.test.cjs tests/functions/road2champion-coach-placement-index.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1583_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1583_TWENTY_FOUR_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/cards/coach-discipline-workspace.css
+            /public/coaches/cards/mat-talk/index.html
+            /public/coaches/cards/teen/p2l-boxing/index.html
+            /public/coaches/cards/teen/p2l-boxing/t0/index.html
+            /public/coaches/cards/teen/p2l-boxing/t1/index.html
+            /public/coaches/cards/teen/p2l-boxing/t2/index.html
+            /public/coaches/cards/teen/p2l-boxing/t3/index.html
+            /public/coaches/cards/teen/p2l-boxing/t4/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t0/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t1/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t2/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t3/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t4/index.html
+            /public/coaches/cards/teen/p2l-wrestling/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t0/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t1/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t2/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t3/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t4/index.html
+            /public/coaches/cards/youth/road2champion-placement-index.js
+            /public/coaches/cards/youth/z2h-boxing/index.html
+            /public/coaches/cards/youth/z2h-kickboxing/index.html
+            /public/coaches/cards/youth/z2h-wrestling/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: ae241842ad4e6cc697495814beb94e5bcd3b9b57
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/cards/coach-discipline-workspace.css
+            /public/coaches/cards/mat-talk/index.html
+            /public/coaches/cards/teen/p2l-boxing/index.html
+            /public/coaches/cards/teen/p2l-boxing/t0/index.html
+            /public/coaches/cards/teen/p2l-boxing/t1/index.html
+            /public/coaches/cards/teen/p2l-boxing/t2/index.html
+            /public/coaches/cards/teen/p2l-boxing/t3/index.html
+            /public/coaches/cards/teen/p2l-boxing/t4/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t0/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t1/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t2/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t3/index.html
+            /public/coaches/cards/teen/p2l-kickboxing/t4/index.html
+            /public/coaches/cards/teen/p2l-wrestling/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t0/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t1/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t2/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t3/index.html
+            /public/coaches/cards/teen/p2l-wrestling/t4/index.html
+            /public/coaches/cards/youth/road2champion-placement-index.js
+            /public/coaches/cards/youth/z2h-boxing/index.html
+            /public/coaches/cards/youth/z2h-kickboxing/index.html
+            /public/coaches/cards/youth/z2h-wrestling/index.html
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_curriculum_1583_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1583_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1583_release.py inspect reviewed
+      - name: Publish 23 exact Curriculum replacements and one new asset only
+        if: inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1583_TWENTY_FOUR_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1583_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-curriculum-1583-journal-${{ github.run_id }}
+          path: coach-curriculum-1583-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
