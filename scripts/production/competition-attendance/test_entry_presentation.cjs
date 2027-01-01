@@ -28,10 +28,13 @@ test("same responsive grid breakpoints and Coach theme tokens as Practice",()=>{
   assert.match(hub,/@media\(max-width:650px\)\s*\{\s*\.competition-choice-grid\{ grid-template-columns:1fr/);
   for(const token of ["panel","line","text","muted","gold","combat","strength"])assert.ok(hub.includes("--coach-shell-"+token));
 });
-test("Competition strip removed without removing other area navigation or drawer",()=>{
+test("Retired Competition and Team strips preserve owning routes and Coach drawer",()=>{
   assert.doesNotMatch(shell,/aria-label="Competition tools"/);
   assert.match(shell,/aria-label="Practice tools"/);
-  assert.match(shell,/aria-label="Team tools"/);
+  assert.doesNotMatch(shell,/aria-label="Team tools"/);
+  assert.match(shell,/\["Team Operations", "\/coaches\/team\/", "team"\]/);
+  assert.match(shell,/href="\/communications\/coach\/hub.html" data-member-alert="messages"/);
+  assert.match(shell,/href="\/communications\/coach\/announcements-feed.html" data-member-alert="bulletin"/);
   assert.match(shell,/\["Competition Operations", "\/coaches\/competition\/", "competition"\]/);
   assert.match(shell,/aria-label="Coach navigation"/);
 });

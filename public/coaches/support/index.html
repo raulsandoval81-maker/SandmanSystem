@@ -1,64 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Support | Sandman</title>
-  <link rel="stylesheet" href="/assets/css/site.css" />
-  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <style>
-    :root{color-scheme:dark;--bg:#06080d;--panel:#0f141b;--card:#0b1017;--line:#27304a;--text:#f5f7fb;--muted:#9aa4b1;--gold:#ffdd48;--red:#e53935}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-    .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
-    .hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center;margin-bottom:20px}
-    h1{margin:0;color:var(--gold);font-size:2rem}
-    .hero p{margin:8px 0 0;color:var(--muted)}
-    .topnav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
-    .pill,.card{border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none}
-    .pill{border-radius:999px;padding:.55rem 1rem;font-weight:900;font-size:.8rem}
-    .pill.primary{background:var(--red);border-color:var(--red)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-    .card{display:block;border-radius:14px;padding:18px;min-height:140px;transition:.15s}
-    .card:hover{border-color:var(--red);box-shadow:0 0 12px rgba(229,57,53,.35);transform:translateY(-2px)}
-    .card h2{margin:0 0 8px;color:var(--gold);font-size:1.1rem}
-    .card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
-  </style>
+  <title>Support Request | Sandman Coach</title>
+
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=3">
+  <link rel="stylesheet" href="/coaches/_ui/operations-hub.css?v=1">
+  <link rel="icon" href="data:,">
 </head>
 
-<body class="coach-shell-page" data-coach-page="Coach Support" data-coach-area="tools" data-coach-shell-hub>
-<main class="wrap" data-coach-shell-content>
-  <header class="hero">
-    <h1>Support</h1>
-    <p>Coach help, admin contact, communications, volunteer, parent, and support access.</p>
+<body
+  class="coach-shell-page"
+  data-coach-page="Support Request"
+  data-coach-area="team"
+>
+<main class="operations-hub" data-coach-shell-content>
 
+  <a href="/coaches/team/communication.html">← Communications</a>
+  <header class="operations-hero">
+    <h1>Support Request</h1>
+    <p>Send an XP correction request to Management. General support requests are not available online yet.</p>
   </header>
-
-  <section class="grid">
-    <a class="card" href="/coaches/support/">
-      <h2>Support Hub</h2>
-      <p>Coach support, help requests, admin contact, and issue reporting.</p>
+  <section class="operations-grid" aria-label="Report types">
+    <a class="operations-card" href="/coaches/xp-recovery/">
+      <h2>Request Missing XP</h2>
+      <p>Report completed practices with missing XP using attendance evidence.</p>
     </a>
-
-    <a class="card" href="/communications/">
-      <h2>Communications</h2>
-      <p>Messaging, announcements, and communication tools.</p>
-    </a>
-
-    <a class="card" href="/coaches/forms/">
-      <h2>Forms</h2>
-      <p>Volunteer, parent, sign-in, QR, and support forms.</p>
-    </a>
-
-    <a class="card" href="/coaches/tools/">
-      <h2>Extra Tools</h2>
-      <p>Loose tools and support resources that have not been promoted yet.</p>
+    <a class="operations-card" href="/coaches/academy-xp-reconciliation/">
+      <h2>Paper XP Reconciliation Report</h2>
+      <p>Submit a roster-wide paper XP ledger for verification.</p>
     </a>
   </section>
 </main>
-
-<script src="/coaches/_ui/coach-shell.js?v=1"></script>
-
+<script src="/coaches/_ui/coach-shell.js?v=4"></script>
 </body>
 </html>
