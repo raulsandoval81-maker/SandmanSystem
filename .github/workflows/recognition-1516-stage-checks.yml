@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -29,4 +30,20 @@ jobs:
           (cd functions && ./node_modules/.bin/tsc --target ES2020 --module commonjs --strict --esModuleInterop --rootDir src --outDir lib src/modules/testRecognitionQueue.ts)
           node --test tests/functions/coach-recognition-certificate-queue.test.mjs tests/functions/coach-recognition-history.test.mjs tests/functions/coach-certificate-owner-queue.test.mjs scripts/releases/recognition-1516/browser-policy.test.mjs
           python3 -m unittest discover -s scripts/releases/recognition-1516 -p 'test_*.py'
-          python3 scripts/releases/recognition-1516/release.py package "$RUNNER_TEMP/recognition-package"
+          # Exercise the unchanged historical installer package with its reviewed #1520 inputs.
+          # The current application's node regression tests above still run against HEAD.
+          python3 - <<'PY'
+          import json, os, pathlib, shutil, subprocess
+          source=pathlib.Path('scripts/releases/recognition-1516')
+          manifest=json.loads((source/'manifest.json').read_text())
+          historical=pathlib.Path(os.environ['RUNNER_TEMP'])/'recognition-historical-source'
+          for path in sorted(set(manifest['source'])|set(manifest['hosting'])):
+              target=historical/path
+              target.parent.mkdir(parents=True,exist_ok=True)
+              target.write_bytes(subprocess.check_output(['git','show','630fa71b102e6d30e198469966dfa928c59e2507:'+path]))
+          release=historical/source
+          release.mkdir(parents=True,exist_ok=True)
+          for name in ['release.py','manifest.json']:
+              shutil.copyfile(source/name,release/name)
+          subprocess.run(['python3',str(release/'release.py'),'package',str(pathlib.Path(os.environ['RUNNER_TEMP'])/'recognition-package')],check=True)
+          PY
