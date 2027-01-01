@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Cards | Sandman</title>
+  <title>Curriculum | Sandman Coach</title>
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/coaches/cards/coach-curriculum-shell.css" />
 
@@ -28,43 +28,35 @@
     .card p{margin:0;color:var(--muted);font-size:.85rem}
   </style>
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=3" />
+<link rel="stylesheet" href="/coaches/cards/coach-curriculum-workspace.css?v=1">
 </head>
 
-<body class="coach-shell-page" data-coach-page="Curriculum" data-coach-area="curriculum" data-coach-shell-hub>
+<body class="coach-shell-page curriculum-workspace" data-coach-page="Curriculum" data-coach-area="curriculum" data-coach-shell-hub>
 <main class="wrap" data-coach-shell-content>
 
-  <header class="hero">
-    <h1>Curriculum</h1>
-    <p>Coach teaching cards and curriculum support for Practice Operations. Skill verification remains in Skill Check.</p>
+  <header class="curriculum-heading"><div class="curriculum-heading-row"><h1>Curriculum</h1><a class="curriculum-back" href="/coaches/system/">← System Operations</a></div><p>Browse teaching cards for practice. Skill verification stays in Skill Check.</p></header>
 
-  </header>
-
-  <h2 class="section-title">Curriculum</h2>
+  <div class="curriculum-feature"><a class="card curriculum-route curriculum-primary" href="/coaches/cards/master/index.html"><h2>Master Cards</h2><p>Browse all journeys and available disciplines in one index.</p></a></div>
+  <h2 class="section-title">Browse by journey</h2>
   <section class="grid" aria-label="Curriculum tracks">
     <a class="card" href="/coaches/cards/youth/index.html">
-      <h2>Youth</h2><p>Road to Champion · Ages 7–13 · Five current ranks.</p>
+      <h2>Road to Champion</h2><p>Youth teaching cards · Five current ranks.</p>
     </a>
     <a class="card" href="/coaches/cards/teen/index.html">
-      <h2>Teen</h2><p>Path to Legend · Ages 14+ · Five current ranks.</p>
+      <h2>Path to Legend</h2><p>Teen teaching cards · Choose a discipline.</p>
     </a>
     <a class="card" href="/coaches/cards/adult/index.html">
-      <h2>Adult</h2><p>Quest to Mastery · MMA 16+ · Five current ranks.</p>
+      <h2>Quest to Mastery</h2><p>Adult teaching cards · Existing MMA curriculum.</p>
     </a>
   </section>
 
-  <h2 class="section-title">Practice Support</h2>
+  <h2 id="practice-support" class="section-title">Practice Support</h2>
   <section class="grid" aria-label="Practice support">
-    <a class="card" href="/coaches/cards/warmup/index.html"><h2>Warmup</h2><p>Agility, balance, prep work.</p></a>
+    <a class="card" href="/coaches/cards/warmup/index.html"><h2>Warm-ups</h2><p>Agility, balance, prep work.</p></a>
     <a class="card" href="/coaches/cards/conditioning/index.html"><h2>Conditioning</h2><p>Strength, partner, endurance.</p></a>
     <a class="card" href="/coaches/cards/games/index.html"><h2>Games</h2><p>Engagement, competition, energy.</p></a>
     <a class="card" href="/coaches/cards/mat-talk/index.html"><h2>Mat Talk</h2><p>Culture and mindset cards.</p></a>
-    <a class="card" href="/coaches/cards/shared/index.html"><h2>Shared</h2><p>Reusable practice reference.</p></a>
   </section>
-
-  <details class="hero" style="margin-top:20px;text-align:left">
-    <summary>Reference &amp; legacy tools</summary>
-    <div class="topnav"><a class="pill" href="/coaches/cards/master/index.html">Master card index</a></div>
-  </details>
 
 </main>
 

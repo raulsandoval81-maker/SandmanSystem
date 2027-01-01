@@ -1,0 +1,32 @@
+name: Coach Curriculum navigation tests
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/cards/**'
+      - 'tests/public/coach-curriculum-navigation*'
+      - 'tests/functions/road2champion-coach-placement-index.test.mjs'
+      - '.github/workflows/coach-curriculum-navigation-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify curriculum routes, placement contracts and preserved session logic
+        run: node --test tests/public/coach-curriculum-navigation.test.cjs tests/functions/road2champion-coach-placement-index.test.mjs
+      - name: Prepare local browser fixtures
+        run: |
+          npm install --prefix "$RUNNER_TEMP/curriculum-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/curriculum-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise phone, landscape and desktop in both themes
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/curriculum-browser
+        run: node tests/public/coach-curriculum-navigation-browser.cjs

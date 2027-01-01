@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coach Cards — Master</title>
+<title>Master Cards | Sandman Coach</title>
 <link rel="stylesheet" href="/coaches/cards/coach-curriculum-shell.css" />
 
 <style>
@@ -246,21 +246,14 @@ h1{color:var(--gold);margin:0 0 8px;}
 .reference[open] summary{margin-bottom:12px}
 @media(max-width:780px){.layout{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
+<link rel="stylesheet" href="/coaches/cards/coach-curriculum-workspace.css?v=1">
 </head>
 
-<body>
-<main class="wrap">
+<body class="coach-shell-page curriculum-workspace curriculum-master" data-coach-page="Master Cards" data-coach-area="curriculum">
+<main class="wrap" data-coach-shell-content>
 
-<section class="hero">
-  <h1>Master Curriculum Index</h1>
-  <p class="sub">Current rank curriculum by age track. Historical card sources and the legacy session mix remain available.</p>
-
-
-<div class="toplinks">
-  <a href="/coaches/index.html">Console</a>
-  <a href="/coaches/cards/index.html">Cards Hub</a>
-</div>
-</section>
+<header class="curriculum-heading"><div class="curriculum-heading-row"><h1>Master Cards</h1><a class="curriculum-back" href="/coaches/cards/">← Curriculum</a></div><p>Browse teaching cards by journey and discipline. Existing session selections and historical source tiers remain available.</p></header>
 
 <div class="layout">
 
@@ -270,15 +263,19 @@ h1{color:var(--gold);margin:0 0 8px;}
 <section class="panel">
 
 <h2>Youth · Road to Champion</h2>
+<div class="curriculum-card-grid">
 
 <div class="item" data-discipline="wrestling" data-journey="z2h"><h3>Wrestling</h3><p>121 Coach Cards: Shadow 14 · Prospect 17 · Competitor 20 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-wrestling/">Open Approved Placements</a></div></div>
 <div class="item" data-discipline="boxing" data-journey="z2h"><h3>Boxing</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-boxing/">Open Approved Placements</a></div></div>
 <div class="item" data-discipline="kickboxing" data-journey="z2h"><h3>Muay Thai</h3><p>121 Coach Cards: Shadow 14 · Prospect 14 · Competitor 23 · Contender 26 · Champion 30 · Coach reference 14.</p><div class="row"><a class="btn" href="/coaches/cards/youth/z2h-kickboxing/">Open Approved Placements</a></div></div>
 
+</div>
 <h2>Teen · Path to Legend</h2>
+<div class="curriculum-card-grid">
 <div class="item" data-discipline="wrestling" data-journey="p2l"><h3>Wrestling</h3><a class="btn" href="/coaches/cards/teen/p2l-wrestling/">Open ranks</a></div>
 <div class="item" data-discipline="boxing" data-journey="p2l"><h3>Boxing</h3><a class="btn" href="/coaches/cards/teen/p2l-boxing/">Open ranks</a></div>
 <div class="item" data-discipline="kickboxing" data-journey="p2l"><h3>Muay Thai</h3><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/">Open ranks</a></div>
+</div>
 <details class="reference"><summary>Teen direct rank links</summary><h3>Wrestling</h3>
 
 <div class="item teen-t0" data-discipline="wrestling" data-journey="p2l"><h3>Apprentice</h3><p>Foundation layer.</p><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-wrestling/t0/index.html">Open Tier</a></div></div>
@@ -304,7 +301,9 @@ h1{color:var(--gold);margin:0 0 8px;}
 <div class="item teen-t4" data-discipline="kickboxing" data-journey="p2l"><h3>Legend</h3><div class="row"><a class="btn" href="/coaches/cards/teen/p2l-kickboxing/t4/index.html">Open Rank</a></div></div>
 </details>
 <h2>Adult · Quest to Mastery</h2>
+<div class="curriculum-card-grid">
 <div class="item" data-discipline="mma" data-journey="q2m"><h3>MMA</h3><a class="btn" href="/coaches/cards/adult/q2m-mma/">Open ranks</a></div>
+</div>
 <details class="reference"><summary>Adult direct rank links</summary>
 
 <div class="item adult-t0 gray-t0" data-discipline="mma" data-journey="q2m"><h3>Apprentice</h3><p>MMA foundation.</p><div class="row"><a class="btn" href="/coaches/cards/adult/q2m-mma/t0/index.html">Open Tier</a></div></div>
@@ -383,7 +382,7 @@ h1{color:var(--gold);margin:0 0 8px;}
   <!-- RIGHT SIDE -->
 <aside class="panel">
 
-<details class="reference"><summary>Legacy session mix</summary><h2>Session</h2>
+<details class="reference"><summary>Legacy session mix</summary><h2>Session</h2><p class="sub">For the existing local queue. Use Practice Operations for the canonical practice workflow.</p>
 
 <div class="session">
   <h3 id="sessionTitle">Ready</h3>
@@ -399,7 +398,7 @@ h1{color:var(--gold);margin:0 0 8px;}
   <button class="btn btn-ghost" onclick="clearMix()">Clear</button>
 </div>
 
-</details></aside>
+</details><div class="curriculum-secondary-links"><a href="/coaches/index.html">Coach Console</a><a href="/coaches/execution/clipboard-2.0/">Practice Clipboard</a><a href="/coaches/cards/#practice-support">Practice support cards</a></div></aside>
 
 </div>
 </main>
@@ -540,5 +539,6 @@ document.addEventListener("DOMContentLoaded", () => {
   render();
 });
 </script>
+<script src="/coaches/_ui/coach-shell.js?v=4"></script>
 </body>
 </html>

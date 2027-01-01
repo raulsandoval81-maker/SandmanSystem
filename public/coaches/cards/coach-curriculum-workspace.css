@@ -1,0 +1,107 @@
+/* Coach curriculum navigation only. Teaching cards and clipboard scripts are untouched. */
+.coach-shell-page.curriculum-workspace{
+  --bg:var(--coach-shell-page-bg);
+  --panel:var(--coach-shell-panel);
+  --card:var(--coach-shell-panel);
+  --line:var(--coach-shell-line);
+  --text:var(--coach-shell-text);
+  --muted:var(--coach-shell-muted);
+  --gold:var(--coach-shell-gold);
+  --curriculum-heading:var(--coach-shell-gold);
+  --curriculum-subtle:#202c36;
+  --link:var(--coach-shell-bright-gold);
+  color:var(--coach-shell-text);
+  background:var(--coach-shell-page-bg);
+}
+html[data-theme="light"] .coach-shell-page.curriculum-workspace{
+  --curriculum-heading:#806415;
+  --curriculum-subtle:#f4efe5;
+  --gold:#806415;
+  --link:#72580d;
+}
+.curriculum-workspace main.wrap{
+  box-sizing:border-box;width:100%;max-width:1100px;min-width:0;margin:0 auto;padding:0;
+  color:var(--coach-shell-text);
+}
+.curriculum-workspace .curriculum-heading{
+  padding:18px 20px;margin:0 0 16px;border:1px solid var(--coach-shell-line);
+  border-top:3px solid var(--coach-shell-gold);border-radius:14px;background:var(--coach-shell-panel);
+}
+.curriculum-workspace .curriculum-heading-row{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px
+}
+.curriculum-workspace .curriculum-heading h1{
+  flex:1 1 145px;min-width:0;margin:0;text-align:left;
+  color:var(--curriculum-heading);font:800 clamp(1.35rem,3vw,1.95rem)/1.2 system-ui,sans-serif
+}
+.curriculum-workspace .curriculum-heading p{
+  margin:8px 0 0;color:var(--coach-shell-muted);font:.92rem/1.5 system-ui,sans-serif
+}
+.curriculum-workspace .curriculum-back,.curriculum-workspace .curriculum-secondary-links a{
+  display:inline-flex;min-height:40px;align-items:center;justify-content:center;max-width:100%;
+  color:var(--coach-shell-text);background:var(--curriculum-subtle);border:1px solid var(--coach-shell-line);
+  border-radius:9px;padding:8px 12px;font:700 .82rem/1.25 system-ui,sans-serif;text-decoration:none
+}
+.curriculum-workspace .curriculum-back:hover,.curriculum-workspace .curriculum-secondary-links a:hover{border-color:var(--coach-shell-gold)}
+.curriculum-workspace .section-title,.curriculum-workspace .panel h2{
+  margin:20px 0 10px;color:var(--curriculum-heading);font-size:1.05rem;line-height:1.35
+}
+.curriculum-workspace .grid,.curriculum-workspace .curriculum-card-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;min-width:0
+}
+.curriculum-workspace .grid .card,.curriculum-workspace .item,.curriculum-workspace .panel,
+.curriculum-workspace .curriculum-feature .card{
+  box-sizing:border-box;min-width:0;background:var(--coach-shell-panel);color:var(--coach-shell-text);
+  border-color:var(--coach-shell-line);border-radius:14px;overflow-wrap:anywhere
+}
+.curriculum-workspace .grid .card,.curriculum-workspace .curriculum-feature .card{
+  display:block;padding:16px;min-height:0;margin:0;text-decoration:none;
+  border:1px solid var(--coach-shell-line);box-shadow:none
+}
+.curriculum-workspace .curriculum-feature .card{border:1px solid var(--coach-shell-gold);border-left:4px solid var(--coach-shell-gold)}
+.curriculum-workspace .grid .card h2,.curriculum-workspace .curriculum-feature h2{
+  margin:0 0 6px;color:var(--curriculum-heading);font-size:1.07rem
+}
+.curriculum-workspace .grid .card p,.curriculum-workspace .curriculum-feature .card p,.curriculum-workspace .item p,.curriculum-workspace .sub{
+  margin:6px 0;color:var(--coach-shell-muted);font-size:.88rem;line-height:1.4
+}
+.curriculum-workspace .grid .card:hover,.curriculum-workspace .curriculum-feature .card:hover{border-color:var(--coach-shell-gold);transform:none;box-shadow:none}
+.curriculum-workspace .curriculum-feature{margin:0 0 18px}
+.curriculum-workspace .btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;max-width:100%;box-sizing:border-box;
+  padding:8px 12px;border-radius:9px;background:var(--coach-shell-gold);color:#111;
+  text-decoration:none;font:750 .85rem/1.3 system-ui,sans-serif;white-space:normal
+}
+.curriculum-workspace .btn-ghost{background:var(--curriculum-subtle);color:var(--coach-shell-text);border:1px solid var(--coach-shell-line)}
+.curriculum-workspace .btn-red{background:var(--coach-shell-combat);color:white}
+.curriculum-workspace .curriculum-secondary-links{
+  margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center
+}
+.curriculum-workspace .curriculum-reference,.curriculum-workspace .reference{
+  margin:16px 0;padding:12px;border:1px solid var(--coach-shell-line);border-radius:10px;
+  background:var(--coach-shell-panel);color:var(--coach-shell-text)
+}
+.curriculum-workspace :is(.curriculum-reference,.reference)>summary{
+  cursor:pointer;font-weight:750;color:var(--curriculum-heading)
+}
+.curriculum-master .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.curriculum-master .panel{padding:16px;border:1px solid var(--coach-shell-line)}
+.curriculum-master .panel h2:first-child{margin-top:0}
+.curriculum-master .item{padding:14px;margin:0 0 10px}
+.curriculum-master .curriculum-card-grid .item{margin:0}
+.curriculum-master .item h3{color:var(--coach-shell-text);font-size:1rem}
+.curriculum-master .item.active-session{box-shadow:none;border-color:var(--coach-shell-gold)}
+.curriculum-master .item.dormant{opacity:.65;filter:none}
+.curriculum-master .item.dormant .btn{opacity:.5}
+.curriculum-master .item:is(.teen-t4,.adult-t4){background:var(--coach-shell-panel);box-shadow:none}
+.curriculum-master .item:is(.teen-t4,.adult-t4) h3{color:var(--curriculum-heading)}
+.curriculum-master .item:is(.teen-t4,.adult-t4) p{color:var(--coach-shell-muted)}
+.curriculum-master .session,.curriculum-master .mix-card{color:var(--coach-shell-text);background:var(--curriculum-subtle);overflow-wrap:anywhere}
+.curriculum-master .session h3{color:var(--coach-shell-text)}
+.curriculum-journey .badge{background:var(--curriculum-subtle);color:var(--curriculum-heading)}
+@media(max-width:650px){
+  .curriculum-workspace .curriculum-heading{padding:12px 14px}
+  .curriculum-workspace .curriculum-back{font-size:.77rem;padding:7px 9px}
+  .curriculum-workspace .grid,.curriculum-workspace .curriculum-card-grid{grid-template-columns:minmax(0,1fr)}
+  .curriculum-master .panel{padding:12px}
+}
