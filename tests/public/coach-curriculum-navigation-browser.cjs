@@ -33,7 +33,7 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     await page.locator('.coach-shell__main').waitFor();
     assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
     assert.equal(await page.locator('main h1').count(),1,route);
-    assert.equal(await page.locator('main .curriculum-back').isVisible(),true,route);
+    assert.equal(await page.locator('main .curriculum-heading .curriculum-back').isVisible(),true,route);
     assert.equal(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,route+' '+viewport.width);
     if(route===paths[0]){
      assert.equal(await page.locator('.curriculum-feature a').getAttribute('href'),'/coaches/cards/master/index.html');
