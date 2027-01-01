@@ -115,9 +115,6 @@
     if (restoreFocus && window.innerWidth <= 900) menuToggle.focus();
   }
   const nav = drawer.querySelector("nav");
-  if (teamLanding) {
-    nav.insertAdjacentHTML("beforeend", `<div class="coach-shell__nav-label">Team tools</div>${teamLinks.map(([label, href]) => `<a class="coach-shell__nav-link" href="${href}">${label}</a>`).join("")}`);
-  }
   nav.insertAdjacentHTML("beforeend", `
     <div class="coach-shell__nav-label">Communication</div>
     <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
