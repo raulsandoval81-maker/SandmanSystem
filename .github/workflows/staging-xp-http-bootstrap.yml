@@ -53,6 +53,7 @@ on:
           - recognition-1516-stage
           - emergency-1525-inspect
           - emergency-1525-publish
+          - youth-preview-1587-inspect
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -2900,3 +2901,62 @@ jobs:
         env:
           STAGE_TOKEN: ${{ steps.emergency-auth.outputs.access_token }}
         run: python3 -B scripts/staging/emergency-1525/release.py "${ACTION#emergency-1525-}"
+
+  youth-preview-1587-inspect:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'youth-preview-1587-inspect' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == '913418a340ac9936ce0ca338d4bb38b69e2907f4'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_APP: ${{ inputs.bootstrap_approval }}
+      YOUTH_PREVIEW_ACTION: ${{ inputs.action }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact candidate package and release guards before credentials
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts/releases/youth-preview-1587
+          python3 -B scripts/releases/youth-preview-1587/release.py package "$RUNNER_TEMP/youth-preview-1587"
+      - id: function-reader
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-practice-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+      - id: hosting-reader
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: sandman-combat-staging
+          workload_identity_provider: projects/991554514268/locations/global/workloadIdentityPools/sandman-github-staging/providers/sandman-hybrid-staging
+          service_account: sandman-staging-deployer@sandman-combat-staging.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 900s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Inspect live staging baseline and existing synthetic fixtures only
+        env:
+          STAGE_FUNCTION_TOKEN: ${{ steps.function-reader.outputs.access_token }}
+          STAGE_PUBLISHER_TOKEN: ${{ steps.hosting-reader.outputs.access_token }}
+          P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
+          P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
+        run: python3 -B scripts/releases/youth-preview-1587/release.py inspect "$RUNNER_TEMP/youth-preview-1587" "$RUNNER_TEMP/youth-preview-1587-receipt.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-preview-1587-staging-inspection
+          path: ${{ runner.temp }}/youth-preview-1587-receipt.json
+          if-no-files-found: warn

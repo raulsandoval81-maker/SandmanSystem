@@ -41,6 +41,11 @@ class ReleaseTests(unittest.TestCase):
         for exact in (emergency_options, emergency_digest):
             self.assertEqual(new.count(exact), 1)
             new = new.replace(exact, "", 1)
+        # #1588 independently compares the full preceding workflow byte-for-byte.
+        youth_option = "          - youth-preview-1587-inspect\n"
+        if youth_option in new:
+            self.assertEqual(new.count(youth_option), 1)
+            new = new.replace(youth_option, "", 1)
         self.assertTrue(new.startswith(prefix))
         self.assertTrue(new[len(prefix):].strip().startswith("facility-safety-1510-stage:"))
         self.assertEqual(new.count("\n  facility-safety-1510-stage:"),1)

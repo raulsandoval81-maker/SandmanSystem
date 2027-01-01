@@ -1,0 +1,39 @@
+name: Youth preview 1587 release checks
+on:
+  pull_request:
+    paths:
+      - 'scripts/releases/youth-preview-1587/**'
+      - '.github/workflows/youth-preview-1587-release-checks.yml'
+      - '.github/workflows/staging-xp-http-bootstrap.yml'
+permissions:
+  contents: read
+jobs:
+  exact-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify previous staging lanes are byte-for-byte preserved
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess
+          p='.github/workflows/staging-xp-http-bootstrap.yml'
+          old=subprocess.check_output(['git','show','913418a340ac9936ce0ca338d4bb38b69e2907f4:'+p])
+          new=pathlib.Path(p).read_bytes()
+          choice=b'          - youth-preview-1587-inspect\n'
+          marker=b'\n  youth-preview-1587-inspect:\n'
+          assert new.count(choice)==1 and new.count(marker)==1
+          assert new.split(marker)[0].replace(choice,b'')==old
+          print('PASS existing protected staging workflow unchanged apart from inspected action/job')
+          PY
+      - name: Release safeguards and exact one-callable package
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts/releases/youth-preview-1587
+          python3 -B scripts/releases/youth-preview-1587/release.py package "$RUNNER_TEMP/youth-preview-1587"
