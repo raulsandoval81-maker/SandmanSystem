@@ -19,7 +19,7 @@ const pages=['/coaches/team/','/coaches/team/communication.html','/coaches/team/
  async function check(){await page.locator('.coach-shell__main').waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),theme);assert.equal(await page.locator('#coachShellDrawer a[href="/coaches/system/"]').count(),1);assert.equal(await page.getByRole('navigation',{name:'Team tools'}).count(),0);const order=await page.locator('#coachShellDrawer nav a').allTextContents();assert.ok(order.indexOf('Emergency Operations')===order.indexOf('Team Operations')+1);for(const href of ['/communications/coach/hub.html','/communications/coach/broadcast.html','/communications/coach/announcements-feed.html','/coaches/support/','/coaches/settings/'])assert.equal(await page.locator('#coachShellDrawer a[href="'+href+'"]').count(),1);assert.equal(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,page.url());}
  await page.goto(base+'/coaches/team/');await check();assert.equal(await page.locator('main .team-operation-card').count(),4);await page.locator('main a[href="/coaches/team/communication.html"]').click();await check();
  const cards=page.locator('.team-routing-grid a');assert.deepEqual(await cards.locator('h2').allTextContents(),['Conversations','Broadcast','Bulletin','Support Request']);
- for(const [url,heading] of [[pages[3],'Conversations'],[pages[4],'Broadcast Console'],[pages[5],'Bulletin'],[pages[6],'Support Request']]){
+ for(const [url,heading] of [[pages[3],'Conversations'],[pages[4],'Broadcast'],[pages[5],'Bulletin'],[pages[6],'Support Request']]){
  await page.locator('main a[href="'+url+'"]').click();await check();await page.getByRole('heading',{name:heading,exact:true}).waitFor();
  if(url===pages[3]){for(const id of ['open-id','btn-open','status','list','status2','list2'])assert.equal(await page.locator('#'+id).count(),1);}
  if(url===pages[6]){await page.locator('main a[href="/coaches/system/xp-corrections/"]').click();await check();await page.getByRole('heading',{name:'XP Corrections',exact:true}).waitFor();for(const [route,title,form] of [['/coaches/xp-recovery/','Missing Practice XP Report','#recoveryForm'],['/coaches/academy-xp-reconciliation/','Academy-Wide XP Reconciliation','#paperForm']]){
@@ -37,5 +37,17 @@ const pages=['/coaches/team/','/coaches/team/communication.html','/coaches/team/
  for(const href of ['/lab/arena-track/engine/templates/match-sheet-print.html','/lab/arena-track/engine/templates/dual-meet-sheet.html','/coaches/team/culture.html'])assert.equal(await page.locator('main a[href="'+href+'"]').count(),1);
  await page.locator('main a[href="/coaches/system/"]').click();await check();
  await page.locator('main a[href="/coaches/system/xp-corrections/"]').click();await check();assert.equal(await page.locator('main .operations-card').count(),2);
+ for (const [route,title] of [['/communications/coach/coach-thread.html','Conversation'],['/communications/coach/bilingual-comms.html','Bilingual Message Builder']]) {
+  await page.goto(base+route);await check();
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+  assert.equal(await page.locator('main .comms-return').count(),1);
+ }
+ await page.goto(base+'/communications/coach/broadcast.html');await check();
+ assert.equal(await page.locator('.comms-broadcast-history').getAttribute('open'),null);
+ await page.locator('.comms-broadcast-history > summary').click();
+ assert.equal(await page.locator('#toggle-archived').isVisible(),true);
+ await page.goto(base+'/communications/coach/hub.html');await check();
+ await page.locator('details.comms-secondary > summary').click();
+ assert.equal(await page.locator('#open-id').isVisible(),true);
  await ctx.close();cases++;console.log('PASS',viewport.width,theme);
  }}finally{await browser.close()}console.log('PASS '+cases+' local navigation cases; no real calls');})().catch(e=>{console.error(e);process.exit(1)});

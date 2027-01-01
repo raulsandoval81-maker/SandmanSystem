@@ -383,15 +383,16 @@ function renderRecent() {
     return;
   }
 
-  const recentRows =
-    threadRows.slice(
-      0,
-      RECENT_LIMIT
-    );
+  const displayedUnread = new Set(
+    threadRows.filter(row => row.data.coachHasUnread === true)
+      .slice(0, UNREAD_LIMIT).map(row => row.id)
+  );
+  const recentRows = threadRows.filter(row => !displayedUnread.has(row.id))
+    .slice(0, RECENT_LIMIT);
 
   if (!recentRows.length) {
     status2El.textContent =
-      "No active threads yet.";
+      "No additional recent conversations.";
 
     list2El.innerHTML = "";
 

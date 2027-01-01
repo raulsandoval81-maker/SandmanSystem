@@ -1,0 +1,103 @@
+/* Coach-only presentation. Shared Parent/Athlete styles and messaging modules stay unchanged. */
+.coach-comms-modern{
+  --comms-heading:var(--coach-shell-gold);
+  --comms-input:#111b22;
+  --comms-alt:#202c36;
+  --comms-link:#f0cf67;
+  background:var(--coach-shell-page-bg);
+  color:var(--coach-shell-text);
+}
+html[data-theme="light"] .coach-comms-modern{
+  --comms-heading:#806415;
+  --comms-input:#fff;
+  --comms-alt:#f4efe5;
+  --comms-link:#72580d;
+}
+.coach-comms-modern .coach-comms{max-width:1100px;width:100%;padding:0;margin:0 auto;min-width:0}
+.coach-comms-modern .comms-heading{
+  padding:16px 20px;margin:0 0 16px;border:1px solid var(--coach-shell-line);
+  border-top:3px solid var(--coach-shell-gold);border-radius:14px;
+  background:var(--coach-shell-panel);color:var(--coach-shell-text);
+}
+.coach-comms-modern .comms-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.coach-comms-modern .comms-heading h1{
+  flex:1 1 120px;min-width:0;margin:0;text-align:left;color:var(--comms-heading);
+  font:800 clamp(1.3rem,3vw,1.95rem)/1.15 system-ui,sans-serif;letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+.coach-comms-modern .comms-return,.coach-comms-modern .comms-action,
+.coach-comms-modern .comms-bulletin-actions .archive-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;
+  max-width:100%;padding:8px 12px;margin:0;border:1px solid var(--coach-shell-line);
+  border-radius:9px;background:var(--comms-alt);color:var(--coach-shell-text);
+  font:700 .84rem/1.25 system-ui,sans-serif;text-decoration:none;white-space:normal;
+}
+.coach-comms-modern :is(.comms-return,.comms-action,.archive-link):hover{border-color:var(--coach-shell-gold)}
+.coach-comms-modern .comms-description{margin:8px 0 0;color:var(--coach-shell-muted);font-size:.92rem;line-height:1.45}
+.coach-comms-modern .comms-text-link{color:var(--comms-link)}
+.coach-comms-modern .coach-comms h2{color:var(--comms-heading)}
+.coach-comms-modern .coach-comms .list{gap:10px}
+.coach-comms-modern .coach-comms .list a.card{margin:0;padding:14px;overflow-wrap:anywhere}
+.coach-comms-modern .coach-comms .list a.card .body{overflow-wrap:anywhere}
+.coach-comms-modern .comms-secondary{margin-top:18px}
+.coach-comms-modern .comms-secondary > summary{padding:8px 0;cursor:pointer;font-weight:800;color:var(--comms-heading)}
+.coach-comms-modern .open-thread-row input{min-width:0}
+.coach-comms-modern [hidden]{display:none!important}
+.coach-comms-modern .comms-fieldset{margin:0 0 18px;padding:12px 0 0;min-width:0;border:0;border-top:1px solid var(--coach-shell-line)}
+.coach-comms-modern .comms-fieldset legend{padding:0 10px 0 0;color:var(--comms-heading);font-weight:800}
+.coach-comms-modern #bc-preview,.coach-comms-modern #pc-preview{grid-column:1/-1;margin:0;color:var(--coach-shell-muted);overflow-wrap:anywhere}
+.coach-comms-modern #bc-resource-field{grid-column:1/-1}
+.coach-comms-modern .comms-composer-tools{display:flex;justify-content:flex-end;margin:12px 0 0}
+.coach-comms-modern .comms-broadcast-history .card{margin:12px 0 0;box-shadow:none}
+.coach-comms-modern .comms-broadcast-history .feed-toolbar{margin-top:10px}
+.coach-comms-modern .comms-bulletin-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.coach-comms-modern.bulletin-page{background:var(--coach-shell-page-bg)!important}
+.coach-comms-modern.bulletin-page main.wrap .comms-bulletin-panel{padding:0!important}
+.coach-comms-modern.bulletin-page main.wrap .comms-heading h1{
+  text-align:left;color:var(--comms-heading)!important;font:800 clamp(1.3rem,3vw,1.95rem)/1.15 system-ui,sans-serif!important;
+  letter-spacing:-.025em;margin:0
+}
+.coach-comms-modern.bulletin-page .comms-archive-actions{margin:0}
+.coach-comms-modern.bulletin-page main.wrap .comms-bulletin-actions :is(.comms-action,.archive-link){
+  color:var(--coach-shell-text)!important;background:var(--comms-alt)!important;border:1px solid var(--coach-shell-line);
+  border-radius:9px;margin:0;text-decoration:none
+}
+/* Use Coach tokens for the Coach-only view of the shared conversation renderer. */
+.coach-comms-modern[data-view="coach"] .quick{font-family:system-ui,sans-serif;color:var(--coach-shell-text)}
+.coach-comms-modern[data-view="coach"] .quick :is(p,small){color:var(--coach-shell-muted)}
+.coach-comms-modern[data-view="coach"] .quick :is(a,aside){color:var(--comms-link)}
+.coach-comms-modern[data-view="coach"] .quick .comms-return{color:var(--coach-shell-text)}
+.coach-comms-modern[data-view="coach"] .quick section{background:var(--coach-shell-panel);border:1px solid var(--coach-shell-line);padding:16px;border-radius:14px;color:var(--coach-shell-text)}
+.coach-comms-modern[data-view="coach"] .quick :is(.bubble,.history,.message-history>summary,textarea,input,select){
+  border:1px solid var(--coach-shell-line);background:var(--comms-input);color:var(--coach-shell-text);overflow-wrap:anywhere
+}
+.coach-comms-modern[data-view="coach"] .quick .bubble.mine{background:var(--comms-alt);border-color:var(--coach-shell-gold)}
+.coach-comms-modern[data-view="coach"] .quick .controls button{background:var(--comms-alt);color:var(--coach-shell-text)}
+.coach-comms-modern[data-view="coach"] .quick form button{background:var(--coach-shell-gold);color:#080808}
+.coach-comms-modern[data-view="coach"] #coachConversationList>a[href="/communications/coach/hub.html"]{display:none}
+.coach-comms-modern .comms-safety{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 12px;font-size:.85rem}
+.coach-comms-modern .comms-safety p{margin:0;font-size:.82rem}
+.coach-comms-modern .comms-reply-builder{display:none}
+.coach-comms-modern section:has(#coachConversationList form) .comms-reply-builder{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.coach-comms-modern .comms-reply-builder small{flex:1 1 180px;line-height:1.4}
+.coach-comms-modern.comms-builder{
+  --bg:var(--coach-shell-page-bg);--panel:var(--coach-shell-panel);--deep:var(--comms-input);
+  --line:var(--coach-shell-line);--gold:var(--comms-heading);--text:var(--coach-shell-text);--muted:var(--coach-shell-muted)
+}
+.coach-comms-modern.comms-builder .pc-panel{margin-top:0}
+.coach-comms-modern.comms-builder .comms-language-field textarea{min-height:180px;width:100%}
+.coach-comms-modern.comms-builder .pc-modal{z-index:120}
+.coach-comms-modern.comms-builder .pc-modal-box{color:var(--coach-shell-text);background:var(--coach-shell-panel)}
+.coach-comms-modern.comms-builder #preview-text{color:var(--coach-shell-text);background:var(--comms-input);overflow-wrap:anywhere}
+.coach-comms-modern.comms-builder #btn-post-bulletin,.coach-comms-modern.comms-builder .btn-brand{background:var(--coach-shell-gold);color:#080808}
+.coach-comms-modern.comms-builder .btn-dark{background:var(--comms-alt);color:var(--coach-shell-text);border-color:var(--coach-shell-line)}
+.coach-comms-modern.comms-builder .coach-comms .scope-note strong{color:var(--comms-heading)}
+@media(max-width:700px){
+  .coach-comms-modern .comms-heading{padding:12px 14px;margin-bottom:12px}
+  .coach-comms-modern .comms-heading-row{gap:8px}
+  .coach-comms-modern .comms-return{min-height:40px;font-size:.78rem;padding:7px 9px}
+  .coach-comms-modern .comms-composer-tools{justify-content:flex-start}
+  .coach-comms-modern .coach-comms .form-grid{grid-template-columns:minmax(0,1fr)}
+  .coach-comms-modern .coach-comms .field-full{grid-column:1}
+  .coach-comms-modern .comms-fieldset{margin-bottom:14px}
+}

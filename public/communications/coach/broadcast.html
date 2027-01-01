@@ -8,7 +8,7 @@
     content="width=device-width,initial-scale=1"
   />
 
-  <title>Broadcast Console</title>
+  <title>Broadcast | Sandman Coach</title>
 
   <link
     rel="stylesheet"
@@ -288,24 +288,14 @@
     }
   </style>
   <link rel="stylesheet" href="/communications/coach/coach-comms-shell.css?v=2" />
+  <link rel="stylesheet" href="/communications/coach/coach-comms-workspace.css?v=1">
 </head>
 
-<body class="coach-shell-page" data-coach-page="Broadcast Console" data-coach-area="communications">
+<body class="coach-shell-page coach-comms-modern" data-coach-page="Broadcast" data-coach-area="communications">
 
 <main class="wrap coach-comms" data-coach-shell-content>
 
-  <section class="card page-intro">
-
-    <a href="/coaches/team/communication.html">← Communications</a>
-    <h1>Broadcast Console</h1>
-    <a href="/communications/coach/bilingual-comms.html">Bilingual Message Builder</a>
-
-    <p class="sub">
-      Post announcements to athletes and parents,
-      by facility and enrolled program.
-    </p>
-
-  </section>
+  <header class="comms-heading"><div class="comms-heading-row"><h1>Broadcast</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div><p class="comms-description">Publish announcements to athletes and families by facility and program.</p></header>
 
   <section class="card">
 
@@ -317,16 +307,87 @@
       aria-live="polite"
     ></div>
 
-    <div class="scope-note">
-      <strong>Audience</strong> decides who receives the announcement:
-      athletes, parents, or both.
-      <strong>Scope</strong> decides whether it applies to all disciplines
-      or one specific discipline.
-    </div>
+    
 
-    <div class="form-grid">
+<fieldset class="comms-fieldset"><legend>Recipients</legend><div class="form-grid"><div class="field"><label for="bc-facility">Facility</label>
+        <select id="bc-facility" required><option value="">Select facility</option></select></div><div class="field">
 
-      <div class="field">
+        <label for="bc-audience-type">
+          Audience
+        </label>
+
+        <select id="bc-audience-type">
+          <option value="all">
+            Athletes + Parents
+          </option>
+
+          <option value="parents">
+            Parents Only
+          </option>
+
+          <option value="athletes">
+            Athletes Only
+          </option>
+        </select>
+
+      </div><div class="field">
+
+        <label for="bc-scope">
+          Scope
+        </label>
+
+        <select id="bc-scope">
+          <option value="all">
+            All Disciplines
+          </option>
+
+          <option value="discipline">
+            Specific Discipline
+          </option>
+        </select>
+
+      </div><div class="field">
+
+        <label for="bc-discipline">
+          Discipline
+        </label>
+
+        <select
+          id="bc-discipline"
+          disabled
+        >
+          <option value="">
+            Select discipline
+          </option>
+
+          <option value="wrestling">
+            Wrestling
+          </option>
+
+          <option value="boxing">
+            Boxing
+          </option>
+
+          <option value="muay-thai">
+            Muay Thai
+          </option>
+
+          <option value="fitness">Fitness</option>
+          <option value="mma">
+            MMA
+          </option>
+
+          <option value="submission-grappling">
+            Submission Grappling
+          </option>
+        </select>
+
+      </div><div class="field"><label for="bc-journey">Enrolled journey</label>
+        <select id="bc-journey"><option value="all">All journeys</option>
+          <option value="road2champion">Road to Champion</option>
+          <option value="path2legend">Path to Legend</option>
+          <option value="quest2mastery">Quest to Mastery</option></select></div><p id="bc-preview" aria-live="polite">Checking facility permissions…</p></div></fieldset>
+<fieldset class="comms-fieldset"><legend>Announcement</legend><div class="form-grid"><div class="field">
 
         <label for="bc-category">
           Category
@@ -375,9 +436,7 @@
           </option>
         </select>
 
-      </div>
-
-      <div class="field">
+      </div><div class="field">
 
         <label for="bc-title">
           Custom Title
@@ -389,97 +448,7 @@
           placeholder="Custom title…"
         />
 
-      </div>
-
-      <div class="field">
-
-        <label for="bc-audience-type">
-          Audience
-        </label>
-
-        <select id="bc-audience-type">
-          <option value="all">
-            Athletes + Parents
-          </option>
-
-          <option value="parents">
-            Parents Only
-          </option>
-
-          <option value="athletes">
-            Athletes Only
-          </option>
-        </select>
-
-      </div>
-
-      <div class="field">
-
-        <label for="bc-scope">
-          Scope
-        </label>
-
-        <select id="bc-scope">
-          <option value="all">
-            All Disciplines
-          </option>
-
-          <option value="discipline">
-            Specific Discipline
-          </option>
-        </select>
-
-      </div>
-
-      <div class="field">
-
-        <label for="bc-discipline">
-          Discipline
-        </label>
-
-        <select
-          id="bc-discipline"
-          disabled
-        >
-          <option value="">
-            Select discipline
-          </option>
-
-          <option value="wrestling">
-            Wrestling
-          </option>
-
-          <option value="boxing">
-            Boxing
-          </option>
-
-          <option value="muay-thai">
-            Muay Thai
-          </option>
-
-          <option value="fitness">Fitness</option>
-          <option value="mma">
-            MMA
-          </option>
-
-          <option value="submission-grappling">
-            Submission Grappling
-          </option>
-        </select>
-
-      </div>
-
-      <div class="field" id="bc-resource-field" hidden><label for="bc-resource-url">Published resource path</label><input id="bc-resource-url" type="text" placeholder="/parent/system/handouts/new-guide.html"><small>Only announce a guide after it is published. Parents see a direct link in Family Resources.</small></div>
-      <div class="field"><label for="bc-facility">Facility</label>
-        <select id="bc-facility" required><option value="">Select facility</option></select></div>
-      <div class="field"><label for="bc-journey">Enrolled journey</label>
-        <select id="bc-journey"><option value="all">All journeys</option>
-          <option value="road2champion">Road to Champion</option>
-          <option value="path2legend">Path to Legend</option>
-          <option value="quest2mastery">Quest to Mastery</option></select></div>
-      <p id="bc-preview" aria-live="polite">Checking facility permissions…</p>
-      <div class="field"><label for="bc-expires-on">Visible through (optional, Pacific date)</label><input id="bc-expires-on" type="date"><small>Routine notices archive after 14 days. Set event notices to the final event date.</small></div>
-      <div class="field field-full">
+      </div><div class="field" id="bc-resource-field" hidden><label for="bc-resource-url">Published resource path</label><input id="bc-resource-url" type="text" placeholder="/parent/system/handouts/new-guide.html"><small>Only announce a guide after it is published. Parents see a direct link in Family Resources.</small></div><div class="field"><label for="bc-expires-on">Visible through (optional, Pacific date)</label><input id="bc-expires-on" type="date"><small>Routine notices archive after 14 days. Set event notices to the final event date.</small></div><div class="field field-full">
 
         <label for="bc-message">
           Message
@@ -491,20 +460,18 @@
           placeholder="Write the announcement..."
         ></textarea>
 
-      </div>
-
-    </div>
-
+      </div></div><div class="comms-composer-tools"><a class="comms-action" href="/communications/coach/bilingual-comms.html" target="_blank" rel="noopener">Bilingual Message Builder <span aria-label="opens in new tab">↗</span></a></div></fieldset>
     <button
       id="bc-post"
       class="btn btn-gold"
       type="button"
     >
-      Post
+      Post Broadcast
     </button>
 
   </section>
 
+  <details class="card comms-secondary comms-broadcast-history"><summary>Broadcast history &amp; controls</summary>
   <div class="feed-toolbar">
 
     <button
@@ -519,11 +486,13 @@
 
   <section class="card">
 
-    <h2>Live Broadcast Feed</h2>
+    <h2>Recent Broadcasts</h2>
 
     <div id="bc-feed"></div>
 
   </section>
+  </details>
+  <p class="comms-description">Manage notices in <a class="comms-text-link" href="/communications/coach/announcements-feed.html">Bulletin</a>.</p>
 
 </main>
 
