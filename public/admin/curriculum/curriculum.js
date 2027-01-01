@@ -2,6 +2,7 @@ import {requireAdmin} from "/assets/js/admin-guard.js";
 import {CURRICULUM_JOURNEYS as journeys,CURRICULUM_DISCIPLINES as disciplines,RANKS,rankSource,safeCardPath} from "/assets/js/curriculum-catalog.js";
 
 const root=document.getElementById("catalogRoot"),status=document.getElementById("catalogStatus"),trail=document.getElementById("catalogTrail");
+const adminHome=trail.querySelector("a");
 let generation=0, youth;
 const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
 function button(text,action,className="catalog-action"){
@@ -10,11 +11,18 @@ function button(text,action,className="catalog-action"){
 function reset(items,message="",keepYouth=false){
  if(!keepYouth){youth?.dispose(); youth=null;}
  const n=++generation;root.replaceChildren();trail.replaceChildren();status.textContent=message;
- for(const [label,action] of items)trail.append(button(label,action,"catalog-back"));
+ const previous=items.at(-1);
+ if(previous){
+  const back=button("‹ Back",previous[1],"catalog-back");
+  back.setAttribute("aria-label","Back to "+previous[0]);
+  trail.append(back);
+ }else trail.append(adminHome);
+ trail.append(status);
+ window.scrollTo(0,0);
  return n;
 }
 function card(title,copy,action,label="Open ranks"){
- const box=el("article",undefined,"catalog-card");box.append(el("h2",title),el("p",copy),button(label,action));return box;
+ const box=el("article",undefined,"catalog-card");box.append(el("h2",title),...(copy?[el("p",copy)]:[]),button(label,action));return box;
 }
 function grid(){const g=el("div",undefined,"catalog-grid");root.append(g);return g;}
 const homeLink=["All journeys",showJourneys];
@@ -28,12 +36,12 @@ function errorMessage(n){if(n===generation){status.textContent="Curriculum sourc
 function showJourneys(){
  reset([]);
  const g=grid();
- for(const j of journeys)g.append(card(j.label,j.age+" teaching cards. Choose a discipline.",()=>showDisciplines(j),"Open disciplines"));
+ for(const j of journeys)g.append(card(j.label,j.age,()=>showDisciplines(j),"Open disciplines"));
 }
 function showDisciplines(j){
- reset([homeLink]);
+ reset([homeLink],j.label);
  const g=grid();
- for(const d of disciplines.filter(row=>row.journey===j.key))g.append(card(d.label,"Five-rank Coach Card curriculum.",()=>showRanks(j,d)));
+ for(const d of disciplines.filter(row=>row.journey===j.key))g.append(card(d.label,"",()=>showRanks(j,d)));
  if(j.key==="Q2M"){
   const note=el("article",undefined,"catalog-card catalog-unavailable");
   note.append(el("h2","No-Gi Submission Grappling"),el("p","Full Coach Card library not yet verified. No link is available."));
@@ -76,9 +84,9 @@ async function showCards(j,d,rank){
    if(!entries.length||entries.some(e=>!e.href||!e.title))throw new Error("Invalid rank cards");
   }
   if(n!==generation)return;
-  status.textContent=d.label+" · "+rank.name+" · "+entries.length+" cards";
+  status.textContent=j.label+" · "+d.label+" · "+rank.name+" · "+entries.length+" cards";
   const g=grid();
-  for(const entry of entries)g.append(card(youth?entry.number+" · "+entry.title:entry.title,"Read-only teaching card.",()=>youth?youth.open(entry.cardId):showCard(j,d,{...rank,entries},entry),"View card"));
+  for(const entry of entries)g.append(card(youth?entry.number+" · "+entry.title:entry.title,"",()=>youth?youth.open(entry.cardId):showCard(j,d,{...rank,entries},entry),"View card"));
  }catch{errorMessage(n);}
 }
 async function showCard(j,d,rank,entry){
@@ -102,7 +110,7 @@ async function showCard(j,d,rank,entry){
    }
    if(!count)throw new Error("No readable lesson");
    if(n!==generation)return;
-   status.textContent="Read-only teaching card";root.append(content);
+   status.textContent=j.label+" · "+d.label+" · "+rank.name+" · "+entry.title;root.append(content);
  }catch{errorMessage(n);}
 }
 

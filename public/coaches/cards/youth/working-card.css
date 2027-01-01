@@ -1,0 +1,70 @@
+body.youth-working-card {
+  padding: clamp(8px, 2vw, 24px);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+.youth-working-card .coach-card {
+  max-width: 840px;
+  padding: clamp(15px, 3vw, 30px);
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--coach-line);
+}
+.youth-working-card header {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--coach-muted);
+  margin-bottom: 12px;
+  --belt: #88d9a0;
+}
+.youth-working-card header[data-rank="Shadow"] { --belt: #cbd0d6; }
+.youth-working-card header[data-rank="Shadow"][data-sport="wrestling"] { --belt: white; }
+.youth-working-card header[data-rank="Prospect"] { --belt: #eee0be; }
+.youth-working-card header[data-rank="Competitor"] { --belt: #ffdc41; }
+.youth-working-card header[data-rank="Contender"] { --belt: #ffa449; }
+.youth-working-card header span {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--belt);
+  color: #15201b;
+  border: 1px solid #15201b24;
+  border-radius: 10px;
+}
+.youth-working-card .coach-card h2 {
+  margin: 6px 0 10px;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+}
+.youth-working-card .coach-card h3 {
+  margin: 16px 0 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--coach-line);
+  color: var(--coach-ink);
+  font-size: .92rem;
+}
+body.youth-working-card .coach-card :is(p,li) {
+  margin: 4px 0;
+  color: var(--coach-ink);
+  line-height: 1.45;
+}
+body.youth-working-card .coach-card > p strong { color: inherit; }
+.youth-working-card .coach-card ul { padding-left: 20px; margin: 0; }
+.youth-working-card .back-to-clipboard {
+  display: grid;
+  place-items: center;
+  margin-top: 20px;
+  min-height: 48px;
+}
+.youth-working-card .assign-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.youth-working-card .assign-actions button[data-assign] {
+  padding: 8px 4px;
+  min-width: 0;
+  min-height: 48px;
+  background: var(--coach-panel-strong);
+  color: var(--coach-ink);
+  border-color: var(--coach-line);
+}
+.youth-working-card .assign-actions button[data-assign]:hover { border-color: var(--coach-gold); }
