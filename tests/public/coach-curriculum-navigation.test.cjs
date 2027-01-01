@@ -63,3 +63,33 @@ test('active clipboard filter still locks nonmatching disciplines and preserves 
  assert.equal(items[0].state['active-session'],true);
  for(const item of items.slice(1)){assert.equal(item.state.dormant,true);assert.equal(item.button.dataset.sessionLocked,'1');}
 });
+
+test('Youth and Teen discipline navigation presents current ranks with no visible legacy tier hubs',()=>{
+ for(const slug of ['wrestling','boxing','kickboxing']){
+  const youth=read('youth/z2h-'+slug+'/index.html');
+  assert.match(youth,/curriculum-discipline/);
+  assert.doesNotMatch(youth,/data-legacy-base|legacy-reference|Legacy T0/);
+  assert.match(youth,/Champion Extended Development is a separate Coach reference/);
+  const teen=read('teen/p2l-'+slug+'/index.html');
+  const ranks=['Apprentice','Warrior','Hero','Veteran','Legend'];
+  for(let i=0;i<5;i++){
+   const rank=ranks[i],rankFile='teen/p2l-'+slug+'/t'+i+'/index.html';
+   assert.ok(teen.includes('Open '+rank),rank);
+   assert.ok(teen.includes('/coaches/cards/'+rankFile),rankFile);
+   const hub=read(rankFile);
+   assert.match(hub,new RegExp('<h1>[^<]+ · '+rank+'</h1>'));
+   assert.doesNotMatch(hub,/>[^<]*\bT[0-7]\b[^<]*</);
+   const links=[...hub.matchAll(/class="placement-card" href="([^"]+)"/g)].map(x=>x[1]);
+   assert.ok(links.length>0);
+   assert.ok(teen.includes(rank+' · '+links.length+' skills'));
+   for(const link of links)assert.ok(fs.existsSync('public'+link),link);
+  }
+  assert.doesNotMatch(teen,/Open T[0-7] Hub|Foundry 4/);
+ }
+ const mat=read('mat-talk/index.html');
+ assert.match(mat,/curriculum-discipline/);
+ assert.match(mat,/Youth Standards/);
+ assert.match(mat,/Teen Mat Talk/);
+ assert.ok(mat.includes('/coaches/execution/clipboard-2.0/'));
+ for(const link of [...mat.matchAll(/class="mat-tile" href="([^"]+)"/g)].map(x=>x[1]))assert.ok(fs.existsSync('public'+link),link);
+});

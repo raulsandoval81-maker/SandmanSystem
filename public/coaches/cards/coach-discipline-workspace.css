@@ -1,0 +1,23 @@
+/* Scope: Youth and Teen discipline navigation and Mat Talk only. */ 
+.curriculum-discipline .placement-section,.curriculum-discipline .rank-entry{box-sizing:border-box;margin:0 0 12px;padding:16px;border:1px solid var(--coach-shell-line);border-radius:14px;background:var(--coach-shell-panel);color:var(--coach-shell-text);min-width:0}
+.curriculum-discipline .placement-summary,.curriculum-discipline .rank-title{font-size:1.08rem;font-weight:800;color:var(--curriculum-heading);line-height:1.4}
+.curriculum-discipline .placement-summary{cursor:pointer}
+.curriculum-discipline .placement-section[open] .placement-grid{margin-top:14px}
+.curriculum-discipline .placement-grid,.curriculum-discipline .mat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;min-width:0}
+.curriculum-discipline .placement-card,.curriculum-discipline .mat-tile{display:flex;flex-direction:column;gap:5px;box-sizing:border-box;min-width:0;min-height:60px;border:1px solid var(--coach-shell-line);border-radius:10px;background:var(--curriculum-subtle);color:var(--coach-shell-text);padding:12px;text-decoration:none;overflow-wrap:anywhere;box-shadow:none}
+.curriculum-discipline .placement-card strong,.curriculum-discipline .mat-tile h3{color:var(--coach-shell-text);font-size:1rem;margin:0}
+.curriculum-discipline .placement-card span,.curriculum-discipline .mat-kicker,.curriculum-discipline .mat-note,.curriculum-discipline .rank-entry p{color:var(--coach-shell-muted);font-size:.86rem;line-height:1.45;margin:0;opacity:1}
+.curriculum-discipline .placement-card:is(:hover,:focus-visible),.curriculum-discipline .mat-tile:is(:hover,:focus-visible){border-color:var(--coach-shell-gold);outline-offset:2px}
+.curriculum-discipline .placement-extension{border-style:dashed}
+.curriculum-discipline .placement-extension .placement-summary{color:var(--coach-shell-muted)}
+.curriculum-discipline .rank-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.curriculum-discipline .rank-entry p{grid-column:1;grid-row:2}
+.curriculum-discipline .rank-entry .curriculum-back{grid-column:2;grid-row:1 / span 2}
+.curriculum-discipline .mat-section{margin:20px 0}
+.curriculum-discipline .mat-section h2{font-size:1.15rem;margin:0 0 8px;color:var(--curriculum-heading)}
+.curriculum-discipline .mat-note{margin:0 0 12px}
+@media(max-width:650px){.curriculum-discipline .placement-grid,.curriculum-discipline .mat-grid{grid-template-columns:minmax(0,1fr)}.curriculum-discipline .rank-entry{grid-template-columns:minmax(0,1fr)}.curriculum-discipline .rank-entry .curriculum-back{grid-column:1;grid-row:auto;justify-self:start}}
+
+.curriculum-discipline .rank-title{margin:0}
+.curriculum-discipline .skill-heading{margin:0 0 12px}
+.curriculum-discipline .curriculum-secondary-links{margin:0 0 16px}
