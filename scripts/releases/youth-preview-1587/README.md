@@ -132,3 +132,50 @@ permissions fail closed. No raw credentials/configuration are emitted.
 This changes only how the unrelated Function baseline is verified.
 The same two-fixture create-only guard, application/Hosting ZIP, Rules pin,
 reviewer gate, and release/rollback steps remain unchanged.
+
+### Full-inventory baseline correction following #102
+
+Run #102 stopped before any writes when another unrelated Function's raw
+hash differed: `recordEnrollmentIntakeSubmitted`. Do not keep adding
+exceptions or accepting new raw hashes. All 84 historic per-Function hashes
+are now cryptographically pinned to the original #99 manifest. Two fresh
+lists must have identical canonical configuration across every Function.
+Canonicalization only sorts the explicitly keyed secret-environment and
+secret-volume/version collections, the existing state-message list and
+complete, uniquely keyed Gen 2 Eventarc filters (including operators).
+It preserves all values and any unknown/ordered collection. To prove a
+nonmatching raw hash against the historic receipt, reconstruct only those
+allowed permutations, with a bounded search per Function. A matching
+historic SHA-256 proves it was only ordering; unproven or unstable
+configurations are reported together and **block** installation. No
+historical pins are refreshed automatically. The independent existing
+Enrollment Invite source, revision, Cloud Run and resource IAM readbacks
+are preserved.
+
+Before another installer attempt, dispatch only the protected
+`youth-preview-1587-stage` action on main, with project
+`sandman-combat-staging`, approval `INSPECT_YOUTH_1587_FULL_BASELINE`.
+Leave unrelated inputs at their defaults. The same pre-write checks
+run, including the exact package, Hosting and Rules baseline, absent
+callable, verified synthetic accounts/absent fixture IDs, and permission
+tests. This branch returns *before* either fixture creation or any other
+mutation; no install or rollback action can execute. Receipt contains
+redacted per-Function canonical digests, ordering proof status, any
+unverified Functions, and (only if every pre-write check succeeds)
+`PASS_REVIEWABLE_BASELINE_ONLY` with `reviewedDigest`.
+
+Review that receipt before separately approving the protected
+`youth-preview-1587-stage` action with a new approval token
+`STAGE_YOUTH_1587_REVIEWED_BASELINE:<reviewedDigest>` in bootstrap_approval,
+using the exact 64 lowercase hex digits from the successful inspection.
+The old token is rejected. Installer repeats the pre-write checks and
+requires the digest to match before the first write. The digest binds the
+approved immutable application, all 84 normalized configurations, the
+independent Enrollment source/IAM proof, Hosting/Rules, packaged source,
+overlay and artificial fixture payload. Each checkpoint thereafter must
+match the same canonical baseline. Only the previously approved two
+create-only fixture records, one absent callable and 14-path overlay
+remain possible; production, unrelated Functions, Rules and real athlete
+data remain out of scope. If any historical equivalence is unproven,
+stop, inspect the evidence and obtain explicit review of the actual drift
+rather than retrying the installer.

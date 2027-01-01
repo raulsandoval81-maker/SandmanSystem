@@ -22,13 +22,16 @@ jobs:
       - name: Verify previous staging lanes are byte-for-byte preserved
         run: |
           python3 - <<'PY'
-          import pathlib, subprocess
+          import hashlib, pathlib, subprocess
           p='.github/workflows/staging-xp-http-bootstrap.yml'
           old=subprocess.check_output(['git','show','913418a340ac9936ce0ca338d4bb38b69e2907f4:'+p])
           new=pathlib.Path(p).read_bytes()
           recovery_base=subprocess.check_output(['git','show','40bba2c3cdbc8f77b334b9a94dcb81f80b9b00a7:'+p])
           expected=recovery_base.replace(b"STAGE_YOUTH_1587_97_TARGETED",b"STAGE_YOUTH_1587_99_TWO_FIXTURES").replace(b"Verify existing fixtures and install only the approved staging overlay",b"Verify existing synthetic accounts, create exactly two F8 fixtures, and install approved staging overlay")
-          assert new==expected
+          lane=b'\n  youth-preview-1587-stage:\n'
+          assert expected.count(lane)==new.count(lane)==1
+          assert new.split(lane)[0]==expected.split(lane)[0]
+          assert hashlib.sha256(new.split(lane)[1]).hexdigest()=="378d7e275bc1a9f14952e79a3b37d36fee07f1d10e80dacbd76abbb868c95d4b"
           prior=subprocess.check_output(['git','show','d0e79173b1f0f336c5ab32888ca6de0aab4d3eee:'+p])
           target_choice=b'          - youth-preview-1587-stage\n'
           target_marker=b'\n  youth-preview-1587-stage:\n'
