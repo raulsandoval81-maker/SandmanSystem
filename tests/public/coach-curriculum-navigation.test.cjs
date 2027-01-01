@@ -34,9 +34,9 @@ test('all seven verified discipline indexes are reachable from Master',()=>{
    assert.ok(read(journey+'/index.html').includes('href="'+href+'"'),href);
    assert.ok(fs.existsSync('public'+href+'index.html'),href);
   }
- assert.match(master,/<summary>Youth legacy curriculum reference<\/summary>/);
+ assert.doesNotMatch(master,/<summary>Youth legacy curriculum reference<\/summary>/);
  assert.match(master,/<summary>Legacy session mix<\/summary>/);
- assert.match(master,/Shadow 14 · Prospect 17 · Competitor 20 · Contender 26 · Champion 30/);
+ assert.match(master,/data-catalog-journey="Z2H" hidden/);
 });
 test('Warm-ups chooser leads to the existing three support libraries',()=>{
  const page=read('warmup/index.html');
@@ -92,4 +92,37 @@ test('Youth and Teen discipline navigation presents current ranks with no visibl
  assert.match(mat,/Teen Mat Talk/);
  assert.ok(mat.includes('/coaches/execution/clipboard-2.0/'));
  for(const link of [...mat.matchAll(/class="mat-tile" href="([^"]+)"/g)].map(x=>x[1]))assert.ok(fs.existsSync('public'+link),link);
+});
+
+test('location-aware catalog contains only real libraries and reuses existing program filters',async()=>{
+ const importFile=async p=>import('data:text/javascript;base64,'+fs.readFileSync(p).toString('base64'));
+ const c=await importFile('public/assets/js/curriculum-catalog.js');
+ const policy=await importFile('public/coaches/execution/session-builder/session-entry-policy.js');
+ assert.equal(c.CURRICULUM_DISCIPLINES.length,7);
+ const syv=c.assignedCurriculum(policy.programsForLocation('santa-ynez-valley'));
+ assert.deepEqual(syv.map(d=>d.programId),['youth-z2h-wrestling','youth-z2h-muay-thai','teen-p2l-wrestling','teen-p2l-boxing']);
+ assert.equal(c.assignedCurriculum(policy.programsForLocation('lompoc')).length,0);
+ assert.deepEqual(c.curriculumLocations(['santa-ynez-valley'],['santa-ynez-valley','lompoc'],false),['santa-ynez-valley']);
+ assert.deepEqual(c.curriculumLocations(['unknown'],['santa-ynez-valley','lompoc'],false),[]);
+ assert.equal(c.chooseCurriculumLocation(['santa-ynez-valley'],'lompoc'),'santa-ynez-valley');
+ assert.equal(c.chooseCurriculumLocation(['santa-ynez-valley','lompoc'],'unknown'),'');
+ assert.equal(c.chooseCurriculumLocation(['santa-ynez-valley','lompoc'],'lompoc'),'lompoc');
+ assert.equal(c.assignedCurriculum([{programId:'adult-q2m-mma'}])[0].journey,'Q2M');
+ for(const d of c.CURRICULUM_DISCIPLINES){
+   assert.ok(fs.existsSync('public'+d.href+'index.html'));
+   if(d.manifest)assert.ok(fs.existsSync('public'+d.manifest));
+   else for(let i=0;i<5;i++)assert.ok(fs.existsSync('public'+c.rankSource(d,i)));
+   assert.equal(c.safeCardPath(d,d.href+'t0/skill-01-stance.html'),d.href+'t0/skill-01-stance.html');
+   assert.equal(c.safeCardPath(d,d.href+'../skill-01-stance.html'),null);
+   assert.equal(c.safeCardPath(d,'https://unexpected.example/skill-01-stance.html'),null);
+ }
+ const scope=read('curriculum-location.js');
+ assert.match(scope,/await requireCoach\(\)/);
+ assert.match(scope,/programsForLocation\(location\)/);
+ assert.match(scope,/hideAll\(\)/);
+ const admin=fs.readFileSync('public/admin/curriculum/curriculum.js','utf8');
+ assert.match(admin,/await requireAdmin\(\)/);
+ assert.match(admin,/safeCardPath\(d,entry.href\)/);
+ assert.doesNotMatch(admin,/\.innerHTML|\.outerHTML|insertAdjacentHTML|httpsCallable|updateDoc|setDoc|data-add-card.*addEventListener/);
+ for(const link of ['public/admin/hub/dashboard.html','public/assets/js/admin-nav.js'])assert.match(fs.readFileSync(link,'utf8'),/\/admin\/curriculum\//);
 });

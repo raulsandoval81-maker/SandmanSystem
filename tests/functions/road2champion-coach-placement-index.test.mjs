@@ -68,8 +68,8 @@ test("Coach curriculum uses three age tracks and separates support", () => {
 
 test("Youth index follows the revised manifest counts and keeps extensions separate", () => {
   const hub=readFileSync("public/coaches/cards/youth/index.html","utf8");
-  assert.match(hub,/14 Shadow · 17 Prospect · 20 Competitor · 26 Contender · 30 Champion/);
-  assert.equal((hub.match(/14 Shadow · 14 Prospect · 23 Competitor · 26 Contender · 30 Champion/g)||[]).length,2);
+  assert.match(hub,/Youth teaching cards\. Choose a discipline/);
+  assert.doesNotMatch(hub,/121 skills|14 Shadow ·/);
   for (const discipline of disciplines) {
     const page=readFileSync("public/coaches/cards/youth/"+discipline.slug+"/index.html","utf8");
     assert.doesNotMatch(page,/Legacy curriculum reference|data-legacy-base/);
@@ -79,8 +79,8 @@ test("Youth index follows the revised manifest counts and keeps extensions separ
   assert.match(render,/createElement\("details"\)/);
   assert.match(render,/Coach reference ·/);
   const master=readFileSync("public/coaches/cards/master/index.html","utf8");
-  assert.match(master,/Shadow 14 · Prospect 17 · Competitor 20 · Contender 26 · Champion 30/);
-  assert.match(master,/<summary>Youth legacy curriculum reference<\/summary>/);
+  assert.match(master,/data-catalog-journey="Z2H" hidden/);
+  assert.doesNotMatch(master,/<summary>Youth legacy curriculum reference<\/summary>/);
   assert.doesNotMatch(master,/data-journey="q2m"><h3>Champion<\/h3>/);
   assert.match(master,/normalizeMasterDiscipline\(filter\.discipline\) === normalizeMasterDiscipline\(discipline\)/);
   assert.match(master,/filter\.journey === journey/);
