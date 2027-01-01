@@ -6,6 +6,10 @@ const discipline = params.get("discipline");
 const athleteId = params.get("athleteId");
 const cardId = params.get("card");
 const labels = new Map([["boxing", "Boxing"], ["wrestling", "Wrestling"], ["muay-thai", "Muay Thai"]]);
+// Presentation metadata only. These labels never authorize or unlock lessons.
+document.documentElement.dataset.previewView = ["admin", "coach", "athlete"].includes(view) ? view : "";
+document.documentElement.dataset.previewDiscipline = labels.has(discipline) ? discipline : "";
+const rankStyles = new Map([["Shadow", "shadow"], ["Prospect", "prospect"], ["Competitor", "competitor"], ["Contender", "contender"], ["Champion", "champion"], ["Champion Extended Development", "extended"]]);
 try {
   const key = view === "athlete" ? "sandman-athlete-theme" : view === "coach" ? "coachHubTheme" : null;
   const saved = key && localStorage.getItem(key);
@@ -44,6 +48,7 @@ function field(label, value) {
 }
 function clear() {
   content.replaceChildren();
+  delete content.dataset.cardDetail;
   title.textContent = "Youth curriculum";
   status.textContent = "Preview unavailable.";
 }
@@ -81,6 +86,7 @@ async function start() {
   if (cardId !== null) {
     const card = data.cards[0];
     if (data.cards.length !== 1 || card.id !== cardId) throw Error();
+    content.dataset.cardDetail = "true";
     title.textContent = card.title;
     status.textContent = labels.get(discipline) + " · " + card.rank;
     field("Learning objective", card.objective);
@@ -96,6 +102,7 @@ async function start() {
     }
     for (const [rank, cards] of groups) {
       const detail = document.createElement("details");
+      detail.dataset.rank = rankStyles.get(rank) || "";
       const summary = node("summary", rank);
       summary.append(node("span", cards.length + " lessons"));
       detail.append(summary, list(cards));

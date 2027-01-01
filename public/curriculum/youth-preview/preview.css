@@ -1,16 +1,43 @@
-:root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
-* { box-sizing: border-box; }
-body { margin: 0; background: Canvas; color: CanvasText; }
-main { width: min(100%, 55rem); margin: auto; padding: clamp(1rem, 4vw, 3rem); }
-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid GrayText; padding-bottom: .8rem; }
-header span, summary span { font-size: .9rem; }
-h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.12; margin-bottom: .5rem; }
-h2 { font-size: 1.1rem; margin: 1.5rem 0 .25rem; }
-p { max-width: 68ch; }
-details { border-top: 1px solid GrayText; }
-summary { display: list-item; cursor: pointer; font-weight: 650; padding: 1rem .25rem; }
-summary span { margin-left: .8rem; font-weight: normal; }
-ul { padding-left: 1.5rem; }
-li a { display: inline-block; padding: .45rem 0; }
-a { color: LinkText; text-underline-offset: .18em; }
-:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+/* The existing Coach curriculum cards and Admin catalog are the visual reference.
+   Role-aware presentation only; the preview callable remains the single data source. */
+:root{
+  color-scheme:light dark;font:100%/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --bg:light-dark(#e3ded3,#101820);--surface:light-dark(#fffdf7,#1a252e);
+  --soft:light-dark(#f4efe5,#202c36);--text:light-dark(#171717,#f7f7f5);
+  --muted:light-dark(#56534d,#aeb3b7);--line:light-dark(rgba(8,8,8,.20),rgba(255,255,255,.11));
+  --gold:light-dark(#806415,#d4af37);--focus:light-dark(#806415,#f0cf67);
+  --shadow:0 10px 24px light-dark(rgba(0,0,0,.10),rgba(0,0,0,.32));
+}
+:root[data-preview-view="admin"]{color-scheme:light;--bg:#f2ede1;--surface:#fffdf7;--soft:#f8f2e5;--text:#20231f;--muted:#686b65;--line:#ddd2ba;--gold:#806415;--focus:#a77b13}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text)}
+main{width:min(100%,1100px);margin:auto;padding:clamp(12px,3vw,28px) clamp(12px,3vw,24px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;margin:0 0 16px}
+header span{color:var(--gold);font-size:.78rem;font-weight:800;letter-spacing:.035em}
+header a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:.83rem;font-weight:750;text-decoration:none}
+h1{font-size:clamp(1.35rem,3vw,1.95rem);line-height:1.2;font-weight:800;color:var(--gold);margin:0 0 8px;overflow-wrap:anywhere}
+#status{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+#content{min-width:0}
+details{border:1px solid var(--line);border-left:5px solid var(--rank-color,var(--gold));border-radius:14px;background:var(--surface);margin:0 0 12px;overflow:hidden}
+summary{display:list-item;cursor:pointer;font-weight:800;line-height:1.4;color:var(--gold);font-size:1.08rem;padding:16px;overflow-wrap:anywhere}
+summary span{margin-inline-start:.75rem;font-size:.86rem;color:var(--muted);font-weight:650;white-space:normal}
+details[open] summary{border-bottom:1px solid var(--line)}
+details[data-rank="shadow"]{--rank-color:#f4f1e8}
+:root[data-preview-discipline="boxing"] details[data-rank="shadow"],:root[data-preview-discipline="muay-thai"] details[data-rank="shadow"]{--rank-color:#9ca3af}
+details[data-rank="prospect"]{--rank-color:#e4d2b4}
+details[data-rank="competitor"]{--rank-color:#f4ca52}
+details[data-rank="contender"]{--rank-color:#f19442}
+details[data-rank="champion"],details[data-rank="extended"]{--rank-color:#40996c}
+details[data-rank="extended"]{border-style:dashed}
+details[data-rank="extended"] summary{color:var(--muted)}
+details ul,#content>ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;padding:12px;margin:0;min-width:0}
+li{min-width:0}
+li a{display:flex;align-items:center;min-height:60px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);font-weight:750;text-decoration:none;overflow-wrap:anywhere}
+li a:is(:hover,:focus-visible),header a:is(:hover,:focus-visible){border-color:var(--gold)}
+#content[data-card-detail="true"]{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+#content[data-card-detail="true"] h2{font-size:1.07rem;color:var(--gold);margin:16px 0 8px}
+#content[data-card-detail="true"] h2:first-child{margin-top:0}
+#content[data-card-detail="true"] p{color:var(--text);max-width:75ch;line-height:1.55;margin:0 0 10px}
+#content[data-card-detail="true"]>ul{padding:0;margin:8px 0 12px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:650px){header{padding:10px 12px}summary{padding:12px 14px}details ul,#content>ul{grid-template-columns:minmax(0,1fr)}}
