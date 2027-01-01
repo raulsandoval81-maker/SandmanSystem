@@ -84,11 +84,11 @@ class ReleaseTests(unittest.TestCase):
         with patch.object(r,'pages',side_effect=[rows,current]):
             with self.assertRaisesRegex(RuntimeError,'Unexpected existing'):r.functions('fake')
     def test_fixture_evidence_requires_all_roles_and_no_writes(self):
-        payload={'status':'PASS_YOUTH_1587_STAGE_BROWSER','project':'sandman-combat-staging','version':r.STAGE_VERSION,'application':r.APP,
+        payload={'status':'PASS_YOUTH_1587_STAGE_BROWSER','project':'sandman-combat-staging','referenceVersion':r.STAGE_VERSION,'application':r.APP,'publicAssetsVerified':True,
                  **{k:True for k in ['admin','coach','athlete','lockedDenied','unrelatedDenied','anonymousDenied','desktopMobile']},'writes':0}
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/'proof.json';p.write_text(json.dumps(payload));self.assertEqual(r.browser_receipt(p),payload)
-            for change in ({'writes':1},{'athlete':False},{'project':r.P}):
+            for change in ({'writes':1},{'athlete':False},{'project':r.P},{'publicAssetsVerified':False}):
                 p.write_text(json.dumps(payload|change))
                 with self.assertRaises(RuntimeError):r.browser_receipt(p)
     def test_main_does_not_deploy_on_preflight_or_unreviewed_digest(self):

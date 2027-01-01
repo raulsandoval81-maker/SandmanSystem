@@ -93,7 +93,7 @@ def assets(root):
 
 def browser_receipt(path):
     obj=json.loads(path.read_bytes())
-    need(obj=={'status':'PASS_YOUTH_1587_STAGE_BROWSER','project':'sandman-combat-staging','version':STAGE_VERSION,'application':APP,
+    need(obj=={'status':'PASS_YOUTH_1587_STAGE_BROWSER','project':'sandman-combat-staging','referenceVersion':STAGE_VERSION,'application':APP,'publicAssetsVerified':True,
               'admin':True,'coach':True,'athlete':True,'lockedDenied':True,'unrelatedDenied':True,'anonymousDenied':True,'desktopMobile':True,'writes':0},'Unverified staging browser result')
     return obj
 
