@@ -50,7 +50,7 @@ test("Youth and Master indexes link every approved discipline placement page", (
 
 test("Coach curriculum uses three age tracks and separates support", () => {
   const hub = readFileSync("public/coaches/cards/index.html", "utf8");
-  const tracks = hub.match(/<section class="grid" aria-label="Curriculum tracks">([\s\S]*?)<\/section>/)?.[1];
+  const tracks = hub.match(/<section class="grid" aria-label="Curriculum tracks" data-catalog-track-grid>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(tracks);
   for (const age of ["youth","teen","adult"]) assert.match(tracks,new RegExp("/coaches/cards/"+age+"/index.html"));
   assert.doesNotMatch(tracks,/warmup|conditioning|games|mat-talk/);
