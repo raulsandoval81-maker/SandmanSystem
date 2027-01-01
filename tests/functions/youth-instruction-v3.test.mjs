@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { placements, ranks } from "../../functions/lib/modules/youthPreview/placements.js";
-import { previewResponse } from "../../functions/lib/modules/youthPreview/policy.js";
 
-test("V3 exact order, source identity, prerequisites and historical gates", () => {
+test("V3 exact order, source identity, and prerequisites", () => {
   const json = readFileSync("public/assets/data/youth-instruction-v3.json", "utf8");
   assert.equal(createHash("sha256").update(json).digest("hex"), "7aebd874ed21bca1af75b3aa018268319b303b5b8fd346701a93f3c91e73c146");
   const order = JSON.parse(json);
@@ -16,7 +15,6 @@ test("V3 exact order, source identity, prerequisites and historical gates", () =
     assert.deepEqual(Object.values(groups).map(ids => ids.length), [17,20,23,25,29,7]);
     const seen = new Set();
     let moved = 0;
-    let gated = 0;
     for (const [rank, ids] of Object.entries(groups)) for (const id of ids) {
       const row = originals.get(id);
       assert.equal(row.discipline, sport);
@@ -30,13 +28,8 @@ test("V3 exact order, source identity, prerequisites and historical gates", () =
       assert.deepEqual(sections, ["Structure (A/B/C)", "Coaching Cues",
         ...id === "youth-t1-stance-motion-control" ? ["Goal"] : ["Common Mistakes","Drill Ideas","Progression"]]);
       if (rank !== row.rank) moved++;
-      if (ranks.indexOf(rank) < ranks.indexOf(row.accessRank)) {
-        gated++;
-        assert.equal(previewResponse(sport, {rank:ranks.indexOf(rank), extension:false}, id), null);
-      }
     }
     assert.equal(moved, 21);
-    assert.equal(gated, {wrestling:31, boxing:35, "muay-thai":34}[sport]);
   }
   assert.equal(urls.size, 363);
 });

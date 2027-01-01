@@ -27,7 +27,7 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
         return {data:{version:"youth-curriculum-preview-v1",cards}};
       };`});
     const f=path.join(root,p);
-    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')||['/assets/js/youth-instruction.js','/assets/js/youth-simplified-skill-tree-policy.js','/assets/data/youth-instruction-v3.json'].includes(p)))
+    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')||['/assets/js/youth-instruction.js','/assets/data/youth-instruction-v3.json'].includes(p)))
      return route.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)});
     if(p.endsWith('.js'))return route.fulfill({contentType:'application/javascript',body:'// no external service access'});
     return route.fulfill({status:404,body:'isolated fixture'});
@@ -139,6 +139,10 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    await page.locator('#curriculumLocation').selectOption('lompoc');
    await page.locator('#curriculumScopeLabel').filter({hasText:'No curriculum programs assigned'}).waitFor();
    assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),0);
+   await page.goto(base+'/coaches/cards/youth/z2h-wrestling/');
+   await page.getByText('Approved placement index is temporarily unavailable.').waitFor();
+   assert.equal(await page.locator('.placement-card').count(),0);
+   await page.goto(base+paths[1]);
    await page.locator('#curriculumLocation').selectOption('santa-ynez-valley');
    await page.locator('#curriculumScopeLabel').filter({hasText:'Assigned curriculum'}).waitFor();
    assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),4);
@@ -146,6 +150,9 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    await page.goto(base+paths[0]);
    await page.locator('#curriculumScopeLabel').filter({hasText:'Coach access could not be verified'}).waitFor();
    assert.equal(await page.locator('[data-catalog-journey]:visible,[data-catalog-program]:visible').count(),0);
+   await page.goto(base+'/coaches/cards/youth/z2h-wrestling/');
+   await page.getByText('Approved placement index is temporarily unavailable.').waitFor();
+   assert.equal(await page.locator('.placement-card').count(),0);
    await ctx.close();console.log('PASS',viewport.width,theme);
   }
  }finally{await browser.close()}

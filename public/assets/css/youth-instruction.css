@@ -20,7 +20,6 @@ dialog.youth-lesson {
 .youth-lesson p,.youth-lesson ul { margin:3px 0; color:inherit; font:inherit; }
 .youth-lesson ul { padding-left:22px; list-style:disc; }
 .youth-lesson li { margin:0; color:inherit; }
-.simple-skill button[data-lesson] { color:inherit; font:inherit; font-weight:bold; background:none; border:0; text-align:left; text-decoration:underline; cursor:pointer; padding:8px 0; }
-:root:is([data-theme="dark"],[data-athlete-theme="night"]) dialog.youth-lesson { color-scheme:dark; }
-:root:is([data-theme="light"],[data-athlete-theme="day"]) dialog.youth-lesson { color-scheme:light; }
+:root[data-theme="dark"] dialog.youth-lesson { color-scheme:dark; }
+:root[data-theme="light"] dialog.youth-lesson { color-scheme:light; }
 dialog.youth-lesson .coach-card h3 { color:light-dark(#805900,#ffdc60)!important; }

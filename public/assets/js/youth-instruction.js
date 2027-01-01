@@ -1,6 +1,5 @@
 import { auth, functions, httpsCallable } from "./firebase-init.js";
-import { CURRICULUM_DISCIPLINES, safeCardPath } from "./curriculum-catalog.js";
-import { YOUTH_SKILL_TREE_RANKS } from "./youth-simplified-skill-tree-policy.js";
+import { CURRICULUM_DISCIPLINES, RANKS, safeCardPath } from "./curriculum-catalog.js";
 
 const style = document.createElement("link");
 style.rel = "stylesheet";
@@ -16,6 +15,7 @@ function node(tag, text) {
 // The deployed read-only projection owns access. Its old instructional rank and
 // objective never replace V3 order or the teaching card.
 export async function youthInstruction(payload, manifest, root) {
+  if (!["admin", "coach"].includes(payload.view)) throw Error("Staff access required");
   const sport = CURRICULUM_DISCIPLINES.find(d => d.manifest && d.discipline === payload.discipline);
   await auth.authStateReady();
   const user = auth.currentUser;
@@ -39,7 +39,8 @@ export async function youthInstruction(payload, manifest, root) {
   const allowed = new Set(cards.map(c => c.id));
   const source = new Map(manifest.placements.map(e => [e.cardId, e]));
   const available = new Map();
-  const groups = YOUTH_SKILL_TREE_RANKS.map(({ name, placement }, i) => {
+  const groups = [...RANKS.Z2H, "Champion Extended Development"].map((name, i) => {
+    const placement = i === 5 ? "CHAMPION_EXTENDED_DEVELOPMENT" : "T" + i;
     const ids = order[sport.discipline][name];
     if (ids.length !== [17,20,23,25,29,7][i]) throw Error("Invalid lesson count");
     const entries = [];
@@ -47,7 +48,7 @@ export async function youthInstruction(payload, manifest, root) {
       const entry = source.get(id);
       source.delete(id);
       if (!entry) throw Error("Unknown or repeated lesson");
-      if (!allowed.has(id)) return;
+      if (!allowed.has(id)) throw Error("Incomplete staff access");
       const href = safeCardPath(sport, entry.originalCardPath.replace(/^public/, ""));
       if (!href) throw Error("Invalid lesson path");
       const lesson = { ...entry, href, title: entry.skillTitle, number: index + 1, name, placement };
@@ -56,7 +57,7 @@ export async function youthInstruction(payload, manifest, root) {
     });
     return { name, placement, entries, count: ids.length, reference: i === 5 };
   });
-  if (source.size || (payload.view !== "athlete" && available.size !== 121)) throw Error("Incomplete catalog");
+  if (source.size || available.size !== 121) throw Error("Incomplete catalog");
   const dialog = document.createElement("dialog");
   dialog.className = "youth-lesson";
   dialog.setAttribute("aria-label", "Road to Champion lesson");
