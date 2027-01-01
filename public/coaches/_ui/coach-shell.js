@@ -14,7 +14,7 @@
     ["athletes", ["/coaches/athletes/", "/coaches/xp/", "/coaches/lanes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
     ["team", ["/coaches/team/", "/communications/coach/"]],
     ["emergency", ["/coaches/safety/"]],
-    ["system", ["/coaches/system/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/support/", "/coaches/notes/", "/coaches/tools/"]],
+    ["system", ["/coaches/system/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/support/", "/coaches/notes/", "/coaches/tools/"]],
     ["settings", ["/coaches/settings/"]],
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
@@ -42,6 +42,7 @@
     currentPath.startsWith("/communications/coach/") ? "communication" :
     teamLinks.find(([, href]) => currentPath === href || currentPath.startsWith(href))?.[2] || "";
   const activeTeamContext = declaredContext || teamRouteContext;
+  const teamLanding = currentPath === "/coaches/team/" || currentPath === "/coaches/team";
   const shell = document.createElement("div");
   shell.className = "coach-shell";
   shell.innerHTML = `
@@ -54,7 +55,7 @@
     <div class="coach-shell__workspace">
       <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">${home ? "Sandman Coach" : "Sandman Combat System™"}</a><div class="coach-shell__page-name">${home ? "Combat · Strength · Honor" : pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
-      ${activeArea === "team" ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Team tools">${teamLinks.map(([label, href, context]) => { const active = context === activeTeamContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
+      ${activeArea === "team" && !teamLanding ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Team tools">${teamLinks.map(([label, href, context]) => { const active = context === activeTeamContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       <div class="coach-shell__main"></div>
     </div>`;
   content.replaceWith(shell);
@@ -114,6 +115,9 @@
     if (restoreFocus && window.innerWidth <= 900) menuToggle.focus();
   }
   const nav = drawer.querySelector("nav");
+  if (teamLanding) {
+    nav.insertAdjacentHTML("beforeend", `<div class="coach-shell__nav-label">Team tools</div>${teamLinks.map(([label, href]) => `<a class="coach-shell__nav-link" href="${href}">${label}</a>`).join("")}`);
+  }
   nav.insertAdjacentHTML("beforeend", `
     <div class="coach-shell__nav-label">Communication</div>
     <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
