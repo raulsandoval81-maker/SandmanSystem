@@ -34,7 +34,7 @@ function renderPlacement(name, entries, placement) {
     link.innerHTML = `<strong></strong><span></span>`;
     link.querySelector("strong").textContent = entry.skillTitle;
     link.querySelector("span").textContent = "Open Coach Card";
-    link.title = `Original curriculum: ${entry.originalCurriculumTier} · ${entry.cardId}`;
+    link.title = `${name} · ${entry.skillTitle}`;
     grid.append(link);
   }
   section.append(grid);

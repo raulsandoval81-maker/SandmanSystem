@@ -22,7 +22,7 @@ test("Coach placement indexes use all manifest entries and original Coach Card U
     }
     const page = readFileSync(`public/coaches/cards/youth/${discipline.slug}/index.html`, "utf8");
     assert.match(page, new RegExp(`/assets/data/${discipline.manifest}`));
-    assert.match(page, new RegExp(`data-legacy-base="/coaches/cards/youth/${discipline.slug}"`));
+    assert.doesNotMatch(page, /data-legacy-base|legacy-reference/);
     for (let tier = 0; tier <= 7; tier += 1) {
       assert.ok(existsSync(`public/coaches/cards/youth/${discipline.slug}/t${tier}/index.html`));
     }
@@ -72,8 +72,8 @@ test("Youth index follows the revised manifest counts and keeps extensions separ
   assert.equal((hub.match(/14 Shadow · 14 Prospect · 23 Competitor · 26 Contender · 30 Champion/g)||[]).length,2);
   for (const discipline of disciplines) {
     const page=readFileSync("public/coaches/cards/youth/"+discipline.slug+"/index.html","utf8");
-    assert.match(page,/<details class="hero legacy-reference"><summary>Legacy curriculum reference/);
-    assert.match(page,/These are not current athlete ranks/);
+    assert.doesNotMatch(page,/Legacy curriculum reference|data-legacy-base/);
+    assert.match(page,/Champion Extended Development is a separate Coach reference/);
   }
   const render=readFileSync("public/coaches/cards/youth/road2champion-placement-index.js","utf8");
   assert.match(render,/createElement\("details"\)/);
