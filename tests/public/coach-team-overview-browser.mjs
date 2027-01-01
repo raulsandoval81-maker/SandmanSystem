@@ -59,16 +59,17 @@ try {
       assert.ok((await cards.nth(4).innerText()).includes('Requests do not award XP'));
       const drawer=page.locator('#coachShellDrawer');
       const navLink=drawer.getByRole('link',{name:'Competition Operations',exact:true});
-      assert.equal(await navLink.getAttribute('href'),'/coaches/competition/');
       if(viewport.width<=900){
         const toggle=page.locator('#coachShellMenuToggle');
         await toggle.click();
         assert.equal(await toggle.getAttribute('aria-expanded'),'true');
-        assert.ok(await navLink.isVisible());
+        await navLink.waitFor({state:'visible'});
+        assert.equal(await navLink.getAttribute('href'),'/coaches/competition/');
         await page.keyboard.press('Escape');
         assert.equal(await toggle.getAttribute('aria-expanded'),'false');
       } else {
         assert.ok(await navLink.isVisible());
+        assert.equal(await navLink.getAttribute('href'),'/coaches/competition/');
       }
       if(process.env.SCREENSHOT_DIR){
         fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});
