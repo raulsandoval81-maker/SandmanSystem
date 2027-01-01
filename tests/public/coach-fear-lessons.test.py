@@ -18,7 +18,7 @@ class Links(HTMLParser):
         a = dict(attrs)
         if tag == "h1":
             self.h1 += 1
-        if tag == "details" and a.get("name") == "fear-age":
+        if tag == "section" and a.get("class") == "fear-track":
             self.track_count += 1
         if tag == "a" and a.get("href", "").endswith(".pdf"):
             assert a.get("target") == "_blank"
@@ -32,8 +32,9 @@ assert p.h1 == 1 and p.track_count == 2
 assert len(p.pdfs) == 8 and set(p.pdfs) == expected
 assert set("/"+str(x.relative_to(PUBLIC)) for x in LESSONS.rglob("*.pdf")) == expected
 assert "/coaches/team/" in s
-for doctrine in ("Life is F.E.A.R.", "Creed · Code · Goal · Mission", "Identity System", "Development Lanes", "Everyone Starts at Zero."):
-    assert doctrine in s
+assert "Road to Champion" in s and "Path to Legend" in s
+assert not re.search(r"<(?:details|summary)\b", s, re.I)
+assert "The Sandman Way" not in s
 assert not re.search(r'<(?:form|input|textarea|iframe)\b', s, re.I)
 assert '/coaches/_ui/coach-shell.js?v=4' in s
 for path in sorted(expected):
@@ -46,4 +47,4 @@ for path in sorted(expected):
         page = subprocess.check_output(["pdftotext","-f",str(i),"-l",str(i),str(file),"-"],text=True)
         assert age.upper() in page and standard in page and "Coach review:" in page
         assert len(page.strip())>200
-print("PASS: 8 links, 24 printable lesson pages, original doctrine and no form writes.")
+print("PASS: 8 links, 24 printable lesson pages, both open tracks and no form writes.")

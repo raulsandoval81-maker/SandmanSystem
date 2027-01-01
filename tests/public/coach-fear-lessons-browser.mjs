@@ -35,11 +35,14 @@ try {
    await page.locator('.coach-shell__main').waitFor();
    await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
    assert.equal(await page.getByRole('heading',{name:'Team Culture',exact:true}).count(),1);
-   assert.equal(await page.locator('.fear-track[open]').count(),0);
+   assert.equal(await page.locator('.fear-track').count(),2);
+   assert.equal(await page.locator('.fear-tracks details,.fear-tracks summary').count(),0);
+   assert.equal(await page.locator('.fear-packet:visible').count(),8);
+   assert.ok(await page.getByRole('heading',{name:/Road to Champion/}).isVisible());
+   assert.ok(await page.getByRole('heading',{name:/Path to Legend/}).isVisible());
    assert.equal(await page.locator('.fear-back').getAttribute('href'),'/coaches/team/');
    for(const age of ['youth','teen']){
-    await page.locator('#fear-'+age+' summary').click();
-    assert.equal(await page.locator('.fear-track[open]').count(),1);
+    assert.equal(await page.locator('#fear-'+age+' h2').isVisible(),true);
     const links=page.locator('#fear-'+age+' .fear-packet');
     assert.equal(await links.count(),4);
     for(const link of await links.all()){
@@ -52,10 +55,8 @@ try {
     }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    }
-   await page.locator('.fear-reference summary').click();
-   assert.ok(await page.getByRole('heading',{name:'The Sandman Way',exact:true}).isVisible());
-   await page.locator('.fear-reference summary').click();
-   assert.equal(await page.getByRole('heading',{name:'The Sandman Way',exact:true}).isVisible(),false);
+   assert.equal(await page.locator('.fear-reference').count(),0);
+   assert.equal(await page.getByText('The Sandman Way',{exact:true}).count(),0);
    if(process.env.SCREENSHOT_DIR){
     fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});
     await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`fear-${viewport.width}-${theme}.png`),fullPage:true});

@@ -37,10 +37,10 @@ jobs:
             kind="${file%.*}"; ext="${file##*.}"
             cmp "$RUNNER_TEMP/$kind.sandmancombat.com.$ext" "$RUNNER_TEMP/$kind.sandman-main.web.app.$ext"
           done
-          echo "53b7c3ab0fbf0cedfc21cfabdf9ae9860a709544f33f7ff597cdc974150b97c4  $RUNNER_TEMP/culture.sandmancombat.com.html" | sha256sum -c
+          echo "392b07524319b2e81e59faacc69ce2b5eba812a771a09a42bf6da3231023bfb1  $RUNNER_TEMP/culture.sandmancombat.com.html" | sha256sum -c
           npm install --prefix "$RUNNER_TEMP/fear-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/fear-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Verify responsive layout and age selection using isolated fixtures
+      - name: Verify responsive layout and always-visible lesson tracks using isolated fixtures
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/fear-browser
           SHELL_CSS: ${{ runner.temp }}/shell.sandmancombat.com.css
