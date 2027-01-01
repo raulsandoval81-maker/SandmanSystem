@@ -1,0 +1,167 @@
+name: Coach System Resources 1575 protected eleven-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-system-resources-1575-production.yml'
+      - 'scripts/production/coach_system_resources_1575_release.py'
+      - 'tests/public/coach-system-resources-1575-browser.mjs'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_SYSTEM_RESOURCES_1575_ONLY or separately approved APPROVE_COACH_SYSTEM_RESOURCES_1575_ELEVEN_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-system-resources-1575-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_SYSTEM_RESOURCES_1575_ONLY' || inputs.release_approval == 'APPROVE_COACH_SYSTEM_RESOURCES_1575_ELEVEN_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 651c4c84b045faff2720f78f789878395992146d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/index.html
+            /public/coaches/support/index.html
+            /public/coaches/system/index.html
+            /public/coaches/team/communication.html
+            /public/coaches/today/index.html
+            /public/coaches/tools/index.html
+            /public/communications/coach/announcements-feed.html
+            /public/communications/coach/broadcast.html
+            /public/communications/coach/hub.html
+            /public/coaches/forms/index.html
+      - name: Verify exact eleven assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_system_resources_1575_release.py selftest
+          python3 -B scripts/production/coach_system_resources_1575_release.py verify reviewed
+          python3 -B scripts/production/coach_system_resources_1575_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare pinned read-only browser fixtures
+        env:
+          SYSTEM_FIXTURE_DIR: ${{ runner.temp }}/system-resources-fixture
+        run: |
+          PYTHONPATH=scripts/production python3 -B - <<'PYFIX'
+          import os
+          from pathlib import Path
+          import coach_system_resources_1575_release as rel
+          paths = tuple(rel.DEPENDENCIES)
+          for path in paths:
+            raw = rel.live_bytes(rel.ORIGINS[0], path)
+            rel.require(rel.sha(raw) == rel.DEPENDENCIES[path], 'Fixture drift: ' + path)
+            dest = Path(os.environ['SYSTEM_FIXTURE_DIR']) / path.lstrip('/')
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+          PYFIX
+          npm install --prefix "$RUNNER_TEMP/system-resources-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/system-resources-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify Coach navigation, System resources, Communications and denied XP forms
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/system-resources-browser
+          SYSTEM_FIXTURE_DIR: ${{ runner.temp }}/system-resources-fixture
+          SCREENSHOT_DIR: ${{ runner.temp }}/system-resources-previews
+        run: node tests/public/coach-system-resources-1575-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-system-resources-1575-previews
+          path: ${{ runner.temp }}/system-resources-previews
+          if-no-files-found: ignore
+          retention-days: 14
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_SYSTEM_RESOURCES_1575_ONLY' || inputs.release_approval == 'APPROVE_COACH_SYSTEM_RESOURCES_1575_ELEVEN_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/index.html
+            /public/coaches/support/index.html
+            /public/coaches/system/index.html
+            /public/coaches/team/communication.html
+            /public/coaches/today/index.html
+            /public/coaches/tools/index.html
+            /public/communications/coach/announcements-feed.html
+            /public/communications/coach/broadcast.html
+            /public/communications/coach/hub.html
+            /public/coaches/forms/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: 651c4c84b045faff2720f78f789878395992146d
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/index.html
+            /public/coaches/support/index.html
+            /public/coaches/system/index.html
+            /public/coaches/team/communication.html
+            /public/coaches/today/index.html
+            /public/coaches/tools/index.html
+            /public/communications/coach/announcements-feed.html
+            /public/communications/coach/broadcast.html
+            /public/communications/coach/hub.html
+            /public/coaches/forms/index.html
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_system_resources_1575_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_SYSTEM_RESOURCES_1575_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_system_resources_1575_release.py inspect reviewed
+      - name: Publish eleven exact Coach navigation replacements only
+        if: inputs.release_approval == 'APPROVE_COACH_SYSTEM_RESOURCES_1575_ELEVEN_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_system_resources_1575_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-system-resources-1575-journal-${{ github.run_id }}
+          path: coach-system-resources-1575-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
