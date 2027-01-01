@@ -18,8 +18,16 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     let p=u.pathname;if(p.endsWith('/'))p+='index.html';
     if(p==='/assets/js/coach-guard.js')return route.fulfill({contentType:'application/javascript',body:'export async function requireCoach(){return {scope:{locationIds:["santa-ynez-valley"]},isSystemAdmin:false}};export const coachLoginUrl=()=>"/coaches/auth/login.html";export const isCoachAuthenticationError=()=>false;'});
     if(p==='/assets/js/admin-guard.js')return route.fulfill({contentType:'application/javascript',body:'export async function requireAdmin(){return {role:"admin",status:"active"}};'});
+    if(p==='/assets/js/firebase-init.js')return route.fulfill({contentType:'application/javascript',body:`
+      export const functions={}, auth={currentUser:{uid:"fixture"},authStateReady:async()=>{},onAuthStateChanged:()=>()=>{}};
+      export const httpsCallable=()=>async ({view,discipline,location,cardId})=>{
+        if(view==="coach"&&(discipline==="boxing"||location!=="santa-ynez-valley"))throw Error("Unassigned");
+        const m=await (await fetch("/assets/data/youth-"+discipline+"-placement-manifest.json")).json();
+        const cards=m.placements.filter(e=>!cardId||cardId===e.cardId).map(e=>({id:e.cardId,prerequisites:[]}));
+        return {data:{version:"youth-curriculum-preview-v1",cards}};
+      };`});
     const f=path.join(root,p);
-    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')))
+    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')||['/assets/js/youth-instruction.js','/assets/data/youth-instruction-v3.json'].includes(p)))
      return route.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)});
     if(p.endsWith('.js'))return route.fulfill({contentType:'application/javascript',body:'// no external service access'});
     return route.fulfill({status:404,body:'isolated fixture'});
@@ -61,9 +69,16 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
      assert.equal(await page.getByRole('button',{name:'Run',exact:true}).isVisible(),true);
     }
     if(route.includes('/youth/z2h-')){
+     if(route.includes('z2h-boxing')){
+      await page.getByText('Approved placement index is temporarily unavailable.').waitFor();
+      assert.equal(await page.locator('.placement-card').count(),0);
+      checks++;
+      continue;
+     }
      await page.locator('.placement-section').first().waitFor();
      assert.equal(await page.locator('.placement-section').count(),6,route);
-     const expected=['Shadow','Prospect','Competitor','Contender','Champion'];
+     assert.deepEqual(await page.locator('.placement-section').evaluateAll(xs=>xs.map(x=>x.querySelectorAll('.placement-card').length)),[17,20,23,25,29,7]);
+     const expected=['Shadow' ,'Prospect','Competitor','Contender','Champion'];
      for(let i=0;i<5;i++)assert.match(await page.locator('.placement-summary').nth(i).innerText(),new RegExp('^'+expected[i]+' —'));
      await page.locator('.placement-summary').first().click();
      assert.equal(await page.locator('.placement-card').first().isVisible(),true);
@@ -96,11 +111,15 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    assert.equal(await page.getByRole('button',{name:'Open cards'}).count(),5);
    await page.getByRole('button',{name:'Open cards'}).first().click();
    await page.getByRole('button',{name:'View card'}).first().waitFor();
-   assert.equal(await page.getByRole('button',{name:'View card'}).count(),14);
-   await page.getByRole('button',{name:'View card'}).first().click();
-   await page.locator('.catalog-preview').waitFor();
-   assert.equal(await page.locator('.catalog-preview button,.catalog-preview a,.catalog-preview form').count(),0);
-   assert.match(await page.locator('.catalog-preview').innerText(),/Shadow/);
+   assert.equal(await page.getByRole('button',{name:'View card'}).count(),17);
+   await page.getByRole('button',{name:'View card'}).nth(7).click();
+   await page.locator('dialog .coach-card h3').first().waitFor();
+   assert.equal(await page.locator('dialog .coach-card button,dialog .coach-card a,dialog .coach-card form').count(),0);
+   assert.match(await page.locator('dialog .coach-card').innerText(),/Shadow/);
+   assert.match(await page.locator('dialog .coach-card').innerText(),/Double Leg Finish/);
+   assert.deepEqual(await page.locator('dialog h3').allTextContents(),['Structure (A/B/C)','Coaching Cues','Common Mistakes','Drill Ideas','Progression']);
+   assert.ok(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth));
+   await page.locator('dialog button').click();
    await page.getByRole('button',{name:'All journeys'}).click();
    await page.locator('.catalog-card').filter({hasText:'Quest to Mastery'}).getByRole('button').click();
    assert.equal(await page.getByRole('button',{name:'Open ranks'}).count(),1);
@@ -120,6 +139,10 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    await page.locator('#curriculumLocation').selectOption('lompoc');
    await page.locator('#curriculumScopeLabel').filter({hasText:'No curriculum programs assigned'}).waitFor();
    assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),0);
+   await page.goto(base+'/coaches/cards/youth/z2h-wrestling/');
+   await page.getByText('Approved placement index is temporarily unavailable.').waitFor();
+   assert.equal(await page.locator('.placement-card').count(),0);
+   await page.goto(base+paths[1]);
    await page.locator('#curriculumLocation').selectOption('santa-ynez-valley');
    await page.locator('#curriculumScopeLabel').filter({hasText:'Assigned curriculum'}).waitFor();
    assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),4);
@@ -127,6 +150,9 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
    await page.goto(base+paths[0]);
    await page.locator('#curriculumScopeLabel').filter({hasText:'Coach access could not be verified'}).waitFor();
    assert.equal(await page.locator('[data-catalog-journey]:visible,[data-catalog-program]:visible').count(),0);
+   await page.goto(base+'/coaches/cards/youth/z2h-wrestling/');
+   await page.getByText('Approved placement index is temporarily unavailable.').waitFor();
+   assert.equal(await page.locator('.placement-card').count(),0);
    await ctx.close();console.log('PASS',viewport.width,theme);
   }
  }finally{await browser.close()}
