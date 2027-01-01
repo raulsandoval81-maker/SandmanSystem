@@ -5,6 +5,8 @@ import release as r
 class FullInventoryTests(unittest.TestCase):
     def row(self,name):
         return {'name':r.REGION+'/functions/'+name,'state':'ACTIVE','environment':'GEN_2',
+                'eventTrigger':{'eventFilters':[{'attribute':'document','value':'intakes/{id}','operator':'match-path-pattern'},
+                                                {'attribute':'database','value':'(default)'}]},
                 'updateTime':'2026-11-04T00:00:00Z',
                 'buildConfig':{'runtime':'nodejs22','sourceProvenance':{'resolvedStorageSource':{'bucket':'synthetic','object':'synthetic.zip','generation':'1'}}},
                 'serviceConfig':{'revision':'unchanged-revision','serviceAccountEmail':'synthetic@example.invalid',
@@ -20,6 +22,7 @@ class FullInventoryTests(unittest.TestCase):
         old={r.REGION+'/functions/'+n:self.row(n) for n in names}
         pins={'perFunctionDigests':{k.rsplit('/',1)[-1]:r.digest(v) for k,v in old.items()}}
         a,b=copy.deepcopy(old),copy.deepcopy(old)
+        for v in [*a.values(),*b.values()]:v['eventTrigger']['eventFilters'].reverse()
         for v in a.values():
             v['serviceConfig']['secretEnvironmentVariables'].reverse()
             for vol in v['serviceConfig']['secretVolumes']:vol['versions'].reverse()
@@ -46,6 +49,10 @@ class FullInventoryTests(unittest.TestCase):
           ('serviceConfig','revision'),
           ('serviceConfig','environmentVariables','A'),
           ('unknownOrderedField',0),
+          ('eventTrigger','eventFilters',0,'attribute'),
+          ('eventTrigger','eventFilters',0,'operator'),
+          ('eventTrigger','eventFilters',0,'value'),
+          ('buildConfig','runtime'),
           ('updateTime',)]
         for path in paths:
             with self.subTest(path=path):
@@ -70,3 +77,28 @@ class FullInventoryTests(unittest.TestCase):
         self.assertEqual(i.historical(r,a[key],pins['perFunctionDigests']['f0'],limit=1),'search_limit')
         bad=copy.deepcopy(a[key]);bad['serviceConfig']['secretEnvironmentVariables'][0]['key']=bad['serviceConfig']['secretEnvironmentVariables'][1]['key']
         with self.assertRaisesRegex(RuntimeError,'Duplicate'):i.historical(r,bad,pins['perFunctionDigests']['f0'])
+    def test_filters_only_reconstruct_documented_unique_records(self):
+        for change in ({'attribute':'database'},{'operator':'unknown'},{'future':['x','y']}):
+            row=self.row('f')
+            filters=row['eventTrigger']['eventFilters']
+            filters[0].update(change)
+            expected=r.digest(row)
+            filters.reverse()
+            self.assertEqual(i.historical(r,row,expected),'historical_mismatch')
+        row=self.row('f')
+        expected=r.digest(row)
+        row['eventTrigger']['eventFilters'][1]['operator']=''
+        self.assertEqual(i.historical(r,row,expected),'historical_mismatch')
+
+    def test_all_blockers_together(self):
+        old,a,b,pins=self.snapshots()
+        prefix=r.REGION+'/functions/'
+        del a[prefix+'f0']
+        b[prefix+'f1']['state']='FAILED'
+        a[prefix+'f2']['serviceConfig']['secretVolumes']=None
+        for rows in (a,b):rows[prefix+'f3']['eventTrigger']['eventFilters'][0]['value']='changed'
+        b[prefix+'extra']=self.row('extra')
+        report=i.qualify(r,a,b,pins)
+        self.assertFalse(report['qualified'])
+        self.assertIsNone(report['canonicalDigest'])
+        self.assertEqual(set(report['unverifiedFunctions']),{'f0','f1','f2','f3',prefix+'extra'})

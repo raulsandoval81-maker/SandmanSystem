@@ -15,6 +15,7 @@ def paths(row):
     # Nested versions must be permuted before their containing volumes.
     svc=row.get('serviceConfig',{})
     out=[]
+    if stable.unordered_filters(row):out.append(('eventTrigger','eventFilters'))
     for i,volume in enumerate(svc.get('secretVolumes',[])):
         if 'versions' in volume:
             out.append(('serviceConfig','secretVolumes',i,'versions'))
@@ -63,25 +64,35 @@ def canonical(r,rows,names):
 def qualify(r,first,second,pins):
     names=pins['perFunctionDigests']
     r.need(len(names)==84,'Expected 84 pinned Functions')
-    a,b=canonical(r,first,names),canonical(r,second,names)
-    changes=sorted(n for n in names if a[n]!=b[n])
-    report={'count':len(names),'configurationDigests':b,'canonicalDigest':r.digest(b),
-            'unstableFunctions':changes,'historicalStatus':{}}
-    # Evaluate every function; report all blockers together instead of
-    # failing on the first changed hash and repeating the same workflow.
+    prefix=r.REGION+'/functions/'
+    extra=(set(first)|set(second))-{prefix+n for n in names}
+    status={k:'unexpected' for k in sorted(extra)}
+    changes=[]
+    verified={}
     for name,expected in sorted(names.items()):
-        key=r.REGION+'/functions/'+name
-        # Any direct matching read proves historical bytes for the same
-        # canonical row. Otherwise reconstruct only allowed orderings.
-        if r.digest(first[key])==expected or r.digest(second[key])==expected:
-            result='exact'
-        elif name in changes:
-            result='unstable'
-        else:result=historical(r,second[key],expected)
-        report['historicalStatus'][name]=result
-    report['unverifiedFunctions']=[n for n,v in report['historicalStatus'].items() if v not in ('exact','ordering_proven')]
-    report['qualified']=not changes and not report['unverifiedFunctions']
-    return report
+        key=prefix+name
+        if key not in first or key not in second:
+            status[name]='missing'
+            continue
+        try:
+            a=canonical(r,{key:first[key]},[name])[name]
+            b=canonical(r,{key:second[key]},[name])[name]
+        except (RuntimeError,TypeError,AttributeError,KeyError):
+            status[name]='invalid_configuration'
+            continue
+        verified[name]=b
+        if a!=b:
+            changes.append(name)
+            status[name]='unstable'
+        elif r.digest(first[key])==expected:
+            status[name]='exact'
+        else:
+            status[name]=historical(r,second[key],expected)
+    unresolved=[n for n,v in status.items() if v not in ('exact','ordering_proven')]
+    return {'count':len(names),'configurationDigests':verified,
+            'canonicalDigest':None if unresolved else r.digest(verified),
+            'unstableFunctions':changes,'historicalStatus':status,
+            'unverifiedFunctions':unresolved,'qualified':not unresolved}
 
 class Proof:
     def __init__(self,r,first,second,pins):

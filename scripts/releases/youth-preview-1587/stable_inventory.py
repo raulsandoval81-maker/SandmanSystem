@@ -47,11 +47,24 @@ def sort_unique(rows,key):
     need(len({v[key] for v in rows})==len(rows),'Duplicate unordered configuration key')
     return sorted(rows,key=lambda v:v[key])
 
+def unordered_filters(row):
+    # Eventarc filters are a conjunction. As in Emergency preflight, keep
+    # duplicates, unknown shapes and unsupported operators order-sensitive.
+    trigger=row.get('eventTrigger')
+    filters=trigger.get('eventFilters') if isinstance(trigger,dict) else None
+    return (row.get('environment')=='GEN_2' and isinstance(filters,list) and len(filters)>1
+            and all(isinstance(f,dict) and {'attribute','value'}<=f.keys()<={'attribute','value','operator'}
+                    and all(isinstance(v,str) for v in f.values()) and f['attribute']
+                    and f.get('operator','') in ('','match-path-pattern') for f in filters)
+            and len({f['attribute'] for f in filters})==len(filters))
+
 def function_configuration(row):
     # Retain full function configuration, including all environment values,
     # source provenance, resource settings and deployment identity, in memory.
-    # Only normalize collections independently keyed by env key/mount/path.
+
     result=copy.deepcopy(row)
+    if unordered_filters(result):
+        result['eventTrigger']['eventFilters'].sort(key=lambda f:f['attribute'])
     svc=result.get('serviceConfig',{})
     if 'secretEnvironmentVariables' in svc:
         svc['secretEnvironmentVariables']=sort_unique(svc['secretEnvironmentVariables'],'key')
@@ -61,6 +74,7 @@ def function_configuration(row):
             if 'versions' in volume:volume['versions']=sort_unique(volume['versions'],'path')
         svc['secretVolumes']=volumes
     if 'stateMessages' in result:
+        need(isinstance(result['stateMessages'],list),'Invalid state messages')
         result['stateMessages']=sorted(result['stateMessages'],key=lambda v:json.dumps(v,sort_keys=True))
     return result
 

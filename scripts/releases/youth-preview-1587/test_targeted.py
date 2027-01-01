@@ -6,7 +6,7 @@ import release as r
 
 class TargetTests(unittest.TestCase):
     def env(self):
-        return dict(GITHUB_REPOSITORY=r.REPO,GITHUB_ACTOR='raulsandoval81-maker',GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_WORKFLOW_REF=r.WORKFLOW,GITHUB_RUN_ATTEMPT='1',CONFIRM_PROJECT=t.P,CONFIRM_APP=t.APPROVAL,YOUTH_PREVIEW_ACTION=t.ACTION,YOUTH_REVIEWED_BASELINE="a"*64)
+        return dict(GITHUB_REPOSITORY=r.REPO,GITHUB_ACTOR='raulsandoval81-maker',GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_WORKFLOW_REF=r.WORKFLOW,GITHUB_RUN_ATTEMPT='1',CONFIRM_PROJECT=t.P,CONFIRM_APP=t.APPROVAL+":"+"a"*64,YOUTH_PREVIEW_ACTION=t.ACTION)
     def test_exact_scope(self):
         self.assertEqual(len(t.HOSTING),14)
         self.assertEqual(len(t.ADDITIONS),8)
@@ -40,9 +40,9 @@ class TargetTests(unittest.TestCase):
             helper.api.request.assert_not_called()
             create.assert_not_called()
     def test_preflight_and_old_install_guards(self):
-        env=self.env()|{'CONFIRM_APP':t.INSPECT_APPROVAL,'YOUTH_PREVIEW_ACTION':t.INSPECT_ACTION,'YOUTH_REVIEWED_BASELINE':''}
+        env=self.env()|{'CONFIRM_APP':t.INSPECT_APPROVAL}
         t.guard(env,True)
-        for bad in (env|{'YOUTH_REVIEWED_BASELINE':'a'*64},env|{'CONFIRM_APP':t.APPROVAL},env|{'YOUTH_PREVIEW_ACTION':t.ACTION}):
+        for bad in (env|{'CONFIRM_APP':t.INSPECT_APPROVAL+':'+'a'*64},env|{'CONFIRM_APP':t.APPROVAL},env|{'YOUTH_PREVIEW_ACTION':r.ACTION}):
             with self.assertRaises(RuntimeError):t.guard(bad,True)
         with self.assertRaises(RuntimeError):t.guard(env)
         with self.assertRaises(RuntimeError):t.guard(self.env()|{'CONFIRM_APP':'STAGE_YOUTH_1587_99_TWO_FIXTURES'})
@@ -51,7 +51,7 @@ class TargetTests(unittest.TestCase):
         for inspection in (True,False):
             with self.subTest(inspection=inspection),tempfile.TemporaryDirectory() as d,ExitStack() as stack:
                 env=self.env()|{'STAGE_FUNCTION_TOKEN':'f','STAGE_PUBLISHER_TOKEN':'p'}
-                if inspection:env|={'CONFIRM_APP':t.INSPECT_APPROVAL,'YOUTH_PREVIEW_ACTION':t.INSPECT_ACTION,'YOUTH_REVIEWED_BASELINE':''}
+                if inspection:env|={'CONFIRM_APP':t.INSPECT_APPROVAL}
                 stack.enter_context(patch.dict(t.os.environ,env,clear=True))
                 for k in ('verify','runtime_config','function_absent','public_assets'):
                     stack.enter_context(patch.object(t,k))
@@ -59,11 +59,12 @@ class TargetTests(unittest.TestCase):
                 stack.enter_context(patch.object(r,'json_get',return_value={'rulesetName':t.RULESET}))
                 stack.enter_context(patch.object(t,'current_functions',return_value={t.stable.FUNCTION:{}}))
                 b=stack.enter_context(patch.object(t,'verify_inventory'));b.return_value.report={'qualified':True,'canonicalDigest':'synthetic'}
+                b.return_value.verify.return_value='synthetic'
                 stable=stack.enter_context(patch.object(t.stable,'Proof'));stable.return_value.verify.return_value={'sourceDigest':'synthetic'}
                 imp=stack.enter_context(patch.object(t.importlib,'import_module'));helper=imp.return_value
                 helper.SITE='sites/'+t.P;helper.ready.P=t.P;helper.api.permission_probe.return_value={'cloudfunctions.functions.sourceCodeGet'}
                 stack.enter_context(patch.object(t,'overlay',return_value=({},{})))
-                docs={k:{'synthetic':True} for k in t.fixtures.IDS}
+                docs=t.fixtures.profiles({k:{'uid':'staging-'+k} for k in t.fixtures.ROLES})
                 stack.enter_context(patch.object(t.fixtures,'plan',return_value=({},docs)))
                 stack.enter_context(patch.object(t,'expected_policy',return_value={}))
                 create=stack.enter_context(patch.object(t.fixtures,'create'))
@@ -75,7 +76,31 @@ class TargetTests(unittest.TestCase):
                     self.assertRegex(lines[-1]['reviewedDigest'],'^[a-f0-9]{64}$')
                 else:
                     with self.assertRaisesRegex(RuntimeError,'differs from reviewed'):t.install(Path(d),receipt)
+                self.assertEqual(helper.ready.require_permissions.call_count,5)
+                self.assertEqual(t.function_absent.call_count,2)
+                self.assertEqual(t.current_functions.call_count,3)
+                self.assertEqual(stable.return_value.verify.call_count,2)
+                t.expected_policy.assert_called_once()
                 helper.api.request.assert_not_called();create.assert_not_called()
+                helper.publish_hosting.assert_not_called()
+                if inspection:
+                    # Feed the synthetic receipt into the real install guard.
+                    # Simulate drift after the mocked commit, before upload.
+                    t.os.environ['CONFIRM_APP']=t.APPROVAL+':'+lines[-1]['reviewedDigest']
+                    def simulate_commit(release,publisher,payload,guard,log):
+                        guard(t.os.environ)
+                        payload[t.fixtures.IDS[0]]['synthetic']=False
+                    create.side_effect=simulate_commit
+                    with self.assertRaisesRegex(RuntimeError,'changed at checkpoint'):
+                        t.install(Path(d),Path(d)/'install')
+                    create.assert_called_once()
+                    helper.api.request.assert_not_called()
+
+    def test_digest_must_be_embedded_and_exact(self):
+        for digest in ('','a'*63,'a'*65,'A'*64,'a'*64+'\n'):
+            with self.assertRaises(RuntimeError):
+                t.guard(self.env()|{'CONFIRM_APP':t.APPROVAL+':'+digest})
+        self.assertEqual(t.guard(self.env()),'a'*64)
     def test_blocks_other_post_routes(self):
         with self.assertRaises(RuntimeError):t.post_json('https://us-central1-sandmandashboard.cloudfunctions.net/'+t.NAME,{})
 if __name__=='__main__':unittest.main()

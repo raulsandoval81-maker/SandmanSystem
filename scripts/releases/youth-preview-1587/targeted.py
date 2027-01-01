@@ -11,7 +11,6 @@ import inventory
 
 ACTION='youth-preview-1587-stage'
 APPROVAL='STAGE_YOUTH_1587_REVIEWED_BASELINE'
-INSPECT_ACTION='youth-preview-1587-baseline'
 INSPECT_APPROVAL='INSPECT_YOUTH_1587_FULL_BASELINE'
 NAME=r.NAME
 P=r.PROJECT
@@ -53,13 +52,14 @@ ARCHIVE_DIGEST='9c0036a0f7f9081502379aa6bb1d214a53e52c89baaa4ffaad773bc3ab985410
 need=r.need
 
 def guard(env,inspection=False):
-    action=INSPECT_ACTION if inspection else ACTION
-    approval=INSPECT_APPROVAL if inspection else APPROVAL
-    need(env.get('CONFIRM_APP')==approval and env.get('YOUTH_PREVIEW_ACTION')==action,'Targeted staging approval missing')
-    digest=env.get('YOUTH_REVIEWED_BASELINE','')
-    if inspection:need(not digest,'Inspection must not accept an installation digest')
-    else:need(re.fullmatch(r'[0-9a-f]{64}',digest or '') is not None,'Reviewed baseline digest required')
+    need(env.get('YOUTH_PREVIEW_ACTION')==ACTION,'Targeted staging approval missing')
+    approval=env.get('CONFIRM_APP','')
+    if inspection:
+        need(approval==INSPECT_APPROVAL,'Inspection approval required')
+    else:
+        need(re.fullmatch(APPROVAL+r':[0-9a-f]{64}',approval),'Reviewed baseline digest required')
     r.guard(env|{'CONFIRM_APP':r.APP,'YOUTH_PREVIEW_ACTION':r.ACTION})
+    return None if inspection else approval.split(':')[1]
 
 def verify(work):
     r.verify_bundle(work)
@@ -174,7 +174,7 @@ def public_assets(expected):
         need(status==200 and r.sha(data)==h,'Staging asset mismatch: '+p)
 
 def install(work,receipt,inspection=False):
-    guard(os.environ,inspection);verify(work)
+    approved=guard(os.environ,inspection);verify(work)
     f=os.environ['STAGE_FUNCTION_TOKEN'];p=os.environ['STAGE_PUBLISHER_TOKEN']
     def log(event,**data):
         with receipt.open('a') as out:out.write(json.dumps({'event':event,'project':P,**data},sort_keys=True)+'\n')
@@ -193,13 +193,17 @@ def install(work,receipt,inspection=False):
     proof=unrelated.verify(original[stable.FUNCTION])
     log('PASS_FULL_INVENTORY_AND_ENROLLMENT_IDENTITY',**proof)
     def check_original(rows):
-        inventory_proof.verify(rows);unrelated.verify(rows[stable.FUNCTION])
+        canonical=inventory_proof.verify(rows)
+        enrollment=unrelated.verify(rows[stable.FUNCTION])
+        need(canonical==inventory_proof.report['canonicalDigest'] and enrollment==proof,
+             'Checkpoint differs from qualified inventory')
     function_absent(f,p)
     remaining={k:v for k,v in r.PINS['deps'].items() if k not in EXTRA}
     public_assets(remaining)
     plan,blobs=overlay(rows,work)
     try:
         tokens,fixture_docs=fixtures.plan(r,post_json,p,cfg)
+        fixtures.body(fixture_docs)  # Validate the create-only payload even in preflight.
         own,other=fixtures.IDS
         expected=expected_policy(work,fixture_docs[own])
     except Exception:
@@ -215,22 +219,26 @@ def install(work,receipt,inspection=False):
     unchanged();check_original(current_functions(f));function_absent(f,p)
     ready.require_permissions(p,ready.PROJECT_IAM,{'datastore.entities.create','datastore.entities.get'})
     log('PASS_PREWRITE_SYNTHETIC_ACCOUNTS_AND_BASELINE',rollback=BASELINE['version'],files=14,functions=1,fixtureRecords=2,recordsWritten=0)
-    reviewed=r.digest({'application':r.APP,'project':P,'historicalReceipt':INVENTORY99['receiptDigest'],
+    def baseline_digest():
+        return r.digest({'application':r.APP,'project':P,'historicalReceipt':INVENTORY99['receiptDigest'],
                        'canonicalInventory':inventory_proof.report['canonicalDigest'],
                        'enrollmentProof':proof,'hosting':BASELINE,'ruleset':RULESET,
                        'sourceArchive':ARCHIVE_DIGEST,'overlay':HOSTING,
                        'syntheticFixtures':r.digest(fixture_docs)})
+    reviewed=baseline_digest()
     if inspection:
         log('PASS_REVIEWABLE_BASELINE_ONLY',reviewedDigest=reviewed,recordsWritten=0,productionTouched=False)
         return
-    need(os.environ['YOUTH_REVIEWED_BASELINE']==reviewed,'Live baseline differs from reviewed inspection digest')
+    need(approved==reviewed,'Live baseline differs from reviewed inspection digest')
     log('PASS_REVIEWED_BASELINE_MATCH',reviewedDigest=reviewed,recordsWritten=0)
-    fixtures.create(r,p,fixture_docs,guard,log)
-    unchanged();check_original(current_functions(f));function_absent(f,p)
+    def reviewed_guard(env):
+        need(guard(env)==approved==baseline_digest(),'Reviewed baseline changed at checkpoint')
+    fixtures.create(r,p,fixture_docs,reviewed_guard,log)
+    reviewed_guard(os.environ);unchanged();check_original(current_functions(f));function_absent(f,p)
     raw=(work/'source.zip').read_bytes()
     upload=api.request(f,r.CF+r.REGION+'/functions:generateUploadUrl','POST',{'environment':'GEN_2'})
     slot=helper.source_slot(upload);api.upload_gen2_source(upload,raw)
-    unchanged();check_original(current_functions(f));function_absent(f,p)
+    reviewed_guard(os.environ);unchanged();check_original(current_functions(f));function_absent(f,p)
     body={'name':TARGET,'environment':'GEN_2','buildConfig':{'runtime':'nodejs22','entryPoint':NAME,'source':{'storageSource':slot},'serviceAccount':f'projects/{P}/serviceAccounts/{BUILDER}'},'serviceConfig':{'serviceAccountEmail':RUNTIME,'availableMemory':'256Mi','availableCpu':'1','timeoutSeconds':60,'maxInstanceCount':10,'maxInstanceRequestConcurrency':80,'ingressSettings':'ALLOW_ALL'},'labels':{'sandman-youth-preview':'1587'}}
     op=api.request(f,r.CF+r.REGION+'/functions?functionId='+NAME,'POST',body)
     log('creating-isolated-callable',operation=op['name'])
@@ -239,6 +247,7 @@ def install(work,receipt,inspection=False):
     need(row['name']==TARGET and row['state']=='ACTIVE' and row['environment']=='GEN_2' and not row.get('eventTrigger') and b['entryPoint']==NAME and b['runtime']=='nodejs22' and b['serviceAccount']==f'projects/{P}/serviceAccounts/{BUILDER}' and s['serviceAccountEmail']==RUNTIME,'Unexpected callable configuration')
     need(s['service'] in {r.REGION+'/services/'+NAME.lower(),'projects/'+r.PROJECT_NUMBER+'/locations/us-central1/services/'+NAME.lower()},'Unexpected Cloud Run service')
     def function_scope():
+        reviewed_guard(os.environ)
         now=current_functions(f);need(set(now)==set(original)|{TARGET},'Unrelated Function names changed');check_original({k:v for k,v in now.items() if k!=TARGET})
     function_scope()
     archive=helper.capture_archive_at((f,p),r.CF+TARGET,b['sourceProvenance']['resolvedStorageSource'])

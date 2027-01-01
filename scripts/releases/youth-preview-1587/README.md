@@ -141,7 +141,8 @@ exceptions or accepting new raw hashes. All 84 historic per-Function hashes
 are now cryptographically pinned to the original #99 manifest. Two fresh
 lists must have identical canonical configuration across every Function.
 Canonicalization only sorts the explicitly keyed secret-environment and
-secret-volume/version collections and the existing state-message list.
+secret-volume/version collections, the existing state-message list and
+complete, uniquely keyed Gen 2 Eventarc filters (including operators).
 It preserves all values and any unknown/ordered collection. To prove a
 nonmatching raw hash against the historic receipt, reconstruct only those
 allowed permutations, with a bounded search per Function. A matching
@@ -152,9 +153,9 @@ Enrollment Invite source, revision, Cloud Run and resource IAM readbacks
 are preserved.
 
 Before another installer attempt, dispatch only the protected
-`youth-preview-1587-baseline` action on main, with project
-`sandman-combat-staging`, approval `INSPECT_YOUTH_1587_FULL_BASELINE`,
-and the new reviewed-baseline input blank. The same pre-write checks
+`youth-preview-1587-stage` action on main, with project
+`sandman-combat-staging`, approval `INSPECT_YOUTH_1587_FULL_BASELINE`.
+Leave unrelated inputs at their defaults. The same pre-write checks
 run, including the exact package, Hosting and Rules baseline, absent
 callable, verified synthetic accounts/absent fixture IDs, and permission
 tests. This branch returns *before* either fixture creation or any other
@@ -165,8 +166,8 @@ unverified Functions, and (only if every pre-write check succeeds)
 
 Review that receipt before separately approving the protected
 `youth-preview-1587-stage` action with a new approval token
-`STAGE_YOUTH_1587_REVIEWED_BASELINE` and exact
-`youth_1587_reviewed_baseline` digest from the successful inspection.
+`STAGE_YOUTH_1587_REVIEWED_BASELINE:<reviewedDigest>` in bootstrap_approval,
+using the exact 64 lowercase hex digits from the successful inspection.
 The old token is rejected. Installer repeats the pre-write checks and
 requires the digest to match before the first write. The digest binds the
 approved immutable application, all 84 normalized configurations, the
