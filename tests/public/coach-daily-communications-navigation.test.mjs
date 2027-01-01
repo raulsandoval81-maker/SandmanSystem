@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 const read=p=>fs.readFileSync('public/'+p,'utf8');
 test('Coach drawer has six operations and four communication tools, System resource group and no Team header strip',()=>{
  const shell=read('coaches/_ui/coach-shell.js');
@@ -20,8 +21,13 @@ test('Communications has four real destinations, and Logistics owns calendar',()
 test('Conversations preserves existing DOM IDs, module and bilingual utility',()=>{
  const html=read('communications/coach/hub.html');
  for(const id of ['open-id','btn-open','status','list','status2','list2'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
- assert.match(html,/src="\/communications\/coach\/hub.js\?v=20261011-team-3"/);
- assert.match(html,/href="\/communications\/coach\/bilingual-comms.html"/);
+ assert.match(html,/src="\/communications\/coach\/hub.js\?v=20270101-comms-1"/);
+ assert.doesNotMatch(html,/href="\/communications\/coach\/bilingual-comms.html"/);
+ const detail=read('communications/coach/coach-thread.html'), broadcast=read('communications/coach/broadcast.html');
+ assert.match(detail,/class="comms-reply-builder"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
+ assert.match(broadcast,/class="comms-composer-tools"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
+ assert.match(detail,/src="\/parent\/messages\/conversations.js"/);
+ assert.match(detail,/href="\/communications\/safety.html"/);
  assert.doesNotMatch(html,/href="\/communications\/coach\/schedule.html"/);
 });
 test('System Operations offers a curated resource hub, with no stale duplicate controls',()=>{
@@ -52,4 +58,35 @@ test('Support Request and System use one canonical existing XP chooser; original
  assert.match(read('coaches/today/index.html'),/href="\/coaches\/support\/"/);
  assert.match(read('coaches/today/index.html'),/href="\/coaches\/management-notice\/"/);
  assert.match(read('coaches/today/index.html'),/href="\/communications\/coach\/broadcast.html"/);
+});
+
+test('all Coach Communications task pages have one compact heading and no header utilities',()=>{
+ for(const [p,title] of [['coaches/team/communication.html','Communications'],['communications/coach/hub.html','Conversations'],['communications/coach/coach-thread.html','Conversation'],['communications/coach/broadcast.html','Broadcast'],['communications/coach/announcements-feed.html','Bulletin'],['communications/coach/bilingual-comms.html','Bilingual Message Builder'],['coaches/support/index.html','Support Request']]){
+  const h=read(p);assert.match(h,/coach-comms-modern/);assert.match(h,/coach-comms-workspace.css/);
+  assert.deepEqual([...h.matchAll(/<h1>([^<]+)<\/h1>/g)].map(m=>m[1]),[title]);
+  assert.equal([...h.matchAll(/class="comms-return"/g)].length,1);
+  assert.doesNotMatch(h.match(/<header class="comms-heading">.*?<\/header>/s)[0],/bilingual-comms.html/);
+ }
+});
+test('Broadcast keeps all publishing, targeting and moderation fields accessible',()=>{
+ const h=read('communications/coach/broadcast.html');
+ for(const id of ['bc-category','bc-title','bc-audience-type','bc-scope','bc-discipline','bc-resource-url','bc-facility','bc-journey','bc-preview','bc-expires-on','bc-message','bc-post','bc-status','bc-feed','toggle-archived'])assert.equal([...h.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
+ assert.match(h,/<details class="card comms-secondary comms-broadcast-history">/);
+ assert.match(h,/src="\/communications\/coach\/broadcast.js"/);
+ const b=read('communications/coach/announcements-feed.html');
+ assert.match(b,/href="#archive"/);assert.match(b,/id="feed"/);assert.match(b,/id="empty"/);assert.match(b,/src="\/communications\/coach\/announcements-feed.js"/);
+});
+test('Bilingual builder keeps translation, preview, copy and publication controls',()=>{
+ const h=read('communications/coach/bilingual-comms.html');
+ for(const id of ['pc-subject','pc-audience-type','pc-facility','pc-journey','pc-preview','pc-expires-on','pc-scope','pc-discipline','pc-en','pc-es','btn-en-to-es','btn-es-to-en','btn-copy-en','btn-copy-es','btn-copy-both','btn-post-bulletin','pc-status','preview','preview-title','preview-text','preview-confidence','preview-apply','preview-cancel'])assert.equal([...h.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
+ assert.match(h,/src="\/communications\/coach\/bilingual-comms.js"/);
+});
+
+test('recent list does not repeat displayed unread cards, but keeps unread overflow and read threads',()=>{
+ const source=read('communications/coach/hub.js');
+ const body=source.slice(source.indexOf('function renderRecent()'),source.indexOf('async function loadHub()'));
+ const list2El={innerHTML:''},status2El={textContent:''};
+ const threadRows=Array.from({length:12},(_,i)=>({id:String(i),data:{coachHasUnread:i<10}}));
+ vm.runInNewContext(body+'\nrenderRecent();',{list2El,status2El,threadRows,UNREAD_LIMIT:8,RECENT_LIMIT:8,makeCard:id=>id+','});
+ assert.equal(list2El.innerHTML,'8,9,10,11,');
 });

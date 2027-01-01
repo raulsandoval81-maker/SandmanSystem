@@ -270,43 +270,21 @@
       }
     }
   </style>
+<link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=4">
+<link rel="stylesheet" href="/communications/coach/coach-comms-shell.css?v=2">
+<link rel="stylesheet" href="/communications/coach/coach-comms-workspace.css?v=1">
 </head>
 
-<body>
+<body class="coach-shell-page coach-comms-modern comms-builder" data-coach-page="Bilingual Message Builder" data-coach-area="communications">
 
-<header class="pc-header">
 
-  <a
-    class="pc-back"
-    href="/communications/coach/index.html"
-  >
-    ← Back
-  </a>
 
-  <h1>Bilingual Comms Builder</h1>
+<main class="wrap coach-comms" data-coach-shell-content>
+<header class="comms-heading"><div class="comms-heading-row"><h1>Bilingual Message Builder</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div></header>
 
-  <a
-    class="pc-home"
-    href="/communications/coach/index.html"
-    aria-label="Coach Communications Home"
-  >
-    🏠
-  </a>
+  <section class="pc-panel panel">
 
-</header>
-
-<main class="wrap">
-
-  <section class="pc-panel">
-
-    <h2 class="section-title">
-      Message Composer
-    </h2>
-
-    <p class="sub">
-      Create a bilingual message, choose its audience and discipline scope,
-      then copy it or post it directly to announcements.
-    </p>
+    <p class="sub">Write and copy English and Spanish messages, or publish to Bulletin.</p>
 
     <div class="scope-note">
       <strong>Translation safeguard:</strong>
@@ -417,7 +395,7 @@
 
       </div>
 
-      <div class="field field-full">
+      <div class="field comms-language-field">
 
         <label for="pc-en">
           Message (English)
@@ -439,7 +417,7 @@
 
       </div>
 
-      <div class="field field-full">
+      <div class="field comms-language-field">
 
         <label for="pc-es">
           Mensaje (Español)
@@ -497,7 +475,7 @@
       type="button"
       style="margin-top:18px;"
     >
-      Post to Announcements
+      Post to Bulletin
     </button>
 
     <div
@@ -554,6 +532,7 @@
 
 </div>
 
+<script src="/coaches/_ui/coach-shell.js?v=4"></script>
 <script
   type="module"
   src="/communications/coach/bilingual-comms.js"

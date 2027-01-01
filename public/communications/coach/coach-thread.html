@@ -5,12 +5,12 @@
 <link rel="stylesheet" href="/parent/parent.css">
 <link rel="stylesheet" href="/parent/messages/quick.css">
 <link rel="stylesheet" href="/coaches/_ui/coach-shell.css">
-</head><body data-view="coach">
-<main class="quick wrap" data-coach-shell-content>
-<small>SANDMAN &nbsp; / &nbsp; COMMUNICATIONS</small><h1>Conversation</h1>
-<a href="/communications/safety.html" referrerpolicy="no-referrer">Report a safety concern ↗</a>
-<p>Reporting options are available even when messaging is closed or limited.</p>
+<link rel="stylesheet" href="/communications/coach/coach-comms-workspace.css?v=1">
+</head><body class="coach-shell-page coach-comms-modern" data-view="coach" data-coach-page="Conversation" data-coach-area="communications">
+<main class="quick wrap coach-comms" data-coach-shell-content>
+<header class="comms-heading"><div class="comms-heading-row"><h1>Conversation</h1><a class="comms-return" href="/communications/coach/hub.html">← Conversations</a></div></header>
+<div class="comms-safety"><a href="/communications/safety.html" referrerpolicy="no-referrer">Report a safety concern ↗</a><p>Available even when messaging is closed or limited.</p></div>
 <section><p id="coachConversationStatus" role="status">Loading conversations…</p>
-<div id="coachConversationList"></div></section></main>
+<div id="coachConversationList"></div><div class="comms-reply-builder"><a class="comms-action" href="/communications/coach/bilingual-comms.html" target="_blank" rel="noopener">Bilingual Message Builder <span aria-label="opens in new tab">↗</span></a><small>Copy text for a private reply; do not post private information to Bulletin.</small></div></section></main>
 <script src="/coaches/_ui/coach-shell.js?v=2"></script>
 <script type="module" src="/parent/messages/conversations.js"></script></body></html>
