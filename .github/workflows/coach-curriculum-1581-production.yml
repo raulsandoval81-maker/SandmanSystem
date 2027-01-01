@@ -1,0 +1,125 @@
+name: Coach Curriculum 1581 protected seven-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-curriculum-1581-production.yml'
+      - 'scripts/production/coach_curriculum_1581_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_CURRICULUM_1581_ONLY or separately approved APPROVE_COACH_CURRICULUM_1581_SEVEN_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-curriculum-1581-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1581_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1581_SEVEN_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 6c5eb8b5546e0979ba7fdf14d381cec7b05c8ec9
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/coach-curriculum-workspace.css
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/warmup/index.html
+            /public/coaches/cards/youth/index.html
+      - name: Verify exact seven assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_curriculum_1581_release.py selftest
+          python3 -B scripts/production/coach_curriculum_1581_release.py verify reviewed
+          python3 -B scripts/production/coach_curriculum_1581_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify Curriculum and preserved placement contracts
+        run: node --test tests/public/coach-curriculum-navigation.test.cjs tests/functions/road2champion-coach-placement-index.test.mjs
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1581_ONLY' || inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1581_SEVEN_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/coach-curriculum-workspace.css
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/warmup/index.html
+            /public/coaches/cards/youth/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: 6c5eb8b5546e0979ba7fdf14d381cec7b05c8ec9
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/cards/adult/index.html
+            /public/coaches/cards/coach-curriculum-workspace.css
+            /public/coaches/cards/index.html
+            /public/coaches/cards/master/index.html
+            /public/coaches/cards/teen/index.html
+            /public/coaches/cards/warmup/index.html
+            /public/coaches/cards/youth/index.html
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_curriculum_1581_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_CURRICULUM_1581_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1581_release.py inspect reviewed
+      - name: Publish five exact Curriculum replacements and two new assets only
+        if: inputs.release_approval == 'APPROVE_COACH_CURRICULUM_1581_SEVEN_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_curriculum_1581_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-curriculum-1581-journal-${{ github.run_id }}
+          path: coach-curriculum-1581-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
