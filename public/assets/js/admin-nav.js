@@ -19,6 +19,7 @@ const sections = [
   ] },
   { label: "Reference", links: [
     { label: "Doctrine", href: "/admin/hub/" },
+    { label: "Master Curriculum", href: "/admin/curriculum/" },
     { label: "Documents", href: "/admin/docs/" }
   ] }
 ];

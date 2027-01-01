@@ -1,0 +1,6 @@
+.curriculum-workspace [data-catalog-journey][hidden],.curriculum-workspace [data-catalog-program][hidden]{display:none!important}
+.curriculum-location{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--coach-shell-line);border-radius:10px;background:var(--coach-shell-panel);color:var(--coach-shell-muted);font-size:.88rem}
+.curriculum-location label{font-weight:800;color:var(--coach-shell-text)}
+.curriculum-location select{max-width:100%;min-height:38px;padding:5px 8px;border-radius:8px;border:1px solid var(--coach-shell-line);background:var(--coach-shell-panel);color:var(--coach-shell-text)}
+.curriculum-location select[hidden]{display:none}
+.curriculum-master section[data-catalog-journey]+section[data-catalog-journey]{margin-top:16px}

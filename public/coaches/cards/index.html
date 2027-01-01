@@ -29,24 +29,24 @@
   </style>
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=3" />
 <link rel="stylesheet" href="/coaches/cards/coach-curriculum-workspace.css?v=1">
-</head>
+<link rel="stylesheet" href="/coaches/cards/curriculum-location.css?v=1"></head>
 
 <body class="coach-shell-page curriculum-workspace" data-coach-page="Curriculum" data-coach-area="curriculum" data-coach-shell-hub>
 <main class="wrap" data-coach-shell-content>
 
-  <header class="curriculum-heading"><div class="curriculum-heading-row"><h1>Curriculum</h1><a class="curriculum-back" href="/coaches/system/">← System Operations</a></div><p>Browse teaching cards for practice. Skill verification stays in Skill Check.</p></header>
+  <header class="curriculum-heading"><div class="curriculum-heading-row"><h1>Curriculum</h1><a class="curriculum-back" href="/coaches/system/">← System Operations</a></div><p>Browse teaching cards for practice. Skill verification stays in Skill Check.</p></header><div class="curriculum-location" data-curriculum-location><label for="curriculumLocation">Location</label><select id="curriculumLocation" hidden disabled></select><span id="curriculumScopeLabel" role="status">Checking assigned programs…</span></div>
 
-  <div class="curriculum-feature"><a class="card curriculum-route curriculum-primary" href="/coaches/cards/master/index.html"><h2>Master Cards</h2><p>Browse all journeys and available disciplines in one index.</p></a></div>
+  <div class="curriculum-feature"><a class="card curriculum-route curriculum-primary" href="/coaches/cards/master/index.html"><h2>Master Cards</h2><p>Browse the teaching cards assigned to this location.</p></a></div>
   <h2 class="section-title">Browse by journey</h2>
-  <section class="grid" aria-label="Curriculum tracks">
-    <a class="card" href="/coaches/cards/youth/index.html">
-      <h2>Road to Champion</h2><p>Youth teaching cards · Five current ranks.</p>
+  <section class="grid" aria-label="Curriculum tracks" data-catalog-track-grid>
+    <a class="card" data-catalog-journey="Z2H" hidden href="/coaches/cards/youth/index.html">
+      <h2>Road to Champion</h2><p>Youth teaching cards.</p>
     </a>
-    <a class="card" href="/coaches/cards/teen/index.html">
-      <h2>Path to Legend</h2><p>Teen teaching cards · Choose a discipline.</p>
+    <a class="card" data-catalog-journey="P2L" hidden href="/coaches/cards/teen/index.html">
+      <h2>Path to Legend</h2><p>Teen teaching cards.</p>
     </a>
-    <a class="card" href="/coaches/cards/adult/index.html">
-      <h2>Quest to Mastery</h2><p>Adult teaching cards · Existing MMA curriculum.</p>
+    <a class="card" data-catalog-journey="Q2M" hidden href="/coaches/cards/adult/index.html">
+      <h2>Quest to Mastery</h2><p>Adult teaching cards.</p>
     </a>
   </section>
 
@@ -61,5 +61,5 @@
 </main>
 
 <script src="/coaches/_ui/coach-shell.js?v=3"></script>
-</body>
+<script type="module" src="/coaches/cards/curriculum-location.js?v=1"></script></body>
 </html>

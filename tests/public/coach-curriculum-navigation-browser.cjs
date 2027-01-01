@@ -16,8 +16,10 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     assert.equal(req.method(),'GET');
     if(u.origin!==base)return route.abort();
     let p=u.pathname;if(p.endsWith('/'))p+='index.html';
+    if(p==='/assets/js/coach-guard.js')return route.fulfill({contentType:'application/javascript',body:'export async function requireCoach(){return {scope:{locationIds:["santa-ynez-valley"]},isSystemAdmin:false}};export const coachLoginUrl=()=>"/coaches/auth/login.html";export const isCoachAuthenticationError=()=>false;'});
+    if(p==='/assets/js/admin-guard.js')return route.fulfill({contentType:'application/javascript',body:'export async function requireAdmin(){return {role:"admin",status:"active"}};'});
     const f=path.join(root,p);
-    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p.endsWith('-placement-manifest.json')))
+    if(fs.existsSync(f)&&fs.statSync(f).isFile()&&(p.endsWith('.html')||p.endsWith('.css')||p==='/coaches/_ui/coach-shell.js'||p==='/coaches/cards/youth/road2champion-placement-index.js'||p==='/assets/js/curriculum-catalog.js'||p==='/coaches/cards/curriculum-location.js'||p==='/coaches/execution/session-builder/session-entry-policy.js'||p==='/admin/curriculum/curriculum.js'||p==='/assets/js/admin-nav.js'||p.endsWith('-placement-manifest.json')))
      return route.fulfill({contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.json')?'application/json':'text/html',body:fs.readFileSync(f)});
     if(p.endsWith('.js'))return route.fulfill({contentType:'application/javascript',body:'// no external service access'});
     return route.fulfill({status:404,body:'isolated fixture'});
@@ -35,6 +37,13 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     assert.equal(await page.locator('main h1').count(),1,route);
     assert.equal(await page.locator('main .curriculum-heading .curriculum-back').isVisible(),true,route);
     assert.equal(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,route+' '+viewport.width);
+    if([paths[0],paths[1],paths[2],paths[3],paths[4]].includes(route)){
+     await page.locator('#curriculumScopeLabel').filter({hasText:'Santa Ynez Valley'}).waitFor();
+     assert.equal(await page.locator('[data-catalog-journey="Q2M"]:visible,[data-catalog-program="adult-q2m-mma"]:visible').count(),0);
+     assert.equal(await page.locator('[data-catalog-program="youth-z2h-boxing"]:visible,[data-catalog-program="teen-p2l-muay-thai"]:visible').count(),0);
+     if(route===paths[1])assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),4);
+     if(route===paths[2]||route===paths[3])assert.equal(await page.locator('article[data-catalog-program]:visible').count(),2);
+    }
     if(route===paths[0]){
      assert.equal(await page.locator('.curriculum-feature a').getAttribute('href'),'/coaches/cards/master/index.html');
      assert.equal(await page.locator('main a[href="/coaches/cards/shared/index.html"]').count(),0);
@@ -42,6 +51,7 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     if(route===paths[1]){
      const active=page.locator('.curriculum-card-grid [data-journey="p2l"][data-discipline="kickboxing"]');
      assert.equal(await active.count(),1);
+     assert.equal(await active.isVisible(),false,'an active Clipboard filter cannot expose an unassigned program');
      assert.equal(await active.evaluate(e=>e.classList.contains('active-session')),true);
      const dormant=page.locator('.curriculum-card-grid [data-journey="p2l"][data-discipline="wrestling"] a');
      assert.equal(await dormant.getAttribute('data-session-locked'),'1');
@@ -76,6 +86,47 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     }
     checks++;
    }
+   await page.goto(base+'/admin/curriculum/');
+   await page.getByRole('button',{name:'Open disciplines'}).first().waitFor();
+   assert.equal(await page.getByRole('button',{name:'Open disciplines'}).count(),3);
+   await page.locator('.catalog-card').filter({hasText:'Road to Champion'}).getByRole('button').click();
+   assert.equal(await page.getByRole('button',{name:'Open ranks'}).count(),3);
+   await page.locator('.catalog-card').filter({hasText:'Wrestling'}).getByRole('button').click();
+   await page.getByRole('button',{name:'Open cards'}).first().waitFor();
+   assert.equal(await page.getByRole('button',{name:'Open cards'}).count(),5);
+   await page.getByRole('button',{name:'Open cards'}).first().click();
+   await page.getByRole('button',{name:'View card'}).first().waitFor();
+   assert.equal(await page.getByRole('button',{name:'View card'}).count(),14);
+   await page.getByRole('button',{name:'View card'}).first().click();
+   await page.locator('.catalog-preview').waitFor();
+   assert.equal(await page.locator('.catalog-preview button,.catalog-preview a,.catalog-preview form').count(),0);
+   assert.match(await page.locator('.catalog-preview').innerText(),/Shadow/);
+   await page.getByRole('button',{name:'All journeys'}).click();
+   await page.locator('.catalog-card').filter({hasText:'Quest to Mastery'}).getByRole('button').click();
+   assert.equal(await page.getByRole('button',{name:'Open ranks'}).count(),1);
+   assert.match(await page.locator('.catalog-unavailable').innerText(),/No-Gi Submission Grappling/);
+   await page.getByRole('button',{name:'Open ranks'}).click();
+   await page.getByRole('button',{name:'Open cards'}).first().waitFor();
+   assert.equal(await page.getByRole('button',{name:'Open cards'}).count(),5);
+   assert.match(await page.locator('.catalog-rank').last().innerText(),/Master/);
+   assert.equal(await page.locator('main').evaluate(e=>e.scrollWidth<=e.clientWidth+2),true,'Admin width');
+   // Denied Admin must not reveal the catalog or fetch teaching data.
+   await page.route('**/assets/js/admin-guard.js',r=>r.fulfill({contentType:'application/javascript',body:'export async function requireAdmin(){throw Error("Denied")};'}));
+   await page.goto(base+'/admin/curriculum/');
+   await page.waitForURL('**/admin/auth/login.html?returnUrl=*');
+   await page.route('**/assets/js/coach-guard.js',r=>r.fulfill({contentType:'application/javascript',body:'export async function requireCoach(){return {scope:{locationIds:["lompoc","santa-ynez-valley"]},isSystemAdmin:false}};export const coachLoginUrl=()=>"/coaches/auth/login.html";export const isCoachAuthenticationError=()=>false;'}));
+   await page.goto(base+paths[1]);
+   await page.locator('#curriculumLocation').waitFor({state:'visible'});
+   await page.locator('#curriculumLocation').selectOption('lompoc');
+   await page.locator('#curriculumScopeLabel').filter({hasText:'No curriculum programs assigned'}).waitFor();
+   assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),0);
+   await page.locator('#curriculumLocation').selectOption('santa-ynez-valley');
+   await page.locator('#curriculumScopeLabel').filter({hasText:'Assigned curriculum'}).waitFor();
+   assert.equal(await page.locator('.curriculum-card-grid .item:visible').count(),4);
+   await page.route('**/assets/js/coach-guard.js',r=>r.fulfill({contentType:'application/javascript',body:'export async function requireCoach(){throw Error("Denied")};export const coachLoginUrl=()=>"/coaches/auth/login.html";export const isCoachAuthenticationError=()=>false;'}));
+   await page.goto(base+paths[0]);
+   await page.locator('#curriculumScopeLabel').filter({hasText:'Coach access could not be verified'}).waitFor();
+   assert.equal(await page.locator('[data-catalog-journey]:visible,[data-catalog-program]:visible').count(),0);
    await ctx.close();console.log('PASS',viewport.width,theme);
   }
  }finally{await browser.close()}
