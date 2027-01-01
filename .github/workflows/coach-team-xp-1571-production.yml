@@ -1,0 +1,156 @@
+name: Coach Team XP 1571 protected six-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-team-xp-1571-production.yml'
+      - 'scripts/production/coach_team_xp_1571_release.py'
+      - 'tests/public/coach-team-xp-1571-browser.mjs'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_TEAM_XP_1571_ONLY or separately approved APPROVE_COACH_TEAM_XP_1571_SIX_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-team-xp-1571-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_TEAM_XP_1571_ONLY' || inputs.release_approval == 'APPROVE_COACH_TEAM_XP_1571_SIX_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: d1a1d81bda2cd252404f1d4e7b1aacad136d516a
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/team/index.html
+            /public/coaches/system/index.html
+            /public/coaches/xp-recovery/index.html
+            /public/coaches/academy-xp-reconciliation/index.html
+            /public/coaches/system/xp-corrections/index.html
+      - name: Verify exact six assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_team_xp_1571_release.py selftest
+          python3 -B scripts/production/coach_team_xp_1571_release.py verify reviewed
+          python3 -B scripts/production/coach_team_xp_1571_release.py public-check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare pinned read-only browser fixtures
+        env:
+          TEAM_FIXTURE_DIR: ${{ runner.temp }}/team-xp-fixture
+        run: |
+          PYTHONPATH=scripts/production python3 -B - <<'PYFIX'
+          import os
+          from pathlib import Path
+          import coach_team_xp_1571_release as rel
+          paths = (
+            '/coaches/_ui/coach-shell.css', '/coaches/team/team.css',
+            '/coaches/_ui/operations-hub.css', '/coaches/team/logistics.html',
+            '/coaches/xp-recovery/recovery.js', '/coaches/academy-xp-reconciliation/report.js',
+          )
+          for path in paths:
+            raw = rel.live_bytes(rel.ORIGINS[0], path)
+            rel.require(rel.sha(raw) == rel.DEPENDENCIES[path], 'Fixture drift: ' + path)
+            dest = Path(os.environ['TEAM_FIXTURE_DIR']) / path.lstrip('/')
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+          PYFIX
+          npm install --prefix "$RUNNER_TEMP/team-xp-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/team-xp-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify Team hub, XP routes and denied report controls on phone and desktop
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/team-xp-browser
+          TEAM_FIXTURE_DIR: ${{ runner.temp }}/team-xp-fixture
+          SCREENSHOT_DIR: ${{ runner.temp }}/team-xp-previews
+        run: node tests/public/coach-team-xp-1571-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-team-xp-1571-previews
+          path: ${{ runner.temp }}/team-xp-previews
+          if-no-files-found: ignore
+          retention-days: 14
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_TEAM_XP_1571_ONLY' || inputs.release_approval == 'APPROVE_COACH_TEAM_XP_1571_SIX_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/team/index.html
+            /public/coaches/system/index.html
+            /public/coaches/xp-recovery/index.html
+            /public/coaches/academy-xp-reconciliation/index.html
+            /public/coaches/system/xp-corrections/index.html
+      - uses: actions/checkout@v5
+        with:
+          ref: d1a1d81bda2cd252404f1d4e7b1aacad136d516a
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/_ui/coach-shell.js
+            /public/coaches/team/index.html
+            /public/coaches/system/index.html
+            /public/coaches/xp-recovery/index.html
+            /public/coaches/academy-xp-reconciliation/index.html
+            /public/coaches/system/xp-corrections/index.html
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_team_xp_1571_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_TEAM_XP_1571_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_team_xp_1571_release.py inspect reviewed
+      - name: Publish five navigation replacements and the new XP chooser only
+        if: inputs.release_approval == 'APPROVE_COACH_TEAM_XP_1571_SIX_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_team_xp_1571_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-team-xp-1571-journal-${{ github.run_id }}
+          path: coach-team-xp-1571-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
