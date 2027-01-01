@@ -2,12 +2,13 @@ import {requireAdmin} from "/assets/js/admin-guard.js";
 import {CURRICULUM_JOURNEYS as journeys,CURRICULUM_DISCIPLINES as disciplines,RANKS,rankSource,safeCardPath} from "/assets/js/curriculum-catalog.js";
 
 const root=document.getElementById("catalogRoot"),status=document.getElementById("catalogStatus"),trail=document.getElementById("catalogTrail");
-let generation=0;
+let generation=0, youth;
 const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
 function button(text,action,className="catalog-action"){
  const node=el("button",text,className);node.type="button";node.addEventListener("click",action);return node;
 }
-function reset(items,message=""){
+function reset(items,message="",keepYouth=false){
+ if(!keepYouth){youth?.dispose(); youth=null;}
  const n=++generation;root.replaceChildren();trail.replaceChildren();status.textContent=message;
  for(const [label,action] of items)trail.append(button(label,action,"catalog-back"));
  return n;
@@ -46,25 +47,19 @@ async function showRanks(j,d){
   let groups;
   if(d.manifest){
    const m=await (await readPath(d.manifest)).json();
-   const names=[...RANKS[j.key],"Champion Extended Development"];
-   const keys=["T0","T1","T2","T3","T4","CHAMPION_EXTENDED_DEVELOPMENT"];
-   groups=keys.map((key,i)=>{
-    const entries=m.placements.filter(e=>e.placement===key).map(e=>({title:e.skillTitle,href:safeCardPath(d,"/"+e.originalCardPath.replace(/^public\//,""))}));
-    if(entries.length!==m.approvedCounts[key]||entries.some(e=>!e.href||typeof e.title!=="string"))throw new Error("Invalid curriculum manifest");
-    return {name:names[i],entries,reference:i===5};
-   });
+   const {youthInstruction}=await import("/assets/js/youth-instruction.js");
+   const catalog=await youthInstruction({view:"admin",discipline:d.discipline},m,root);
+   if(n!==generation){catalog.dispose();return;}
+   youth=catalog;
+   groups=youth.groups;
   }else{
    groups=RANKS[j.key].map((name,i)=>({name,source:rankSource(d,i)}));
   }
   if(n!==generation)return;
   status.textContent=j.label+" · "+d.label;
-  if(d.manifest){
-   const preview=el("a","Preview curriculum","catalog-back");
-   preview.href="/curriculum/youth-preview/?view=admin&discipline="+encodeURIComponent(d.discipline);
-   root.append(preview);
-  }
   for(const rank of groups){
    const tile=el("article",undefined,"catalog-card catalog-rank");
+   youth?.tint(tile,rank.placement);
    tile.append(el("h2",rank.name+(rank.entries?" · "+rank.entries.length+" cards":"")),button(rank.reference?"Open reference":"Open cards",()=>showCards(j,d,rank)));
    root.append(tile);
   }
@@ -72,7 +67,7 @@ async function showRanks(j,d){
 }
 const rankTrail=(j,d)=>[...disciplineTrail(j),[d.label,()=>showRanks(j,d)]];
 async function showCards(j,d,rank){
- const n=reset(rankTrail(j,d),"Loading cards…");
+ const n=reset(rankTrail(j,d),"Loading cards…",true);
  try{
   let entries=rank.entries;
   if(!entries){
@@ -83,7 +78,7 @@ async function showCards(j,d,rank){
   if(n!==generation)return;
   status.textContent=d.label+" · "+rank.name+" · "+entries.length+" cards";
   const g=grid();
-  for(const entry of entries)g.append(card(entry.title,"Read-only teaching card.",()=>showCard(j,d,{...rank,entries},entry),"View card"));
+  for(const entry of entries)g.append(card(youth?entry.number+" · "+entry.title:entry.title,"Read-only teaching card.",()=>youth?youth.open(entry.cardId):showCard(j,d,{...rank,entries},entry),"View card"));
  }catch{errorMessage(n);}
 }
 async function showCard(j,d,rank,entry){

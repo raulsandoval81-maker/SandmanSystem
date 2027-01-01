@@ -1,0 +1,26 @@
+[data-youth-rank] { --belt:#68ce92; border-inline-start:6px solid var(--belt)!important; }
+[data-youth-rank="T0"] { --belt:#bcc3cc; }
+[data-youth-rank="T0"][data-sport="wrestling"] { --belt:#fff; }
+[data-youth-rank="T1"] { --belt:#eee0be; }
+[data-youth-rank="T2"] { --belt:#ffdc41; }
+[data-youth-rank="T3"] { --belt:#ffa449; }
+dialog.youth-lesson {
+  box-sizing:border-box; width:min(92vw,660px); max-height:92dvh; padding:0;
+  margin:auto; border:1px solid #8795a966; border-radius:18px; overflow:auto;
+  background:light-dark(#fff,#111b2e); color:light-dark(#162137,#f4f7fc);
+  font:16px/1.48 system-ui,sans-serif; text-align:left; color-scheme:light dark;
+}
+.youth-lesson::backdrop { background:rgb(4 10 22 / 76%); }
+.youth-lesson .coach-card { padding:0 clamp(16px,4vw,32px) 24px; margin:0; color:inherit; background:none; border:none; }
+.youth-lesson button { position:absolute; right:10px; top:8px; color:#142036; background:#fff; border:1px solid #abb4c2; border-radius:20px; font:bold 14px system-ui; padding:7px 13px; width:auto; cursor:pointer; }
+.youth-lesson strong[data-youth-rank] { display:block; background:var(--belt); color:#142036; padding:14px 106px 14px 16px; margin:0 clamp(-32px,-4vw,-16px); }
+.youth-lesson small,.youth-lesson a { display:block; margin-top:18px; color:inherit; font-weight:600; }
+.youth-lesson h2 { margin:4px 0; font:bold 1.65rem/1.2 system-ui; color:inherit; }
+.youth-lesson h3 { margin:16px 0 6px; border-top:1px solid #8193aa55; padding-top:10px; font:bold 1.05rem system-ui; color:inherit; }
+.youth-lesson p,.youth-lesson ul { margin:3px 0; color:inherit; font:inherit; }
+.youth-lesson ul { padding-left:22px; list-style:disc; }
+.youth-lesson li { margin:0; color:inherit; }
+.simple-skill button[data-lesson] { color:inherit; font:inherit; font-weight:bold; background:none; border:0; text-align:left; text-decoration:underline; cursor:pointer; padding:8px 0; }
+:root:is([data-theme="dark"],[data-athlete-theme="night"]) dialog.youth-lesson { color-scheme:dark; }
+:root:is([data-theme="light"],[data-athlete-theme="day"]) dialog.youth-lesson { color-scheme:light; }
+dialog.youth-lesson .coach-card h3 { color:light-dark(#805900,#ffdc60)!important; }
