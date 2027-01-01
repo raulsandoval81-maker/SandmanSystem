@@ -1,0 +1,80 @@
+name: Youth preview presentation protected three-file Hosting
+run-name: Youth preview presentation ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/curriculum/youth-preview/**'
+      - 'scripts/production/youth-preview-polish/**'
+      - '.github/workflows/youth-preview-polish-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_YOUTH_PREVIEW_PRESENTATION_THREE_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('youth-preview-polish-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_YOUTH_PREVIEW_PRESENTATION_THREE_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exact three-file scope and rendering-only contract
+        run: |
+          python3 -B scripts/production/youth-preview-polish/presentation_release.py verify
+          python3 -B scripts/production/youth-preview-polish/test_presentation.py
+      - name: Verify responsive day/night presentation with isolated fixtures
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+          python3 -B scripts/production/youth-preview-polish/browser_fixture.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/youth-preview-polish/presentation_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/youth-preview-polish');import presentation_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish only the three presentation files against exact #11 live version
+        run: python3 -B scripts/production/youth-preview-polish/presentation_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-preview-presentation-receipt
+          path: youth-preview-polish-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14
