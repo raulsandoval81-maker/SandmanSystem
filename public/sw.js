@@ -57,6 +57,34 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (req.method !== 'GET') return;
 
+  // The Coach shell controls navigation on many pages. Refresh only this
+  // asset when online; retain its last successful copy for offline use.
+  // Keep the cache names unchanged so this update does not purge other assets.
+  if (url.origin === self.location.origin &&
+      url.pathname === '/coaches/_ui/coach-shell.js') {
+    event.respondWith((async () => {
+      let fresh;
+      try {
+        fresh = await fetch(req, { cache: 'no-store' });
+      } catch (err) {
+        return (await caches.match(req)) ||
+          new Response('', { status: 504, statusText: 'Offline' });
+      }
+
+      if (fresh.ok) {
+        try {
+          const cache = await caches.open(RUNTIME_CACHE);
+          await cache.put(req, fresh.clone());
+        } catch (err) {
+          // A failed cache write must not discard a working network response.
+          console.warn('SW could not refresh Coach shell cache:', err);
+        }
+      }
+      return fresh;
+    })());
+    return;
+  }
+
   // --- BYPASS PDFs outright (no cache) ---
   if (url.pathname.endsWith('.pdf')) {
     event.respondWith(fetch(req));
