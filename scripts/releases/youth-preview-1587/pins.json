@@ -1,0 +1,82 @@
+{
+  "applicationSha": "913418a340ac9936ce0ca338d4bb38b69e2907f4",
+  "archivePackage": "d5710fdd20de1d66d9ca29eccf4e7acc0c6d83a5ca2680b1a19143f6512078bd",
+  "baseSha": "bf9efd6f6288aedb7ca5c2134b5ae5a83601eaf9",
+  "baseline": {
+    "public/admin/curriculum/curriculum.js": "186721744a08e0c6b5f429dcfa39fdcb7bba6edf4d63b00721e6a2c8f5134316",
+    "public/assets/js/youth-simplified-skill-tree.js": "aef9a47b86b89d5b089fe93752d55bfad33a14a0478e9d668c6a74745d0375b6",
+    "public/coaches/cards/youth/z2h-boxing/index.html": "0039e6a11fcec2be1fe15d8bf9d578343b9aeb7eab59fbc8de2fe8cab336d155",
+    "public/coaches/cards/youth/z2h-kickboxing/index.html": "e1d22e03d0fe72d747c2390870d7b595db49af1ebb9335d02b230c4af283704e",
+    "public/coaches/cards/youth/z2h-wrestling/index.html": "5a3d7a2df7ea95c654fa6cfcf953901baf37ddd5e559b01ec3cd769307b894a4"
+  },
+  "compiled": {
+    "lib/modules/youthPreview/placements.js": "198a18690c11e98a61aa85f679ad4c0f194102c63005cb11e3de548897489a95",
+    "lib/modules/youthPreview/policy.js": "32b1b72836b30671346f5dfb3d87dbd46857d1ffc9715005ccd0c4b9b90a7aaf",
+    "lib/modules/youthPreview/readPreview.js": "c3e316a07ddf0dacb1670924d8af7be30f51f81a1b920e8302e007468be1699c",
+    "lib/policy/f8CurriculumCompatibilityPolicy.js": "5a3dce7e7ae4e5fd96bb71331d6a6f5b5bd9b08524f4c86744d65db07b3bc96c",
+    "lib/policy/f8ProgressionPolicy.js": "9a1e0da83c8642cfacc4421e0c87855713b3e4cfebdbeabd88d051d68c8896e1",
+    "lib/policy/youthBoxingPlacementManifest.js": "890a0cb2c51b147db29db9e4163a7c8492882992f4c2a23a77522eddd8a1a847",
+    "lib/policy/youthMuayThaiPlacementManifest.js": "af83381dd3b43da379d7d1de49b7cbb973c00452e71c00ad8c4518583af0c30e",
+    "lib/policy/youthWrestlingPlacementManifest.js": "0edeff2efb58b47b919ca301ba2a74b17ecf8b461df5afaa57c4f00b241fd1ad",
+    "lib/services/athleteProfileReadAuthorization.js": "3505169cef8edd20ba033252616864c45aabc33cf89816239cd95044538b9968",
+    "lib/services/guardianRelationship.js": "1c3445b0528d8ca4c1a9b5d68ec735645e8520e055d8b41d08809d3ab324fafd",
+    "lib/services/staffAuthorization.js": "170043600a3e7aa0552fae83211879650e39e2807391f0427fc561e9281df412"
+  },
+  "deps": {
+    "public/admin/curriculum/index.html": "56394c981883b133175cb1c0323dde9d8471b928d19c40687ae36d07521f1ec8",
+    "public/assets/data/youth-boxing-placement-manifest.json": "d645f5c1b955a5a09a045cd62df008826bdf73604586426a1f73dddd94d8e6cb",
+    "public/assets/data/youth-muay-thai-placement-manifest.json": "cd544316f964a5b237cacec96da056addbb44739ef5564bcaa474da5a5b1b8b7",
+    "public/assets/data/youth-wrestling-placement-manifest.json": "8e16c86518257ce96eb89b2e89d58d6b8a05843a16958f54f9c5c568ca3af2ce",
+    "public/assets/js/admin-guard.js": "78bcb0349d61fc12b0192086dc982707cff7dc2c226ea8e2d1c87d46bbccbcf8",
+    "public/assets/js/coach-guard.js": "38a87b8c39cfcdc21785db706f25dcd30ff862fbaa123f4e82c9144c13f59898",
+    "public/assets/js/curriculum-catalog.js": "cd5ad25a2071cdcca8808d6d8590faf5ca75743ef633bb81208a0a0eed42554c",
+    "public/assets/js/firebase-init.js": "3b723e8db7f8b5dede2e3580bd3681e40cccd2544491ad75d82becc03713a831",
+    "public/assets/js/simplified-skill-tree-presentation.js": "43c194ed73f4584bf2adbf4f1d0fb8cd86a678c476ba764dbd8de4ea815b1697",
+    "public/assets/js/staff-context.js": "3ceff06670b346cedc585a7f5414f3d4141501ceb83401f7d0ffafbb291ea425",
+    "public/assets/js/youth-simplified-skill-tree-policy.js": "6b316e1215efad55016f510efb5cec8170fd14137f89d763a656026c2347cb7e",
+    "public/coaches/cards/coach-curriculum-workspace.css": "8eaa1a81655649f6c272f404db481bed188cf9f520d0d8ace073c5bde0a8bc35",
+    "public/coaches/cards/coach-discipline-workspace.css": "4962b8108b689eaa4435fdd0c2b92966a384ef8b0a89ec978c876963683070d1",
+    "public/coaches/cards/youth/road2champion-placement-index.js": "bacd6326741f225e744f9653b4f94fbb2f2f61360a5095b1475cd11b7b4489e8",
+    "public/coaches/execution/session-builder/session-entry-policy.js": "b1bfca4b9f4c470b7464c143634f383f61fe8be1a9223924925971c766ba7f6a"
+  },
+  "hosting": {
+    "public/admin/curriculum/curriculum.js": "73175b1293ae277d068a23adf5237e481bbfd0288dbc30d797c01abd0f8eca68",
+    "public/assets/js/youth-simplified-skill-tree.js": "dbfab98c39d80f28e253c19d2e3e708cc6b8ce71b94e1f5bd9203f8a15cb4fc5",
+    "public/coaches/cards/youth/z2h-boxing/index.html": "bec20ad963888b6756526d1ed438d3efeaddce815adfb426fc12a92f820e5661",
+    "public/coaches/cards/youth/z2h-kickboxing/index.html": "e9974858cd5e3268ac085f75ca7baebf59ca4c5db5f1652ce50a4de1b2184faa",
+    "public/coaches/cards/youth/z2h-wrestling/index.html": "758a0e32c4474ce6ee111670d4823fd28c3459ffc66f54ed15a5e097f362d1bf",
+    "public/curriculum/youth-preview/index.html": "0acb083639e32394d26d31253e77c16547878eb4c3806d6c29b3f72a12e64454",
+    "public/curriculum/youth-preview/preview.css": "461222ef015f9425f26b64de1a58b1ed18b689825c4fdd535277c84fae3f764a",
+    "public/curriculum/youth-preview/preview.js": "6532d764e8575ee5227b8cb8bbd9825f1421a7d16738a1fa25a7bc9be3d19fc7"
+  },
+  "reviewed": {
+    "functions/src/index.ts": "aafa76d3f35dcde3f9598e860795a5d298b2659adaae5c1a8910be90cc6cf90c",
+    "functions/src/modules/youthPreview/placements.ts": "43f7fa681cf0cce45036e27e6acb27e332c5e9b1582ec469a50752b4cae7ea86",
+    "functions/src/modules/youthPreview/policy.ts": "2f739f2b1581138d1dd8535c87249fd9c2f1b5e13dccfe885a05619c1b13c42b",
+    "functions/src/modules/youthPreview/readPreview.ts": "d1c4e97bffe3e34ffe32b957d2896a99215f6aee8b55d5cad86cf9bb4cd31bdc",
+    "public/admin/curriculum/curriculum.js": "73175b1293ae277d068a23adf5237e481bbfd0288dbc30d797c01abd0f8eca68",
+    "public/assets/js/youth-simplified-skill-tree.js": "dbfab98c39d80f28e253c19d2e3e708cc6b8ce71b94e1f5bd9203f8a15cb4fc5",
+    "public/coaches/cards/youth/z2h-boxing/index.html": "bec20ad963888b6756526d1ed438d3efeaddce815adfb426fc12a92f820e5661",
+    "public/coaches/cards/youth/z2h-kickboxing/index.html": "e9974858cd5e3268ac085f75ca7baebf59ca4c5db5f1652ce50a4de1b2184faa",
+    "public/coaches/cards/youth/z2h-wrestling/index.html": "758a0e32c4474ce6ee111670d4823fd28c3459ffc66f54ed15a5e097f362d1bf",
+    "public/curriculum/youth-preview/index.html": "0acb083639e32394d26d31253e77c16547878eb4c3806d6c29b3f72a12e64454",
+    "public/curriculum/youth-preview/preview.css": "461222ef015f9425f26b64de1a58b1ed18b689825c4fdd535277c84fae3f764a",
+    "public/curriculum/youth-preview/preview.js": "6532d764e8575ee5227b8cb8bbd9825f1421a7d16738a1fa25a7bc9be3d19fc7",
+    "tests/functions/youth-curriculum-preview.test.mjs": "4e22b04b5492e7babd27ba60cfd76bcb4f728486b65586c10d95e9087b99b34a"
+  },
+  "source": {
+    "functions/package-lock.json": "a21380a189e6f11b1bda3c9ca493374f5145f2280107bd9342802405eab5f0d3",
+    "functions/package.json": "0c09f17ea6e7fc8359b4a53829430afb6f614824810a2aa596b64d2802109e4e",
+    "functions/src/modules/youthPreview/placements.ts": "43f7fa681cf0cce45036e27e6acb27e332c5e9b1582ec469a50752b4cae7ea86",
+    "functions/src/modules/youthPreview/policy.ts": "2f739f2b1581138d1dd8535c87249fd9c2f1b5e13dccfe885a05619c1b13c42b",
+    "functions/src/modules/youthPreview/readPreview.ts": "d1c4e97bffe3e34ffe32b957d2896a99215f6aee8b55d5cad86cf9bb4cd31bdc",
+    "functions/src/policy/f8CurriculumCompatibilityPolicy.ts": "d457af159c0909ef0a99e9b541db724c109002611701184ed8f2ccb35a53a948",
+    "functions/src/policy/f8ProgressionPolicy.ts": "c3bbb2f67d5d717f4f49fdc5acc2d3b69869f817c3746cf38cd41ac4d46d9ab5",
+    "functions/src/policy/youthBoxingPlacementManifest.ts": "5e63272e4dec1630100f8c06c7af017ae6bd86e6b90025ab6ea19e6fdf7f7fad",
+    "functions/src/policy/youthMuayThaiPlacementManifest.ts": "c2ff31dfa8d3a0c22d99c8a8205be44fc7e7f1ec46e03b295eba901d1a476b47",
+    "functions/src/policy/youthWrestlingPlacementManifest.ts": "d5575468ea9c0d1046a69d1d21b1c66cd16b3dd3b05610df56c9fd3f215f1804",
+    "functions/src/services/athleteProfileReadAuthorization.ts": "d321a56007e919cef3d6b48845a68a1ee54f09dbfbc8d4c123ecc737c66caba9",
+    "functions/src/services/guardianRelationship.ts": "f2023e84ea2c588a5270fd895a7a71896901cbb879f5c00122e8f56ff71cc29f",
+    "functions/src/services/staffAuthorization.ts": "980586845669c98237da23f2ddfc76a7a18bd6f8e3d862560474ff912b849553"
+  }
+}
