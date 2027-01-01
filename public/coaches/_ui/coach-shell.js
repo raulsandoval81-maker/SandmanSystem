@@ -12,9 +12,9 @@
     ["competition", ["/coaches/competition/", "/coaches/competition-schedule/", "/coaches/execution/arena-flow/", "/coaches/live/", "/coaches/arena-xp/", "/coaches/tools/coaches-event-log.html"]],
     ["practice", ["/coaches/practice/", "/coaches/execution/", "/coaches/attendance/", "/coaches/daily-xp/", "/coaches/cards/", "/coaches/curriculum/", "/coaches/conditioning/"]],
     ["athletes", ["/coaches/athletes/", "/coaches/xp/", "/coaches/lanes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
-    ["team", ["/coaches/team/", "/communications/coach/"]],
+    ["team", ["/coaches/team/", "/communications/coach/", "/coaches/support/", "/coaches/system/xp-corrections/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/"]],
     ["emergency", ["/coaches/safety/"]],
-    ["system", ["/coaches/system/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/support/", "/coaches/notes/", "/coaches/tools/"]],
+    ["system", ["/coaches/system/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/notes/", "/coaches/tools/"]],
     ["settings", ["/coaches/settings/"]],
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
@@ -23,7 +23,7 @@
   const home = currentPath === "/coaches/hub/";
   const navGroups = [
     { links: [["Coach Home", "/coaches/hub/", "home"]] },
-    { label: "Coach Operations", links: [["Emergency Operations", "/coaches/safety/", "emergency"], ["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["System Operations", "/coaches/system/", "system"]]},
+    { label: "Coach Operations", links: [["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["Emergency Operations", "/coaches/safety/", "emergency"]]},
 
   ];
   // Practice is one guided lifecycle. Internal stages are intentionally not
@@ -32,17 +32,6 @@
   const declaredContext = String(body.dataset.coachContext || "").trim();
   const routeContext = practiceLinks.find(([, href]) => currentPath === href || currentPath.startsWith(href))?.[2] || "";
   const activePracticeContext = declaredContext || routeContext;
-  const teamLinks = [
-    ["Communication", "/coaches/team/communication.html", "communication"],
-    ["Logistics", "/coaches/team/logistics.html", "logistics"],
-    ["Culture", "/coaches/team/culture.html", "culture"],
-    ["Team Progress", "/coaches/team/progress.html", "progress"]
-  ];
-  const teamRouteContext =
-    currentPath.startsWith("/communications/coach/") ? "communication" :
-    teamLinks.find(([, href]) => currentPath === href || currentPath.startsWith(href))?.[2] || "";
-  const activeTeamContext = declaredContext || teamRouteContext;
-  const teamLanding = currentPath === "/coaches/team/" || currentPath === "/coaches/team";
   const shell = document.createElement("div");
   shell.className = "coach-shell";
   shell.innerHTML = `
@@ -55,7 +44,6 @@
     <div class="coach-shell__workspace">
       <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">${home ? "Sandman Coach" : "Sandman Combat System™"}</a><div class="coach-shell__page-name">${home ? "Combat · Strength · Honor" : pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
-      ${activeArea === "team" && !teamLanding ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Team tools">${teamLinks.map(([label, href, context]) => { const active = context === activeTeamContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       <div class="coach-shell__main"></div>
     </div>`;
   content.replaceWith(shell);
@@ -116,10 +104,12 @@
   }
   const nav = drawer.querySelector("nav");
   nav.insertAdjacentHTML("beforeend", `
-    <div class="coach-shell__nav-label">Communication</div>
+    <div class="coach-shell__nav-label">Communications</div>
     <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
-    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>`);
-  const currentLink = [...nav.querySelectorAll("[data-member-alert]")].find(link => link.pathname === currentPath);
+    <a class="coach-shell__nav-link" href="/communications/coach/broadcast.html">Broadcast</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>
+    <a class="coach-shell__nav-link" href="/coaches/support/">Support Request</a>`);
+  const currentLink = [...nav.querySelectorAll("a")].find(link => link.pathname === currentPath && (link.hasAttribute("data-member-alert") || link.pathname === "/communications/coach/broadcast.html" || link.pathname === "/coaches/support/"));
   if (currentLink) {
     const previous = nav.querySelector(".is-active");
     previous?.classList.remove("is-active");

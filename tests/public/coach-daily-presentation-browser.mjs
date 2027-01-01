@@ -49,7 +49,7 @@ try{
      await page.waitForFunction(()=>document.getElementById("strength-review-ping").textContent==="0 Strength · 0 known"&&document.getElementById("management-review-ping").textContent==="Unavailable"&&!document.getElementById("dashboard-count-warning").hidden);
      const dims=await page.locator("main.daily-page").evaluate(el=>({scroll:el.scrollWidth,w:el.clientWidth}));
      assert.ok(dims.scroll<=dims.w+1,`${width} ${theme}: ${JSON.stringify(dims)}`);
-     assert.equal(await page.locator(".operation-card").count(),2);
+     assert.equal(await page.locator(".operation-card").count(),3);
      if(process.env.SCREENSHOT_DIR&&((width===360&&theme==="dark")||(width===1366&&theme==="light"))){
       await fs.mkdir(process.env.SCREENSHOT_DIR,{recursive:true});
       await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`daily-${width}-${theme}.png`),fullPage:true});

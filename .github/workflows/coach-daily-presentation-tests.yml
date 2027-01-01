@@ -31,7 +31,9 @@ jobs:
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/daily-browser
           SCREENSHOT_DIR: ${{ runner.temp }}/daily-screens
-        run: node tests/public/coach-daily-presentation-browser.mjs
+        run: |
+          node tests/public/coach-daily-presentation-browser.mjs
+          node tests/public/coach-daily-communications-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

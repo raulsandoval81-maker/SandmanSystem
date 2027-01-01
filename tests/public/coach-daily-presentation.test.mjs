@@ -18,11 +18,11 @@ test("Strength card keeps the existing raw count targets and links through its o
  assert.match(strength,/href="\/coaches\/lanes\/conditioning\/">Open Spartan &amp; Conditioning Review/);
  assert.match(strength,/review.js\?v=coach-shell-2/);
 });
-test("technical receipt hidden but warning retained and quick tools only two",()=>{
+test("technical receipt hidden but warning retained and quick tools include the canonical Broadcast shortcut",()=>{
  assert.match(html,/id="dashboard-publish-status" hidden/);assert.match(html,/id="dashboard-count-warning"/);
  assert.doesNotMatch(html,/class="dashboard-diagnostics"|Move the Work/);
  const links=[...html.matchAll(/class="operation-card[^"]*" href="([^"]+)"/g)].map(x=>x[1]);
- assert.deepEqual(links,["/coaches/practice/","/coaches/daily-xp/"]);
+ assert.deepEqual(links,["/coaches/practice/","/coaches/daily-xp/","/communications/coach/broadcast.html"]);
  assert.match(html,/Manual Practice XP/);
 });
 test("responsive styles and accessible focus are scoped",()=>{assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(css,/@media\(max-width:680px\)/);assert.match(css,/html\[data-theme="light"\] .daily-page/);assert.match(css,/focus-visible/);});
