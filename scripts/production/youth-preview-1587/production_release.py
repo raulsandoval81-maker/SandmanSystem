@@ -357,6 +357,11 @@ def deploy(token,e,config,rows,plan,blobs,source,log):
     need(src==actual and after['serviceConfig']['revision']==revision,'New callable source/revision changed')
     anonymous_denied();same_baseline(token,e,True)
     log('PASS_NEW_CALLABLE_SIGNED_OUT_DENIAL',revision=revision)
+    publish_preview(token,writer,e,config,rows,plan,src,revision,log)
+
+def publish_preview(token,writer,e,config,rows,plan,src,revision,log):
+    # Shared exact Hosting publication/rollback after the callable is proven ready.
+    same_baseline(token,e,True);anonymous_denied()
     version=writer.prepare_hosting();log('INACTIVE_HOSTING_VERSION',version=version,rollback=writer.rollback)
     same_baseline(token,e,True);anonymous_denied()
     need(github('git/ref/heads/main')['object']['sha']==os.environ['GITHUB_SHA'],'Main advanced before Hosting publication')
