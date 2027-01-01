@@ -1,0 +1,34 @@
+name: Coach header cache checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/sw.js'
+      - 'tests/public/coach-header-cache*'
+      - '.github/workflows/coach-header-cache-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify targeted network and offline behavior
+        run: node --test tests/public/coach-header-cache.test.cjs
+      - name: Prepare isolated Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/coach-cache-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/coach-cache-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Reproduce stale cache and verify worker update on local fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/coach-cache-browser
+        run: |
+          git show "94862a3b0c4e0619ae31bb4f6848aac108150b4a:public/sw.js" > "$RUNNER_TEMP/previous-sw.js"
+          node tests/public/coach-header-cache-browser.cjs "$RUNNER_TEMP/previous-sw.js"
