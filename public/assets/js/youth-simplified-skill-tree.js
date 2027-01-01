@@ -89,11 +89,6 @@ export async function loadYouthSimplifiedSkillTree(config) {
   }
   const groups = await referenceGroups(manifest.placements, athlete, config.evidenceDiscipline);
   tree.innerHTML = groups.map((group) => renderRank(group, athlete, familyProgress, config.evidenceDiscipline)).join("");
-  const preview = document.createElement("a");
-  const query = new URLSearchParams({ view: "athlete", discipline: config.evidenceDiscipline, athleteId });
-  preview.href = "/curriculum/youth-preview/?" + query;
-  preview.textContent = "Preview curriculum";
-  tree.prepend(preview);
   tree.hidden = false;
   message.hidden = true;
 }

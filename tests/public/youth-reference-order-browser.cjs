@@ -72,7 +72,7 @@ const order = require('../../public/assets/data/youth-instruction-v3.json');
             .filter(g=>policy.canViewPlacement(g.placement,tiers.progressionTier,tiers.curriculumTier))
             .flatMap(g=>g.skills.map(e=>[e.cardId,e])));
           const ranks=[...tree.querySelectorAll('.rank-tree')];
-          if(ranks.length!==6 || tree.querySelector('li a,li button,dialog,.coach-card'))throw Error('Reference-only contract');
+          if(ranks.length!==6 || tree.querySelector('a,li button,dialog,.coach-card'))throw Error('Reference-only contract');
           if(window.calls.length!==1 || window.calls[0][0]!=='getAthleteSkillsSummary' ||
              window.calls[0][1].discipline!==discipline)throw Error('Unexpected evidence read');
           for(const [i,ids] of Object.values(order[discipline]).entries()) {
