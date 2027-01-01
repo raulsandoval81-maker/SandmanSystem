@@ -30,3 +30,31 @@ deny locked direct requests, unrelated Athlete, wrong Coach location and
 unassigned discipline. Admin must see all 121 per discipline; no family
 ratification, assessment changes, or production release. If staging assets
 differ, review a surgical overlay rather than copying a stale production file.
+
+## Targeted staging recovery after inspection #97
+
+The protected `youth-preview-1587-stage` action is separate from the unchanged
+read-only inspection. It requires the owner, main, first dispatch attempt,
+staging reviewer environment and approval token `STAGE_YOUTH_1587_97_TARGETED`.
+No dispatch, environment/secret edits, or cloud writes are part of this draft.
+
+* Pin the exact #97 Hosting release/version, 3,172-file inventory/config hash,
+  rule pointer, 84-function inventory hash and isolated source archive hash.
+* Package exactly the original eight preview assets plus the six named
+  dependencies. Add eight paths, replace six, retain every other path and
+  the original Hosting config; expected total 3,180. No rules changes.
+* Before **any cloud resource write**, require the existing protected synthetic
+  Youth owner/unrelated athlete records and Coach/Admin staff records, real
+  staging-only sign-ins, and a Wrestling fixture with both visible and locked
+  cards. If the existing manifest or fixture fails, stop; do not create,
+  rewrite, or guess fixtures. #97 did not establish this prerequisite.
+* Create only the absent `readYouthCurriculumPreview` callable; prove actual
+  deployed archive parity and signed-in reads/denials before publishing the
+  overlay. Only its dedicated Cloud Run transport may be configured. No
+  global IAM, schedules, XP, promotion, AUTO or athlete records changed.
+* Verify all published candidate and unchanged direct dependency bytes and
+  authenticated callable results again. On Hosting acceptance failure, return
+  to the pinned version. A newly created callable is retained and reported if
+  failure occurs after creation; never silently delete or retry it.
+* Browser UI acceptance remains a distinct follow-up; automated callable
+  acceptance is not a claim that live phone and desktop behavior passed.

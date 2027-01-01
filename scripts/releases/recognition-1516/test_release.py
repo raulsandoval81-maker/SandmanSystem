@@ -45,6 +45,10 @@ class Boundaries(unittest.TestCase):
         if youth_option in old:
             self.assertEqual(old.count(youth_option),1)
             old=old.replace(youth_option,b"",1)
+        targeted_option=b"          - youth-preview-1587-stage\n"
+        if targeted_option in old:
+            self.assertEqual(old.count(targeted_option),1)
+            old=old.replace(targeted_option,b"",1)
         self.assertEqual(r.sha(old.replace(option,b"",1)), "7d106d1240ea89b68b83e380186e0a74818d13e096ee3f86c56fe7fbcfc1be8e")
         self.assertIn(b"environment: staging",appended)
         self.assertIn(b"inputs.bootstrap_approval == 'STAGE_RECOGNITION_1516_READ_ONLY'",appended)
