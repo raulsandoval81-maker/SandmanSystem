@@ -1,0 +1,56 @@
+name: Coach F.E.A.R. printable lesson checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/team/culture.html'
+      - 'public/coaches/team/lessons/**'
+      - 'tests/public/coach-fear-lessons*'
+      - '.github/workflows/coach-fear-lessons-checks.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm every packet contains three matching lessons
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          python3 tests/public/coach-fear-lessons.test.py
+      - name: Compare existing public Team Culture and shared UI on both origins
+        run: |
+          set -euo pipefail
+          for origin in sandmancombat.com sandman-main.web.app; do
+            curl -fsSL "https://$origin/coaches/team/culture.html" -o "$RUNNER_TEMP/culture.$origin.html"
+            curl -fsSL "https://$origin/coaches/_ui/coach-shell.css" -o "$RUNNER_TEMP/shell.$origin.css"
+            curl -fsSL "https://$origin/coaches/_ui/coach-shell.js" -o "$RUNNER_TEMP/shell.$origin.js"
+            curl -fsSL "https://$origin/coaches/team/team.css" -o "$RUNNER_TEMP/team.$origin.css"
+          done
+          for file in culture.html shell.css shell.js team.css; do
+            kind="${file%.*}"; ext="${file##*.}"
+            cmp "$RUNNER_TEMP/$kind.sandmancombat.com.$ext" "$RUNNER_TEMP/$kind.sandman-main.web.app.$ext"
+          done
+          echo "53b7c3ab0fbf0cedfc21cfabdf9ae9860a709544f33f7ff597cdc974150b97c4  $RUNNER_TEMP/culture.sandmancombat.com.html" | sha256sum -c
+          npm install --prefix "$RUNNER_TEMP/fear-browser" --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/fear-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify responsive layout and age selection using isolated fixtures
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/fear-browser
+          SHELL_CSS: ${{ runner.temp }}/shell.sandmancombat.com.css
+          SHELL_JS: ${{ runner.temp }}/shell.sandmancombat.com.js
+          TEAM_CSS: ${{ runner.temp }}/team.sandmancombat.com.css
+          SCREENSHOT_DIR: ${{ runner.temp }}/fear-previews
+        run: node tests/public/coach-fear-lessons-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fear-lesson-previews
+          path: ${{ runner.temp }}/fear-previews
+          if-no-files-found: ignore
