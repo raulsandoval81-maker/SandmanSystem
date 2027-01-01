@@ -67,3 +67,38 @@ value is preserved; use #1594's conservative order normalization.
 CI verifies tooling, exact previous package/artifact and boundaries.
 Live stage-browser acceptance and production read-only receipt remain
 pending until the protected workflow is run after merge.
+
+## Recovery after production #5 (53194929177)
+
+The original production create operation succeeded and the exact deployed package was checked;
+Cloud Run rejected the subsequent transport configuration because the deployment identity lacks
+`run.services.setIamPolicy`. No Hosting version was prepared or published. Do **not** repeat
+`release`, recreate/delete the callable, grant project-wide IAM, or modify athlete data.
+
+1. Merge this tooling only after review; dispatch on main with mode `recover-inspect`, project
+   `sandmandashboard`, application `913418a340ac9936ce0ca338d4bb38b69e2907f4`, current exact main
+   SHA, approval `INSPECT_YOUTH_1587_EXISTING_CALLABLE`, blank preflight_run/reviewed. Require
+   independent production reviewer. The protected check pins the original #4 and #5 artifacts,
+   original successful create operation, all unrelated Functions/Rules, existing Hosting baseline,
+   staged source archive members and live target revision. It does not grant any permission,
+   upload source or publish anything. Review recovery.json and its digest.
+2. If `invokerIamDisabled` is false, the authorized project owner must separately approve and
+   perform the **one-service** Cloud Run transport change on the verified existing service.
+   This permits browsers to reach the callable's own Firebase authentication/role checks; it
+   does not grant a project-wide IAM role. Do not run if inspection did not pass, if source or
+   revision differs, or if the owner has not authorized it. In the signed-in owner Cloud Shell,
+   after confirming the project and exact service:
+   ```sh
+   gcloud run services update readyouthcurriculumpreview --project=sandmandashboard --region=us-central1 --no-invoker-iam-check --quiet
+   ```
+   This is an owner action only; no GitHub workflow invokes it. If it fails, stop and inspect.
+   Do not loosen Firebase rules or change the callable to bypass access control.
+3. After owner approval and confirmation, dispatch `recover-publish` with the same project,
+   application and current main SHA, approval `APPROVE_YOUTH_1587_RECOVER_HOSTING`, the successful
+   recovery inspection run ID and its reviewedDigest. Independent production review is required.
+   This path re-verifies the original operation/source and exact reviewed service configuration,
+   requires invoker transport configured and checks actual signed-out Firebase denial and CORS
+   from both production origins before preparing any Hosting version. It publishes exactly eight
+   pinned assets, preserving rollback and the prior function/rules inventory. It cannot create,
+   delete or modify any Function or set IAM. It stops on unexpected source, revision, baseline
+   or permission drift. No actual placement migration, XP, testing, or promotion writes.

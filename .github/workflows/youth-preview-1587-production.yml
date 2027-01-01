@@ -10,7 +10,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preflight, release]
+        options: [preflight, release, recover-inspect, recover-publish]
         required: true
       confirm_project:
         type: choice
@@ -25,7 +25,7 @@ on:
       approval:
         type: string
         required: true
-        description: INSPECT_YOUTH_1587_PRODUCTION_ONLY or separately approved APPROVE_YOUTH_1587_PRODUCTION_PREVIEW
+        description: "Mode-specific approval from the protected release README"
       preflight_run:
         type: string
         required: false
@@ -61,6 +61,10 @@ jobs:
       ((inputs.mode == 'preflight' && inputs.approval == 'INSPECT_YOUTH_1587_PRODUCTION_ONLY' &&
         inputs.preflight_run == '' && inputs.reviewed == '') ||
        (inputs.mode == 'release' && inputs.approval == 'APPROVE_YOUTH_1587_PRODUCTION_PREVIEW' &&
+        inputs.preflight_run != '' && inputs.reviewed != '') ||
+       (inputs.mode == 'recover-inspect' && inputs.approval == 'INSPECT_YOUTH_1587_EXISTING_CALLABLE' &&
+        inputs.preflight_run == '' && inputs.reviewed == '') ||
+       (inputs.mode == 'recover-publish' && inputs.approval == 'APPROVE_YOUTH_1587_RECOVER_HOSTING' &&
         inputs.preflight_run != '' && inputs.reviewed != ''))))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -80,6 +84,9 @@ jobs:
           gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18422315719/zip" > "$RUNNER_TEMP/stage-104.zip"
           python3 -B -m unittest discover -s "$KIT" -p 'test_*.py'
           node "$KIT/stage-browser.mjs" --selftest
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18423696792/zip" > "$RUNNER_TEMP/prod-4.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18423584847/zip" > "$RUNNER_TEMP/prod-5.zip"
+          PYTHONPATH="$KIT" python3 -B -c "import os;from pathlib import Path;import recovery as x;import production_release as r;p=Path(os.environ['RUNNER_TEMP']);x.historical(p/'prod-4.zip',p/'prod-5.zip',r.stage_receipt(p/'stage-104.zip'));print('PASS exact historical recovery receipts')"
           python3 -B "$CANDIDATE/release.py" package "$RUNNER_TEMP/youth-candidate"
           python3 -B "$KIT/production_release.py" verify "$RUNNER_TEMP/youth-candidate" "$RUNNER_TEMP/stage-104.zip" /dev/null /dev/null
       - uses: actions/upload-artifact@v4
@@ -228,5 +235,57 @@ jobs:
         with:
           name: youth-1587-production-release
           path: ${{ runner.temp }}/production-evidence
+          if-no-files-found: warn
+          retention-days: 14
+
+  production-recover:
+    if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'recover-inspect' || inputs.mode == 'recover-publish')
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: youth-1587-production-candidate
+          path: ${{ runner.temp }}/youth-candidate
+      - name: Verify exact historical evidence and independent approvals before authentication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18422315719/zip" > "$RUNNER_TEMP/stage-104.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18423696792/zip" > "$RUNNER_TEMP/prod-4.zip"
+          gh api "/repos/raulsandoval81-maker/SandmanSystem/actions/artifacts/18423584847/zip" > "$RUNNER_TEMP/prod-5.zip"
+          python3 -B "$KIT/production_release.py" verify "$RUNNER_TEMP/youth-candidate" "$RUNNER_TEMP/stage-104.zip" /dev/null /dev/null
+          PYTHONPATH="$KIT" python3 -B -c "import os;from pathlib import Path;import recovery as x;import production_release as r;p=Path(os.environ['RUNNER_TEMP']);x.main_guard(os.environ,os.environ['MODE']);x.historical(p/'prod-4.zip',p/'prod-5.zip',r.stage_receipt(p/'stage-104.zip'))"
+          python3 -m pip install google-auth requests
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'recover-publish'
+        with:
+          name: youth-1587-production-recovery
+          run-id: ${{ inputs.preflight_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reviewed-recovery
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Reconcile exact existing callable; publish only after explicit recovery approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          args=("$MODE" "$RUNNER_TEMP/youth-candidate" "$RUNNER_TEMP/stage-104.zip" "$RUNNER_TEMP/prod-4.zip" "$RUNNER_TEMP/prod-5.zip" "$RUNNER_TEMP/recovery-evidence")
+          if [[ "$MODE" == recover-publish ]]; then args+=("$RUNNER_TEMP/reviewed-recovery/recovery.json"); fi
+          python3 -B "$KIT/recovery.py" "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: youth-1587-production-recovery
+          path: ${{ runner.temp }}/recovery-evidence
           if-no-files-found: warn
           retention-days: 14
