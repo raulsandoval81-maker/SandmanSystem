@@ -1,0 +1,109 @@
+name: Coach F.E.A.R. 1566 protected nine-file Hosting
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/coach-fear-1566-production.yml'
+      - 'scripts/production/coach_fear_1566_release.py'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: string
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      release_approval:
+        description: INSPECT_COACH_FEAR_1566_ONLY or separately approved APPROVE_COACH_FEAR_1566_NINE_FILES
+        type: string
+        required: true
+      reviewed:
+        description: Fresh inspected production evidence digest (publication only)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-fear-1566-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_FEAR_1566_ONLY' || inputs.release_approval == 'APPROVE_COACH_FEAR_1566_NINE_FILES')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 96d99ad632217aaf8f58cb267fb56249aa00dbd5
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/team/culture.html
+            /public/coaches/team/lessons/
+      - name: Verify exact nine assets and release safeguards
+        run: |
+          python3 -B scripts/production/coach_fear_1566_release.py selftest
+          python3 -B scripts/production/coach_fear_1566_release.py verify reviewed
+          python3 -B scripts/production/coach_fear_1566_release.py public-check
+      - name: Verify all printable lesson packets
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y poppler-utils
+          python3 tests/public/coach-fear-lessons.test.py
+
+  hosting-only:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && (inputs.release_approval == 'INSPECT_COACH_FEAR_1566_ONLY' || inputs.release_approval == 'APPROVE_COACH_FEAR_1566_NINE_FILES')
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      RELEASE_APPROVAL: ${{ inputs.release_approval }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/production/
+            /public/coaches/team/culture.html
+            /public/coaches/team/lessons/
+      - uses: actions/checkout@v5
+        with:
+          ref: 96d99ad632217aaf8f58cb267fb56249aa00dbd5
+          path: reviewed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/coaches/team/culture.html
+            /public/coaches/team/lessons/
+      - name: Verify exact source before cloud authentication
+        run: python3 -B scripts/production/coach_fear_1566_release.py verify reviewed
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Inspect exact live Hosting baseline without writes
+        if: inputs.release_approval == 'INSPECT_COACH_FEAR_1566_ONLY'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_fear_1566_release.py inspect reviewed
+      - name: Publish one Culture page and eight PDF packets only
+        if: inputs.release_approval == 'APPROVE_COACH_FEAR_1566_NINE_FILES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -u scripts/production/coach_fear_1566_release.py protected reviewed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-fear-1566-journal-${{ github.run_id }}
+          path: coach-fear-1566-production.jsonl
+          if-no-files-found: warn
+          retention-days: 14
