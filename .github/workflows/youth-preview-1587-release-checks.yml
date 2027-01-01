@@ -26,6 +26,12 @@ jobs:
           p='.github/workflows/staging-xp-http-bootstrap.yml'
           old=subprocess.check_output(['git','show','913418a340ac9936ce0ca338d4bb38b69e2907f4:'+p])
           new=pathlib.Path(p).read_bytes()
+          prior=subprocess.check_output(['git','show','d0e79173b1f0f336c5ab32888ca6de0aab4d3eee:'+p])
+          target_choice=b'          - youth-preview-1587-stage\n'
+          target_marker=b'\n  youth-preview-1587-stage:\n'
+          assert new.count(target_choice)==1 and new.count(target_marker)==1
+          assert new.split(target_marker)[0].replace(target_choice,b'')==prior
+          new=prior
           choice=b'          - youth-preview-1587-inspect\n'
           marker=b'\n  youth-preview-1587-inspect:\n'
           assert new.count(choice)==1 and new.count(marker)==1
@@ -36,4 +42,4 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B -m unittest discover -s scripts/releases/youth-preview-1587
-          python3 -B scripts/releases/youth-preview-1587/release.py package "$RUNNER_TEMP/youth-preview-1587"
+          python3 -B scripts/releases/youth-preview-1587/targeted.py package "$RUNNER_TEMP/youth-preview-1587"

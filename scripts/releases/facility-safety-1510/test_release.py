@@ -46,6 +46,10 @@ class ReleaseTests(unittest.TestCase):
         if youth_option in new:
             self.assertEqual(new.count(youth_option), 1)
             new = new.replace(youth_option, "", 1)
+        targeted_option = "          - youth-preview-1587-stage\n"
+        if targeted_option in new:
+            self.assertEqual(new.count(targeted_option), 1)
+            new = new.replace(targeted_option, "", 1)
         self.assertTrue(new.startswith(prefix))
         self.assertTrue(new[len(prefix):].strip().startswith("facility-safety-1510-stage:"))
         self.assertEqual(new.count("\n  facility-safety-1510-stage:"),1)
