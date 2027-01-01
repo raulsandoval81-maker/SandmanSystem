@@ -7,9 +7,12 @@ from urllib.error import HTTPError
 import release as r
 import recovery_fixtures as fixtures
 import stable_inventory as stable
+import inventory
 
 ACTION='youth-preview-1587-stage'
-APPROVAL='STAGE_YOUTH_1587_99_TWO_FIXTURES'
+APPROVAL='STAGE_YOUTH_1587_REVIEWED_BASELINE'
+INSPECT_ACTION='youth-preview-1587-baseline'
+INSPECT_APPROVAL='INSPECT_YOUTH_1587_FULL_BASELINE'
 NAME=r.NAME
 P=r.PROJECT
 TARGET=r.REGION+'/functions/'+NAME
@@ -40,21 +43,22 @@ BASELINE={
 RULESET='projects/sandman-combat-staging/rulesets/5972a9cc-aeb9-44fd-960c-9f19f2939ce8'
 FUNCTION_DIGEST='36ea231a712f2bf7e3fbc3a9cfb49e9bdb290da2d05c78ed3077842aaf1776be'
 INVENTORY99=json.loads(Path(__file__).with_name('inventory99.json').read_text())
-def verify_inventory(rows):
-    pins=INVENTORY99
-    need(pins['receiptDigest']=='2b6b11364b2d74507b2e6a3819a35c51053aa646290e36252156dec364425330' and pins['fluctuatingFunction']=='recordEnrollmentIntakeInvite' and pins['count']==84 and set(pins['acceptedAggregateDigests'])=={FUNCTION_DIGEST,'c5c5b7e2067475eb85ffa54df6ff51d8b2b03d55d4a506966c400e4e24789191'},'Wrong #99 receipt')
-    need(len(rows)==84,'Functions inventory count differs from #99')
-    need(set(rows)=={r.REGION+'/functions/'+n for n in pins['perFunctionDigests']},'Function names differ')
-    stable.identity(rows[stable.FUNCTION])
-    for name,digest in pins['perFunctionDigests'].items():
-        if name==pins['fluctuatingFunction']:continue
-        need(r.digest(rows[r.REGION+'/functions/'+name])==digest,'Unrelated function inventory changed: '+name)
+def verify_inventory(first,second):
+    # Cryptographically retain the entire historical pin set, not just
+    # its count or a few aggregate strings.
+    need(r.sha(Path(__file__).with_name('inventory99.json').read_bytes())==inventory.PIN_SHA,'Wrong #99 pin file')
+    return inventory.Proof(r,first,second,INVENTORY99)
 
 ARCHIVE_DIGEST='9c0036a0f7f9081502379aa6bb1d214a53e52c89baaa4ffaad773bc3ab985410'
 need=r.need
 
-def guard(env):
-    need(env.get('CONFIRM_APP')==APPROVAL and env.get('YOUTH_PREVIEW_ACTION')==ACTION,'Targeted staging approval missing')
+def guard(env,inspection=False):
+    action=INSPECT_ACTION if inspection else ACTION
+    approval=INSPECT_APPROVAL if inspection else APPROVAL
+    need(env.get('CONFIRM_APP')==approval and env.get('YOUTH_PREVIEW_ACTION')==action,'Targeted staging approval missing')
+    digest=env.get('YOUTH_REVIEWED_BASELINE','')
+    if inspection:need(not digest,'Inspection must not accept an installation digest')
+    else:need(re.fullmatch(r'[0-9a-f]{64}',digest or '') is not None,'Reviewed baseline digest required')
     r.guard(env|{'CONFIRM_APP':r.APP,'YOUTH_PREVIEW_ACTION':r.ACTION})
 
 def verify(work):
@@ -169,8 +173,8 @@ def public_assets(expected):
         status,data=r.get(r.ORIGIN+r.pathof(p).removesuffix('index.html')+'?targeted1587='+str(time.time_ns()))
         need(status==200 and r.sha(data)==h,'Staging asset mismatch: '+p)
 
-def install(work,receipt):
-    guard(os.environ);verify(work)
+def install(work,receipt,inspection=False):
+    guard(os.environ,inspection);verify(work)
     f=os.environ['STAGE_FUNCTION_TOKEN'];p=os.environ['STAGE_PUBLISHER_TOKEN']
     def log(event,**data):
         with receipt.open('a') as out:out.write(json.dumps({'event':event,'project':P,**data},sort_keys=True)+'\n')
@@ -181,12 +185,15 @@ def install(work,receipt):
     cfg=runtime_config()
     snapshot,rows=r.hosting_snapshot(p);need(snapshot==BASELINE,'#97 Hosting baseline changed')
     need(r.json_get(r.RULES,p)['rulesetName']==RULESET,'Rules changed')
-    original=current_functions(f);verify_inventory(original)
+    original=current_functions(f)
+    inventory_proof=verify_inventory(original,current_functions(f))
+    log('FULL_HISTORICAL_INVENTORY_EVIDENCE',**inventory_proof.report)
+    need(inventory_proof.report['qualified'],'Full historical inventory not qualified; review redacted evidence')
     unrelated=stable.Proof(r,f,p)
     proof=unrelated.verify(original[stable.FUNCTION])
-    log('PASS_83_PINNED_AND_ENROLLMENT_IDENTITY',**proof)
+    log('PASS_FULL_INVENTORY_AND_ENROLLMENT_IDENTITY',**proof)
     def check_original(rows):
-        verify_inventory(rows);unrelated.verify(rows[stable.FUNCTION])
+        inventory_proof.verify(rows);unrelated.verify(rows[stable.FUNCTION])
     function_absent(f,p)
     remaining={k:v for k,v in r.PINS['deps'].items() if k not in EXTRA}
     public_assets(remaining)
@@ -208,6 +215,16 @@ def install(work,receipt):
     unchanged();check_original(current_functions(f));function_absent(f,p)
     ready.require_permissions(p,ready.PROJECT_IAM,{'datastore.entities.create','datastore.entities.get'})
     log('PASS_PREWRITE_SYNTHETIC_ACCOUNTS_AND_BASELINE',rollback=BASELINE['version'],files=14,functions=1,fixtureRecords=2,recordsWritten=0)
+    reviewed=r.digest({'application':r.APP,'project':P,'historicalReceipt':INVENTORY99['receiptDigest'],
+                       'canonicalInventory':inventory_proof.report['canonicalDigest'],
+                       'enrollmentProof':proof,'hosting':BASELINE,'ruleset':RULESET,
+                       'sourceArchive':ARCHIVE_DIGEST,'overlay':HOSTING,
+                       'syntheticFixtures':r.digest(fixture_docs)})
+    if inspection:
+        log('PASS_REVIEWABLE_BASELINE_ONLY',reviewedDigest=reviewed,recordsWritten=0,productionTouched=False)
+        return
+    need(os.environ['YOUTH_REVIEWED_BASELINE']==reviewed,'Live baseline differs from reviewed inspection digest')
+    log('PASS_REVIEWED_BASELINE_MATCH',reviewedDigest=reviewed,recordsWritten=0)
     fixtures.create(r,p,fixture_docs,guard,log)
     unchanged();check_original(current_functions(f));function_absent(f,p)
     raw=(work/'source.zip').read_bytes()
@@ -273,12 +290,13 @@ def install(work,receipt):
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='package':package(Path(sys.argv[2]).resolve())
-    elif len(sys.argv)==4 and sys.argv[1]=='install':
-        guard(os.environ)
+    elif len(sys.argv)==4 and sys.argv[1] in ('install','preflight'):
+        inspection=sys.argv[1]=='preflight'
+        guard(os.environ,inspection)
         work=Path(sys.argv[2]).resolve();receipt=Path(sys.argv[3]).resolve()
         need(not receipt.exists(),'Fresh receipt required')
         receipt.write_text(json.dumps({'event':'START_RECOVERY','project':P,'recordsWritten':0,'productionTouched':False})+'\n')
-        try:install(work,receipt)
+        try:install(work,receipt,inspection)
         except BaseException:
             events=[json.loads(line)['event'] for line in receipt.read_text().splitlines()]
             state='two_verified' if 'PASS_TWO_SYNTHETIC_FIXTURES_CREATED' in events else 'commit_unverified' if 'SYNTHETIC_FIXTURE_COMMIT_REQUESTED' in events else 'none'

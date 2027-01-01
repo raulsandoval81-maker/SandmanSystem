@@ -55,6 +55,7 @@ on:
           - emergency-1525-publish
           - youth-preview-1587-inspect
           - youth-preview-1587-stage
+          - youth-preview-1587-baseline
       confirm_project:
         description: Type sandman-combat-staging
         required: true
@@ -67,6 +68,11 @@ on:
 
       emergency_1525_reviewed:
         description: Emergency 1525 inspected staging baseline digest (publication only)
+        required: false
+        type: string
+
+      youth_1587_reviewed_baseline:
+        description: Youth 1587 reviewed full-inventory digest (installation only)
         required: false
         type: string
 
@@ -2963,7 +2969,7 @@ jobs:
           if-no-files-found: warn
 
   youth-preview-1587-stage:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.action == 'youth-preview-1587-stage' && inputs.confirm_project == 'sandman-combat-staging' && inputs.bootstrap_approval == 'STAGE_YOUTH_1587_99_TWO_FIXTURES'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'raulsandoval81-maker/SandmanSystem' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandman-combat-staging' && ((inputs.action == 'youth-preview-1587-baseline' && inputs.bootstrap_approval == 'INSPECT_YOUTH_1587_FULL_BASELINE' && inputs.youth_1587_reviewed_baseline == '') || (inputs.action == 'youth-preview-1587-stage' && inputs.bootstrap_approval == 'STAGE_YOUTH_1587_REVIEWED_BASELINE' && inputs.youth_1587_reviewed_baseline != ''))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 35
@@ -2974,6 +2980,7 @@ jobs:
       CONFIRM_PROJECT: ${{ inputs.confirm_project }}
       CONFIRM_APP: ${{ inputs.bootstrap_approval }}
       YOUTH_PREVIEW_ACTION: ${{ inputs.action }}
+      YOUTH_REVIEWED_BASELINE: ${{ inputs.youth_1587_reviewed_baseline }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -3008,13 +3015,21 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
       - uses: google-github-actions/setup-gcloud@v3
-      - name: Verify existing synthetic accounts, create exactly two F8 fixtures, and install approved staging overlay
+        if: inputs.action == 'youth-preview-1587-stage'
+      - name: Read-only full baseline proof or separately approved exact staging install
         env:
           STAGE_FUNCTION_TOKEN: ${{ steps.function-reader.outputs.access_token }}
           STAGE_PUBLISHER_TOKEN: ${{ steps.hosting-reader.outputs.access_token }}
           P0_STAGING_FIXTURES: ${{ vars.SANDMAN_P0_STAGING_FIXTURES }}
           P0_STAGING_PASSWORD: ${{ secrets.SANDMAN_STAGING_TEST_PASSWORD }}
-        run: python3 -B scripts/releases/youth-preview-1587/targeted.py install "$RUNNER_TEMP/youth-preview-1587" "$RUNNER_TEMP/youth-preview-1587-targeted-receipt.jsonl"
+        run: |
+          set -euo pipefail
+          case "$YOUTH_PREVIEW_ACTION" in
+            youth-preview-1587-baseline) mode=preflight ;;
+            youth-preview-1587-stage) mode=install ;;
+            *) exit 1 ;;
+          esac
+          python3 -B scripts/releases/youth-preview-1587/targeted.py "$mode" "$RUNNER_TEMP/youth-preview-1587" "$RUNNER_TEMP/youth-preview-1587-targeted-receipt.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
