@@ -1,6 +1,6 @@
 /* Opt-in current belts only; the shared legacy artwork is unchanged. */
-.belt-youth-shadow-white{--belt-color:#f4f4f4;--belt-center:transparent}
-.belt-youth-shadow-gray{--belt-color:#9ca3af;--belt-center:transparent}
+.belt-youth-shadow-white{--belt-color:#f4f4f4;--belt-center:#9ca3af}
+.belt-youth-shadow-gray{--belt-color:#9ca3af;--belt-center:#f4f4f4}
 .belt-youth-prospect{--belt-color:#e4d2b4;--belt-center:transparent}
 .belt-youth-competitor{--belt-color:#fdd835;--belt-center:transparent}
 .belt-youth-contender{--belt-color:#fb8c00;--belt-center:transparent}

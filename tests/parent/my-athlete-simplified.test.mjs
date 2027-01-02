@@ -1,3 +1,4 @@
+import vm from "node:vm";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -35,6 +36,17 @@ test("removed duplicate panels and live-retired nutrition do not return", () => 
 });
 test("module parses and cache-busting is consistent", () => {
   execFileSync(process.execPath, ["--check", jsPath.pathname]);
-  assert.match(html, /my-athlete\.js\?v=parent-progress-4/);
+  assert.match(html, /my-athlete\.js\?v=parent-progress-5/);
   assert.match(html, /my-athlete\.css\?v=parent-progress-5/);
+});
+
+test("virtue display chooses real issued tags and never synthesizes missing values", () => {
+  const body=js.slice(js.indexOf("function getVirtueTag("),js.indexOf("function getTier("));
+  const read=vm.runInNewContext(body+"\ngetVirtueTag;");
+  assert.equal(read({mintVirtueTagDisplay:" Issued display ",mintVirtueTag:"stored"}),"Issued display");
+  assert.equal(read({mintVirtueTagDisplay:"   ",mintVirtueTag:"Existing tag",virtueName:"Focus"}),"Existing tag");
+  assert.equal(read({mintVirtueTagDisplay:"—",mintTag:"Legacy tag",virtueName:"Honor"}),"Legacy tag");
+  assert.equal(read({virtueName:"Respect"}),"Respect");
+  assert.equal(read({id:"F8_1234",mintVirtueTagDisplay:"   "}),"—");
+  assert.equal(read({mintVirtueTagDisplay:{}}),"—");
 });

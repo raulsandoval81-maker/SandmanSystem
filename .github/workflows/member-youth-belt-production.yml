@@ -1,0 +1,89 @@
+name: Member Youth Belt protected 4-file Hosting
+run-name: Member Youth Belt ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/css/current-belt-polish.css'
+      - 'public/athletes/profile/mini-profile.html'
+      - 'public/parent/my-athlete/index.html'
+      - 'public/parent/my-athlete/my-athlete.js'
+      - 'tests/public/member-youth-belt-browser.py'
+      - 'tests/parent/my-athlete-simplified.test.mjs'
+      - 'scripts/production/member-youth-belt/**'
+      - '.github/workflows/member-youth-belt-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_MEMBER_YOUTH_BELT_4_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('member-youth-belt-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_MEMBER_YOUTH_BELT_4_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact 4-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/member-youth-belt/coach_release.py verify
+          python3 -B scripts/production/member-youth-belt/test_coach.py
+          node --test tests/functions/member-xp-display.test.mjs tests/functions/athlete-os-cleanup.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/parent/my-athlete-simplified.test.mjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/member-youth-belt-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/member-youth-belt/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/member-youth-belt');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 4 assets against the verified 1611 live version
+        run: python3 -B scripts/production/member-youth-belt/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: member-youth-belt-receipt
+          path: member-youth-belt-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14
