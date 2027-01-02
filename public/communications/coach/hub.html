@@ -8,9 +8,9 @@
     content="width=device-width,initial-scale=1"
   />
 
-  <title>Conversations | Sandman Coach</title>
+  <title>Conversation · Messaging · Messaging | Sandman Coach</title>
 
-  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=2" />
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=coach-home-1" />
 
   <link rel="icon" href="data:," />
 
@@ -205,14 +205,14 @@
     }
   </style>
   <link rel="stylesheet" href="/communications/coach/coach-comms-shell.css?v=2" />
-  <link rel="stylesheet" href="/communications/coach/coach-comms-workspace.css?v=1">
+  <link rel="stylesheet" href="/communications/coach/coach-comms-workspace.css?v=2">
 </head>
 
-<body class="coach-shell-page coach-comms-modern" data-coach-page="Conversations" data-coach-area="communications">
+<body class="coach-shell-page coach-comms-modern" data-coach-page="Conversation · Messaging" data-coach-area="communications">
 
 <main class="wrap coach-comms" data-coach-shell-content>
 
-  <header class="comms-heading"><div class="comms-heading-row"><h1>Conversations</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div><p class="comms-description">Read and reply to private athlete and family messages.</p></header>
+  <header class="comms-heading"><div class="comms-heading-row"><h1>Conversation · Messaging</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div><p class="comms-description">Read and reply to private athlete and family messages. Closed conversations are available in Archive.</p></header>
 
   <section class="panel">
 
@@ -234,7 +234,7 @@
 
     <div id="list" class="list"></div>
 
-    <h2 class="conversation-heading">Recent Conversations</h2>
+    <h2 class="conversation-heading">Recent Active Conversations</h2>
 
     <div
       id="status2"
@@ -245,6 +245,12 @@
     </div>
 
     <div id="list2" class="list"></div>
+    <details class="comms-archive" id="conversation-archive">
+      <summary id="archive-summary">Archive</summary>
+      <p class="muted">Closed and email-escalated conversations remain available for reference.</p>
+      <div id="archive-status" class="muted" aria-live="polite">Loading…</div>
+      <div id="archive-list" class="list"></div>
+    </details>
     <details class="comms-secondary"><summary>Open by athlete ID</summary><div class="row open-thread-row">
 
       <input
@@ -270,11 +276,11 @@
 
 </main>
 
-<script src="/coaches/_ui/coach-shell.js?v=2"></script>
+<script src="/coaches/_ui/coach-shell.js?v=comms-labels-1"></script>
 
 <script
   type="module"
-  src="/communications/coach/hub.js?v=20270101-comms-1"
+  src="/communications/coach/hub.js?v=20270102-comms-2"
 ></script>
 
 </body>

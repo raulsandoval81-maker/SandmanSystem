@@ -101,3 +101,16 @@ html[data-theme="light"] .coach-comms-modern{
   .coach-comms-modern .coach-comms .field-full{grid-column:1}
   .coach-comms-modern .comms-fieldset{margin-bottom:14px}
 }
+
+/* Keep the communications menu consistent with the charcoal Coach header. */
+html[data-theme] body.coach-comms-modern .coach-shell__header #coachShellMenuToggle{
+  background:#232323!important;color:#f7f7f5!important;border-color:rgba(255,255,255,.24)!important;
+}
+html[data-theme] body.coach-comms-modern .coach-shell__header #coachShellMenuToggle:is(:hover,:focus-visible){border-color:var(--coach-shell-gold)!important}
+
+.coach-comms-modern .comms-archive{margin-top:18px;padding-top:12px;border-top:1px solid var(--coach-shell-line)}
+.coach-comms-modern .comms-archive>summary{padding:8px 0;cursor:pointer;font-weight:800;color:var(--comms-heading)}
+.coach-comms-modern[data-view="coach"] .quick .controls small{flex-basis:100%;line-height:1.4}
+.coach-comms-modern[data-view="coach"] .quick .comms-conversation-options{flex-basis:100%;padding-top:4px}
+.coach-comms-modern[data-view="coach"] .quick .comms-conversation-options>summary{cursor:pointer;color:var(--comms-link);font-weight:700}
+.coach-comms-modern[data-view="coach"] .quick .comms-conversation-options .controls{padding-top:8px}

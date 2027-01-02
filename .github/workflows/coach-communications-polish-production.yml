@@ -1,0 +1,98 @@
+name: Coach Communications Polish protected 10-file Hosting
+run-name: Coach Communications Polish ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/_ui/coach-shell.js'
+      - 'public/coaches/team/communication.html'
+      - 'public/communications/coach/announcements-feed.html'
+      - 'public/communications/coach/bilingual-comms.html'
+      - 'public/communications/coach/broadcast.html'
+      - 'public/communications/coach/coach-comms-workspace.css'
+      - 'public/communications/coach/coach-thread.html'
+      - 'public/communications/coach/hub.html'
+      - 'public/communications/coach/hub.js'
+      - 'public/parent/messages/conversations.js'
+      - 'tests/public/coach-communications-archive-browser.py'
+      - 'tests/public/coach-communications-polish-browser.py'
+      - 'tests/public/coach-daily-communications-navigation.test.mjs'
+      - 'tests/public/coach-daily-communications-browser.mjs'
+      - 'scripts/production/coach-communications-polish/**'
+      - '.github/workflows/coach-communications-polish-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_COACH_COMMS_10_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-communications-polish-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_COACH_COMMS_10_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact 10-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/coach-communications-polish/coach_release.py verify
+          python3 -B scripts/production/coach-communications-polish/test_coach.py
+          node --test tests/public/coach-daily-communications-navigation.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/coach-communications-polish-browser.py
+          python3 tests/public/coach-communications-archive-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/coach-communications-polish/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/coach-communications-polish');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 10 assets against the verified 1610 live version
+        run: python3 -B scripts/production/coach-communications-polish/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-communications-polish-receipt
+          path: coach-communications-polish-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14
