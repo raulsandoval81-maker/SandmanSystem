@@ -85,6 +85,7 @@ def check(browser, width, theme):
             shot('schedule')
     page.goto(base + system)
     click('main a[href="/coaches/cards/"]')
+    loc('.coach-shell__nav-link.is-active[href="/coaches/system/"]').wait_for(state='attached')
     loc('#curriculumLocation').select_option('lompoc')
     assert not loc('[data-catalog-journey]:visible').count()
     loc('#curriculumLocation').select_option('santa-ynez-valley')
@@ -122,7 +123,8 @@ def check(browser, width, theme):
             assert loc('.placement-card strong').first.evaluate('e=>getComputedStyle(e,"::before").content').startswith('counter(lesson)')
             shot(age+'-lessons')
         click('.placement-card')
-        loc('.coach-card header img').wait_for()
+        loc('.coach-card header .coach-rank-belt').wait_for()
+        assert loc('.coach-card header .coach-rank-belt').evaluate('e=>getComputedStyle(e).backgroundImage').startswith('linear-gradient')
         assert loc('[data-assign]').count() == 3
         assert loc('.back-to-clipboard').get_attribute('href') == '/coaches/execution/clipboard-2.0/'
         page.evaluate('localStorage.removeItem("sandman_clipboard_v1")')
@@ -133,12 +135,25 @@ def check(browser, width, theme):
     page.goto(base + '/coaches/cards/youth/z2h-boxing/')
     loc('[data-r2c-coach-index]').filter(has_text='temporarily unavailable').wait_for()
     assert not loc('.placement-card').count()
+    for support, links in [('conditioning',['grappling/conditioning','striking/conditioning','mma/conditioning']),('games',['striking/striking-games','mma/mma-games'])]:
+        page.goto(base + '/coaches/cards/' + support + '/')
+        loc('.curriculum-heading').wait_for()
+        for link in links:
+            assert loc('a[href="/coaches/cards/support/'+link+'/index.html"]').count()==1
+    assert loc('#grappling-games a').count()==14
+    page.goto(base + '/coaches/cards/mat-talk/youth/standards/attitude.html')
+    assert loc('html').get_attribute('data-theme') == ('night' if theme=='dark' else 'light')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+    page.evaluate('localStorage.removeItem("sandman_clipboard_v1")')
+    page.reload()
+    loc('#addMatTalkBtn').click()
+    assert len(page.evaluate('JSON.parse(localStorage.sandman_clipboard_v1)'))==2
     page.close()
     print('PASS', width, theme)
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM', '/usr/bin/chromium'))
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)
     for width in [390, 1440]:
         for theme in ['light', 'dark']:
             check(browser, width, theme)

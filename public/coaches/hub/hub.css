@@ -949,3 +949,6 @@ html[data-theme="light"] .home-card__label {color:#805f00}
     color:white;
   }
 }
+
+.home-card__daily-breakdown:not([hidden]){display:block;font-size:.82rem;line-height:1.5;font-weight:700;color:inherit;overflow-wrap:anywhere}
+.home-card__daily-breakdown[hidden]{display:none!important}

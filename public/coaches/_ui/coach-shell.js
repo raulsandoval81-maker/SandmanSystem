@@ -10,11 +10,11 @@
   const operationRoutes = [
     ["today", ["/coaches/today/", "/coaches/ceremonies/certificates/queue.html", "/coaches/command-center/", "/coaches/dashboard/"]],
     ["competition", ["/coaches/competition/", "/coaches/competition-schedule/", "/coaches/execution/arena-flow/", "/coaches/live/", "/coaches/arena-xp/", "/coaches/tools/coaches-event-log.html"]],
-    ["practice", ["/coaches/practice/", "/coaches/execution/", "/coaches/attendance/", "/coaches/daily-xp/", "/coaches/cards/", "/coaches/curriculum/", "/coaches/conditioning/"]],
+    ["practice", ["/coaches/practice/", "/coaches/execution/", "/coaches/attendance/", "/coaches/daily-xp/", "/coaches/conditioning/"]],
     ["athletes", ["/coaches/athletes/", "/coaches/xp/", "/coaches/lanes/", "/coaches/roster/", "/coaches/assessments/", "/coaches/skill-check/", "/coaches/progression/", "/coaches/testing/", "/coaches/testing-history/", "/coaches/recognition/"]],
     ["team", ["/coaches/team/", "/communications/coach/", "/coaches/support/"]],
     ["emergency", ["/coaches/safety/"]],
-    ["system", ["/coaches/system/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/notes/", "/coaches/tools/"]],
+    ["system", ["/coaches/cards/", "/coaches/curriculum/", "/coaches/system/", "/coaches/xp-recovery/", "/coaches/academy-xp-reconciliation/", "/coaches/schedule/", "/coaches/profiles/", "/coaches/forms/", "/coaches/notes/", "/coaches/tools/"]],
     ["settings", ["/coaches/settings/"]],
   ];
   const routeArea = operationRoutes.find(([, routes]) => routes.some((route) => currentPath === route || currentPath.startsWith(route)))?.[0] || "";
@@ -129,7 +129,7 @@
   const counts=import("/assets/js/notice-attention.js").then(m=>m.drawerRefresh(()=>m.refreshCommunications("coach")));
   const refreshCounts=(force=false)=>counts.then(load=>load(force)).catch(()=>{});
   import("/assets/js/notice-attention.js").then(m=>m.watchAttention(()=>refreshCounts(true)));
-  if(currentPath.startsWith("/coaches/hub/")){
+  if(currentPath.startsWith("/coaches/hub/") || currentPath === "/coaches/today/" || currentPath === "/coaches/team/"){
     void refreshCounts();
     import("/assets/js/notice-attention.js").then(m=>m.refreshOnReturn(()=>refreshCounts(true)));
   }

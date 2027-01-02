@@ -9,6 +9,19 @@ import {
 } from "/assets/js/coach-guard.js";
 
 const WORK_KEYS = ["daily", "practice", "competition"];
+const DAILY_GROUPS = [["Management",["management"]],["Recognition",["recognition"]],["Strength",["strength","conditioning","conditioningRequests","iron"]],["Honor",["honor"]],["Testing",["testing"]]];
+function renderDailyBreakdown(summary) {
+  const el = document.querySelector("[data-daily-breakdown]");
+  if (!el) return;
+  const values = summary?.dailyBreakdown || {};
+  const text = DAILY_GROUPS.flatMap(([label,keys]) => {
+    if (!keys.every(key => Number.isSafeInteger(values[key]) && values[key] >= 0)) return [];
+    const count=keys.reduce((sum,key)=>sum+values[key],0);
+    return count ? [label + " " + count] : [];
+  });
+  el.textContent = text.join(" · ");
+  el.hidden = !text.length;
+}
 // Communication badges are shared with the coach drawer.
 const EMERGENCY_FIELD = "emergencyAlerts";
 
@@ -55,6 +68,7 @@ function renderIndicator(key, value, kind) {
 
 function renderSummary(summary) {
   const counts = summary?.counts || {};
+  renderDailyBreakdown(summary);
   WORK_KEYS.forEach((key) => renderIndicator(key, counts[key], "work"));
   // Message counts are scoped to the Coach, not the location.
   // Athlete Operations owns development workflows, never direct messages.
@@ -79,11 +93,13 @@ async function loadOperationCounts() {
     setDailyStatus("Checking count…", path);
     onSnapshot(doc(db, "system", summaryDocId(locationId)), (snapshot) => {
       if (!snapshot.exists()) {
+        renderDailyBreakdown(null);
         setDailyStatus("Count not published · " + summaryDocId(locationId), "Expected Firestore path: " + path);
         return;
       }
       const counts = snapshot.data()?.counts || {};
       if (!Object.prototype.hasOwnProperty.call(counts, "daily")) {
+        renderDailyBreakdown(null);
         setDailyStatus("Count unavailable", "Summary is missing a Daily Operations total.");
         return;
       }
@@ -99,6 +115,7 @@ async function loadOperationCounts() {
         }
       }
     }, (error) => {
+      renderDailyBreakdown(null);
       console.warn("[coach-home] dashboard summary listener failed", error);
       setDailyStatus("Count unavailable", error?.code || "Firestore read failed");
     });
