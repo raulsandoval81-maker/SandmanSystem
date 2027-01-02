@@ -41,7 +41,7 @@ async function render() {
   const back = document.querySelector(".curriculum-back");
   if (back && document.referrer) {
     const from = new URL(document.referrer);
-    if (from.origin === location.origin && /^\/coaches\/cards\/master\/(index\.html)?$/.test(from.pathname)) {
+    if (from.origin === window.location.origin && /^\/coaches\/cards\/master\/(index\.html)?$/.test(from.pathname)) {
       back.href = "/coaches/cards/master/";
       back.textContent = "← Master Cards";
     }

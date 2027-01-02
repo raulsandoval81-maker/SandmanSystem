@@ -32,6 +32,26 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     if(p.endsWith('.js'))return route.fulfill({contentType:'application/javascript',body:'// no external service access'});
     return route.fulfill({status:404,body:'isolated fixture'});
    });
+   // Direct goto has an empty referrer and missed the location shadowing regression.
+   if(viewport.width===390 && theme==='light'){
+    const links=await ctx.newPage();
+    for(const hub of ['/coaches/cards/youth/','/coaches/cards/master/']){
+     await links.goto(base+hub);
+     for(const slug of ['wrestling','kickboxing']){
+      const destination='/coaches/cards/youth/z2h-'+slug+'/';
+      await links.locator('[data-catalog-program] a[href="'+destination+'"]').click();
+      await links.waitForURL(base+destination);
+      assert.equal(await links.evaluate(()=>document.referrer),base+hub);
+      await links.locator('[data-r2c-coach-index]').filter({hasNotText:'Loading approved placements'}).waitFor();
+      assert.deepEqual(await links.locator('.placement-section').evaluateAll(xs=>xs.map(x=>x.querySelectorAll('.placement-card').length)),[17,20,23,25,29,7]);
+      const back=links.locator('main .curriculum-back');
+      assert.equal(await back.getAttribute('href'),hub);
+      await back.click();
+      await links.waitForURL(base+hub);
+     }
+    }
+    await links.close();
+   }
    const page=await ctx.newPage();
    await page.addInitScript(t=>{
     localStorage.setItem('coachHubTheme',t);
