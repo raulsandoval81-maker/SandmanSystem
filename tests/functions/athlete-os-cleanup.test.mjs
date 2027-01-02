@@ -12,7 +12,7 @@ test("Home Base uses active rank XP and does not borrow it across sports", () =>
     disciplines:{wrestling:{rankName:"Warrior",xpCap:1600}, boxing:{xp:80,xpCap:1000,rankName:"Apprentice"}}};
   assert.deepEqual(combatDashboardModel(athlete, "wrestling"), {rank:"Warrior",xp:1245,cap:1600});
   assert.deepEqual(combatDashboardModel(athlete, "boxing"), {rank:"Apprentice",xp:80,cap:1000});
-  assert.deepEqual(rankProgressCopy(1245,1600), {status:"78% to next rank",amount:"1,245 / 1,600 XP"});
+  assert.deepEqual(rankProgressCopy(1245,1600), {status:"78% to next rank",amount:"1,245 XP"});
   assert.equal(rankProgressCopy(1599,1600).status,"99% to next rank");
   assert.equal(rankProgressCopy(0,0).status,"");
 });

@@ -3,12 +3,12 @@ import { loadEarnedCollections } from "./earned-collections.js";
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
-  renderDevelopmentProgress, formatCombatXp, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
+  renderDevelopmentProgress, formatCombatXp, staffXpThresholdDisplay, renderMemberXpMilestone, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
 } from "/athletes/profile/development-progress.js?v=progress-preview-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
-import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
+import { readAuthorizedAthleteProfile, readOwnStaffXpDisplay } from "/assets/js/athlete-profile-read.js";
 // /athletes/profile/profile.js
 // ============================
 // Athlete Profile JS (F4-only owner)
@@ -383,6 +383,7 @@ function paintLane({
   athleteId,
   total = 2400,
   slots = 6,
+  showThreshold = true,
 }) {
   const athleteKey = String(athleteId || "").replace(/[^a-zA-Z0-9_-]/g, "_");
 
@@ -417,7 +418,7 @@ function paintLane({
 
   if (unitsLeftEl) unitsLeftEl.textContent = "";
 
-  const caption = renderDevelopmentProgress(decalEl, {kind, unitXP, step, capXP, slots});
+  const caption = renderDevelopmentProgress(decalEl, {kind, unitXP, step, capXP, slots, showThreshold});
   if (metaRightEl && caption) metaRightEl.textContent = caption;
 }
 // ---------- drop lock helpers ----------
@@ -985,14 +986,21 @@ const portraitDisciplineVisible = addPortraitDisciplineSwitcher(portraitRoot, {
 if (portraitDisciplineVisible && $("disciplineSelectorWrap")) $("disciplineSelectorWrap").style.display = "none";
 addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
+  const showThreshold = await staffXpThresholdDisplay({
+    user:portraitUser, athlete:a,
+    readOwnStaff: readOwnStaffXpDisplay,
+    isCurrent: () => portraitAuth.currentUser === portraitUser,
+  });
+  if (portraitAuth.currentUser !== portraitUser) return;
   const xpEl = document.getElementById("xpText");
   const xpPercentEl = document.getElementById("xpPercent");
   const xpDisplay = adult
-    ? adult.xp === null ? "— XP" : formatCombatXp(adult.xp, adult.cap)
-    : formatCombatXp(xpNow, xpCap);
+    ? adult.xp === null ? "— XP" : formatCombatXp(adult.xp, adult.cap, {showThreshold})
+    : formatCombatXp(xpNow, xpCap, {showThreshold});
   const [xpLabel, xpPercent = ""] = xpDisplay.split(" · ");
   if (xpEl) xpEl.textContent = xpLabel;
   if (xpPercentEl) xpPercentEl.textContent = xpPercent;
+  if (!adult || adult.xp !== null) renderMemberXpMilestone(xpEl, adult ? adult.xp : xpNow, adult ? adult.cap : xpCap, showThreshold);
   void loadEarnedCollections(document, athleteId);
   // LANE LOCKS
 // Keep existing Strength/Honor entitlement inputs while correcting Combat display.
@@ -1043,6 +1051,7 @@ const canSeeHonor =
   if (!strengthBlocked && (!adult || validLaneXp(a.xpStrength ?? a.strengthXP))) {
     paintLane({
       kind: "strength",
+      showThreshold,
       athleteId,
       xp: strengthXP,
       rowEl: $("strengthRings"),
@@ -1057,6 +1066,7 @@ const canSeeHonor =
   if (!honorBlocked && (!adult || validLaneXp(a.xpHonor ?? a.honorXP))) {
     paintLane({
       kind: "honor",
+      showThreshold,
       athleteId,
       xp: honorXP,
       rowEl: $("honorRings"),

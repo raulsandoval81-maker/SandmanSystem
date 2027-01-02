@@ -15,3 +15,12 @@ export async function readAuthorizedAthleteProfile(athleteId) {
   if (!snapshot.exists() || auth.currentUser !== user) return null;
   return { ...snapshot.data(), id: snapshot.id };
 }
+
+// Display-only role lookup. Read only the signed-in viewer's own staff document,
+// after the existing authorized profile read. No athlete access is granted here.
+export async function readOwnStaffXpDisplay(uid) {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || user.uid !== uid) return null;
+  const snapshot = await getDoc(doc(db, "staff", user.uid));
+  return auth.currentUser === user && snapshot.exists() ? snapshot.data() : null;
+}

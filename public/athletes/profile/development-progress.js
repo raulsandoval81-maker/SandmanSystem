@@ -1,3 +1,5 @@
+import { memberXpProgress, memberXpMilestone } from "../../assets/js/athlete-cleanup-copy.js";
+import { normalizeStaffContext } from "../../assets/js/staff-context.js";
 import { athleteBeltArt } from "../../assets/js/athlete-collection-belt-art.js";
 
 export function developmentSegments(xp, step, slots) {
@@ -7,7 +9,7 @@ export function developmentSegments(xp, step, slots) {
 }
 
 // Presentation only. The profile still owns earned XP, unit thresholds and access.
-export function renderDevelopmentProgress(target, {kind, unitXP, step, capXP, slots}) {
+export function renderDevelopmentProgress(target, {kind, unitXP, step, capXP, slots, showThreshold = true}) {
   if (!target) return;
   const cap = Number.isFinite(step) && step > 0 ? Math.max(1, Math.round(step)) : 1;
   const xp = Number.isFinite(unitXP) ? Math.max(0, Math.min(cap, Math.round(unitXP))) : 0;
@@ -17,9 +19,9 @@ export function renderDevelopmentProgress(target, {kind, unitXP, step, capXP, sl
   target.setAttribute("role", "progressbar");
   target.setAttribute("aria-label", lane + " current unit");
   target.setAttribute("aria-valuemin", "0");
-  target.setAttribute("aria-valuemax", String(cap));
-  target.setAttribute("aria-valuenow", String(xp));
-  target.setAttribute("aria-valuetext", `${xp} of ${cap} XP (${percent}%)`);
+  target.setAttribute("aria-valuemax", String(showThreshold ? cap : 100));
+  target.setAttribute("aria-valuenow", String(showThreshold ? xp : percent));
+  target.setAttribute("aria-valuetext", showThreshold ? `${xp} of ${cap} XP (${percent}%)` : `${memberXpProgress(xp, cap).amount} (${percent}%)`);
   target.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
     <circle class="development-progress__track" cx="50" cy="50" r="43" fill="none"/>
     ${xp > 0 ? `<circle class="development-progress__fill" cx="50" cy="50" r="43" fill="none" pathLength="100"
@@ -37,7 +39,7 @@ export function renderDevelopmentProgress(target, {kind, unitXP, step, capXP, sl
     ).join("");
     details.hidden = false;
   }
-  return `${xp} / ${cap} XP`;
+  return showThreshold ? `${xp} / ${cap} XP` : memberXpProgress(xp, cap).amount;
 }
 
 // A secondary Combat lane must never borrow another discipline's earned progress.
@@ -70,12 +72,42 @@ export function profilePath2LegendBelt(tier, discipline) {
   return [starter,"belt-p2l-warrior","belt-p2l-champion","belt-p2l-veteran","belt-p2l-legend"][tier] || starter;
 }
 
-export function formatCombatXp(value, maximum) {
+// Identical staff profile numbers; only authenticated family-facing display changes.
+export function formatCombatXp(value, maximum, {showThreshold = true} = {}) {
+  if (!showThreshold) {
+    const progress = memberXpProgress(value, maximum);
+    return progress.percent == null ? progress.amount : `${progress.amount} · ${progress.percent}%`;
+  }
   const xp = Math.max(0, Math.round(Number(value) || 0));
   const cap = Math.max(0, Math.round(Number(maximum) || 0));
   if (!Number.isFinite(xp) || !Number.isFinite(cap)) return "— XP";
   if (!cap) return `${xp} XP`;
   return `${xp} / ${cap} XP · ${Math.min(100,Math.floor(xp / cap * 100))}%`;
+}
+
+// Only the signed-in viewer's own active staff record can retain staff-only presentation.
+// Profile authorization has already happened; this does not authorize reads or grant roles.
+export async function staffXpThresholdDisplay({user, athlete, readOwnStaff, isCurrent}) {
+  if (!user?.uid || user.isAnonymous || !athlete || !isCurrent()) return false;
+  if (athlete.authUid === user.uid || (athlete.authUid == null && athlete.id === user.uid)) return false;
+  try {
+    const staff = normalizeStaffContext(await readOwnStaff(user.uid) || {});
+    return isCurrent() && staff.status === "active" && ["coach","management","admin"].includes(staff.role);
+  } catch { return false; }
+}
+
+export function renderMemberXpMilestone(anchor, xp, cap, showThreshold) {
+  const box = anchor?.closest(".rank-box");
+  if (!box) return;
+  box.querySelector("[data-member-xp-milestone]")?.remove();
+  if (showThreshold) return;
+  const message = memberXpMilestone(xp, cap);
+  if (!message) return;
+  const el = box.ownerDocument.createElement("p");
+  el.dataset.memberXpMilestone = "";
+  el.className = "muted";
+  el.textContent = message;
+  box.append(el);
 }
 
 /** Reuse existing badges. Show only the latest promotion the signed-in profile can verify. */

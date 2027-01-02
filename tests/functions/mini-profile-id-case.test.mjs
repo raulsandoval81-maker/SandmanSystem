@@ -46,7 +46,7 @@ test("direct Profile and Skills reads require a same-ID server grant before read
     assert.doesNotMatch(source, /ensureSignedIn|getDoc\s*\(/);
   }
   const source = readFileSync("public/assets/js/athlete-profile-read.js", "utf8");
-  const code = source.replace(/^import[^\n]+\n/, "").replace("export async function", "async function");
+  const code = source.replace(/^import[^\n]+\n/, "").replaceAll("export async function", "async function");
   for (const [response, expectedReads] of [[{}, 0], [{ authorized:true, athleteId:"foreign" }, 0],
     [{ authorized:true, athleteId:"F8_MixedCase" }, 1]]) {
     let reads = 0;

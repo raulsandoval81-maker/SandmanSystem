@@ -18,6 +18,7 @@ import {
   LADDER_F8,
 } from "/assets/js/ladder.service.js";
 
+import { memberXpProgress } from "/assets/js/athlete-cleanup-copy.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
 import { youthCurrentBeltClass } from "/assets/js/youth-current-belt.js";
 import { parentGardenArt, gardenTrack } from "/assets/js/garden-rank-art.js";
@@ -527,25 +528,15 @@ const storedStripes = Number(
     : calculatedStripes;
 
   const nextStripe = Math.min(stripeCount + 1, stripeMax);
-  const remainingTier = Math.max(0, xpCap - xpNow);
-
-  const xpPercent = Math.min(
-  100,
-  Math.round((xpNow / xpCap) * 100)
-);
-
-  const remainingStripe =
-    stripeCount < stripeMax
-      ? Math.max(0, Math.ceil(nextStripe * stripeSize) - xpNow)
-      : 0;
+  const progress = memberXpProgress(xpNow, xpCap, "nearest");
 
   setText("athlete-avatar", getInitial(name));
   setText("athlete-name", name);
   setText("athlete-tier", tierName);
   setText("athlete-tag", virtueTag);
 
-  setText("summary-xp-percent", `${xpPercent}%`);
-  setText("summary-xp", `${xpNow} / ${xpCap} XP`);
+  setText("summary-xp-percent", progress.percent == null ? "—" : `${progress.percent}%`);
+  setText("summary-xp", progress.amount);
   setText("summary-stripe", `${stripeCount}/${stripeMax}`);
   setText("summary-grind", summaryThird);
 
@@ -570,18 +561,20 @@ const storedStripes = Number(
 
   setHTML(
     "milestone-xp",
-    remainingTier > 0
-      ? `<span class="en">${esc(name)} needs <strong>${remainingTier} XP</strong> to complete this tier.</span>
-         <span class="es">${esc(name)} necesita <strong>${remainingTier} XP</strong> para completar este nivel.</span>`
-      : `<span class="en">${esc(name)} is ready for the next tier step.</span>
-         <span class="es">${esc(name)} está listo para el siguiente paso de nivel.</span>`
+    progress.remaining == null
+      ? `<span class="en">Tier progress unavailable.</span><span class="es">Progreso del nivel no disponible.</span>`
+      : progress.remaining > 0
+        ? `<span class="en"><strong>${progress.remaining}% remaining</strong> to complete this tier's XP milestone.</span>
+           <span class="es"><strong>Falta el ${progress.remaining}%</strong> para completar el objetivo de XP de este nivel.</span>`
+        : `<span class="en">XP milestone complete. Coach review is separate.</span>
+           <span class="es">Objetivo de XP completo. La revisión del coach es un paso aparte.</span>`
   );
 
   setHTML(
     "milestone-stripe",
     stripeCount < stripeMax
-      ? `<span class="en">Next visible progress target: <strong>Stripe ${nextStripe}</strong> (${remainingStripe} XP)</span>
-         <span class="es">Próximo objetivo visible: <strong>Franja ${nextStripe}</strong> (${remainingStripe} XP)</span>`
+      ? `<span class="en">Next visible progress target: <strong>Stripe ${nextStripe}</strong></span>
+         <span class="es">Próximo objetivo visible: <strong>Franja ${nextStripe}</strong></span>`
       : `<span class="en">All current stripes filled.</span>
          <span class="es">Todas las franjas actuales están completas.</span>`
   );
