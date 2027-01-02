@@ -129,11 +129,11 @@ async function detail(id) {
     )
     .catch(() => {});
   const threadHeader = el("div", "", "message-thread-header");
-  const person = view === "athlete" ? "Assigned Coach" : (t.athleteName || "Athlete");
+  const person = view === "athlete" ? "Assigned Coach" : (view === "coach" && t.mode === "parent" && t.contactLabel ? t.contactLabel : (t.athleteName || "Athlete"));
   const avatar = el("span", person.trim().split(/\s+/).slice(0,2).map(word=>word[0] || "").join("").toUpperCase(), "message-avatar");
   avatar.setAttribute("aria-hidden","true");
   const identity = el("div");
-  identity.append(el("h2",person),el("p",t.subject || "Conversation"),el("small",labels[t.mode] || "Conversation"));
+  identity.append(el("h2",person),el("p",t.subject || "Conversation"),el("small",(view === "coach" && t.contactLabel ? (t.athleteName || "Athlete") + " · " : "") + (labels[t.mode] || "Conversation")));
   threadHeader.append(avatar,identity);
   root.append(threadHeader);
   if (t.cc) root.append(el("p", "Management CC is active for new messages."));

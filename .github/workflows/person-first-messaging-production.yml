@@ -14,6 +14,7 @@ on:
       - 'public/parent/messages/index.html'
       - 'public/parent/messages/person-first.css'
       - 'tests/public/person-first-messages-browser.py'
+      - 'tests/public/coach-new-message-browser.py'
       - 'scripts/production/person_first_message_history.test.mjs'
       - 'tests/public/coach-communications-archive-browser.py'
       - 'tests/public/coach-daily-communications-navigation.test.mjs'
@@ -51,17 +52,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Exact 9-file scope and Hosting release contract
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: 68f65bf02b557ed5c700f1d09a01bfe475199d34
+          path: historical-1614
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify immutable historical messaging package
+        if: github.event_name == 'pull_request'
+        working-directory: historical-1614
         run: |
           python3 -B scripts/production/person-first-messaging/coach_release.py verify
           python3 -B scripts/production/person-first-messaging/test_coach.py
-          node --test tests/public/coach-daily-communications-navigation.test.mjs tests/public/management-cc-safety-billing-polish.test.mjs scripts/production/person_first_message_history.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
+      - name: Exact 9-file scope and Hosting release contract
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -B scripts/production/person-first-messaging/coach_release.py verify
+          python3 -B scripts/production/person-first-messaging/test_coach.py
+      - name: Current messaging regressions
+        run: node --test tests/public/coach-daily-communications-navigation.test.mjs tests/public/management-cc-safety-billing-polish.test.mjs scripts/production/person_first_message_history.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
       - name: Install and run isolated Coach browser checks
         if: github.event_name == 'pull_request'
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
           python3 tests/public/person-first-messages-browser.py
+          mkdir -p .test-output
+          python3 tests/public/coach-new-message-browser.py
           python3 tests/public/coach-communications-archive-browser.py
           python3 tests/public/coach-communications-polish-browser.py
   hosting-only:

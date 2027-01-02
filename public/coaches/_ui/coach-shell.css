@@ -260,3 +260,21 @@ html[data-theme] .coach-shell-page .coach-shell__header button.coach-shell__menu
   html[data-theme="light"] .coach-shell-page.ceremony-screen .bad{color:#a52329}
   @media(max-width:1200px){.coach-shell-page.ceremony-screen .grid{grid-template-columns:minmax(0,1fr)}}
 }
+
+/* Coach page title in the shell; keep contextual controls and safety copy in flow. */
+@media screen {
+  .coach-shell-page .coach-shell__workspace {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .coach-shell-page .coach-shell__workspace > .coach-shell__main {flex:1 0 auto;min-width:0}
+  .coach-shell-page .coach-shell__workspace > footer[data-portal-stamp] {flex:none;margin-top:auto}
+  .coach-shell-page:not(.member-home-pass1) .coach-shell__page-name {letter-spacing:.06em;line-height:1.3;overflow-wrap:anywhere}
+  .coach-shell-page .coach-shell__promoted-heading {
+    position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+    overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important
+  }
+  .coach-shell-page .coach-shell__compact-heading-block {
+    padding:0!important;margin:0 0 12px!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important
+  }
+  .coach-shell-page .coach-shell__compact-heading-block .comms-heading-row {justify-content:flex-start}
+  .coach-shell-page .coach-shell__compact-heading-block > p {margin:6px 0 0!important}
+  .coach-shell-page .coach-shell__title-only-block:not([hidden]) {margin:0!important;height:0!important;overflow:hidden}
+}

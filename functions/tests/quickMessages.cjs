@@ -141,6 +141,73 @@ test("synthetic communications", async (t) => {
   });
 });
 
+test("Coach initiation is scoped, private, and guardian-aware", async ()=>{
+  const staff={status:"active",role:"coach",locationId:"init-west",academyId:"init-academy",disciplineIds:["wrestling"],programIds:["wrestling-youth"]};
+  const athlete={rosterStatus:"current",locationId:"init-west",academyId:"init-academy",discipline:"wrestling",programId:"wrestling-youth",coachUid:"init-coach",authUid:"init-kid",fullName:"Synthetic Youth",dob:dob(12)};
+  await Promise.all([
+    set("staff/init-coach",staff),
+    set("staff/init-other",staff),
+    set("staff/init-manager",{...staff,role:"management"}),
+    set("athletes/init-youth",athlete),
+    set("athletes/init-denied",{...athlete,authUid:"init-denied-kid",locationId:"east"}),
+    set("athletes/init-boxing",{...athlete,authUid:"init-boxing-kid",discipline:"boxing"}),
+    set("athletes/init-program",{...athlete,authUid:"init-program-kid",programId:"boxing-youth"}),
+    set("athletes/init-archived",{...athlete,authUid:"init-archived-kid",rosterStatus:"archived"}),
+    set("athletes/init-assigned-other",{...athlete,coachUid:"init-other",coachIds:["init-coach"],authUid:"init-other-kid"}),
+    set("parents/init-parent",{fullName:"Synthetic Guardian"}),
+    set("parents/init-parent2",{fullName:"Second Guardian"}),
+    set("parentAthleteLinks/init-guardian",{parentUid:"init-parent",athleteUid:"init-youth",status:"active"}),
+    set("parentAthleteLinks/init-guardian2",{parentUid:"init-parent2",athleteUid:"init-youth",status:"active"}),
+    set("parentAthleteLinks/init-revoked",{parentUid:"init-revoked",athleteUid:"init-youth",status:"inactive"}),
+  ]);
+  const coach=(action,data={})=>call("init-coach",action,data);
+  const payload={athleteId:"init-youth",mode:"parent",guardianUid:"init-parent",subject:"Practice follow-up",body:"Synthetic fixture only."};
+  assert.deepEqual((await coach("coachRoster")).athletes.map(a=>a.athleteId),["init-youth"]);
+  await deny(call("init-manager","coachRoster"));
+  await deny(call("init-kid","coachRoster"));
+  for(const athleteId of ["init-denied","init-boxing","init-program","init-archived","init-assigned-other"]) {
+    await deny(coach("coachRecipients",{athleteId}));
+    await deny(coach("coachCreate",{...payload,athleteId}));
+  }
+  assert.deepEqual((await coach("coachRecipients",{athleteId:"init-youth"})).recipients.map(x=>x.guardianUid),["init-parent","init-parent2"]);
+  await deny(coach("coachCreate",{...payload,guardianUid:"init-revoked"}));
+  await deny(call("init-other","coachCreate",payload));
+  await deny(call("init-parent","coachCreate",payload));
+  await deny(coach("coachCreate",{...payload,mode:"teen"}));
+  const {id:privateId}=await coach("coachCreate",payload);
+  const {id:secondId}=await coach("coachCreate",{...payload,guardianUid:"init-parent2"});
+  assert.notEqual(privateId,secondId);
+  assert.equal((await call("init-parent","open",{id:privateId})).messages[0].from,"coach");
+  await deny(call("init-parent2","open",{id:privateId}));
+  await deny(call("init-kid","open",{id:privateId}));
+  await deny(call("init-manager","open",{id:privateId}));
+  const own=(await coach("list")).threads;
+  assert.equal(own.find(t=>t.id===privateId).contactId,"init-parent");
+  assert.equal(own.find(t=>t.id===secondId).contactId,"init-parent2");
+  await set("parentAthleteLinks/init-guardian",{status:"inactive"});
+  await deny(coach("coachCreate",payload));
+  await deny(call("init-parent","open",{id:privateId}));
+  await set("parentAthleteLinks/init-guardian",{status:"active"});
+  await set("athletes/init-youth",{dob:dob(15)});
+  await deny(coach("coachCreate",{...payload,mode:"teen"}));
+  await quickMessages.run({auth:{uid:"init-parent",token:{email_verified:true}},data:{action:"consent",athleteId:"init-youth",enabled:true}});
+  assert.ok((await coach("coachRecipients",{athleteId:"init-youth"})).recipients.some(r=>r.mode==="teen"));
+  const {id:teenId}=await coach("coachCreate",{...payload,mode:"teen"});
+  assert.equal((await call("init-kid","open",{id:teenId})).messages[0].from,"coach");
+  assert.equal((await call("init-parent","open",{id:teenId})).messages.length,1);
+  await deny(call("init-parent","send",{id:teenId,body:"Denied"}));
+  const quotas=await db.collection("routineRequestDays").get();
+  assert.ok(!quotas.docs.some(d=>d.id.startsWith("init-youth_")));
+  const alert=await db.collection("parentInbox").where("athleteId","==","init-youth").get();
+  assert.ok(alert.docs.some(d=>d.data().parentUid==="init-parent" && d.data().type==="TEEN_MESSAGE"));
+  await quickMessages.run({auth:{uid:"init-parent",token:{email_verified:true}},data:{action:"consent",athleteId:"init-youth",enabled:false}});
+  await deny(coach("coachCreate",{...payload,mode:"teen"}));
+  await set("athletes/init-youth",{dob:dob(18)});
+  const {id:adultId}=await coach("coachCreate",{...payload,mode:"adult"});
+  await deny(call("init-parent","open",{id:adultId}));
+  assert.equal((await call("init-kid","open",{id:adultId})).messages[0].from,"coach");
+});
+
 test("receipts are per account, independent of pin state and shared across sessions", async () => {
   const { bulletin } = require("../lib/modules/parent/bulletin");
   const session = (uid, role, athleteId) => (data) =>

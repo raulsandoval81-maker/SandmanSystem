@@ -26,12 +26,13 @@ export function groupMessageThreads(rows = []) {
     const athlete = String(row.athleteUid || row.id);
     const mode = String(row.mode || "");
     const role = String(row.role || "");
-    const key = JSON.stringify([role, mode, athlete]);
+    const contact = role === "coach" && mode === "parent" ? String(row.contactId || "") : "";
+    const key = JSON.stringify([role, mode, athlete, contact]);
     let group = groups.get(key);
     if (!group) {
       const name = String(row.athleteName || "Athlete");
-      group = {key, name, title: role === "athlete" ? "Assigned Coach" : name,
-        context: (channelLabels[mode] || "Conversation") + (role === "management" ? " · Management CC" : ""),
+      group = {key, name, title: role === "athlete" ? "Assigned Coach" : (contact && row.contactLabel ? row.contactLabel : name),
+        context: (contact ? name + " · " : "") + (channelLabels[mode] || "Conversation") + (role === "management" ? " · Management CC" : ""),
         threads: [], unread: 0, updatedAt: row.updatedAt};
       groups.set(key,group);
     }

@@ -114,3 +114,24 @@ html[data-theme] body.coach-comms-modern .coach-shell__header #coachShellMenuTog
 .coach-comms-modern[data-view="coach"] .quick .comms-conversation-options{flex-basis:100%;padding-top:4px}
 .coach-comms-modern[data-view="coach"] .quick .comms-conversation-options>summary{cursor:pointer;color:var(--comms-link);font-weight:700}
 .coach-comms-modern[data-view="coach"] .quick .comms-conversation-options .controls{padding-top:8px}
+
+/* A real inbox surface, even before the first private message arrives. */
+.coach-comms-modern .message-inbox-empty {
+  display:grid;justify-items:center;align-content:center;gap:8px;min-height:170px;
+  padding:22px 16px;margin:8px 0;border:1px dashed var(--coach-shell-line);border-radius:12px;
+  background:var(--comms-alt);color:var(--coach-shell-muted);text-align:center
+}
+.coach-comms-modern .message-inbox-empty svg {color:var(--comms-heading)}
+.coach-comms-modern .message-inbox-empty strong {color:var(--coach-shell-text)}
+.coach-comms-modern .message-inbox-empty span {font-size:.88rem;line-height:1.4}
+
+.coach-comms-modern .message-inbox-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.coach-comms-modern .message-inbox-toolbar h2 {margin:0}
+.coach-comms-modern .message-inbox-toolbar button {width:auto;min-height:44px}
+.coach-comms-modern .message-compose-new {display:grid;gap:10px;margin:14px 0;padding:16px;border:1px solid var(--coach-shell-line);border-radius:12px;background:var(--coach-shell-panel)}
+.coach-comms-modern .message-compose-new :is(input,select,textarea){width:100%;min-width:0;padding:10px;border:1px solid var(--coach-shell-line);border-radius:9px;background:var(--comms-input);color:var(--coach-shell-text);font:inherit}
+.coach-comms-modern .message-compose-new label{font-weight:700;color:var(--coach-shell-text)}
+.coach-comms-modern .message-compose-new h3,.coach-comms-modern #new-status{margin:0;color:var(--comms-heading)}
+.coach-comms-modern .message-recipient-results {display:grid;gap:6px;max-height:240px;overflow:auto}
+.coach-comms-modern .message-recipient-results button {text-align:left;min-height:44px;padding:9px;border-radius:8px;border:1px solid var(--coach-shell-line);background:var(--comms-alt);color:var(--coach-shell-text);font:inherit}
+.coach-comms-modern .message-compose-new button:disabled {opacity:.55;cursor:not-allowed}

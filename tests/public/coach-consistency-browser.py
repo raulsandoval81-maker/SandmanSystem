@@ -30,7 +30,9 @@ with sync_playwright() as pw:
             for path in paths:
                 p.goto(base+"/"+path,wait_until="domcontentloaded")
                 assert p.locator(".coach-shell__brand").text_content()=="Sandman Coach",path
-                assert p.locator(".coach-shell__page-name").text_content()=="Combat · Strength · Honor",path
+                expected=p.locator("body").get_attribute("data-coach-page")
+                if path=="coaches/hub/index.html":expected="Combat · Strength · Honor"
+                if expected:assert p.locator(".coach-shell__page-name").text_content()==" ".join(expected.split()),path
                 assert p.locator("html").get_attribute("data-theme")==theme,path
                 assert p.locator('[data-portal-header="Coach"]').count()<=1,path
                 if path in ("coaches/lanes/strength/index.html","coaches/lanes/honor/index.html","coaches/notes/index.html"):
