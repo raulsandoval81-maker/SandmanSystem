@@ -26,7 +26,9 @@ test("four entries, exact routes, title and two identity fields",()=>{
 test("same responsive grid breakpoints and Coach theme tokens as Practice",()=>{
   assert.match(hub,/\.competition-choice-grid\s*\{\s*display:grid;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(hub,/@media\(max-width:650px\)\s*\{\s*\.competition-choice-grid\{ grid-template-columns:1fr/);
-  for(const token of ["panel","line","text","muted","gold","combat","strength"])assert.ok(hub.includes("--coach-shell-"+token));
+  assert.match(hub,/--competition-gold:var\(--coach-shell-heading\)/);
+  assert.match(read("public/coaches/practice/index.html"),/--practice-gold:var\(--coach-shell-heading\)/);
+  for(const token of ["panel","line","text","muted","heading","combat","strength"])assert.ok(hub.includes("--coach-shell-"+token));
 });
 test("Retired Competition and Team strips preserve owning routes and Coach drawer",()=>{
   assert.doesNotMatch(shell,/aria-label="Competition tools"/);

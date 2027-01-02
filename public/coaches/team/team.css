@@ -5,7 +5,7 @@
   --line:#263244;
   --text:#f8fafc;
   --muted:#9ca3af;
-  --gold:#ffdd48;
+  --gold:var(--coach-shell-heading);
   --red:#ef4444;
   --green:#22c55e;
 }
@@ -24,10 +24,10 @@ body{
 .coach-shell-page{background:var(--coach-shell-page-bg);color:var(--coach-shell-text)}
 .team-page.wrap{width:100%;max-width:none;margin:0;padding:0}
 .team-page .hero,.team-page .panel,.team-page .card{background:var(--coach-shell-panel);border-color:var(--coach-shell-line)}
-.team-page .hero h1,.team-page .panel h1,.team-page .card h1,.team-page .hero h2,.team-page .panel h2,.team-page .card h2{color:var(--coach-shell-gold)}
+.team-page .hero h1,.team-page .panel h1,.team-page .card h1,.team-page .hero h2,.team-page .panel h2,.team-page .card h2{color:var(--coach-shell-heading)}
 .team-page .reference-list{margin:0;padding-left:1.25rem;line-height:1.8}
 
-html[data-theme="light"] .team-page{--text:#181818;--muted:#66645e;--gold:#8a6b12;--line:rgba(8,8,8,.13);--panel:#fffaf0;--card:#fffaf0;color:#181818}
+html[data-theme="light"] .team-page{--text:#181818;--muted:#66645e;--gold:var(--coach-shell-heading);--line:rgba(8,8,8,.13);--panel:#fffaf0;--card:#fffaf0;color:#181818}
 html[data-theme="light"] .team-page .hero,
 html[data-theme="light"] .team-page .panel,
 html[data-theme="light"] .team-page .card{box-shadow:0 12px 28px rgba(0,0,0,.08)}

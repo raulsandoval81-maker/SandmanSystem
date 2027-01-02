@@ -4,10 +4,10 @@
   --daily-line:var(--coach-shell-line,rgba(255,255,255,.15));
   --daily-text:var(--coach-shell-text,#f7f7f5);
   --daily-muted:var(--coach-shell-muted,#aeb3b7);
-  --daily-gold:#e5c45a;
+  --daily-gold:var(--coach-shell-heading);
   width:100%; min-width:0; margin:0 auto; padding:0 0 36px; color:var(--daily-text); line-height:1.5;
 }
-html[data-theme="light"] .daily-page {--daily-gold:#805b0a;}
+
 .daily-page *, .daily-page *::before,.daily-page *::after {box-sizing:border-box}
 .daily-page [hidden] {display:none!important}
 .daily-hero {margin:0 0 20px;padding:4px 0}
@@ -19,11 +19,11 @@ html[data-theme="light"] .daily-page {--daily-gold:#805b0a;}
 .daily-section {margin:0 0 20px}
 .section-heading {margin:0 0 10px!important;color:var(--daily-gold)!important;letter-spacing:.025em}
 .section-description {margin:-4px 0 10px!important;font-size:.9rem}
-.daily-priority-grid,.training-grid,.operation-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.daily-priority-grid,.training-grid,.operation-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--coach-shell-card-gap);align-items:stretch}
 .training-grid,.operation-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
-.priority-card,.daily-notice,.operation-card {min-width:0;border:1px solid var(--daily-line);border-radius:14px;background:var(--daily-panel);padding:17px;overflow-wrap:anywhere}
+.priority-card,.daily-notice,.operation-card {min-width:0;border:1px solid var(--daily-line);border-radius:var(--coach-shell-card-radius);background:var(--daily-panel);padding:18px;overflow-wrap:anywhere}
 .priority-card {display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.priority-card--management,.priority-card--recognition {border-top:3px solid var(--daily-gold)}
+.priority-card--management,.priority-card--recognition {border-top:1px solid var(--daily-line)}
 .priority-heading {width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .priority-heading strong {min-width:32px;min-height:32px;padding:2px 7px;display:grid;place-items:center;border:1px solid var(--daily-line);border-radius:99px;color:var(--daily-gold);font-size:.95rem}
 .daily-status-pill {display:inline-flex;align-items:center;padding:4px 8px;margin-top:8px;min-height:26px;border:1px solid var(--daily-line);border-radius:99px;color:var(--daily-muted);font-size:.78rem;font-weight:750}
@@ -54,7 +54,7 @@ html[data-theme="light"] .daily-page {--daily-gold:#805b0a;}
  .training-grid,.operation-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:680px){
- .daily-priority-grid,.training-grid,.operation-grid {grid-template-columns:minmax(0,1fr);gap:9px}
+ .daily-priority-grid,.training-grid,.operation-grid {grid-template-columns:minmax(0,1fr);gap:12px}
  .priority-card,.operation-card {padding:14px}
  .daily-section {margin-bottom:17px}
  .daily-hero {margin-bottom:15px}

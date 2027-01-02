@@ -4,7 +4,7 @@
   --safe-muted: var(--coach-shell-muted, #aeb3b7);
   --safe-panel: var(--coach-shell-panel, #1a252e);
   --safe-line: var(--coach-shell-line, rgba(255,255,255,.15));
-  --safe-gold: #e5c45a;
+  --safe-gold: var(--coach-shell-heading);
   --safe-urgent-bg: #402422;
   --safe-urgent-text: #ffe1dc;
   --safe-urgent-line: #b75b50;
@@ -14,7 +14,7 @@
   box-sizing:border-box; line-height:1.5;
 }
 html[data-theme="light"] .safety-page {
-  --safe-gold:#805b0a;
+  --safe-gold:var(--coach-shell-heading);
   --safe-urgent-bg:#fff1ef;
   --safe-urgent-text:#722219;
   --safe-urgent-line:#a34033;
@@ -56,7 +56,7 @@ html[data-theme="light"] .safety-page {
 .lookup-panel label {display:block;margin-bottom:8px;font-weight:750}
 .safety-page .row {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .safety-page input {flex:1;min-width:0;min-height:48px;max-width:100%;color:var(--safe-text);background:var(--coach-shell-page-bg,#101820);border:1px solid var(--safe-line);border-radius:10px;padding:12px;font:inherit}
-.safety-page button {min-height:48px;border:1px solid var(--safe-gold);border-radius:10px;background:var(--safe-gold);color:#18130a;font:inherit;font-weight:800;padding:10px 20px;cursor:pointer}
+.safety-page button {min-height:48px;border:1px solid var(--safe-gold);border-radius:10px;background:var(--coach-shell-gold);color:#18130a;font:inherit;font-weight:800;padding:10px 20px;cursor:pointer}
 .safety-page .status {margin-top:16px;font-weight:700;overflow-wrap:anywhere}
 .safety-page .profile {margin-top:16px;padding:16px;border:1px solid var(--safe-line);border-radius:12px;background:var(--coach-shell-page-bg,#101820)}
 .safety-page .hidden {display:none!important}

@@ -72,11 +72,12 @@
       text-align:center;
     }
   </style>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css">
 </head>
 
-<body>
+<body class="coach-shell-page ceremony-screen" data-coach-page="Ceremony History" data-coach-area="athletes">
 
-<main class="wrap">
+<main class="wrap" data-coach-shell-content>
 
 <h1>Ceremony History</h1>
 
@@ -84,7 +85,7 @@
 Local ceremony notes from this browser. Not an official record of promotions or certificates.
 </p>
 
-<table>
+<div class="ceremony-table-scroll" role="region" aria-label="Ceremony History table" tabindex="0"><table>
 
 <thead>
 <tr>
@@ -104,7 +105,7 @@ Loading...
 </tr>
 </tbody>
 
-</table>
+</table></div>
 
 </main>
 
@@ -150,5 +151,6 @@ load();
 
 </script>
 <script src="/coaches/ceremonies/ceremonies.service.js"></script>
+<script src="/coaches/_ui/coach-shell.js"></script>
 </body>
 </html>

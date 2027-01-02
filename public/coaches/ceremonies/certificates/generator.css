@@ -461,3 +461,18 @@ min-width: unset;
   text-transform:uppercase;
   opacity:.82;
 }
+/* The on-screen workspace fits the portal; the physical certificate is unchanged in print. */
+@media screen {
+  .portal-print-workspace{width:100%;min-width:0;max-width:100%;overflow:visible}
+  .portal-print-workspace .page{width:100%;min-width:0;padding:0;grid-template-columns:minmax(0,1fr);gap:20px;min-height:0}
+  .portal-print-workspace .controls{width:100%;min-width:0;max-width:100%;position:static;padding:clamp(14px,3vw,24px);border-radius:16px;gap:12px;background:var(--coach-shell-panel);color:var(--coach-shell-text);border-color:var(--coach-shell-line)}
+  .portal-print-workspace .controls h1{color:var(--coach-shell-heading);font-size:clamp(1.5rem,3vw,2rem);margin:0}
+  .portal-print-workspace .controls :is(input,select,button){min-width:0;max-width:100%;min-height:44px;white-space:normal}
+  .portal-print-workspace .controls :is(input,select){background:var(--coach-shell-page-bg);color:var(--coach-shell-text);border-color:var(--coach-shell-line)}
+  .portal-print-workspace .controls button{background:var(--coach-shell-gold);color:#111}
+  .portal-print-workspace .certificate-stage{display:block;container-type:inline-size;min-width:0;width:100%;max-width:100%;padding:0;overflow-x:auto}
+  /* Responsive scale when supported; local scrolling remains a safe fallback. */
+  @supports (zoom: calc(100px / 200px)) {
+    .portal-print-workspace .certificate-stage .certificate{zoom:min(1,calc(100cqw / 1056px));margin-inline:auto}
+  }
+}

@@ -115,11 +115,12 @@ border:1px solid #ccc;
 
 }
 </style>
+  <link rel="stylesheet" href="/coaches/_ui/coach-shell.css">
 </head>
 
-<body>
+<body class="coach-shell-page ceremony-screen" data-coach-page="Ceremony Awards" data-coach-area="athletes">
 
-<main class="wrap">
+<main class="wrap" data-coach-shell-content>
 
 <h1>Ceremony Awards</h1>
 
@@ -174,7 +175,7 @@ Final coach checklist before the quarterly ceremony begins.
 
 <h2>Presentation Checklist</h2>
 
-<table>
+<div class="ceremony-table-scroll" role="region" aria-label="Ceremony Awards table" tabindex="0"><table>
 
 <thead>
 
@@ -201,7 +202,7 @@ Loading...
 
 </tbody>
 
-</table>
+</table></div>
 
 </div>
 
@@ -298,5 +299,6 @@ roster.map(a=>`
 
 </script>
 
+<script src="/coaches/_ui/coach-shell.js"></script>
 </body>
 </html>

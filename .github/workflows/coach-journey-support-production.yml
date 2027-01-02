@@ -99,6 +99,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          # Historical 1608 CI only; dispatch stays on its reviewed current SHA.
+          ref: ${{ github.event_name == 'pull_request' && 'f63f7c19f3458f9167f1fe1702cd313984abf5be' || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

@@ -25,4 +25,4 @@ test("technical receipt hidden but warning retained and quick tools include the 
  assert.deepEqual(links,["/coaches/practice/","/coaches/daily-xp/","/communications/coach/broadcast.html"]);
  assert.match(html,/Manual Practice XP/);
 });
-test("responsive styles and accessible focus are scoped",()=>{assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(css,/@media\(max-width:680px\)/);assert.match(css,/html\[data-theme="light"\] .daily-page/);assert.match(css,/focus-visible/);});
+test("responsive styles and accessible focus are scoped",()=>{assert.match(css,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(css,/@media\(max-width:680px\)/);assert.match(css,/--daily-gold:var\(--coach-shell-heading\)/);assert.match(css,/focus-visible/);});
