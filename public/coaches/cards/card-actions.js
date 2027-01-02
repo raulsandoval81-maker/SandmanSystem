@@ -1,7 +1,10 @@
 (function () {
   const youthLesson = /^\/coaches\/cards\/youth\/z2h-(wrestling|boxing|kickboxing)\/t[0-7]\/skill-[a-z0-9-]+(?:\.html)?$/.test(location.pathname)
     && document.querySelector(".coach-card [data-add-card][data-id^='youth-']");
-  if (youthLesson) {
+  const olderLesson = /^\/coaches\/cards\/(?:teen\/p2l-(?:wrestling|boxing|kickboxing)|adult\/q2m-mma)\/t[0-4]\/skill-\d+-[a-z0-9-]+(?:\.html)?$/.test(location.pathname)
+    && document.querySelector(".coach-card [data-add-card][data-id]");
+  const workingLesson = youthLesson || olderLesson;
+  if (workingLesson) {
     if (!document.querySelector('meta[name="viewport"]')) {
       const viewport = document.createElement("meta");
       viewport.name = "viewport";
@@ -9,8 +12,8 @@
       document.head.append(viewport);
     }
     import("./youth/working-card.js")
-      .then(module => module.presentLesson(youthLesson))
-      .catch(() => console.warn("Youth lesson placement unavailable"));
+      .then(module => module.presentLesson(workingLesson))
+      .catch(() => console.warn("Coach lesson presentation unavailable"));
   }
 
   const KEY = "sandman_clipboard_v1";
@@ -239,7 +242,7 @@ function cardAllowedForSession(card) {
       ? "Back to All-In-One"
       : "Back to Clipboard 2.0";
 
-  if (youthLesson === addBtn) {
+  if (workingLesson === addBtn) {
     // Keep the original data attributes available to getCardFromButton on click.
     addBtn.hidden = true;
     addBtn.after(link);
@@ -352,7 +355,7 @@ const cleanLane =
 
 const existsInLane = current.some(c =>
   (String(c.id || "") === String(card.id || "") ||
-    (youthLesson && c.id === card.href)) &&
+    (workingLesson && c.id === card.href)) &&
   String(c.lane || "").toLowerCase().trim() === cleanLane
 );
 

@@ -52,6 +52,58 @@ const base='https://curriculum-fixture.test',root=path.resolve('public');
     }
     await links.close();
    }
+   if(viewport.width!==844){
+    const cards=await ctx.newPage();
+    await cards.addInitScript(t=>localStorage.setItem('coachHubTheme',t),theme);
+    const cases=[
+     ['teen/p2l-wrestling',1,'Warrior','Teen Wrestling',true],
+     ['teen/p2l-boxing',0,'Apprentice','Teen Boxing',true],
+     ['teen/p2l-kickboxing',3,'Veteran','Teen Muay Thai',false],
+     ['adult/q2m-mma',2,'Hero','Adult MMA',false],
+    ];
+    for(const [route,tier,rank,label,assigned] of cases){
+     const hub='/coaches/cards/'+route+'/';
+     const ranks=hub+'t'+tier+'/';
+     await cards.goto(base+'/coaches/cards/master/');
+     await cards.locator('#curriculumScopeLabel').filter({hasText:'Santa Ynez Valley'}).waitFor();
+     const entry=cards.locator('[data-catalog-program] a[href="'+hub+'"]');
+     assert.equal(await entry.isVisible(),assigned);
+     // Exercise unassigned libraries from their existing static discipline pages only.
+     if(assigned)await entry.click();
+     else await cards.goto(base+hub);
+     await cards.locator('a[href="'+ranks+'index.html"]').first().click();
+     await cards.waitForURL(base+ranks+'index.html');
+     assert.equal(await cards.evaluate(()=>document.referrer),base+hub);
+     const link=cards.locator('a[href^="'+ranks+'skill-01-"]').first();
+     const url=await link.getAttribute('href');
+     await link.click();
+     await cards.waitForURL(base+url);
+     assert.equal(await cards.evaluate(()=>document.referrer),base+ranks+'index.html');
+     await cards.locator('header[data-rank="'+rank+'"]').waitFor();
+     const title=await cards.locator('.coach-card header').innerText();
+     assert.ok(title.includes(label)&&title.includes(rank+' · Tier '+tier+' · Lesson 1'),title);
+     assert.equal(await cards.locator('dialog').count(),0);
+     assert.equal(await cards.locator('.back-to-clipboard').getAttribute('href'),'/coaches/execution/clipboard-2.0/');
+     assert.deepEqual(await cards.locator('.coach-card h3').allTextContents(),['Structure (A/B/C)','Coaching Cues','Common Mistakes','Drill Ideas','Progression']);
+     assert.ok(await cards.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      [...document.querySelectorAll('.back-to-clipboard,[data-assign]')].every(b=>b.getBoundingClientRect().height>=44)));
+     const source=await cards.locator('[data-add-card]').evaluate(b=>({...b.dataset}));
+     await cards.evaluate(()=>localStorage.removeItem('sandman_clipboard_v1'));
+     for(const lane of ['technique','drill','live','live'])await cards.locator('[data-assign="'+lane+'"]').click();
+     const saved=await cards.evaluate(()=>JSON.parse(localStorage.getItem('sandman_clipboard_v1')));
+     assert.deepEqual(saved.map(c=>c.lane),['technique','drill','live']);
+     for(const c of saved){
+      assert.equal(c.href,url);
+      for(const key of ['id','title','discipline','journey','tier','timer'])assert.equal(c[key],source[key]);
+     }
+    }
+    for(const [slug,rank] of [['teen/p2l-wrestling','Legend'],['adult/q2m-mma','Master']]){
+     await cards.goto(base+'/coaches/cards/'+slug+'/t4/index.html');
+     await cards.locator('a[href*="/t4/skill-01-"]').first().click();
+     await cards.getByText(rank+' · Tier 4 · Lesson 1',{exact:true}).waitFor();
+    }
+    await cards.close();
+   }
    const page=await ctx.newPage();
    await page.addInitScript(t=>{
     localStorage.setItem('coachHubTheme',t);

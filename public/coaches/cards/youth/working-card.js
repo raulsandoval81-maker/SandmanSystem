@@ -1,14 +1,17 @@
-import { CURRICULUM_DISCIPLINES, RANKS } from "/assets/js/curriculum-catalog.js";
+import { CURRICULUM_DISCIPLINES, CURRICULUM_JOURNEYS, RANKS } from "/assets/js/curriculum-catalog.js";
 
 export async function presentLesson(source) {
   const card = source.closest(".coach-card");
-  const sport = CURRICULUM_DISCIPLINES.find(d => d.journey === "Z2H" && location.pathname.startsWith(d.href));
+  const sport = CURRICULUM_DISCIPLINES.find(d => location.pathname.startsWith(d.href));
   if (!sport) return;
+  const journey = CURRICULUM_JOURNEYS.find(j => j.key === sport.journey);
+  const original = location.pathname.slice(sport.href.length).match(/^t([0-4])\/skill-(\d+)-/);
+  if (!journey || (sport.journey !== "Z2H" && !original)) return;
 
   const heading = card.querySelector("h2");
-  const title = heading.textContent.trim().replace(/^Skill\s*\d+\s*[—–:-]\s*/i, "");
+  const title = heading.textContent.trim().replace(/^Skill\s*\d*\s*[—–:-]\s*/i, "");
   heading.textContent = title;
-  document.title = title + " · Youth " + sport.label;
+  document.title = title + " · " + journey.age + " " + sport.label;
   for (const line of card.querySelectorAll(":scope > p")) {
     if (/^(Journey|Tier|Curriculum)\s*:/i.test(line.textContent.trim())) line.hidden = true;
   }
@@ -23,11 +26,21 @@ export async function presentLesson(source) {
 
   const header = document.createElement("header");
   const label = document.createElement("div");
-  label.textContent = "Road to Champion · Youth " + sport.label;
+  label.textContent = journey.label + " · " + journey.age + " " + sport.label;
   const placement = document.createElement("span");
   placement.textContent = "Rank unavailable";
   heading.before(header);
   header.append(label, heading, placement);
+
+  // Teen and Adult URLs already carry the original tier and lesson number.
+  if (sport.journey !== "Z2H") {
+    const tier = Number(original[1]);
+    const rank = RANKS[sport.journey][tier];
+    header.dataset.rank = rank;
+    header.dataset.sport = sport.discipline;
+    placement.textContent = rank + " · Tier " + tier + " · Lesson " + Number(original[2]);
+    return;
+  }
 
   const response = await fetch("/assets/data/youth-instruction-v3.json");
   if (!response.ok) return;
