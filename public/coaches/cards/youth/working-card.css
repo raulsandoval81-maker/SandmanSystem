@@ -68,3 +68,13 @@ body.youth-working-card .coach-card > p strong { color: inherit; }
   border-color: var(--coach-line);
 }
 .youth-working-card .assign-actions button[data-assign]:hover { border-color: var(--coach-gold); }
+
+/* Older track colors follow athlete-collection-belt-art.js. */
+.youth-working-card header[data-rank="Apprentice"] { --belt: #9ca3af; }
+.youth-working-card header[data-rank="Apprentice"][data-sport="wrestling"] { --belt: #f4f1e8; }
+.youth-working-card header[data-rank="Warrior"] { --belt: #4779d1; }
+.youth-working-card header[data-rank="Hero"] { --belt: #8558aa; }
+.youth-working-card header[data-rank="Veteran"] { --belt: #805342; }
+.youth-working-card header:is([data-rank="Legend"],[data-rank="Master"]) { --belt: #262626; }
+.youth-working-card header:is([data-rank="Hero"],[data-rank="Veteran"],[data-rank="Legend"],[data-rank="Master"]) span { color: white; }
+.youth-working-card header[data-rank="Warrior"] span { color: black; }
