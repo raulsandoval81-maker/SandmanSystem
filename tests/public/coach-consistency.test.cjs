@@ -2,10 +2,10 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const read=p=>fs.readFileSync('public/'+p,'utf8');
-test('one Coach identity, no page-dependent header, existing drawer routes and notices stay',()=>{
+test('one Coach identity, page-specific header except Home, existing drawer routes and notices stay',()=>{
  const src=read('coaches/_ui/coach-shell.js');
  assert.match(src,/class="coach-shell__brand" href="\/coaches\/hub\/">Sandman Coach<\/a>/);
- assert.match(src,/class="coach-shell__page-name">Combat · Strength · Honor<\/div>/);
+ assert.match(src,/textContent = home \? "Combat · Strength · Honor" : pageTitle/);
  assert.doesNotMatch(src,/home \? "Sandman Coach"/);
  assert.match(src,/href="\/coaches\/support\/"/);
  const daily=read('coaches/today/index.html');

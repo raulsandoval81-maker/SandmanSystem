@@ -8,7 +8,7 @@
     content="width=device-width,initial-scale=1"
   />
 
-  <title>Conversation · Messaging · Messaging | Sandman Coach</title>
+  <title>Conversation · Messaging | Sandman Coach</title>
 
   <link rel="stylesheet" href="/coaches/_ui/coach-shell.css?v=coach-home-1" />
 
@@ -213,7 +213,7 @@
 
 <main class="wrap coach-comms message-surface" data-coach-shell-content>
 
-  <header class="comms-heading"><div class="comms-heading-row"><h1>Conversation · Messaging</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div><p class="comms-description">Read and reply to private athlete and family messages. Closed conversations are available in Archive.</p></header>
+  <header class="comms-heading"><div class="comms-heading-row"><h1>Conversation · Messaging</h1><a class="comms-return" href="/coaches/team/communication.html">← Communications</a></div><p class="comms-description">Start or reply to private athlete and family messages. Closed conversations are available in Archive.</p></header>
 
   <section class="panel">
 
@@ -223,7 +223,19 @@
 
     
 
-    <h2>Messages</h2>
+    <div class="message-inbox-toolbar"><h2>Messages</h2><button id="new-message" type="button" class="btn btn-gold">+ New Message</button></div>
+    <form id="new-message-form" class="message-compose-new" hidden>
+      <h3>New private conversation</h3>
+      <label for="recipient-search">Find athlete by name or ID</label>
+      <input id="recipient-search" type="search" autocomplete="off" placeholder="Athlete name or ID" />
+      <div id="recipient-results" class="message-recipient-results" aria-live="polite"></div>
+      <label for="recipient-select">Recipient</label>
+      <select id="recipient-select" required disabled><option value="">Choose an athlete first</option></select>
+      <label for="new-subject">Subject</label><input id="new-subject" maxlength="100" required />
+      <label for="new-body">Message</label><textarea id="new-body" rows="4" maxlength="500" required></textarea>
+      <p id="new-status" aria-live="polite"></p>
+      <div class="row"><button id="new-cancel" type="button" class="btn btn-dark">Cancel</button><button id="new-send" type="submit" class="btn btn-gold" disabled>Send message</button></div>
+    </form>
 
     <div
       id="status"
@@ -233,6 +245,11 @@
       Loading…
     </div>
 
+    <div id="message-empty" class="message-inbox-empty" hidden>
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7.5h22a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H14l-7 4v-4H5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M9 14h14M9 18h9"/></svg>
+      <strong>No messages waiting</strong>
+      <span>New private conversations will appear here.</span>
+    </div>
     <div id="list" class="message-inbox"></div>
 
     <details class="comms-archive" id="conversation-archive">
@@ -241,25 +258,7 @@
       <div id="archive-status" class="muted" aria-live="polite">Loading…</div>
       <div id="archive-list" class="message-inbox"></div>
     </details>
-    <details class="comms-secondary"><summary>Open by athlete ID</summary><div class="row open-thread-row">
 
-      <input
-        id="open-id"
-        type="text"
-        aria-label="Athlete ID"
-        placeholder="Athlete ID (e.g. F4_0001)"
-        autocomplete="off"
-      />
-
-      <button
-        id="btn-open"
-        class="btn btn-gold"
-        type="button"
-      >
-        Open
-      </button>
-
-    </div></details>
 
   </section>
 
@@ -270,7 +269,7 @@
 
 <script
   type="module"
-  src="/communications/coach/hub.js?v=person-first-1"
+  src="/communications/coach/hub.js?v=person-first-2"
 ></script>
 
 </body>

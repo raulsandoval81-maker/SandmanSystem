@@ -1,9 +1,11 @@
 import { academyDay } from "./academyDay";
 import { signalAttention } from "./attentionSignal";
 import {
+  activeGuardianRecipients,
   guardianLinkDecision,
   guardianRelationshipQuery,
 } from "../../services/guardianRelationship";
+import { normalizeStaffList, normalizeStaffScope } from "../../services/staffAuthorization";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import {
   getFirestore,
@@ -74,7 +76,85 @@ export const quickMessages = onCall(async (req) => {
   const { action } = input;
   const threads = db.collection("paraThreads");
   const athletes = db.collection("athletes");
-  const create = action === "create" || action === "eligibility";
+  const coachCreate = action === "coachCreate";
+  const create = action === "create" || action === "eligibility" || coachCreate;
+
+  // Initiation is limited to the same primary, active Coach, academy and
+  // location as existing threads. Explicit program/discipline scope narrows
+  // the selection further; a missing match never widens it.
+  function canInitiate(a: DocumentData, staff: DocumentData) {
+    const primary = a.coachUid || (Array.isArray(a.coachIds) && a.coachIds[0]);
+    if (primary !== uid || typeof a.locationId !== "string" ||
+      !scoped(staff, a.locationId, "coach", a.academyId)) return false;
+    if (a.archived === true || a.deleted === true || a.status === "archived" ||
+      !["current","active"].includes(String(a.rosterStatus || "").toLowerCase())) return false;
+    const scope = normalizeStaffScope(staff);
+    const programs = normalizeStaffList(a.programIds, a.programId, a.programs);
+    const disciplines = normalizeStaffList(a.disciplineIds,a.disciplines,a.discipline)
+      .map(v => v.toLowerCase());
+    const allowedDisciplines = normalizeStaffList(staff.disciplineIds,staff.disciplines,staff.discipline)
+      .map(v => v.toLowerCase());
+    if (scope.programIds.length && !scope.programIds.some(p=>programs.includes(p))) return false;
+    return !allowedDisciplines.length || allowedDisciplines.some(d=>disciplines.includes(d));
+  }
+  const rosterName = (a: DocumentData, aid: string) => String(a.fullName || a.publicName || aid);
+  function guardianLabel(profile: DocumentData, links: DocumentData[], guardian: string) {
+    const link = links.find(l=>l.parentUid===guardian);
+    const name = String(profile.fullName || profile.displayName || profile.parentName || link?.parentName || "").trim();
+    const email = String(link?.parentEmail || profile.email || "");
+    const parts = email.split("@");
+    const hint = parts.length===2 && parts[0] ? parts[0].slice(0,2)+"…@"+parts[1] : "ID ending "+guardian.slice(-6);
+    return name ? name+" · "+hint : "Guardian · "+hint;
+  }
+  if (action === "coachRoster") {
+    const staff = (await db.doc("staff/" + uid).get()).data() || {};
+    check(staff.status === "active" && staff.role === "coach");
+    const [primary, secondary] = await Promise.all([
+      athletes.where("coachUid","==",uid).get(),
+      athletes.where("coachIds","array-contains",uid).get(),
+    ]);
+    const records = new Map([...primary.docs,...secondary.docs].map(d=>[d.id,d.data()]));
+    return { athletes: [...records].filter(([,a])=>canInitiate(a,staff)).map(([aid,a])=>({
+      athleteId: aid, name: rosterName(a,aid),
+      discipline: normalizeStaffList(a.discipline,a.disciplineIds,a.disciplines).join(", "),
+    })).sort((a,b)=>a.name.localeCompare(b.name)||a.athleteId.localeCompare(b.athleteId)) };
+  }
+  if (action === "coachRecipients") {
+    const aid = id(input.athleteId);
+    return db.runTransaction(async tx => {
+      const [athleteSnap, staffSnap] = await Promise.all([
+        tx.get(athletes.doc(aid)), tx.get(db.doc("staff/"+uid)),
+      ]);
+      const a = athleteSnap.data() || {}, staff = staffSnap.data() || {};
+      check(canInitiate(a,staff));
+      const links = (await tx.get(db.collection("parentAthleteLinks").where("athleteUid","==",aid)))
+        .docs.map(d=>d.data());
+      const guardians = activeGuardianRecipients(links).filter(g=>g !== uid && g !== a.authUid && g !== aid);
+      const recipients: Array<{mode:string; guardianUid?:string; label:string}> = [];
+      // Present only verified relationship identities; no phone/email details.
+      for (const guardian of guardians.sort()) {
+        const profile = (await tx.get(db.doc("parents/" + id(guardian)))).data() || {};
+        recipients.push({mode:"parent",guardianUid:guardian,label:guardianLabel(profile,links,guardian)});
+      }
+      try {
+        const age=ageAt(a.dateOfBirth || a.dob || a.birthDate,new Date());
+        const athlete=id(a.authUid);
+        if (athlete!==uid) {
+          if (age>=18) recipients.push({mode:"adult",label:"Adult athlete · "+rosterName(a,aid)});
+          if (age>=14 && age<18) {
+            const grant=(await tx.get(db.doc("communicationGrants/"+aid))).data() || {};
+            if (grant.verified===true && grant.consent===true && grant.notifications===true &&
+              !grant.revokedAt && grant.athleteUid===athlete && grant.locationId===a.locationId &&
+              guardians.includes(grant.guardianUid))
+              recipients.push({mode:"teen",label:"Teen athlete · Guardian visible"});
+          }
+        }
+      } catch (e) {
+        if (!(e instanceof HttpsError && e.code==="permission-denied")) throw e;
+      }
+      return { recipients };
+    });
+  }
 
   if (action === "consent") {
     const aid = id(input.athleteId);
@@ -131,9 +211,9 @@ export const quickMessages = onCall(async (req) => {
       const coach = id(
         a.coachUid || (Array.isArray(a.coachIds) && a.coachIds[0]),
       );
-      check(
-        scoped(await get("staff/" + coach), location, "coach", a.academyId),
-      );
+      const coachStaff = await get("staff/" + coach);
+      check(scoped(coachStaff, location, "coach", a.academyId));
+      if (coachCreate) check(canInitiate(a,coachStaff));
       const mode = candidate
         ? ageAt(a.dateOfBirth || a.dob || a.birthDate, new Date()) >= 18
           ? "adult"
@@ -162,11 +242,11 @@ export const quickMessages = onCall(async (req) => {
       );
       let guardian = "",
         athlete = "";
-      if (mode === "parent") guardian = id(create ? uid : t.parentUid);
+      if (mode === "parent") guardian = id(coachCreate ? input.guardianUid : create ? uid : t.parentUid);
       else {
         const age = ageAt(a.dateOfBirth || a.dob || a.birthDate, new Date());
         check(mode === "teen" ? age >= 14 && age < 18 : age >= 18);
-        athlete = id(a.authUid ?? aid);
+        athlete = id(coachCreate ? a.authUid : a.authUid ?? aid);
         if (mode === "teen") {
           const grant = await get("communicationGrants/" + aid);
           check(
@@ -185,12 +265,14 @@ export const quickMessages = onCall(async (req) => {
           create || (t.athleteAuthUid === athlete && t.parentUid === guardian),
         );
       }
+      let linkedGuardianRecords: DocumentData[] = [];
       if (guardian) {
         const links = await tx.get(
           guardianRelationshipQuery(db, guardian, aid),
         );
+        linkedGuardianRecords = links.docs.map(d=>d.data());
         check(
-          guardianLinkDecision(links.docs.map((d) => d.data())) === true &&
+          guardianLinkDecision(linkedGuardianRecords) === true &&
             guardian !== a.authUid &&
             guardian !== aid,
         );
@@ -237,7 +319,12 @@ export const quickMessages = onCall(async (req) => {
         [t.parentHasUnread && guardian, t.coachHasUnread && coach].filter(
           Boolean,
         );
+      // Multiple guardians of one athlete have separate threads. Do not
+      // expose the identity on unrelated role views or merge their inbox rows.
+      const contact = role==="coach" && mode==="parent" ?
+        { contactId:guardian, contactLabel:guardianLabel(await get("parents/"+guardian),linkedGuardianRecords,guardian) } : {};
       const summary = {
+        ...contact,
         id: key,
         athleteUid: aid,
         athleteName: a.fullName || a.publicName || aid,
@@ -310,8 +397,10 @@ export const quickMessages = onCall(async (req) => {
       const body = text(input.body, 500);
       const subject = create ? text(input.subject, 100) : summary.subject;
       if (create) {
-        check(uid === (athlete || guardian));
-        if (mode === "teen") {
+        check(coachCreate ? role === "coach" : uid === (athlete || guardian));
+        // Coach-initiated messages do not consume the teen's existing daily
+        // request quota. Guardian visibility and notifications are identical.
+        if (mode === "teen" && !coachCreate) {
           const local = academyDay(
             now.toDate(),
             location,

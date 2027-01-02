@@ -20,6 +20,11 @@
   const activeArea = (currentPath === "/coaches/" ? "system" : routeArea) || body.dataset.coachArea || "";
   const bilingual = body.hasAttribute("data-coach-bilingual");
   const home = currentPath === "/coaches/hub/";
+  // Static route labels only, never copy athlete details or dynamic content into chrome.
+  const normalizeTitle = value => String(value || "").replace(/\s+/g, " ").trim();
+  const declaredTitle = normalizeTitle(body.dataset.coachPage);
+  const pageTitle = declaredTitle || normalizeTitle(document.title.split(/\s*[|–—]\s*/)[0]) || "Coach Tools";
+  const primaryHeading = content.querySelector("h1");
   const navGroups = [
     { links: [["Coach Home", "/coaches/hub/", "home"]] },
     { label: "Coach Operations", links: [["Daily Operations", "/coaches/today/", "today"], ["Practice Operations", "/coaches/practice/", "practice"], ["Competition Operations", "/coaches/competition/", "competition"], ["Athlete Operations", "/coaches/athletes/", "athletes"], ["Team Operations", "/coaches/team/", "team"], ["Emergency Operations", "/coaches/safety/", "emergency"]]},
@@ -41,12 +46,25 @@
     </aside>
     <div id="coachShellBackdrop" class="coach-shell__backdrop" hidden></div>
     <div class="coach-shell__workspace">
-      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">Sandman Coach</a><div class="coach-shell__page-name">Combat · Strength · Honor</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
+      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">Sandman Coach</a><div class="coach-shell__page-name"></div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       <div class="coach-shell__main"></div>
     </div>`;
   content.replaceWith(shell);
   shell.querySelector(".coach-shell__main").append(content);
+  shell.querySelector(".coach-shell__page-name").textContent = home ? "Combat · Strength · Honor" : pageTitle;
+  if (!home && primaryHeading && declaredTitle &&
+      normalizeTitle(primaryHeading.textContent) === declaredTitle &&
+      !primaryHeading.querySelector("a,button,input,select")) {
+    // Keep the semantic H1 intact for assistive technology and print.
+    primaryHeading.classList.add("coach-shell__promoted-heading");
+    const block = primaryHeading.closest("header, .hero, .operations-hero");
+    if (block && block !== content && block.matches(".comms-heading,.daily-hero,.operations-hero,.team-operations-hero,.hero,.practice-heading,.competition-heading,.safety-heading")) {
+      block.classList.add("coach-shell__compact-heading-block");
+      if (block.children.length === 1 && block.firstElementChild === primaryHeading)
+        block.classList.add("coach-shell__title-only-block");
+    }
+  }
 
   const menuToggle = shell.querySelector("#coachShellMenuToggle");
   const drawer = shell.querySelector("#coachShellDrawer");

@@ -21,13 +21,13 @@ test('Communications has four real destinations, and Logistics owns calendar',()
 });
 test('Conversations preserves existing DOM IDs, module and bilingual utility',()=>{
  const html=read('communications/coach/hub.html');
- for(const id of ['open-id','btn-open','status','list','conversation-archive','archive-list'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
- assert.match(html,/src="\/communications\/coach\/hub.js\?v=person-first-1"/);
+ for(const id of ['new-message','recipient-search','status','list','conversation-archive','archive-list'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
+ assert.match(html,/src="\/communications\/coach\/hub.js\?v=person-first-2"/);
  assert.doesNotMatch(html,/href="\/communications\/coach\/bilingual-comms.html"/);
  const detail=read('communications/coach/coach-thread.html'), broadcast=read('communications/coach/broadcast.html');
  assert.match(detail,/class="comms-reply-builder"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
  assert.match(broadcast,/class="comms-composer-tools"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
- assert.match(detail,/src="\/parent\/messages\/conversations.js\?v=person-first-1"/);
+ assert.match(detail,/src="\/parent\/messages\/conversations.js\?v=person-first-2"/);
  assert.match(detail,/href="\/communications\/safety.html"/);
  assert.doesNotMatch(html,/href="\/communications\/coach\/schedule.html"/);
 });
@@ -103,4 +103,15 @@ test("archive retains existing terminal statuses and unread counts without new a
  assert.match(source,/quickMessages"\)\(\{action:"list"\}\)/);
  assert.doesNotMatch(source,/action:"open"|action:"send"|action:"delete"/);
  const renderer=read('parent/messages/conversations.js');assert.match(renderer,/\["resolve", view === "coach" \? "Close & archive" : "Resolve"\]/);assert.match(renderer,/\["email", view === "coach" \? "Move to email & archive" : "Move to email"\]/);assert.match(renderer,/No email is sent automatically/);assert.match(renderer,/view !== "coach" && t.status === "email"/);assert.doesNotMatch(renderer,/Email follow-up \/ escalation/);assert.match(renderer,/comms-conversation-options/);
+});
+
+test("two guardians of the same athlete remain distinct private inbox groups",()=>{
+ const base={role:"coach",mode:"parent",athleteUid:"A",athleteName:"Same Athlete"};
+ const groups=groupMessageThreads([
+   {...base,id:"parent-1a",contactId:"g1",contactLabel:"Guardian One",updatedAt:3},
+   {...base,id:"parent-1b",contactId:"g1",contactLabel:"Guardian One",updatedAt:1},
+   {...base,id:"parent-2",contactId:"g2",contactLabel:"Guardian Two",updatedAt:2},
+ ]);
+ assert.deepEqual(groups.map(g=>g.threads.map(t=>t.id)),[["parent-1a","parent-1b"],["parent-2"]]);
+ assert.deepEqual(groups.map(g=>g.title),["Guardian One","Guardian Two"]);
 });

@@ -7,7 +7,7 @@ test('Management CC stays in the existing management-only conversation view',()=
  assert.match(cc,/body data-view="management"/);
  assert.match(cc,/id="coachConversationStatus" role="status"/);
  assert.match(cc,/id="coachConversationList"/);
- assert.match(cc,/src="\/parent\/messages\/conversations.js\?v=person-first-1"/);
+ assert.match(cc,/src="\/parent\/messages\/conversations.js\?v=person-first-2"/);
  assert.match(cc,/href="\/communications\/safety.html" referrerpolicy="no-referrer"/);
  assert.match(cc,/Reporting options are available even when messaging is closed or limited/);
  assert.match(cc,/Public inquiries remain in the Management Inbox/);
