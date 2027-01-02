@@ -44,10 +44,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # #1612 is already published. Future PRs still run current regressions.
       - name: Exact 4-file scope and Hosting release contract
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python3 -B scripts/production/member-youth-belt/coach_release.py verify
           python3 -B scripts/production/member-youth-belt/test_coach.py
+      - name: Current member display regressions
+        run: |
           node --test tests/functions/member-xp-display.test.mjs tests/functions/athlete-os-cleanup.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/parent/my-athlete-simplified.test.mjs
       - name: Install and run isolated Coach browser checks
         if: github.event_name == 'pull_request'

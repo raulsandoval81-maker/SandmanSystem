@@ -1,0 +1,101 @@
+name: Member Profile Polish protected 12-file Hosting
+run-name: Member Profile Polish ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/css/athlete-rank-portrait.css'
+      - 'public/assets/js/simplified-skill-tree-presentation.js'
+      - 'public/assets/js/youth-simplified-skill-tree.js'
+      - 'public/athletes/profile/adult-profile.html'
+      - 'public/athletes/profile/athlete-profile.html'
+      - 'public/athletes/profile/mini-profile.html'
+      - 'public/athletes/profile/mini-profile.js'
+      - 'public/athletes/profile/profile.js'
+      - 'public/coaches/cards/youth/road2champion-placement-index.js'
+      - 'public/coaches/cards/youth/z2h-boxing/index.html'
+      - 'public/coaches/cards/youth/z2h-kickboxing/index.html'
+      - 'public/coaches/cards/youth/z2h-wrestling/index.html'
+      - 'tests/public/member-profile-rank-fit-browser.py'
+      - 'tests/public/member-xp-display-browser.py'
+      - 'tests/functions/member-xp-display.test.mjs'
+      - 'tests/functions/road2champion-coach-placement-index.test.mjs'
+      - 'tests/functions/youth-wrestling-simplified-skill-tree.test.mjs'
+      - 'scripts/production/member-profile-polish/**'
+      - '.github/workflows/member-profile-polish-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_MEMBER_PROFILE_POLISH_12_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('member-profile-polish-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_MEMBER_PROFILE_POLISH_12_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact 12-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/member-profile-polish/coach_release.py verify
+          python3 -B scripts/production/member-profile-polish/test_coach.py
+          node --test tests/functions/member-xp-display.test.mjs tests/functions/athlete-os-cleanup.test.mjs tests/functions/athlete-profile-discipline-display.test.mjs tests/functions/athlete-development-panels.test.mjs tests/functions/mini-profile-id-case.test.mjs tests/functions/athlete-rank-portrait.test.mjs tests/functions/athlete-portrait-edit-entry.test.mjs tests/functions/athlete-portrait-style.test.mjs tests/functions/road2champion-coach-placement-index.test.mjs tests/functions/path2legend-simplified-skill-trees.test.mjs tests/public/coach-curriculum-navigation.test.cjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/member-profile-rank-fit-browser.py
+          python3 tests/public/member-xp-display-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/member-profile-polish/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/member-profile-polish');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 12 assets against the verified 1612 live version
+        run: python3 -B scripts/production/member-profile-polish/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: member-profile-polish-receipt
+          path: member-profile-polish-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14

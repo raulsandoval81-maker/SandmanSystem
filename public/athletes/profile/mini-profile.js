@@ -1,9 +1,9 @@
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
-import { formatCombatXp, staffXpThresholdDisplay, renderMemberXpMilestone } from "/athletes/profile/development-progress.js?v=discipline-display-1";
+import { formatCombatXp, renderMemberXpMilestone } from "/athletes/profile/development-progress.js?v=discipline-display-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
-import { readAuthorizedAthleteProfile, readOwnStaffXpDisplay } from "/assets/js/athlete-profile-read.js";
+import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 import { renderDigitalBelt } from "/assets/js/digital-belt.js?v=combat-wordmark-1";
 import { youthCurrentBeltClass } from "/assets/js/youth-current-belt.js";
 import { renderAthleteRankPortrait, portraitAwardArt } from "/assets/js/athlete-rank-portrait.js?v=garden-1";
@@ -457,11 +457,8 @@ const portraitDisciplineVisible = addPortraitDisciplineSwitcher(portraitRoot, {
 if (portraitDisciplineVisible && $("disciplineSelectorWrap")) $("disciplineSelectorWrap").style.display = "none";
 addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
-  const showThreshold = await staffXpThresholdDisplay({
-    user:portraitUser, athlete:A,
-    readOwnStaff: readOwnStaffXpDisplay,
-    isCurrent: () => portraitAuth.currentUser === portraitUser,
-  });
+  // This is the athlete-facing screen, regardless of which authorized viewer opens it.
+  const showThreshold = false;
   if (portraitAuth.currentUser !== portraitUser) return;
   const percent = pct(xpNow, xpCap);
 

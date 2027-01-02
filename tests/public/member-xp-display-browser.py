@@ -26,13 +26,13 @@ runner="""async ({src,xp,cap})=>{
  fn(()=>context,()=>{},()=> 'Fixture',()=> 'HONOR',()=>[],()=> 'Warrior',()=> 'Warrior',()=>({cap,stripes:4}),()=>xp,memberXpProgress,()=> 'F',setText,setHTML,()=>'',()=>{},()=> 'teen',()=>'',()=> 'blue',()=>{},()=> '<span>Existing digital belt</span>');
  for(const e of document.querySelectorAll('[hidden]'))if(e.contains(document.getElementById('summary-xp')))e.hidden=false;
 }"""
-profile_runner="""async ({xp,cap,staff,mini})=>{
+profile_runner="""async ({xp,cap,showThreshold,mini})=>{
  const {formatCombatXp,renderMemberXpMilestone}=await import('/athletes/profile/development-progress.js');
  const a=document.getElementById(mini?'percentText':'xpText'), b=document.getElementById(mini?'progressPercent':'xpPercent');
- const [amount,pct]=formatCombatXp(xp,cap,{showThreshold:staff}).split(' · ');
+ const [amount,pct]=formatCombatXp(xp,cap,{showThreshold}).split(' · ');
  a.textContent=amount;b.textContent=pct;
  for(const e of document.querySelectorAll('[hidden]'))if(e.contains(a))e.hidden=false;
- renderMemberXpMilestone(a,xp,cap,staff);
+ renderMemberXpMilestone(a,xp,cap,showThreshold);
 }"""
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or pw.chromium.executable_path)
@@ -55,14 +55,16 @@ with sync_playwright() as pw:
                 p.evaluate("(theme)=>document.documentElement.dataset.athleteTheme=theme",theme)
                 mini="mini-profile" in path
                 text_id="#percentText" if mini else "#xpText"
-                p.evaluate(profile_runner,{"xp":1335,"cap":1600,"staff":False,"mini":mini})
+                src=(root/"athletes/profile"/("mini-profile.js" if mini else "profile.js")).read_text()
+                assert "const showThreshold = false;" in src and "staffXpThresholdDisplay(" not in src
+                p.evaluate(profile_runner,{"xp":1335,"cap":1600,"showThreshold":False,"mini":mini})
                 assert p.locator(text_id).text_content()=="1,335 XP"
                 assert p.locator("[data-member-xp-milestone]").count()==1
                 assert "17% remaining" in p.locator("[data-member-xp-milestone]").text_content()
-                p.evaluate(profile_runner,{"xp":1335,"cap":1600,"staff":True,"mini":mini})
-                assert p.locator(text_id).text_content()=="1335 / 1600 XP"
-                assert p.locator("[data-member-xp-milestone]").count()==0
+                p.evaluate(profile_runner,{"xp":555,"cap":1000,"showThreshold":False,"mini":mini})
+                assert p.locator(text_id).text_content()=="555 XP"
+                assert "45% remaining" in p.locator("[data-member-xp-milestone]").text_content()
                 n+=2
             p.close()
-    print(f"PASS {n} family/staff profile display combinations")
+    print(f"PASS {n} family/athlete-facing profile display combinations")
     b.close()

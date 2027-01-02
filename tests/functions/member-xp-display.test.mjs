@@ -27,7 +27,7 @@ test("development progress accessible labels hide XP thresholds only for members
  assert.equal(member.attrs["aria-valuetext"],"150 XP (37%)");
  assert.equal(member.innerHTML,staff.innerHTML);
 });
-test("verified staff viewing authorized shared profile keeps exact denominator; athlete, parent, inactive and stale viewers do not",async()=>{
+test("staff-only threshold helper keeps role and session safeguards when explicitly used",async()=>{
  const athlete={id:"F4_SYNTHETIC",authUid:"self"};
  let reads=0;
  const staff={role:"coach",status:"active"};
@@ -67,4 +67,14 @@ test("real Parent renderer emits 83%, 1,335 XP and 17% remaining without thresho
  assert.match(r.html["milestone-xp"],/17% remaining/);assert.match(r.html["milestone-xp"],/Falta el 17%/);
  assert.doesNotMatch(JSON.stringify(r),/1600|1,600|265 XP/);
  assert.match(render(1600,1600).html["milestone-xp"],/Coach review is separate/);
+});
+
+test("athlete-facing profiles never request staff threshold visibility",()=>{
+ for(const name of ["profile.js","mini-profile.js"]){
+  const source=readFileSync("public/athletes/profile/"+name,"utf8");
+  assert.match(source,/const showThreshold = false;/);
+  assert.doesNotMatch(source,/staffXpThresholdDisplay\(|readOwnStaffXpDisplay/);
+ }
+ assert.equal(formatCombatXp(555,1000,{showThreshold:false}),"555 XP · 55%");
+ assert.equal(formatCombatXp(555,1000),"555 / 1000 XP · 55%");
 });

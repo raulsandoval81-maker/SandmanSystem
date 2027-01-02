@@ -14,7 +14,7 @@ function renderPlacement(name, entries, placement, catalog) {
   heading.className = "placement-summary";
   catalog.tint(heading, placement);
   heading.textContent = extension
-    ? `Coach reference · ${name} — ${entries.length} skills`
+    ? `Champion Extended — ${entries.length} skills`
     : `${name} — ${entries.length} skills`;
   section.append(heading);
 

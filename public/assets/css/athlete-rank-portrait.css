@@ -1,5 +1,5 @@
 .rank-portrait[hidden]{display:none!important}
-.rank-portrait{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,264px) minmax(104px,1fr);align-items:center;gap:10px;max-width:510px;margin:14px auto;padding:8px 12px;background:#0d161e;color:#f7f4ec;border:1px solid #634f2b;border-radius:16px}
+.rank-portrait{position:relative;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(132px,1fr);align-items:center;gap:10px;max-width:510px;margin:14px auto;padding:8px 12px;background:#0d161e;color:#f7f4ec;border:1px solid #634f2b;border-radius:16px}
 .rank-portrait__art{--portrait-shirt:var(--belt-color,#758297);position:relative;aspect-ratio:4/3;width:100%;min-width:0}
 .rank-portrait__art svg{display:block;width:100%;height:auto}
 .rank-portrait__bonsai{display:block;width:clamp(47px,15vw,82px);height:clamp(54px,18vw,96px);object-fit:contain;object-position:center;margin-bottom:3px}
@@ -12,8 +12,8 @@
 .rank-portrait__belt .sm-belt.small .sm-stripe{flex:1;min-width:0;width:auto;height:auto;margin:0;border-radius:1px}
 .rank-portrait__belt .sm-belt.small .sm-stripe.filled{background:#fff1bd}
 .rank-portrait__caption{min-width:0;display:grid;justify-items:center;gap:5px;text-align:center;font:600 12px/1.25 system-ui;color:#e0d2ab}
-.rank-portrait__caption strong{color:#fff;font-size:clamp(18px,4vw,30px);overflow-wrap:anywhere}
-@media(max-width:370px){.rank-portrait{padding:5px 7px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(91px,.7fr)}}
+.rank-portrait__caption strong{color:#fff;font-size:clamp(16px,3.2vw,23px);overflow-wrap:normal;white-space:nowrap}
+@media(max-width:370px){.rank-portrait{padding:5px 7px;gap:5px;grid-template-columns:minmax(0,1fr) minmax(108px,.8fr)}.rank-portrait__caption strong{font-size:clamp(15px,4.5vw,18px)}}
 
 .portrait-hair-curls,.portrait-hair-buzz{display:none}
 .rank-portrait__art[data-hair=curls] .portrait-hair-short,.rank-portrait__art[data-hair=buzz] .portrait-hair-short{display:none}
@@ -77,7 +77,7 @@
 /* Give only the full-body kit a wider illustration column and mobile stack. */
 .rank-portrait[data-fit=sport]{
   max-width:560px;
-  grid-template-columns:minmax(0,340px) minmax(112px,1fr);
+  grid-template-columns:minmax(0,340px) minmax(132px,1fr);
   padding:12px;
 }
 .rank-portrait[data-fit=sport] .rank-portrait__art{

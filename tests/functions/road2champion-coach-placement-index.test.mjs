@@ -77,7 +77,7 @@ test("Youth index follows the revised manifest counts and keeps extensions separ
   }
   const render=readFileSync("public/coaches/cards/youth/road2champion-placement-index.js","utf8");
   assert.match(render,/createElement\("details"\)/);
-  assert.match(render,/Coach reference ·/);
+  assert.match(render,/Champion Extended —/);
   const master=readFileSync("public/coaches/cards/master/index.html","utf8");
   assert.match(master,/data-catalog-journey="Z2H" hidden/);
   assert.doesNotMatch(master,/<summary>Youth legacy curriculum reference<\/summary>/);
