@@ -104,9 +104,9 @@
   const nav = drawer.querySelector("nav");
   nav.insertAdjacentHTML("beforeend", `
     <div class="coach-shell__nav-label">Communications</div>
-    <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversations</a>
-    <a class="coach-shell__nav-link" href="/communications/coach/broadcast.html">Broadcast</a>
-    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/hub.html" data-member-alert="messages">Conversation · Messaging</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/broadcast.html">Broadcast · Announcements</a>
+    <a class="coach-shell__nav-link" href="/communications/coach/announcements-feed.html" data-member-alert="bulletin">Bulletin · Post</a>
     <a class="coach-shell__nav-link" href="/coaches/support/">Support Request</a>`);
   const currentLink = [...nav.querySelectorAll("a")].find(link => link.pathname === currentPath && (link.hasAttribute("data-member-alert") || link.pathname === "/communications/coach/broadcast.html" || link.pathname === "/coaches/support/"));
   if (currentLink) {

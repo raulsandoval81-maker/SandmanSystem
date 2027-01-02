@@ -137,9 +137,9 @@ async function detail(id) {
   renderMessageHistory(root, t);
   if (["resolved", "closed", "email"].includes(t.status)) {
     root.append(
-      el("h3", t.status === "email" ? "Continue by email" : "Resolved"),
+      el("h3", view === "coach" ? (t.status === "email" ? "Archived · Moved to email" : "Archived · Closed") : (t.status === "email" ? "Continue by email" : "Resolved")),
     );
-    if (t.status === "email")
+    if (view !== "coach" && t.status === "email")
       root.append(
         link(email, "mailto:" + email),
         el("p", "Write a new email. History is never attached."),
@@ -155,12 +155,15 @@ async function detail(id) {
     );
   if (t.role === "coach") {
     const controls = el("div", "", "controls");
+    const secondary = view === "coach" ? el("details", "", "comms-conversation-options") : null;
+    const secondaryActions = secondary ? el("div", "", "controls") : controls;
+    if (secondary) secondary.append(el("summary", "More options"), secondaryActions);
     for (const [action, name] of [
-      ["resolve", "Resolve"],
+      ["resolve", view === "coach" ? "Close & archive" : "Resolve"],
       ["extend", "Extend by 10"],
-      ["email", "Move to email"],
+      ["email", view === "coach" ? "Move to email & archive" : "Move to email"],
     ]) {
-      controls.append(
+      (action === "extend" ? secondaryActions : controls).append(
         button(name, async () => {
           await call(action, { id });
           go(id);
@@ -168,7 +171,7 @@ async function detail(id) {
       );
     }
     if (!t.cc)
-      controls.append(
+      secondaryActions.append(
         button("CC Management", async () => {
           const managerUid = prompt(
             "Authorized Management user ID. Only future messages will be visible.",
@@ -179,6 +182,9 @@ async function detail(id) {
           }
         }),
       );
+    if (view === "coach") {
+      controls.append(el("small", "Closing or moving to email ends this conversation and preserves its history. No email is sent automatically."), secondary);
+    }
     root.append(controls);
   }
   if (t.role !== "management" && !(t.role === "parent" && t.mode === "teen"))

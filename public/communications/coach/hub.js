@@ -15,7 +15,7 @@ import { publishAttention } from "/assets/js/member-attention-badges.js";
 // - Recent active threads
 // - Open thread by athlete ID
 // - Discipline labels
-// - Archived/deleted threads hidden
+// - Closed and email-escalated threads grouped in Archive; deleted threads remain excluded by the callable
 // - Client-side sorting avoids composite-index dependency
 // ----------------------------------------------------------
 
@@ -60,6 +60,10 @@ const list2El =
 ========================= */
 
 let threadRows = [];
+
+// The existing callable authorizes and returns thread status. Archive is a
+// presentation grouping only. Unread counts still include archived threads.
+const isArchivedThread = row => ["resolved", "closed", "email"].includes(row.data.status);
 
 /* =========================
    HELPERS
@@ -280,6 +284,7 @@ function makeCard(
     >
       <div class="title">
         ${esc(subject)}
+        ${isArchivedThread({data}) ? `<span class="pill">${data.status === "email" ? "Continued by email" : "Closed"}</span>` : ""}
 
         ${
           unread
@@ -342,13 +347,13 @@ function renderUnread() {
     threadRows
       .filter(
         (row) =>
-          row.data.coachHasUnread === true
+          !isArchivedThread(row) && row.data.coachHasUnread === true
       )
       .slice(0, UNREAD_LIMIT);
 
   if (!unreadRows.length) {
     statusEl.textContent =
-      "No unread threads.";
+      "No unread active conversations.";
 
     listEl.innerHTML = "";
 
@@ -384,10 +389,10 @@ function renderRecent() {
   }
 
   const displayedUnread = new Set(
-    threadRows.filter(row => row.data.coachHasUnread === true)
+    threadRows.filter(row => !isArchivedThread(row) && row.data.coachHasUnread === true)
       .slice(0, UNREAD_LIMIT).map(row => row.id)
   );
-  const recentRows = threadRows.filter(row => !displayedUnread.has(row.id))
+  const recentRows = threadRows.filter(row => !isArchivedThread(row) && !displayedUnread.has(row.id))
     .slice(0, RECENT_LIMIT);
 
   if (!recentRows.length) {
@@ -415,6 +420,21 @@ function renderRecent() {
         )
       )
       .join("");
+}
+
+function renderArchive() {
+  const panel = document.getElementById("conversation-archive");
+  const summary = document.getElementById("archive-summary");
+  const status = document.getElementById("archive-status");
+  const list = document.getElementById("archive-list");
+  if (!panel || !summary || !status || !list) return;
+  const rows = threadRows.filter(isArchivedThread);
+  const unread = rows.filter(row => row.data.coachHasUnread === true).length;
+  summary.textContent = "Archive · " + rows.length + (unread ? " · " + unread + " unread" : "");
+  // Keep unread history discoverable without clearing its server-side flags.
+  if (unread) panel.open = true;
+  status.textContent = rows.length ? "" : "No archived conversations.";
+  list.innerHTML = rows.map(row => makeCard(row.id, row.data, {unread: row.data.coachHasUnread === true})).join("");
 }
 
 /* =========================
@@ -446,6 +466,7 @@ async function loadHub() {
 
     renderUnread();
     renderRecent();
+    renderArchive();
   } catch (error) {
     console.error(
       "[coach-hub] thread load failed:",
@@ -461,6 +482,8 @@ async function loadHub() {
       status2El.textContent =
         "Failed to load recent threads.";
     }
+    const archiveStatus = document.getElementById("archive-status");
+    if (archiveStatus) archiveStatus.textContent = "Failed to load archived conversations.";
   }
 }
 

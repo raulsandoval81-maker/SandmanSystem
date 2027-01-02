@@ -60,10 +60,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # The #1609 exact candidate is already published. Subsequent PRs still
+      # run the current Coach regressions, not a historical byte-for-byte pin.
+      # Dispatch retains the original exact release checks and production gate.
       - name: Exact 17-file scope and Hosting release contract
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python3 -B scripts/production/coach-consistency/coach_release.py verify
           python3 -B scripts/production/coach-consistency/test_coach.py
+      - name: Current Coach presentation regressions
+        run: |
           node --test tests/public/coach-consistency.test.cjs tests/public/coach-daily-communications-navigation.test.mjs tests/public/coach-daily-presentation.test.mjs tests/public/coach-athlete-operations-polish.test.mjs tests/public/coach-emergency-presentation.test.mjs tests/public/coach-practice-choice-polish.test.mjs scripts/production/competition-attendance/test_entry_presentation.cjs
       - name: Install and run isolated Coach browser checks
         if: github.event_name == 'pull_request'
