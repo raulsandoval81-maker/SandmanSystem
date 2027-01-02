@@ -94,7 +94,14 @@ function getAthleteName(a = {}) {
 }
 
 function getVirtueTag(a = {}) {
-  return a.mintVirtueTagDisplay || a.virtueName || a.virtue || a.virtueCode || a.mintVirtueTag || "—";
+  // Prefer already-issued tags from the authorized athlete, including the
+  // legacy full-profile field. Never derive or assign a new tag here.
+  for (const value of [a.mintVirtueTagDisplay, a.mintVirtueTag, a.mintTag, a.virtueName, a.virtue, a.virtueCode]) {
+    if (typeof value !== "string" && !(typeof value === "number" && Number.isFinite(value))) continue;
+    const label = String(value).trim();
+    if (label && label !== "—") return label;
+  }
+  return "—";
 }
 
 function getTier(a = {}) {
