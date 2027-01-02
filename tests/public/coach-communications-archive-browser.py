@@ -29,7 +29,7 @@ with sync_playwright() as pw:
  for width,theme in [(390,"light"),(390,"dark"),(1440,"light"),(1440,"dark")]:
   p=b.new_page(viewport=dict(width=width,height=850),service_workers="block")
   p.route("**/*",serve);p.add_init_script(f'localStorage.setItem("coachHubTheme","{theme}")')
-  p.goto(base+"/communications/coach/hub.html");p.locator("#archive-list a").first.wait_for()
+  p.goto(base+"/communications/coach/hub.html");p.locator("#archive-list .message-person-group summary").wait_for();p.locator("#archive-list .message-person-group summary").click()
   assert p.locator("#list a").count()==1 and p.locator("#archive-list a").count()==2
   assert p.locator("#archive-summary").text_content()=="Archive · 2 · 1 unread"
   assert "Denied fixture" not in p.locator("main").inner_text()
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
   assert p.get_by_role("button",name="More options").count()==0
   assert p.locator(".bubble").inner_text().endswith("Fixture history")
   assert p.get_by_role("button",name="Send message").count()==0
-  p.goto(base+"/communications/coach/hub.html");p.locator("#archive-list a").first.wait_for()
+  p.goto(base+"/communications/coach/hub.html");p.locator("#archive-list .message-person-group summary").wait_for();p.locator("#archive-list .message-person-group summary").click()
   assert p.locator("#list a").count()==0 and p.locator("#archive-list a").count()==3
   p.close();print("PASS archive and existing close action",width,theme,flush=True)
  b.close()

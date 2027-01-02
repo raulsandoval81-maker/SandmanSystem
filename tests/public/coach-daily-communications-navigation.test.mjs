@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {groupMessageThreads,isArchivedMessage} from '../../public/assets/js/person-first-messages.js';
 const read=p=>fs.readFileSync('public/'+p,'utf8');
 test('Coach drawer has six operations and four communication tools, System resource group and no Team header strip',()=>{
  const shell=read('coaches/_ui/coach-shell.js');
@@ -20,13 +21,13 @@ test('Communications has four real destinations, and Logistics owns calendar',()
 });
 test('Conversations preserves existing DOM IDs, module and bilingual utility',()=>{
  const html=read('communications/coach/hub.html');
- for(const id of ['open-id','btn-open','status','list','status2','list2'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
- assert.match(html,/src="\/communications\/coach\/hub.js\?v=20270102-comms-2"/);
+ for(const id of ['open-id','btn-open','status','list','conversation-archive','archive-list'])assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
+ assert.match(html,/src="\/communications\/coach\/hub.js\?v=person-first-1"/);
  assert.doesNotMatch(html,/href="\/communications\/coach\/bilingual-comms.html"/);
  const detail=read('communications/coach/coach-thread.html'), broadcast=read('communications/coach/broadcast.html');
  assert.match(detail,/class="comms-reply-builder"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
  assert.match(broadcast,/class="comms-composer-tools"><a[^>]+href="\/communications\/coach\/bilingual-comms.html"/);
- assert.match(detail,/src="\/parent\/messages\/conversations.js\?v=coach-comms-archive-1"/);
+ assert.match(detail,/src="\/parent\/messages\/conversations.js\?v=person-first-1"/);
  assert.match(detail,/href="\/communications\/safety.html"/);
  assert.doesNotMatch(html,/href="\/communications\/coach\/schedule.html"/);
 });
@@ -83,23 +84,23 @@ test('Bilingual builder keeps translation, preview, copy and publication control
  assert.match(h,/src="\/communications\/coach\/bilingual-comms.js"/);
 });
 
-test('recent list does not repeat displayed unread cards, but keeps unread overflow and read threads',()=>{
- const source=read('communications/coach/hub.js');
- const body=source.slice(source.indexOf('function renderRecent()'),source.indexOf('async function loadHub()'));
- const list2El={innerHTML:''},status2El={textContent:''};
- const threadRows=Array.from({length:12},(_,i)=>({id:String(i),data:{coachHasUnread:i<10}}));
- vm.runInNewContext(body+'\nrenderRecent();',{list2El,status2El,threadRows,isArchivedThread:row=>["closed","resolved","email"].includes(row.data.status),UNREAD_LIMIT:8,RECENT_LIMIT:8,makeCard:id=>id+','});
- assert.equal(list2El.innerHTML,'8,9,10,11,');
+test("the active inbox groups by authorized athlete context and mode, not display name",()=>{
+ const rows=[{id:"p1",athleteUid:"A",athleteName:"Same",role:"coach",mode:"parent",updatedAt:2,unread:true},{id:"p2",athleteUid:"A",athleteName:"Same",role:"coach",mode:"parent",updatedAt:1},{id:"t1",athleteUid:"A",athleteName:"Same",role:"coach",mode:"teen",updatedAt:3,unread:true},{id:"p3",athleteUid:"B",athleteName:"Same",role:"coach",mode:"parent",updatedAt:4}];
+ const groups=groupMessageThreads(rows);
+ assert.equal(groups.length,3);
+ assert.deepEqual(groups.map(g=>g.threads.map(t=>t.id)),[["p3"],["t1"],["p1","p2"]]);
+ assert.equal(groups[2].unread,1);
+ assert.equal(groups[1].context,"Teen · Guardian visible");
+ assert.deepEqual(groupMessageThreads([{id:"legacy-a",role:"coach",mode:"parent",athleteName:"Same"},{id:"legacy-b",role:"coach",mode:"parent",athleteName:"Same"}]).map(g=>g.threads.length),[1,1]);
 });
-
-test("archive groups existing terminal statuses without discarding unread history",()=>{
+test("archive retains existing terminal statuses and unread counts without new actions",()=>{
  const source=read('communications/coach/hub.js');
- const body=source.slice(source.indexOf('function renderUnread()'),source.indexOf('async function loadHub()'));
- const el=()=>({innerHTML:'',textContent:'',open:false});
- const statusEl=el(),listEl=el(),status2El=el(),list2El=el(),panel=el(),summary=el(),status=el(),list=el();
- const threadRows=[{id:'open-unread',data:{status:'open',coachHasUnread:true}},{id:'closed-unread',data:{status:'closed',coachHasUnread:true}},{id:'resolved',data:{status:'resolved'}},{id:'email',data:{status:'email'}},{id:'open-read',data:{status:'open'}}];
- const ctx={threadRows,statusEl,listEl,status2El,list2El,UNREAD_LIMIT:8,RECENT_LIMIT:8,isArchivedThread:row=>["closed","resolved","email"].includes(row.data.status),makeCard:id=>id+',',document:{getElementById:id=>({'conversation-archive':panel,'archive-summary':summary,'archive-status':status,'archive-list':list})[id]}};
- vm.runInNewContext(body+'\nrenderUnread();renderRecent();renderArchive();',ctx);
- assert.equal(listEl.innerHTML,'open-unread,');assert.equal(list2El.innerHTML,'open-read,');assert.equal(list.innerHTML,'closed-unread,resolved,email,');assert.equal(summary.textContent,'Archive · 3 · 1 unread');assert.equal(panel.open,true);
+ const rows=[{id:"open",status:"open",unread:true},{id:"closed",status:"closed",unread:true},{id:"resolved",status:"resolved"},{id:"email",status:"email"}];
+ assert.deepEqual(rows.filter(isArchivedMessage).map(x=>x.id),["closed","resolved","email"]);
+ assert.match(source,/threadRows\.filter\(row=>!isArchivedMessage\(row\)\)/);
+ assert.match(source,/threadRows\.filter\(isArchivedMessage\)/);
+ assert.match(source,/publishAttention\("messages",threadRows\.filter\(row=>row\.unread\)\.length\)/);
+ assert.match(source,/quickMessages"\)\(\{action:"list"\}\)/);
+ assert.doesNotMatch(source,/action:"open"|action:"send"|action:"delete"/);
  const renderer=read('parent/messages/conversations.js');assert.match(renderer,/\["resolve", view === "coach" \? "Close & archive" : "Resolve"\]/);assert.match(renderer,/\["email", view === "coach" \? "Move to email & archive" : "Move to email"\]/);assert.match(renderer,/No email is sent automatically/);assert.match(renderer,/view !== "coach" && t.status === "email"/);assert.doesNotMatch(renderer,/Email follow-up \/ escalation/);assert.match(renderer,/comms-conversation-options/);
 });
