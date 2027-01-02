@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {messageTime} from "../../public/assets/js/person-first-messages.js";
 const root=process.argv[2]||".";
 const source=readFileSync(root+"/public/parent/messages/conversations.js","utf8");
 const code=source.slice(source.indexOf("function renderMessageHistory("),source.indexOf("async function detail(id)"));
@@ -12,13 +11,11 @@ function fixture(n,role,unread) {
  const messages=Array.from({length:n},(_,i)=>({from:i%2?"coach":"parent",body:"Message "+(i+1)+(i===0?" <private>":""),at:i}));
  const thread={role,unread,messages};
  let before=JSON.stringify(thread);
- runInNewContext(code+"\nrenderMessageHistory(target,thread);",{target,thread,el,Date,messageTime});
+ runInNewContext(code+"\nrenderMessageHistory(target,thread);",{target,thread,el,Date});
  assert.equal(JSON.stringify(thread),before);
- const stream=target.children[0];
- assert.equal(stream.cls,"message-stream");
- const detail=stream.children[0]?.tag==="details"?stream.children[0]:null;
+ const detail=target.children[0]?.tag==="details"?target.children[0]:null;
  const older=detail?detail.children[1].children:[];
- const recent=stream.children.slice(detail?1:0);
+ const recent=target.children.slice(detail?1:0);
  return {detail,older,recent,messages};
 }
 test("up to ten messages remain visible with no empty history",()=>{
