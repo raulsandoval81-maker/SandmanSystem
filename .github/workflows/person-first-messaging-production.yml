@@ -1,0 +1,98 @@
+name: Person First Messaging protected 9-file Hosting
+run-name: Person First Messaging ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/js/person-first-messages.js'
+      - 'public/communications/athlete/messages.html'
+      - 'public/communications/coach/coach-thread.html'
+      - 'public/communications/coach/hub.html'
+      - 'public/communications/coach/hub.js'
+      - 'public/management/hub/messages.html'
+      - 'public/parent/messages/conversations.js'
+      - 'public/parent/messages/index.html'
+      - 'public/parent/messages/person-first.css'
+      - 'tests/public/person-first-messages-browser.py'
+      - 'scripts/production/person_first_message_history.test.mjs'
+      - 'tests/public/coach-communications-archive-browser.py'
+      - 'tests/public/coach-daily-communications-navigation.test.mjs'
+      - 'scripts/production/person-first-messaging/**'
+      - '.github/workflows/person-first-messaging-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_PERSON_FIRST_MESSAGING_9_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('person-first-messaging-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_PERSON_FIRST_MESSAGING_9_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact 9-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/person-first-messaging/coach_release.py verify
+          python3 -B scripts/production/person-first-messaging/test_coach.py
+          node --test tests/public/coach-daily-communications-navigation.test.mjs tests/public/management-cc-safety-billing-polish.test.mjs scripts/production/person_first_message_history.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/person-first-messages-browser.py
+          python3 tests/public/coach-communications-archive-browser.py
+          python3 tests/public/coach-communications-polish-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/person-first-messaging/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/person-first-messaging');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 9 assets against the verified 1613 live version
+        run: python3 -B scripts/production/person-first-messaging/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: person-first-messaging-receipt
+          path: person-first-messaging-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14

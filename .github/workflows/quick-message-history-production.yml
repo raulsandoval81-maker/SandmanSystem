@@ -6,6 +6,7 @@ on:
       - '.github/workflows/quick-message-history-production.yml'
       - 'scripts/production/quick_message_history_release.py'
       - 'scripts/production/quick_message_history.test.mjs'
+      - 'scripts/production/person_first_message_history.test.mjs'
   workflow_dispatch:
     inputs:
       confirm_project:
@@ -49,7 +50,13 @@ jobs:
         run: |
           node scripts/production/quick_message_history.test.mjs reviewed
           python3 scripts/production/quick_message_history_release.py selftest
-          python3 scripts/production/quick_message_history_release.py verify reviewed
+      - name: Verify immutable historical package on PRs
+        if: github.event_name == 'pull_request'
+        working-directory: reviewed
+        run: python3 ../scripts/production/quick_message_history_release.py verify .
+      - name: Verify exact main assets before historical dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/production/quick_message_history_release.py verify reviewed
   hosting-only:
     if: github.repository == 'raulsandoval81-maker/SandmanSystem' && github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.release_approval == 'APPROVE_QUICK_MESSAGE_HISTORY_TWO_FILES'
     needs: verify

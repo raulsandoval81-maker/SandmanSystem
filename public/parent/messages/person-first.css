@@ -1,0 +1,70 @@
+/* Scoped conversation presentation, shared across the authorized role pages. */
+.message-surface {
+  --message-panel: var(--panel, #10233d);
+  --message-card: var(--panel-soft, #172f50);
+  --message-line: var(--line, #496078);
+  --message-text: var(--text, #f2f5fc);
+  --message-muted: var(--muted, #a7b4c7);
+  --message-accent: var(--gold, #e9bc61);
+  color: var(--message-text);
+}
+.coach-comms-modern .message-surface {
+  --message-panel:var(--coach-shell-panel);
+  --message-card:var(--comms-input);
+  --message-line:var(--coach-shell-line);
+  --message-text:var(--coach-shell-text);
+  --message-muted:var(--coach-shell-muted);
+  --message-accent:var(--coach-shell-gold);
+}
+.message-surface .message-inbox{display:grid;gap:8px;min-width:0}
+.message-surface :is(.message-person-row,.message-topic-link){
+  display:grid;gap:8px;min-width:0;padding:14px;border:1px solid var(--message-line);border-radius:12px;
+  background:var(--message-panel);color:var(--message-text);text-decoration:none;cursor:pointer;text-align:left;
+}
+.message-surface :is(.message-person-row,.message-topic-link):hover{border-color:var(--message-accent)}
+.message-surface :is(.message-person-row,.message-topic-link,.message-person-group summary):focus-visible{outline:3px solid var(--message-accent);outline-offset:2px}
+.message-surface .message-person-heading{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+.message-surface .message-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#272c33;border:1px solid #bca571;color:#f6e7c6;font-size:.85rem;font-weight:800}
+.message-surface .message-person-labels{display:grid;gap:2px;min-width:0}
+.message-surface .message-person-labels strong{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.message-surface :is(.message-person-labels,.message-person-tail,.message-topic-line,.message-topic-link) small{color:var(--message-muted);font-size:.78rem;font-weight:500;line-height:1.4}
+.message-surface .message-person-tail{display:grid;justify-items:end;gap:5px;text-align:right;max-width:95px}
+.message-surface .message-unread-dot{display:grid;place-items:center;min-width:10px;min-height:10px;border-radius:999px;background:#d6af50;color:#14110d;font-size:.7rem;font-weight:900}
+.message-surface .message-unread-dot:not(:empty){padding:2px 5px;min-width:19px}
+.message-surface .message-topic-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;color:var(--message-text);font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.message-surface .message-topic-count{color:var(--message-muted);font-size:.85rem}
+.message-surface .message-person-group{min-width:0;margin:0;padding:0;border:0;background:transparent}
+.message-surface .message-person-group > summary{list-style:none}
+.message-surface .message-person-group > summary::-webkit-details-marker{display:none}
+.message-surface .message-person-group .message-topic-count::after{content:"  ▾"}
+.message-surface .message-person-group[open] .message-topic-count::after{content:"  ▴"}
+.message-surface .message-topic-list{display:grid;gap:5px;margin:6px 0 0 16px;padding-left:8px;border-left:2px solid var(--message-line)}
+.message-surface .message-topic-link{position:relative;background:var(--message-card);padding:10px 12px}
+.message-surface .message-topic-link .message-unread-dot{position:absolute;bottom:12px;right:12px}
+.message-surface .message-thread-header{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--message-line);padding:0 0 14px;margin:0 0 6px}
+.message-surface .message-thread-header h2{font-size:1.12rem;color:var(--message-text);margin:0}
+.message-surface .message-thread-header p{color:var(--message-muted);font-size:.86rem;font-weight:500}
+.message-surface .message-thread-header .message-avatar{width:48px;height:48px}
+.message-surface .message-stream{display:grid;gap:9px;min-width:0}
+.message-surface .message-stream .bubble{width:max-content;max-width:min(84%,540px);min-width:0;padding:9px 13px;border-radius:17px 17px 17px 5px;background:var(--message-card);color:var(--message-text);border:1px solid var(--message-line);white-space:normal}
+.message-surface .message-stream .bubble.mine{border-radius:17px 17px 5px 17px;border-color:#806e3d;background:#303328;color:#fff6da}
+.message-surface .message-stream .bubble div{white-space:pre-wrap;overflow-wrap:anywhere}
+.message-surface .message-stream .bubble small{display:block;margin-bottom:4px;color:var(--message-muted);font-size:.71rem;font-weight:500}
+.message-surface .message-stream .bubble.mine small{color:#e2cfab}
+.message-surface .message-stream .message-history{width:100%;min-width:0}
+.message-surface .message-stream .message-history-rows{gap:9px}
+.message-surface .message-detail-composer{border-top:1px solid var(--message-line);padding-top:14px;margin-top:4px;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.message-surface .message-detail-composer > :is(p,textarea){grid-column:1/-1}
+.message-surface .message-detail-composer textarea{min-height:72px;width:100%;font-size:16px}
+.message-surface .message-detail-composer button{min-height:44px;padding:10px 18px;border-radius:999px}
+@media(max-width:520px){
+  .message-surface .message-person-row{padding:11px}
+  .message-surface :is(.message-person-heading,.message-thread-header){grid-template-columns:38px minmax(0,1fr) auto;gap:8px}
+  .message-surface .message-avatar,.message-surface .message-thread-header .message-avatar{width:38px;height:38px}
+  .message-surface .message-person-tail{max-width:76px}
+  .message-surface .message-stream .bubble{max-width:88%}
+}
+.message-surface .message-archive{margin-top:12px;padding-top:12px;border-top:1px solid var(--message-line)}
+.message-surface .message-archive>summary{cursor:pointer;padding:7px 0;font-weight:750;color:var(--message-text)}
+.message-surface .message-archive>summary+div{margin-top:8px}
+.message-surface .message-long-thread{line-height:1.4;font-size:.82rem;font-weight:600;color:var(--message-muted)}

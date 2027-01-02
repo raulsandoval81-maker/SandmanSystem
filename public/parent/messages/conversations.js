@@ -5,6 +5,7 @@ import {
 } from "/assets/js/firebase-init-para.js";
 import { getParentRoster } from "/assets/js/parent-attention.js";
 import { publishAttention } from "/assets/js/member-attention-badges.js";
+import { renderMessageInbox, isArchivedMessage, messageTime } from "/assets/js/person-first-messages.js";
 
 const params = new URLSearchParams(location.search);
 const view = document.body.dataset.view || "parent";
@@ -21,10 +22,13 @@ const el = (tag, label = "", cls = "") =>
 function link(label, href) {
   return Object.assign(el("a", label), { href });
 }
-function go(id) {
+function threadHref(id) {
   const url = new URL(location.href);
   url.searchParams.set("thread", id);
-  location.assign(url);
+  return url.href;
+}
+function go(id) {
+  location.assign(threadHref(id));
 }
 function guard(fn) {
   return async (event) => {
@@ -66,6 +70,7 @@ function compose(fields, submit) {
   body.oninput = () => (count.textContent = body.value.length + " / 500");
   form.append(note, ...fields, body, count, el("button", "Send message"));
   form.onsubmit = guard(() => submit(body.value));
+  if (!fields.length) form.className = "message-detail-composer";
   root.append(form);
 }
 const labels = {
@@ -78,11 +83,13 @@ const labels = {
 // show all older messages so an unseen message can never be folded away.
 function renderMessageHistory(target, thread) {
   const messages = thread.messages;
+  const stream = el("div", "", "message-stream");
   const split = Math.max(0, messages.length - 10);
   const bubble = (m) => {
     const node = el("article", "", "bubble" + (m.from === thread.role ? " mine" : ""));
+    const sender = m.from === thread.role ? "You" : ({coach:"Coach",parent:"Parent",athlete:"Athlete",management:"Management"})[m.from] || "Message";
     node.append(
-      el("small", m.from + "  ·  " + new Date(m.at).toLocaleString()),
+      el("small", sender + (messageTime(m.at) ? " · " + messageTime(m.at) : "")),
       el("div", m.body),
     );
     return node;
@@ -95,9 +102,10 @@ function renderMessageHistory(target, thread) {
     const rows = el("div", "", "message-history-rows");
     for (const m of messages.slice(0, split)) rows.append(bubble(m));
     history.append(summary, rows);
-    target.append(history);
+    stream.append(history);
   }
-  for (const m of messages.slice(split)) target.append(bubble(m));
+  for (const m of messages.slice(split)) stream.append(bubble(m));
+  target.append(stream);
 }
 
 async function detail(id) {
@@ -120,10 +128,14 @@ async function detail(id) {
       ),
     )
     .catch(() => {});
-  root.append(
-    el("small", t.athleteName + "  /  " + labels[t.mode]),
-    el("h2", t.subject),
-  );
+  const threadHeader = el("div", "", "message-thread-header");
+  const person = view === "athlete" ? "Assigned Coach" : (t.athleteName || "Athlete");
+  const avatar = el("span", person.trim().split(/\s+/).slice(0,2).map(word=>word[0] || "").join("").toUpperCase(), "message-avatar");
+  avatar.setAttribute("aria-hidden","true");
+  const identity = el("div");
+  identity.append(el("h2",person),el("p",t.subject || "Conversation"),el("small",labels[t.mode] || "Conversation"));
+  threadHeader.append(avatar,identity);
+  root.append(threadHeader);
   if (t.cc) root.append(el("p", "Management CC is active for new messages."));
   if (t.mode === "teen")
     root.append(
@@ -150,9 +162,15 @@ async function detail(id) {
     root.append(
       el(
         "aside",
-        "Longer conversation? Your coach can extend Quick Messages, resolve the topic or suggest email. You can still reply.",
+        view === "coach" ? "Longer conversation. You can reply, extend it or continue by email." : "Longer conversation? Your coach can extend Quick Messages, resolve the topic or suggest email. You can still reply.",
+        "message-long-thread",
       ),
     );
+  if (t.role !== "management" && !(t.role === "parent" && t.mode === "teen"))
+    compose([], async (body) => {
+      await call("send", { id, body });
+      go(id);
+    });
   if (t.role === "coach") {
     const controls = el("div", "", "controls");
     const secondary = view === "coach" ? el("details", "", "comms-conversation-options") : null;
@@ -187,11 +205,6 @@ async function detail(id) {
     }
     root.append(controls);
   }
-  if (t.role !== "management" && !(t.role === "parent" && t.mode === "teen"))
-    compose([], async (body) => {
-      await call("send", { id, body });
-      go(id);
-    });
 }
 async function list() {
   const { threads } = await call("list");
@@ -325,20 +338,22 @@ async function list() {
       (t) => view !== "parent" || (t.mode === "teen") === teen,
     );
     if (!group.length) history.append(el("p", "No conversations yet."));
-    for (const t of group) {
-      const row = button("", () => go(t.id));
-      row.className = "history";
-      row.append(
-        el(
-          "small",
-          (t.unread ? "● Unread   ·   " : "") +
-            t.athleteName +
-            "   /   " +
-            t.status,
-        ),
-        el("strong", t.subject),
-      );
-      history.append(row);
+    const active = group.filter(row => !isArchivedMessage(row));
+    if (active.length) {
+      const inbox = el("div","","message-inbox");
+      renderMessageInbox(inbox, active, threadHref);
+      history.append(inbox);
+    } else if (group.length) history.append(el("p","No active conversations."));
+    const archived = group.filter(isArchivedMessage);
+    if (archived.length) {
+      const archive = el("details","","message-archive");
+      const unread = archived.filter(row=>row.unread === true).length;
+      archive.open = unread > 0;
+      archive.append(el("summary","Archive · " + archived.length + (unread ? " · " + unread + " unread" : "")));
+      const inbox = el("div","","message-inbox");
+      renderMessageInbox(inbox, archived, threadHref);
+      archive.append(inbox);
+      history.append(archive);
     }
   }
 }

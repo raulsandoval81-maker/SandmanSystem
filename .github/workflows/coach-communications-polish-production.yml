@@ -52,11 +52,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Exact 10-file scope and Hosting release contract
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: b1c2e60119d1617de13974f1a9533bc1937eb320
+          path: historical-1611
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify historical 1611 release contract
+        if: github.event_name == 'pull_request'
+        working-directory: historical-1611
         run: |
           python3 -B scripts/production/coach-communications-polish/coach_release.py verify
           python3 -B scripts/production/coach-communications-polish/test_coach.py
-          node --test tests/public/coach-daily-communications-navigation.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
+      - name: Exact 10-file scope and Hosting release contract
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 -B scripts/production/coach-communications-polish/coach_release.py verify
+          python3 -B scripts/production/coach-communications-polish/test_coach.py
+      - name: Current communications regressions
+        run: node --test tests/public/coach-daily-communications-navigation.test.mjs tests/parent/member-attention.test.mjs tests/public/coach-consistency.test.cjs
       - name: Install and run isolated Coach browser checks
         if: github.event_name == 'pull_request'
         run: |
