@@ -21,3 +21,24 @@
 .curriculum-discipline .rank-title{margin:0}
 .curriculum-discipline .skill-heading{margin:0 0 12px}
 .curriculum-discipline .curriculum-secondary-links{margin:0 0 16px}
+
+/* All journeys: a single expandable rank row, with direct numbered lesson links. */
+.curriculum-discipline details.rank-entry{display:block}
+.curriculum-discipline :is(.placement-summary,.rank-title).placement-summary{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,14vw,142px);gap:8px;align-items:center;position:relative;padding-left:18px;list-style:none
+}
+.curriculum-discipline .placement-summary::-webkit-details-marker{display:none}
+.curriculum-discipline .placement-summary::before{content:"▸";position:absolute;left:0;color:var(--curriculum-heading)}
+.curriculum-discipline details[open]>.placement-summary::before{content:"▾"}
+.curriculum-discipline .placement-summary::after{float:none!important;margin:0!important;width:100%!important;box-sizing:border-box}
+.curriculum-discipline details.rank-entry .rank-description{margin:12px 0 0}
+.curriculum-discipline details.rank-entry .placement-grid{counter-reset:lesson}
+.curriculum-discipline details.rank-entry .placement-card{counter-increment:lesson}
+.curriculum-discipline details.rank-entry .placement-card strong::before{content:counter(lesson) " · "}
+.curriculum-discipline details.rank-entry[data-coach-rank="T0"]{--coach-rank-color:#9ca3af}
+.curriculum-discipline[data-coach-page^="Teen Wrestling"] details.rank-entry[data-coach-rank="T0"]{--coach-rank-color:#f4f1e8}
+.curriculum-discipline details.rank-entry[data-coach-rank="T1"]{--coach-rank-color:#4779d1}
+.curriculum-discipline details.rank-entry[data-coach-rank="T2"]{--coach-rank-color:#8558aa}
+.curriculum-discipline details.rank-entry[data-coach-rank="T3"]{--coach-rank-color:#805342}
+.curriculum-discipline details.rank-entry[data-coach-rank="T4"]{--coach-rank-color:#262626}
+/* The summary owns the belt. Do not let the legacy rank-title selector add a second one. */

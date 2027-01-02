@@ -18,8 +18,9 @@ function renderRank(cards, index, current) {
   const items = cards.map(card => `<li class="simple-skill" data-card-id="${esc(card.cardId)}" data-card-path="${esc(card.originalCardPath)}">
     <strong>${esc(card.skillTitle)}</strong>
     <span class="skill-progress exact-progress">${progressPresentation(card, new Map()).exactState}</span></li>`);
-  return `<section class="rank-tree${index === current ? " current-rank" : ""}" data-tier="${tier}">
-    ${heading}<div class="skill-family"><ul>${items.join("")}</ul></div></section>`;
+  const list = `<div class="skill-family"><ul>${items.join("")}</ul></div>`;
+  if (index < current) return `<details class="rank-tree completed-rank" data-tier="${tier}"><summary aria-label="${esc(LADDER_Q2M[index].name)} skills">${heading}</summary>${list}</details>`;
+  return `<section class="rank-tree current-rank" data-tier="${tier}">${heading}${list}</section>`;
 }
 
 async function load() {

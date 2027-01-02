@@ -1,0 +1,148 @@
+name: Coach Journey and Support protected 61-file Hosting
+run-name: Coach Journey and Support ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/assets/js/athlete-collection-belt-art.js'
+      - 'public/assets/js/simplified-skill-tree-presentation.js'
+      - 'public/athletes/arsenal/combat/p2l/path2legend-simplified-skill-tree.js'
+      - 'public/athletes/arsenal/combat/q2m/mma/study/mma-tree.js'
+      - 'public/coaches/_ui/coach-shell.css'
+      - 'public/coaches/cards/adult/q2m-mma/index.html'
+      - 'public/coaches/cards/coach-discipline-workspace.css'
+      - 'public/coaches/cards/games/teen/cowboys-and-bulls.html'
+      - 'public/coaches/cards/games/teen/king-of-the-mat.html'
+      - 'public/coaches/cards/games/teen/last-man-standing.html'
+      - 'public/coaches/cards/games/teen/power-ball.html'
+      - 'public/coaches/cards/games/teen/push-out-war.html'
+      - 'public/coaches/cards/games/teen/slap-back.html'
+      - 'public/coaches/cards/games/teen/snake-pit.html'
+      - 'public/coaches/cards/games/youth/bone-fight.html'
+      - 'public/coaches/cards/games/youth/fox-tail.html'
+      - 'public/coaches/cards/games/youth/knot-pull.html'
+      - 'public/coaches/cards/games/youth/land-sea-air.html'
+      - 'public/coaches/cards/games/youth/queen-bee.html'
+      - 'public/coaches/cards/games/youth/sharks-and-minnows.html'
+      - 'public/coaches/cards/games/youth/steal-the-bacon.html'
+      - 'public/coaches/cards/shared/support-presentation.css'
+      - 'public/coaches/cards/support/grappling/conditioning/endurance/index.html'
+      - 'public/coaches/cards/support/grappling/conditioning/index.html'
+      - 'public/coaches/cards/support/grappling/conditioning/partner/index.html'
+      - 'public/coaches/cards/support/grappling/conditioning/strength/index.html'
+      - 'public/coaches/cards/support/grappling/warmups/index.html'
+      - 'public/coaches/cards/support/mma/conditioning/endurance/index.html'
+      - 'public/coaches/cards/support/mma/conditioning/index.html'
+      - 'public/coaches/cards/support/mma/conditioning/partner/index.html'
+      - 'public/coaches/cards/support/mma/conditioning/strength/index.html'
+      - 'public/coaches/cards/support/mma/mma-games/clinch-break-game.html'
+      - 'public/coaches/cards/support/mma/mma-games/ground-to-stand.html'
+      - 'public/coaches/cards/support/mma/mma-games/index.html'
+      - 'public/coaches/cards/support/mma/mma-games/range-change-tag.html'
+      - 'public/coaches/cards/support/mma/mma-games/sprawl-and-return.html'
+      - 'public/coaches/cards/support/mma/mma-games/strike-to-shot.html'
+      - 'public/coaches/cards/support/mma/mma-games/wall-walk-race.html'
+      - 'public/coaches/cards/support/mma/warmups/index.html'
+      - 'public/coaches/cards/support/striking/conditioning/endurance/index.html'
+      - 'public/coaches/cards/support/striking/conditioning/index.html'
+      - 'public/coaches/cards/support/striking/conditioning/partner/index.html'
+      - 'public/coaches/cards/support/striking/conditioning/strength/index.html'
+      - 'public/coaches/cards/support/striking/striking-games/angle-race.html'
+      - 'public/coaches/cards/support/striking/striking-games/index.html'
+      - 'public/coaches/cards/support/striking/striking-games/jab-tag.html'
+      - 'public/coaches/cards/support/striking/striking-games/mirror-footwork.html'
+      - 'public/coaches/cards/support/striking/striking-games/range-finder.html'
+      - 'public/coaches/cards/support/striking/striking-games/reaction-callout.html'
+      - 'public/coaches/cards/support/striking/striking-games/touch-and-move.html'
+      - 'public/coaches/cards/support/striking/warmups/index.html'
+      - 'public/coaches/cards/teen/p2l-boxing/index.html'
+      - 'public/coaches/cards/teen/p2l-boxing/t3/index.html'
+      - 'public/coaches/cards/teen/p2l-boxing/t4/index.html'
+      - 'public/coaches/cards/teen/p2l-kickboxing/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/t0/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/t1/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/t2/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/t3/index.html'
+      - 'public/coaches/cards/teen/p2l-wrestling/t4/index.html'
+      - 'tests/public/coach-journey-support-browser.py'
+      - 'tests/public/coach-operations-browser.py'
+      - 'tests/public/coach-journey-support.test.cjs'
+      - 'scripts/production/coach-journey-support/**'
+      - '.github/workflows/coach-journey-support-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_COACH_JOURNEY_SUPPORT_61_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-journey-support-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_COACH_JOURNEY_SUPPORT_61_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Exact 61-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/coach-journey-support/coach_release.py verify
+          python3 -B scripts/production/coach-journey-support/test_coach.py
+          node --test tests/public/coach-journey-support.test.cjs tests/functions/path2legend-simplified-skill-trees.test.mjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/coach-operations-browser.py
+          python3 tests/public/coach-journey-support-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/coach-journey-support/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/coach-journey-support');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 61 assets against the verified 1607 live version
+        run: python3 -B scripts/production/coach-journey-support/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-journey-support-receipt
+          path: coach-journey-support-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14
