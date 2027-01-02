@@ -1,11 +1,26 @@
 // Pure formatting for the verified state returned by existing athlete services.
+export function memberXpProgress(xp, cap, rounding = "floor") {
+  const raw = Number(xp);
+  const earned = Number.isFinite(raw) ? Math.max(0, Math.round(raw)) : 0;
+  const amount = earned.toLocaleString("en-US") + " XP";
+  const limit = Number(cap);
+  if (!Number.isFinite(limit) || limit <= 0) return { amount, percent:null, remaining:null };
+  const complete = earned >= limit;
+  const round = rounding === "nearest" ? Math.round : Math.floor;
+  const percent = complete ? 100 : Math.max(0, Math.min(99, round(earned * 100 / limit)));
+  return { amount, percent, remaining:100 - percent };
+}
+export function memberXpMilestone(xp, cap) {
+  const { remaining } = memberXpProgress(xp, cap);
+  return remaining == null ? "" : remaining === 0 ? "XP milestone complete · Coach review is separate" : `${remaining}% remaining to complete this tier's XP milestone`;
+}
 export function rankProgressCopy(xp, cap) {
   const value = Number.isFinite(xp) ? Math.max(0, xp) : 0;
   const current = value.toLocaleString("en-US");
   if (!Number.isFinite(cap) || cap <= 0) return { status: "", amount: `${current} XP` };
-  if (value >= cap) return { status: "XP target reached", amount: `${current} / ${cap.toLocaleString("en-US")} XP` };
+  if (value >= cap) return { status: "XP target reached", amount: `${current} XP` };
   const percent = Math.min(99, Math.round(value * 100 / cap));
-  return { status: `${percent}% to next rank`, amount: `${current} / ${cap.toLocaleString("en-US")} XP` };
+  return { status: `${percent}% to next rank`, amount: `${current} XP` };
 }
 export function ironWorkPhase(phase, source) {
   const labels = { preseason: "Preseason", inseason: "In-Season", postseason: "Postseason" };
