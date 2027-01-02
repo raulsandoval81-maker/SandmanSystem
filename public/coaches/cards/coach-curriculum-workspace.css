@@ -105,3 +105,44 @@ html[data-theme="light"] .coach-shell-page.curriculum-workspace{
   .curriculum-workspace .grid,.curriculum-workspace .curriculum-card-grid{grid-template-columns:minmax(0,1fr)}
   .curriculum-master .panel{padding:12px}
 }
+
+/* Keep support libraries and the other portal shells independent. */
+body.curriculum-workspace:is([data-coach-page="Curriculum"],.curriculum-master,.curriculum-journey,
+  .curriculum-discipline:has(.rank-entry,.skill-heading,[data-r2c-coach-index])) {
+  & .coach-shell__workspace {display:flex;flex-direction:column;min-height:100dvh}
+  & .coach-shell__main {flex:1 0 auto;min-width:0}
+  & .curriculum-secondary-links {display:none}
+  & .curriculum-heading-row {gap:12px;flex-wrap:wrap}
+  & .curriculum-heading h1 {overflow-wrap:anywhere}
+  & .rank-entry {gap:12px 18px}
+  & .rank-mark, & .rank-title::before, & .placement-summary::before {
+    display:inline-block;width:46px;height:46px;vertical-align:middle;
+    object-fit:contain;margin-right:10px;background:center / contain no-repeat;
+  }
+  & .rank-title::before, & .placement-summary::before {content:"";background-image:var(--rank-image)}
+  & .placement-summary {overflow-wrap:anywhere}
+  & .skill-heading + .placement-grid {counter-reset:lesson}
+  & .skill-heading + .placement-grid .placement-card {counter-increment:lesson}
+  & .skill-heading + .placement-grid strong::before {content:counter(lesson) " · "}
+}
+.curriculum-discipline [data-youth-rank="T0"] {--rank-image:url("/assets/images/badges/ranks-v2/shadow-gray-v3.png")}
+.curriculum-discipline [data-youth-rank="T1"] {--rank-image:url("/assets/images/badges/ranks-v2/prospect-yellow-v3.png")}
+.curriculum-discipline [data-youth-rank="T2"] {--rank-image:url("/assets/images/badges/ranks-v2/competitor-orange-v3.png")}
+.curriculum-discipline [data-youth-rank="T3"] {--rank-image:url("/assets/images/badges/ranks-v2/contender-green-v3.png")}
+.curriculum-discipline [data-youth-rank="T4"] {--rank-image:url("/assets/images/badges/ranks-v2/champion-black-v3.png")}
+.curriculum-discipline [data-youth-rank="CHAMPION_EXTENDED_DEVELOPMENT"] {--rank-image:url("/assets/images/badges/ranks-v2/champion-black-v3.png")}
+.curriculum-discipline[data-coach-page^="Youth Wrestling"] [data-youth-rank="T0"] {--rank-image:url("/assets/images/badges/ranks-v2/shadow-white-v3.png")}
+.curriculum-discipline .rank-entry:has(a[href$="/t0/index.html"]),
+.curriculum-discipline[data-coach-page$=" · Apprentice"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/apprentice-gray-v3.png")}
+.curriculum-discipline .rank-entry:has(a[href$="/t1/index.html"]),
+.curriculum-discipline[data-coach-page$=" · Warrior"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/warrior-blue-v3.png")}
+.curriculum-discipline .rank-entry:has(a[href$="/t2/index.html"]),
+.curriculum-discipline[data-coach-page$=" · Hero"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/hero-purple-v3.png")}
+.curriculum-discipline .rank-entry:has(a[href$="/t3/index.html"]),
+.curriculum-discipline[data-coach-page$=" · Veteran"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/veteran-brown-v3.png")}
+.curriculum-discipline .rank-entry:has(a[href$="/t4/index.html"]),
+.curriculum-discipline[data-coach-page$=" · Legend"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/legend-black-gold-v3.png")}
+.curriculum-discipline[data-coach-page^="Adult MMA"] .rank-entry:has(a[href$="/t4/index.html"]),
+.curriculum-discipline[data-coach-page="MMA · Master"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/master-black-gold-v3.png")}
+.curriculum-discipline[data-coach-page^="Teen Wrestling"] .rank-entry:has(a[href$="/t0/index.html"]),
+.curriculum-discipline[data-coach-page="Wrestling · Apprentice"] .skill-heading {--rank-image:url("/assets/images/badges/ranks-v2/apprentice-white-v3.png")}
