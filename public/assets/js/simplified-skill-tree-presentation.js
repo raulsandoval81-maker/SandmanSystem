@@ -37,6 +37,7 @@ export function groupFiveTierPlacements(manifest) {
 
 export function rankHeading(name, count, tier, current, youth, discipline) {
   const art = athleteBeltArt(tier === "CHAMPION_EXTENDED_DEVELOPMENT" ? "T4" : tier, { youth, discipline, journeyStripe: youth });
+  const separator = tier === "CHAMPION_EXTENDED_DEVELOPMENT" ? "—" : "·";
   const currentBadge = current ? '<span class="rank-tree-current"><span class="rank-tree-current-badge">Current Rank</span></span>' : "";
-  return `<h2>${art}<span class="rank-tree-meta"><span class="rank-title">${escapeSkillTreeText(name)}</span><span class="rank-tree-skills">· ${count} skills</span></span>${currentBadge}</h2>`;
+  return `<h2>${art}<span class="rank-tree-meta"><span class="rank-title">${escapeSkillTreeText(name)}</span><span class="rank-tree-skills">${separator} ${count} skills</span></span>${currentBadge}</h2>`;
 }

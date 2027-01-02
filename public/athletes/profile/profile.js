@@ -3,12 +3,12 @@ import { loadEarnedCollections } from "./earned-collections.js";
 import { apprenticeBadgeFile } from "/assets/js/athlete-cleanup-copy.js";
 import { verifiedProfileRedirect } from "/assets/js/athlete-journey-routes.js?v=presentation-1";
 import {
-  renderDevelopmentProgress, formatCombatXp, staffXpThresholdDisplay, renderMemberXpMilestone, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
+  renderDevelopmentProgress, formatCombatXp, renderMemberXpMilestone, selectProfileCombatLane, profileCombatTier, profilePath2LegendBelt,
 } from "/athletes/profile/development-progress.js?v=progress-preview-1";
 import { auth as portraitAuth } from "/assets/js/firebase-init.js";
 import { addPortraitEditor, addPortraitDisciplineSwitcher } from "/assets/js/athlete-portrait-editor.js?v=settings-only-1";
 import { selfPortraitKey } from "/assets/js/athlete-portrait-style.js";
-import { readAuthorizedAthleteProfile, readOwnStaffXpDisplay } from "/assets/js/athlete-profile-read.js";
+import { readAuthorizedAthleteProfile } from "/assets/js/athlete-profile-read.js";
 // /athletes/profile/profile.js
 // ============================
 // Athlete Profile JS (F4-only owner)
@@ -986,11 +986,8 @@ const portraitDisciplineVisible = addPortraitDisciplineSwitcher(portraitRoot, {
 if (portraitDisciplineVisible && $("disciplineSelectorWrap")) $("disciplineSelectorWrap").style.display = "none";
 addPortraitEditor(portraitRoot, portraitArt, portraitControls);
 
-  const showThreshold = await staffXpThresholdDisplay({
-    user:portraitUser, athlete:a,
-    readOwnStaff: readOwnStaffXpDisplay,
-    isCurrent: () => portraitAuth.currentUser === portraitUser,
-  });
+  // This is the athlete-facing screen, regardless of which authorized viewer opens it.
+  const showThreshold = false;
   if (portraitAuth.currentUser !== portraitUser) return;
   const xpEl = document.getElementById("xpText");
   const xpPercentEl = document.getElementById("xpPercent");

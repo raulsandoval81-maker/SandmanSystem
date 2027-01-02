@@ -46,7 +46,7 @@ async function referenceGroups(placements, athlete, discipline) {
 function renderRank(group, athlete, familyProgress, discipline) {
   const extension = group.placement === "CHAMPION_EXTENDED_DEVELOPMENT";
   const current = group.placement === athlete.progressionTier;
-  const heading = rankHeading(extension ? "Champion · Extended Development" : group.name, group.total, group.placement, current, true, discipline);
+  const heading = rankHeading(extension ? "Champion Extended" : group.name, group.total, group.placement, current, true, discipline);
   if (!group.skills.length) return `<section class="rank-tree locked-rank" data-placement="${esc(group.placement)}">${heading}<p>${extension ? "Continue refining your skills with guidance from your coach." : "Continue progressing to view this rank's skill titles."}</p></section>`;
   // Merge adjacent families only. Regrouping distant entries would reorder the list.
   const families = [];
