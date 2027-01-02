@@ -209,3 +209,9 @@ html[data-theme="light"] .coach-shell-page[data-coach-area="communications"]
 @media(max-width:900px) {
   body:not(.coach-shell-nav-open) .coach-shell__drawer {visibility:hidden}
 }
+
+/* The header is always charcoal, independent of the content theme. */
+html[data-theme] .coach-shell-page .coach-shell__header button.coach-shell__menu-toggle{
+  background:#232323!important;color:#f7f7f5!important;border-color:rgba(255,255,255,.24)!important
+}
+html[data-theme] .coach-shell-page .coach-shell__header button.coach-shell__menu-toggle:is(:hover,:focus-visible){border-color:var(--coach-shell-gold)!important}

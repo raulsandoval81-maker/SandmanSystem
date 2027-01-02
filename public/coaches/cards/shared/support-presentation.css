@@ -1,0 +1,45 @@
+/* Practice-support surfaces only; no Clipboard/action policy changes. */
+html[data-coach-support]{
+  color-scheme:light;
+  --coach-canvas:#eee8dc;--coach-panel:#fffaf0;--coach-panel-strong:#f2ead8;
+  --coach-ink:#181818;--coach-muted:#655f55;--coach-line:rgba(70,61,45,.23);
+  --support-heading:#795e16;--support-success:#236b45;--coach-shadow:0 8px 22px rgba(45,38,27,.09);
+  --coach-accent:#795e16;
+}
+html[data-coach-support][data-theme="night"]{
+  color-scheme:dark;
+  --coach-canvas:#101820;--coach-panel:#1a252e;--coach-panel-strong:#232f38;
+  --coach-ink:#f7f7f5;--coach-muted:#bcc5cc;--coach-line:rgba(212,175,55,.24);
+  --support-heading:#f0cf67;--support-success:#92e4b6;--coach-shadow:0 8px 22px rgba(0,0,0,.26);
+  --coach-accent:#d4af37;
+}
+html[data-coach-support] body{
+  --bg:var(--coach-canvas);--panel:var(--coach-panel);--line:var(--coach-line);
+  --text:var(--coach-ink);--text-soft:var(--coach-ink);--muted:var(--coach-muted);
+  --gold:var(--support-heading);--link:var(--support-heading);
+  color:var(--coach-ink);background:var(--coach-canvas);margin:0;padding:0;min-height:100dvh;
+}
+html[data-coach-support] *,html[data-coach-support] *::before,html[data-coach-support] *::after{box-sizing:border-box}
+html[data-coach-support] .wrap{width:100%;max-width:1200px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 40px}
+html[data-coach-support] :is(.page-header,.card-body){width:100%;max-width:none;margin:0 0 16px;padding:clamp(14px,3vw,24px);background:var(--coach-panel);border:1px solid var(--coach-line);border-radius:14px;color:var(--coach-ink);box-shadow:var(--coach-shadow)}
+html[data-coach-support] .page-header{border-top:3px solid var(--support-heading)}
+html[data-coach-support] :is(.page-header h1,.section-title,.card-body h3,.hub-kicker,.games-kicker,.hub-tile h2,.games-tile h2){color:var(--support-heading)}
+html[data-coach-support] :is(.page-header p,.muted,.exec-note,.hub-tile p,.games-tile p,.simple-item p){color:var(--coach-muted);opacity:1}
+html[data-coach-support] :is(.card-body p:not(.muted),.card-body li){color:var(--coach-ink)}
+html[data-coach-support] :is(.exec-list,.hub-grid,.games-grid){grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+html[data-coach-support] :is(.exec-item,.hub-tile,.games-tile,.simple-item){
+  color:var(--coach-ink);background:var(--coach-panel);border:1px solid var(--coach-line);min-width:0;padding:14px 16px;border-radius:12px;box-shadow:var(--coach-shadow);overflow-wrap:anywhere
+}
+html[data-coach-support] :is(.exec-item,.hub-tile,.games-tile,.simple-item):is(:hover,:focus-visible){background:var(--coach-panel-strong);border-color:var(--support-heading);transform:none}
+html[data-coach-support] :is(.toplinks a,.game-btn,.back-link){display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;color:#f0cf67;background:#232323;border:1px solid #554c35;border-radius:10px;text-decoration:none;white-space:normal}
+html[data-coach-support] .game-btn.primary{color:#171717;background:#e4c153;border-color:#a88920}
+html[data-coach-support] :is(.exec-item,.game-btn,.hub-tile).added{color:var(--support-success);background:var(--coach-panel-strong);border-color:var(--support-success);opacity:1}
+html[data-coach-support] .status{color:var(--support-success)}
+html[data-coach-support] .status.error{color:#ba3038}
+html[data-coach-support][data-theme="night"] .status.error{color:#ff9999}
+html[data-coach-support] .card-footer-actions{position:static;width:100%;max-width:none;display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+html[data-coach-support] :is(a,button,.exec-item):focus-visible{outline:3px solid var(--support-heading);outline-offset:2px}
+@media(max-width:640px){
+  html[data-coach-support] :is(.exec-list,.hub-grid,.games-grid){grid-template-columns:minmax(0,1fr)}
+  html[data-coach-support] .card-footer-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+}

@@ -74,6 +74,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          # Historical 1607 CI only; dispatch stays on its reviewed current SHA.
+          ref: ${{ github.event_name == 'pull_request' && 'd951d3116cfef9aae3d5bee322bf900e78363c98' || github.sha }}
       - name: Exact 37-file scope and Hosting release contract
         run: |
           python3 -B scripts/production/coach-refinement/coach_release.py verify

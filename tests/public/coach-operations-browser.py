@@ -117,9 +117,9 @@ def check(browser, width, theme):
         else:
             assert loc('.rank-entry').count() == 5
             shot(age+'-ranks')
-            click('.rank-entry a')
+            loc('.rank-entry summary').first.click()
             layout()
-            assert loc('.placement-card').count() == 20
+            assert loc('.rank-entry[open] .placement-card').count() == 20
             assert loc('.placement-card strong').first.evaluate('e=>getComputedStyle(e,"::before").content').startswith('counter(lesson)')
             shot(age+'-lessons')
         click('.placement-card')

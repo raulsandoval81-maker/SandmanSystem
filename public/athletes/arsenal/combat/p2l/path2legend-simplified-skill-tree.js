@@ -26,9 +26,14 @@ function renderRank(group, currentTier, progress) {
   const current = group.tier === currentTier;
   const heading = rankHeading(group.rankName, group.skills.length, group.tier, current, false, discipline);
   if (!accessible) return `<section class="rank-tree locked-rank" data-tier="${group.tier}">${heading}<p>Continue progressing to view this rank's skill titles.</p></section>`;
-  const grouped = new Map();
-  group.skills.forEach((entry) => { const key = entry.familyId || "skills"; if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(entry); });
-  const sections = [...grouped.entries()].map(([familyId, skills]) => `<div class="skill-family">${familyId === "skills" ? "" : `<h3>${esc(familyLabel(familyId))}</h3>`}<ul>${skills.map((entry) => renderSkill(entry, progress)).join("")}</ul></div>`).join("");
+  const grouped = [];
+  // Preserve the approved Coach sequence while retaining adjacent skill families.
+  for (const entry of group.skills) {
+    const familyId = entry.familyId || "skills";
+    if (grouped.at(-1)?.[0] !== familyId) grouped.push([familyId, []]);
+    grouped.at(-1)[1].push(entry);
+  }
+  const sections = grouped.map(([familyId, skills]) => `<div class="skill-family">${familyId === "skills" ? "" : `<h3>${esc(familyLabel(familyId))}</h3>`}<ul>${skills.map((entry) => renderSkill(entry, progress)).join("")}</ul></div>`).join("");
   if (!current) return `<details class="rank-tree completed-rank" data-tier="${group.tier}"><summary aria-label="${esc(group.rankName)} skills">${heading}</summary>${sections}</details>`;
   return `<section class="rank-tree current-rank" data-tier="${group.tier}">${heading}${sections}</section>`;
 }

@@ -74,15 +74,14 @@ test('Youth and Teen discipline navigation presents current ranks with no visibl
   const ranks=['Apprentice','Warrior','Hero','Veteran','Legend'];
   for(let i=0;i<5;i++){
    const rank=ranks[i],rankFile='teen/p2l-'+slug+'/t'+i+'/index.html';
-   assert.ok(teen.includes('Open '+rank),rank);
-   assert.ok(teen.includes('/coaches/cards/'+rankFile),rankFile);
+   assert.ok(teen.includes('data-coach-rank="T'+i+'"'),rank);
    const hub=read(rankFile);
    assert.match(hub,new RegExp('<h1>[^<]+ · '+rank+'</h1>'));
    assert.doesNotMatch(hub,/>[^<]*\bT[0-7]\b[^<]*</);
    const links=[...hub.matchAll(/class="placement-card" href="([^"]+)"/g)].map(x=>x[1]);
    assert.ok(links.length>0);
    assert.ok(teen.includes(rank+' · '+links.length+' skills'));
-   for(const link of links)assert.ok(fs.existsSync('public'+link),link);
+   for(const link of links){assert.ok(fs.existsSync('public'+link),link);assert.ok(teen.includes(link),link);}
   }
   assert.doesNotMatch(teen,/Open T[0-7] Hub|Foundry 4/);
  }
