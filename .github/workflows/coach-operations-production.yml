@@ -1,0 +1,87 @@
+name: Coach Operations protected 14-file Hosting
+run-name: Coach Operations ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/_ui/operations-hub.css'
+      - 'public/coaches/cards/adult/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/t0/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/t1/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/t2/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/t3/index.html'
+      - 'public/coaches/cards/adult/q2m-mma/t4/index.html'
+      - 'public/coaches/cards/coach-curriculum-workspace.css'
+      - 'public/coaches/cards/master/index.html'
+      - 'public/coaches/cards/teen/index.html'
+      - 'public/coaches/cards/youth/index.html'
+      - 'public/coaches/cards/youth/working-card.js'
+      - 'public/communications/coach/schedule.html'
+      - 'scripts/production/coach-operations/**'
+      - '.github/workflows/coach-operations-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_COACH_OPERATIONS_14_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-operations-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_COACH_OPERATIONS_14_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exact 14-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/coach-operations/coach_release.py verify
+          python3 -B scripts/production/coach-operations/test_coach.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/coach-operations/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/coach-operations');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 14 assets against the verified 1605 live version
+        run: python3 -B scripts/production/coach-operations/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-operations-receipt
+          path: coach-operations-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14

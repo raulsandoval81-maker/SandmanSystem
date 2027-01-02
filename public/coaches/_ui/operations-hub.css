@@ -13,3 +13,50 @@ a.operations-card:hover{border-color:var(--operations-gold);transform:translateY
 .operations-card h2{margin:0 0 8px;color:var(--operations-gold);font-size:1.08rem}
 .operations-card p{margin:0;color:var(--operations-muted);font-size:.88rem;line-height:1.5}
 @media(max-width:620px){.operations-hub{padding-bottom:44px}.operations-grid{grid-template-columns:1fr}.operations-card{min-height:0}.operations-flow{align-items:flex-start;flex-direction:column}.operations-flow b{transform:rotate(90deg)}}
+
+/* Only System Operations and its Coach resources share this spacing. */
+body:is([data-coach-page="System Operations"],[data-coach-page="Coach Tools"],[data-coach-page="Forms & Templates"],[data-coach-page="XP Corrections"],[data-coach-page="Published Schedule"]) {
+  --section-accent:var(--coach-shell-gold);
+  & .coach-shell__workspace {display:flex;flex-direction:column;min-height:100dvh}
+  & .coach-shell__main {flex:1 0 auto;min-width:0}
+  & .operations-hub {display:grid;gap:20px;padding-bottom:0;grid-template-columns:minmax(0,1fr)}
+  & .operations-grid {gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+  & .operations-card {min-width:0;min-height:140px;line-height:1.5;overflow-wrap:anywhere}
+  & :is(.operations-hero h1,.operations-card h2,.operations-eyebrow,.coach-comms h1,.coach-comms h2) {color:var(--section-accent)}
+  & .operations-hub a[href="/coaches/system/"] {
+    display:inline-flex;align-items:center;justify-self:start;min-height:44px;
+    padding:6px 14px;border:1px solid var(--coach-shell-line);border-radius:12px;
+    background:var(--coach-shell-panel);color:var(--coach-shell-text);
+    text-decoration:none;font-size:.9rem;font-weight:750;
+  }
+  & .operations-hero a + h1 {margin-top:16px}
+  & .operations-hub a:is(:hover,:focus-visible) {border-color:var(--section-accent)}
+}
+html[data-theme="light"] body[data-coach-area="system"]:has(.operations-hub),
+html[data-theme="light"] body[data-coach-page="Published Schedule"] {--section-accent:#75570c}
+
+body[data-coach-page="Published Schedule"] {
+  background:var(--coach-shell-page-bg);color:var(--coach-shell-text);
+  & [data-portal-toggle] {background:transparent;color:#fff;border:1px solid #ffffff38;box-shadow:none;width:auto}
+  & .coach-comms :is(.sub,.note,.label,.scope-note,.status,.row-card p) {
+    color:var(--coach-shell-muted);opacity:1;line-height:1.45;
+  }
+  & .coach-comms :is(.scope-note,.status,.row-card) {
+    background:var(--coach-shell-panel);border-color:var(--coach-shell-line);
+    color:var(--coach-shell-text);overflow-wrap:anywhere;
+  }
+  & .coach-comms .row-card {padding:14px;border:1px solid var(--coach-shell-line)}
+  & .coach-comms .row-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  & .coach-comms .field {display:grid;align-content:start;min-width:0;gap:3px;color:inherit}
+  & .field:last-child {grid-column:1/-1}
+  @media(max-width:620px) {
+    & .coach-comms .panel {padding:14px;margin-bottom:14px}
+    & .coach-comms .row-card {padding:10px;font-size:.9rem}
+    & .coach-comms .row-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    & .coach-comms .label {font-size:.72rem;margin:0}
+  }
+}
+body[data-coach-page="Published Schedule"] .coach-shell__header button[data-portal-toggle] {
+  color:#fff!important;background:transparent!important;border:1px solid #ffffff38!important;
+}
+#coach-schedule-content .scope-note strong {color:var(--section-accent)!important}
