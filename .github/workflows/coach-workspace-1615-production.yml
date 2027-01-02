@@ -1,0 +1,125 @@
+name: Coach Workspace 1615 protected production release
+run-name: Coach Workspace 1615 ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/production/coach-workspace-1615/**'
+      - '.github/workflows/coach-workspace-1615-production.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preflight, release]
+        required: true
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_app:
+        description: Approved application commit 726460af1711748ac98235000433ca9293ed6356
+        type: string
+        required: true
+      confirm_head:
+        description: Exact current main workflow SHA
+        type: string
+        required: true
+      approval:
+        description: INSPECT_COACH_WORKSPACE_1615_ONLY or APPROVE_COACH_WORKSPACE_1615_FUNCTION_AND_11_FILES
+        type: string
+        required: true
+      preflight_run:
+        type: string
+        required: false
+      reviewed:
+        description: Exact successful preflight receipt digest
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-workspace-1615-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.confirm_app == '726460af1711748ac98235000433ca9293ed6356'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.24.0'
+      - name: Offline release contracts
+        run: python3 -B scripts/production/coach-workspace-1615/test_release.py
+      - name: Build exact candidate and independently rebuild prior callable
+        run: |
+          set -euo pipefail
+          mkdir -p reviewed-app previous-app release-input/previous
+          git archive 726460af1711748ac98235000433ca9293ed6356 functions | tar -x -C reviewed-app
+          git archive 68f65bf02b557ed5c700f1d09a01bfe475199d34 functions | tar -x -C previous-app
+          cmp reviewed-app/functions/package.json previous-app/functions/package.json
+          cmp reviewed-app/functions/package-lock.json previous-app/functions/package-lock.json
+          npm ci --prefix reviewed-app/functions --ignore-scripts --no-audit --no-fund
+          npm run build --prefix reviewed-app/functions
+          ln -s "$PWD/reviewed-app/functions/node_modules" previous-app/functions/node_modules
+          npm run build --prefix previous-app/functions
+          python3 -B scripts/production/coach-workspace-1615/package.py reviewed-app/functions release-input/bundle
+          for f in modules/parent/quickMessages modules/parent/academyDay modules/parent/attentionSignal services/guardianRelationship; do
+            mkdir -p "release-input/previous/src/$(dirname "$f")" "release-input/previous/lib/$(dirname "$f")"
+            cp "previous-app/functions/src/$f.ts" "release-input/previous/src/$f.ts"
+            cp "previous-app/functions/lib/$f.js" "release-input/previous/lib/$f.js"
+          done
+          python3 -B scripts/production/coach-workspace-1615/coach_release.py verify release-input/bundle release-input/previous offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coach-workspace-1615-reviewed-package
+          path: release-input
+          if-no-files-found: error
+          retention-days: 7
+  protected:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MODE: ${{ inputs.mode }}
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_APP: ${{ inputs.confirm_app }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      PREFLIGHT_RUN: ${{ inputs.preflight_run }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: coach-workspace-1615-reviewed-package
+          path: release-input
+      - name: Enforce reviewed workflow inputs and pinned application
+        run: |
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/coach-workspace-1615');import coach_release as p;p.main_guard(os.environ,os.environ['MODE'])"
+          python3 -B scripts/production/coach-workspace-1615/coach_release.py verify release-input/bundle release-input/previous offline
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Read-only preflight or exact coordinated protected release
+        run: python3 -B scripts/production/coach-workspace-1615/coach_release.py "$MODE" release-input/bundle release-input/previous release-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-workspace-1615-${{ inputs.mode }}-receipt
+          path: release-evidence
+          if-no-files-found: warn
+          retention-days: 14
