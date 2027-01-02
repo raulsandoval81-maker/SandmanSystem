@@ -22,7 +22,17 @@
     ul.clean{ list-style:none; margin:0; padding:0; }
     ul.clean li{ padding:.65rem .75rem; border-radius:12px; background:#171b23; border:1px solid #242a36; margin-bottom:.5rem; }
     .timestamp{ color:#9fb0c8; font-size:.9rem; }
-    .crumbs{ color:#9fb0c8; font-size:.9rem; margin-bottom:.5rem; }
+    .crumbs{ color:var(--coach-shell-muted); font-size:.9rem; margin-bottom:.5rem; }
+    .notes-heading{margin:0 0 6px;color:var(--coach-shell-heading);font-size:clamp(1.4rem,3vw,2rem)}
+    .wrap{grid-template-columns:minmax(0,260px) minmax(0,1fr)}
+    .wrap>*{min-width:0}
+    .rail,.card,ul.clean li{background:var(--coach-shell-panel);color:var(--coach-shell-text);border:1px solid var(--coach-shell-line);box-shadow:none}
+    .rail h3,.card h2{color:var(--coach-shell-heading)}
+    .rail a,.timestamp{color:var(--coach-shell-muted)}
+    .rail a.active,.rail a:hover,.input,select,textarea{background:var(--coach-shell-page-bg);color:var(--coach-shell-text);border-color:var(--coach-shell-line)}
+    .input,select,textarea{max-width:100%;min-width:0}
+    @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding:0}}
+
   </style>
 </head>
 <body class="coach-shell-page" data-coach-page="Coach Notes" data-coach-area="tools">
@@ -33,7 +43,8 @@
     </aside>
 
     <section>
-      <div class="crumbs">Coaches › Coach Notes › Composer</div>
+      <h1 class="notes-heading">Coach Notes</h1>
+      <div class="crumbs">Composer</div>
       <section class="card">
         <h2>Compose Note</h2>
         <div class="row" style="margin-bottom:.5rem;">

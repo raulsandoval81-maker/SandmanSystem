@@ -10,6 +10,9 @@
   --coach-shell-text:#f7f7f5;
   --coach-shell-gold:#d4af37;
   --coach-shell-bright-gold:#f0cf67;
+  --coach-shell-heading:#f0cf67;
+  --coach-shell-card-radius:16px;
+  --coach-shell-card-gap:16px;
   --coach-shell-combat:#b52b2f;
   --coach-shell-strength:#20b8b0;
   --coach-shell-slate:#6f7c85;
@@ -23,11 +26,12 @@
 }
 html[data-theme="light"]{
   color-scheme:light;
-  --coach-shell-page-bg:#e3ded3;
-  --coach-shell-panel:#fffdf7;
-  --coach-shell-text:#171717;
-  --coach-shell-muted:#56534d;
-  --coach-shell-line:rgba(8,8,8,.20);
+  --coach-shell-page-bg:#eee8dc;
+  --coach-shell-panel:#fffaf0;
+  --coach-shell-text:#181818;
+  --coach-shell-muted:#66645e;
+  --coach-shell-heading:#8a6b08;
+  --coach-shell-line:rgba(8,8,8,.13);
   --coach-shell-shadow:rgba(0,0,0,.16);
 }
 .coach-shell-page{min-height:100vh;margin:0;padding:0;overflow-x:hidden;background:var(--coach-shell-page-bg);color:var(--coach-shell-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -215,3 +219,44 @@ html[data-theme] .coach-shell-page .coach-shell__header button.coach-shell__menu
   background:#232323!important;color:#f7f7f5!important;border-color:rgba(255,255,255,.24)!important
 }
 html[data-theme] .coach-shell-page .coach-shell__header button.coach-shell__menu-toggle:is(:hover,:focus-visible){border-color:var(--coach-shell-gold)!important}
+
+/* Coach Home presentation standard. Navigation cards only, not lesson, assessment, alert or belt states. */
+.coach-shell-page:not(.member-home-pass1,.curriculum-workspace) main:is(.daily-page,.practice-page,.competition-page,.operations-hub,.team-page,.safety-page,.wrap[data-coach-shell-content]) :is(.priority-card,.operation-card,.practice-choice,.competition-choice,.operations-card,.team-operation-card,.safety-link,.team-routing-grid>.card,.grid>a.card):not(.emergency-banner,.notice-panel){
+  min-width:0;max-width:100%;border-radius:var(--coach-shell-card-radius);overflow-wrap:anywhere;
+}
+.coach-shell-page main :is(.daily-priority-grid,.training-grid,.operation-grid,.practice-choice-grid,.competition-choice-grid,.operations-grid,.team-operations-grid,.team-routing-grid,.safety-grid){gap:var(--coach-shell-card-gap)}
+.coach-shell-page main :is(.priority-card,.operation-card,.practice-choice,.competition-choice,.operations-card,.team-operation-card,.safety-link) :is(h2,h3){
+  color:var(--coach-shell-heading);
+}
+.coach-shell-page[data-coach-page="Athlete Operations"] .grid>a.card h2,
+.coach-shell-page[data-coach-area="team"] .team-page .grid>a.card h2,
+.coach-shell-page[data-coach-shell-hub] .hero h1,
+.coach-shell-page .operations-hero h1,
+.coach-shell-page .operations-eyebrow {color:var(--coach-shell-heading)}
+/* The layout and headers are shared; special caution/selected classes retain their own meaning. */
+.coach-shell-page .coach-shell__main {min-width:0}
+
+/* Keep Ceremony controls responsive while tables scroll locally; print formats stay untouched. */
+@media screen {
+  .coach-shell-page.ceremony-screen{
+    --bg:var(--coach-shell-page-bg);--panel:var(--coach-shell-panel);--card:var(--coach-shell-panel);
+    --text:var(--coach-shell-text);--muted:var(--coach-shell-muted);--line:var(--coach-shell-line);
+    --gold:var(--coach-shell-heading);background:var(--coach-shell-page-bg);color:var(--coach-shell-text)
+  }
+  .coach-shell-page.ceremony-screen .wrap{width:100%;min-width:0;max-width:1160px;padding:0;margin:0 auto}
+  .coach-shell-page.ceremony-screen .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+  .coach-shell-page.ceremony-screen :is(.grid>*,.card,.hero,.row>*,fieldset){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .coach-shell-page.ceremony-screen .hero,.coach-shell-page.ceremony-screen .card{border-radius:var(--coach-shell-card-radius)}
+  .coach-shell-page.ceremony-screen :is(.table-wrap,.ceremony-table-scroll){min-width:0;max-width:100%;overflow-x:auto;border:1px solid var(--coach-shell-line);border-radius:12px}
+  .coach-shell-page.ceremony-screen table{min-width:560px;background:var(--coach-shell-panel);color:var(--coach-shell-text)}
+  .coach-shell-page.ceremony-screen :is(thead,tbody tr,tbody tr:nth-child(even)){background:var(--coach-shell-panel)}
+  .coach-shell-page.ceremony-screen :is(td,th){color:var(--coach-shell-text)}
+  .coach-shell-page.ceremony-screen th{color:var(--coach-shell-heading)}
+  .coach-shell-page.ceremony-screen :is(.notice,.pill,select,input:not([type=checkbox])){background:var(--coach-shell-page-bg);color:var(--coach-shell-text);border-color:var(--coach-shell-line);max-width:100%;min-width:0}
+  .coach-shell-page.ceremony-screen .btn:not(.primary):not(.gold){background:var(--coach-shell-charcoal);color:var(--coach-shell-bright-gold)}
+  .coach-shell-page.ceremony-screen .btn.gold{background:var(--coach-shell-gold);color:#111}
+  html[data-theme="light"] .coach-shell-page.ceremony-screen .ok{color:#236b45}
+  html[data-theme="light"] .coach-shell-page.ceremony-screen .warn{color:#795e16}
+  html[data-theme="light"] .coach-shell-page.ceremony-screen .bad{color:#a52329}
+  @media(max-width:1200px){.coach-shell-page.ceremony-screen .grid{grid-template-columns:minmax(0,1fr)}}
+}

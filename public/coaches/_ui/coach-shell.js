@@ -5,7 +5,6 @@
   const content = document.querySelector("[data-coach-shell-content]");
   if (!content || document.querySelector(".coach-shell")) return;
 
-  const pageName = body.dataset.coachPage || document.title || "Coach";
   const currentPath = window.location.pathname.replace(/\/index\.html$/, "/");
   const operationRoutes = [
     ["today", ["/coaches/today/", "/coaches/ceremonies/certificates/queue.html", "/coaches/command-center/", "/coaches/dashboard/"]],
@@ -42,7 +41,7 @@
     </aside>
     <div id="coachShellBackdrop" class="coach-shell__backdrop" hidden></div>
     <div class="coach-shell__workspace">
-      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">${home ? "Sandman Coach" : "Sandman Combat System™"}</a><div class="coach-shell__page-name">${home ? "Combat · Strength · Honor" : pageName}</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
+      <header class="coach-shell__header"><div class="coach-shell__header-inner"><div class="coach-shell__header-left"><button id="coachShellMenuToggle" class="coach-shell__menu-toggle" type="button" aria-label="Open Coach navigation" aria-expanded="false" aria-controls="coachShellDrawer">☰</button></div><div class="coach-shell__header-center"><a class="coach-shell__brand" href="/coaches/hub/">Sandman Coach</a><div class="coach-shell__page-name">Combat · Strength · Honor</div></div><div class="coach-shell__header-right"></div></div><div class="coach-shell__header-line"></div></header>
       ${activeArea === "practice" && practiceLinks.length ? `<div class="coach-shell__context-nav-wrap"><nav class="coach-shell__context-nav" aria-label="Practice tools">${practiceLinks.map(([label, href, context]) => { const active = context === activePracticeContext; return `<a class="coach-shell__context-link${active ? " is-active" : ""}" href="${href}"${active ? ' aria-current="page"' : ""}>${label}</a>`; }).join("")}</nav></div>` : ""}
       <div class="coach-shell__main"></div>
     </div>`;

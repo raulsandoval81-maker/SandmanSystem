@@ -55,7 +55,8 @@ test('Support Request and System use one canonical existing XP chooser; original
   assert.ok(xp.includes('href="/'+path+'"'));const form=read(path+'index.html');
   assert.match(form,/href="\/coaches\/system\/xp-corrections\/"/);assert.ok(form.includes(script));
  }
- assert.match(read('coaches/today/index.html'),/href="\/coaches\/support\/"/);
+ assert.doesNotMatch(read('coaches/today/index.html'),/href="\/coaches\/support\/"/);
+ assert.match(read('coaches/_ui/coach-shell.js'),/href="\/coaches\/support\/"[^>]*>Support Request</);
  assert.match(read('coaches/today/index.html'),/href="\/coaches\/management-notice\/"/);
  assert.match(read('coaches/today/index.html'),/href="\/communications\/coach\/broadcast.html"/);
 });

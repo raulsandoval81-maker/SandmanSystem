@@ -1,4 +1,4 @@
-:root{--operations-panel:var(--coach-shell-panel,#1a252e);--operations-line:var(--coach-shell-line,rgba(255,255,255,.11));--operations-text:var(--coach-shell-text,#f7f7f5);--operations-muted:var(--coach-shell-muted,#aeb3b7);--operations-gold:var(--coach-shell-gold,#d4af37);--operations-red:var(--coach-shell-combat,#b52b2f)}
+:root{--operations-panel:var(--coach-shell-panel,#1a252e);--operations-line:var(--coach-shell-line,rgba(255,255,255,.11));--operations-text:var(--coach-shell-text,#f7f7f5);--operations-muted:var(--coach-shell-muted,#aeb3b7);--operations-gold:var(--coach-shell-heading,#f0cf67);--operations-red:var(--coach-shell-combat,#b52b2f)}
 .operations-hub{width:min(1160px,100%);margin:0 auto;padding:0 0 64px;color:var(--operations-text)}
 .operations-hero{padding:clamp(20px,4vw,34px);border:1px solid var(--operations-line);border-radius:18px;background:linear-gradient(135deg,rgba(181,43,47,.13),transparent 55%),var(--operations-panel)}
 .operations-eyebrow,.operations-card>span{margin:0 0 7px;color:var(--operations-gold);font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
@@ -6,7 +6,7 @@
 .operations-hero p{max-width:780px;margin:10px 0 0;color:var(--operations-muted);line-height:1.55}
 .operations-flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0;padding:14px 16px;border:1px solid var(--operations-line);border-radius:14px;background:var(--operations-panel);color:var(--operations-muted);font-size:.82rem;font-weight:850}
 .operations-flow b{color:var(--operations-gold)}
-.operations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+.operations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:var(--coach-shell-card-gap)}
 .operations-card{display:block;min-height:164px;padding:18px;border:1px solid var(--operations-line);border-radius:16px;background:var(--operations-panel);color:var(--operations-text);text-decoration:none}
 a.operations-card:hover{border-color:var(--operations-gold);transform:translateY(-2px)}
 .operations-card--primary{border-color:rgba(181,43,47,.65)}
@@ -16,11 +16,11 @@ a.operations-card:hover{border-color:var(--operations-gold);transform:translateY
 
 /* Only System Operations and its Coach resources share this spacing. */
 body:is([data-coach-page="System Operations"],[data-coach-page="Coach Tools"],[data-coach-page="Forms & Templates"],[data-coach-page="XP Corrections"],[data-coach-page="Published Schedule"]) {
-  --section-accent:var(--coach-shell-gold);
+  --section-accent:var(--coach-shell-heading);
   & .coach-shell__workspace {display:flex;flex-direction:column;min-height:100dvh}
   & .coach-shell__main {flex:1 0 auto;min-width:0}
   & .operations-hub {display:grid;gap:20px;padding-bottom:0;grid-template-columns:minmax(0,1fr)}
-  & .operations-grid {gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+  & .operations-grid {gap:var(--coach-shell-card-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
   & .operations-card {min-width:0;min-height:140px;line-height:1.5;overflow-wrap:anywhere}
   & :is(.operations-hero h1,.operations-card h2,.operations-eyebrow,.coach-comms h1,.coach-comms h2) {color:var(--section-accent)}
   & .operations-hub a[href="/coaches/system/"] {
@@ -33,7 +33,7 @@ body:is([data-coach-page="System Operations"],[data-coach-page="Coach Tools"],[d
   & .operations-hub a:is(:hover,:focus-visible) {border-color:var(--section-accent)}
 }
 html[data-theme="light"] body[data-coach-area="system"]:has(.operations-hub),
-html[data-theme="light"] body[data-coach-page="Published Schedule"] {--section-accent:#75570c}
+html[data-theme="light"] body[data-coach-page="Published Schedule"] {--section-accent:var(--coach-shell-heading)}
 
 body[data-coach-page="Published Schedule"] {
   background:var(--coach-shell-page-bg);color:var(--coach-shell-text);
