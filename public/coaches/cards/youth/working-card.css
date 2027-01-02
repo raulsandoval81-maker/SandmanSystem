@@ -4,7 +4,7 @@ body.youth-working-card {
   -webkit-text-size-adjust: 100%;
 }
 .youth-working-card .coach-card {
-  max-width: 840px;
+  max-width: 1250px;
   padding: clamp(15px, 3vw, 30px);
   overflow-wrap: anywhere;
   border-top: 1px solid var(--coach-line);
@@ -14,14 +14,14 @@ body.youth-working-card {
   font-weight: 700;
   color: var(--coach-muted);
   margin-bottom: 12px;
-  --belt: #88d9a0;
+  --belt: #40996c;
 }
-.youth-working-card header[data-rank="Shadow"] { --belt: #cbd0d6; }
-.youth-working-card header[data-rank="Shadow"][data-sport="wrestling"] { --belt: white; }
-.youth-working-card header[data-rank="Prospect"] { --belt: #eee0be; }
-.youth-working-card header[data-rank="Competitor"] { --belt: #ffdc41; }
-.youth-working-card header[data-rank="Contender"] { --belt: #ffa449; }
-.youth-working-card header span {
+.youth-working-card header[data-rank="Shadow"] { --belt: #9ca3af; --belt-stripe:#f4f1e8; }
+.youth-working-card header[data-rank="Shadow"][data-sport="wrestling"] { --belt: #f4f1e8; --belt-stripe:#9ca3af; }
+.youth-working-card header[data-rank="Prospect"] { --belt: #e4d2b4; }
+.youth-working-card header[data-rank="Competitor"] { --belt: #f4ca52; }
+.youth-working-card header[data-rank="Contender"] { --belt: #f19442; }
+.youth-working-card header span:not(.coach-rank-belt) {
   display: inline-block;
   padding: 6px 12px;
   background: var(--belt);
@@ -78,3 +78,10 @@ body.youth-working-card .coach-card > p strong { color: inherit; }
 .youth-working-card header:is([data-rank="Legend"],[data-rank="Master"]) { --belt: #262626; }
 .youth-working-card header:is([data-rank="Hero"],[data-rank="Veteran"],[data-rank="Legend"],[data-rank="Master"]) span { color: white; }
 .youth-working-card header[data-rank="Warrior"] span { color: black; }
+
+.youth-working-card header .coach-rank-belt {
+  float:right; display:block; width:clamp(76px,18vw,165px); height:24px; margin:0 0 8px 12px;
+  border:1px solid #25211e;border-radius:4px;
+  background:linear-gradient(90deg,#1c1714 0 22%,transparent 22% 100%),linear-gradient(0deg,var(--belt) 0 40%,var(--belt-stripe,var(--belt)) 40% 60%,var(--belt) 60%);
+  box-shadow:inset 0 2px 0 #ffffff42,inset 0 -2px 0 #00000030;
+}

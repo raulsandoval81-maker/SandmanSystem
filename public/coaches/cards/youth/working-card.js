@@ -32,23 +32,14 @@ export async function presentLesson(source) {
   heading.before(header);
   header.append(label, heading, placement);
 
-  // Decorative copies of the existing rank artwork, independent of earned status.
+  // Decorative belt only. No changes to earned ranks or stripes.
   function showRank(rank) {
     header.dataset.rank = rank;
     header.dataset.sport = sport.discipline;
-    const starter = sport.discipline === "wrestling" ? "white" : "gray";
-    const files = {
-      Shadow: "shadow-" + starter, Prospect: "prospect-yellow", Competitor: "competitor-orange",
-      Contender: "contender-green", Champion: "champion-black", "Champion Extended Development": "champion-black",
-      Apprentice: "apprentice-" + starter, Warrior: "warrior-blue", Hero: "hero-purple",
-      Veteran: "veteran-brown", Legend: "legend-black-gold", Master: "master-black-gold"
-    };
-    if (!files[rank]) return;
-    const mark = new Image(54, 54);
-    mark.alt = "";
-    mark.style.cssText = "float:right;object-fit:contain;margin-left:10px";
-    mark.onload = () => header.prepend(mark);
-    mark.src = "/assets/images/badges/ranks-v2/" + files[rank] + "-v3.png";
+    const mark = document.createElement("span");
+    mark.className = "coach-rank-belt";
+    mark.setAttribute("aria-hidden", "true");
+    header.prepend(mark);
   }
 
   // Teen and Adult URLs already carry the original tier and lesson number.

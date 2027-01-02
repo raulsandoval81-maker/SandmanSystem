@@ -1,0 +1,119 @@
+name: Coach Refinement protected 37-file Hosting
+run-name: Coach Refinement ${{ github.event_name == 'workflow_dispatch' && 'publication' || 'checks' }}
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/coaches/_ui/coach-shell.js'
+      - 'public/coaches/cards/coach-curriculum-workspace.css'
+      - 'public/coaches/cards/conditioning/index.html'
+      - 'public/coaches/cards/games/index.html'
+      - 'public/coaches/cards/mat-talk/shared/mat-talk-shared.css'
+      - 'public/coaches/cards/mat-talk/teen/gratitude/opportunity.html'
+      - 'public/coaches/cards/mat-talk/teen/gratitude/respect-the-room.html'
+      - 'public/coaches/cards/mat-talk/teen/gratitude/respect-your-partner.html'
+      - 'public/coaches/cards/mat-talk/teen/identity/code.html'
+      - 'public/coaches/cards/mat-talk/teen/identity/creed.html'
+      - 'public/coaches/cards/mat-talk/teen/identity/goal.html'
+      - 'public/coaches/cards/mat-talk/teen/identity/mission.html'
+      - 'public/coaches/cards/mat-talk/teen/reflect/adjust.html'
+      - 'public/coaches/cards/mat-talk/teen/reflect/own-it.html'
+      - 'public/coaches/cards/mat-talk/teen/reflect/review.html'
+      - 'public/coaches/cards/mat-talk/teen/system/combat.html'
+      - 'public/coaches/cards/mat-talk/teen/system/honor.html'
+      - 'public/coaches/cards/mat-talk/teen/system/strength.html'
+      - 'public/coaches/cards/mat-talk/teen/work/daily-work.html'
+      - 'public/coaches/cards/mat-talk/teen/work/finish.html'
+      - 'public/coaches/cards/mat-talk/teen/work/full-part-time.html'
+      - 'public/coaches/cards/mat-talk/teen/work/no-shortcuts.html'
+      - 'public/coaches/cards/mat-talk/teen/work/show-up.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/attitude.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/effort.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/fear.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/focus.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/full-part-time.html'
+      - 'public/coaches/cards/mat-talk/youth/standards/respect.html'
+      - 'public/coaches/cards/youth/index.html'
+      - 'public/coaches/cards/youth/working-card.css'
+      - 'public/coaches/cards/youth/working-card.js'
+      - 'public/coaches/hub/hub.css'
+      - 'public/coaches/hub/index.html'
+      - 'public/coaches/hub/operation-counts.js'
+      - 'public/coaches/team/index.html'
+      - 'public/coaches/today/index.html'
+      - 'tests/public/coach-operations-browser.py'
+      - 'tests/public/coach-refinement.test.cjs'
+      - 'scripts/production/coach-refinement/**'
+      - '.github/workflows/coach-refinement-production.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        type: choice
+        options: [sandmandashboard]
+        required: true
+      confirm_head:
+        type: string
+        required: true
+      approval:
+        type: string
+        description: APPROVE_COACH_REFINEMENT_37_FILES
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'sandman-production-hosting' || format('coach-refinement-pr-{0}', github.event.pull_request.number) }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'raulsandoval81-maker/SandmanSystem' && (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.actor == 'raulsandoval81-maker' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirm_project == 'sandmandashboard' && inputs.confirm_head == github.sha && inputs.approval == 'APPROVE_COACH_REFINEMENT_37_FILES'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exact 37-file scope and Hosting release contract
+        run: |
+          python3 -B scripts/production/coach-refinement/coach_release.py verify
+          python3 -B scripts/production/coach-refinement/test_coach.py
+          node --test tests/public/coach-refinement.test.cjs
+      - name: Install and run isolated Coach browser checks
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/public/coach-operations-browser.py
+  hosting-only:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+      CONFIRM_HEAD: ${{ inputs.confirm_head }}
+      APPROVAL: ${{ inputs.approval }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/production/coach-refinement/coach_release.py verify
+          python3 -B -c "import sys,os;sys.path.insert(0,'scripts/production/coach-refinement');import coach_release as p;p.guard(os.environ)"
+          python3 -m pip install google-auth requests
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: sandmandashboard
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SANDMANDASHBOARD }}
+      - name: Publish 37 assets against the verified 1606 live version
+        run: python3 -B scripts/production/coach-refinement/coach_release.py publish
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coach-refinement-receipt
+          path: coach-refinement-journal.jsonl
+          if-no-files-found: warn
+          retention-days: 14

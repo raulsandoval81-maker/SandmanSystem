@@ -121,3 +121,16 @@
     min-height:120px;
   }
 }
+
+/* Opened cue cards only. Preserve existing actions, lane and storage logic. */
+body:has(.card-body) {background:var(--coach-canvas);color:var(--coach-ink);padding:clamp(8px,2vw,24px)}
+body :is(.card-wrap,.wrap:has(.card-body)) {width:min(100%,1250px);max-width:1250px;margin-inline:auto;box-sizing:border-box}
+body .card-wrap {padding:clamp(14px,3vw,30px)}
+body :is(.card-header,.page-header,.card-section) {background:var(--coach-panel);color:var(--coach-ink);border:1px solid var(--coach-line);border-radius:14px;padding:clamp(14px,3vw,22px);margin:0 0 12px}
+body :is(.card-section h2,.card-section h3,.card-eyebrow) {color:var(--coach-ink);font-weight:800}
+body :is(.card-line,.card-section p,.card-title) {color:var(--coach-ink);line-height:1.5;overflow-wrap:anywhere}
+body :is(.card-note,.card-sub,.card-status,.card-section .muted) {color:var(--coach-muted);line-height:1.5}
+body .card-toolbar a {background:var(--coach-panel-strong);color:var(--coach-ink);border-color:var(--coach-line)}
+body .card-actions {position:static;transform:none;width:100%;max-height:none;overflow:visible;background:var(--coach-panel-strong);color:var(--coach-ink);margin:12px 0 0;box-sizing:border-box}
+body .card-actions button {background:#181818;color:#f0cf67;border-color:#8d7737;min-height:44px}
+@media(max-width:640px){body .card-toolbar{display:flex;gap:8px}body .card-toolbar a{flex:1 1 auto;width:auto}body .card-actions button{width:100%}}
